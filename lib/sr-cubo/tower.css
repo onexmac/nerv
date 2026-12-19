@@ -439,30 +439,22 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
    the middle, a warehouse belt across the whole screen, the packages riding it left to right a step at a time (Marcos,
    19 Dec: "Lower the elements. Can we go a bit more interesting. But new idea, No loading just the packages moving from
    left to right, no sr. Cubo"). It wears .sc-b, so the game's own tokens; everything moves in steps. */
-.sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); overflow: hidden; --lu: 2px;
-  /* the window's light steel and its room, after Weave's sheet A (Marcos, 19 Dec: "A!") */
-  --ld-ol: #1b1f2c; --ld-st: #7d8fa0; --ld-st-hi: #b5cbd6; --ld-st-lo: #4e5b70; --ld-hole: #1d1f2f;
-  --ld-room: #41505e; --ld-sil: #505f74; --ld-sil-hi: #5a6b7c; --ld-sil-lo: #30384b; --ld-lamp: var(--honey);
-  --ld-chain: #6c7487; --ld-chain-hi: #a8b6c4; --ld-chain-lo: #3c4455; --ld-roll: #181b2b; --ld-roll-mid: #3a4456; --ld-roll-hub: #7d8fa0; --ld-spoke: #b5cbd6; }
-/* the window, a little below the middle; everything in it laid in its pixels (loader.ts places each drawing) */
-.sc-ld-stage { position: absolute; left: 50%; top: 60%; width: calc(var(--lu) * 160); height: calc(var(--lu) * 84);
-  transform: translate(-50%, -50%); animation: sc-ld-in 0.32s steps(4, end) 0.14s both; }
-.sc-ld-stage svg { position: absolute; display: block; }
-.sc-ld-room { position: absolute; inset: 0; overflow: hidden; }
-.sc-ld-frame { pointer-events: none; }
-.sc-ld svg .ol { fill: var(--ld-ol); } .sc-ld svg .st { fill: var(--ld-st); } .sc-ld svg .hi { fill: var(--ld-st-hi); } .sc-ld svg .lo { fill: var(--ld-st-lo); }
-.sc-ld svg .hole { fill: var(--ld-hole); } .sc-ld svg .rm { fill: var(--ld-room); }
-.sc-ld svg .sl { fill: var(--ld-sil); } .sc-ld svg .sh { fill: var(--ld-sil-hi); } .sc-ld svg .sd { fill: var(--ld-sil-lo); }
-.sc-ld svg .lp { fill: var(--ld-sil-hi); } .sc-ld.sc-ld-lit svg .lp { fill: var(--ld-lamp); }
-.sc-ld svg .ch { fill: var(--ld-chain); } .sc-ld svg .chh { fill: var(--ld-chain-hi); } .sc-ld svg .chl { fill: var(--ld-chain-lo); }
-.sc-ld svg .rr { fill: var(--ld-roll); } .sc-ld svg .rmid { fill: var(--ld-roll-mid); } .sc-ld svg .rhub { fill: var(--ld-roll-hub); } .sc-ld svg .sp { fill: var(--ld-spoke); }
-/* one spoke drawing at a time, the one the script names: the rollers turning */
-.sc-ld-sp { display: none !important; }
-.sc-ld[data-r="0"] .sc-ld-sp.s0, .sc-ld[data-r="1"] .sc-ld-sp.s1, .sc-ld[data-r="2"] .sc-ld-sp.s2, .sc-ld[data-r="3"] .sc-ld-sp.s3 { display: block !important; }
-/* the packages riding the belt, a place apart (a package and a gap of eight), the first one out of sight on the left */
-.sc-ld-row { position: absolute; top: calc(var(--lu) * 40); left: calc(var(--lu) * -24); display: flex; gap: calc(var(--lu) * 8); }
-.sc-ld-pk { display: block; flex: none; width: calc(var(--lu) * 16); height: calc(var(--lu) * 18); }
-.sc-ld-pk svg { position: static; width: 100%; height: 100%; }
+.sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); overflow: hidden; }
+/* Weave's window, a little below the middle, its layers laid where loader-art.ts says: the window, the belt's sliding
+   slats and links, the packages, the housings over them, the rollers' hubs and the lamp's lit bulb */
+.sc-ld-stage { position: absolute; left: 50%; top: 60%; overflow: hidden; transform: translate(-50%, -50%); animation: sc-ld-in 0.32s steps(4, end) 0.14s both; }
+.sc-ld-stage > * { position: absolute; display: block; }
+.sc-ld-bg, .sc-ld-fg { left: 0; top: 0; width: 100%; height: 100%; }
+.sc-ld-band { background-repeat: repeat-x; }
+.sc-ld-row { left: 0; width: 100%; height: 36px; }
+.sc-ld-hub { transition: none; }
+.sc-ld[data-r="1"] .sc-ld-hub { transform: rotate(90deg); } .sc-ld[data-r="2"] .sc-ld-hub { transform: rotate(180deg); }
+.sc-ld[data-r="3"] .sc-ld-hub { transform: rotate(270deg); }
+.sc-ld-bulb { visibility: hidden; } .sc-ld.sc-ld-lit .sc-ld-bulb { visibility: visible; }
+/* the packages, two of the screen's pixels to theirs; Sr. Cubo two places wide */
+.sc-ld-pk { position: absolute; top: 0; display: block; width: 32px; height: 36px; }
+.sc-ld-pk.sc-ld-cubo { width: 66px; }
+.sc-ld-pk svg { display: block; width: 100%; height: 100%; }
 .sc-ld.sc-ld-out .sc-ld-stage { animation: sc-ld-gone 0.3s steps(4, end) both; }
 .sc-ld.sc-ld-skip .sc-ld-stage { display: none; }
 /* (it comes on and goes as the TV's line does: opening from a line across, folding back into one) */
