@@ -431,3 +431,31 @@ html, body { margin: 0; background: #000; }
 .sc-photo svg { display: block; width: 100%; height: 100%; }
 .sc-qlist { display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
 .sc-qstat, .sc-qkey { display: inline-flex; align-items: center; }
+
+/* ---- the loading screen (lib/sr-cubo/loader.ts), in pixels, four of the screen's to one of its own: Sr. Cubo over
+   the truck's gauge, on black, one group a touch above the middle (Marcos, 19 Dec: "Let's add a pixel loading screen
+   like the one from red queen but pixel for sr. Cubo"). Everything moves in steps, as the game does. */
+.sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); }
+.sc-ld-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 32px; padding-bottom: 2vh; box-sizing: border-box; animation: sc-ld-in 0.32s steps(4, end) 0.14s both; }
+.sc-ld-mark { position: relative; display: block; width: 132px; height: 72px; animation: sc-ld-bob 1.2s steps(1, end) infinite; }
+.sc-ld-mark > span { position: absolute; inset: 0; }
+.sc-ld-mark svg { display: block; width: 100%; height: 100%; }
+/* (he blinks: the open face goes for a moment as the shut one shows, at the same beat) */
+.sc-ld-o { animation: sc-ld-open 3.4s steps(1, end) infinite; }
+.sc-ld-b { visibility: hidden; animation: sc-ld-shut 3.4s steps(1, end) infinite; }
+/* the bar: a dark well in a steel frame with an edge round it, as the truck's gauge sits in the truck's steel; the
+   honey fill grows a whole pixel at a time, lit along its top, shaded along its foot (the screen wears .sc-b, so the
+   game's own tokens) */
+.sc-ld-bar { display: block; box-sizing: content-box; width: 160px; height: 12px; padding: 4px; background: var(--fr-cut);
+  box-shadow: 0 0 0 4px var(--fr), 0 0 0 8px var(--fr-edge); }
+.sc-ld-fill { display: block; width: 0; height: 12px; background: var(--honey);
+  box-shadow: inset 0 4px var(--honey-hi), inset 0 -4px var(--honey-lo); }
+.sc-ld.sc-ld-out .sc-ld-stage { animation: sc-ld-gone 0.3s steps(4, end) both; }
+.sc-ld.sc-ld-skip .sc-ld-stage { display: none; }
+@keyframes sc-ld-in { from { transform: scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sc-ld-gone { to { transform: scale(0.5); opacity: 0; } }
+@keyframes sc-ld-bob { 0% { transform: none; } 50% { transform: translateY(-4px); } }
+@keyframes sc-ld-open { 0%, 93% { visibility: visible; } 94% { visibility: hidden; } 98% { visibility: visible; } }
+@keyframes sc-ld-shut { 0%, 93% { visibility: hidden; } 94% { visibility: visible; } 98% { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .sc-ld-stage, .sc-ld.sc-ld-out .sc-ld-stage { animation-duration: 1ms; } .sc-ld-mark { animation: none; } }

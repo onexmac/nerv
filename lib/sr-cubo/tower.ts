@@ -1161,9 +1161,17 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   // first timers start with the tutorial; eva01, the lab, always does
   let toured = false;
   try { toured = !!localStorage.getItem(TOURED); } catch { /* (none kept: a first timer) */ }
-  if (lab.bench || !toured) startTour();
+  const tours = lab.bench || !toured;
+  // the loading screen (loader.ts), while it is up: the game is all mounted behind it, and it hears so ("sc-ready");
+  // when it goes ("sc-reveal") the set comes on, with the tutorial or with the title. No screen, or one already gone
+  // (it gives up after 20 s): straight on, as before it.
+  const loading = !!document.getElementById("scLd") && !(window as { __scRevealed?: boolean }).__scRevealed;
+  const reveal = () => { if (tours) startTour(); else ui.boot(); };
+  if (loading) document.addEventListener("sc-reveal", reveal, { once: true });
+  else if (tours) startTour();
+  document.dispatchEvent(new CustomEvent("sc-ready"));
 
   return {
-    stop() { clearTimeout(tourT); ui.stop(); sizes.disconnect(); cancelAnimationFrame(raf); raf = 0; clearTimeout(blinking); clearTimeout(clockT); unframe(); },
+    stop() { document.removeEventListener("sc-reveal", reveal); clearTimeout(tourT); ui.stop(); sizes.disconnect(); cancelAnimationFrame(raf); raf = 0; clearTimeout(blinking); clearTimeout(clockT); unframe(); },
   };
 }
