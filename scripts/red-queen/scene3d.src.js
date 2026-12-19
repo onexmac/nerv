@@ -484,6 +484,11 @@ let dirty = 6, last = performance.now(), sig = '';
 // toward a new one, so he comes down already turned and keeps it; a knight that shows up anywhere else gets one of its own
 const yawAt = new Map(), knights = new Set(), isKnight = k => k === 'n';
 const askew = () => (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 23) * Math.PI / 180;
+// where each knight looks, by piece: every set-down turns him that same subtle amount from where he was, not from square,
+// and a knight first seen looks left or right, a coin each (Marcos, 19 Dec: "not the amount, subtle I like it, but the
+// direction, I never get to see him looking in other direction than to the right mostly")
+const head = new Map(), lookOut = () => (Math.random() < .5 ? 0 : Math.PI) + askew();
+const turnOn = key => {const was = head.get(key); return was == null ? lookOut() : was + askew()};
 function place(fig, p, dt, mode) {
   const ft = fig.querySelector('.ft')?.getBoundingClientRect(), tp = fig.querySelector('.tp')?.getBoundingClientRect();
   if (!ft || !tp) return;
@@ -502,10 +507,10 @@ function place(fig, p, dt, mode) {
     p.sw = (p.sw ?? 0) + (sw - (p.sw ?? 0)) * (1 - Math.exp(-dt / (down ? .04 : .08)));
     yaw = p.sw; roll = 0; sc = 1;
     if (isKnight(p.k)) {
-      if (p.land == null) {const from = board.querySelector('.cell.selected'); p.turn = yawAt.get(+from?.dataset.i)?.yaw ?? 0; p.land = askew()}
+      if (p.land == null) {const from = board.querySelector('.cell.selected'); p.turn = yawAt.get(+from?.dataset.i)?.yaw ?? head.get(p.key) ?? lookOut(); head.set(p.key, p.turn); p.land = turnOn(p.key)}
       p.turn += (p.land - p.turn) * (1 - Math.exp(-dt / (down ? .05 : .22))); yaw += p.turn;
       // where he is coming down (back home too) takes the turn he lands with
-      const at = board.querySelector('.cell.landing-piece'); if (at) yawAt.set(+at.dataset.i, {k: p.key, yaw: p.land});
+      const at = board.querySelector('.cell.landing-piece'); if (at) {yawAt.set(+at.dataset.i, {k: p.key, yaw: p.land}); head.set(p.key, p.land)}
     }
   } else if (cell?.classList.contains('promoting') || cell?.classList.contains('celebrate')) {
     const r = cell.getBoundingClientRect(); h = Math.max(0, (r.top + r.height / 2 - fy)) / (scale * cosE);
@@ -516,7 +521,7 @@ function place(fig, p, dt, mode) {
     h = Math.min(1.1, d / scale * .55);
   }
   if (mode !== 'hand' && isKnight(p.k) && cell?.dataset.i != null) {
-    const i = +cell.dataset.i; let y = yawAt.get(i); if (!y || y.k !== p.key) yawAt.set(i, y = {k: p.key, yaw: askew()});
+    const i = +cell.dataset.i; let y = yawAt.get(i); if (!y || y.k !== p.key) {yawAt.set(i, y = {k: p.key, yaw: turnOn(p.key)}); head.set(p.key, y.yaw)}
     yaw += y.yaw; knights.add(i);
   }
   const [x, z] = ground(fx, fy, h), op = +getComputedStyle(fig).opacity * (mode === 'flying' ? +getComputedStyle(fig.parentElement).opacity : 1);

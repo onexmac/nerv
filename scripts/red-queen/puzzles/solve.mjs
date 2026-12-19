@@ -118,13 +118,28 @@ export function rate(p, cap = 4e5) {
 }
 // the best line opens by taking a black piece (Marcos, 19 Dec: "eat the black piece on first move, let's remove those")
 export const opensOnCapture = r => /[nbrq]/.test(r.boards[0][r.line[0][1]]);
-// every black piece matters (Marcos, 19 Dec: "Remove the trapped pieces ones"): take it off and white's best win against
-// black as it plays gets shorter or gives up less. A piece that changes neither is only there to be eaten, or is boxed in.
+// the fewest moves to the win against black as it plays, material aside
+export function fastest(p, cap = 3e5) {
+  const last = Math.max(0, ...(p.rise || []).map(r => r[1])), K = (b, c) => last ? b + '|' + Math.min(c, last) : b;
+  let front = [p.start]; const seen = new Set([K(p.start, 0)]);
+  for (let d = 1; d <= 40 && front.length && seen.size < cap; d++) {
+    const next = [];
+    for (const b of front) for (const [f, t] of whiteMoves(b, p)) {
+      const nb = turn(b, f, t, p, d); if (solved(nb, p)) return d; if (lost(nb)) continue;
+      const k = K(nb, d); if (!seen.has(k)) {seen.add(k); next.push(nb)}
+    }
+    front = next;
+  }
+  return null;
+}
+// every black piece matters (Marcos, 19 Dec: "Remove the trapped pieces ones"): take it off and, against black as it
+// plays, white wins faster or gives up less. One that changes neither is food or boxed in. (Its own capture doesn't
+// count: the material line spends moves eating it, so the fastest win is what it is measured on.)
 export function blackMatters(p, r, cap = 4e5) {
-  const base = rate(p, cap); if (!base) return false;
+  const base = rate(p, cap), quick = fastest(p); if (!base || quick == null) return false;
   for (let i = 0; i < 16; i++) if (/[nbrq]/.test(p.start[i])) {
-    const q = {...p, start: p.start.slice(0, i) + '.' + p.start.slice(i + 1)}, s = rate(q, cap);
-    if (s && s.par >= base.par && s.gave >= base.gave) return false;
+    const q = {...p, start: p.start.slice(0, i) + '.' + p.start.slice(i + 1)}, s = rate(q, cap), f = fastest(q);
+    if (s && f != null && f >= quick && s.gave >= base.gave) return false;
   }
   return true;
 }
