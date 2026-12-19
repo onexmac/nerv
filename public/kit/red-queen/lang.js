@@ -19,6 +19,13 @@ const ES = {
   // the puzzles
   'Double step': 'Doble paso', 'Clear the lane': 'Carril libre', 'Corner the knight': 'Caballo acorralado',
   'Poisoned rook': 'Torre envenenada', 'Lurking rook': 'Torre al acecho', 'Rush hour': 'Hora pico', 'Closing time': 'Hora de cierre', 'Mix': 'Mezcla',
+  // two players (tall.js)
+  'Two players': 'Dos jugadores', 'Hold: 1 · 5 · 10': 'Mantené: 1 · 5 · 10', 'Your move': 'Te toca', 'Tap the clock': 'Tocá el reloj',
+  'Paused': 'En pausa', 'Pause': 'Pausa', 'Leave the game?': '¿Dejar la partida?', 'Stay': 'Seguir', 'Leave': 'Dejar', 'Again': 'Otra',
+  'Box': 'Caja', 'Back to the box': 'Volver a la caja', 'Clock: tap when your move is done': 'Reloj: tocalo al terminar tu jugada',
+  'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Two against one': 'Dos contra uno',
+  'On time': 'Por tiempo', 'The same position three times': 'La misma posición tres veces', 'Fifty moves without a capture or a pawn move': 'Cincuenta jugadas sin captura ni peón',
+  'No legal move': 'Sin jugadas legales', 'Pick a piece': 'Elegí una pieza', 'pawn': 'peón', 'rook': 'torre', 'knight': 'caballo', 'bishop': 'alfil', 'red queen': 'reina roja', 'king': 'rey',
 };
 // more words, from the puzzles' own list (game.js): the chapters' and themes' names
 export function words(m) {Object.assign(ES, m)}

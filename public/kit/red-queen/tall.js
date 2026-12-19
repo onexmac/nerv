@@ -1,0 +1,341 @@
+// Two players on the tall tray (Marcos, 19 Dec): "Puzzles don't show all at the same time ... then a line cut and then an
+// 8x4 board as puzzle icon (that means horizontal), when tapped the board transforms and 3d rotate it on its horizontal
+// form. The board will have a time (game can be 1:00 5:00 or 10:00) ... Pause icon as button on the left of the clock
+// and to its left a menu icon to main ... player moves piece and then taps the clock ... once press the board comes down
+// and rotates the angle of it as it does so the same ui appears but inverted from above (it's intended for two players
+// to play on the same phone)".
+// One phone flat on a table between two players: white sits at its foot, black at its head. The tray never turns (its
+// ledge is white's side); on the hand-off the view turns to the other player's side, every piece turning about its own
+// foot to stand toward them, and the bar goes out at one end and comes in, upside down, at the other.
+// The rules: tall-rules.js. The pieces are the game's sprites on the tall render (scene3d's 3D pieces come next).
+import {W, H, initial, legal, play, result, white, black} from './tall-rules.js';
+import tall from './tall/tall.js';
+import * as snd from './sound.js';
+import {haptic} from './haptic.js';
+import {t, tt} from './lang.js';
+
+const $ = id => document.getElementById(id);
+const rs = $('rs'), duel = $('duel'), stage = $('dStage'), shell = $('dShell'), boardEl = $('dBoard'), men = $('dMen'), felt = $('dFelt');
+const bars = {w: $('dBarW'), b: $('dBarB')};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+for (const [k, v] of Object.entries(tall.css)) stage.style.setProperty('--' + k, v);
+
+// ---------- the pieces' pictures: the white red queen scarlet, black's garnet; a king is his pawn, crowned ----------
+const ART = {P: 'p', R: 'r', N: 'n', B: 'b', Q: 'red-q-light', K: 'p', p: 'black-p', r: 'black-r', n: 'black-n', b: 'black-b', q: 'black-red-q', k: 'black-p'};
+const NAME = {P: 'pawn', R: 'rook', N: 'knight', B: 'bishop', Q: 'red queen', K: 'king'};
+for (const k of new Set(Object.values(ART))) {new Image().src = `pieces/${k}-front.webp`; new Image().src = `shadows/${k}.webp`}
+const pic = (el, p) => {
+  el.querySelector('.figure img').src = `pieces/${ART[p]}-front.webp`; el.querySelector('.shade img').src = `shadows/${ART[p]}.webp`;
+  el.classList.toggle('king', p === 'K' || p === 'k'); el.dataset.p = p;
+};
+
+// ---------- the squares: 4 by 9, rank 1 on the ledge; each wears its name as the puzzles' squares do ----------
+const cells = [];
+for (let i = 0; i < W * H; i++) {
+  const c = document.createElement('button'), r = (i / W) | 0, f = i % W;
+  c.type = 'button'; c.className = 'cell' + (r === H - 1 ? ' ledge' : ''); c.dataset.i = i;
+  c.innerHTML = `<span class="coord${(f + r) % 2 ? ' on-dark' : ''}" aria-hidden="true">${'abcd'[f]}${H - r}</span>`;
+  boardEl.append(c); cells.push(c);
+}
+boardEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`; boardEl.style.gridTemplateRows = `repeat(${H},minmax(0,1fr))`;
+
+// ---------- the game ----------
+let S, ids, els, nextId, sel, moved, mover, started, paused, over, busy, clocks, base = 5, inc = 0, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null;
+function fresh() {
+  S = initial(); ids = Array(W * H).fill(0); els = new Map(); nextId = 1; men.textContent = '';
+  sel = -1; moved = false; mover = 'w'; started = false; paused = false; over = null; busy = false; asking = false; promo = null;
+  clocks = {w: base * 60e3, b: base * 60e3};
+  [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
+  duel.classList.remove('paused', 'ended'); for (const b of Object.values(bars)) b.classList.remove('times', 'ask', 'end', 'nudge');
+  marks(); paintClocks(true);
+}
+function spawn(p, i) {
+  const id = nextId++, el = document.createElement('span');
+  el.className = 'dp'; el.innerHTML = '<span class="shade"><img alt="" draggable="false"></span><span class="figure"><img alt="" draggable="false"><i class="crown"></i></span>';
+  pic(el, p); place(el, i); men.append(el); els.set(id, el); return id;
+}
+// where a piece stands; the nearer row covers the farther, as seen from the side whose view it is
+function place(el, i) {
+  const r = (i / W) | 0; el.style.setProperty('--c', i % W); el.style.setProperty('--r', r); el.dataset.i = i;
+  el.style.zIndex = view < .5 ? 2 + r : 2 + H - r;
+}
+const restack = () => {for (const el of els.values()) place(el, +el.dataset.i)};
+const mine = i => S.b[i] !== '.' && (mover === 'w' ? white(S.b[i]) : black(S.b[i]));
+const canTouch = () => !over && !busy && !paused && !asking && !promo && !moved && !duel.classList.contains('flipping') && duel.classList.contains('live');
+function marks() {
+  const to = sel >= 0 ? legal(S, sel) : [];
+  cells.forEach((c, i) => {
+    c.classList.toggle('selected', i === sel);
+    const m = to.find(x => x.to === i); c.classList.toggle('legal', !!m); c.classList.toggle('take', !!m && S.b[i] !== '.');
+    c.setAttribute('aria-label', `${'abcd'[i % W]}${H - ((i / W) | 0)}${S.b[i] === '.' ? '' : ', ' + (white(S.b[i]) ? 'white ' : 'black ') + NAME[S.b[i].toUpperCase()]}`);
+  });
+}
+
+// ---------- touch: a tap picks a piece up and a tap sets it down, or it is carried ----------
+let g = null;
+const cellAt = (x, y) => {const e = document.elementFromPoint(x, y)?.closest?.('.cell'); return e && boardEl.contains(e) ? +e.dataset.i : -1};
+boardEl.addEventListener('pointerdown', e => {
+  if (e.button > 0 || g) return;
+  const c = e.target.closest('.cell'); if (!c) return;
+  if (!canTouch()) {if (moved && !over && !promo) nudge(true); return}
+  const i = +c.dataset.i;
+  if (mine(i)) {g = {from: i, x0: e.clientX, y0: e.clientY, id: e.pointerId, el: els.get(ids[i])}; boardEl.setPointerCapture?.(e.pointerId)}
+  else if (sel >= 0) g = {tapTo: i, id: e.pointerId};
+});
+boardEl.addEventListener('pointermove', e => {
+  if (!g || e.pointerId !== g.id || g.tapTo != null) return;
+  const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+  if (!g.held) {
+    if (Math.hypot(dx, dy) < 8) return;
+    g.held = true; sel = g.from; marks(); g.el.classList.add('held'); haptic(6); snd.pick?.();
+  }
+  g.el.style.setProperty('--dx', dx + 'px'); g.el.style.setProperty('--dy', dy - 12 + 'px');
+  const over = cellAt(e.clientX, e.clientY);
+  if (over !== g.over) {cells[g.over]?.classList.remove('over'); g.over = over; if (over >= 0 && legal(S, g.from).some(m => m.to === over)) cells[over].classList.add('over')}
+});
+function up(e) {
+  if (!g || e.pointerId !== g.id) return;
+  const s = g; g = null; cells[s.over]?.classList.remove('over');
+  if (s.tapTo != null) {const m = legal(S, sel).filter(m => m.to === s.tapTo); if (m.length) go(m); else {sel = -1; marks()} return}
+  if (!s.held) {sel = sel === s.from ? -1 : s.from; marks(); haptic(6); snd.key('tap'); return}
+  const to = e.type === 'pointercancel' ? -1 : cellAt(e.clientX, e.clientY), m = legal(S, s.from).filter(m => m.to === to);
+  s.el.classList.remove('held');
+  if (m.length) go(m, true);
+  else {s.el.style.setProperty('--dx', '0px'); s.el.style.setProperty('--dy', '0px'); sel = -1; marks(); snd.back?.()}
+}
+boardEl.addEventListener('pointerup', up); boardEl.addEventListener('pointercancel', up);
+boardEl.addEventListener('contextmenu', e => e.preventDefault());
+
+// a move: a pawn reaching its last rank asks first which of its side's lost pieces it becomes
+function go(ms, carried = false) {
+  const m = ms[0];
+  if (ms.length > 1 || m.promo && S.b[m.from].toUpperCase() === 'P') {
+    const el = els.get(ids[m.from]); place(el, m.to); el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px');
+    sel = -1; marks(); snd.down(mover === 'b'); haptic(8);
+    promo = {ms, el}; setTimeout(() => openFelt(ms), 340);
+    return;
+  }
+  commit(m);
+}
+function commit(m) {
+  const el = els.get(ids[m.from]), took = ids[m.to];
+  S = play(S, m);
+  if (took) {const v = els.get(took); els.delete(took); v.classList.add('eaten'); setTimeout(() => v.remove(), 420); snd.kick?.(.05)}
+  ids[m.to] = ids[m.from]; ids[m.from] = 0;
+  el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); place(el, m.to);
+  sel = -1; moved = true; marks(); snd.down(mover === 'b'); haptic(8);
+  if (!started) {started = true; lastTick = performance.now()}
+  // a crowning, on the square: the promoted pawn as the piece picked, the king reaching his rank as the red queen, a
+  // last pawn as a king; each as the red queen comes in the puzzles, a spin into a blur and out of it
+  if (m.promo) crown(el, m.promo, 360);
+  for (const i of S.kinged) crown(els.get(ids[i]), S.b[i], 360);
+  clearTimeout(nudgeT); nudgeT = setTimeout(() => nudge(true), 2000);   // moved, and the clock not tapped: it flashes
+  paintClocks(true);
+  const r = result(S); if (r) setTimeout(() => end(r), m.promo || S.kinged.length ? 1500 : 420);
+}
+function crown(el, p, delay = 0) {
+  if (!el) return;
+  setTimeout(() => {
+    if (reduce.matches) {pic(el, p); return}
+    el.classList.remove('promoting'); void el.offsetWidth; el.classList.add('promoting'); snd.promote(.7);
+    const fig = el.querySelector('.figure'); let swapped = false;
+    // the new piece takes the old one's place at the height of the spin, read off the spin itself (the puzzles' lesson)
+    const watch = () => {if (swapped || !el.isConnected) return; if ((parseFloat(getComputedStyle(fig).getPropertyValue('--spin')) || 0) >= 2.4) {swapped = true; pic(el, p)} else requestAnimationFrame(watch)};
+    requestAnimationFrame(watch);
+    const done = e => {if (e.animationName !== 'promote') return; fig.removeEventListener('animationend', done); if (!swapped) pic(el, p); el.classList.remove('promoting')};
+    fig.addEventListener('animationend', done);
+  }, delay);
+}
+
+// ---------- the felt: a pawn on its last rank pushes the board away, and its side's lost pieces stand on the felt ----------
+function openFelt(ms) {
+  const kinds = [...new Set(ms.map(m => m.promo))], lost = S.eaten[mover];
+  felt.innerHTML = kinds.map(p => `<button class="d-pick" type="button" data-p="${p}" aria-label="${t(NAME[p.toUpperCase()])}"><span class="d-sq"><span class="shade"><img src="shadows/${ART[p]}.webp" alt="" draggable="false"></span><span class="figure"><img src="pieces/${ART[p]}-front.webp" alt="" draggable="false"></span></span>${[...lost].filter(x => x === p).length > 1 ? `<small>×${[...lost].filter(x => x === p).length}</small>` : ''}</button>`).join('');
+  felt.dataset.side = mover; duel.dataset.mover = mover;
+  // the board moves off as far as the felt needs, toward the far end from this player
+  const sh = shell.getBoundingClientRect(), st = stage.getBoundingClientRect(), need = felt.offsetHeight + 14;
+  duel.style.setProperty('--push', Math.max(0, need - (mover === 'w' ? st.bottom - sh.bottom : sh.top - st.top)) + 'px');
+  duel.classList.add('promo'); haptic(8); snd.key('open');
+}
+felt.addEventListener('click', e => {
+  const k = e.target.closest('.d-pick'); if (!k || !promo || felt.classList.contains('picked')) return;
+  const p = k.dataset.p, m = promo.ms.find(x => x.promo === p);
+  felt.classList.add('picked'); k.classList.add('chosen'); haptic(10); snd.key('on');
+  setTimeout(() => {duel.classList.remove('promo'); snd.key('close')}, 560);
+  setTimeout(() => {felt.classList.remove('picked'); felt.textContent = ''; promo = null; commit(m)}, 980);
+});
+
+// ---------- the clocks ----------
+const fmt = ms => {
+  ms = Math.max(0, ms); if (ms < 10e3) return `0:0${Math.floor(ms / 1000)}.${Math.floor(ms % 1000 / 100)}`;
+  const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+let shownT = '';
+function paintClocks(all = false) {
+  const key = [Math.ceil(clocks.w / 100), Math.ceil(clocks.b / 100), mover, moved, paused, started, over].join();
+  if (!all && key === shownT) return; shownT = key;
+  for (const [side, bar] of Object.entries(bars)) {
+    const other = side === 'w' ? 'b' : 'w';
+    bar.querySelector('.d-t').textContent = fmt(clocks[side]); bar.querySelector('.d-ot').textContent = fmt(clocks[other]);
+    bar.querySelector('.d-say').textContent = over ? '' : paused ? t('Paused') : !started ? t('Hold: 1 · 5 · 10') : moved && mover === side ? t('Tap the clock') : mover === side ? t('Your move') : '';
+    bar.classList.toggle('low', started && clocks[side] < 10e3);
+  }
+  duel.classList.toggle('idle', !started);
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (duel.hidden) return;
+  const dt = now - lastTick; lastTick = now;
+  if (started && !paused && !over && !asking && dt > 0) {
+    clocks[mover] -= dt;
+    if (clocks[mover] <= 0) {clocks[mover] = 0; paintClocks(true); end({win: mover === 'w' ? 'b' : 'w', why: 'time'}); return}
+  }
+  paintClocks();
+}
+requestAnimationFrame(t0 => {lastTick = t0; tick(t0)});
+function nudge(on) {for (const b of Object.values(bars)) b.classList.toggle('nudge', on && moved && !over && b.dataset.side === mover)}
+
+// the clock key: done with the move, hand the phone's other end the game; before the game a long press sets the time
+for (const [side, bar] of Object.entries(bars)) {
+  const clock = bar.querySelector('.d-clock'); let hold = 0, held = false;
+  clock.addEventListener('pointerdown', () => {held = false; if (started || side !== 'w') return; hold = setTimeout(() => {held = true; times(bar, !bar.classList.contains('times'))}, 420)});
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) clock.addEventListener(ev, () => clearTimeout(hold));
+  clock.addEventListener('contextmenu', e => e.preventDefault());
+  clock.addEventListener('click', () => {
+    if (held) {held = false; return}
+    if (side !== mover || over || busy || promo || asking) return;
+    if (paused) {pause(false); return}
+    if (bar.classList.contains('times')) {times(bar, false); return}
+    if (!moved) {clock.classList.remove('nope'); void clock.offsetWidth; clock.classList.add('nope'); haptic([8, 60, 8]); snd.key('nope'); return}
+    clearTimeout(nudgeT); nudge(false); haptic(12); snd.key('tap');
+    clocks[mover] += inc * 1000; moved = false; mover = mover === 'w' ? 'b' : 'w'; lastTick = performance.now();
+    turnTo(mover); paintClocks(true);
+  });
+  for (const k of bar.querySelectorAll('.d-time')) k.addEventListener('click', () => {
+    base = +k.dataset.m; inc = +k.dataset.i; clocks = {w: base * 60e3, b: base * 60e3}; haptic(8); snd.key('on');
+    for (const x of bar.querySelectorAll('.d-time')) x.setAttribute('aria-pressed', x === k); paintClocks(true);
+    setTimeout(() => times(bar, false), 260);
+  });
+  bar.querySelector('.d-pause').addEventListener('click', () => {if (!started || over || side !== mover) return; pause(!paused)});
+  bar.querySelector('.d-menu').addEventListener('click', () => {if (side !== mover || busy) return; ask(bar, !bar.classList.contains('ask'))});
+  bar.addEventListener('click', e => {
+    const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
+    if (a === 'stay') ask(bar, false);
+    else if (a === 'leave' || a === 'box') leave();
+    else if (a === 'again') again();
+  });
+}
+// the bar grows up into what it holds (the times, the question, the result), a touch past its height and back, and
+// shrinks back into the row; one element changing
+function grow(bar, kind, on) {
+  for (const k of ['times', 'ask', 'end']) bar.classList.toggle(k, on && k === kind);
+  if (on) bar.dataset.kind = kind;   // what it holds stays while it shrinks back
+  const in_ = bar.querySelector('.d-grow'), part = bar.querySelector('.d-' + kind);
+  in_.style.height = on ? part.offsetHeight + 'px' : '0px';
+  snd.key(on ? 'open' : 'close'); haptic(6);
+}
+function times(bar, on) {for (const x of bar.querySelectorAll('.d-time')) x.setAttribute('aria-pressed', +x.dataset.m === base); grow(bar, 'times', on)}
+let wasPaused = false;
+function ask(bar, on) {
+  if (on) {wasPaused = paused; asking = true} else {asking = false; lastTick = performance.now()}
+  grow(bar, 'ask', on); duel.classList.toggle('paused', on || paused);
+}
+function pause(on) {paused = on; lastTick = performance.now(); duel.classList.toggle('paused', on); haptic(8); snd.key(on ? 'off' : 'on'); paintClocks(true)}
+function end(r) {
+  if (over) return; over = r; clearTimeout(nudgeT); nudge(false); sel = -1; marks();
+  const bar = bars[mover], why = {queen: tt('No red queen and no pawn left', 'Sin reina roja ni peones'), two: t('Two against one'), time: t('On time'),
+    repeat: t('The same position three times'), fifty: t('Fifty moves without a capture or a pawn move'), stale: t('No legal move')}[r.why];
+  bar.querySelector('.d-end-t').textContent = r.draw ? t('Draw') : r.win === 'w' ? t('White wins') : t('Black wins');
+  bar.querySelector('.d-end-w').textContent = why;
+  duel.classList.add('ended'); paintClocks(true); setTimeout(() => {grow(bar, 'end', true); r.draw ? snd.resign?.() : snd.fanfare()}, 260);
+}
+function again() {
+  const back = view > .5;
+  grow(bars[mover], 'end', false); for (const el of els.values()) el.classList.add('eaten');
+  setTimeout(() => {fresh(); for (const el of els.values()) {el.classList.add('fresh'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('fresh')))} if (back) turnTo('w')}, 320);
+}
+
+// ---------- the hand-off: the board dips toward flat and turns its angle to the other player's side; every piece turns
+// about its own foot to stand toward them (scaled down its height at the turn's middle, as seen from overhead); the bar
+// goes out at one end and the same bar, the other player's, comes in at the other ----------
+const under = (w, z) => {const d = w * Math.sqrt(1 - z * z); return t => 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t))};
+const crit = w => t => 1 - (1 + w * t) * Math.exp(-w * t);
+const sstep = (a, b, x) => {x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x)};
+let turning = 0;
+function turnTo(side) {
+  const from = view, to = side === 'w' ? 0 : 1, spring = under(9.5, .64), id = ++turning, T = 1.05;
+  bars[side === 'w' ? 'b' : 'w'].classList.add('away'); duel.classList.add('flipping');
+  setTimeout(() => {if (id === turning) bars[side].classList.remove('away')}, 180);
+  if (reduce.matches) {view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping'); return}
+  let t0 = null, stacked = false;
+  const step = now => {
+    if (id !== turning) return; t0 ??= now; const s = (now - t0) / 1000, k = spring(s), v = from + (to - from) * k, mid = sstep(0, .45, s) * (1 - sstep(.45, .9, s));
+    view = v; setTurn(v, 1 - .55 * mid, 1 - .05 * mid, mid);
+    if (!stacked && Math.abs(v - from) > .5) {stacked = true; restack(); duel.classList.toggle('far', to === 1)}
+    if (s < T) requestAnimationFrame(step); else {view = to; setTurn(to, 1, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping')}
+  };
+  requestAnimationFrame(step);
+}
+// overhead, the tray is seen without its tilt: its squares as deep as they are wide (1 / sin 52°, 27% deeper), its pieces
+// down to their tops; there its picture turns to the other side, where the turn can't be seen
+function setTurn(v, squash = 1, dip = 1, over = 0) {
+  duel.style.setProperty('--turn', v); duel.style.setProperty('--squash', squash); duel.style.setProperty('--dip', dip); duel.style.setProperty('--tall', 1 + .27 * over);
+}
+
+// ---------- in from its tile, and back: the same board, lying on its side in the box, grows into its place and turns
+// upright, tipping from straight above down to the angle it is played at; going back, the same way home ----------
+const E = 52 * Math.PI / 180;
+let tile = null;
+function fit() {
+  const ar = parseFloat(tall.css['tray-ar']), w = Math.min(stage.clientWidth - 8, stage.clientHeight * ar, 460);
+  shell.style.width = Math.max(120, w) + 'px'; stage.style.setProperty('--sqw', Math.max(120, w) * parseFloat(tall.css.fw) / 400 + 'px');
+}
+new ResizeObserver(fit).observe(stage);
+function fly(toTile) {
+  const mini = tile.querySelector('.mini'), spring = toTile ? crit(12) : under(13, .7), T = toTile ? .78 : .9;
+  shell.style.transition = 'none'; mini.style.transition = 'none';
+  const A = shell.getBoundingClientRect(), B = mini.getBoundingClientRect(), mw = mini.offsetWidth, mh = mini.offsetHeight;
+  const dx = B.left + B.width / 2 - (A.left + A.width / 2), dy = B.top + B.height / 2 - (A.top + A.height / 2);
+  const s0 = mh / A.width;   // lying on its side in the box, the tray's width is the tile's height
+  const at = s => {const m = spring(s); return toTile ? {p: m, op: 1 - sstep(T - .36, T - .06, s), mop: sstep(T - .42, T - .12, s)} : {p: 1 - m, op: sstep(0, .3, s), mop: 1 - sstep(0, .3, s)}};
+  const put = s => {
+    const f = at(s), a = E + f.p * (Math.PI / 2 - E), k = 1 + (s0 - 1) * f.p, tipY = Math.sin(a) / Math.sin(E);
+    shell.style.transform = `translate(${dx * f.p}px,${dy * f.p}px) rotate(${90 * f.p}deg) scale(${k},${k * tipY})`; shell.style.opacity = f.op;
+    // the tile's drawing rides on the board: turned with it, as wide as it is deep, its depth shortened by the tip
+    const q = 1 - f.p, depth = A.width / .4875 * Math.sin(a), sxx = 1 + (depth / mw - 1) * q, syy = 1 + (A.width / mh - 1) * q;
+    mini.style.transform = `translate(${-dx * q}px,${-dy * q}px) rotate(${-90 * q}deg) scale(${sxx},${syy})`; mini.style.opacity = f.mop;
+  };
+  put(0); duel.classList.add('flying'); tile.classList.add('hold');
+  return new Promise(res => {
+    let t0 = null;
+    const step = now => {t0 ??= now; const s = (now - t0) / 1000; put(Math.min(s, T)); if (s < T) requestAnimationFrame(step); else {
+      shell.style.transform = ''; shell.style.opacity = ''; shell.style.transition = ''; mini.style.transform = ''; mini.style.opacity = ''; mini.style.transition = '';
+      duel.classList.remove('flying'); tile.classList.remove('hold'); res()}};
+    requestAnimationFrame(() => requestAnimationFrame(step));
+  });
+}
+document.addEventListener('rq-duel', async e => {
+  if (!duel.hidden) return;
+  tile = e.detail; fresh(); view = 0; setTurn(0); restack(); duel.classList.remove('far');
+  bars.w.classList.add('away'); bars.b.classList.add('away');
+  setTimeout(() => bars.w.classList.remove('away'), reduce.matches ? 0 : 280);   // the bar comes in as the board flies
+  duel.hidden = false; duel.classList.remove('live'); rs.classList.add('duel-on'); fit();
+  haptic(8);
+  if (reduce.matches) {duel.classList.add('live'); return}
+  await fly(false); duel.classList.add('live');
+});
+async function leave() {
+  if (busy) return; busy = true;
+  for (const b of Object.values(bars)) {if (b.classList.contains('ask') || b.classList.contains('end')) grow(b, b.classList.contains('ask') ? 'ask' : 'end', false); b.classList.add('away')}
+  duel.classList.remove('live', 'paused'); snd.fly();
+  if (view > .01) {turnTo('w'); bars.w.classList.add('away'); await new Promise(r => setTimeout(r, 700))}
+  // the box under it, at the tile
+  const home = $('home'), r = tile.getBoundingClientRect(), h = home.getBoundingClientRect();
+  if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
+  rs.classList.remove('duel-on');
+  if (!reduce.matches) await fly(true);
+  duel.hidden = true; busy = false; over = null; started = false;
+}
+// for the bench: read the game, or lay a position to try (a promotion, an ending)
+window.__rqDuel = {get S() {return S}, get mover() {return mover}, get view() {return view},
+  set(b, eaten = {w: '', b: ''}, side = 'w') {S = {...initial(), b, eaten, side, seen: {}}; mover = side; moved = false; sel = -1; clearTimeout(nudgeT); for (const x of Object.values(bars)) x.classList.remove('nudge'); ids.fill(0); els.clear(); men.textContent = ''; [...b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)}); marks()}};

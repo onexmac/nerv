@@ -583,14 +583,32 @@ board.addEventListener('click',e=>{if(e.detail===0){const c=e.target.closest('.c
 // home: the puzzle box
 // 200 puzzles in ten chapters (Marcos, 18 Dec): each chapter opens with its number and name, and each theme is a row of
 // four under its own name, the mix last
+// a new chapter, a new theme row (its name over it), or the mix after a theme
+const newChap=(q,was)=>q.chapter!=null&&(!was||was.chapter!==q.chapter);
+const newRow=(q,was)=>q.chapter!=null&&(!was||newChap(q,was)||(q.mix?!was.mix:was.theme!==q.theme||was.mix));
+// how far the box goes (Marcos, 19 Dec: "Puzzles don't show all at the same time, it shows the unlocked ones and at the
+// bottom the next set to be unlocked"): every puzzle open, then the rest of the row the first shut one stands in. The
+// labs show the same cut and still open what is shut
+function reach(){
+ const n=shown(),k=puzzles.slice(0,n).findIndex((_,i)=>locked(i)&&!saved.best[i]);if(k<0)return n;
+ let e=k+1;while(e<n&&!newRow(puzzles[e],puzzles[e-1]))e++;return e;
+}
 function shelf(){
  // bookmarked puzzles keep a shelf of their own at the top of the box (Marcos, 19 Dec: "bookmarked puzzles go into the
  // puzzle box"), the same tiles, carried there by their own copies
  const marks=Object.keys(saved.marks).map(Number).filter(i=>saved.marks[i]&&i<shown()).sort((a,b)=>a-b);
- $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,shown()).map((q,i)=>{
-  const was=puzzles[i-1],ch=q.chapter!=null&&(!was||was.chapter!==q.chapter)?`<div class="chap"><span class="cn">${String(q.chapter+1).padStart(2,'0')}</span><b data-t="${chapters[q.chapter].name}">${t(chapters[q.chapter].name)}</b><i></i></div>`:'';
-  const th=q.chapter!=null&&(!was||ch||(q.mix?!was.mix:was.theme!==q.theme||was.mix))?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
-  return ch+th+tileFor(q,i)}).join('');
+ $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,reach()).map((q,i)=>{
+  const was=puzzles[i-1],ch=newChap(q,was)?`<div class="chap"><span class="cn">${String(q.chapter+1).padStart(2,'0')}</span><b data-t="${chapters[q.chapter].name}">${t(chapters[q.chapter].name)}</b><i></i></div>`:'';
+  const th=newRow(q,was)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
+  return ch+th+tileFor(q,i)}).join('')+duelTile();
+}
+// under the cut, the tall tray for two players (Marcos, 19 Dec: "then a line cut and then an 8x4 board as puzzle icon
+// (that means horizontal)"): its tile is the tray seen from above lying on its side, white's ranks on the left, the
+// same dots as a puzzle's tile; a tap flies it out into the game (tall.js)
+const TALL='rnqb'+'pppp'+'....'.repeat(5)+'PPPP'+'RNQB';
+function duelTile(){
+ const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=TALL[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"></i>`)}
+ return `<div class="cut" aria-hidden="true"></div><button class="tile duel-tile" type="button" data-duel><span class="mini wide"><span class="mini-grid">${cells.join('')}</span></span><b><span data-t="Two players">${t('Two players')}</span><small>9×4</small></b></button>`;
 }
 function tileFor(q,i,bm=false){{
   const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
@@ -722,7 +740,7 @@ function setMark(i,on){
  if(i===index){$('mark').setAttribute('aria-pressed',on);$('mark').classList.remove('pop');void $('mark').offsetWidth;$('mark').classList.add('pop')}
 }
 let tucking=null;const untuck=()=>{clearTimeout(holdT);if(tucking){for(const x of $('box').querySelectorAll(`.tile[data-l="${tucking}"]`))x.classList.remove('tuck');tucking=null}};
-$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab())return;held=false;hx=e.clientX;hy=e.clientY;untuck();
+$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-duel'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
  // a kept one starts to tuck its ribbon in as the press begins
  if(saved.marks[+t.dataset.l]){tucking=t.dataset.l;t.classList.add('tuck')}
  holdT=setTimeout(()=>{
@@ -737,8 +755,9 @@ $('box').addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-hx,e.clientY
 for(const ev of ['pointerup','pointercancel'])$('box').addEventListener(ev,untuck);
 $('box').addEventListener('scroll',untuck,{passive:true});
 $('box').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
-$('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||rs.classList.contains('flying'))return;
+$('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;
  if(held){held=false;return}
+ if(t.hasAttribute('data-duel')){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
  fromBm=t.classList.contains('bm');
  // a locked one shakes no, a small wobble on a spring, and stays shut
  if(t.classList.contains('locked')&&!lab()){t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');haptic([8,60,8]);snd.key('nope');return}

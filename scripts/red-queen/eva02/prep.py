@@ -2,12 +2,13 @@
 #   <tall>   RS_ROWS=8 RS_KEYS=0123x board: the tall tray, every ledge pocket open, no red square
 #   <tall2>  RS_ROWS=8 RS_KEYS=0123 board: the same with its red square at d1, whose face is cut out to lay on any square
 #   <pieces> folders of piece renders (render-set.py pieces): their front sprites and shadows, as setprep.py cuts them
-# Writes scripts/red-queen/eva02/{tall,pieces,shadows}; the tray's numbers go to tall/tall.js, read as sprites.js is.
+# Writes public/kit/red-queen/{tall,pieces,shadows} (the game plays on the tall tray since 19 Dec: two players); the tray's
+# numbers go to tall/tall.js, read as sprites.js is.
 import json, os, sys, re
 import numpy as np
 from PIL import Image
 tall, tall2, *pieces = sys.argv[1:]
-here = os.path.dirname(os.path.abspath(__file__))
+here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'public', 'kit', 'red-queen')
 for d in ('tall', 'pieces', 'shadows'): os.makedirs(os.path.join(here, d), exist_ok=True)
 def save(im, path, q=88): im.save(os.path.join(here, path), 'WEBP', quality=q, method=6)
 m = json.load(open(os.path.join(tall, 'set.json')))

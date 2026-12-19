@@ -572,3 +572,130 @@ html:not([data-lab]) #eva{display:none}
 .rs.pre-home #home :is(.chap,.th){opacity:0}
 .rs.to-home #home :is(.chap,.th){animation:label-in .35s .12s both}
 .rs.to-play #home :is(.chap,.th){transition:opacity .25s;opacity:0}
+
+/* ---- two players on the tall tray (tall.js; Marcos, 19 Dec) ---- */
+/* the box shows what is open and the rest of the row the first shut puzzle stands in; under a cut, the tall tray lying on
+   its side, white's ranks to the left. Seen from above it is 8.78 deep (nine rows of .9 and its rail) and 4.28 wide: the
+   rail is .34 all round (3.87% of the width on every side), the corner .22 */
+.cut{grid-column:1/-1;height:1px;background:var(--line);margin:24px 2px 6px}
+.duel-tile{grid-column:span 2}
+.mini.wide{aspect-ratio:2.0514;border-radius:2.5%/5.14%;padding:3.87%}
+.mini.wide .mini-grid{grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(4,1fr)}
+.mini.wide .mini-grid i{background:var(--sq-a1)}
+.mini.wide .mini-grid i.d{background:var(--sq-b2)}
+.duel-tile b small{letter-spacing:.08em}
+/* the game lies over the box, on the same felt */
+.duel{position:absolute;inset:0;z-index:20;--man-w:#f3dfae;--man-w-edge:#6d4b28;--man-b:#2b2420;--sat:env(safe-area-inset-top,0px)}
+.d-bg{position:absolute;inset:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto;opacity:0;transition:opacity .35s ease}
+.rs.duel-on .d-bg{opacity:1}
+.rs .top,#bar{transition:opacity .25s ease}
+.rs.duel-on .top,.rs.duel-on #bar{opacity:0;pointer-events:none}
+.rs.duel-on #home{pointer-events:none}
+/* the tray between the two bars' places: both kept free, so the board never moves when one goes and the other comes */
+.d-stage{position:absolute;left:0;right:0;top:calc(var(--sat) + 88px);bottom:88px;display:grid;place-items:center;
+ translate:0 0;transition:translate .55s cubic-bezier(.3,1.25,.5,1)}
+.d-shell{position:relative;width:300px;aspect-ratio:var(--tray-ar);scale:var(--dip,1) calc(var(--dip,1)*var(--tall,1));transform-origin:50% 50%}
+/* seen from black's side the tray's picture is turned about, its field laid back over the squares (the render's field is
+   4.97% from its top and 6.94% from its bottom, where its front face is) */
+.duel.far .d-shell .tray{rotate:180deg;translate:0 -1.962%}
+.relit .duel .tray{visibility:visible}
+.d-board{z-index:1}
+.d-board .cell{background:none;border:0}
+.d-board .cell.over{box-shadow:inset 0 0 0 2px #fff2b1,inset 0 0 19px 3px #ffd67b88}
+.d-men{position:absolute;left:var(--fl);top:var(--ft);width:var(--fw);height:var(--fh);pointer-events:none;z-index:2}
+.duel.paused .d-shell{filter:saturate(.45) brightness(.78)}
+.d-shell{transition:filter .4s ease}
+/* a piece: the game's sprite with its foot on its square's centre; moved, it lands on a spring. Every piece turns about
+   its own foot by --turn (0 white's view, 1 black's), shortened by --squash as the view passes overhead */
+.dp{position:absolute;left:calc(var(--c)*25%);top:calc(var(--r)*100%/9);width:25%;height:calc(100%/9);container-type:size;
+ translate:var(--dx,0px) var(--dy,0px);
+ transition:left .36s cubic-bezier(.3,1.3,.5,1),top .36s cubic-bezier(.3,1.3,.5,1),translate .36s cubic-bezier(.3,1.3,.5,1),opacity .3s,scale .42s cubic-bezier(.3,1.5,.5,1)}
+.dp.held{transition:none;z-index:40!important}
+.dp.held .figure{scale:1.08}
+.dp.held .shade{opacity:.45}
+.dp.eaten{opacity:0;scale:.55;transition:opacity .2s .12s,scale .28s .06s cubic-bezier(.5,0,.8,.4)}
+.dp.fresh{opacity:0;scale:.7;transition:none}
+.duel .dp .figure{transform:rotate(calc(var(--turn,0)*180deg)) scale(1,var(--squash,1)) rotateY(calc(var(--spin)*1turn));filter:blur(calc(var(--blur)*1.6px))}
+.duel .dp .shade{transform:rotate(calc(var(--turn,0)*180deg)) scale(1,var(--squash,1))}
+.three .duel .dp .figure,.duel .dp .figure{transition:scale .2s ease}
+.three .duel .figure img,.three .duel .shade{visibility:visible}
+.duel .dp.promoting .figure{z-index:7;animation:promote 1.3s linear both}
+.duel .dp.promoting .shade{animation:promote-shade 1.3s ease both}
+/* a king: his pawn, crowned in gold */
+.dp .crown{display:none;position:absolute;left:calc(var(--fx)*100% - 7%);top:29%;width:14%;aspect-ratio:1.3;
+ background:var(--gold);-webkit-mask:var(--crown-shape) center/contain no-repeat;mask:var(--crown-shape) center/contain no-repeat;
+ filter:drop-shadow(0 1px 0 #00000055)}
+.dp.king .crown{display:block}
+.duel{--crown-shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M1 6l6 5 6-10 6 10 6-5-2.5 13h-19z'/%3E%3C/svg%3E")}
+
+/* the felt: a pawn on its last rank sends the board off toward the far end, and its side's lost pieces stand up on the
+   felt where it was; picked, one spins, pops and is gone, and the board comes back */
+.duel.promo[data-mover="w"] .d-stage{translate:0 calc(-1*var(--push,0px))}
+.duel.promo[data-mover="b"] .d-stage{translate:0 var(--push,0px)}
+.d-felt{position:absolute;left:var(--gap);right:var(--gap);bottom:calc(72px + 2*var(--gap));height:calc(var(--sqw,70px)*2.1);z-index:3;
+ display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--sqw,70px)*.18);pointer-events:none}
+.d-felt[data-side="b"]{bottom:auto;top:calc(var(--sat) + 72px + 2*var(--gap));rotate:180deg}
+.duel.promo .d-felt{pointer-events:auto}
+.d-pick{position:relative;width:calc(var(--sqw,70px)*1.2);height:100%;opacity:0;translate:0 24px;scale:.8;
+ transition:opacity .2s,translate .2s,scale .2s}
+.duel.promo .d-pick{opacity:1;translate:0 0;scale:1;transition:opacity .3s,translate .5s cubic-bezier(.3,1.5,.5,1),scale .5s cubic-bezier(.3,1.5,.5,1)}
+.duel.promo .d-pick:nth-child(1){transition-delay:.22s}.duel.promo .d-pick:nth-child(2){transition-delay:.3s}.duel.promo .d-pick:nth-child(3){transition-delay:.38s}.duel.promo .d-pick:nth-child(4){transition-delay:.46s}
+.d-sq{position:absolute;left:0;bottom:calc(var(--sqw,70px)*.12);width:100%;height:calc(var(--sqw,70px)*1.2*.788);container-type:size;pointer-events:none}
+.d-pick small{position:absolute;right:0;bottom:0;font:600 10px/1 var(--ui);letter-spacing:.08em;color:var(--mute)}
+.d-pick:active .d-sq{scale:.94}
+.d-felt.picked .d-pick:not(.chosen){opacity:0;scale:.7;transition:opacity .2s,scale .3s cubic-bezier(.5,0,.8,.4)}
+.d-pick.chosen .figure{animation:d-chosen .56s cubic-bezier(.45,0,.55,1) both}
+.d-pick.chosen .shade{opacity:0;transition:opacity .3s}
+@keyframes d-chosen{0%{transform:none;opacity:1}
+ 35%{transform:translateY(-12%) rotateY(1turn) scale(1.18);opacity:1;filter:blur(.6px)}
+ 100%{transform:translateY(-18%) rotateY(2.5turn) scale(1.45);opacity:0;filter:blur(2px)}}
+
+/* the bars, one a player: white's at the foot, black's at the head turned to face its player. The one whose move it is
+   is in; the other is out past its end. harmonics as the game's bar: 28 drawn in by the 8 gap is 20, and 20 less its
+   1 border and 8 padding asks 11 of what it holds */
+.d-bar{position:absolute;left:var(--gap);right:var(--gap);bottom:var(--gap);z-index:5;display:flex;flex-direction:column;padding:8px;color:var(--ink);
+ border-radius:calc(var(--frame-r) - var(--gap));background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);
+ box-shadow:0 10px 30px color-mix(in srgb,var(--drop) 45%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ translate:0 0;transition:translate .62s cubic-bezier(.3,1.3,.5,1)}
+.d-bar[data-side="b"]{bottom:auto;top:calc(var(--sat) + var(--gap));rotate:180deg}
+.d-bar.away[data-side="w"]{translate:0 calc(100% + 2*var(--gap) + 40px);transition:translate .34s cubic-bezier(.5,0,.8,.4)}
+.d-bar.away[data-side="b"]{translate:0 calc(-100% - var(--sat) - 2*var(--gap) - 40px);transition:translate .34s cubic-bezier(.5,0,.8,.4)}
+.d-grow{height:0;overflow:hidden;transition:height .55s cubic-bezier(.3,1.45,.5,1)}
+.d-grow>div{display:none}
+.d-bar[data-kind="times"] .d-times,.d-bar[data-kind="ask"] .d-ask,.d-bar[data-kind="end"] .d-end{display:flex}
+.d-times{gap:6px;padding:2px 0 8px}
+.d-time{flex:1;height:54px;border-radius:11px;background:var(--key);display:flex;align-items:baseline;justify-content:center;gap:4px;padding-top:17px;
+ font:500 21px/1 var(--serif);font-variant-numeric:tabular-nums;transition:box-shadow .2s,background .2s}
+.d-time small{font:600 10px/1 var(--ui);letter-spacing:.06em;color:var(--mute)}
+.d-time[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--crimson)}
+.d-ask,.d-end{flex-direction:column;gap:6px;padding:10px 0 8px}
+.d-ask b,.d-end b{font:500 22px/1.1 var(--serif);padding:2px 8px}
+.d-end small{font:600 10px/1.3 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:0 8px 6px}
+.d-keys{display:flex;gap:6px;margin-top:6px}
+.d-key{flex:1;height:54px;border-radius:11px;background:var(--key);font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
+.d-key.go{background:var(--crimson);color:var(--on-crimson)}
+.d-key:active,.d-time:active{scale:.97}
+.d-clock{flex:1;height:54px;border-radius:11px;background:var(--key);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 0 16px;
+ transition:background .25s,color .25s;-webkit-touch-callout:none;touch-action:manipulation}
+.d-clock:active{background:color-mix(in srgb,var(--key) 70%,var(--ink) 12%)}
+.d-me{display:flex;align-items:center;gap:10px}
+.d-t{font:500 28px/1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:.01em;transition:color .25s}
+.d-them{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
+.d-say{font:600 9px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.d-o{display:flex;align-items:center;gap:6px;font:500 12px/1 var(--ui);color:var(--mute);font-variant-numeric:tabular-nums}
+.d-dot{display:block;width:11px;height:11px;border-radius:50%;flex:none}
+.d-o .d-dot{width:8px;height:8px}
+.d-bar[data-side="w"] .d-me .d-dot,.d-bar[data-side="b"] .d-o .d-dot{background:var(--man-w);box-shadow:0 1px var(--man-w-edge)}
+.d-bar[data-side="b"] .d-me .d-dot,.d-bar[data-side="w"] .d-o .d-dot{background:var(--man-b);box-shadow:0 0 0 1px var(--line)}
+.d-bar.low .d-t{color:var(--crimson)}
+/* moved, and the clock not tapped in two seconds: it calls */
+.d-bar.nudge .d-clock{animation:d-nudge 1.1s ease-in-out infinite}
+@keyframes d-nudge{0%,100%{background:var(--key);color:var(--ink)}50%{background:var(--crimson);color:var(--on-crimson)}}
+.d-bar.nudge .d-say,.d-bar.nudge .d-o{color:inherit}
+.d-clock.nope{animation:nope .42s cubic-bezier(.3,0,.3,1)}
+.d-pause .g-pl,.duel.paused .d-pause .g-pa{display:none}
+.duel.paused .d-pause .g-pl{display:block}
+.duel.idle .d-pause,.duel.ended .d-pause{opacity:.3}
+.duel.ended .d-clock{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.dp,.d-bar,.d-grow,.d-stage,.d-pick,.d-bg{transition:none!important}.duel .dp.promoting .figure,.duel .dp.promoting .shade,.d-pick.chosen .figure,.d-bar.nudge .d-clock{animation:none}}
+.duel.paused .d-bar.nudge .d-clock{animation:none}
