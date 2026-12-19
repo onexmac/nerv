@@ -62,6 +62,7 @@ export type Chrome = {
   shipKey(label: "SKIP" | "SHIP"): void;
   outro(reset: () => void, word?: string): void;
   tvOn(): void;
+  boot(): void;                                           // the loading screen gone: the set comes on with the title
   // two players: the screen for a Match or an Async round (null: back to the round's), the bar of how full each side
   // is, Merge and Ship lit when they'd do something, a merge's burst, a jolt when cubos land, an Async round's end
   mode(m: Mode | null, top?: string, sub?: string): void;
@@ -989,6 +990,8 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     },
     // the tutorial starts the same way: the set comes on (Marcos, 19 Dec: "Tutorial starts with tv on intro")
     tvOn() { shut?.(true); tvOn([page], 320); },
+    // the loading screen has gone (loader.ts): the set comes on with the title, as it does after a round
+    boot() { tvOn([page, title]); },
     over,
     stop() { for (const t of timers) clearTimeout(t); timers.clear(); shut?.(true); },
   };

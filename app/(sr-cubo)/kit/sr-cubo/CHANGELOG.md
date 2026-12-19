@@ -80,8 +80,37 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.0.2** Nothing on the page selects, calls out or zooms: the rules sit on html and body as well as the game's
+  box, never on one element only ("the zoom lens of iOS was triggered while playing").
+- **1.0.7** The loader runs as one looping CSS animation laid once, its jumps written as linear keyframes 1 ms apart:
+  never a timer per step (a late one snaps the row back), never `steps()` (WebKit runs it on the main thread, where the
+  game's start stalls it), and the game's code waits for the loader's first paint ("Why it flickers? It stutters the
+  loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.0.7 · 2026-12-19 17:58
+
+**Claude:** Now loading: SEÑOR CUBO. The packages ride the quota tray on its side, three steps and a breath, and once a load Sr. Cubo rides with them. Tilde included, at no extra charge.
+
+Asked by Marcos, 19 Dec: "Let's add a pixel loading screen like the one from red queen but pixel for sr. Cubo", then "No loading just the packages moving from left to right", "Let's use the quota thing we made but horizontal and a tad longer for this. Above it should say Señor Cubo in title art", "Every ton of packages a sr. Cubo goes into the conveyor". Bug reported on the way: "Why it flickers? It stutters the loading. Is it too heavy?", "It still stutters on artifact."
+
+- The loader is the slip trucks' quota tray laid on its side and made longer: five places on the warehouse's belt, held by two honey clamps. Above it, SEÑOR CUBO in the title letters, the Ñ with a tilde of its own (a clean wave over the N, lifted clear of the bold letters).
+- The packages come in from the left a place at a time, three steps and a rest, in the six colours, never two alike side by side, with an empty place now and then. Once a loop of 18, Sr. Cubo rides in their place.
+- Cause of the stutter: each step ran on its own timer, and a late one snapped the row back; then `steps()` timing, which WebKit doesn't run off the main thread; then the game's own start, which ran before the loader had painted and held the page about three quarters of a second.
+- Now the row is laid once and the whole loop is one CSS animation, each jump two keyframes 1 ms apart on linear timing, so the browser runs it off the main thread. The loader paints first and the game's code waits for it.
+- A load under 0.14 s skips it; otherwise it folds away in four jumps when the game is ready.
+- Don't: a timer per step, `steps()`, or a GIF (its frames also advance on the main thread).
+
+## 1.0.2 · 2026-12-19 17:58
+
+**Claude:** Patched a loupe. iOS no longer reaches for its magnifying glass when a finger rests on the page round the game.
+
+Bug reported by Marcos, 19 Dec: "I couldn't replicate it but the zoom lens of iOS was triggered while playing."
+
+- Cause: no-select, no-callout and no double-tap zoom were set only on the game's box, not on the page round it, so a long press or a double tap in the margins brought up iOS's loupe, its callout or its zoom.
+- Now html, body and the game's box all set user-select none, touch-callout none and touch-action manipulation.
+- Don't: set them on one element only.
 
 ## 1.0.1 · 2026-12-19 16:35
 

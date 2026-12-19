@@ -113,15 +113,32 @@ export function pixText(text: string, o: TextOpts) {
  * and the row under that in the light shade. One cube's colour a letter.
  */
 export function logo(text: string, shades: Shades[], scale = 2) {
+  const { w: W, h: H, svg } = logoSvg(text, shades, scale);
+  const span = document.createElement("span");
+  span.className = "sc-px sc-logo";
+  span.style.setProperty("--pw", String(W));
+  span.style.setProperty("--ph", String(H));
+  span.setAttribute("aria-label", text);
+  span.innerHTML = svg;
+  return span;
+}
+
+/** The name, as logo draws it, as markup: its size in pixels and the svg (the loading screen sets it as the page is
+ *  read, before any of the game's code has come). */
+export function logoSvg(text: string, shades: Shades[], scale = 2) {
   const letters: { set: Set<string>; k: Shades }[] = [];
+  // an Ñ is the whole N with its tilde above the line (in the running letters the tilde squeezes the N to five rows,
+  // which bold and big lost: Marcos, 19 Dec, "Señor Cubo in title art"); the name drops to make room for it
+  const lift = text.includes("Ñ") ? 4 * scale : 0, TILDE = [[1, -4], [2, -4], [5, -4], [0, -3], [3, -3], [4, -3]];
   let x = 1;
   [...text].forEach((ch, i) => {
-    const g = glyph(ch, true, "big"), set = new Set<string>();
-    for (const [gx, gy] of g.px) for (let a = 0; a < scale; a++) for (let b = 0; b < scale; b++) set.add(`${x + gx * scale + a},${1 + gy * scale + b}`);
+    const tilde = ch === "Ñ", g = glyph(tilde ? "N" : ch, true, "big"), set = new Set<string>();
+    const px = tilde ? [...g.px, ...(TILDE as [number, number][])] : g.px;   // (a wave as wide as the bold N)
+    for (const [gx, gy] of px) for (let a = 0; a < scale; a++) for (let b = 0; b < scale; b++) set.add(`${x + gx * scale + a},${1 + lift + gy * scale + b}`);
     letters.push({ set, k: shades[i % shades.length] });
     x += (g.w + 1) * scale;
   });
-  const DEPTH = 3, W = x - scale + 1, H = 7 * scale + DEPTH + 2;
+  const DEPTH = 3, W = x - scale + 1, H = 7 * scale + DEPTH + 2 + lift;
   const at = (k: string) => k.split(",").map(Number) as [number, number];
   const paint = new Map<string, string>();               // pixel → colour, later layers over earlier
   for (const { set, k } of letters) {
@@ -145,11 +162,5 @@ export function logo(text: string, shades: Shades[], scale = 2) {
     body += `<rect x="${px}" y="${py}" width="${n}" height="1" fill="${c}"/>`;
     px += n;
   }
-  const span = document.createElement("span");
-  span.className = "sc-px sc-logo";
-  span.style.setProperty("--pw", String(W));
-  span.style.setProperty("--ph", String(H));
-  span.setAttribute("aria-label", text);
-  span.innerHTML = `<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`;
-  return span;
+  return { w: W, h: H, svg: `<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>` };
 }

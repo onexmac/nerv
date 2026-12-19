@@ -15,6 +15,13 @@ const js = await esbuild.build({
   resolveExtensions: [".ts", ".js"], nodePaths: [path.join(ROOT, "node_modules")],
 });
 const css = fs.readFileSync(path.join(ROOT, "lib/sr-cubo/tower.css"), "utf8");
+// the loading screen, as the app's page has it, from the same code (lib/sr-cubo/loader.ts); eva01 holds it up 3 s, its
+// bench, since the lab's code is all in the page and would otherwise never show it
+const ld = await esbuild.build({
+  entryPoints: [path.join(ROOT, "lib/sr-cubo/loader.ts")], bundle: true, write: false, format: "esm", platform: "node",
+  resolveExtensions: [".ts", ".js"], nodePaths: [path.join(ROOT, "node_modules")],
+});
+const { loaderHtml, LOADER_JS } = await import("data:text/javascript;base64," + Buffer.from(ld.outputFiles[0].text).toString("base64"));
 // the app's changelog rides in the page, escaped to plain ASCII, as The Cubes' does (docs/changelog.md, "Artifacts")
 const logFile = path.join(ROOT, "app/(sr-cubo)/kit/sr-cubo/CHANGELOG.md");
 const log = fs.existsSync(logFile) ? fs.readFileSync(logFile, "utf8") : "";
@@ -30,8 +37,14 @@ const SEARCH = "A puzzle toy: a tower of coloured squares with three smiling Sr.
 <meta name="claude:search" content="${SEARCH}">
 <style>${css}</style>
 <body>
+${loaderHtml(3000)}
+<script>${LOADER_JS}</script>
 <script>window.SC_CHANGELOG = ${logJs};</script>
-<script>${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
+<script type="text/plain" id="scGame">${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
+<script>/* the game's code runs once the loading screen has painted and its belt is running, so its boot never holds the
+   first frame (Marcos, 19 Dec: "It still stutters on artifact": the whole game ran before the page could paint) */
+requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement("script");
+s.textContent=document.getElementById("scGame").textContent;document.body.appendChild(s);},0);});});</script>
 </body>
 </html>
 `;
