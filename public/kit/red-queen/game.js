@@ -608,7 +608,7 @@ function shelf(){
 const TALL='rnqb'+'pppp'+'....'.repeat(5)+'PPPP'+'RNQB';
 function duelTile(){
  const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=TALL[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"></i>`)}
- return `<div class="cut" aria-hidden="true"></div><button class="tile duel-tile" type="button" data-duel><span class="mini wide"><span class="mini-grid">${cells.join('')}</span></span><b><span data-t="Two players">${t('Two players')}</span><small>9×4</small></b></button>`;
+ return `<div class="cut" aria-hidden="true"></div><button class="tile duel-tile" type="button" data-duel><span class="mini wide"><span class="mini-grid">${cells.join('')}</span></span><b><span>Red Chess</span><small data-t="Two players">${t('Two players')}</small></b></button>`;
 }
 function tileFor(q,i,bm=false){{
   const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');

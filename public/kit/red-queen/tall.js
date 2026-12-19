@@ -1,4 +1,4 @@
-// Two players on the tall tray (Marcos, 19 Dec): "Puzzles don't show all at the same time ... then a line cut and then an
+// Red Chess, two players on the tall tray (Marcos, 19 Dec; named so then: "no longer tall chess"): "Puzzles don't show all at the same time ... then a line cut and then an
 // 8x4 board as puzzle icon (that means horizontal), when tapped the board transforms and 3d rotate it on its horizontal
 // form. The board will have a time (game can be 1:00 5:00 or 10:00) ... Pause icon as button on the left of the clock
 // and to its left a menu icon to main ... player moves piece and then taps the clock ... once press the board comes down
@@ -177,7 +177,7 @@ function paintClocks(all = false) {
   for (const [side, bar] of Object.entries(bars)) {
     const other = side === 'w' ? 'b' : 'w';
     bar.querySelector('.d-t').textContent = fmt(clocks[side]); bar.querySelector('.d-ot').textContent = fmt(clocks[other]);
-    bar.querySelector('.d-say').textContent = over ? '' : paused ? t('Paused') : !started ? t('Hold: 1 · 5 · 10') : moved && mover === side ? t('Tap the clock') : mover === side ? t('Your move') : '';
+    bar.querySelector('.d-say').textContent = over ? '' : paused ? t('Paused') : !started ? t('Hold: 1 · 5 · 10') : moved && mover === side ? '' : mover === side ? t('Your move') : '';
     bar.classList.toggle('low', started && clocks[side] < 10e3);
   }
   duel.classList.toggle('idle', !started);

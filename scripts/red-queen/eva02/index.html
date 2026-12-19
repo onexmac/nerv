@@ -5,23 +5,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="make.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="make.css"><link rel="stylesheet" href="openings.css">
 </head>
 <body>
-<!-- eva02 (Marcos, 19 Dec: "Give me an eva02 with a 8x4 (tall) board and put a piece picker on the bottom of the ui. Make
-it so you can read where I place the pieces"): a puzzle maker on the tall tray. What is placed is saved as it changes, to
-the artifact's db (collection sketches, one document a sketch) where Claude reads it, and to the device. -->
-<div class="rs mk" id="rs">
- <header class="top"><span class="brand">RED QUEEN</span><span class="perch"><button class="sk" id="sk" type="button" aria-label="Sketches"><b id="skName"></b><small id="skState"></small></button><button class="eva" id="new" type="button" aria-label="New sketch"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>NEW</button></span></header>
+<!-- eva02, the openings (Marcos, 19 Dec: "can I see in eva02 with buttons for me to pick opening and go fwd or rwd to see
+the most used openings"): the tall openings most played, from the arena's games, one at a time on the tall tray, a move
+at a time. The sketch maker is one key away (maker.html). -->
+<div class="rs mk op" id="rs">
+ <header class="top"><span class="brand">RED QUEEN</span><span class="perch"><a class="eva" href="maker.html" aria-label="Sketches">SKETCH</a></span></header>
+ <div class="label"><span id="title"></span><i></i></div>
+ <p class="op-stats" id="stats"></p>
  <section class="view" id="play">
-  <div class="stage" id="stage"><div class="board-shell" id="shell"><picture><source id="trayDark" media="(prefers-color-scheme: dark)"><img id="trayLight" class="tray" alt="" draggable="false"></picture><div class="board mk-board" id="board" role="grid" aria-label="Tall board, 8 by 4, with the ledge below"></div></div></div>
+  <div class="stage" id="stage"><div class="board-shell" id="shell"><picture><source id="trayDark" media="(prefers-color-scheme: dark)"><img id="trayLight" class="tray" alt="" draggable="false"></picture><div class="board mk-board" id="board" role="grid" aria-label="Tall board, 9 by 4"></div></div></div>
  </section>
- <!-- the picker, a floating key that opens into it (Marcos, 19 Dec: "Give me the picker again but as a floating button that
- expands on tap and minizes as well"): the same element, 2xpop, slid out to its width, then popped up to its height -->
- <nav class="fab" id="bar" aria-label="Pieces"><div class="picks" id="picks"></div><button class="fab-k" id="fabK" type="button" aria-label="Pieces" aria-expanded="false"><span class="pc" id="fabPc"></span></button></nav>
- <div class="list" id="list" hidden><div class="list-in"><div class="list-h"><span>SKETCHES</span><button class="k" id="listX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="list-rows" id="rows"></div></div></div>
+ <nav class="bar op-bar" id="bar" aria-label="Openings">
+  <div class="op-moves" id="moves"></div>
+  <div class="row">
+   <button class="k" id="pick" type="button" aria-label="Pick an opening"><svg viewBox="0 0 24 24"><path d="M5 7.5h14"/><path d="M5 12h14"/><path d="M5 16.5h9"/></svg></button>
+   <div class="tally"><b id="big"></b><small id="small"></small></div>
+   <button class="k" id="prev" type="button" aria-label="Back a move"><svg viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg></button>
+   <button class="k" id="fwd" type="button" aria-label="Forward a move"><svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>
+  </div>
+ </nav>
+ <div class="list" id="list" hidden><div class="list-in"><div class="list-h"><span>OPENINGS</span><button class="k" id="listX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="list-rows" id="rows"></div></div></div>
 </div>
 <script src="vvv.js"></script>
 <script>{const v=VVV.mountVvv(document.body,{fit:"tall"});v.frame.append(document.getElementById("rs"));v.frame.style.overflow="hidden";}</script>
-<script src="make.js" type="module"></script>
+<script src="openings.js" type="module"></script>
 </body></html>
