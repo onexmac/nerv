@@ -2,6 +2,9 @@
    .sc-b, and the rules below read only those. Beyond the vvt frame it is always black (html, body); the frame's
    surface is the ground. --u is the pixel, set by the tower once it knows its size. */
 html, body { margin: 0; background: #000; }
+/* nothing in the app selects, so iOS never brings up its loupe or a callout on a long press, and no double tap zooms
+   (Marcos, 19 Dec: "the zoom lens of iOS was triggered while playing") */
+html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .sc { --held: #6ff3ff; }
 
 /* B: black for play and the title; pop-ups in Hunny's light colours (its paper and hunny themes: paper, hunny, line,
@@ -432,30 +435,37 @@ html, body { margin: 0; background: #000; }
 .sc-qlist { display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
 .sc-qstat, .sc-qkey { display: inline-flex; align-items: center; }
 
-/* ---- the loading screen (lib/sr-cubo/loader.ts), in pixels, four of the screen's to one of its own: Sr. Cubo over
-   the truck's gauge, on black, one group a touch above the middle (Marcos, 19 Dec: "Let's add a pixel loading screen
-   like the one from red queen but pixel for sr. Cubo"). Everything moves in steps, as the game does. */
-.sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); }
-.sc-ld-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 32px; padding-bottom: 2vh; box-sizing: border-box; animation: sc-ld-in 0.32s steps(4, end) 0.14s both; }
-.sc-ld-mark { position: relative; display: block; width: 132px; height: 72px; animation: sc-ld-bob 1.2s steps(1, end) infinite; }
-.sc-ld-mark > span { position: absolute; inset: 0; }
-.sc-ld-mark svg { display: block; width: 100%; height: 100%; }
-/* (he blinks: the open face goes for a moment as the shut one shows, at the same beat) */
-.sc-ld-o { animation: sc-ld-open 3.4s steps(1, end) infinite; }
-.sc-ld-b { visibility: hidden; animation: sc-ld-shut 3.4s steps(1, end) infinite; }
-/* the bar: a dark well in a steel frame with an edge round it, as the truck's gauge sits in the truck's steel; the
-   honey fill grows a whole pixel at a time, lit along its top, shaded along its foot (the screen wears .sc-b, so the
-   game's own tokens) */
-.sc-ld-bar { display: block; box-sizing: content-box; width: 160px; height: 12px; padding: 4px; background: var(--fr-cut);
-  box-shadow: 0 0 0 4px var(--fr), 0 0 0 8px var(--fr-edge); }
-.sc-ld-fill { display: block; width: 0; height: 12px; background: var(--honey);
-  box-shadow: inset 0 4px var(--honey-hi), inset 0 -4px var(--honey-lo); }
+/* ---- the loading screen (lib/sr-cubo/loader.ts), in pixels, four of the screen's to one of its own: on black, below
+   the middle, a warehouse belt across the whole screen, the packages riding it left to right a step at a time (Marcos,
+   19 Dec: "Lower the elements. Can we go a bit more interesting. But new idea, No loading just the packages moving from
+   left to right, no sr. Cubo"). It wears .sc-b, so the game's own tokens; everything moves in steps. */
+.sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); overflow: hidden;
+  --lu: 3px; --ld-room: #15161d; --ld-sil: #222430; --ld-sil-hi: #2d303e; --ld-lamp: var(--honey); }
+/* the window, centred a little below the middle; the room sits inside the frame's band (3 pixels, past a clamp of 2) */
+.sc-ld-stage { position: absolute; left: 50%; top: 60%; width: calc(var(--lu) * 98); height: calc(var(--lu) * 56);
+  transform: translate(-50%, -50%); animation: sc-ld-in 0.32s steps(4, end) 0.14s both; }
+.sc-ld-stage svg { position: absolute; display: block; }
+.sc-ld-room { position: absolute; left: calc(var(--lu) * 5); top: calc(var(--lu) * 3); width: calc(var(--lu) * 88); height: calc(var(--lu) * 50); overflow: hidden; }
+.sc-ld-back { left: 0; top: 0; }
+.sc-ld-frame { left: 0; top: 0; pointer-events: none; }
+.sc-ld svg .bk { fill: var(--ld-room); } .sc-ld svg .sl { fill: var(--ld-sil); } .sc-ld svg .sh { fill: var(--ld-sil-hi); }
+.sc-ld svg .lp { fill: var(--ld-sil-hi); } .sc-ld.sc-ld-lit svg .lp { fill: var(--ld-lamp); }
+/* the frame a shade lighter than the boards' steel, so it reads as a window on the black */
+.sc-ld svg .f { fill: var(--rim); } .sc-ld svg .h { fill: var(--fr-link); } .sc-ld svg .l { fill: var(--fr); }
+.sc-ld svg .c { fill: var(--fr-cut); } .sc-ld svg .k { fill: var(--mute); }
+/* the belt along the floor, seen from the side: a rim, a chain of links, rollers under it; it rolls a place a step */
+.sc-ld-belt { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--lu) * 6); background-color: var(--belt-lo);
+  background-image: linear-gradient(90deg, var(--fr-link) calc(var(--lu) * 2), var(--belt) 0), linear-gradient(90deg, var(--belt-hi) var(--lu), var(--belt-lo) 0);
+  background-size: calc(var(--lu) * 3) calc(var(--lu) * 2), calc(var(--lu) * 6) var(--lu);
+  background-position-y: var(--lu), calc(var(--lu) * 4); background-repeat: repeat-x;
+  box-shadow: inset 0 var(--lu) 0 var(--belt-rim); }
+/* the packages riding it, a place apart (a package and a gap of two), the first one out of sight on the left */
+.sc-ld-row { position: absolute; bottom: calc(var(--lu) * 6); left: calc(var(--lu) * -18); display: flex; gap: calc(var(--lu) * 2); }
+.sc-ld-pk { display: block; flex: none; width: calc(var(--lu) * 16); height: calc(var(--lu) * 18); }
+.sc-ld-pk svg { position: static; width: 100%; height: 100%; }
 .sc-ld.sc-ld-out .sc-ld-stage { animation: sc-ld-gone 0.3s steps(4, end) both; }
 .sc-ld.sc-ld-skip .sc-ld-stage { display: none; }
-@keyframes sc-ld-in { from { transform: scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sc-ld-gone { to { transform: scale(0.5); opacity: 0; } }
-@keyframes sc-ld-bob { 0% { transform: none; } 50% { transform: translateY(-4px); } }
-@keyframes sc-ld-open { 0%, 93% { visibility: visible; } 94% { visibility: hidden; } 98% { visibility: visible; } }
-@keyframes sc-ld-shut { 0%, 93% { visibility: hidden; } 94% { visibility: visible; } 98% { visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { .sc-ld-stage, .sc-ld.sc-ld-out .sc-ld-stage { animation-duration: 1ms; } .sc-ld-mark { animation: none; } }
+/* (it comes on and goes as the TV's line does: opening from a line across, folding back into one) */
+@keyframes sc-ld-in { from { transform: translate(-50%, -50%) scaleY(0.05); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+@keyframes sc-ld-gone { to { transform: translate(-50%, -50%) scaleY(0.05); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sc-ld-stage, .sc-ld.sc-ld-out .sc-ld-stage { animation-duration: 1ms; } }
