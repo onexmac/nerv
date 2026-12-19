@@ -439,22 +439,27 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
    the middle, a warehouse belt across the whole screen, the packages riding it left to right a step at a time (Marcos,
    19 Dec: "Lower the elements. Can we go a bit more interesting. But new idea, No loading just the packages moving from
    left to right, no sr. Cubo"). It wears .sc-b, so the game's own tokens; everything moves in steps. */
-.sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); overflow: hidden; }
-/* Weave's window, a little below the middle, its layers laid where loader-art.ts says: the window, the belt's sliding
-   slats and links, the packages, the housings over them, the rollers' hubs and the lamp's lit bulb */
-.sc-ld-stage { position: absolute; left: 50%; top: 60%; overflow: hidden; transform: translate(-50%, -50%); animation: sc-ld-in 0.32s steps(4, end) 0.14s both; }
-.sc-ld-stage > * { position: absolute; display: block; }
-.sc-ld-bg, .sc-ld-fg { left: 0; top: 0; width: 100%; height: 100%; }
-.sc-ld-band { background-repeat: repeat-x; }
-.sc-ld-row { left: 0; width: 100%; height: 36px; }
-.sc-ld-hub { transition: none; }
-.sc-ld[data-r="1"] .sc-ld-hub { transform: rotate(90deg); } .sc-ld[data-r="2"] .sc-ld-hub { transform: rotate(180deg); }
-.sc-ld[data-r="3"] .sc-ld-hub { transform: rotate(270deg); }
-.sc-ld-bulb { visibility: hidden; } .sc-ld.sc-ld-lit .sc-ld-bulb { visibility: visible; }
-/* the packages, two of the screen's pixels to theirs; Sr. Cubo two places wide */
-.sc-ld-pk { position: absolute; top: 0; display: block; width: 32px; height: 36px; }
-.sc-ld-pk.sc-ld-cubo { width: 66px; }
-.sc-ld-pk svg { display: block; width: 100%; height: 100%; }
+.sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); overflow: hidden; --u: 3px; --dim: 1; }
+/* the name over the order slip's tray on its side, a little below the middle */
+.sc-ld-stage { position: absolute; left: 50%; top: 58%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 10);
+  transform: translate(-50%, -50%); animation: sc-ld-in 0.32s steps(4, end) 0.14s both; }
+/* SEÑOR CUBO in the title's letters, two of the screen's pixels to theirs, a word gap apart, on one line */
+.sc-ld-name { display: flex; gap: calc(var(--u) * 5); }
+.sc-ld-name { align-items: flex-end; }
+.sc-ld-name .sc-px { width: calc(2px * var(--pw)); height: calc(2px * var(--ph)); }
+/* the tray, as the truck's, its honey clamps on its ends; the belt five places long, its arrows the warehouse's,
+   pointing right */
+.sc-ld-gear { position: relative; display: flex; align-items: center; }
+.sc-ld-clamp { position: relative; z-index: 1; width: calc(var(--u) * 3); height: calc(var(--u) * 10); margin: 0 calc(var(--u) * -1);
+  background: linear-gradient(var(--honey-hi) 0 var(--u), var(--honey) 0 calc(100% - var(--u)), var(--honey-lo) 0); box-shadow: 0 0 0 var(--u) var(--honey-sh); }
+.sc-ld-belt { position: relative; display: block; width: calc(var(--u) * 100); height: calc(var(--u) * 20); overflow: hidden; background-color: var(--belt);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 20' shape-rendering='crispEdges'%3E%3Crect x='2' y='4' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='2' y='13' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='3' y='12' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='4' y='11' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='5' y='10' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='7' y='8' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23121318'/%3E%3Crect x='2' y='15' width='1' height='1' fill='%23121318'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23121318'/%3E%3Crect x='3' y='15' width='1' height='1' fill='%23121318'/%3E%3Crect x='4' y='8' width='1' height='1' fill='%23121318'/%3E%3Crect x='4' y='14' width='1' height='1' fill='%23121318'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%23121318'/%3E%3Crect x='5' y='13' width='1' height='1' fill='%23121318'/%3E%3Crect x='6' y='12' width='1' height='1' fill='%23121318'/%3E%3Crect x='7' y='11' width='1' height='1' fill='%23121318'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='2' y='14' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='3' y='13' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='3' y='14' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='4' y='12' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='4' y='13' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='5' y='8' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='5' y='11' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='5' y='12' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='6' y='8' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='6' y='10' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='6' y='11' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='7' y='9' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%234a4e62'/%3E%3C/svg%3E");
+  background-size: calc(var(--u) * 9) calc(var(--u) * 20);
+  box-shadow: inset 0 var(--u) 0 var(--belt-rim), inset 0 calc(var(--u) * -1) 0 var(--belt-lo); }
+.sc-ld-row { position: absolute; inset: 0; }
+.sc-ld-row .sc-chip { transform: none; }
+.sc-ld-row .sc-chip.sc-ld-cubo { width: calc(var(--u) * 33); margin-left: calc(var(--u) * 2); }
+.sc-ld-row .sc-chip.sc-ld-cubo svg { width: 100%; }
 .sc-ld.sc-ld-out .sc-ld-stage { animation: sc-ld-gone 0.3s steps(4, end) both; }
 .sc-ld.sc-ld-skip .sc-ld-stage { display: none; }
 /* (it comes on and goes as the TV's line does: opening from a line across, folding back into one) */

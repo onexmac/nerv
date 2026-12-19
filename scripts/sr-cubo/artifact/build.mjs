@@ -22,8 +22,6 @@ const ld = await esbuild.build({
   resolveExtensions: [".ts", ".js"], nodePaths: [path.join(ROOT, "node_modules")],
 });
 const { loaderHtml, LOADER_JS } = await import("data:text/javascript;base64," + Buffer.from(ld.outputFiles[0].text).toString("base64"));
-// its layers (Weave's window, cut by scripts/sr-cubo/weave/cut-loader.py) ride in the page as data
-const ldArt = (f) => `data:image/${f.endsWith(".webp") ? "webp" : "png"};base64,` + fs.readFileSync(path.join(ROOT, "public/kit/sr-cubo/loader", f)).toString("base64");
 // the app's changelog rides in the page, escaped to plain ASCII, as The Cubes' does (docs/changelog.md, "Artifacts")
 const logFile = path.join(ROOT, "app/(sr-cubo)/kit/sr-cubo/CHANGELOG.md");
 const log = fs.existsSync(logFile) ? fs.readFileSync(logFile, "utf8") : "";
@@ -39,7 +37,7 @@ const SEARCH = "A puzzle toy: a tower of coloured squares with three smiling Sr.
 <meta name="claude:search" content="${SEARCH}">
 <style>${css}</style>
 <body>
-${loaderHtml(3000, ldArt)}
+${loaderHtml(3000)}
 <script>${LOADER_JS}</script>
 <script>window.SC_CHANGELOG = ${logJs};</script>
 <script>${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>

@@ -1,2 +1,0 @@
-// Where the loading screen's layers sit, in the screen's px (written by scripts/sr-cubo/weave/cut-loader.py).
-export const ART = {"w": 330, "h": 181.06, "top": 135.32, "belt": {"x": 26.73, "w": 276.8}, "slats": {"y": 132.23, "h": 8.74, "tile": 8.22, "at": 57.57}, "links": {"y": 142.0, "h": 3.08, "tile": 8.87, "at": 127.48}, "hub": {"size": 7.71, "y": 148.81, "xs": [44.14, 60.91, 77.68, 94.45, 111.22, 127.99, 144.76, 161.53, 178.3, 195.07, 211.84, 228.61, 245.38, 262.15, 278.92]}, "bulb": {"x": 160.63, "y": 55.13, "w": 8.48, "h": 4.37}} as const;
