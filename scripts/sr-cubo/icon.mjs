@@ -16,7 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const OUT = path.resolve(process.argv[2] ?? ".labs/sr-cubo");
 const require = createRequire(import.meta.url);
 const bundled = await build({ entryPoints: [path.join(ROOT, "lib/sr-cubo/skins.ts")], bundle: true, format: "esm", write: false, platform: "node" });
-const { iconSvg, ICON } = await import("data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].text).toString("base64"));
+const { iconSvg, ICON, iosRect } = await import("data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].text).toString("base64"));
 // (apple-icon goes to iOS square, to its own mask; icon.png, which no one masks, has the curve drawn in, in vector)
 const svg = iconSvg(false, ICON.drop, 0, ICON.look), round = iconSvg(true, ICON.drop, 0, ICON.look);
 // (the one iOS puts on a home screen: 1020, seventeen to each of the icon's pixels. His border is one colour all round
@@ -40,14 +40,16 @@ await b.close();
 
 // the preview: the icon as iOS masks it, large, and on a home screen row at its real size; the raw square beside
 const uri = "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64");
+// (the previews cut the icon as iOS does, with its continuous corners, never a CSS radius, which is a circle)
+const MASK = `url("data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><path d="${iosRect(0, 0, 60, 60, 60 * 0.2237)}"/></svg>`).toString("base64")}") 0 0/100% 100%`;
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sr. Cubo icon</title><style>
 html,body{margin:0;background:#000;color:#e0e7f4;font:600 13px/1.3 -apple-system,system-ui,sans-serif}
 .page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:48px 16px;box-sizing:border-box}
-.big{width:min(72vw,320px);aspect-ratio:1;border-radius:22.37%;background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated;box-shadow:0 0 0 1px #22232b}
+.big{width:min(72vw,320px);aspect-ratio:1;-webkit-mask:${MASK};mask:${MASK};background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated}
 .row{display:flex;gap:22px;align-items:flex-start}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;width:64px}
-.app i{width:60px;height:60px;border-radius:22.37%;background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated}
+.app i{width:60px;height:60px;-webkit-mask:${MASK};mask:${MASK};background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated}
 .raw{width:128px;aspect-ratio:1;background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated;opacity:.9}
 .lab{color:#8a8ea0;font-weight:500}
 </style></head><body><div class="page">
