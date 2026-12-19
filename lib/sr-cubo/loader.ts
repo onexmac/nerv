@@ -1,14 +1,16 @@
 // Sr. Cubo's loading screen, in pixels (Marcos, 19 Dec: "Let's add a pixel loading screen like the one from red queen
 // but pixel for sr. Cubo", then "Lower the elements. Can we go a bit more interesting. But new idea, No loading just
 // the packages moving from left to right, no sr. Cubo", then, with a game's cover for its look, "Not like that the
-// loading more like this", and "we need gates like the ref I showed you, from where the packages come and go"). Below
+// loading more like this", and "we need gates like the ref I showed you, from where the packages come and go", then "it's more like just a
+// clever hole and the frame as a dent"). Below
 // the middle of the black screen, a small window in the boards' steel frame looks into the warehouse: a rail along the ceiling with two claws hanging from it, a rack of boxes at
-// the back, a lamp, all in one dark tone, and along the floor a belt that comes in through a gate on the left and
-// goes out through one on the right, its chain riding a row of rollers that turn a full
-// turn with each step (Marcos: "a way to convey spinning rollers below the conveyor belt"), each gate a dark mouth under a striped lintel that runs on through the frame; on it the game's packages ride left to right the way a
+// the back, a lamp, all in one dark tone, and along the floor a belt that comes in through a hole in the frame's
+// left side and goes out through one in its right: there the frame dents outward round the belt, a pocket of the room,
+// and the packages slip in and out of a dark slot in its wall. The chain riding a row of rollers that turn a full
+// turn with each step (Marcos: "a way to convey spinning rollers below the conveyor belt"); on it the game's packages ride left to right the way a
 // row moves in the game: a step at a time, a place each, with a little jolt, three steps and a rest. The claws clack a
 // pixel with each step and the lamp blinks on the rest. A new package comes on at the left as one goes off at the
-// right, now and then with an empty place: they come out of the left gate and go into the right one. No bar, no count: it simply runs until the game is up.
+// right, now and then with an empty place: they come out of the left hole and go into the right one. No bar, no count: it simply runs until the game is up.
 //
 // It is in the page's first paint (the markup and this script go into the HTML; its look is in tower.css), so it shows
 // before the game's code has come. When the game says it is up (tower.ts: "sc-ready") the belt finishes its step, the
@@ -20,9 +22,10 @@ import { LOOK, type Square } from "./skins";
 export const LD_PX = 3, LD_PLACE = 18;
 const KINDS: Square[] = ["red", "orange", "yellow", "green", "blue", "pink"];
 /** The room inside the window, the frame's band and the clamps at its sides, in the loader's pixels. */
-const RW = 88, RH = 50, F = 3, E = 4, BELT = 9;
-/** A gate: its width, its top (the lintel's), the lintel's depth, its post. */
-const GW = 8, GT = 20, GL = 3, GP = 2;
+const RW = 88, RH = 50, F = 3, BELT = 9;
+/** How far the frame dents out round the holes, and the pocket inside it: from a pixel over a package's top down to
+ *  the belt's chain, which runs out through it (the rollers stay in). */
+const D = 5, PT = RH - BELT - 19, PB = RH - BELT + 3;
 
 const r = (x: number, y: number, w: number, h: number, c: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${c}"/>`;
 const svg = (w: number, h: number, body: string, cls: string) =>
@@ -51,17 +54,6 @@ function room() {
   return svg(RW, RH, s, "sc-ld-back");
 }
 
-/** The gates the belt runs through, over the packages: a dark mouth with its flaps, a post on the room's side, a lintel
- *  striped in honey. The left one at the room's left (mirror false), the right one at its right. */
-function gate(right: boolean) {
-  const x0 = right ? RW - GW : 0, post = right ? x0 : x0 + GW - GP, mouth = right ? x0 + GP : x0, foot = RH - BELT;
-  let s = r(mouth, GT, GW - GP, foot - GT, "c");
-  for (let x = mouth + 1; x < mouth + GW - GP; x += 2) s += r(x, GT + GL, 1, foot - GT - GL - 2, "sl");
-  s += r(post, GT, GP, foot - GT, "f") + r(right ? post : post + GP - 1, GT + GL, 1, foot - GT - GL, right ? "h" : "l");
-  for (let y = 0; y < GL; y++) for (let x = 0; x < GW; x++) s += r(x0 + x, GT + y, 1, 1, (x + (right ? GL - y : y)) % 4 < 2 ? "hz" : "hd");
-  s += r(x0, GT + GL, GW, 1, "l");
-  return s;
-}
 /** The rollers under the chain, a place apart in sixes: round, lit on top, a hub, and a spoke in each of its four
  *  turns (s0 up, then right, down, left: the way a belt moving right turns them), the script showing one at a time. */
 function rollers() {
@@ -75,35 +67,41 @@ function rollers() {
   return svg(RW, 5, s, "sc-ld-rollers");
 }
 
-const gates = () => svg(RW, RH, gate(false) + gate(true), "sc-ld-gates");
-
-/** The window's frame: the boards' steel band, lit along its top, shaded along its foot, a cut line round the room,
- *  vents in its top, bolts in its corners, and the gates' housings, which carry their mouths on through the band. */
+/** The window's frame: the boards' steel band, lit along its top and left, shaded along its foot and right, a cut line
+ *  round the room; vents in its top and bolts in its corners. At the floor it dents out on both sides round the belt
+ *  and its packages, a bracket of band, and the dent's wall has the hole the packages go through: a dark slot from the belt up to a package's height. */
 function frame() {
-  const W = RW + 2 * F, H = RH + 2 * F, ow = W + 2 * E;
-  let s = `<path class="f" fill-rule="evenodd" d="M${E + 1} 0H${E + W - 1}V1H${E + W}V${H - 1}H${E + W - 1}V${H}H${E + 1}V${H - 1}H${E}V1H${E + 1}Z`
-    + `M${E + F} ${F}V${F + RH}H${E + F + RW}V${F}Z"/>`;
-  s += r(E + 1, 0, W - 2, 1, "h") + r(E, 1, 1, H - 2, "h") + r(E + 1, H - 1, W - 2, 1, "l") + r(E + W - 1, 1, 1, H - 2, "l");
-  // the cut line round the room
-  s += r(E + F - 1, F - 1, RW + 2, 1, "c") + r(E + F - 1, F + RH, RW + 2, 1, "c") + r(E + F - 1, F, 1, RH, "c") + r(E + F + RW, F, 1, RH, "c");
+  const W = RW + 2 * F, H = RH + 2 * F, ow = W + 2 * D, pt = F + PT, pb = F + PB, rb = F + RH, x0 = D + F, x1 = D + F + RW;
+  const t = pt - F, u = pb + F, R = D + W;
+  const poly = (pts: number[][]) => "M" + pts.map(([x, y]) => `${x} ${y}`).join("L") + "Z";
+  let s = `<path class="f" fill-rule="evenodd" d="${poly([[D + 1, 0], [R - 1, 0], [R - 1, 1], [R, 1], [R, t], [ow - 1, t], [ow - 1, t + 1], [ow, t + 1], [ow, u - 1], [ow - 1, u - 1], [ow - 1, u],
+    [R, u], [R, H - 1], [R - 1, H - 1], [R - 1, H], [D + 1, H], [D + 1, H - 1], [D, H - 1], [D, u], [1, u], [1, u - 1], [0, u - 1], [0, t + 1], [1, t + 1], [1, t], [D, t], [D, 1], [D + 1, 1]])}`
+    + `${poly([[x0, F], [x1, F], [x1, pt], [ow - F, pt], [ow - F, pb], [x1, pb], [x1, rb], [x0, rb], [x0, pb], [F, pb], [F, pt], [x0, pt]])}"/>`;
+  // light on the top edges and the left, shade on the feet and the right
+  s += r(D + 1, 0, W - 2, 1, "h") + r(D, 1, 1, t - 1, "h") + r(D, u, 1, H - 1 - u, "h") + r(1, t, D, 1, "h") + r(R, t, D - 1, 1, "h") + r(0, t + 1, 1, u - t - 2, "h");
+  s += r(D + 1, H - 1, W - 2, 1, "l") + r(R - 1, 1, 1, t - 1, "l") + r(R - 1, u, 1, H - 1 - u, "l") + r(1, u - 1, D, 1, "l") + r(R, u - 1, D - 1, 1, "l") + r(ow - 1, t + 1, 1, u - t - 2, "l");
+  // the cut line round the room and its pockets
+  s += r(x0 - 1, F - 1, RW + 2, 1, "c") + r(x0 - 1, rb, RW + 2, 1, "c");
+  for (const [a, b] of [[F, t], [pb, rb - pb]]) s += r(x0 - 1, a, 1, b, "c") + r(x1, a, 1, b, "c");
+  for (const y of [pt - 1, pb]) s += r(F - 1, y, D + 1, 1, "c") + r(x1, y, D + 1, 1, "c");
+  // the holes: a dark slot in each dent's wall, from the chain up to a package's height
+  s += r(F - 2, pt, 2, pb - pt, "e") + r(ow - F, pt, 2, pb - pt, "e");
   // vents in the top band, bolts in the corners
-  for (let i = 0; i < 6; i++) s += r(E + W / 2 - 11 + i * 4, 1, 2, 1, "c");
-  for (const [x, y] of [[E + 1, 1], [E + W - 2, 1], [E + 1, H - 2], [E + W - 2, H - 2]]) s += r(x, y, 1, 1, "k");
-  // the gates' housings, out through the band at the floor: a lintel striped as the gate's, the mouth running on
-  const hy = F + GT, hb = F + RH - BELT, hw = E + F;
-  for (const right of [false, true]) {
-    const x0 = right ? ow - hw : 0, m = right ? x0 : x0 + 1;
-    s += r(x0, hy - 1, hw, hb - hy + 2, "f") + r(x0, hy - 1, hw, 1, "h") + r(x0, hb, hw, 1, "l") + r(m, hy + GL, hw - 1, hb - hy - GL, "c");
-    for (let y = 0; y < GL; y++) for (let x = 0; x < hw; x++) s += r(x0 + x, hy + y, 1, 1, (x + (right ? GL - y : y)) % 4 < 2 ? "hz" : "hd");
-    s += r(x0, hy + GL, hw, 1, "l");
-  }
+  for (let i = 0; i < 6; i++) s += r(D + W / 2 - 11 + i * 4, 1, 2, 1, "c");
+  for (const [x, y] of [[D + 1, 1], [D + W - 2, 1], [D + 1, H - 2], [D + W - 2, H - 2]]) s += r(x, y, 1, 1, "k");
   return svg(ow, H, s, "sc-ld-frame");
+}
+
+/** The room's outline, in the screen's pixels: the window, and a pocket out into each dent. */
+function roomClip() {
+  const p = (x: number, y: number) => `${x * LD_PX}px ${y * LD_PX}px`, R = D + RW, O = RW + 2 * D;
+  return `polygon(${[p(D, 0), p(R, 0), p(R, PT), p(O, PT), p(O, PB), p(R, PB), p(R, RH), p(D, RH), p(D, PB), p(0, PB), p(0, PT), p(D, PT)].join(",")})`;
 }
 
 /** The loading screen's markup. hold (eva01's bench, never the app): the least it stays up, in ms, so the lab shows it. */
 export function loaderHtml(hold = 0) {
   return `<div class="sc-ld sc-b" id="scLd" data-r="0" role="progressbar" aria-label="Loading Sr. Cubo"${hold ? ` data-hold="${hold}"` : ""}>`
-    + `<div class="sc-ld-stage"><div class="sc-ld-room">${room()}<div class="sc-ld-row"></div>${gates()}<div class="sc-ld-belt">${rollers()}</div></div>${frame()}</div>`
+    + `<div class="sc-ld-stage"><div class="sc-ld-room" style="clip-path:${roomClip()}">${room()}<div class="sc-ld-row"></div><div class="sc-ld-belt">${rollers()}</div></div>${frame()}</div>`
     + `<div class="sc-ld-kinds" hidden>${KINDS.map((k) => `<i>${LOOK.square(k)}</i>`).join("")}</div></div>`;
 }
 
@@ -116,7 +114,7 @@ hold=+(g.getAttribute('data-hold')||0),beat=0,roll=0,last=0,timer=0;
 function pk(){var e=document.createElement('i');e.className='sc-ld-pk';
 if(last>=0&&Math.random()<0.25){last=-1;return e;}
 var k;do{k=Math.random()*kinds.length|0}while(k===last&&kinds.length>1);last=k;e.innerHTML=kinds[k].innerHTML;return e;}
-for(var i=0;i<${Math.ceil(RW / LD_PLACE) + 2};i++)row.appendChild(pk());
+for(var i=0;i<${Math.ceil((RW + 2 * D) / LD_PLACE) + 2};i++)row.appendChild(pk());
 // a step: the row and the belt move a place right together, jolting a pixel up on the way, in whole pixels; the claws clack
 function step(){if(!row.animate)return;
 var a=row.animate([{transform:'translate(0,0)'},{transform:'translate('+P/2+'px,-'+U+'px)'},{transform:'translate('+P+'px,0)'}],{duration:220,easing:'steps(3,end)'});

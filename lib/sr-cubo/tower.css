@@ -441,26 +441,26 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
    left to right, no sr. Cubo"). It wears .sc-b, so the game's own tokens; everything moves in steps. */
 .sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); overflow: hidden;
   --lu: 3px; --ld-room: #15161d; --ld-sil: #222430; --ld-sil-hi: #2d303e; --ld-lamp: var(--honey); }
-/* the window, centred a little below the middle; the room sits inside the frame's band (3 pixels, past the gates' housings, 4 out) */
-.sc-ld-stage { position: absolute; left: 50%; top: 60%; width: calc(var(--lu) * 102); height: calc(var(--lu) * 56);
+/* the window, centred a little below the middle; the room sits inside the frame's band (3 pixels), reaching out into the frame's dents (5 each side), where the backdrop's own colour fills it */
+.sc-ld-stage { position: absolute; left: 50%; top: 60%; width: calc(var(--lu) * 104); height: calc(var(--lu) * 56);
   transform: translate(-50%, -50%); animation: sc-ld-in 0.32s steps(4, end) 0.14s both; }
 .sc-ld-stage svg { position: absolute; display: block; }
-.sc-ld-room { position: absolute; left: calc(var(--lu) * 7); top: calc(var(--lu) * 3); width: calc(var(--lu) * 88); height: calc(var(--lu) * 50); overflow: hidden; }
-.sc-ld-back { left: 0; top: 0; }
-.sc-ld-frame, .sc-ld-gates { left: 0; top: 0; pointer-events: none; }
+.sc-ld-room { position: absolute; left: calc(var(--lu) * 3); top: calc(var(--lu) * 3); width: calc(var(--lu) * 98); height: calc(var(--lu) * 50); overflow: hidden; background: var(--ld-room); }
+.sc-ld-back { left: calc(var(--lu) * 5); top: 0; }
+.sc-ld-frame { left: 0; top: 0; pointer-events: none; }
 .sc-ld svg .bk { fill: var(--ld-room); } .sc-ld svg .sl { fill: var(--ld-sil); } .sc-ld svg .sh { fill: var(--ld-sil-hi); }
 .sc-ld svg .lp { fill: var(--ld-sil-hi); } .sc-ld.sc-ld-lit svg .lp { fill: var(--ld-lamp); }
 /* the frame a shade lighter than the boards' steel, so it reads as a window on the black */
 .sc-ld svg .f { fill: var(--rim); } .sc-ld svg .h { fill: var(--fr-link); } .sc-ld svg .l { fill: var(--fr); }
 .sc-ld svg .c { fill: var(--fr-cut); } .sc-ld svg .k { fill: var(--mute); }
-.sc-ld svg .hz { fill: var(--honey); } .sc-ld svg .hd { fill: var(--honey-sh); }
+.sc-ld svg .e { fill: var(--fr-edge); }
 /* the belt along the floor, seen from the side: a rim, a chain of links that rolls a place a step, and under it a row
    of rollers, each turning a full turn a step (the script shows one spoke at a time) */
 .sc-ld-belt { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--lu) * 9); background-color: var(--belt-lo);
   background-image: linear-gradient(90deg, var(--fr-link) calc(var(--lu) * 2), var(--belt) 0);
   background-size: calc(var(--lu) * 3) calc(var(--lu) * 2); background-position-y: var(--lu); background-repeat: repeat-x;
   box-shadow: inset 0 var(--lu) 0 var(--belt-rim); }
-.sc-ld-rollers { left: 0; top: calc(var(--lu) * 4); }
+.sc-ld-rollers { left: calc(var(--lu) * 5); top: calc(var(--lu) * 4); }
 .sc-ld svg .rb { fill: var(--fr-hi); } .sc-ld svg .rh { fill: var(--fr-link); } .sc-ld svg .rl { fill: var(--belt); }
 .sc-ld svg .rk { fill: var(--belt-lo); } .sc-ld svg .rs { fill: var(--mute); }
 .sc-ld-rollers .s0, .sc-ld-rollers .s1, .sc-ld-rollers .s2, .sc-ld-rollers .s3 { display: none; }
