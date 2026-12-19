@@ -269,6 +269,31 @@ export const LOOK = cubes;
  * drawn in by that gap (harmonics: the same centre, R − P), its rows running out to that curve, its stairs the
  * outline, its bevels following them in.
  */
+/** iOS's corner: not a quarter circle but its continuous curve, which starts bending 1.53 radii from the corner and
+ * eases in and out of the straight edges (UIKit's continuous corners, the shape iOS masks an app icon with; points from
+ * PaintCode's reconstruction, in radii, from a corner's vertical edge to its horizontal one). Every curve on the icon
+ * is drawn with it, so his outline, his corners and the light in them follow the mask iOS cuts him with (Marcos, 19
+ * Dec: "The radius you made for Sr. Cubo icon don't match iOS. Redo. Don't leave loose ends again"). */
+const IOS_K: [number, number][] = [[0, 1.52866483], [0, 1.08849299], [0, 0.86840701], [0.065496, 0.66993397], [0.074911, 0.63149399],
+  [0.16906001, 0.37282401], [0.37282401, 0.16906001], [0.63149399, 0.074911], [0.86840701, 0], [1.08849299, 0], [1.52866483, 0]];
+export const IOS_SPAN = IOS_K[0][1];
+const fx = (n: number) => +n.toFixed(3);
+/** One corner, as path commands from the point the path stands on, which must be the corner's first: `at(a, b)` places
+ * the point a radii in from the corner's vertical edge and b in from its horizontal one; `fromSide` runs from the
+ * vertical edge to the horizontal one, else the other way round. */
+export function iosCorner(at: (a: number, b: number) => [number, number], fromSide: boolean) {
+  const q = (fromSide ? IOS_K : IOS_K.map(([a, b]) => [b, a] as [number, number])).map(([a, b]) => at(a, b).map(fx).join(" "));
+  return `C${q[1]} ${q[2]} ${q[3]}L${q[4]}C${q[5]} ${q[6]} ${q[7]}C${q[8]} ${q[9]} ${q[10]}`;
+}
+/** A rectangle with iOS's corners of radius r, as a path, clockwise from the top edge. */
+export function iosRect(x: number, y: number, w: number, h: number, r: number) {
+  r = Math.min(r, Math.min(w, h) / 2 / IOS_SPAN);
+  const s = IOS_SPAN * r, R = x + w, B = y + h;
+  return `M${fx(x + s)} ${fx(y)}H${fx(R - s)}` + iosCorner((a, b) => [R - a * r, y + b * r], false)
+    + `V${fx(B - s)}` + iosCorner((a, b) => [R - a * r, B - b * r], true)
+    + `H${fx(x + s)}` + iosCorner((a, b) => [x + a * r, B - b * r], false)
+    + `V${fx(y + s)}` + iosCorner((a, b) => [x + a * r, y + b * r], true) + "Z";
+}
 /** How far the icon's highlight line drops at its ends, in the icon's pixels. */
 export const ICON_DROP = 3;
 /** The app's icon as it ships (0.9.9): his own white, flat, his border round him, a deeper top, the light at his top
@@ -296,36 +321,28 @@ export function iconSvg(round = false, drop = ICON_DROP, rim = 0, look: { k?: Sh
   const line = `M${o} ${Y + drop}A${R} ${drop} 0 0 1 ${o + R} ${Y}H${N - o - R}A${R} ${drop} 0 0 1 ${N - o} ${Y + drop}`;
   let front = `<rect width="${N}" height="${N}" fill="${k.M}"/>`;
   if (at) { front = '<g shape-rendering="crispEdges">'; for (let y = 0; y < N; y++) front += runs(N, y, (x) => at(x, y)); front += "</g>"; }
-  let pix = front
-    + `<path d="${line}V0H${o}Z" fill="${glow ? glow.top : k.L}"/>`
-    + `<path d="${line}" fill="none" stroke="${glow ? "#ffffff" : k.H}" stroke-width="1"/>`;
-  // shine: the light on his edges, as his pixel cube catches it. In its rows 1 to 6 the pixel just
-  // inside his outline is white at each top corner, stays white down the side through the line where top meets front,
-  // then goes to light and back into the front, while the top's own edge stays light: the corners are where the slab's
-  // rounded edge turns toward the light. Drawn here as one white line hugging the inside of his curve, from where the
-  // curve starts on top, round it and down each side, fading out below the line, so he reads as a tablet, a slab with
-  // rounded edges (Marcos, 19 Dec: "it has to look like a tablet, also the pixel version has like some growing white
-  // highlight at the corners")
+  // shine: the light on his edges, as his pixel cube catches it. In its rows 1 to 6 the pixel just inside his outline is
+  // white at each top corner and stays white down the side through the line where top meets front, while the top's own
+  // edge stays light: the corners are where the slab's rounded edge turns toward the light, so he reads as a tablet
+  // (Marcos, 19 Dec: "it has to look like a tablet, also the pixel version has like some growing white highlight at the
+  // corners"). As Marcos drew it ("All within my sketch, white", "Smooth radius", "Not exactly try to infer what I'm
+  // trying to draw"): each top corner white, from his top down the side to the front's corner; the top's light laid
+  // over it ending in a smaller corner of its own; the line over both. Every corner is iOS's: the front's has his
+  // radius, flush with his sides ("Does these two radiuses match?"); the top light's is set in half his radius from his
+  // side, so by harmonics half his radius, the least it may be, and the line cuts its foot.
+  const topLight = glow ? glow.top : k.L, sh = glow ? "#ffffff" : k.H;
+  let pix = front, light = `<path d="${line}V0H${o}Z" fill="${topLight}"/>`;
   if (look.shine) {
-    // (one white shape at each top corner, as Marcos drew it, 19 Dec: "All within my sketch, white", "Smooth radius",
-    // "Not exactly try to infer what I'm trying to draw". Above the line the corner of the top is white inside a
-    // smaller rounded corner of its own, from where his curve starts on top round and straight down to the line; below
-    // it the white runs from the line down the side in one smooth fillet to a point, the line joining the two)
-    // (Marcos, 19 Dec: "Does these two radiuses match?": they didn't, the fillet was a stretched curve; now it is
-    // his own corner again, the same radius, sitting on the line: a true arc from the side up to where it lies flat
-    // under the line)
-    const sh = glow ? "#ffffff" : k.H, f = (n: number) => +n.toFixed(2), lb = Y + 0.5, cy = lb + R;
-    const lineY = (x: number) => Y + drop - drop * Math.sqrt(Math.max(0, 1 - ((x - o - R) / R) ** 2));
-    const jx = o + 5.7, mx = (jx + o + R) / 2;
-    const corner = (m: number) => {
-      const X = (x: number) => f(m < 0 ? N - x : x), sw = m < 0 ? 1 : 0;
-      return `M${X(o + R)} ${o}A${R} ${R} 0 0 ${sw} ${X(o)} ${f(o + R)}V${f(cy)}`
-        + `A${R} ${R} 0 0 ${1 - sw} ${X(o + R)} ${f(lb)}`
-        + `L${X(o + R)} ${f(Y - 0.5)}L${X(mx)} ${f(lineY(mx) - 0.5)}L${X(jx)} ${f(lineY(jx) - 0.5)}V${f(o + 6)}`
-        + `C${X(jx)} ${f(o + 2.5)} ${X(jx + 3)} ${f(o + 0.2)} ${X(o + R)} ${o}Z`;
+    const f = (n: number) => +n.toFixed(2), lb = Y + 0.5, r2 = R / 2, jx = o + R - r2;
+    const wedge = (m: number) => {
+      const P2 = (x: number, y: number): [number, number] => [m < 0 ? N - x : x, y];
+      const [x0] = P2(o, 0), [x1] = P2(o + IOS_SPAN * R, 0);
+      return `M${f(x0)} ${o}H${f(x1)}V${f(lb)}` + iosCorner((a, b) => P2(o + a * R, lb + b * R), false) + "Z";
     };
-    pix += `<path d="${corner(1)}${corner(-1)}" fill="${sh}"/>`;
+    pix += `<path d="${wedge(1)}${wedge(-1)}" fill="${sh}"/>`;
+    light = `<clipPath id="sc-icon-t"><path d="${iosRect(jx, o, N - 2 * jx, N, r2)}"/></clipPath><g clip-path="url(#sc-icon-t)">${light}</g>`;
   }
+  pix += light + `<path d="${line}" fill="none" stroke="${sh}" stroke-width="1"/>`;
   // (his face flat: the ink alone, no light cheeks under his eyes that read as shading: Marcos, 19 Dec, "Still has the
   // app icon with the face with shadows")
   pix += '<g shape-rendering="crispEdges">'
@@ -340,10 +357,10 @@ export function iconSvg(round = false, drop = ICON_DROP, rim = 0, look: { k?: Sh
   // then him on it in his own box (above). One colour all round the edge, as iOS 26 needs (rim, above). (Marcos, 19
   // Dec: "Also can we have the border?", "Vector border")
   if (o) {
-    pix = `<rect width="${N}" height="${N}" fill="${k.D}"/><clipPath id="sc-icon-b"><rect x="${o}" y="${o}" width="${M}" height="${M}" rx="${R}"/></clipPath>`
+    pix = `<rect width="${N}" height="${N}" fill="${k.D}"/><clipPath id="sc-icon-b"><path d="${iosRect(o, o, M, M, R)}"/></clipPath>`
       + `<g clip-path="url(#sc-icon-b)">${pix}</g>`;
   }
-  const body = round ? `<clipPath id="sc-icon-r"><rect width="${N}" height="${N}" rx="${C}"/></clipPath><g clip-path="url(#sc-icon-r)">${pix}</g>` : pix;
+  const body = round ? `<clipPath id="sc-icon-r"><path d="${iosRect(0, 0, N, N, C)}"/></clipPath><g clip-path="url(#sc-icon-r)">${pix}</g>` : pix;
   return svg(N, N, body, false).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" `);
 }
 

@@ -67,6 +67,10 @@ From the lab, before the first push:
   screen, never just un-hiding the screen ("Tapping title screen in the menu doesn't take me there").
 - **0.8.2** The details are for the boards and the cards inside the menus, never the menus' own borders: the menus
   stay soft ("I don't want the ui to feel that mechanical, board ok, not menus").
+- **1.0.1** Every curve on the icon is iOS's continuous corner, never a circle: iOS masks an app icon with a curve
+  that starts bending 1.53 radii from the corner, so a circle inside it leaves the outline thicker on the turn. The
+  outline, his corners and the light's corners use the same curve (`iosRect`, `iosCorner` in skins.ts), and the
+  previews cut the icon with it too, never a CSS radius ("The radius you made for Sr. Cubo icon don't match iOS").
 - **0.9.9** A cubo's face always sits low on its front, on the icon too: a deeper top never moves it. Asked whether
   it was where it ought to be, the answer was yes; centring it was wrong ("What!? Cubo face always sits lower").
 - **0.9.9** On the icon the border comes first and he is drawn inside it, his corners the icon's curve less the
@@ -78,6 +82,18 @@ From the lab, before the first push:
   I just need the shadow to be gone").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.0.1 · 2026-12-19 16:35
+
+**Claude:** The icon's corners now speak iOS. The circles are gone; every curve on Sr. Cubo is the same continuous corner iOS cuts him with, so his outline is the same width all the way round.
+
+Bug reported by Marcos, 19 Dec: "Mmmm you are kinda clumsy sometimes. The radius you made for Sr. Cubo icon don't match iOS. Redo. Don't leave loose ends again."
+
+- Cause: his outline, his corners and the light in them were quarter circles, but iOS masks an app icon with its continuous corner, which starts bending 1.53 radii from the corner and eases in and out of the edges. Inside that mask a circle leaves the outline thicker on the turn than along the sides, and the white corners didn't follow the icon's edge.
+- Now every curve is iOS's corner: the edge he is drawn inside (his radius less the outline), the front's corner under the white (his radius), and the top light's corner (half his radius, set in half his radius from his side). Checked: the outline measures the same along a side and across the corner.
+- The white corner is one shape from his top down to the front's corner, with the top's light laid over it and the line over both, so no sliver of the front shows between them.
+- The icon that no one masks (icon.png) is cut with the same curve, and so are the icon previews.
+- Don't: a circle (`rx`, `border-radius`) anywhere on the icon or its previews.
 
 ## 0.9.9 · 2026-12-19 16:25
 
