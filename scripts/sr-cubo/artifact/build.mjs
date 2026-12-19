@@ -40,7 +40,11 @@ const SEARCH = "A puzzle toy: a tower of coloured squares with three smiling Sr.
 ${loaderHtml(3000)}
 <script>${LOADER_JS}</script>
 <script>window.SC_CHANGELOG = ${logJs};</script>
-<script>${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
+<script type="text/plain" id="scGame">${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
+<script>/* the game's code runs once the loading screen has painted and its belt is running, so its boot never holds the
+   first frame (Marcos, 19 Dec: "It still stutters on artifact": the whole game ran before the page could paint) */
+requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement("script");
+s.textContent=document.getElementById("scGame").textContent;document.body.appendChild(s);},0);});});</script>
 </body>
 </html>
 `;

@@ -41,7 +41,7 @@ function run() {
     }
   }
   return `@keyframes sc-ld-run{${k}100%${x(LOOP * LD_PLACE)}}`
-    + `.sc-ld-track{left:calc(var(--u) * ${-LOOP * LD_PLACE});width:calc(var(--u) * ${(LOOP + LD_PLACES) * LD_PLACE});animation:sc-ld-run ${T}ms linear 420ms infinite}`;
+    + `.sc-ld-track{left:calc(var(--u) * ${-LOOP * LD_PLACE});width:calc(var(--u) * ${(LOOP + LD_PLACES) * LD_PLACE});animation:sc-ld-run ${T}ms linear 120ms infinite}`;
 }
 
 /** The loading screen's markup. hold (eva01's bench, never the app): the least it stays up, in ms, so the lab shows it. */
