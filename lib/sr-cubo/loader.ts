@@ -25,15 +25,22 @@ const LOOP = 18;
 const BEAT = 330, STEP = 220;
 const KINDS: Square[] = ["red", "orange", "yellow", "green", "blue", "pink"];
 
-/** The run: each step a place in five whole jumps, held through the rest of its beat, a rest after every third. */
+/** The run: each step a place in five whole jumps, held through the rest of its beat, a rest after every third. Each
+ *  jump is written as its own pair of keyframes a millisecond apart, the timing linear, never steps(): WebKit plays an
+ *  animation off the page's thread only when its timing is smooth, and with steps() the game booting still stalled it
+ *  on the iPhone (Marcos, 19 Dec: "It still stutters on artifact"). */
 function run() {
-  const beats = LOOP + LOOP / 3, T = beats * BEAT, pc = (t: number) => `${((t / T) * 100).toFixed(3)}%`, x = (n: number) => `translateX(calc(var(--u) * ${n * LD_PLACE}))`;
-  let k = "";
+  const beats = LOOP + LOOP / 3, T = beats * BEAT, JUMP = STEP / 5, pc = (t: number) => `${((t / T) * 100).toFixed(4)}%`;
+  const x = (n: number) => `{transform:translateX(calc(var(--u) * ${n}))}`;
+  let k = `0%${x(0)}`;
   for (let j = 0; j < LOOP; j++) {
     const t = (j + Math.floor(j / 3)) * BEAT;
-    k += `${pc(t)}{transform:${x(j)};animation-timing-function:steps(5,end)}${pc(t + STEP)}{transform:${x(j + 1)};animation-timing-function:step-end}`;
+    for (let n = 1; n <= 5; n++) {
+      const at = t + n * JUMP, from = j * LD_PLACE + (n - 1) * (LD_PLACE / 5), to = from + LD_PLACE / 5;
+      k += `${pc(at - 1)}${x(from)}${pc(at)}${x(to)}`;
+    }
   }
-  return `@keyframes sc-ld-run{0%{transform:${x(0)}}${k}100%{transform:${x(LOOP)}}}`
+  return `@keyframes sc-ld-run{${k}100%${x(LOOP * LD_PLACE)}}`
     + `.sc-ld-track{left:calc(var(--u) * ${-LOOP * LD_PLACE});width:calc(var(--u) * ${(LOOP + LD_PLACES) * LD_PLACE});animation:sc-ld-run ${T}ms linear 420ms infinite}`;
 }
 

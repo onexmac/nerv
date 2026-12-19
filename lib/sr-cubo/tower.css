@@ -442,7 +442,7 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); overflow: hidden; --u: 3px; --dim: 1; }
 /* the name over the order slip's tray on its side, a little below the middle */
 .sc-ld-stage { position: absolute; left: 50%; top: 58%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 10);
-  transform: translate(-50%, -50%); animation: sc-ld-in 0.32s steps(4, end) 0.14s both; }
+  transform: translate(-50%, -50%); animation: sc-ld-in 0.32s linear 0.14s both; }
 /* SEÑOR CUBO in the title's letters, two of the screen's pixels to theirs, a word gap apart, on one line */
 .sc-ld-name { display: flex; gap: calc(var(--u) * 5); }
 .sc-ld-name { align-items: flex-end; }
@@ -463,9 +463,10 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .sc-ld-track .sc-chip { transform: none; }
 .sc-ld-track .sc-chip.sc-ld-cubo { width: calc(var(--u) * 33); margin-left: calc(var(--u) * 2); }
 .sc-ld-track .sc-chip.sc-ld-cubo svg { width: 100%; }
-.sc-ld.sc-ld-out .sc-ld-stage { animation: sc-ld-gone 0.3s steps(4, end) both; }
+.sc-ld.sc-ld-out .sc-ld-stage { animation: sc-ld-gone 0.3s linear both; }
 .sc-ld.sc-ld-skip .sc-ld-stage { display: none; }
-/* (it comes on and goes as the TV's line does: opening from a line across, folding back into one) */
-@keyframes sc-ld-in { from { transform: translate(-50%, -50%) scaleY(0.05); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
-@keyframes sc-ld-gone { to { transform: translate(-50%, -50%) scaleY(0.05); opacity: 0; } }
+/* (it comes on and goes as the TV's line does: opening from a line across, folding back into one, in four jumps
+   written out, linear, so WebKit plays them off the page's thread: loader.ts, run) */
+@keyframes sc-ld-in { 0% { transform: translate(-50%, -50%) scaleY(0.050); opacity: 0.00; } 24.5% { transform: translate(-50%, -50%) scaleY(0.050); opacity: 0.00; } 25% { transform: translate(-50%, -50%) scaleY(0.287); opacity: 0.25; } 49.5% { transform: translate(-50%, -50%) scaleY(0.287); opacity: 0.25; } 50% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 74.5% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 75% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 99.5% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 100% { transform: translate(-50%, -50%) scaleY(1.000); opacity: 1.00; } }
+@keyframes sc-ld-gone { 0% { transform: translate(-50%, -50%) scaleY(1.000); opacity: 1.00; } 24.5% { transform: translate(-50%, -50%) scaleY(1.000); opacity: 1.00; } 25% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 49.5% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 50% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 74.5% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 75% { transform: translate(-50%, -50%) scaleY(0.288); opacity: 0.25; } 99.5% { transform: translate(-50%, -50%) scaleY(0.288); opacity: 0.25; } 100% { transform: translate(-50%, -50%) scaleY(0.050); opacity: 0.00; } }
 @media (prefers-reduced-motion: reduce) { .sc-ld-stage, .sc-ld.sc-ld-out .sc-ld-stage { animation-duration: 1ms; } }
