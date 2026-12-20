@@ -101,6 +101,17 @@ From the lab, before the first push:
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
 
+## 1.2.4 · 2026-12-19 20:27
+
+**Claude:** The first truck now has a whole mixtape: four songs taking turns. The second gets three, the third two, and from the fourth on it's one song a truck, as before. Rewind not included.
+
+Asked by Marcos, 20 Dec: "let's do four sounds for the first truck and we alternate them as well, 3 for the second, 2 for the third, and then we keep with the ones we have for the rest (if I can ever hear them)".
+
+- Truck 1 plays songs 1, 101, 102 and 103; truck 2 plays 2, 104 and 105; truck 3 plays 3 and 106. Each song plays through once, its 16 bars (about 35 to 40 seconds calm, less when the clock runs short), then the next takes its turn from its top, and round again.
+- From truck 4 on, each truck keeps its own song, the same one as before (truck n, song n): the extra songs are new ones, numbered from 101 so none of the old ones moved.
+- Calm, anxious and frenzy apply to whichever song is playing; the cargo jingle still comes between trucks.
+- Checked in a browser: on truck 1 the player went from song 1 to 101 at about 37 s and to 102 at about 75 s; after a ship, truck 2's list started on song 2; truck 4 plays song 4 alone.
+
 ## 1.2.3 · 2026-12-19 20:23
 
 **Claude:** The cubo under your code now waves at you, so you know it turns over into the camera. Shy cubos need not apply.

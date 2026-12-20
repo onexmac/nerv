@@ -129,7 +129,7 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     why: () => (state === "tour" ? "" : state === "play" ? why() : "empty"),
     refused: () => { if (state === "play" && why() === "order") wantShake(); },
     // (eva01's bench: straight to a truck, empty, with its song)
-    jump: (n) => { if (state !== "play") return; view.leave(); occ = emptyOcc(); placed = 0; shipped = n - 1; setLevel(n); truckChanged(); music.start(n); },
+    jump: (n) => { if (state !== "play") return; view.leave(); occ = emptyOcc(); placed = 0; shipped = n - 1; setLevel(n); truckChanged(); music.start(music.forTruck(n)); },
     level: () => lvl,
   }, release);
   const { stage, tower } = ui;
@@ -584,8 +584,8 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     const f = fill(occ);
     if (state !== "play" || why()) return;
     shipped++;
-    // the cargo-sent jingle, then the next truck's own song (one a truck: truck n plays song n)
-    music.shipped(shipped + 1);
+    // the cargo-sent jingle, then the next truck's songs (trucks 1-3 a few taking turns, the rest one each: forTruck)
+    music.shipped(music.forTruck(shipped + 1));
     const pts = shipPts(placed, f), more = shipTime(f);
     left += more;
     points += pts; ui.score(points);
@@ -670,7 +670,7 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     ui.score(0); ui.time(left);
     tickAt = performance.now();
     state = "play";
-    music.start(1);
+    music.start(music.forTruck(1));
     mind();
   }
   // the warehouse empty at first, then its cubes and cubos dropping in, the bottom row first and up a row at a time,
