@@ -194,7 +194,19 @@ function drum(t: number, kind: "kick" | "snare" | "hat" | "open" | "crash", vol:
 
 // ---- the player -----------------------------------------------------------------------------------------------------
 let cur: Song = song(0), want: Tension = "calm", now: Tension = "calm", playing = false, held = false;
-let step = 0, bar = 0, t16 = 0, timer = 0, quietTill = 0, nextSong: Song | null = null;
+let step = 0, bar = 0, t16 = 0, timer = 0, quietTill = 0, nextSong: Song[] | null = null;
+// what is playing: a list of songs taking turns, each its 16 bars, then the next (most trucks have one)
+let list: Song[] = [cur], li = 0;
+/** The songs truck t plays, by number: the first three trucks take turns between a few (Marcos, 20 Dec: "let's do four
+ * sounds for the first truck and we alternate them as well, 3 for the second, 2 for the third, and then we keep with
+ * the ones we have for the rest"); truck t's own song first, the extra ones from 101 up, so the rest keep theirs. */
+export function forTruck(t: number): number[] {
+  if (t === 1) return [1, 101, 102, 103];
+  if (t === 2) return [2, 104, 105];
+  if (t === 3) return [3, 106];
+  return [t];
+}
+const asList = (n: number | number[]) => (Array.isArray(n) ? n : [n]).map(song);
 const LEVEL = 0.34;
 const tempo = () => cur.bpm * (now === "calm" ? 1 : now === "anxious" ? 1.12 : 1.4);
 const s16 = () => 60 / tempo() / 4;
@@ -210,10 +222,14 @@ function pump() {
     // the next song comes in where the jingle ends; shipped() parks the clock right there, so the swap is on reaching
     // it, not on being short of it (it never was, and every truck kept the first truck's song)
     if (t16 < quietTill) { t16 = quietTill; continue; }
-    if (nextSong) { cur = nextSong; nextSong = null; step = 0; bar = 0; if (echo) echo.delayTime.setValueAtTime(s16() * 3, t16); }
+    if (nextSong) { list = nextSong; li = 0; cur = list[0]; nextSong = null; step = 0; bar = 0; if (echo) echo.delayTime.setValueAtTime(s16() * 3, t16); }
     const s = step % 16;
     if (s % 4 === 0 && want !== now) { now = want; if (echo) echo.delayTime.setValueAtTime(s16() * 3, t16); }
-    if (s === 0 && step > 0) bar = (bar + 1) % 16;
+    if (s === 0 && step > 0) {
+      bar = (bar + 1) % 16;
+      // a song played through: the list's next one takes its turn, from its top
+      if (bar === 0 && list.length > 1) { li = (li + 1) % list.length; cur = list[li]; if (echo) echo.delayTime.setValueAtTime(s16() * 3, t16); }
+    }
     play(s, t16);
     // a swing pushes the off sixteenths late (calm only)
     const sw = now === "calm" ? cur.swing : 0, d = s16();
@@ -272,10 +288,10 @@ function play(s: number, t: number) {
   }
 }
 
-/** The music on, from song n's top (0 the title's), in the given mood. */
-export function start(n: number, mood: Tension = "calm") {
+/** The music on, from song n's top (0 the title's), or a list of songs taking turns, in the given mood. */
+export function start(n: number | number[], mood: Tension = "calm") {
   if (!rig() || !ctx) return;
-  cur = song(n); nextSong = null; want = now = mood; playing = true; step = 0; bar = 0; quietTill = 0;
+  list = asList(n); li = 0; cur = list[0]; nextSong = null; want = now = mood; playing = true; step = 0; bar = 0; quietTill = 0;
   t16 = ctx.currentTime + 0.06;
   if (echo) echo.delayTime.value = s16() * 3;
   if (!timer) timer = window.setInterval(pump, 25);
@@ -290,13 +306,13 @@ export function hold(on: boolean) { if (on !== held) { held = on; fade(); } }
 /** The Music switch moved. */
 export function setOn() { fade(); }
 
-/** A cargo shipped: its jingle, then song n from the top. */
-export function shipped(n: number) {
+/** A cargo shipped: its jingle, then song n (or a list taking turns) from the top. */
+export function shipped(n: number | number[]) {
   if (!rig() || !ctx) return;
   const t = ctx.currentTime + 0.03, base = 72 + cur.pc - (cur.pc > 5 ? 12 : 0), q = 0.075;
   jingle(t, base, q);
   quietTill = t + q * 16;
-  nextSong = song(n);
+  nextSong = asList(n);
   // the song's tail cut short under the jingle
   t16 = quietTill;
 }
@@ -317,4 +333,4 @@ function jingle(t: number, b: number, q: number) {
 }
 
 /** For the bench: what is playing. */
-export const playingNow = () => ({ n: cur.n, mood: now, bpm: Math.round(tempo()), on: playing });
+export const playingNow = () => ({ n: cur.n, list: list.map((x) => x.n), mood: now, bpm: Math.round(tempo()), on: playing });
