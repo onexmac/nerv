@@ -1,0 +1,13 @@
+/* eva02, the agents' games (games.js): the picker's third key, a game's rows, and the head that carries each move's
+   reason. The openings' tokens and pieces (openings.css); only what is new is here. */
+/* three keys now: the pill is a third of the track's inside (its 2 padding each side left out) */
+.op-side{grid-template-columns:1fr 1fr 1fr}
+.op-side i{width:calc((100% - 4px) / 3)}
+.op-side[data-on="g"] i{translate:200% 0}
+/* while a game plays the reason sits where an opening's story does, in room for three lines and the tag under them, so
+   the tray never moves however long a reason runs (zero jerks) */
+.op.game .op-stats{height:calc(3 * 12px * 1.45 + 2px + 10px * 1.45);overflow:hidden;color:var(--ink)}
+.op.game .op-stats span{color:var(--mute)}
+/* a game's row: its players, then the score over how it ended */
+.op .list-rows .gm-r b{font:400 20px/1 var(--serif);font-variant-numeric:lining-nums}
+.op .list-rows .gm-r small{white-space:nowrap}

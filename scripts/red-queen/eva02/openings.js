@@ -7,6 +7,7 @@ import sprite from './sprites.js';
 import tall from './tall/tall.js';
 import data from './openings-data.js';
 import {haptic} from './haptic.js';
+import * as G from './games.js';
 
 const $ = (id) => document.getElementById(id);
 const rs = $('rs'), board = $('board'), shell = $('shell'), stage = $('stage');
@@ -26,11 +27,13 @@ for (let i = 0; i < N; i++) {
 // openings. Clever ones with variations as in chess when it makes sense"); at = [opening, variation]
 // white's openings or black's defenses (Marcos, 20 Dec: "Black and white as a toggle"), the toggle in the picker: the
 // same lines from the other side, each defense with the openings it met; the tray stays as it is
+// the agents' games (games.js) are the picker's third key: side 'g', at[0] the game
 let side = 'w', at = [0, 0], ply = 0, listing = 'w';   // listing: the side the picker shows, until a line is picked
 const groupsOf = (x) => (x === 'w' ? data.openings : data.defenses).slice().sort((a, b) => b.n - a.n)
   .map((o) => ({...o, vars: o.vars.slice().sort((a, b) => b.n - a.n)}));   // most used first, its lines too
 const byside = {w: groupsOf('w'), b: groupsOf('b')}, groups = () => byside[side];
-const opening = () => groups()[at[0]], open = () => opening().vars[at[1]], line = () => open().line, BOOK = 2;
+const opening = () => groups()[at[0]], open = () => opening().vars[at[1]], BOOK = 2;
+const game = () => G.games[at[0]], line = () => side === 'g' ? game().line : open().line;
 const boardAt = (k) => k ? line()[k - 1].b : data.start;
 const pct = (x, n) => Math.round(100 * x / n) + '%';
 // Fischer's Gate first: the agents' own opening and the one Marcos named
@@ -47,7 +50,7 @@ function setSide(x) {
 tog.onclick = (e) => {const k = e.target.closest('button'); if (k) setSide(k.dataset.s)};
 
 function paint(slide = 0) {
-  const o = open(), b = boardAt(ply), mv = ply ? line()[ply - 1] : null;
+  const o = side === 'g' ? null : open(), b = boardAt(ply), mv = ply ? line()[ply - 1] : null;
   for (let i = 0; i < N; i++) {
     const t = b[i], c = cells[i];
     if (c.dataset.t !== t) {c.dataset.t = t; c.innerHTML = (t === '.' ? '' : fig(t)) + `<span class="coord${(i % W + Math.floor(i / W)) % 2 ? ' on-dark' : ''}" aria-hidden="true">${sq(i)}</span>`}
@@ -61,10 +64,18 @@ function paint(slide = 0) {
     for (const el of cells[to].querySelectorAll('.figure,.shade,.op-crown'))
       el.animate([{transform: `translate(${a.left - z.left}px,${a.top - z.top}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.3,1.3,.5,1)'});
   }
+  rs.classList.toggle('game', side === 'g');
+  $('big').textContent = ply ? `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${mv.san}` : 'Start';
+  if (side === 'g') {   // a game: its players, the move's reason in its player's words, the material after it
+    const h = G.head(game(), ply), st = $('stats');
+    $('title').textContent = h.title; $('vname').textContent = h.name;
+    st.textContent = h.why; const tag = document.createElement('span'); tag.textContent = h.tag; st.append(tag);
+    $('small').textContent = `move ${ply} of ${line().length}${ply ? ' · ' + G.even(mv.mat) : ''}`;
+  } else {
   $('title').textContent = opening().name; $('vname').textContent = o.name;
   $('stats').innerHTML = `${opening().about}.<span>Played ${o.n} times · ${side === 'w' ? `white ${pct(o.w, o.n)} · draws ${pct(o.d, o.n)} · black ${pct(o.b, o.n)}` : `black ${pct(o.b, o.n)} · draws ${pct(o.d, o.n)} · white ${pct(o.w, o.n)}`}</span>`;
-  $('big').textContent = ply ? `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${mv.san}` : 'Start';
   $('small').textContent = ply > BOOK ? 'played most after it' : `move ${ply} of ${line().length}`;
+  }
   $('prev').disabled = ply === 0; $('fwd').disabled = ply === line().length;
   moves();
 }
@@ -74,7 +85,7 @@ function moves() {
   line().forEach((m, k) => {
     if (k % 2 === 0) {const n = document.createElement('i'); n.textContent = k / 2 + 1 + '.'; el.append(n)}
     const b = document.createElement('button'); b.type = 'button'; b.textContent = m.san; b.dataset.k = k + 1;
-    if (k >= BOOK) b.classList.add('after'); if (k + 1 === ply) b.classList.add('on');
+    if (k >= BOOK && side !== 'g') b.classList.add('after'); if (k + 1 === ply) b.classList.add('on');
     el.append(b);
   });
   el.querySelector('.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
@@ -101,6 +112,7 @@ function fill() {
     const bar = document.createElement('span'); bar.className = 'op-wdb'; bar.style.setProperty('--w', o.w / o.n); bar.style.setProperty('--d', o.d / o.n);
     bar.setAttribute('aria-label', `white ${pct(o.w, o.n)}, draws ${pct(o.d, o.n)}, black ${pct(o.b, o.n)}`);
     r.append(c, bar); return r};
+  if (listing === 'g') {G.rows(rows, side === 'g' ? at[0] : -1, (k) => {side = 'g'; at = [k, 0]; ply = 0; paint(); closeList(); haptic(8)}); return}
   byside[listing].forEach((o, k) => {
     // the opening's own row opens it too, on its most played line (Marcos, 20 Dec: "Why I cannot select some openings?
     // Like the wall street?": only the lines under a name took a tap)
