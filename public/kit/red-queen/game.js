@@ -200,7 +200,7 @@ function caught(pun){
  const who=pun.hero==='@'?['red queen','tu reina roja']:p.hero==='N'?['knight','tu caballo']:['pawn','tu peón'];
  clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${sq} watched ${on}: it takes your ${who[0]}.`,`${es} de ${sq} vigilaba ${on}: se come ${who[1]}.`),true);
  haptic([10,50,18]);snd.resign();
- eatTimer=setTimeout(()=>{lz.caught=false;reload()},reduce.matches?1400:2400);
+ eatTimer=setTimeout(()=>{lz.caught=false;reload(true)},reduce.matches?1400:2400);
 }
 // a frame's scripted answer, as black would play it: only if it is still a move black has
 function scripted([f,to]){
@@ -468,11 +468,12 @@ function deadEnd(){
  if(c)c.classList.add('resign');
  eatTimer=setTimeout(reload,reduce.matches?400:c?1500:taken[1]==='k'?1400:500);
 }
-function reload(){
+function reload(frame=false){
  if(gest)cancelDrag(false);unflood();
  clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');
- // a lesson resets only the frame it is on; a lesson learnt starts over from its first
- const s=lz&&!lz.done&&lz.snap;
+ // your reset takes a lesson back to its first step (Marcos, 20 Dec: "Resetting the lesson 08 doesn't go back to the
+ // first step, it leaves the knight out"); only a piece black took sets up again the frame it was taken on
+ const s=frame&&lz&&!lz.done&&lz.snap;
  if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set()}
  else{state=p.start;count=0;took=gave=0;history=[];if(lz){lz.done=false;enter(0)}}
  selected=-1;crowned=false;taken='';ending=false;
