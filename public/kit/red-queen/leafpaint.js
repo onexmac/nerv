@@ -66,8 +66,10 @@ export function paintLeaf(face, cv, dpr, grain) {
   walk0(face);
   const pics = new Map(); let missing = false;
   for (const [el, src] of want) {const e = img(src); if (!e.ok) missing = true; else (pics.get(el) || pics.set(el, []).get(el)).push(e.im)}
-  face._wait = missing ? Promise.all(want.map(([, s]) => img(s).p)) : null;
-  if (missing) return false;
+  // and the faces its words are set in, loaded (a page painted in a fallback face turns as another page)
+  const fonts = document.fonts && document.fonts.status !== 'loaded';
+  face._wait = missing || fonts ? Promise.all([...want.map(([, s]) => img(s).p), fonts && document.fonts.ready]) : null;
+  if (missing || fonts) return false;
 
   const Wd = Math.round(W * dpr), Hd = Math.round(H * dpr);
   if (cv.width !== Wd) cv.width = Wd; if (cv.height !== Hd) cv.height = Hd;
@@ -108,9 +110,14 @@ export function paintLeaf(face, cv, dpr, grain) {
         else {let x = r.left + ox; for (const ch of s) {ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + ls}}
       };
       if (rs.length === 1) {put(cased(m[0], tt), rs[0]); continue}
+      // (a word hyphenated over a line: the hyphen the browser adds is no letter of the text, so it is drawn where the
+      // line breaks)
+      let last = null;
       for (let i = 0; i < m[0].length; i++) {
         range.setStart(node, m.index + i); range.setEnd(node, m.index + i + 1);
-        const r = range.getClientRects()[0]; if (r) put(cased(m[0][i], tt), r);
+        const r = range.getClientRects()[0]; if (!r) continue;
+        if (last && r.top > last.bottom - 2 && st.hyphens === 'auto' && /\w/.test(m[0][i - 1])) put('-', {left: last.right, top: last.top, height: last.height});
+        put(cased(m[0][i], tt), r); last = r;
       }
     }
     if (spaced) ctx.letterSpacing = '0px';

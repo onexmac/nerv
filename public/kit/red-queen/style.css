@@ -730,18 +730,21 @@ html:not([data-lab]) #eva{display:none}
 .chap.duel-h i{height:1px;background:var(--line);opacity:1}
 .duel-tile{grid-column:2/span 2}
 .book-tile{grid-column:4;align-self:start}
-.book-tile.hold .rq-book{opacity:0}
-/* the book: red cloth over boards, a block of leaves showing at its fore-edge and foot, the red queen stamped white */
-.rq-book{position:relative;display:block;width:68%;aspect-ratio:.68;margin:0 auto;--cloth:#a3201f;--cloth-lo:#6e1214;--foil:#f7f1e4}
-.rq-book .bk-pages{position:absolute;inset:3% -4% -3% 3%;border-radius:1px 3px 3px 1px;background:repeating-linear-gradient(90deg,#efe6d2 0 1px,#d9cdb3 1px 2px);
- box-shadow:1px 2px 0 var(--cloth-lo),2px 5px 9px color-mix(in srgb,var(--drop) 45%,transparent)}
-.rq-book .bk-cover{position:absolute;inset:0;border-radius:2px 3px 3px 2px;overflow:hidden;background:
- repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,#00000012 0 1px,transparent 1px 2px),
- linear-gradient(140deg,var(--cloth),var(--cloth-lo) 80%);box-shadow:inset 0 0 0 .5px #0000004d,inset 0 -1px 0 #00000040}
-.bk-queen{position:absolute;left:50%;top:46%;height:54%;aspect-ratio:198/439;translate:-50% -50%;background:linear-gradient(170deg,#fffdf8,var(--foil) 55%,#e6d9c2);
- -webkit-mask:url(queen.svg) center/contain no-repeat;mask:url(queen.svg) center/contain no-repeat;filter:drop-shadow(0 .5px 0 #00000055)}
-.bk-rule{position:absolute;inset:7%;border:1px solid color-mix(in srgb,var(--foil) 55%,transparent);border-radius:1px;box-shadow:inset 0 0 0 2px var(--cloth),inset 0 0 0 2.6px color-mix(in srgb,var(--foil) 40%,transparent)}
-.book-tile:active .rq-book{scale:.96}
+.book-tile.hold .rq-card{opacity:0}
+/* the book in the box is Hunny's card (hunnybook.css): its cover painted and stamped by cover.ts, the book rendered in
+   depth by book3d.ts. Where neither can be (no WebGL 2), the book opens as it did: its lid, below, is cloth with the
+   same stamping, drawn here */
+.rb{--cloth:#97192b;--cloth-hi:#b22438;--cloth-lo:#68101c;--foil:#f3ecdc;--foil-hi:#ffffff;--foil-lo:#d3c8b2}
+.rb-cloth{container-type:inline-size;overflow:hidden;background:
+ linear-gradient(to bottom,#00000057,#ffffff1a 3.5cqi,#0000001a 7cqi,#00000040 9cqi,#ffffff21 10.5cqi,transparent 13cqi),
+ repeating-linear-gradient(0deg,#00000012 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 2px),
+ radial-gradient(120% 90% at 22% 12%,#ffffff21,transparent 60%),
+ linear-gradient(140deg,var(--cloth-hi),var(--cloth) 46%,var(--cloth-lo))}
+.rb-plate{position:absolute;inset:12cqi 7cqi 7cqi;border:1px solid color-mix(in srgb,var(--foil) 70%,transparent);border-radius:1px}
+.rb-plate::before{content:"";position:absolute;inset:1.7cqi;border:.5px solid color-mix(in srgb,var(--foil) 46%,transparent)}
+.rb-queen{position:absolute;left:50%;top:46%;height:44cqi;aspect-ratio:198/439;translate:-50% -50%;
+ background:linear-gradient(160deg,var(--foil-hi),var(--foil) 45%,var(--foil-lo) 70%,var(--foil-hi));
+ -webkit-mask:url(queen.svg) center/contain no-repeat;mask:url(queen.svg) center/contain no-repeat;filter:drop-shadow(0 .5px .3px #0000006b)}
 
 /* ---- the book open (rulebook.js): it lies over the box on the felt, bound at the top; its cover and leaves turn up
    over the hinge */
@@ -751,9 +754,10 @@ html:not([data-lab]) #eva{display:none}
    default size and grows or shrinks with the reader's setting (Dynamic Type on an iPhone, the browser's size elsewhere) */
 .rb{font-size:1rem;--rbu:calc(1em/16)}
 @media(pointer:coarse){@supports(font:-apple-system-body){.rb{font:-apple-system-body;--rbu:calc(1em/17)}}}
-.rb{position:absolute;inset:0;z-index:30;--sat:env(safe-area-inset-top,0px);--paper:#f8f2e4;--paper-ink:#2f241b;--paper-mute:#8a7660;--paper-line:#e2d6bd;
- --cloth:#a3201f;--cloth-lo:#6e1214;--foil:#f7f1e4;touch-action:none}
-@media(prefers-color-scheme:dark){.rb{--paper:#e9e0cc;--paper-line:#d3c5a8}}
+.rb{position:absolute;inset:0;z-index:30;--sat:env(safe-area-inset-top,0px);touch-action:none;
+ /* Hunny's paper, the Pooh book's ink: the page as its Paper theme, the red as the crimson book's */
+ --paper:#fbf8f1;--paper-ink:#1d1a16;--paper-mute:#857c6f;--paper-line:#e7e0d3;--accent:#a81c2e;
+ --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif}
 .rb-bg{position:absolute;inset:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto;opacity:var(--in,0)}
 .rs.book-on .top,.rs.book-on #bar{opacity:0;pointer-events:none}
 .rs.book-on #home{pointer-events:none}
@@ -776,42 +780,57 @@ html:not([data-lab]) #eva{display:none}
 .rb-backside{display:none}
 .rb-lid{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform;z-index:300}
 .rb-out,.rb-in{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r,0)}
-.rb-out{overflow:hidden;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,#00000012 0 1px,transparent 1px 2px),
- linear-gradient(140deg,var(--cloth),var(--cloth-lo) 80%);box-shadow:inset 0 0 0 1px #0000004d}
+.rb-out{box-shadow:inset 0 0 0 1px #0000004d}
 .rb-out::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff1f,transparent 45%,#00000030);opacity:calc(1 - var(--lit,0)*.5)}
-.rb-out .bk-queen{top:44%;height:40%}
-.rb-out .bk-rule{inset:calc(var(--sat)*.5 + 5%) 6% 5%}
-.rb-out .bk-rule{border-width:1.5px}
-.bk-name{position:absolute;left:0;right:0;bottom:11%;text-align:center;font:500 22px/1 var(--serif);letter-spacing:.14em;text-transform:uppercase;color:var(--foil);text-shadow:0 1px 0 #00000055}
+.rb-out .rb-plate{top:calc(var(--sat)*.5 + 12cqi)}
 .rb-in{transform:rotateX(180deg);background:radial-gradient(circle,color-mix(in srgb,var(--cloth) 30%,transparent) 0 .8px,transparent 1.2px) 0 0/8px 8px,#f1e7d3;box-shadow:inset 0 0 0 7px var(--cloth)}
 .rb-home{position:absolute;left:var(--gap);bottom:var(--gap);z-index:5;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
  background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);box-shadow:0 10px 30px color-mix(in srgb,var(--drop) 45%,transparent);
  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:var(--in,0);scale:calc(.6 + .4*var(--in,0))}
 .rb-home svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
 .rb-home:active{scale:.94}
-/* the leaves' print */
-.rb-head small{font:600 calc(10*var(--rbu))/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--paper-mute)}
-.rb-head h2,.rb-part h2{font:500 calc(26*var(--rbu))/1.08 var(--serif);margin:6px 0 0;color:var(--paper-ink)}
-.rb-face p{margin:0;font:400 calc(14.5*var(--rbu))/1.42 var(--serif);color:var(--paper-ink)}
-.rb-about{color:var(--paper-mute)!important;font-style:italic!important}
+/* the leaves' print, as the Pooh book's pages in Hunny (hunny.css, "the page" and the front leaves): Newsreader for the
+   words, Bodoni Moda in red capitals for the titles, small spaced capitals for kickers and folios, a paragraph's first
+   line indented after the first, the first letter of a rule dropped in red */
+.rb-face{padding:calc(var(--sat) + 52px) 34px 100px;gap:0}
+.rb-head{margin:0 0 calc(18*var(--rbu))}
+.rb-head small,.rb-toc small,.rb-ch,.rb-imp b{display:block;font:500 calc(10.5*var(--rbu))/1 var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--paper-ink)}
+.rb-head small{margin:0 0 calc(15*var(--rbu))}
+.rb-head h2,.rb-part h2,.rb-title h1{font:500 calc(28*var(--rbu))/1.08 var(--display);text-transform:uppercase;letter-spacing:.008em;color:var(--accent);margin:0;text-wrap:balance;font-variation-settings:"opsz" 9}
+.rb-face p{margin:0;font:400 calc(16.5*var(--rbu))/1.55 var(--serif);color:var(--paper-ink);hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}
+.rb-text p+p{text-indent:1.3em}
+.rb-oh h2{font-size:calc(24*var(--rbu))}
+.rb-drop{float:left;font:400 3.2em/.86 var(--display);padding:.05em .09em 0 0;color:var(--accent);font-variation-settings:"opsz" 20}
+.rb-about{color:var(--paper-mute)!important;font-style:italic!important;margin:0 0 14px!important}
 .rb-body{display:flex;gap:16px;align-items:flex-start;min-height:0}
-.rb-text{flex:1;display:flex;flex-direction:column;gap:9px}
-.rb-pn{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:500 calc(12*var(--rbu))/1 var(--serif);color:var(--paper-mute)}
-.rb-title{align-items:center;text-align:center;justify-content:flex-start;padding-top:30px;padding-bottom:40px}
-.rb-title h1{font:500 calc(40*var(--rbu))/1 var(--serif);letter-spacing:.06em;text-transform:uppercase;margin:12px 0 0;color:var(--cloth)}
-.rb-sub{font-style:italic!important;color:var(--paper-mute)!important}
-.rb-mark{height:58px;aspect-ratio:198/439;background:var(--cloth);-webkit-mask:url(queen.svg) center/contain no-repeat;mask:url(queen.svg) center/contain no-repeat}
-.rb-toc{list-style:none;margin:18px 0 0;padding:0;width:100%;display:flex;flex-direction:column}
-.rb-toc button{width:100%;display:flex;align-items:baseline;gap:8px;padding:7px 2px;font:400 calc(15*var(--rbu))/1 var(--serif);color:var(--paper-ink);border-bottom:1px solid var(--paper-line)}
-.rb-toc button i{flex:1;border-bottom:1px dotted var(--paper-mute);opacity:.6;translate:0 -3px}
-.rb-toc button b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--paper-mute)}
-.rb-part{justify-content:center;text-align:center;padding:40px 34px}
-.rb-part h2{font-size:34px;color:var(--cloth)}
-.rb-wave{display:block;width:56px;height:8px;margin:6px auto 6px;background:var(--wave) repeat-x left center/16px 8px}
+.rb-text{flex:1;display:block}
+.rb-pn{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:500 calc(10.5*var(--rbu))/1 var(--serif);letter-spacing:.2em;color:var(--paper-mute)}
+/* the title page: the title high, what it holds under it, the imprint at the foot */
+.rb-title{align-items:center;text-align:center;justify-content:space-between;padding-top:calc(var(--sat) + 22%);padding-bottom:12%}
+.rb-title h1{font-size:calc(44*var(--rbu));line-height:1.04;font-variation-settings:"opsz" 11}
+.rb-sub{font-style:italic!important;font-size:calc(17.5*var(--rbu))!important;margin:calc(18*var(--rbu)) 0 0!important}
+.rb-imp b{letter-spacing:.24em}
+.rb-imp span{display:block;margin-top:.6em;font:500 calc(9.5*var(--rbu))/1.5 var(--serif);letter-spacing:.24em;text-transform:uppercase;color:var(--paper-mute)}
+/* the contents: the heading in spaced capitals, then a row a chapter, its kicker over its title, its page at the right */
+.rb-ch{text-align:center;letter-spacing:.3em;margin:0 0 calc(26*var(--rbu))}
+.rb-toc{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column}
+.rb-toc button{width:100%;display:flex;align-items:baseline;gap:14px;padding:.62em 0;text-align:left;font:400 calc(17*var(--rbu))/1.3 var(--serif);color:var(--paper-ink);border-bottom:1px solid var(--paper-line)}
+.rb-toc button>span{flex:1;min-width:0}
+.rb-toc small{font-size:calc(10*var(--rbu));line-height:1.6;color:var(--paper-mute)}
+.rb-toc button b{flex:none;font-weight:400;font-size:.86em;font-variant-numeric:tabular-nums;color:var(--paper-mute)}
+.rb-toc button:active{color:var(--accent)}
+/* a part: its title alone in the middle of its leaf, the cover's lozenge rule under it */
+.rb-part{justify-content:center;text-align:center;padding:40px 42px}
+.rb-part h2{font-size:calc(34*var(--rbu))}
+.rb-part p{font-style:italic}
+.rb-orn{display:block;position:relative;width:64px;height:10px;margin:18px auto 20px}
+.rb-orn::before{content:"";position:absolute;left:0;right:0;top:calc(50% - .5px);height:1px;background:linear-gradient(to right,transparent,var(--accent) 30%,var(--accent) 70%,transparent);opacity:.75}
+.rb-orn::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;background:var(--accent);transform:translate(-50%,-50%) rotate(45deg)}
 .rb-score{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
 .rb-score i.w{background:#e8d9b8;box-shadow:inset 0 0 0 1px var(--paper-line)}.rb-score i.dr{background:#b8a687}.rb-score i.b{background:#3a2c22}
 .rb-score-t{display:flex;gap:10px;font:600 calc(9.5*var(--rbu))/1 var(--ui)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--paper-mute)!important}
 .rb-games{margin-left:auto}
+.rb-score-t{margin:8px 0 18px!important}
 .rb-vars{flex:1;display:flex;flex-direction:column;gap:6px}
 .rb-var{text-align:left;padding:9px 10px;border-radius:8px;border:1px solid var(--paper-line);display:flex;flex-direction:column;gap:5px;color:var(--paper-ink)}
 .rb-var b{font:500 calc(14*var(--rbu))/1.15 var(--serif)}
@@ -849,7 +868,7 @@ html:not([data-lab]) #eva{display:none}
    buttons with arrows and all that has to feel like part of the book as well"): the board ruled in ink, its dark squares
    hatched, the pieces drawn as a diagram's (figurines.js), the red queens and the move's arrow in a second, red ink; the
    press slips now and then, in one spot of one page (rulebook.js, SLIPS); the keys are words printed on the page */
-.rb{--ink:#1f1a16;--ink-red:#b4231b}
+.rb{--ink:#1d1a16;--ink-red:var(--accent)}
 .rb-board{background:var(--paper);border:3px solid var(--ink);border-radius:0;filter:var(--slip,none);gap:0}
 .rb-board i,.rb-board i.d{background:none}
 .rb-board i.d{background:repeating-linear-gradient(-45deg,var(--ink) 0 .9px,transparent .9px 3.4px);opacity:.82}

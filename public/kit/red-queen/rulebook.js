@@ -37,6 +37,7 @@ function steps(b0, moves, caps = []) {
 const L = (en, es) => tt(en, es);
 const RULES = [
   {kind: 'title'},
+  {kind: 'toc'},
   {h: L('The board', 'El tablero'), p: [
     L('Four files, a to d, and nine ranks. White sits at rank 1, black at rank 9, the phone flat on the table between you.', 'Cuatro columnas, de la a a la d, y nueve filas. Las blancas se sientan en la fila 1, las negras en la 9, con el teléfono plano en la mesa entre los dos.'),
     L('Each side starts with a rook, a knight, its red queen and a bishop, and four pawns in front of them.', 'Cada lado empieza con una torre, un caballo, su reina roja y un alfil, y cuatro peones adelante.')],
@@ -123,7 +124,7 @@ function diagram(line, opt = {}) {
 // an opening's leaf: its name, what it is, how it did, its line on the board and its variations
 function openLeaf(page, side, o) {
   const pct = (x, n) => Math.round(100 * x / n) + '%';
-  page.innerHTML = `<header class="rb-head"><small>${side === 'w' ? L('Opening', 'Apertura') : L('Defense', 'Defensa')}</small><h2>${o.name}</h2></header><p class="rb-about">${o.about || ''}</p>
+  page.innerHTML = `<header class="rb-head rb-oh"><small>${side === 'w' ? L('Opening', 'Apertura') : L('Defense', 'Defensa')}</small><h2>${o.name}</h2></header><p class="rb-about">${o.about || ''}</p>
     <div class="rb-score" aria-label="${L('How it went', 'Cómo le fue')}"><i style="flex:${o.w || .01}" class="w"></i><i style="flex:${o.d || .01}" class="dr"></i><i style="flex:${o.b || .01}" class="b"></i></div>
     <p class="rb-score-t"><span>${L('White', 'Blancas')} ${pct(o.w, o.n)}</span><span>${L('Draws', 'Tablas')} ${pct(o.d, o.n)}</span><span>${L('Black', 'Negras')} ${pct(o.b, o.n)}</span><span class="rb-games">${o.n} ${L('games', 'partidas')}</span></p>
     <div class="rb-body"><div class="rb-vars" role="tablist"></div></div>`;
@@ -139,15 +140,28 @@ function openLeaf(page, side, o) {
     vars.append(b);
   });
 }
+// the pages as the Pooh book's (Hunny, Winnie-the-Pooh; Marcos, 20 Dec: "Like a Pooh book, your rulebook doesn't match
+// the design"): a title page, a page of contents, and each rule opening as its chapters do, a kicker in small capitals,
+// the title in red capitals, the first letter dropped in red
+const NUM = [L('One', 'Uno'), L('Two', 'Dos'), L('Three', 'Tres'), L('Four', 'Cuatro'), L('Five', 'Cinco'), L('Six', 'Seis'), L('Seven', 'Siete'), L('Eight', 'Ocho'), L('Nine', 'Nueve')];
+const folio = j => j - 1;   // the title and the contents go unnumbered; the first rule is page 1
+const drop = x => `<span class="rb-drop">${x[0]}</span>${x.slice(1)}`;
 function ruleLeaf(page, r, n) {
   if (r.kind === 'title') {
     page.classList.add('rb-title');
-    page.innerHTML = `<div class="rb-mark" aria-hidden="true"></div><h1>Red Chess</h1><p class="rb-sub">${L('The rules, and the openings', 'Las reglas, y las aperturas')}</p>
-      <ol class="rb-toc">${LEAVES.map((x, j) => x.h && (x.kind !== 'open') ? `<li><button type="button" data-go="${j}"><span>${x.h}</span><i></i><b>${j + 1}</b></button></li>` : '').join('')}</ol>`;
+    page.innerHTML = `<div><h1>Red Chess</h1><p class="rb-sub">${L('The rules, and the openings', 'Las reglas, y las aperturas')}</p></div>
+      <div class="rb-imp"><b>Red Queen</b><span>2026</span></div>`;
     return;
   }
-  if (r.kind === 'part') {page.classList.add('rb-part'); page.innerHTML = `<h2>${r.h}</h2><i class="rb-wave" aria-hidden="true"></i>${r.p.map(x => `<p>${x}</p>`).join('')}`; return}
-  page.innerHTML = `<header class="rb-head"><small>${L('Rule', 'Regla')} ${n}</small><h2>${r.h}</h2></header><div class="rb-body col"><div class="rb-text">${r.p.map(x => `<p>${x}</p>`).join('')}</div></div>`;
+  if (r.kind === 'toc') {
+    let k = 0;
+    page.classList.add('rb-contents');
+    page.innerHTML = `<h2 class="rb-ch">${L('Contents', 'Contenido')}</h2>
+      <ol class="rb-toc">${LEAVES.map((x, j) => x.h && x.kind !== 'open' ? `<li><button type="button" data-go="${j}"><span>${x.kind ? '' : `<small>${L('Rule', 'Regla')} ${NUM[k++]}</small>`}${x.h}</span><b>${folio(j)}</b></button></li>` : '').join('')}</ol>`;
+    return;
+  }
+  if (r.kind === 'part') {page.classList.add('rb-part'); page.innerHTML = `<h2>${r.h}</h2><i class="rb-orn" aria-hidden="true"></i>${r.p.map(x => `<p>${x}</p>`).join('')}`; return}
+  page.innerHTML = `<header class="rb-head"><small>${L('Rule', 'Regla')} ${NUM[n - 1]}</small><h2>${r.h}</h2></header><div class="rb-body col"><div class="rb-text">${r.p.map((x, k) => `<p>${k ? x : drop(x)}</p>`).join('')}</div></div>`;
   const body = page.querySelector('.rb-body');
   if (r.line) body.append(diagram(r.line, {start: 0}));
   if (r.vals) body.append(Object.assign(document.createElement('div'), {className: 'rb-vals', innerHTML: r.vals.concat([['K', '∞']]).map(([p, v]) => `<span>${figurine(p)}<b>${v}</b></span>`).join('')}));
@@ -175,7 +189,7 @@ const slipOf = j => [-1, -1, 0, -1, -1, 1, -1, -1, -1, 2, -1, -1, 3, -1, -1, -1,
 // ---------- the book ----------
 const book = document.createElement('section'); book.className = 'rb'; book.hidden = true; book.setAttribute('aria-label', L('The book of Red Chess', 'El libro del Red Chess'));
 book.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${MISPRINTS}</svg><div class="rb-bg"></div><div class="rb-stage"><div class="rb-bk"><i class="rb-back"></i><i class="rb-edge"></i><div class="rb-leaves"></div>
-  <div class="rb-lid"><i class="rb-out"><i class="bk-queen"></i><i class="bk-rule"></i><b class="bk-name">Red Chess</b></i><i class="rb-in"></i></div></div></div>
+  <div class="rb-lid"><i class="rb-out rb-cloth"><i class="rb-plate"><i class="rb-queen"></i></i></i><i class="rb-in"></i></div></div></div>
   <button type="button" class="rb-home" aria-label="${L('Back to the box', 'Volver a la caja')}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button>`;
 rs.append(book);
 const stage = book.querySelector('.rb-stage'), bk = book.querySelector('.rb-bk'), lid = book.querySelector('.rb-lid'), leavesEl = book.querySelector('.rb-leaves');
@@ -186,7 +200,7 @@ LEAVES.forEach((r, j) => {
   if (slipOf(j) >= 0) pg.style.setProperty('--slip', `url(#rb-slip${slipOf(j)})`);
   const face = document.createElement('div'); face.className = 'rb-face'; pg.append(face, Object.assign(document.createElement('i'), {className: 'rb-backside'}));
   if (r.kind === 'open') openLeaf(face, r.side, r.o); else ruleLeaf(face, r, r.h && !r.kind ? ++rn : 0);
-  face.insertAdjacentHTML('beforeend', `<span class="rb-pn">${j + 1}</span>`);
+  if (folio(j) > 0) face.insertAdjacentHTML('beforeend', `<span class="rb-pn">${folio(j)}</span>`);
   leavesEl.append(pg); leaves.push(pg);
 });
 // no footer (Marcos, 20 Dec: "No hunny footer, just a floating button with the four square icon to go back, 3d page
