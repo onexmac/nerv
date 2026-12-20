@@ -30,7 +30,11 @@ const KS = 'red-queen-sound', KM = 'red-queen-music';
 let sfxOn = P(KS), musOn = P(KM);
 export const soundOn = () => sfxOn, musicOn = () => musOn;
 export function setSound(v) {sfxOn = v; try {localStorage.setItem(KS, v ? 'on' : 'off')} catch {} if (v) wake()}
-export function setMusic(v) {musOn = v; try {localStorage.setItem(KM, v ? 'on' : 'off')} catch {} if (wake()) musBus.gain.setTargetAtTime(v ? LEVEL.music : 0, ctx.currentTime, .3)}
+export function setMusic(v) {musOn = v; try {localStorage.setItem(KM, v ? 'on' : 'off')} catch {} if (wake()) musBus.gain.setTargetAtTime(v ? LEVEL.music * duckBy : 0, ctx.currentTime, .3)}
+// the music lowered under a game that wants the room for its own sounds (Marcos, 20 Dec: "Music a bit quieter on red
+// chess, the clock louder"): Red Chess plays it at 60%
+let duckBy = 1;
+export function duck(k = 1) {duckBy = k; if (ctx && musBus) musBus.gain.setTargetAtTime(musOn ? LEVEL.music * k : 0, ctx.currentTime, .4)}
 export const bench = () => ({E: +E.toFixed(2), Ev: +Ev.toFixed(2), bpm: Math.round(bpm), song: songId, key: song.key, lh: song.lh, w: voice.w.m + song.key, i: voice.w.i, line: line.length, notes: heard.splice(0), away, tense, queen, chord: ctx ? chordAt(ctx.currentTime) : null});   // for the bench
 
 const LEVEL = {music: .30, fx: .85, verb: .22};
@@ -205,7 +209,7 @@ function wake(gesture) {
       verb = ctx.createConvolver(); const len = ctx.sampleRate * 2.2 | 0, ir = ctx.createBuffer(2, len, ctx.sampleRate);
       for (let c = 0; c < 2; c++) {const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2)}
       verb.buffer = ir; const vg = ctx.createGain(); vg.gain.value = LEVEL.verb; verb.connect(vg).connect(out);
-      musBus = ctx.createGain(); musBus.gain.value = musOn ? LEVEL.music : 0; musBus.connect(out); musBus.connect(verb);
+      musBus = ctx.createGain(); musBus.gain.value = musOn ? LEVEL.music * duckBy : 0; musBus.connect(out); musBus.connect(verb);
       fxBus = ctx.createGain(); fxBus.gain.value = LEVEL.fx; fxBus.connect(out); fxBus.connect(verb);
       stepT = last = ctx.currentTime + .08; step = 0; barT = stepT; bpm = song.bpm0; S16 = 60 / bpm / 4;
       timer = setInterval(pump, 25);
@@ -627,16 +631,17 @@ export function key(kind = 'tap') {
 }
 // the chess clock's button (Marcos, 20 Dec: "Tapping the timer should have the signature clack of the chess clocks"):
 // at once, off the grid, as the hand hits it. The plunger's hard click, the case's hollow knock under it, a low thump of
-// the table, and a breath later the other side's button popping up with its own lighter click.
+// the table, and a breath later the other side's button popping up with its own lighter click. About twice as loud as
+// the game's other sounds (Marcos, 20 Dec: "the clock louder").
 export function clock() {
   if (!go()) return; const t = ctx.currentTime + .002;
-  hiss(t, 'highpass', 3200, .7, .5, .012);                 // the plunger: a hard, short click
-  hiss(t + .001, 'bandpass', 1350, 3.5, .55, .045);       // the case: plastic and wood, hollow
+  hiss(t, 'highpass', 3200, .7, 1, .012);                 // the plunger: a hard, short click
+  hiss(t + .001, 'bandpass', 1350, 3.5, 1.1, .05);       // the case: plastic and wood, hollow
   const o = ctx.createOscillator(), g = ctx.createGain(); // the thump of the clock on the table
   o.type = 'sine'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t + .05);
-  env(g, t, .001, .5, .06); o.connect(g).connect(fxBus); o.start(t); o.stop(t + .12);
-  hiss(t + .028, 'highpass', 4200, .8, .18, .008);         // the other button pops up
-  hiss(t + .029, 'bandpass', 2100, 4, .16, .025);
+  env(g, t, .001, .9, .07); o.connect(g).connect(fxBus); o.start(t); o.stop(t + .12);
+  hiss(t + .028, 'highpass', 4200, .8, .36, .008);         // the other button pops up
+  hiss(t + .029, 'bandpass', 2100, 4, .32, .025);
 }
 // the reset slider's notches, a step up the chord each, and its slam
 export function notch(i) {if (!go()) return; const ts = tones(chordAt(now()), 60, 84); pluck(now(), ts[Math.min(ts.length - 1, i * 2)], .26)}

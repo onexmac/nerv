@@ -348,7 +348,7 @@ document.addEventListener('rq-duel', async e => {
   tile = e.detail; fresh(); view = 0; setTurn(0); restack(); duel.classList.remove('far');
   bars.w.classList.add('away'); bars.b.classList.add('away');
   setTimeout(() => bars.w.classList.remove('away'), reduce.matches ? 0 : 280);   // the bar comes in as the board flies
-  duel.hidden = false; duel.classList.remove('live'); rs.classList.add('duel-on'); fit();
+  duel.hidden = false; duel.classList.remove('live'); rs.classList.add('duel-on'); fit(); snd.duck(.6);
   haptic(8);
   if (reduce.matches) {duel.classList.add('live'); return}
   await fly(false); duel.classList.add('live');
@@ -363,7 +363,7 @@ async function leave() {
   if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
   rs.classList.remove('duel-on');
   if (!reduce.matches) await fly(true);
-  duel.hidden = true; busy = false; over = null; started = false;
+  duel.hidden = true; busy = false; over = null; started = false; snd.duck(1);
 }
 // for the bench: read the game, or lay a position to try (a promotion, an ending)
 window.__rqDuel = {get S() {return S}, get mover() {return mover}, get view() {return view}, get tip() {return tip},

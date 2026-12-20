@@ -35,7 +35,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
 
-[data-vvv]{background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto}
+/* the frame never scrolls: the game fills it and the box scrolls inside (#home). A sheet waiting below the screen (.log)
+   made it taller than the screen, and opening the book scrolled it 259 px, the pages cut short (Marcos, 20 Dec: "Rulebook
+   still doesn't work on eva01"); clip makes it no scroller at all, so nothing can move it */
+[data-vvv]{overflow:clip!important;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto}
 .rs{position:relative;height:100%;display:flex;flex-direction:column;padding:0 16px}
 .top{display:flex;align-items:baseline;justify-content:space-between;padding:18px 4px 0}
 .brand{font:600 13px/1 var(--ui);letter-spacing:.22em}
