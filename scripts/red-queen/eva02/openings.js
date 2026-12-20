@@ -102,7 +102,10 @@ function fill() {
     bar.setAttribute('aria-label', `white ${pct(o.w, o.n)}, draws ${pct(o.d, o.n)}, black ${pct(o.b, o.n)}`);
     r.append(c, bar); return r};
   byside[listing].forEach((o, k) => {
-    const h = document.createElement('div'); h.className = 'op-h';
+    // the opening's own row opens it too, on its most played line (Marcos, 20 Dec: "Why I cannot select some openings?
+    // Like the wall street?": only the lines under a name took a tap)
+    const h = document.createElement('button'); h.type = 'button'; h.className = 'op-h';
+    h.onclick = () => {side = listing; at = [k, 0]; ply = BOOK; paint(); closeList(); haptic(8)};
     const n = document.createElement('b'); n.textContent = o.name;
     const m = document.createElement('em'); m.textContent = listing === 'w' ? '1. ' + o.vars[0].line[0].san : '1… ' + o.vars[0].line[1].san;
     h.append(n, m, wdb(o, data.games)); rows.append(h);

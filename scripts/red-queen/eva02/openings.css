@@ -42,6 +42,7 @@
 .op-h b{font:600 11px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
 .op-h em{flex:1;font:400 14px/1 var(--serif);font-style:normal;color:var(--mute)}
 .op-h .op-r{align-self:center}
+.op .list-rows button.op-h{padding:16px 12px 6px;align-items:baseline}
 .op .list-rows button{padding:10px 12px}
 .op-l b{font:400 18px/1.1 var(--serif)}
 .op-l em{font-size:13px;color:var(--mute)}
