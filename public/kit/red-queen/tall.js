@@ -47,6 +47,9 @@ function fresh() {
   clocks = {w: base * 60e3, b: base * 60e3};
   [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
   duel.classList.remove('paused', 'ended'); for (const b of Object.values(bars)) b.classList.remove('times', 'ask', 'end', 'nudge', 'picking');
+  // the game comes in with white's clock already the picker (Marcos, 20 Dec: "Clock starts with the picker open, not on tap")
+  for (const x of bars.w.querySelectorAll('.d-pk [data-m]')) x.setAttribute('aria-pressed', 'false');
+  bars.w.classList.add('picking');
   marks(); paintClocks(true);
 }
 function spawn(p, i) {
@@ -240,7 +243,7 @@ for (const [side, bar] of Object.entries(bars)) {
         if (m) {
           base = +m.dataset.m; inc = +m.dataset.i; clocks = {w: base * 60e3, b: base * 60e3}; ready = true; haptic(8); snd.key('on');
           picking(bar, false); paintClocks(true);
-        } else picking(bar, !bar.classList.contains('picking'));
+        } else picking(bar, !ready || !bar.classList.contains('picking'));   // nothing picked yet: it stays open
         return;
       }
       if (!ready) {flash('w'); haptic([8, 60, 8]); snd.key('nope'); return}
