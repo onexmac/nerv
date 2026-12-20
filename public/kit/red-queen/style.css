@@ -911,9 +911,9 @@ html:not([data-lab]) #eva{display:none}
    for some, like Bobby's ... make some ink printing marks to make it feel like a real book print"; "The interactive
    buttons with arrows and all that has to feel like part of the book as well"): the board ruled in ink, its dark squares
    hatched, the pieces drawn as a diagram's (figurines.js), the red queens and the move's arrow in a second, red ink; the
-   press slips now and then, in one spot of one page (rulebook.js, SLIPS); the keys are words printed on the page */
+   press slips a little on every board, drawn into it (rulebook.js, press); the keys are words printed on the page */
 .rb{--ink:#2a2015;--ink-red:var(--accent)}
-.rb-board{background:var(--paper);border:3px solid var(--ink);border-radius:0;filter:var(--slip,none);gap:0}
+.rb-board{background:var(--paper);border:3px solid var(--ink);border-radius:0;gap:0}
 .rb-board i,.rb-board i.d{background:none}
 .rb-board i.d{background:repeating-linear-gradient(-45deg,var(--ink) 0 .9px,transparent .9px 3.4px);opacity:.82}
 .rb-board::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--felt);background-size:180px;mix-blend-mode:multiply;opacity:.16}
@@ -923,6 +923,11 @@ html:not([data-lab]) #eva{display:none}
 .rb-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;overflow:visible}
 .rb-arrow path{fill:var(--ink-red);stroke:var(--ink-red);stroke-width:.075;stroke-linecap:round;stroke-linejoin:round;vector-effect:none;opacity:.9}
 .rb-arrow.drawn path{animation:rb-draw .45s ease-out both}
+.rb-arrow .nx{opacity:.9}.rb-arrow .nx+.nx{opacity:.45}
+.rb-arrow.drawn .nx{animation:none}
+/* the press's slips on the board's rule, printed with it (rulebook.js, press): ink spread, specks of paper, a fleck */
+.rb-press{position:absolute;left:calc(-3px - (100% + 6px)*.03);top:calc(-3px - (100% + 6px)*12/900);width:calc((100% + 6px)*1.06);height:calc((100% + 6px)*924/900);pointer-events:none;z-index:39;overflow:visible}
+.rb-press .pi{fill:var(--ink)}.rb-press .pg{fill:var(--paper)}.rb-press .pd{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.35}
 @keyframes rb-draw{from{opacity:0;clip-path:inset(0 100% 100% 0)}to{opacity:.9;clip-path:inset(0)}}
 .rb-step{justify-content:space-between;gap:6px;border-top:1px solid var(--ink);padding-top:6px}
 /* the keys: the pointing hand printed in a square, ruled in ink, with its word beside it (Marcos, 20 Dec: "Make the
@@ -936,7 +941,7 @@ html:not([data-lab]) #eva{display:none}
 .rb-k:active{color:var(--ink-red)}
 .rb-n{font:500 calc(14*var(--rbu))/1 var(--serif);letter-spacing:.02em}
 /* beside the board: the move's name, then back, then on, stacked at its foot and ruled off from it */
-.rb-body.col .rb-step{flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;border-top:0;border-left:1px solid var(--ink);padding:0 0 0 10px;width:calc(76*var(--rbu))}
+.rb-body.col .rb-step{flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;border-top:0;border-left:1px solid var(--ink);padding:0 0 0 10px;width:calc(76*var(--rbu));flex:none}
 .rb-body.col .rb-n{order:-1;flex:none;width:100%;white-space:normal;text-align:left;line-height:1.2}
 /* the variations, a list of boxes to tick, as the book asks its questions */
 .rb-vars{gap:2px}
@@ -948,7 +953,7 @@ html:not([data-lab]) #eva{display:none}
  background:linear-gradient(45deg,transparent 46%,var(--ink-red) 46% 58%,transparent 58%),linear-gradient(-45deg,transparent 46%,var(--ink-red) 46% 58%,transparent 58%)}
 .rb-var b{font-weight:500}
 .rb-vals .fig{width:44px;height:44px}
-.rb-score{border-radius:0;height:7px;border:1.5px solid var(--ink);gap:0;filter:var(--slip,none)}
+.rb-score{border-radius:0;height:7px;border:1.5px solid var(--ink);gap:0}
 .rb-score i.w{background:var(--paper);box-shadow:none}.rb-score i.dr{background:repeating-linear-gradient(-45deg,var(--ink) 0 .9px,transparent .9px 3px)}.rb-score i.b{background:var(--ink)}
 .rb-score i+i{border-left:1.5px solid var(--ink)}
 
