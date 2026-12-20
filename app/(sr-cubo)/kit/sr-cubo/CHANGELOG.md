@@ -80,6 +80,9 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.3.5** Sr. Cubos are kept by the player's form, never by chance alone: by chance the warehouse wore down to one
+  ("The game tends to only have one sr. Cubo after a few trucks"); and few, each is a piece the slides can't pass,
+  never more than three ("Too crowded, too many sr. Cubos lock the slides of the board too much").
 - **1.3.3** A key that flashes for the finger is, at its height, the same key lit: its outline honey, as a lamp
   on, never a lighter fill inside the dark line ("This glows are different").
 - **1.3.2** A key the player turned on stays on until the player turns it off: no other key turns it off for them
@@ -108,6 +111,17 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.3.5 · 2026-12-20 13:10
+
+**Claude:** Sr. Cubo has learned to read the room. Make big cubos and more of him turn up to help; make 2×2s all day and he sends one cousin and leaves it at that. Never more than three, so the belts keep turning.
+
+Asked by Marcos, 20 Dec: "The game tends to only have one sr. Cubo after a few trucks", then "If user does a lot of 2x2 the odds of spawning a cube are less, so if he plays with small packs then punishing with only one active cubo is good, multiple 2x3 or bigger favor 2s and 3s, bigger plays favor 3 or 4 (more than four I actually think it becomes a problem", then, trying it in eva01: "Too crowded, too many sr. Cubos lock the slides of the board too much".
+
+- Bug, "only one sr. Cubo after a few trucks": every cubo made takes a Sr. Cubo (he becomes it), and a loaded cubo's places brought a new one back only by a 30% chance, or for sure when none were left. So the warehouse wore down to one and stayed there: in 2,000 simulated games of 12 cubos, every one ended with exactly one.
+- Now the warehouse keeps as many as the player's form earns: the size of the cubos they load, the last few weighed most (a game starts as if at a 2×3). Mostly 2×2s and smaller keep one, rarely a second; 2×3s keep one or two, about even; 3×3s and bigger keep two, now and then a third. Never more than three. A game still starts with three, as the board is made.
+- Simulated over 15 loads: all 2×2s end on one 86% of the time; all 2×3s on one or two, half and half; all 3×3s on two 60%, three 40%.
+- Don't: leave the count of Sr. Cubos to chance alone; every cubo made takes one away, so chance alone wears them down.
 
 ## 1.3.3 · 2026-12-19 21:40
 
