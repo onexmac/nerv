@@ -66,6 +66,15 @@ html:not([data-lab]) #eva{display:none}
    drawn with its foot on a square's centre stands there. The squares you touch are laid exactly over the rendered
    ones (sprites.js gives their corners); they carry no picture of their own, only marks. */
 .board-shell{--s:min(calc(100vw - 24px),calc((100svh - 300px)*var(--tray-ar)),460px);position:relative;width:var(--s);aspect-ratio:var(--tray-ar)}
+/* How to play: a lesson's words sit under its label as a page of a book is printed, ink on the felt, no box; three
+   lines held open so a frame's new words never move the board. The tray steps down a little to give them room. One
+   element: a frame's words fade out and the next fade in, in place; a move turned down reads in italic crimson. */
+.say{display:none;margin:12px 6px 0;min-height:calc(3em * 1.36);font:400 17px/1.36 var(--serif);color:var(--ink);text-wrap:pretty;transition:opacity .17s ease}
+.rs.lesson .say{display:block}
+.say.swap{opacity:0}
+.say.no{font-style:italic;color:var(--crimson)}
+.say.go{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:1px}
+.rs.lesson .board-shell{--s:min(calc(100vw - 40px),calc((100svh - 376px)*var(--tray-ar)),430px)}
 .tray{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
  filter:drop-shadow(0 14px 22px color-mix(in srgb,var(--drop) 45%,transparent));transition:filter .6s ease}
 .won .tray{filter:drop-shadow(0 14px 22px color-mix(in srgb,var(--drop) 45%,transparent)) drop-shadow(0 0 22px color-mix(in srgb,var(--gold) 55%,transparent))}

@@ -1,11 +1,22 @@
 import {moves,apply,solved,reply,stuck,lost,attacked,attackLines,square,turn,rise} from './engine.js';
 import * as log from './log.js';
-import {puzzles,chapters,themes} from './levels.js';
+import {puzzles as PZ,chapters as CH,themes} from './levels.js';
+import {lessons} from './lessons.js';
+import {blackAnswers} from './forced.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
 import {t,tt,paint as paintWords,words} from './lang.js';
-// the chapters' and themes' names in Spanish, from the puzzles' own list
-words(Object.fromEntries([...(chapters||[]),...Object.values(themes||{})].map(x=>[x.name,x.es])));
+// How to play (lessons.js): ten lessons before the puzzles, chapter 00 at the top of the box, so the puzzles' chapters
+// count from 01. They sit at the front of the one list the game walks; what is kept for each is keyed apart (sk), so
+// a puzzle's score stays under its own number whatever comes before it
+const L=lessons.length;
+const chapters=[{name:'How to play',es:'Cómo se juega'},...(CH||[])];
+const puzzles=[...lessons.map((q,k)=>({...q,chapter:0,lesson:k})),...PZ.map(q=>({...q,chapter:q.chapter+1}))];
+const sk=i=>i<L?'L'+i:i-L, ix=k=>typeof k==='string'&&k[0]==='L'?+k.slice(1):(+k|0)+L;
+const isLesson=i=>i<L;
+// the chapters', themes' and lessons' names in Spanish, from their own lists
+words(Object.fromEntries([...chapters,...Object.values(themes||{}),...lessons].map(x=>[x.name,x.es])));
+words({'Lesson':'Lección'});
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
 
@@ -27,12 +38,14 @@ saved.best??={};saved.stars3??={};saved.marks??={};
 const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
 // a puzzle opens once the one before it is solved (Marcos, 19 Dec: "Puzzles remain locked until the previous one gets
 // unlocked"). The labs show the locks and open them all the same, so any puzzle can be tried there
-const locked=i=>i>0&&!saved.best[i-1];
+// The lessons are never shut, and puzzle 001 always opens
+const locked=i=>i>L&&!saved.best[sk(i-1)];
 const lab=()=>document.documentElement.hasAttribute('data-lab');
-const shown=()=>secretAt<0||document.documentElement.hasAttribute('data-lab')||puzzles.slice(0,secretAt).every((_,i)=>(saved.stars3[i]||0)>=3)?puzzles.length:secretAt;
+const shown=()=>secretAt<0||document.documentElement.hasAttribute('data-lab')||puzzles.slice(0,secretAt).every((_,i)=>i<L||(saved.stars3[sk(i)]||0)>=3)?puzzles.length:secretAt;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
-let index=Math.min(window.RQ_START??saved.at|0,shown()-1),p,state,count=0,selected=-1,gest=null,crowned=false,crownAt=-1,view='play',busy=false,eatTimer,taken='',ending=false,took=0,gave=0,history=[];
+// a new player starts on the first lesson; a lab's own start (RQ_START) counts puzzles, as it always has
+let index=Math.min(window.RQ_START!=null?L+window.RQ_START:saved.at==null?0:ix(saved.at),shown()-1),p,state,count=0,selected=-1,gest=null,crowned=false,crownAt=-1,view='play',busy=false,eatTimer,taken='',ending=false,took=0,gave=0,history=[];
 const isBlack=t=>/^[nbrq]$/.test(t), movable=t=>t&&t!=='.'&&t!=='#'&&t!=='_'&&!isBlack(t);
 const rows=()=>p.rows||p.n;
 // efficiency leans on material the way the stars do: seven parts material, three parts moves
@@ -46,7 +59,8 @@ const haul=b=>{let v=-1;for(const t of b)if(VAL[t])v+=VAL[t];for(const t of p.st
 const could=()=>{if(p.worth!=null)return Math.max(p.worth,haul(state));let b=p.start;(p.line||[]).forEach(([f,t],k)=>{b=turn(b,f,t,p,k+1)});return Math.max(haul(b),haul(state))};
 // a puzzle with nothing to keep or win scores its material in full (it read 0 of 0 and capped a perfect run at 30%)
 const score=m=>{const c=could(),mat=c>0?haul(state)/c:1,quick=p.par/Math.max(m,p.par);return Math.max(1,Math.round(100*(.7*Math.min(1,mat)+.3*quick)))};
-const pad=i=>String(i+1).padStart(puzzles.length>99?3:2,'0');
+const pad=i=>i<L?String(i+1).padStart(2,'0'):String(i-L+1).padStart(PZ.length>99?3:2,'0');
+const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q.name?' · '+t(q.name):'')};
 
 // Stars (Marcos, 17 Dec: "if I can eat all the blacks and don't suffer any losses the better for me"): one for the red
 // square; the second for material as good as the best win's, in points; the third for that within
@@ -75,9 +89,48 @@ const CROWN_HINT=4;   // how many puzzles show the red mark on the far rail
 // the tray a puzzle stands in: its pawns' pockets then the red square's (01, 021, 0231)
 const trayKey=q=>[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').join('')+q.goal%q.n;
 function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){if(f===h)h=t;if(h<q.n)return h%q.n}return -1}
+// How to play: the lesson's card (#lesson) under its label, one element whose words change in place as its frames go by
+// (lessons.js). lz is the lesson on the board: its frame (k), the black pieces looked at in it, where the frame began
+// (a reset goes back there), and whether it is learnt.
+let lz=null;
+const frame=()=>p.frames[lz.k];
+const song=()=>index<L?1000+index:index-L;   // the puzzles keep their tunes
+function sayIt(text,no=false){
+ const el=$('lesson');
+ if(el.textContent===text&&el.classList.contains('no')===no&&!el.classList.contains('swap'))return;
+ const put=()=>{el.textContent=text;el.classList.toggle('no',no);el.classList.remove('swap')};
+ clearTimeout(el._t);if(reduce.matches||!el.textContent){put();return}
+ el.classList.add('swap');el._t=setTimeout(put,170);
+}
+function say(){
+ if(!lz)return;clearTimeout(lz.noT);
+ const s=lz.done?(index===L-1?{en:'That’s the game. Puzzle 001 is next.',es:'Así se juega. Sigue el problema 001.'}:{en:'Well played. Tap here for the next lesson ›',es:'Bien jugado. Tocá aquí para la siguiente lección ›'}):frame().say;
+ sayIt(tt(s.en,s.es));$('lesson').classList.toggle('go',lz.done&&index<L-1);
+}
+// a lesson learnt (all but the last, whose win card has Next) goes on from its own words: the card is the way to the next
+$('lesson').addEventListener('click',()=>{if(lz?.done&&index<L-1&&view==='play'&&!rs.classList.contains('flying')){snd.key('open');open(index+1)}});
+function refuse(){
+ const n=frame().no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'};
+ clearTimeout(lz.noT);sayIt(tt(n.en,n.es),true);haptic([8,60,8]);snd.key('nope');lz.noT=setTimeout(say,2600);
+}
+function enter(k){
+ lz.k=k;lz.looked=new Set();const f=frame();if(f.set){state=f.set;render()}
+ lz.snap={state,count,took,gave,h:history.length};
+}
+function advance(){
+ if(!lz||lz.done)return;
+ while(lz.k<p.frames.length-1&&frame().want?.(state,{selected,looked:lz.looked}))enter(lz.k+1);
+ say();
+}
+// a frame's scripted answer, as black would play it: only if it is still a move black has
+function scripted([f,to]){
+ if(!isBlack(state[f]))return null;
+ const b=state.slice(0,to)+state[f]+state.slice(to+1),nb=b.slice(0,f)+'.'+b.slice(f+1);if(!blackAnswers(state,p).includes(nb))return null;
+ const v=state[to];return {b:nb,from:f,to,hero:v==='*'||v==='@',quiet:!/[RBNQ*@]/.test(v)};
+}
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=i;keep();
+ clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -85,18 +138,18 @@ function open(i){
  document.documentElement.dataset.tray=key;document.dispatchEvent(new CustomEvent('tray',{detail:key}));
  // the first puzzles stain the far rail red where the pawn is crowned, until the goal is learnt (Marcos, 17 Dec: "This
  // part ought to be red so player knows that's where the pawn needs to go ... the rest won't need them")
- const cc=i<CROWN_HINT?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
+ const cc=(lz?p.crown:i-L<CROWN_HINT)?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
  defend(i);
- $('label').textContent=t('Puzzle')+' '+pad(i)+(p.name?' · '+t(p.name):'');$('count').textContent=pad(i)+' / '+pad(shown()-1);
+ $('label').textContent=title(i);$('count').textContent=pad(i)+' / '+pad(lz?L-1:shown()-1);say();
  render();
  if(holdGather)busy=true;else if(window.__rqIn)gather();else{busy=true;document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
 }
 function tally(){
  const done=solved(state,p);
- rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:index);
+ rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song());
  if(view==='home'){
-  const solvedN=puzzles.slice(0,shown()).filter((_,i)=>saved.best[i]).length;
-  $('big').textContent=t('Puzzle box');$('small').textContent=tt(`${solvedN} of ${shown()} solved`,`${solvedN} de ${shown()} resueltos`);
+  const solvedN=puzzles.slice(L,shown()).filter((_,k)=>saved.best[k]).length,all=shown()-L;   // puzzles only, keyed from 0
+  $('big').textContent=t('Puzzle box');$('small').textContent=tt(`${solvedN} of ${all} solved`,`${solvedN} de ${all} resueltos`);
  }else if(done){
   $('big').textContent=t('Solved');$('small').textContent=tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
@@ -106,9 +159,9 @@ function tally(){
  }
  $('reset').disabled=view==='home';window.resetGlyph?.();
  $('reset').setAttribute('aria-label',t(atStart()?(index?'Back to the previous puzzle':'Back to the menu'):'Reset (slide left)'));
- $('undo').disabled=view==='home'||!history.length||busy||ending||done;
- $('eva').disabled=view==='home'||done;
- $('next').hidden=view==='home';$('mark').setAttribute('aria-pressed',!!saved.marks[index]);
+ $('undo').disabled=view==='home'||!history.length||busy||ending||done||!!lz;
+ $('eva').disabled=view==='home'||done||!!lz;
+ $('next').hidden=view==='home';$('mark').setAttribute('aria-pressed',!!saved.marks[sk(index)]);
  $('next').classList.toggle('go',done);
  
 }
@@ -138,7 +191,7 @@ function render(){
   const cls=['cell'];
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
   if(wall)cls.push('wall');if(goal)cls.push('goal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
-  if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}
+  if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');if(!lz){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
   const promoting=red&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
   const label=t==='.'?'empty':wall?'block':(hero&&!red?'your pawn':red?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen'})[kind.toUpperCase()]);
@@ -206,6 +259,8 @@ function celebrate(){
 function unflood(){const fl=$('flood');fl.classList.remove('on','leave');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
 function attempt(from,to){
  if(busy||solved(state,p)||!moves(state,p,from).includes(to)){selected=-1;render();return false}
+ // a lesson's frame may allow only some moves: any other is turned down in the card's words
+ if(lz){const f=frame();if(f.only&&!f.only.some(([a,b])=>a===from&&b===to)){selected=-1;render();refuse();return false}}
  clearTimeout(evaTimer);evaText='';
  if(!log.active())log.begin(index+1,state);
  history.push({state,count,took,gave});
@@ -217,14 +272,17 @@ function attempt(from,to){
  crowned=before==='*'&&state[to]==='@';crownAt=crowned?to:-1;if(crowned)yours+=', promotes';
  if(solved(state,p)){
   const s=score(count),st=starsFor(count);
-  if(s>(saved.best[index]||0))saved.best[index]=s;if(st>(saved.stars3[index]||0))saved.stars3[index]=st;keep();
+  // a lesson learnt counts in full; the card's stars, on the last one, are the run's own
+  if(lz){saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;lz.done=true;say()}
+  else{if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
   log.turn({n:count,you:yours,board:state});
   log.end('won',{stars:st,moves:count,taken:took,lost:gave,par:p.par,best:{take:p.take,lose:p.lose}});
   // the card rises once the queen has settled on the red square
   celebrate();
-  resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);
+  if(!lz||index===L-1)resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);
  }else{
-  const answer=()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
+  // in a lesson black stays still, unless the frame scripts its answer
+  const answer=lz?()=>{const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
    log.turn({n:count,you:yours,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:wait?120:crowned?PROMOTE+320:330)}else if(wait){busy=false;render();deadEnd()}};
   const wait=!ready();
@@ -245,7 +303,7 @@ function eat(r,then){
  if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25)}
  snd.brush(ms/1000);snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1);
  // a quiet move is a threat: once it lands, its line to your piece lights up
- eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
+ eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
 }
 // the taken piece leaves its square as a copy in a layer of its own over the board, so the board can redraw under it
 function lift(i){
@@ -289,8 +347,13 @@ function deadEnd(){
 }
 function reload(){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');state=p.start;count=0;took=gave=0;history=[];selected=-1;crowned=false;taken='';ending=false;
- render();
+ clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');
+ // a lesson resets only the frame it is on; a lesson learnt starts over from its first
+ const s=lz&&!lz.done&&lz.snap;
+ if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set()}
+ else{state=p.start;count=0;took=gave=0;history=[];if(lz){lz.done=false;enter(0)}}
+ selected=-1;crowned=false;taken='';ending=false;
+ render();say();
  gather();
 }
 // the pieces come in from beyond the rim and set the puzzle up: on a reset, and as a puzzle starts, the first one
@@ -314,9 +377,9 @@ function tap(i){
  if(busy||solved(state,p))return;
  const t=state[i];
  if(t==='#'||t==='_')return;
- if(isBlack(t)){if(selected>=0&&moves(state,p,selected).includes(i)){snd.brush(.22);attempt(selected,i)}else showThreat(i);return}
+ if(isBlack(t)){if(selected>=0&&moves(state,p,selected).includes(i)){snd.brush(.22);attempt(selected,i)}else{showThreat(i);if(lz){lz.looked.add(i);advance()}}return}
  if(i===selected){selected=-1;render();return}
- if(t!=='.'){selected=i;render()}
+ if(t!=='.'){selected=i;render();if(lz)advance()}
  else if(selected>=0){if(moves(state,p,selected).includes(i))snd.brush(.22);attempt(selected,i)}
 }
 let threatTimer;
@@ -456,6 +519,7 @@ function rideTick(now){
 }
 // what a push will be, worked out once the finger rests on a square; the strain starts
 function prime(g,train=false){
+ if(lz)return;
  if(gest!==g||g.shown<0||g.crew)return;
  if(!ready()){clearTimeout(g.hold);g.hold=setTimeout(()=>prime(g,train),120);return}
  const seq=forecast(crew(g.from,g.shown)||[],g.from);if(!seq)return;
@@ -558,7 +622,7 @@ board.addEventListener('pointermove',e=>{
  if(!gest||gest.id!==e.pointerId||solved(state,p))return;
  const g=gest,t=state[g.from];
  if(!g.dragging&&movable(t)&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){
-  g.dragging=true;selected=g.from;g.pushes=t==='*'?[]:pushOnly(g.from);g.legal=[...moves(state,p,g.from),...g.pushes];render();
+  g.dragging=true;selected=g.from;g.pushes=t==='*'||lz?[]:pushOnly(g.from);g.legal=[...moves(state,p,g.from),...g.pushes];render();if(lz)advance();
   g.key=asset(t==='@'?'Q':t==='*'?p.hero:t,t==='@');
   g.el=document.createElement('div');g.el.className='lifted';g.el.setAttribute('aria-hidden','true');
   g.el.style.setProperty('--cell',g.bounds.width/p.n+'px');for(const k of ['sw','sr','fx','fy'])g.el.style.setProperty('--'+k,sprite.css[k]);
@@ -585,20 +649,20 @@ board.addEventListener('click',e=>{if(e.detail===0){const c=e.target.closest('.c
 // four under its own name, the mix last
 // a new chapter, a new theme row (its name over it), or the mix after a theme
 const newChap=(q,was)=>q.chapter!=null&&(!was||was.chapter!==q.chapter);
-const newRow=(q,was)=>q.chapter!=null&&(!was||newChap(q,was)||(q.mix?!was.mix:was.theme!==q.theme||was.mix));
+const newRow=(q,was)=>q.chapter!=null&&q.lesson==null&&(!was||newChap(q,was)||(q.mix?!was.mix:was.theme!==q.theme||was.mix));
 // how far the box goes (Marcos, 19 Dec: "Puzzles don't show all at the same time, it shows the unlocked ones and at the
 // bottom the next set to be unlocked"): every puzzle open, then the rest of the row the first shut one stands in. The
 // labs show the same cut and still open what is shut
 function reach(){
- const n=shown(),k=puzzles.slice(0,n).findIndex((_,i)=>locked(i)&&!saved.best[i]);if(k<0)return n;
+ const n=shown(),k=puzzles.slice(0,n).findIndex((_,i)=>locked(i)&&!saved.best[sk(i)]);if(k<0)return n;
  let e=k+1;while(e<n&&!newRow(puzzles[e],puzzles[e-1]))e++;return e;
 }
 function shelf(){
  // bookmarked puzzles keep a shelf of their own at the top of the box (Marcos, 19 Dec: "bookmarked puzzles go into the
  // puzzle box"), the same tiles, carried there by their own copies
- const marks=Object.keys(saved.marks).map(Number).filter(i=>saved.marks[i]&&i<shown()).sort((a,b)=>a-b);
+ const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
  $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,reach()).map((q,i)=>{
-  const was=puzzles[i-1],ch=newChap(q,was)?`<div class="chap"><span class="cn">${String(q.chapter+1).padStart(2,'0')}</span><b data-t="${chapters[q.chapter].name}">${t(chapters[q.chapter].name)}</b><i></i></div>`:'';
+  const was=puzzles[i-1],ch=newChap(q,was)?`<div class="chap"><span class="cn">${String(q.chapter).padStart(2,'0')}</span><b data-t="${chapters[q.chapter].name}">${t(chapters[q.chapter].name)}</b><i></i></div>`:'';
   const th=newRow(q,was)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
   return ch+th+tileFor(q,i)}).join('')+duelTile();
 }
@@ -615,9 +679,9 @@ function duelTile(){
 }
 function tileFor(q,i,bm=false){{
   const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
-  const b=saved.best[i],st=saved.stars3[i]||0;
+  const b=saved.best[sk(i)],st=saved.stars3[sk(i)]||0;
   const lk=locked(i)&&!b;
-  return `<button class="tile${i===index?' current':''}${lk?' locked':''}${saved.marks[i]?' marked':''}${bm?' bm':''}" type="button" data-l="${i}"><span class="mini${i<CROWN_HINT&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${lk?'locked':st?st+' stars':'not solved'}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
+  return `<button class="tile${i===index?' current':''}${lk?' locked':''}${saved.marks[sk(i)]?' marked':''}${bm?' bm':''}" type="button" data-l="${i}"><span class="mini${(i<L?q.crown:i-L<CROWN_HINT)&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${lk?'locked':st?st+' stars':'not solved'}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
 }}
 function show(v){
  const from=$(view),to=$(v);if(v===view)return;
@@ -668,7 +732,7 @@ const crit=w=>t=>1-(1+w*t)*Math.exp(-w*t);
 const sstep=(a,b,t)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
 const OUT={move:under(14,.7),tip:under(12,.62),end:.8},HOME={pop:.13,move:crit(13),tip:crit(12),end:.79};
 function fly(toHome,i){
- snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:index);
+ snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
  if(reduce.matches||busy&&!toHome){if(toHome){shelf();show('home')}else{if(i!==index)open(i);show('play')}return}
@@ -739,16 +803,16 @@ $('box').addEventListener('scroll',()=>{for(const t of $('box').querySelectorAll
 // with the pressed one held where it is (zero jerks)
 let fromBm=false,holdT=0,held=false,hx=0,hy=0;
 function setMark(i,on){
- if(on)saved.marks[i]=true;else delete saved.marks[i];keep();
+ if(on)saved.marks[sk(i)]=true;else delete saved.marks[sk(i)];keep();
  if(i===index){$('mark').setAttribute('aria-pressed',on);$('mark').classList.remove('pop');void $('mark').offsetWidth;$('mark').classList.add('pop')}
 }
 let tucking=null;const untuck=()=>{clearTimeout(holdT);if(tucking){for(const x of $('box').querySelectorAll(`.tile[data-l="${tucking}"]`))x.classList.remove('tuck');tucking=null}};
 $('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-duel')||t.hasAttribute('data-book'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
  // a kept one starts to tuck its ribbon in as the press begins
- if(saved.marks[+t.dataset.l]){tucking=t.dataset.l;t.classList.add('tuck')}
+ if(saved.marks[sk(+t.dataset.l)]){tucking=t.dataset.l;t.classList.add('tuck')}
  holdT=setTimeout(()=>{
   for(const x of $('box').querySelectorAll('.tile.tuck'))x.classList.remove('tuck');tucking=null;
-  held=true;const i=+t.dataset.l,on=!saved.marks[i],home=$('home'),y0=t.getBoundingClientRect().top,bm=t.classList.contains('bm');
+  held=true;const i=+t.dataset.l,on=!saved.marks[sk(i)],home=$('home'),y0=t.getBoundingClientRect().top,bm=t.classList.contains('bm');
   setMark(i,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off');t.classList.remove('press');
   for(const x of $('box').querySelectorAll(`.tile[data-l="${i}"]`)){if(!on){x.classList.add('swoosh');setTimeout(()=>x.classList.remove('swoosh'),260)}x.classList.toggle('marked',on)}
   // the shelf changes once the ribbon has moved, the pressed tile held at its place on the screen
@@ -838,7 +902,7 @@ function onLine(at){
  return null;
 }
 $('eva').onclick=async()=>{
- if(view!=='play'||busy||ending||solved(state,p)||$('eva').classList.contains('busy'))return;snd.eva();
+ if(view!=='play'||busy||ending||lz||solved(state,p)||$('eva').classList.contains('busy'))return;snd.eva();
  const at=state,puzzle=index;$('eva').classList.add('busy');evaText=t('Eva is looking…');tally();
  // on the puzzle's own best line the answer is already known: no waiting
  const known=onLine(at);
@@ -858,14 +922,14 @@ $('eva').onclick=async()=>{
  evaTimer=setTimeout(()=>{busy=false;board.querySelectorAll('.hint-from,.hint-to').forEach(c=>c.classList.remove('hint-from','hint-to'));if(state===at&&index===puzzle)attempt(f,to);evaText='';tally()},reduce.matches?0:420);
 };
 $('next').onclick=()=>{snd.key('open');open((index+1)%shown())};
-$('mark').onclick=()=>{const on=!saved.marks[index];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
+$('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
 // back one move: yours and black's answer to it (Marcos, 17 Dec)
 $('undo').onclick=()=>{
- if(view!=='play'||busy||ending||!history.length||solved(state,p))return;snd.undo();
+ if(view!=='play'||busy||ending||lz||!history.length||solved(state,p))return;snd.undo();
  const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;
  log.turn({n:count+1,undo:true,board:state});render();
 };
 // a change of language rewrites what is up now (lang.js)
-addEventListener('rq-lang',()=>{if(p)$('label').textContent=t('Puzzle')+' '+pad(index)+(p.name?' · '+t(p.name):'');tally();if($('bar').classList.contains('open'))showResult()});
+addEventListener('rq-lang',()=>{if(p)$('label').textContent=title(index);say();tally();if($('bar').classList.contains('open'))showResult()});
 paintWords();
 open(index);
