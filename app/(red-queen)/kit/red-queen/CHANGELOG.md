@@ -72,10 +72,58 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **1.8.4** A rule's diagram is sized by the room its leaf has left: never by a guess from the screen's height.
 - **1.8.5** vvt: every full-screen layer (the book, Red Chess) starts at the screen's top as the box does, and counts the
   status bar once: never below it, with the status bar added again to its margin.
+- **1.8.6** What stands beside a board keeps its width whatever it says: never a column that shrinks to its words, which
+  slides the board as the move's name changes.
+- **1.8.7** The book's printing errors are drawn into the board as ink: never a filter laid over the page, which the
+  turning page's picture leaves out, so the errors arrived after the turn. Errors, never stains or smears. Never name an
+  SVG part `ink`: the box's stylesheet masks every `.ink` away.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
+
+## 1.8.9 · 2026-12-20 10:22
+
+**Claude:** Two openings renamed. The knight that runs down the rim is the Seabiscuit now, and the defense whose queen won't sit still is the Dancing Queen. Neither asked for a new name, and neither was consulted.
+
+- Marcos, 20 Dec: "Rim gallop change it to the Seabiscuit. And this shield defense has too many queen movements so let's
+  name it dancing queen"
+- Rim Gallop is the Seabiscuit, and the lines against it read "against the Seabiscuit". Shield Defense is the Dancing
+  Queen, as a defense and as a variation under the openings.
+
+## 1.8.8 · 2026-12-20 10:22
+
+**Claude:** A rule's board now shows its first move or two before you touch it, as arrows printed in red. The keys still step through it; you just don't have to.
+
+- Marcos, 20 Dec: "The interactive board should have one or two arrows at the beginning so it can be understood without
+  interaction. Interaction helps then"
+- At the start of a rule's line the board carries the line's first move, and its second, fainter. Stepping on, the
+  arrow is the move just played, as before.
+
+## 1.8.7 · 2026-12-20 10:22
+
+**Claude:** The press makes honest mistakes now: a blot where the rule took too much ink, a stretch where it took too little, a fleck beside it. The smudges are gone. So is the delay; the mistakes were printed with the page, not added by hand afterwards.
+
+- **Bug fix.** Marcos, 20 Dec: "The ink blotches you make also on the board borderline and a tiny bit of print smudge in
+  some places (tiniest so it feels organic)"; "No stains like this. Just printing errors. And have them on the drawing
+  before the page so they don't arrive later. Buggy"
+  - Cause: the slips were SVG filters laid over a page, a smear among them. The turning page is a picture painted from
+    the page, and filters aren't in it, so the slip popped in after the turn.
+  - Don't: put a page's printing in a filter; draw it into the page as ink. And keep to errors: no stain, no smear.
+- Every board's rule carries a few faults of its own, drawn in ink with it: one to three blots where the ink spread,
+  sometimes a short stretch starved to specks, a fleck or two beside the rule, now and then the rule printed twice a
+  hair apart. They are in the page before it turns.
+
+## 1.8.6 · 2026-12-20 10:22
+
+**Claude:** The rulebook's boards hold still when you step through a move. The board had been sidestepping every time the move's name changed length, like it was dodging the question.
+
+- **Bug fix.** Marcos, 20 Dec: "Bug, board moves"
+  - Cause: the column beside the board (the move's name and the two keys) could shrink to fit its words, and the board
+    and column are centred together, so a shorter name slid the board sideways. Safari shrank it; the desktop browsers
+    here didn't.
+  - Don't: let what stands beside a board size itself by its words; it keeps one width.
+- The column beside a rule's board keeps its width whatever the move's name says.
 
 ## 1.8.5 · 2026-12-20 10:06
 
