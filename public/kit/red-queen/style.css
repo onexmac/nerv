@@ -405,7 +405,7 @@ html:not([data-lab]) #eva{display:none}
  border-radius:calc(var(--frame-r) - var(--gap));background:var(--panel);border:1px solid var(--line);color:var(--ink);overflow:hidden;
  translate:0 105%;transition:translate .5s cubic-bezier(.2,.9,.25,1)}
 .log-dim.open .log{translate:0 0}
-.log-scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding:22px 20px 12px}
+.log-scroll{flex:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:22px 20px 12px}
 .log-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
 .log-head b{font:500 26px/1.1 var(--serif)}
 .log-head span{font:600 10px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
