@@ -957,3 +957,20 @@ if(window.RQ_START==null){
  shelf();$('play').hidden=true;home.hidden=false;view='home';tally();snd.setScene('home');snd.setSong(-1);
  requestAnimationFrame(()=>{home.scrollTop=n?home.scrollHeight:0;document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`});
 }
+// ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
+// puzzle"): once the box stands, and again after each puzzle opens, the puzzles likeliest to be tapped next (the one
+// left open, the one after it, the newest the box reaches, at the foot where it opens) have their trays' pictures and
+// the pieces' shadows fetched and decoded in idle moments, and scene3d.js their trays' renders (rq-likely). Only the
+// last few are held, so a long session keeps no more pictures than a puzzle needs.
+{const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,120);let pics=[],soon=0;
+ const likely=()=>{const out=[];for(const i of [index,index+1,reach()-1])if(i>=0&&i<shown()&&!out.includes(i))out.push(i);return out};
+ const ahead=()=>idle(()=>{
+  const th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',trays=[...new Set(likely().map(i=>trayKey(puzzles[i])))];
+  document.dispatchEvent(new CustomEvent('rq-likely',{detail:{trays}}));
+  const srcs=[...trays.map(k=>`board/${th}-${k}.webp`),`blocks/${th}.webp`,`shadows/block-${th}.webp`,...['p','r','n','b','red-q','black-p','black-r','black-n','black-b','black-q'].map(k=>`shadows/${k}.webp`)];
+  pics=srcs.map(s=>{const im=new Image();im.decoding='async';im.src=s;im.decode?.().catch(()=>{});return im});
+ });
+ const later=()=>{clearTimeout(soon);soon=setTimeout(ahead,1500)};
+ document.addEventListener('tray',()=>{if(window.__rqIn)later()});
+ if(window.__rqIn)later();else document.addEventListener('rq-reveal',later,{once:true});
+ void pics;}
