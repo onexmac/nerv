@@ -151,9 +151,28 @@ function ruleLeaf(page, r, n) {
   if (r.vals) body.append(Object.assign(document.createElement('div'), {className: 'rb-vals', innerHTML: r.vals.concat([['K', '∞']]).map(([p, v]) => `<span>${figurine(p)}<b>${v}</b></span>`).join('')}));
 }
 
+// ---------- the press's slips (Marcos, 20 Dec: "Printing mistakes happen from time to time not everywhere ... the line
+// all blotched instead of just some parts"): most pages print clean; now and then one page carries a slip in one spot of
+// its board or score, a smear, ink starved to specks or ink run thick, sharp elsewhere. Each filter keeps the page as
+// printed and lays the slipped copy over it only inside a few soft patches of a slow noise.
+const SLIPS = [['smear', 11], ['starved', 4], ['heavy', 23], ['smear', 37], ['starved', 52], ['heavy', 8]];
+const MISPRINTS = SLIPS.map(([kind, seed], k) => {
+  const slip = kind === 'smear'
+    ? `<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="${seed}" result="g"/><feDisplacementMap in="SourceGraphic" in2="g" scale="5" xChannelSelector="R" yChannelSelector="G" result="w"/><feOffset in="SourceGraphic" dx="1.6" dy=".9"/><feComponentTransfer result="gh"><feFuncA type="linear" slope=".4"/></feComponentTransfer><feBlend in="w" in2="gh" mode="multiply" result="s"/>`
+    : kind === 'heavy'
+      ? `<feMorphology in="SourceGraphic" operator="erode" radius=".7" result="t"/><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="1" seed="${seed}" result="g"/><feDisplacementMap in="t" in2="g" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="s"/>`
+      : `<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="${seed}" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 0 -4.1" result="h"/><feComposite in="SourceGraphic" in2="h" operator="out" result="o"/><feFlood style="flood-color:var(--paper)"/><feComposite in2="h" operator="in" result="w"/><feMerge result="s"><feMergeNode in="o"/><feMergeNode in="w"/></feMerge>`;
+  return `<filter id="rb-slip${k}" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">${slip}` +
+    `<feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="2" seed="${seed + 5}" result="p"/>` +
+    `<feColorMatrix in="p" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -9.6" result="m"/>` +
+    `<feComposite in="s" in2="m" operator="in" result="a"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="a"/></feMerge></filter>`;
+}).join('');
+// which pages slip: about one in four, each with its own kind and place
+const slipOf = j => [-1, -1, 0, -1, -1, 1, -1, -1, -1, 2, -1, -1, 3, -1, -1, -1, 4, -1, -1, 5, -1][j % 21];
+
 // ---------- the book ----------
 const book = document.createElement('section'); book.className = 'rb'; book.hidden = true; book.setAttribute('aria-label', L('The book of Red Chess', 'El libro del Red Chess'));
-book.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rb-ink" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div class="rb-bg"></div><div class="rb-stage"><div class="rb-bk"><i class="rb-back"></i><i class="rb-edge"></i><div class="rb-leaves"></div>
+book.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${MISPRINTS}</svg><div class="rb-bg"></div><div class="rb-stage"><div class="rb-bk"><i class="rb-back"></i><i class="rb-edge"></i><div class="rb-leaves"></div>
   <div class="rb-lid"><i class="rb-out"><i class="bk-queen"></i><i class="bk-rule"></i><b class="bk-name">Red Chess</b></i><i class="rb-in"></i></div></div></div>
   <button type="button" class="rb-home" aria-label="${L('Back to the box', 'Volver a la caja')}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button>`;
 rs.append(book);
@@ -162,6 +181,7 @@ const leaves = [];
 let rn = 0;
 LEAVES.forEach((r, j) => {
   const pg = document.createElement('article'); pg.className = 'rb-leaf'; pg.dataset.j = j;
+  if (slipOf(j) >= 0) pg.style.setProperty('--slip', `url(#rb-slip${slipOf(j)})`);
   const face = document.createElement('div'); face.className = 'rb-face'; pg.append(face, Object.assign(document.createElement('i'), {className: 'rb-backside'}));
   if (r.kind === 'open') openLeaf(face, r.side, r.o); else ruleLeaf(face, r, r.h && !r.kind ? ++rn : 0);
   face.insertAdjacentHTML('beforeend', `<span class="rb-pn">${j + 1}</span>`);

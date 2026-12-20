@@ -842,9 +842,9 @@ html:not([data-lab]) #eva{display:none}
    for some, like Bobby's ... make some ink printing marks to make it feel like a real book print"; "The interactive
    buttons with arrows and all that has to feel like part of the book as well"): the board ruled in ink, its dark squares
    hatched, the pieces drawn as a diagram's (figurines.js), the red queens and the move's arrow in a second, red ink; the
-   ink bleeds a little at its edges and lies a touch uneven; the keys are words printed on the page */
+   press slips now and then, in one spot of one page (rulebook.js, SLIPS); the keys are words printed on the page */
 .rb{--ink:#1f1a16;--ink-red:#b4231b}
-.rb-board{background:var(--paper);border:3px solid var(--ink);border-radius:0;filter:url(#rb-ink);gap:0}
+.rb-board{background:var(--paper);border:3px solid var(--ink);border-radius:0;filter:var(--slip,none);gap:0}
 .rb-board i,.rb-board i.d{background:none}
 .rb-board i.d{background:repeating-linear-gradient(-45deg,var(--ink) 0 .9px,transparent .9px 3.4px);opacity:.82}
 .rb-board::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--felt);background-size:180px;mix-blend-mode:multiply;opacity:.16}
@@ -872,6 +872,6 @@ html:not([data-lab]) #eva{display:none}
  background:linear-gradient(45deg,transparent 46%,var(--ink-red) 46% 58%,transparent 58%),linear-gradient(-45deg,transparent 46%,var(--ink-red) 46% 58%,transparent 58%)}
 .rb-var b{font-weight:500}
 .rb-vals .fig{width:44px;height:44px}
-.rb-score{border-radius:0;height:7px;border:1.5px solid var(--ink);gap:0;filter:url(#rb-ink)}
+.rb-score{border-radius:0;height:7px;border:1.5px solid var(--ink);gap:0;filter:var(--slip,none)}
 .rb-score i.w{background:var(--paper);box-shadow:none}.rb-score i.dr{background:repeating-linear-gradient(-45deg,var(--ink) 0 .9px,transparent .9px 3px)}.rb-score i.b{background:var(--ink)}
 .rb-score i+i{border-left:1.5px solid var(--ink)}
