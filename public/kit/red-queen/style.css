@@ -971,3 +971,7 @@ html:not([data-lab]) #eva{display:none}
 /* while a pawn picks on the felt the board is pushed up over the card's place: the card steps out and comes back */
 .d-lesson{transition:opacity .25s ease}
 .duel.lesson.promo .d-lesson{opacity:0}
+/* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status
+   bar, their own --sat keeping what they hold below it (Marcos, 20 Dec, the rulebook: "Above the book it looks like this"; "look how much margin the page has above":
+   the box showed in a strip over the page, and the page's top margin counted the status bar twice) */
+html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
