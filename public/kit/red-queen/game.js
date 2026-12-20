@@ -886,7 +886,10 @@ $('homeKey').onclick=()=>{if(rs.classList.contains('flying'))return;if(view==='h
 // reset (Marcos, 17 Dec): always a slide to confirm ("Reset requires slide always, even when going back to the menu");
 // at the start, where there is nothing to reset, the slide goes back a puzzle (the menu from the first). A keyboard press, or Repeat on the win card, acts straight away.
 function atStart(){return !history.length&&!count&&!ending}
-function back(){if(index>0)open(index-1);else fly(true,index)}
+// back to the previous puzzle is Next turned round (Marcos, 20 Dec: "slide to reset into the previous puzzle it should do the
+// same thing but inverted"): the board is pushed off to the right, the one before comes in from the left, and its pieces
+// pop up from the bottom row, left to right
+function back(){if(index>0){if(!leaving){const to=index-1;leave(()=>open(to),true,-1,0)}}else fly(true,index)}
 $('reset').onclick=e=>{if(view!=='play'||ending)return;if($('bar').classList.contains('open')){snd.key('close');return reload()}if(e.detail===0)atStart()?back():reload()};
 {
  // Adelante's SolicitarSlider, in plain DOM: the key stretches (width = 48 + pull) and never past the well: pulled on,
@@ -994,23 +997,23 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])nextKey.addEventLis
 // other holding the next lesson. A press while it moves does nothing.
 const shell=board.parentElement;
 let leaving=false;
-function leave(then,next=true){
+function leave(then,next=true,dir=1,wait=140){
  leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
  const land=()=>{leaving=false;$('lesson').classList.remove('out')};
  if(reduce.matches){setTimeout(()=>{land();then()},260);return}
- const W=innerWidth;
- const out=shell.animate([{transform:'translateX(0)'},{transform:`translateX(${-W}px)`}],{duration:330,delay:140,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
+ const W=innerWidth*dir;
+ const out=shell.animate([{transform:'translateX(0)'},{transform:`translateX(${-W}px)`}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
  out.onfinish=()=>{
   if(!next){then();out.cancel();land();return}
   shell.classList.add('bare');holdGather=true;then();holdGather=false;
   shell.animate([{transform:`translateX(${W}px)`},{transform:'translateX(0)'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});out.cancel();
-  setTimeout(()=>{land();pop()},340);
+  setTimeout(()=>{land();pop(dir)},340);
  };
 }
-function pop(){
+function pop(dir=1){
  shell.classList.remove('bare');snd.gather();
  const cs=[...board.children].map((c,i)=>[c,i]).filter(([c])=>c.querySelector('.figure')&&!c.classList.contains('wall'))
-  .sort((x,y)=>Math.floor(x[1]/p.n)-Math.floor(y[1]/p.n)||y[1]-x[1]).map(([c])=>c);
+  .sort((x,y)=>(Math.floor(x[1]/p.n)-Math.floor(y[1]/p.n)||y[1]-x[1])*dir).map(([c])=>c);
  cs.forEach((c,k)=>{c.style.setProperty('--pd',Math.min(k,6)*55+'ms');c.classList.add('pop')});
  setTimeout(()=>{for(const c of cs)c.classList.remove('pop');busy=false;tally()},Math.min(cs.length,7)*55+520);
 }
