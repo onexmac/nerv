@@ -29,6 +29,7 @@ import { box, el, RADIUS } from "./pix";
 import { buzz as haptic } from "./prefs";
 import { LOOK, type Kind, type Mood, type Square } from "./skins";
 import * as music from "./music";
+import * as install from "./install";
 import { clack, wake } from "./sound";
 import { mountTruck } from "./truck";
 import { api, keep, kept as games, rival, tally, type Game as NetGame } from "./net";
@@ -113,7 +114,7 @@ function mulberry(seed: number) {
 
 /** lab: what only a lab (eva01) carries, its bench tools (none in Options now: no jukebox, no trucks, no bot; Marcos, 19 Dec;
  * Solo from truck 6). */
-export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: boolean } = {}): { stop(): void } {
+export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: boolean; install?: boolean } = {}): { stop(): void } {
   const look = LOOK;
   const { frame, stop: unframe } = mountVvv(host, { fit: "tall", radius: RADIUS, gutter: 6, className: "sc sc-b" });
   const steps = true;                                     // pixel art: it moves in steps
@@ -1225,9 +1226,13 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   const loading = !!document.getElementById("scLd") && !(window as { __scRevealed?: boolean }).__scRevealed;
   // (a first visit is asked its language first, and eva01, the lab, always is: ./lang.ts)
   const begin0 = () => { if (tours) startTour(); else ui.boot(); };
-  const reveal = () => { if (lab.bench || !lang.chosen()) ui.hello(begin0); else begin0(); };
+  // and first of all, on a phone in its browser, the first time: Sr. Cubo on the home screen (./install.ts), in the
+  // phone's own language; eva04 always (Marcos, 20 Dec: "The first thing that pops is the installer if it detects it
+  // is in a browser")
+  const greet = () => { if (lab.bench || !lang.chosen()) ui.hello(begin0); else begin0(); };
+  const reveal = () => { if (lab.install) ui.install(greet, "android"); else if (install.firstOffer()) ui.install(greet); else greet(); };
   if (loading) document.addEventListener("sc-reveal", reveal, { once: true });
-  else if (lab.bench || !lang.chosen()) ui.hello(begin0);
+  else if (lab.bench || !lang.chosen() || install.firstOffer()) reveal();
   else if (tours) startTour();
   document.dispatchEvent(new CustomEvent("sc-ready"));
 

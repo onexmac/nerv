@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   title: "Sr. Cubo",
   description: "Un puzzle de cubitos en pixel: girá las filas como un cubo plano, armá cajas de un color con Sr. Cubo, cargá el camión y despachalo antes de que se acabe el tiempo",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Sr. Cubo" },
+  // Android installs it as an app from this (lib/sr-cubo/install.ts): Chrome makes the APK itself
+  manifest: "/kit/sr-cubo/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {

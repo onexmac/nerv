@@ -1,6 +1,7 @@
 // Sr. Cubo's small letters, for running text, labels and keys under the Cube OS capitals (./font.ts). Sized off the
 // game screens Marcos showed (18 Dec, "Pay attention to the text"): capitals five pixels tall, a lowercase four tall
-// whose ascenders reach a pixel higher, tails two below, most letters four across or narrower (m and w five). Drawn
+// whose ascenders reach a pixel higher, tails two below, most letters four across or narrower (m, w, v and y five: three across, a bold's doubled strokes closed the v's
+// and the y's gap, and PLAY read PLAT). Drawn
 // here for the game: each letter its rows top to bottom, # lit, from the capitals' top (row 0) to the tails' foot
 // (row 6); rows left out are empty.
 export const SMALL: Record<string, string[]> = {
@@ -14,9 +15,9 @@ export const SMALL: Record<string, string[]> = {
   O: [".##.", "#..#", "#..#", "#..#", ".##."], P: ["###.", "#..#", "###.", "#...", "#..."],
   Q: [".##.", "#..#", "#..#", "#.#.", ".#.#"], R: ["###.", "#..#", "###.", "#.#.", "#..#"],
   S: [".###", "#...", ".##.", "...#", "###."], T: ["###", ".#.", ".#.", ".#.", ".#."],
-  U: ["#..#", "#..#", "#..#", "#..#", ".##."], V: ["#.#", "#.#", "#.#", "#.#", ".#."],
+  U: ["#..#", "#..#", "#..#", "#..#", ".##."], V: ["#...#", "#...#", "#...#", ".#.#.", "..#.."],
   W: ["#...#", "#...#", "#.#.#", "##.##", "#...#"], X: ["#..#", "#..#", ".##.", "#..#", "#..#"],
-  Y: ["#.#", "#.#", ".#.", ".#.", ".#."], Z: ["####", "...#", ".##.", "#...", "####"],
+  Y: ["#...#", "#...#", ".#.#.", "..#..", "..#.."], Z: ["####", "...#", ".##.", "#...", "####"],
   a: ["", ".###", "#..#", "#..#", ".###"], b: ["#...", "###.", "#..#", "#..#", "###."],
   c: ["", ".##", "#..", "#..", ".##"], d: ["...#", ".###", "#..#", "#..#", ".###"],
   e: ["", ".##.", "####", "#...", ".###"], f: [".##", "#..", "###", "#..", "#.."],
