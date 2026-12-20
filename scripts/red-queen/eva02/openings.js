@@ -46,7 +46,7 @@ function paint(slide = 0) {
     for (const el of cells[to].querySelectorAll('.figure,.shade,.op-crown'))
       el.animate([{transform: `translate(${a.left - z.left}px,${a.top - z.top}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.3,1.3,.5,1)'});
   }
-  $('title').textContent = opening().name; $('vname').textContent = o.name + ' variation';
+  $('title').textContent = opening().name; $('vname').textContent = o.name;
   $('stats').innerHTML = `${opening().about}.<span>Played ${o.n} times · white ${pct(o.w, o.n)} · draws ${pct(o.d, o.n)} · black ${pct(o.b, o.n)}</span>`;
   $('big').textContent = ply ? `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${mv.san}` : 'Start';
   $('small').textContent = ply > BOOK ? 'played most after it' : `move ${ply} of ${line().length}`;
