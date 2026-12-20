@@ -1,9 +1,10 @@
 // How to play's check: node scripts/red-queen/puzzles/lessons-check.mjs
-// Every lesson (public/kit/red-queen/lessons.js) is played through its line by the game's own rules (engine.js): each
-// move must be legal and inside its frame's only, each scripted black move a move black could make (forced.js
-// blackAnswers), each frame must be passed in turn and the line must end on the win, par long. Then the whole lesson is
-// walked as a player could (any legal move a frame allows, black still unless scripted): from every board reached the
-// win must still be reachable, so no frame can strand anyone (a reset puts the frame back in any case).
+// Every lesson (public/kit/red-queen/lessons.js) is played through its line, and its other runs (also), by the game's
+// own rules (engine.js): each move must be legal and inside its frame's only, each scripted black move a move black
+// could make (forced.js blackAnswers), each frame must be passed in turn and the line must end on the win, par long.
+// Then the whole lesson is walked as a player could (any legal move a frame allows, black still unless scripted): from
+// every board reached the win must still be reachable, so no frame can strand anyone (a reset puts the frame back in
+// any case).
 import {moves, apply, solved, rise, lost, isSentry} from '../../../public/kit/red-queen/engine.js';
 import {blackAnswers} from '../../../public/kit/red-queen/forced.js';
 import {lessons} from '../../../public/kit/red-queen/lessons.js';
@@ -38,12 +39,35 @@ function turn(p, b, k, n, from, to) {
 }
 const whites = b => {const out = []; for (let f = 0; f < b.length; f++) {const t = b[f]; if (t === '.' || wall(t) || isSentry(t)) continue; for (const to of moves(b, p0, f)) out.push([f, to])} return out};
 let p0, bad = 0;
+// a run played through the frames: legal, inside each frame's only, to the win
+function play(p, run) {
+  let b = p.start, k = 0, n = 0;
+  for (const [from, to] of run) {
+    k = pass(p, k, b, {selected: from, looked: blacks(b)});
+    if (!moves(b, p, from).includes(to)) return {err: `move ${n + 1} ${sq(from)}-${sq(to)} is not legal`};
+    if (!allowed(p.frames[k], from, to)) return {err: `move ${n + 1} ${sq(from)}-${sq(to)} is outside frame ${k + 1}'s only`};
+    const r = turn(p, b, k, n, from, to); n++;
+    if (r.lost) return {err: `the pawn is lost on move ${n}`};
+    if (r.won) return {won: true, n};
+    b = r.b; k = r.k;
+  }
+  return {won: false, n};
+}
 const fail = (p, m) => {bad++; console.log(`  ✗ ${p.name}: ${m}`)};
 for (const [li, p] of lessons.entries()) {
   p0 = p;
   console.log(`Lesson ${String(li + 1).padStart(2, '0')} · ${p.name}  ${p.start.slice(16)}  goal ${sq(p.goal)}`);
-  // every only move and scripted move is one the engine allows from where the frame can start; checked on the line
+  // every only move and scripted move is one the engine allows from where the frame can start; checked on the line,
+  // then on each of the lesson's other runs (also: a frame with a choice, as the pawn's one square or two), which must
+  // win as well but need not be par long
   let b = p.start, k = 0, n = 0, won = false;
+  for (const [ai, alt] of (p.also || []).entries()) {
+    const r = play(p, alt);
+    if (r.err) fail(p, `run ${ai + 2}: ${r.err}`);
+    else if (!r.won) fail(p, `run ${ai + 2} does not win`);
+    else if (r.n !== alt.length) fail(p, `run ${ai + 2} goes on after the win`);
+    else console.log(`    run ${ai + 2}, ${alt.length} moves ✓`);
+  }
   for (const [from, to] of p.line) {
     k = pass(p, k, b, {selected: from, looked: blacks(b)});
     const f = p.frames[k];

@@ -5,19 +5,21 @@
 //   only  the moves allowed while the frame is up, [from, to]; any other is refused with `no`
 //   black a scripted answer [from, to], played after your move in this frame (black never moves in a lesson otherwise)
 //   set   a board to set up as the frame starts
-// line is a winning run through the frames (scripts/red-queen/puzzles/lessons-check.mjs plays every lesson through
-// it and checks each only and black move against the engine). Squares: 0–15 the 4×4, a5 at 0; the ledge 16–19, a1 at 16.
+// line is a winning run through the frames, par long, and also any other runs that must win as well, where a frame
+// leaves a choice (scripts/red-queen/puzzles/lessons-check.mjs plays every lesson through them and checks each only
+// and black move against the engine). Squares: 0–15 the 4×4, a5 at 0; the ledge 16–19, a1 at 16.
 const base={n:4,rows:5,hero:'P',forward:[0,-1]};
 const crowned=b=>b.includes('@');
 const off=(b,t,file)=>![0,1,2,3,4].some(r=>b[r*4+file]===t);
 export const lessons=[
- {...base,name:'The pawn',es:'El peón',crown:true,goal:17,start:'................*.__',par:6,worth:0,
-  line:[[16,12],[12,8],[8,4],[4,0],[0,5],[5,17]],
+ {...base,name:'The pawn',es:'El peón',crown:true,goal:17,start:'................*.__',par:5,worth:0,
+  line:[[16,8],[8,4],[4,0],[0,5],[5,17]],also:[[[16,12],[12,8],[8,4],[4,0],[0,5],[5,17]]],
   frames:[
    {say:{en:'This is your pawn, in its pocket on the ledge. Tap it.',es:'Este es tu peón, en su hueco del borde. Tocalo.'},
     want:(b,c)=>c.selected===16,only:[],no:{en:'Tap the pawn first.',es:'Primero tocá el peón.'}},
-   {say:{en:'From its pocket it can step one square or two. Push it one.',es:'Desde su hueco avanza una casilla o dos. Subilo una.'},
-    want:b=>b[12]==='*',only:[[16,12]],no:{en:'Just one square for now.',es:'Solo una casilla por ahora.'}},
+   // one or two, the player's pick (Marcos, 20 Dec: "pawn first lesson don't force me to make one or two jumps at start")
+   {say:{en:'From its pocket it may step one square or two. Push it up.',es:'Desde su hueco puede avanzar una casilla o dos. Subilo.'},
+    want:b=>b[16]!=='*',only:[[16,12],[16,8]],no:{en:'Straight up, one square or two.',es:'Derecho hacia arriba, una casilla o dos.'}},
    {say:{en:'Walk it to the far row, by the red mark. There it turns into the red queen.',es:'Llevalo hasta la última fila, junto a la marca roja. Ahí se vuelve la reina roja.'},
     want:crowned},
    {say:{en:'The queen moves any way, as far as the way is clear. Bring her home to the red square.',es:'La reina va en cualquier dirección, mientras el camino esté libre. Traela a casa, a la casilla roja.'}},
