@@ -50,7 +50,7 @@ export const has = {
   // the motifs of the Bobby Fischer chapter (Marcos, 19 Dec: "add some where it feels or arranges like chess puzzles ...
   // snippets of grand master games"): each theme carries the idea of the game it is named for
   // the queen given up on the way to the win (Byrne–Fischer, New York 1956: 17...Be6!!, the queen left to be taken)
-  queenGiven: r => r.boards[0].includes('Q') && !r.boards.at(-1).includes('Q'),
+  queenGiven: r => r.boards[0].includes('Q') && !r.boards.at(-2).includes('Q'),   // gone before the last move: the queen that takes the crimson king turns red, and that is no gift
   // a piece put where black can take it, not a capture (Fischer–Benko, 1963: 19.Rf6!!)
   offer: r => by(r, (t, v, a, b, k) => /[RBNQ]/.test(t) && v === '.' && attacked(apply(r.boards[k], a, b, P), P, b)).length > 0,
   // a pawn given so another crowns (Reykjavík, 1972: the pawns that decided the match)
@@ -67,7 +67,7 @@ export const has = {
   initiative: r => {const hot = r.line.filter(([a, b], k) => {const nb = apply(r.boards[k], a, b, P); return [...nb].some((t, i) => /[nbrqk]/.test(t) && whiteSees(nb, P, i))}).length; return hot >= r.line.length * .8},
   exchangeSac: r => {const c = (b, re) => [...b].filter(t => re.test(t)).length, f = r.boards[0], l = r.boards.at(-1); return c(f, /R/) > c(l, /R/) && c(f, /[nb]/) > c(l, /[nb]/)},
   // Magnus: the king hunt won by a pawn that crowns on the way
-  crowned: r => !r.boards[0].includes('@') && r.boards.some(b => b.includes('@')),
+  crowned: r => !r.boards[0].includes('@') && r.boards.slice(0, -1).some(b => b.includes('@')),   // before the last move: whoever takes the king turns red too
   hanging: r => attackLines(r.boards[0], P).some(l => /[RBNQ]/.test(r.boards[0][l.squares.at(-1)])),
 };
 const W = (...a) => a, none = [];
@@ -186,8 +186,11 @@ for (const t of THEMES) if (t.ch >= 9 && !t.king && !t.fixed) {t.stones = [3, 6]
 export function spec(T) {
   const val = f => typeof f === 'function' ? f() : f, tally = a => a.reduce((m, t) => (m[t] = (m[t] || 0) + 1, m), {});
   const s = {wset: new Set(), bset: new Set(), w: [9, 0], b: [9, 0], must: null};
+  // the counts and the swaps are of pieces: a king theme's pawns and its king are always there and never swapped (they
+  // counted as pieces once, and every king theme's boards came up short of its count: Topalov's hunt and the game of
+  // the century found nothing, 20 Dec)
   for (let k = 0; k < 400; k++) {
-    const w = val(T.w) || [], b = val(T.b) || [], c = tally([...w, ...b]);
+    const w0 = val(T.w) || [], b0 = val(T.b) || [], c = tally([...w0, ...b0]), w = w0.filter(t => /[RBNQ]/.test(t)), b = b0.filter(t => /[nbrq]/.test(t));
     w.forEach(t => s.wset.add(t)); b.forEach(t => s.bset.add(t));
     s.w = [Math.min(s.w[0], w.length), Math.max(s.w[1], w.length)]; s.b = [Math.min(s.b[0], b.length), Math.max(s.b[1], b.length)];
     if (!s.must) s.must = c; else for (const t in s.must) s.must[t] = Math.min(s.must[t], c[t] || 0);

@@ -63,7 +63,8 @@ function fit(p) {
     let have = cells(re); while (have.length > hi) {b[pick(have)] = '.'; have = cells(re)}
     while (have.length < lo) {const e = cells(/\./); if (!e.length) return null; b[pick(e)] = pick([...set]); have = cells(re)}
   }
-  for (const [t, n] of Object.entries(spec.must)) {const re = new RegExp('[' + t + ']'); while (cells(re).length < n) {const o = cells(/[RBNQ]/.test(t) ? /[RBNQ]/ : /[nbrq]/).filter(i => b[i] !== t); if (!o.length) return null; b[pick(o)] = t}}
+  // what the theme always has; a king theme's pawns and king go on empty squares, never over a piece
+  for (const [t, n] of Object.entries(spec.must)) {const re = new RegExp('[' + t + ']'); while (cells(re).length < n) {const o = /[*k]/.test(t) ? cells(/\./) : cells(/[RBNQ]/.test(t) ? /[RBNQ]/ : /[nbrq]/).filter(i => b[i] !== t); if (!o.length) return null; b[pick(o)] = t}}
   if (T.rise && !p.rise) return null; if (!T.rise && p.rise) return null;
   return {...p, start: b.join('')};
 }
