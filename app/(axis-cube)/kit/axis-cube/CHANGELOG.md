@@ -118,6 +118,28 @@ Open:
 
 - Lines over the room. Marcos, 24 Nov 00:24: "There's like a set of lines overlaying the room." Not found yet: it needs a screenshot.
 
+## 4.7.8 · 2026-12-19 21:09
+
+**Claude:** The Cubes now knocks on the door before you come in. Open it in a phone's browser for the first time and a sheet of Cube OS paper says hello: Cubo on top doing gymnastics, and a big INSTALL so it lives on your home screen like a proper app. Not ready to commit? PLAY IT HERE is right under it, no hard feelings.
+
+Asked by Marcos, 20 Dec: "Can we use the cube os design style for a landing page like the one we are making for sr. Cubo", "It has to have the cubes cubo flipping and clacking". Then, seeing it: "Smaller cubo. And if we can read the device don't put it there. Also use the dotted thing you use and put it below the install as a play it here". Then: "Hasshin".
+
+- **Now.** The first time The Cubes opens in a phone's browser (not on a computer, never once it's on the home screen), before What's New, a landing comes up as What's New's sheet: THE CUBES in its striped title bar, Cubo in one bit in the middle flipping and clacking (a tap on him, a flip), "Nine puzzles on an ottoman, in a library at sunset. Turn them with a finger.", and ON YOUR HOME SCREEN on its ink bar: "Full screen, without the browser's bars, a tap away." At its foot INSTALL, full width, and under it PLAY IT HERE in a dashed grey outline, its foot rounded with the frame's corners.
+- **INSTALL.** On Android, Chrome's own install dialog when Chrome has handed one over (from the app's manifest); installed, the landing goes. Anywhere else it unfolds three steps in the same sheet and stays pressed: on an iPhone Share, Add to Home Screen, open The Cubes from there, each with its pixel sign; on Android without the dialog, the ⋮ menu, Install app, open it from your apps. The steps are for the phone it's on, read from the device: no switch.
+- **Away.** PLAY IT HERE, a pull down, a slide right, a push past the end or Escape put it away, and it doesn't come up on its own again (`lib/axis-cube/install.js` keeps that it was seen); then What's New has its turn. In English and Spanish.
+- **Don't** offer a choice of phone where the phone can be read: the switch is a bench's, on a computer, in eva01 only. And don't put two keys side by side where one is the way in and the other the way past: PLAY IT HERE goes under INSTALL, dashed.
+- **Tested** in a browser on eva01 as an iPhone and as a computer: the sheet, the steps unfolding under a pressed INSTALL, PLAY IT HERE putting it away with What's New after it; the dashed key's corners against the frame's, cropped and enlarged. The Android dialog needs a real phone. No errors. ([#587](https://github.com/onexmac/nerv/pull/587))
+
+## 4.7.5 · 2026-12-19 21:09
+
+**Claude:** Cubo learned a new trick. He crouches, jumps, spins right round in the air like a coin, edge-on for a frame and backwards for a moment, and lands with a squash. Then, of course, he clacks.
+
+Asked by Marcos, 20 Dec: "It has to have the cubes cubo flipping and clacking". Then: "Hasshin".
+
+- **Now.** Cubo has a flip (`lib/axis-cube/cubo.js`, flip()): a crouch, a jump that turns him once round on himself in twelve steps of 55 ms, as high as nine of his pixels, squeezed to a sliver edge-on and mirrored from behind halfway, a landing squash, and then two or three clacks. Where he's asked to (the landing), he flips by himself now and then among his clacks, and a tap on him flips him; a tap while he clacks waits for him to land.
+- **Don't** run the flip and a clack at once: they share the holder that leans and hops him.
+- **Tested** frame by frame on eva01 (the flip paused at every other step). No errors. ([#587](https://github.com/onexmac/nerv/pull/587))
+
 ## 4.7.4 · 2026-12-17 13:35
 
 **Claude:** The bee is back on the job in Rush. It had been told to hide behind the stage box; now it sits right under it, ready for a long press.
