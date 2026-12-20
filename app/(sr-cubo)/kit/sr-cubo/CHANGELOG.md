@@ -95,6 +95,17 @@ From the lab, before the first push:
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
 
+## 1.1.6 · 2026-12-19 19:50
+
+**Claude:** Two words fixed by the man who speaks the language. And Sr. Cubo's name no longer breaks in half on a small screen.
+
+Asked by Marcos, 20 Dec: "It has to read mi hablo espanhol", then "In Spanish is sostiene apretado a Sr. Cubo".
+
+- The Spanish key reads MI HABLO ESPAÑOL, at the start and in Options.
+- The tutorial's hold step reads SOSTENÉ APRETADO A SR. CUBO (in vos, as the rest of the tutorial).
+- The tutorial's lines now wrap to the frame, centred, so a long Spanish line stays on screen on a small phone; and SR. CUBO always stays on one line, never "SR. / CUBO".
+- Don't: let a line run past the frame, or break his name.
+
 ## 1.1.5 · 2026-12-19 19:11
 
 **Claude:** Sr. Cubo habla español. The first time in, he asks which: MI HABLO or I'M A GRINGO. Vos included, at no extra charge.

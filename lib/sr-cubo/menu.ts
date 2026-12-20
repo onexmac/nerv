@@ -88,8 +88,8 @@ const EDGE = 5;
 /** How long the set takes to go off, or to come on (tv()'s steps: the line, then the rows). */
 export const TV_MS = 48 * (8 + 1 + 6 + 1);
 const pad5 = (n: number) => String(n).padStart(5, "0");
-// the two languages, as the player picks them (Marcos, 20 Dec: "mi hablo o I'm a gringo"), never translated
-const LANGS: ["es" | "en", string][] = [["es", "MI HABLO"], ["en", "I'M A GRINGO"]];
+// the two languages, as the player picks them (Marcos, 20 Dec: "mi hablo o I'm a gringo", then "It has to read mi hablo espanhol"), never translated
+const LANGS: ["es" | "en", string][] = [["es", "MI HABLO ESPAÑOL"], ["en", "I'M A GRINGO"]];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 type Rect = { x: number; y: number; w: number; h: number };
 const all = (k: number): Box4 => [k, k, k, k];
@@ -872,6 +872,9 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
 
   // ---- the language (./lang.ts): changed, every word on screen is set again, and the keys fitted to their new words
   let said: [string, string] | null = null, levelNo = 0, lastPad = 0;
+  // (the tutorial's lines wrap to the frame, a few pixels clear of each side: Spanish runs longer, "SOSTENÉ APRETADO A SR.
+  // CUBO")
+  const coachW = () => Math.max(40, Math.floor(frame.clientWidth / u) - 12);
   const shipWords = () => {
     const skip = ship.key.getAttribute("aria-label") === "Skip", plainNow = ship.wrap.classList.contains("sc-plain");
     ship.key.replaceChildren(pixText(skip ? "SKIP" : "SHIP", plainNow ? { cls: "sc-t-white", bold: true } : { cls: "sc-t-key", bold: true, shadow: false }));
@@ -886,8 +889,8 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     if (levelNo) levelText.replaceChildren(pixText(`TRUCK ${levelNo}`, { cls: "sc-t-mute" }));
     if (said && coachBox.firstChild) {
       const [big, small] = said, sayIn = el("div", "sc-coach-in");
-      sayIn.append(pixText(big, { cls: "sc-t-honey", face: "big", bold: true }));
-      if (small) sayIn.append(pixText(small, { cls: "sc-t-white" }));
+      sayIn.append(pixText(big, { cls: "sc-t-honey", face: "big", bold: true, maxW: coachW(), align: "center" }));
+      if (small) sayIn.append(pixText(small, { cls: "sc-t-white", maxW: coachW(), align: "center" }));
       coachBox.replaceChildren(sayIn);
     }
     if (lastPad) chrome.fit(u, lastPad);
@@ -1012,8 +1015,8 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       if (how === "nudge") { refuse(); return; }
       said = [big, small];
       const say = el("div", "sc-coach-in");
-      say.append(pixText(big, { cls: "sc-t-honey", face: "big", bold: true }));
-      if (small) say.append(pixText(small, { cls: "sc-t-white" }));
+      say.append(pixText(big, { cls: "sc-t-honey", face: "big", bold: true, maxW: coachW(), align: "center" }));
+      if (small) say.append(pixText(small, { cls: "sc-t-white", maxW: coachW(), align: "center" }));
       coachBox.replaceChildren(say);
       coachBox.classList.toggle("sc-praise", how === "ok");
       if (how === "ok") { buzz.select(); clack(1.5, true); }
