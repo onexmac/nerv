@@ -227,7 +227,13 @@ probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden'; bo
 // the paper's tooth, Hunny's (grain.ts, as its light papers have it): the page's background, the pictures and the back of the sheet are one paper
 const gdpr = Math.min(3, devicePixelRatio || 1);
 grain = grainTile(.03);
-grain.toBlob(b => {if (b) {book.style.setProperty('--grain-img', `url("${URL.createObjectURL(b)}")`); book.style.setProperty('--grain-size', `${GRAIN / gdpr}px`)}});
+grain.toBlob(b => {if (b) {const u = URL.createObjectURL(b); book.style.setProperty('--grain-img', `url("${u}")`); book.style.setProperty('--grain-size', `${GRAIN / gdpr}px`); Object.assign(new Image(), {src: u}).decode?.().catch(() => {})}});
+// the faces the pages are set in, fetched once the box stands: a face is fetched only when a page first shows it, so
+// the book's first page waited on its Bodoni cuts and Google's Newsreader, and a page turn on its picture (leafpaint.js
+// paints only once they are in)
+{const faces = () => {if (!document.fonts?.load) return; const go = window.requestIdleCallback ? f => requestIdleCallback(f, {timeout: 2000}) : f => setTimeout(f, 200);
+  go(() => {for (const f of ['500 28px "RQ Bodoni 9"', '500 44px "RQ Bodoni 11"', '400 50px "RQ Bodoni 20"', '400 17px "Newsreader"', '500 17px "Newsreader"', 'italic 400 17px "Newsreader"']) document.fonts.load(f).catch(() => {})})};
+ if (window.__rqIn) setTimeout(faces, 1200); else document.addEventListener('rq-reveal', () => setTimeout(faces, 1200), {once: true})}
 function curlOn() {
   if (reduce.matches) return false;
   if (!curl) {curl = new PageCurl(); curl.canvas.classList.add('rb-curl'); curl.grain(grain); bk.append(curl.canvas)}
@@ -449,9 +455,13 @@ const cardOf = t => (t || document).querySelector('.rq-card');
   await new Promise(r => {const go = () => cardOf() ? r() : setTimeout(go, 200); go()});
   fronts = m.covers(rs);
   // the box is laid again now and then: each new card is laid (cover.ts carries the cover's one canvas to it)
-  const lay = () => {const c = cardOf(); if (c && !c._laid) {c._laid = true; fronts.lay(c)}};
+  // the one book on the shelf is the one to be opened (Marcos, 20 Dec: "Remember loading should preload expected taps,
+  // rulebook, red chess, next puzzle"): primed, its lining is made as fine as the page and the drawing surface as large
+  // as the flight's while it arrives, not on the tap; a box laid again primes its new card
+  const lay = () => {const c = cardOf(); if (c && !c._laid) {c._laid = true; fronts.lay(c); deep?.prime(c)}};
   lay(); new MutationObserver(lay).observe($('box'), {childList: true, subtree: true});
   try {deep = m.shelf3d({frame: rs, scroller: $('home'), fronts, can: () => !open && !busy && !rs.classList.contains('book-on')})} catch (err) {console.warn('book in depth: shelf', err?.message || err)}
+  deep?.prime(cardOf());
   warm();
 })().catch(e => console.warn('book in depth', e));
 

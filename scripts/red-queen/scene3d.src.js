@@ -330,6 +330,9 @@ let relitKey = '', relit = false;
 const TRAYS = ['01', '02', '10', '021', '0231'], FIRST = 3, relits = {};
 const relitOf = (key, tracked = true) => relits[key] ??= (tracked ? track : (n, p) => p)(`relit/${key}`, Promise.all(LAYERS.map(n => new Promise((ok, no) =>
   tl.load(`relit/${key}-${n}.webp`, t => {t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; rUnder.initTexture(t); ok([n, t])}, undefined, no)))), 5);
+// and the won tray's, once it is wanted
+const winOf = (key, up = t => rUnder.initTexture(t)) => relits[key + 'w'] ??= Promise.all(LAYERS.map(n => new Promise((ok, no) =>
+  tl.load(`relit/${key}w-${n}.webp`, t => {t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; up(t); ok([n, t])}, undefined, no))));
 const theme = () => dark.matches ? 'dark' : 'light';
 for (const k of TRAYS.slice(0, FIRST)) relitOf(`${theme()}-${k}`);
 function relight() {
@@ -342,9 +345,7 @@ function relight() {
     for (const [n, t] of ts) trayMat.uniforms[n].value = t;
     if (!relit) {relit = true; document.documentElement.classList.add('relit')}
     dirty = 6;
-    relits[key + 'w'] ??= Promise.all(LAYERS.map(n => new Promise((ok, no) =>
-      tl.load(`relit/${key}w-${n}.webp`, t => {t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; rUnder.initTexture(t); ok([n, t])}, undefined, no))));
-    return relits[key + 'w'].then(ws => {
+    return winOf(key).then(ws => {
       if (key !== relitKey) return;
       for (const [n, t] of ws) trayMat.uniforms[n + 'W'].value = t;
       document.documentElement.classList.add('relit-win');
@@ -542,7 +543,7 @@ function place(fig, p, dt, mode) {
   sig += `${p.key}${x.toFixed(3)},${h.toFixed(3)},${z.toFixed(3)},${roll.toFixed(3)},${yaw.toFixed(3)},${sc.toFixed(3)},${p.obj.scale.y.toFixed(3)},${op > .02},${blur.toFixed(2)};`;
 }
 
-let booted = false;
+let booted = false, drawn = false, dDrawn = false;   // drawn: each board has been drawn for real (ahead, below)
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -593,7 +594,7 @@ function tick(now) {
   const core = sig.slice(sig.indexOf(';') + 1);
   if (core === lastCore && dirty <= 0 && now - lastDraw < 32) return;
   if (sig !== lastSig) dirty = 2; lastSig = sig; lastCore = core; lastDraw = now; dirty--;
-  draw();
+  drawn = true; draw();
 }
 let lastSig = '', lastCore = '', lastDraw = 0;
 // ---- the glare (Marcos, 17 Dec: "Still the glowing square doesn't feel like light"): a light reads as light by what it
@@ -806,7 +807,7 @@ let lent = false, dSig = '';
 const sv = new THREE.Vector3();
 function duelTick(now, dt) {
   if (!dTray) {dTray = tallTray(); dScene.add(dTray)}
-  if (!lent) {lent = true; lend(true); document.documentElement.classList.add('duel3d')}
+  if (!lent) {lent = true; dDrawn = true; lend(true); document.documentElement.classList.add('duel3d')}
   // the camera: the board's middle on the page's, its squares on the page's squares, seen from as high as the game says
   const sw = dShell.offsetWidth, shh = dShell.offsetHeight, cw = under.offsetWidth, ch = under.offsetHeight;
   if (!sw || !cw) return;
@@ -879,10 +880,76 @@ function duelOff() {
 }
 if (duelEl) new MutationObserver(() => {if (duelEl.hidden) duelOff()}).observe(duelEl, {attributes: true, attributeFilter: ['hidden']});
 
+// ---- ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
+// puzzle"). The game opens on the box, so neither board has been drawn when the first tap comes: every scan of wood went
+// up to the GPU on the tap's first frame, the puzzle's board made four programs there and Red Chess twenty (its room has
+// its own lights, so each wood is a program of its own there). Once the box stands, in the moments nothing moves, the
+// woods go up one at a time, the puzzles' board is drawn once, unseen, into the canvases it is drawn in, then Red
+// Chess's tray is cut and drawn the same way: the tap only lays out what is already there. The renders of the trays the
+// likeliest puzzles stand on, the won ones too, come down the same way, sent up only while nothing moves (game.js says
+// which: rq-likely). window.__rqAhead: a test's sign that all of it is done.
+const idle = f => window.requestIdleCallback ? requestIdleCallback(f, {timeout: 1200}) : setTimeout(f, 60);
+const rsEl = document.getElementById('rs');
+const calm = () => !duelOn() && !rsEl?.classList.contains('flying') && !rsEl?.classList.contains('book-on');
+const still = () => calm() && !board.getBoundingClientRect().width;   // and the puzzles' board not up: its canvases are free
+// a piece of the work in an idle moment with room for it, when nothing moves (and `need`, when it asks more)
+const when = (f, need = calm) => new Promise(r => {
+  const go = () => idle(d => {if (!need() || d && !d.didTimeout && d.timeRemaining() < 8) return setTimeout(go, 120); try {f()} catch (e) {console.warn('ahead', e)} r()});
+  go();
+});
+const lazy = t => {when(() => {rUnder.initTexture(t); dirty = Math.max(dirty, 1)})};
+async function ahead() {
+  // the puzzles' woods first (the next puzzle is the likeliest tap), each up to both canvases on its own moment
+  const up = async ms => {const ts = new Set(); for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m?.[k]) ts.add(m[k]);
+    for (const t of ts) for (const r of [rUnder, rOver]) await when(() => r.initTexture(t))};
+  await up([mats.block, mats.box, mats.ebony, mats.crimson, blob]);
+  await when(() => {
+    if (drawn) return;
+    const ps = ['p', 'r', 'b', 'n', 'q', 'black-p', 'black-r', 'black-b', 'black-n', 'black-q', 'red-q', 'block'].map(make);
+    ps.forEach((p, i) => {p.obj.position.set(-1.6 + (i % 4) * 1.05, 0, -2 + (i >> 2) * 1.3); p.shadow.position.set(p.obj.position.x, .003, p.obj.position.z)});
+    Object.assign(camera, {left: -FIELD, right: FIELD, top: DEPTH, bottom: -DEPTH}); camera.position.set(0, 20 * sinE, 20 * cosE); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    try {draw()} finally {for (const p of ps) drop(p); lastSig = ''; dirty = 6}
+  }, () => calm() && (drawn || still()));
+  // Red Chess: its own woods, its tray cut, its room's programs made off the page's thread where the browser can, then
+  // drawn once, a piece of each colour standing and one fading as a taken piece does (its see-through copies kept)
+  await up([mats.frame, mats.sqA, mats.sqB, mats.garnet, mats.floor]);
+  if (!dTray) await when(() => {dTray ??= tallTray(); if (!dTray.parent) dScene.add(dTray)});
+  if (dDrawn) {window.__rqAhead = true; return}
+  // the pieces stand in a scene of their own while their programs are made for Red Chess's (its lights), and go on its
+  // tray only for the one unseen draw: a game opened meanwhile never shows them
+  const dps = ['P', 'p', 'Q', 'q'].map(dMake), held = new THREE.Scene(), sc = 12;
+  for (const p of dps) held.add(p.obj, p.shadow);
+  dps.forEach((p, i) => p.obj.position.set(-1.5 + i, 0, i === 1 ? 1 : 0)); dFade(dps[1], .5); dFade(dps[3], .5);
+  Object.assign(dCam, {left: -sc / 2, right: sc / 2, top: sc, bottom: -sc}); dCam.position.set(0, 30 * sinE, 30 * cosE); dCam.lookAt(0, 0, 0); dCam.updateProjectionMatrix(); dCam.updateMatrixWorld();
+  // (off the thread only where the browser has it: elsewhere three says so in a warning, which a lab shows on screen,
+  // so there each canvas's are made on an idle moment of their own)
+  for (const r of [rUnder, rOver]) {
+    if (r.extensions.has('KHR_parallel_shader_compile')) {dScene.environment = r.env; await r.compileAsync(held, dCam, dScene).catch(() => {})}
+    else await when(() => {dScene.environment = r.env; r.compile(held, dCam, dScene)});
+  }
+  await when(() => {
+    if (dDrawn) return;
+    for (const p of dps) {dScene.add(p.obj, p.shadow); dLive.set(p, p)}
+    try {duelDraw()} finally {for (const p of dps) {dScene.remove(p.obj, p.shadow); dLive.delete(p)} dSig = ''; lastSig = ''; dirty = 6}
+  }, () => dDrawn || still());
+  for (const p of dps) warmKeep.push(...(p.mats || []));
+  window.__rqAhead = true;
+}
+// the trays the likeliest puzzles stand on: their renders and their won renders, fetched now and sent up to the GPU
+// only while nothing moves (fetched on the tap they cost the flight its frames, and the won ones came a second later,
+// in the middle of play)
+document.addEventListener('rq-likely', e => {
+  for (const k of e.detail?.trays || []) {
+    const key = `${theme()}-${k}`;
+    idle(() => relitOf(key, false).then(() => idle(() => winOf(key, lazy).catch(() => {}))).catch(() => {}));
+  }
+});
+
 const settled = async () => {let n; do {n = pending.length; await Promise.allSettled(pending)} while (n !== pending.length)};
 track('pieces', ready).then(async () => {
   await settled(); await setTray(document.documentElement.dataset.tray);
   warm(); booted = true; dirty = 8;
+  {const go = () => setTimeout(() => ahead().catch(e => console.warn('ahead', e)), 900); if (window.__rqIn) go(); else document.addEventListener('rq-reveal', go, {once: true})}
   setTimeout(() => {for (const k of TRAYS.slice(FIRST)) relitOf(`${theme()}-${k}`, false)}, 4000);
   // the page's own pictures step aside once the board stands in 3D, drawn once already
   await frame(); await frame(); document.documentElement.classList.add('three'); await frame();
