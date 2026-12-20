@@ -1,7 +1,11 @@
 import {think,diff} from './black.js';
 export const names={P:'Pawn',R:'Rook',B:'Bishop',N:'Knight',K:'King',Q:'Queen'};
 export const isWall=t=>t==='#'||t==='_';
-export const isSentry=piece=>piece==='n'||piece==='b'||piece==='r'||piece==='q';
+export const isSentry=piece=>piece==='n'||piece==='b'||piece==='r'||piece==='q'||piece==='k';
+// The crimson king (Marcos, 20 Dec: "add on some grandmaster a red crimson dark king and wherever he is the red square
+// is"): black's king steps one square any way and takes as he steps. The red square is under him and goes where he goes;
+// only your red queen can take him, and taking him is the win. Your other pieces can't: they hem him in.
+export const goalOf=(b,p)=>p.king?b.indexOf('k'):p.goal;
 const CROSS=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],ALL=[...CROSS,...DIAG],HORSE=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
 // The tray is n squares wide and rows deep (rows defaults to n). Under the 4×4 runs a ledge (Marcos, 16 Dec: the pawn and
 // the red square "start always away from below the 4x4"): '_' is ledge wood, no square at all, and nothing crosses it.
@@ -15,13 +19,13 @@ export function moves(b,p,from){
       const a=x+k*dx,c=y+k*dy,i=c*n+a;
       if(a<0||a>=n||c<0||c>=h)break;
       if(b[i]==='.'){out.push(i);continue}
-      if(type!=='P'&&isSentry(b[i]))out.push(i);   // white takes black too (Marcos, 16 Dec: "white should be able to capture")
+      if(type!=='P'&&isSentry(b[i])&&(b[i]!=='k'||piece==='@'))out.push(i);   // white takes black too (Marcos, 16 Dec: "white should be able to capture")
       break;
     }
   }
   // the pawn takes as in chess: one square diagonally forward
   if(type==='P')for(const [dx,dy] of fw[0]?[[fw[0],1],[fw[0],-1]]:[[1,fw[1]],[-1,fw[1]]]){
-    const a=x+dx,c=y+dy;if(a>=0&&a<n&&c>=0&&c<h&&isSentry(b[c*n+a]))out.push(c*n+a);
+    const a=x+dx,c=y+dy;if(a>=0&&a<n&&c>=0&&c<h&&isSentry(b[c*n+a])&&b[c*n+a]!=='k')out.push(c*n+a);
   }
   // no shelter: the pawn moves as a chess pawn moves, into danger too, and so does every piece that guards it
   // (Marcos, 16 Dec: "If i move a piece and this will result on my pawn being eaten it should happen")
@@ -36,7 +40,7 @@ export function attackLines(b,p){
     const dirs=t==='n'?HORSE:t==='b'?DIAG:t==='r'?CROSS:ALL,x=from%n,y=(from/n)|0;
     for(const [dx,dy] of dirs){
       const squares=[];
-      for(let k=1;k<(t==='n'?2:Math.max(n,h));k++){
+      for(let k=1;k<(t==='n'||t==='k'?2:Math.max(n,h));k++){
         const a=x+k*dx,c=y+k*dy;if(a<0||a>=n||c<0||c>=h)break;
         const i=c*n+a;if(wall(b[i]))break;
         squares.push(i);if(b[i]!=='.')break;
@@ -56,7 +60,7 @@ export function attacked(b,p,square){
       const a=x+k*dx,c=y+k*dy;if(a<0||a>=n||c<0||c>=h)break;
       const t=b[c*n+a];
       if(t==='.')continue;
-      if(t==='q'||(dx&&dy?t==='b':t==='r'))return true;
+      if(t==='q'||(dx&&dy?t==='b':t==='r')||(t==='k'&&k===1))return true;
       break;
     }
   }
@@ -66,7 +70,7 @@ export function onHome(i,p){const [dx,dy]=p.forward||[0,-1],n=W(p),h=H(p),x=i%n,
 export function isBackRank(i,p){const [dx,dy]=p.forward||[0,-1],n=W(p),h=H(p),x=i%n,y=Math.floor(i/n);return dx<0?x===0:dx>0?x===n-1:dy>0?y===h-1:y===0}
 const put=(b,i,t)=>b.slice(0,i)+t+b.slice(i+1);
 export function apply(b,from,to,p){const t=p?.hero==='P'&&b[from]==='*'&&isBackRank(to,p)?'@':b[from];return put(put(b,to,t),from,'.')}
-export function solved(b,p){return b[p.goal]===(p.hero==='P'?'@':'*')}
+export function solved(b,p){return p.king?!b.includes('k'):b[p.goal]===(p.hero==='P'?'@':'*')}
 // Rising blocks (Marcos, 17 Dec: "a special square that has the block indented and it starts to glow from the cracks,
 // and in the next turn the block appears and kicks any piece that's there ... So those squares become disabled after
 // that turn ... And if the block corners the pawn or the queen the puzzle is over"): p.rise lists [square, move]; as
@@ -81,13 +85,13 @@ export function turn(b,from,to,p,n){let nb=apply(b,from,to,p);if(solved(nb,p))re
 // holding your pawn off, covering its lane and standing in its way. It no longer reads a solved table: every puzzle is
 // still a forced win against any black (forced.js), and is rated against this one (scripts/red-queen/puzzles).
 // With explain, it also says why, and lists what it weighed (the move log, Marcos 17 Dec: "so we can review").
-const WV={Q:9,R:5,B:3,N:3,'*':1,'@':1},SV={q:9,r:5,b:3,n:3},NAME={q:'queen',r:'rook',b:'bishop',n:'knight',Q:'queen',R:'rook',B:'bishop',N:'knight','*':'pawn','@':'red queen'};
+const WV={Q:9,R:5,B:3,N:3,'*':1,'@':1},SV={q:9,r:5,b:3,n:3},NAME={k:'crimson king',q:'queen',r:'rook',b:'bishop',n:'knight',Q:'queen',R:'rook',B:'bishop',N:'knight','*':'pawn','@':'red queen'};
 export const lost=b=>!b.includes('*')&&!b.includes('@');
 export const square=(i,p)=>'abcd'[i%W(p)]+(H(p)-Math.floor(i/W(p)));
 // the solved table black once read its defence from; kept as a no-op for the callers that still hand it one
 export function useTable(){}
 export function reply(b,p,explain=false){
-  const hero=Math.max(b.indexOf('*'),b.indexOf('@'));if(hero<0||!/[nbrq]/.test(b))return null;
+  const hero=Math.max(b.indexOf('*'),b.indexOf('@'));if(hero<0||!/[nbrqk]/.test(b))return null;
   const r=think(b,p);
   const options=explain?r.scores.slice(0,5).map(([nb,v])=>{if(nb===b)return {move:'stay',score:Math.round(v)};const d=diff(b,nb);return {move:`${b[d.from]}${square(d.from,p)}-${square(d.to,p)}`,score:Math.round(v)}}):undefined;
   if(r.b===b)return explain?{none:true,why:whyStay(b,p,r),options}:null;
@@ -140,12 +144,12 @@ function clear(b,p,j){
 // the queen's way to the red square: rook and bishop lines through empty squares, taking a black piece ends a line,
 // white pieces in the way are walls; a square black covers costs one more
 function queenWay(b,p,from){
-  if(from===p.goal)return 0;
+  const goal=goalOf(b,p);if(from===goal)return 0;
   const n=W(p),h=H(p),seen=new Map([[from,0]]),q=[from];
   for(let k=0;k<q.length;k++){const i=q[k],d=seen.get(i),x=i%n,y=(i/n)|0;
     for(const [dx,dy] of ALL)for(let s=1;;s++){const a=x+s*dx,c=y+s*dy;if(a<0||a>=n||c<0||c>=h)break;const j=c*n+a,t=b[j];
-      if(wall(t)&&j!==p.goal)break;if(t!=='.'&&!isSentry(t)&&j!==p.goal)break;
-      if(!seen.has(j)){const cost=d+1+(attacked(b,p,j)?1:0);if(j===p.goal)return cost;seen.set(j,cost);q.push(j)}
+      if(wall(t)&&j!==goal)break;if(t!=='.'&&!isSentry(t)&&j!==goal)break;
+      if(!seen.has(j)){const cost=d+1+(attacked(b,p,j)?1:0);if(j===goal)return cost;seen.set(j,cost);q.push(j)}
       if(t!=='.')break}}
   return 4;
 }
@@ -157,13 +161,13 @@ function whyMove(b,p,m){
   const h0=hold(b,p),h1=hold(nb,p);
   if(h1>h0)bits.push(h1-h0>=5?'shuts your pawn\'s way':`holds your pawn off ${h1-h0} more move${h1-h0>1?'s':''}`);
   if(m.threat)bits.push('threatens your piece');
-  if(m.to===p.goal)bits.push('blocks the red square');
+  if(b[m.from]==='k')bits.push('the red square goes with him');else if(m.to===goalOf(b,p))bits.push('blocks the red square');
   if(!bits.length)bits.push(whiteSees(b,p,m.from)?'gets out of reach':'covers your pawn\'s way');
   return `${at}: ${bits.join(', ')}`;
 }
 function whyStay(b,p,r){
   if(r.scores.length<2)return 'black stays: it has no move';
-  const onGoal=isSentry(b[p.goal])?`, the ${NAME[b[p.goal]]} keeps the red square`:'';
+  const g=goalOf(b,p),onGoal=p.king?'':isSentry(b[g])?`, the ${NAME[b[g]]} keeps the red square`:'';
   return `black stays${onGoal}: its pieces already hold what they can, and any move would cost it more`;
 }
 // is this square covered by a white piece (the pawn covers its two forward diagonals)

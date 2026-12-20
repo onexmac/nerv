@@ -6,7 +6,7 @@
 // black covers, a piece standing in front of it, and how free black's pieces are. The weights were trained against the
 // perfect black (the whole game solved), which it matches on 97–98% of its moves, in a few milliseconds and with no
 // table to build (research, 19 Dec). The puzzles are still proved forced wins against any black (forced.js).
-import {moves,apply,solved,lost,attacked,hold,whiteSees,isSentry} from './engine.js';
+import {moves,apply,solved,lost,attacked,hold,whiteSees,isSentry,goalOf} from './engine.js';
 import {blackAnswers} from './forced.js';
 export const WEIGHTS={eat:160,keep:100,pawn:400,hold:25,guard:25,block:20,mob:2,bite:.6,loss:500,depth:4};
 const W=WEIGHTS,WIN=1e6,WV={Q:9,R:5,B:3,N:3,'*':1,'@':1},BV={q:9,r:5,b:3,n:3};
@@ -20,7 +20,7 @@ function whiteMoves(b,p){const out=[];for(let f=0;f<b.length;f++){if(!/[RBNQ*@]/
 // the pawn's lane: the squares straight ahead of each pawn up to a wall, and the red square
 function lane(b,p){const out=[],n=p.n,h=p.rows||p.n,[fx,fy]=p.forward||[0,-1];
   for(let i=0;i<b.length;i++)if(b[i]==='*'){let x=i%n,y=(i/n)|0;for(;;){x+=fx;y+=fy;if(x<0||x>=n||y<0||y>=h)break;const j=y*n+x;if(b[j]==='#'||b[j]==='_')break;out.push(j)}}
-  out.push(p.goal);return out}
+  out.push(goalOf(b,p));return out}
 function inFront(b,p){const n=p.n,h=p.rows||p.n,[fx,fy]=p.forward||[0,-1];let k=0;
   for(let i=0;i<b.length;i++)if(b[i]==='*'){const x=i%n+fx,y=((i/n)|0)+fy;if(x>=0&&x<n&&y>=0&&y<h&&BV[b[y*n+x]])k++}return k}
 // the board from black's side, black to move
