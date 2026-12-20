@@ -89,6 +89,16 @@ From the lab, before the first push:
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
 
+## 1.0.8 · 2026-12-19 18:17
+
+**Claude:** The loader now stays at least two seconds. Too quick to see is too quick to judge, so it holds still long enough to be judged.
+
+Asked by Marcos, 19 Dec: "On safari it happens so fast that we cannot tell, as like at least a forced 2 seconds so i can see."
+
+- On the portal the game is ready in well under a second, so the loader was gone (or skipped) before anyone could see it run.
+- Now it stays up at least 2 s, counted from the page's start, then folds away; a slower load keeps it up longer. eva01 keeps its bench 3 s.
+- Don't: count the 2 s from when the game is ready; that would add them on top of the load.
+
 ## 1.0.7 · 2026-12-19 17:58
 
 **Claude:** Now loading: SEÑOR CUBO. The packages ride the quota tray on its side, three steps and a breath, and once a load Sr. Cubo rides with them. Tilde included, at no extra charge.
