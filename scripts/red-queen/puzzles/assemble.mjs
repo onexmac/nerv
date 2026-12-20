@@ -24,8 +24,9 @@ function clean(x) {
   if (checked[k]) failed.push(`${x.theme} ${x.start} ${checked[k]}`);
   return !checked[k];
 }
-// the first of a list, in order, that passes
-const firstClean = list => list.find(x => clean(x)) || null;
+// the first of a list, in order, that passes; the first forty only (an old pool can hold hundreds of food boards, and a
+// theme with none clean among its nearest is short and takes its fallbacks, as a thin theme does)
+const firstClean = list => list.slice(0, 40).find(x => clean(x)) || null;
 const pool = {};
 for (const f of process.argv.slice(2)) for (const [k, v] of Object.entries(JSON.parse(readFileSync(f, 'utf8')))) (pool[k] ||= []).push(...v);
 // a puzzle stays in its theme only with the theme's pieces (a pool may hold boards from before a theme's rules changed)
@@ -36,7 +37,10 @@ for (const T of THEMES) if (pool[T.id]) {const s = spec(T), seen = new Set(); po
 for (const T of THEMES) if (T.clever && pool[T.id]) {
   const F = T.F || CHAPTERS[Math.max(0, T.ch)].F;
   for (const x of pool[T.id]) if (x.cl?.v !== 2) {const p = {n: 4, rows: 5, hero: 'P', forward: [0, -1], goal: x.goal, start: x.start}, S = solve(p.start, p, 3e5); x.cl = S.forced == null ? {spare: 1} : clever(S, p, F); x.clever = x.cl.score}
-  pool[T.id] = pool[T.id].filter(x => x.clever != null && !x.cl?.spare).sort((a, b) => b.clever - a.clever).slice(0, 16);
+  // sixteen that differ: a grown pool holds many boards a square or two apart, and the box takes one of each
+  const top = [], close = (a, b) => {let d = 0; for (let i = 0; i < 20; i++) if (a[i] !== b[i]) d++; return d <= 3};
+  for (const x of pool[T.id].filter(x => x.clever != null && !x.cl?.spare).sort((a, b) => b.clever - a.clever)) if (top.length < 16 && !top.some(y => close(y.start, x.start))) top.push(x);
+  pool[T.id] = top;
 }
 // no puzzle opens on a capture and every black piece matters (Marcos, 19 Dec): the pools grown since (evolve.mjs) only
 // keep puzzles that pass both, against black as it plays (black.js), save Kinder's two first bites
@@ -124,7 +128,8 @@ for (const ci of order) {const C = CHAPTERS[ci];
   for (const {T, row} of rows) for (const x of row) out.push({x, T, ci, mix: false});
   const mix = [], need = 20 - rows.reduce((n, r) => n + r.row.length, 0);
   const mixFrom = ci === 0 ? [...rows.slice(1), {T: intro[3]}] : rows;
-  for (const {T} of mixFrom) {const [m] = choose((pool[T.id] || []).filter(x => x.forced >= floor && light(x)), 1, ci, true) ; if (m) mix.push({x: m, T})}
+  // (only as many as the chapter has room for: Kinder's row of first steps is five since First bite came in, 20 Dec)
+  for (const {T} of mixFrom) if (mix.length < need) {const [m] = choose((pool[T.id] || []).filter(x => x.forced >= floor && light(x)), 1, ci, true) ; if (m) mix.push({x: m, T})}
   // a theme with nothing left for the mix, or one short of its four, hands its place to the deepest of the others
   for (let pass = 0; pass < 3; pass++) for (const {T} of [...mixFrom].sort((a, b) => (pool[b.T.id] || []).length - (pool[a.T.id] || []).length)) if (mix.length < need) {const [m] = choose((pool[T.id] || []).filter(x => x.forced >= floor && light(x)), 1, ci, true); if (m) mix.push({x: m, T})}
   for (const {T} of mixFrom) if (mix.length < need) {const [m] = choose(pool[T.id + '~'] || [], 1, ci, true); if (m) mix.push({x: m, T})}
