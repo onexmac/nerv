@@ -144,7 +144,7 @@ export function mountEvals(host: HTMLElement, opts: Options): () => void {
     .filter((s) => s !== rails)
     .map(
       (s) => `<section class="ev-sec">
-      <div class="ev-sec-h"><h2>${esc(s.name)}</h2><p>Capacidad · ${s.tasks.every((t) => t.status === "waiting") ? "en espera" : `${s.passed}/${s.trials}`}</p></div>
+      <div class="ev-sec-h"><p class="ev-kick">${esc(s.name)} · capacidad · ${s.tasks.every((t) => t.status === "waiting") ? "en espera" : `${s.passed}/${s.trials}`}</p><h2>Cada rol ve lo suyo</h2></div>
       <p class="ev-p">${code(s.about)}</p>
       <div class="ev-cards">${s.tasks
         .map((t) =>
@@ -169,7 +169,8 @@ export function mountEvals(host: HTMLElement, opts: Options): () => void {
 
   page.innerHTML = `
     <header class="ev-hero">
-      <div class="ev-top"><p class="ev-mark">AD evals<i></i></p><p class="ev-build">${esc(run.commit ? run.commit.slice(0, 7) : "local")}</p></div>
+      <div class="ev-top"><p class="ev-mark">Adelante<i></i></p><p class="ev-build">${esc(run.commit ? run.commit.slice(0, 7) : "local")}</p></div>
+      <h1 class="ev-title">AD <i>evals</i></h1>
       <p class="ev-say">${greeting()} En esta build pasan <em>${rails ? rails.passed : 0} de ${rails ? rails.trials : 0} rieles</em> en <em>${run.apps.length} apps</em>, y <em>${waitingCount} tareas</em> esperan la API de datos.</p>
       <div class="ev-meta">
         <span>${svg(ICON.apps)}${allTasks.length} tareas</span>
@@ -182,13 +183,13 @@ export function mountEvals(host: HTMLElement, opts: Options): () => void {
       ${
         rails
           ? `<section class="ev-sec">
-        <div class="ev-sec-h"><h2>${esc(rails.name)}</h2><p>Regresión · meta 100 %</p></div>
+        <div class="ev-sec-h"><p class="ev-kick">${esc(rails.name)} · regresión · meta 100 %</p><h2>Lo que toda app cumple</h2></div>
         <p class="ev-p">${code(rails.about)} Un punto por app.</p>
         <div class="ev-cards">${railCards}</div>
       </section>
 
       <section class="ev-sec">
-        <div class="ev-sec-h"><h2>Apps</h2><p>/ad · un punto por riel</p></div>
+        <div class="ev-sec-h"><p class="ev-kick">Apps · /ad · un punto por riel</p><h2>Qué debe cada una</h2></div>
         <div class="ev-cards">${appCards}</div>
       </section>`
           : ""
@@ -197,7 +198,7 @@ export function mountEvals(host: HTMLElement, opts: Options): () => void {
       ${waitingSections}
 
       <section class="ev-sec">
-        <div class="ev-sec-h"><h2>Método</h2><p>Del doc «Evals de Adelante»</p></div>
+        <div class="ev-sec-h"><p class="ev-kick">Método · del doc «Evals de Adelante»</p><h2>Cómo se lee</h2></div>
         <div class="ev-defs">
           <div><p class="ev-k">Tarea</p><p>Una pregunta con su respuesta correcta, lo que debe pasar y lo que no.</p></div>
           <div><p class="ev-k">Calificador</p><p>Código sobre el resultado, nunca sobre el camino. Un modelo solo donde el código no alcanza.</p></div>

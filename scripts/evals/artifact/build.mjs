@@ -45,7 +45,7 @@ const html = `<!DOCTYPE html>
 <meta name="claude:search" content="AD evals: Adelante's evals run on the portal's code. Rails suite scores per task and per app with pass and miss dots, misses open to the file and line; a permissions suite waiting on the data API; the method. Light panels on a dark frame, mono labels, technical numerals, signal green.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
 <style>${css}</style></head>
 <body><div id="evals"></div>
 <script>${js.replace(/<\/script/gi, "<\\/script")}</script>
