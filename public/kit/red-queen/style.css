@@ -16,7 +16,7 @@
  --bg:#1d2731;--panel:#27333f;--ink:#e4e9ee;--mute:#8794a2;--line:#364452;--key:#33414f;--gold:#e2b04a;--on-gold:#1d2731;--crimson:#d9482b;--on-crimson:#fff4ee;--red-square:#a4493d;--drop:#0a0f14;--well:#0c1116;--on-well:#9aa7b4;
  /* the tray in wood stained blue-black (Marcos, 16 Dec: "dark should have darker blueish wood") */
 --block:url(blocks/dark.webp);--block-shade:url(shadows/block-dark.webp);
- --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#e8543f;   /* the red square's own red, read off the render, over the rail's light and dark */
+ --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#ff3418;   /* the red square's own red, read off the render, over the rail's light and dark */
  --rail-hi:#3c4a5c;--rail:#232c38;--rail-lo:#121820;--edge-b:#0b0f14;--sq-a1:#5d6876;--sq-b2:#252d38;--coord:#4b5969;--coord-dark:#414a57;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
  --frame-r:28px;--gap:8px;
@@ -27,7 +27,7 @@
  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%23b9a17f' stroke-width='1.4'/%3E%3C/svg%3E");
  --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
 --block:url(blocks/light.webp);--block-shade:url(shadows/block-light.webp);
- --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#ff4a36;   /* the rail × this is the red square's red */
+ --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#c8101c;   /* the rail × this is the red square's red */
  --rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
  color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
@@ -105,11 +105,14 @@ html:not([data-lab]) #eva{display:none}
    "the end line doesn't flash at the start") */
 @keyframes way-edge{0%,60%,100%{background-color:var(--crown-stain)}16%{background-color:var(--crown-flash)}}
 .to-goal .cell.goal::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--red-flash);
- box-shadow:inset 0 0 10px 2px #ffffff40;opacity:0;animation:way 1.8s ease-out infinite}
+ opacity:0;animation:way-sq 1.8s ease-out infinite}
+/* red on red: the square's beat is a full-strength, deeper red, held a moment before it fades, so it reads as clearly
+   as the rail's (Marcos, 20 Dec: "Flash of the red square isn't as obvious as end line") */
+.to-goal .cell.goal .coord{z-index:1}
+@keyframes way-sq{0%{opacity:0}14%,30%{opacity:1}72%,100%{opacity:0}}
 /* on the ledge the square's cell runs past the pocket into the rail: the flash stops at the pocket's lip */
 .to-goal .cell.ledge.goal::before{bottom:12.8%}
-@keyframes way{0%{opacity:0}16%{opacity:.85}60%,100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.to-crown .crown-edge{animation:none;background-color:var(--crown-flash)}.to-goal .cell.goal::before{animation:none;opacity:.45}}
+@media(prefers-reduced-motion:reduce){.to-crown .crown-edge{animation:none;background-color:var(--crown-flash)}.to-goal .cell.goal::before{animation:none;opacity:.6}}
 /* the hint's work is done once the board turns red */
 .crown-hint.flooded .crown-edge{opacity:0}
 /* once the tray's renders are in, the lower canvas draws the tray itself, relit by the tilt, and takes its drop */
