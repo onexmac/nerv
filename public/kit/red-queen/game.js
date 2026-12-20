@@ -667,13 +667,18 @@ board.addEventListener('click',e=>{if(e.detail===0){const c=e.target.closest('.c
 // four under its own name, the mix last
 // a new chapter, a new theme row (its name over it), or the mix after a theme
 const newChap=(q,was)=>q.chapter!=null&&(!was||was.chapter!==q.chapter);
-const newRow=(q,was)=>q.chapter!=null&&q.lesson==null&&(!was||newChap(q,was)||(q.mix?!was.mix:was.theme!==q.theme||was.mix));
+// the plain ladder (Marcos, 20 Dec: "1. Plain ladder"): Kinder, School and University are one climb, easiest first
+// (arrange.mjs), so they carry no theme names, only rows of four counted from the chapter's first puzzle
+const PLAIN=new Set(['Kinder','School','University']),plain=q=>PLAIN.has(chapters[q.chapter]?.name);
+const at=puzzles.map((q,i)=>i&&puzzles[i-1].chapter===q.chapter?0:1).map((s,i,a)=>s?0:null);
+for(let i=0;i<puzzles.length;i++)if(at[i]==null)at[i]=at[i-1]+1;
+const newRow=(q,was,i=puzzles.indexOf(q))=>q.chapter!=null&&q.lesson==null&&(!was||newChap(q,was)||(plain(q)?at[i]%4===0:q.mix?!was.mix:was.theme!==q.theme||was.mix));
 // how far the box goes (Marcos, 19 Dec: "Puzzles don't show all at the same time, it shows the unlocked ones and at the
 // bottom the next set to be unlocked"): every puzzle open, then the rest of the row the first shut one stands in. The
 // labs show the same cut and still open what is shut
 function reach(){
  const n=shown(),k=puzzles.slice(0,n).findIndex((_,i)=>locked(i)&&!saved.best[sk(i)]);if(k<0)return n;
- let e=k+1;while(e<n&&!newRow(puzzles[e],puzzles[e-1]))e++;return e;
+ let e=k+1;while(e<n&&!newRow(puzzles[e],puzzles[e-1],e))e++;return e;
 }
 function shelf(){
  // bookmarked puzzles keep a shelf of their own at the top of the box (Marcos, 19 Dec: "bookmarked puzzles go into the
@@ -681,7 +686,7 @@ function shelf(){
  const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
  $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,reach()).map((q,i)=>{
   const was=puzzles[i-1],c=chapters[q.chapter],ch=newChap(q,was)?`<div class="chap${c.lessons?' how':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i></div>`:'';
-  const th=newRow(q,was)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
+  const th=newRow(q,was,i)&&!plain(q)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
   return ch+th+tileFor(q,i)}).join('')+duelTile();
 }
 // under the cut, the tall tray for two players (Marcos, 19 Dec: "then a line cut and then an 8x4 board as puzzle icon
