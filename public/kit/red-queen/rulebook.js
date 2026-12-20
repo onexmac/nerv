@@ -38,6 +38,30 @@ const L = (en, es) => tt(en, es);
 const RULES = [
   {kind: 'title'},
   {kind: 'toc'},
+  // chess's basics come first (Marcos, 20 Dec: "Red chess rule book should have the chess basics as well"): how each piece
+  // moves and takes, one leaf a piece with its board, marked as chess's, before the rules that are Red Chess's own; the
+// contents name only their part, so it still fits its leaf
+  {kind: 'part', h: L('Chess, first', 'Primero, el ajedrez'), p: [L('Red Chess is played with chess\'s pieces, and they move as they do in chess. The next five pages show how. If you know them, the rules start after.', 'El Red Chess se juega con las piezas del ajedrez, y se mueven como en el ajedrez. Las cinco páginas que siguen muestran cómo. Si ya las conocés, las reglas empiezan después.')]},
+  {kind: 'basic', h: L('The pawn', 'El peón'), p: [
+    L('A pawn steps one square straight ahead, or two from its first rank. It never steps back.', 'Un peón avanza una casilla derecho hacia adelante, o dos desde su primera fila. Nunca retrocede.'),
+    L('It takes one square diagonally forward, never straight ahead.', 'Come una casilla en diagonal hacia adelante, nunca de frente.')],
+   line: steps(at({b2: 'P', c5: 'p'}), ['b2-b4', 'b4xc5'])},
+  {kind: 'basic', h: L('The rook', 'La torre'), p: [
+    L('A rook slides as far as it likes along its rank or its file, until a piece stands in the way.', 'Una torre se desliza todo lo que quiera por su fila o su columna, hasta que una pieza se le cruce.'),
+    L('To take, a piece lands on an enemy\'s square, and the enemy leaves the board. Every piece takes this way.', 'Para comer, una pieza cae en la casilla de una enemiga, y la enemiga sale del tablero. Todas las piezas comen así.')],
+   line: steps(at({a1: 'R', d7: 'p'}), ['a1-d1', 'd1xd7'])},
+  {kind: 'basic', h: L('The bishop', 'El alfil'), p: [
+    L('A bishop slides along the diagonals, as far as it likes.', 'Un alfil se desliza por las diagonales, todo lo que quiera.'),
+    L('It stays on squares of its own colour all game.', 'Se queda toda la partida en casillas de su mismo color.')],
+   line: steps(at({a2: 'B', b7: 'p'}), ['a2-d5', 'd5xb7'])},
+  {kind: 'basic', h: L('The knight', 'El caballo'), p: [
+    L('A knight jumps in an L: two squares one way, then one to the side.', 'Un caballo salta en L: dos casillas para un lado, y una de costado.'),
+    L('It is the only piece that leaps over others.', 'Es la única pieza que salta por encima de las demás.')],
+   line: steps(at({b1: 'N', a2: 'P', b2: 'P', c2: 'P', b6: 'p'}), ['b1-c3', 'c3-d5', 'd5xb6'])},
+  {kind: 'basic', h: L('The queen', 'La dama'), p: [
+    L('The queen moves as a rook and as a bishop: any way, in a straight line, as far as she likes.', 'La dama se mueve como torre y como alfil: para cualquier lado, en línea recta, todo lo que quiera.'),
+    L('In Red Chess she is the red queen, and your life.', 'En el Red Chess es la reina roja, y es tu vida.')],
+   line: steps(at({c1: 'Q', a8: 'p'}), ['c1-c6', 'c6xa8'])},
   {h: L('The board', 'El tablero'), p: [
     L('Four files, a to d, and nine ranks. White sits at rank 1, black at rank 9, the phone flat on the table between you.', 'Cuatro columnas, de la a a la d, y nueve filas. Las blancas se sientan en la fila 1, las negras en la 9, con el teléfono plano en la mesa entre los dos.'),
     L('Each side starts with a rook, a knight, its red queen and a bishop, and four pawns in front of them.', 'Cada lado empieza con una torre, un caballo, su reina roja y un alfil, y cuatro peones adelante.')],
@@ -65,7 +89,8 @@ const RULES = [
    line: steps(at({c7: 'K', a2: 'q', b9: 'r', d6: 'p'}), ['c7-c8', 'a2-a3', 'c8-c9=Q'])},
   {h: L('Draws, and the clock', 'Tablas, y el reloj'), p: [
     L('Draws are chess\'s: the same position three times, fifty moves each without a capture or a pawn move, or a side with no legal move.', 'Las tablas son las del ajedrez: la misma posición tres veces, cincuenta jugadas cada uno sin capturas ni movimientos de peón, o un lado sin jugada legal.'),
-    L('Each player has a clock: 1, 5 or 10 minutes. White taps theirs to pick the time, and black starts the game by tapping theirs. Move, then tap your clock: the board turns to the other side.', 'Cada jugador tiene su reloj: 1, 5 o 10 minutos. Las blancas tocan el suyo para elegir el tiempo y las negras arrancan la partida tocando el suyo. Mové y después tocá tu reloj: el tablero gira hacia el otro lado.')]},
+    L('Each player has a clock, set as grandmasters play: 1 minute and 1 second a move, 5 minutes and 3 seconds, or 10 minutes and 5 seconds. White taps theirs to pick the time, and black starts the game by tapping theirs. Move, then tap your clock: your seconds are added and the board turns to the other side.', 'Cada jugador tiene su reloj, como juegan los grandes maestros: 1 minuto y 1 segundo por jugada, 5 minutos y 3 segundos, o 10 minutos y 5 segundos. Las blancas tocan el suyo para elegir el tiempo y las negras arrancan la partida tocando el suyo. Mové y después tocá tu reloj: se te suman tus segundos y el tablero gira hacia el otro lado.'),
+    L('A side whose time runs out loses. In chess that is a draw when the other side could never win; in Red Chess the other side always can, so the flag always loses.', 'Pierde el lado al que se le acaba el tiempo. En el ajedrez es tablas si el otro lado ya no podría ganar nunca; en el Red Chess siempre puede, así que quedarse sin tiempo siempre pierde.')]},
   {kind: 'part', h: L('Openings', 'Aperturas'), p: [L('The first moves most played in the arena, by its players and its engine, each with how it went: white\'s wins, the draws, black\'s wins.', 'Las primeras jugadas más jugadas en la arena, por sus jugadores y su motor, cada una con cómo le fue: victorias de las blancas, tablas, victorias de las negras.')]},
 ];
 const sorted = xs => xs.slice().sort((a, b) => b.n - a.n).map(o => ({...o, vars: o.vars.slice().sort((a, b) => b.n - a.n)}));
@@ -163,11 +188,11 @@ function ruleLeaf(page, r, n) {
     let k = 0;
     page.classList.add('rb-contents');
     page.innerHTML = `<h2 class="rb-ch">${L('Contents', 'Contenido')}</h2>
-      <ol class="rb-toc">${LEAVES.map((x, j) => x.h && x.kind !== 'open' ? `<li><button type="button" data-go="${j}"><span>${x.kind ? '' : `<small>${L('Rule', 'Regla')} ${NUM[k++]}</small>`}${x.h}</span><b>${folio(j)}</b></button></li>` : '').join('')}</ol>`;
+      <ol class="rb-toc">${LEAVES.map((x, j) => x.h && x.kind !== 'open' && x.kind !== 'basic' ? `<li><button type="button" data-go="${j}"><span>${x.kind ? '' : `<small>${L('Rule', 'Regla')} ${NUM[k++]}</small>`}${x.h}</span><b>${folio(j)}</b></button></li>` : '').join('')}</ol>`;
     return;
   }
   if (r.kind === 'part') {page.classList.add('rb-part'); page.innerHTML = `<h2>${r.h}</h2><i class="rb-orn" aria-hidden="true"></i>${r.p.map(x => `<p>${x}</p>`).join('')}`; return}
-  page.innerHTML = `<header class="rb-head"><small>${L('Rule', 'Regla')} ${NUM[n - 1]}</small><h2>${r.h}</h2></header><div class="rb-body col"><div class="rb-text">${r.p.map((x, k) => `<p>${k ? x : drop(x)}</p>`).join('')}</div></div>`;
+  page.innerHTML = `<header class="rb-head"><small>${r.kind === 'basic' ? L('Chess', 'Ajedrez') : `${L('Rule', 'Regla')} ${NUM[n - 1]}`}</small><h2>${r.h}</h2></header><div class="rb-body col"><div class="rb-text">${r.p.map((x, k) => `<p>${k ? x : drop(x)}</p>`).join('')}</div></div>`;
   const body = page.querySelector('.rb-body');
   if (r.line) body.append(diagram(r.line, {start: 0}));
   if (r.vals) body.append(Object.assign(document.createElement('div'), {className: 'rb-vals', innerHTML: r.vals.concat([['K', '∞']]).map(([p, v]) => `<span>${figurine(p)}<b>${v}</b></span>`).join('')}));

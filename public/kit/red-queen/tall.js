@@ -43,7 +43,7 @@ for (let i = 0; i < W * H; i++) {
 boardEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`; boardEl.style.gridTemplateRows = `repeat(${H},minmax(0,1fr))`;
 
 // ---------- the game ----------
-let S, ids, els, nextId, sel, moved, mover, started, ready, paused, over, busy, clocks, base = 5, inc = 0, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null;
+let S, ids, els, nextId, sel, moved, mover, started, ready, paused, over, busy, clocks, base = 5, inc = 3, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null;
 function fresh() {
   S = initial(); ids = Array(W * H).fill(0); els = new Map(); nextId = 1; men.textContent = '';
   sel = -1; moved = false; mover = 'w'; started = false; ready = false; paused = false; over = null; busy = false; asking = false; promo = null;
