@@ -840,9 +840,13 @@ function duelTick(now, dt) {
     p.h += (want - p.h) * (1 - Math.exp(-dt / .07));
     // a shake: tall.js sets a start and a strength; the piece rocks on its foot, a few quick turns dying away
     let rock = 0, jig = 0; const sh0 = +el2.dataset.shake || 0;
-    if (sh0) {const t2 = (now - sh0) / 1000; if (t2 > 0 && t2 < .5) {const e2 = Math.exp(-t2 / .12) * (+el2.dataset.amp || 1); rock = Math.sin(t2 * 2 * Math.PI * 9) * .2 * e2; jig = Math.sin(t2 * 2 * Math.PI * 9 + 1.2) * .05 * e2}}
+    // (Marcos, 20 Dec: "The shake is not rippling? Or is happening too fast so it doesn't look like a wave"): slower
+    // rocks that last long enough to overlap the next ring's, and a small hop as the wave reaches each piece, so the eye
+    // follows it across the board
+    let hop = 0;
+    if (sh0) {const t2 = (now - sh0) / 1000; if (t2 > 0 && t2 < .8) {const a2 = +el2.dataset.amp || 1, e2 = Math.exp(-t2 / .2) * a2; rock = Math.sin(t2 * 2 * Math.PI * 5.5) * .2 * e2; jig = Math.sin(t2 * 2 * Math.PI * 5.5 + 1.2) * .04 * e2; if (t2 < .22) hop = Math.sin(t2 / .22 * Math.PI) * .09 * a2}}
     const op = +cs.opacity, scl = parseFloat(cs.scale) || 1;
-    p.obj.position.set(x + jig, p.h, z); p.obj.rotation.set(0, p.yaw + spin * 2 * Math.PI, rock); p.obj.scale.setScalar(scl);
+    p.obj.position.set(x + jig, p.h + hop, z); p.obj.rotation.set(0, p.yaw + spin * 2 * Math.PI, rock); p.obj.scale.setScalar(scl);
     dFade(p, op); p.obj.visible = op > .02;
     p.shadow.visible = op > .02; p.shadow.position.set(x + jig, .003, z);
     const bs = {p: .62, r: .7, b: .68, n: .7, q: .74, k: .74}[letter.toLowerCase()] || .7; p.shadow.scale.setScalar(bs * scl * Math.max(0, 1 - p.h / .3));

@@ -204,11 +204,14 @@ requestAnimationFrame(t0 => {lastTick = t0; tick(t0)});
 function wave(from) {
   const fr = (from / W) | 0, fc = from % W, now = performance.now();
   for (const [id, el] of els) {
-    const i = +el.dataset.i, d = Math.max(Math.abs(((i / W) | 0) - fr), Math.abs(i % W - fc));
-    if (d > 4) continue;
-    el.dataset.shake = now + d * 70; el.dataset.amp = (1 - d * .17).toFixed(2);
+    // rings round the touch, as on water: each square reached by its distance, 130 ms a square (Marcos, 20 Dec: "too
+    // fast so it doesn't look like a wave of shakes that spread")
+    const i = +el.dataset.i, d = Math.hypot(((i / W) | 0) - fr, i % W - fc);
+    if (d > 4.3) continue;
+    const at = Math.round(d * 130), a = (1 - d * .15).toFixed(2);
+    el.dataset.shake = now + at; el.dataset.amp = a;
     // without the 3D board, the sprite rocks the same way
-    el.classList.remove('shake'); el.style.setProperty('--sd', d * 70 + 'ms'); el.style.setProperty('--sa', 1 - d * .17); void el.offsetWidth; el.classList.add('shake');
+    el.classList.remove('shake'); el.style.setProperty('--sd', at + 'ms'); el.style.setProperty('--sa', a); void el.offsetWidth; el.classList.add('shake');
   }
   snd.key?.('nope');
 }

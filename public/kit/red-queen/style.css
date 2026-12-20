@@ -723,7 +723,7 @@ html:not([data-lab]) #eva{display:none}
 .d-bar:not(.on) .d-clock.flash{animation-name:d-flash-off}
 @keyframes d-flash-off{0%,48%{background:var(--crimson);color:var(--on-crimson)}24%,72%,100%{background:var(--key);color:var(--ink)}}
 /* the shake, for the pictures when there is no 3D board: each piece rocks on its foot, its turn in the ripple */
-.dp.shake .figure{animation:d-rock .5s var(--sd,0ms) ease-out}
+.dp.shake .figure{animation:d-rock .75s var(--sd,0ms) ease-out}
 @keyframes d-rock{0%,100%{rotate:0deg}12%{rotate:calc(var(--sa,1)*-9deg)}30%{rotate:calc(var(--sa,1)*7deg)}50%{rotate:calc(var(--sa,1)*-4deg)}70%{rotate:calc(var(--sa,1)*2deg)}}
 .dp .figure{transform-origin:50% 72%}
 /* the board in 3D (scene3d.js): the puzzles' two canvases lent to it, round the tray wide and tall enough for it seen
