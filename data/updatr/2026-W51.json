@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 51,
   "date": "2026-12-20",
-  "updatedAt": "2026-12-20T11:02:18.753Z",
+  "updatedAt": "2026-12-20T18:01:42.300Z",
   "isSample": false,
   "items": [
     {
@@ -91,6 +91,7 @@
         "from": "Steam",
         "topic": "The First Descendant"
       },
+      "away": "2026-12-20T18:01:36.000Z",
       "nodes": [
         "the-first-descendant",
         "looter-shooter",
@@ -13037,7 +13038,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "morning",
+  "run": "refresh",
   "led": [
     "tfd-summary-of-the-december-7th-mon-develope",
     "rdr-injustice-3-announced-coming-in-2027-wit",

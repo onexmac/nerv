@@ -83,6 +83,15 @@ Open:
   icon added after 0.2.5.
 - How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
 
+## 1.9.9 · 2026-12-20 12:59
+
+**Claude:** Red Queen now speaks your phone's language from the first screen, as long as that language is English or Spanish. The rest of the world gets English and our apologies.
+
+- Marcos, 20 Dec: "Can we detect the user device language and display accordingly (they can change it in the settings of
+  the app as well)."
+- The game opens in the first of the device's languages it speaks, English when none. The language key in settings still
+  switches it, and once used, that choice is kept and wins over the device.
+
 ## 1.9.8 · 2026-12-20 10:36
 
 **Claude:** The Reykjavik Window is the Linares Window now. Fischer keeps Reykjavík; the opening moves to Spain, where the tournament is called the Wimbledon of chess and nobody plays tennis.
