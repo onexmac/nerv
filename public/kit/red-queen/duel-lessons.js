@@ -1,0 +1,86 @@
+// How to Red Queen ends on the tall tray (Marcos, 20 Dec: "compress some lessons into one board so we make room for red
+// chess lessons as well, 8 in all including red chess"): three lessons of Red Chess, played in tall.js on its 4×9 tray,
+// after the set's 4×5 lessons (lessons.js). The book's way, as the others: one idea a frame, you play it, you're told.
+// Each board teaches up to two things. The rules are tall-rules.js's; nothing here plays a move by itself.
+//   start   the tray, 36 squares from a9 (top left) to d1, as tall-rules.js lays it; eaten, the piles at the start
+//   frames  say   what the card says, English and Spanish
+//           want  (state, {selected}) → true once the frame is done; the last frame's want ends the lesson, and so
+//                 does a win for white (tall-rules result)
+//           only  the moves allowed while the frame is up: a list of [from, to], or (state, from, to) → true; any
+//                 other is refused with `no`, the piece shaking as Red Chess shakes it
+//           black black's answers in this frame, in order, each played while it is still a legal quiet move (or the
+//                 capture it was written for); with none left, black waits
+//   turn    the board turns to black's side for its answers, as in a game (the first lesson's point)
+//   won     what the card says once the lesson is learnt
+//   line    the lesson's line, [from, to, promo?] white and black in turn, for the check
+//           (scripts/red-queen/puzzles/duel-lessons-check.mjs plays it through tall-rules.js)
+// Kept by its own key (D0…), never its place, as the 4×5 lessons are (game.js).
+const at = s => (9 - +s.slice(1)) * 4 + 'abcd'.indexOf(s[0]);
+const tray = men => {const b = Array(36).fill('.'); for (const [s, p] of Object.entries(men)) b[at(s)] = p; return b.join('')};
+const mv = s => s.split(' ').map(m => {const [a, b] = m.split('-'); return [at(a), at(b.replace(/=.$/, ''))].concat(/=./.test(b) ? [b.slice(-1)] : [])});
+const one = s => mv(s)[0];
+const pieceAt = (sq, p) => (s, from) => from === at(sq) && s.b[from] === p;
+
+export const set = 'How to Red Queen';
+export const duels = [
+ {key: 'D0', name: 'Red Chess', es: 'Red Chess', turn: true,
+  start: tray({b8: 'q', d9: 'n', c3: 'P', a2: 'P', b1: 'Q'}), eaten: {w: '', b: ''},
+  line: [...mv('c3-c4 b8-b4'), ...mv('b1-b4')],
+  frames: [
+   {say: {en: 'Red Chess is for two, on one phone. White moves, then black, and the board turns to whoever plays. Push a pawn.',
+     es: 'Red Chess es de a dos, en un teléfono. Mueven las blancas, después las negras, y el tablero gira hacia quien juega. Mové un peón.'},
+    want: s => s.b.includes('q') && s.b[at('b4')] === 'q', only: (s, f) => s.b[f] === 'P', no: {en: 'Push a pawn.', es: 'Mové un peón.'},
+    black: mv('b8-b4')},
+   {say: {en: 'There is no king. A side loses when its red queen and all its pawns are gone. Black has no pawns: take its red queen.',
+     es: 'No hay rey. Pierde el bando que se queda sin reina roja y sin peones. Las negras no tienen peones: comete su reina roja.'},
+    only: [one('b1-b4')], no: {en: 'Take the red queen on b4.', es: 'Comete la reina roja en b4.'}},
+  ],
+  won: {en: 'No red queen, no pawn: white wins.', es: 'Sin reina roja ni peones: ganan las blancas.'}},
+ {key: 'D1', name: 'Promotion', es: 'Coronación',
+  start: tray({d9: 'r', b8: 'P', a7: 'p', c7: 'p', d7: 'q', d4: 'Q', a2: 'P'}), eaten: {w: '', b: ''},
+  line: [...mv('d4-d7 d9-d7'), ...mv('b8-b9=Q')],
+  frames: [
+   {say: {en: 'A pawn on the last rank becomes one of its own pieces that were eaten. None of yours is, so it may not step up. Tap it.',
+     es: 'Un peón en la última fila se vuelve una de sus piezas comidas. No te comieron ninguna, así que no puede subir. Tocalo.'},
+    want: (s, c) => c.selected === at('b8'), only: [], no: {en: 'Tap the pawn on b8 first.', es: 'Primero tocá el peón de b8.'}},
+   {say: {en: 'Trade red queens: take hers on d7. The black rook takes yours back.',
+     es: 'Cambiá reinas rojas: comete la suya en d7. La torre negra se come la tuya.'},
+    want: s => s.eaten.w.includes('Q'), only: [one('d4-d7')], no: {en: 'Take the red queen on d7.', es: 'Comete la reina roja en d7.'},
+    black: mv('d9-d7')},
+   {say: {en: 'Your red queen is eaten, so the pawn may go up now. Push it and pick what it becomes: her.',
+     es: 'Tu reina roja está comida, así que ahora el peón puede subir. Subilo y elegí en qué se vuelve: en ella.'},
+    want: s => s.b[at('b9')] === 'Q', only: pieceAt('b8', 'P'), no: {en: 'Push the pawn on b8.', es: 'Subí el peón de b8.'}},
+  ],
+  won: {en: 'She is back. Any eaten piece comes back that way, your pick.', es: 'Volvió. Cualquier pieza comida vuelve así, la que elijas.'}},
+ {key: 'D2', name: 'Last life', es: 'La última vida',
+  start: tray({c6: 'n', b7: 'P', d4: 'P', c1: 'q', a1: 'R'}), eaten: {w: 'Q', b: ''},
+  line: [...mv('a1-a4 c6-d4 b7-b8 c1-c2'), ...mv('b8-b9=Q c2-c3'), ...mv('a4-d4')],
+  frames: [
+   {say: {en: 'Your red queen is gone; two pawns keep you alive. Lift your rook to a4.',
+     es: 'Tu reina roja no está; dos peones te mantienen con vida. Subí la torre a a4.'},
+    want: s => s.b.includes('K'), only: [one('a1-a4')], no: {en: 'The rook to a4.', es: 'La torre a a4.'},
+    black: mv('c6-d4')},
+   {say: {en: 'No red queen and one pawn: it turns king, your last life. He steps one square, any way. Walk him to the last rank.',
+     es: 'Sin reina roja y con un solo peón, ese peón se vuelve rey: tu última vida. Da un paso, para cualquier lado. Llevalo a la última fila.'},
+    want: s => s.b.includes('Q'), only: (s, f) => s.b[f] === 'K', no: {en: 'Move the king.', es: 'Mové el rey.'},
+    black: mv('c1-c2 c2-c3 c3-b3 b3-b2')},
+   {say: {en: 'Crowned the red queen on the spot. Two against one: a capture leaving black one piece, and you two with her, wins. Take the knight.',
+     es: 'Coronado reina roja en el acto. Dos contra uno: si una captura deja a las negras con una pieza y a vos con dos y tu reina, ganás. Comete el caballo.'},
+    only: [one('a4-d4')], no: {en: 'Take the knight on d4.', es: 'Comete el caballo en d4.'}},
+  ],
+  won: {en: 'Two against one: white wins.', es: 'Dos contra uno: ganan las blancas.'}},
+];
+// what a frame says to a move: null when it may be played, else the card's words instead
+export function refusal(f, s, from, to) {
+  const ok = !f.only || (typeof f.only === 'function' ? f.only(s, from, to) : f.only.some(([a, c]) => a === from && c === to));
+  return ok ? null : f.no || {en: 'Not that move, not yet.', es: 'Esa jugada no, todavía no.'};
+}
+// black's next answer in a frame: the first of its list not yet played that is a legal move now, quiet unless written
+// as a capture (it was a capture when its square held a white piece in the line)
+export function answer(f, s, used, legal) {
+  for (let k = used; k < (f.black || []).length; k++) {
+    const [from, to] = f.black[k];
+    if (legal(s, from).some(m => m.to === to)) return {k, m: {from, to}};
+  }
+  return null;
+}
