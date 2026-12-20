@@ -19,6 +19,11 @@
 // - Draws are chess's: the same position with the same side to move three times; fifty moves each (100 plies) without a
 //   capture or a pawn move; a side with no legal move.
 export const W = 4, H = 9;
+// what each piece is worth in Red Chess, in pawns (Marcos, 20 Dec: "Pawn 1, bishop 2, knight 3, the others stay as you
+// mention"): the bishop drops to 2 (one colour of four files, half its reach of 8×8), the knight keeps 3, the rook 5.
+// The red queen is 9 as material but about 11 in a trade, being a life and the key to two against one; a king is the
+// side's last life, priceless, and fights like 3. Near two against one the count of pieces outweighs any of this
+export const VAL = {P: 1, B: 2, N: 3, R: 5, Q: 9, K: 3}, TRADE = {Q: 11};
 export const START = 'rnqb' + 'pppp' + '....'.repeat(5) + 'PPPP' + 'RNQB';
 export const sq = i => 'abcd'[i % W] + (H - Math.floor(i / W));
 export const white = t => t >= 'A' && t <= 'Z', black = t => t >= 'a' && t <= 'z';
