@@ -85,6 +85,7 @@ Still open: 2.5.9's clock on Vercel still waits for its GitHub token in the Verc
 - The cover is tried only on the day's own stories: the watched ones first, then any of the day's, a story an earlier day led with only after the rest. When none of them has footage, the day has no cover and opens on Next up. The 1 pm and 7 pm runs try again with their new stories.
 - The day before's cover no longer stays when the run can't cut a new one, whether no story has footage or the cut fails (`scripts/updatr/edition.mjs`).
 - 19 Dec's issue loses the Mega Man cover. None of the day's stories has a trailer to cut, so it has none.
+- s2 Engine 0.9.1 shows the change. Shipped in one push with it. ([#581](https://github.com/onexmac/nerv/pull/581))
 
 ## 5.1.2 · 2026-12-17 10:15
 
