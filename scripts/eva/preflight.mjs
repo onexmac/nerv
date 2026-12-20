@@ -45,8 +45,10 @@ for (const f of files) {
     const at = `${rel(f)}:${i + 1}`;
     if (/navigator\.vibrate/.test(l)) fails.push(`${at}  haptics go through lib/histok/haptic.ts (navigator.vibrate does nothing on iPhone)`);
     if (/stroke-?[lL]inecap["']?\s*[:=]\s*["'{ ]*round|stroke-?[lL]inejoin["']?\s*[:=]\s*["'{ ]*round/.test(l)) fails.push(`${at}  icons are hairlines with square caps and mitred joins (playbook, Principles 7)`);
-    // (themeColor is the browser's bar, set in metadata where a token can't reach)
-    if (/\.(tsx?|jsx?)$/.test(f) && !/^\s*(\/\/|\*)/.test(l) && !/themeColor/.test(l) && /["'`]#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*\d/.test(l)) fails.push(`${at}  a colour in code: colours are tokens in the app's stylesheet`);
+    // (themeColor is the browser's bar, set in metadata where a token can't reach; and an app that draws its art in
+    // code, pixel art mixed and shaded as it is drawn, keeps every colour in one palette.ts, its tokens for code,
+    // as Sr. Cubo's lib/sr-cubo/palette.ts: Marcos, 20 Dec)
+    if (/\.(tsx?|jsx?)$/.test(f) && !/(^|\/)palette\.(ts|js)$/.test(f) && !/^\s*(\/\/|\*)/.test(l) && !/themeColor/.test(l) && /["'`]#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*\d/.test(l)) fails.push(`${at}  a colour in code: colours are tokens in the app's stylesheet`);
   });
 }
 
