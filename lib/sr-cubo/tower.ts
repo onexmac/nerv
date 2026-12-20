@@ -125,7 +125,9 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     tour: () => startTour(),
     allows: (k) => state !== "tour" || (k === "cargo" && tour === 4),
     cargo: (v) => { cargoOn = v; lit(); mind(); tourDid(v ? "cargo-on" : "cargo-off"); },
-    flip: (v) => { flipped = v; if (v && cargoOn) { cargoOn = false; ui.lamp("cargo", false); lit(); } },
+    // (Cargo stays as the player left it: Flip no longer turns it off, the warehouse in play behind the truck; Marcos,
+    // 20 Dec: "Remember if player has cargo on it stays on")
+    flip: (v) => { flipped = v; },
     ship, canShip: () => state === "tour" || (state === "play" && why() === ""),
     why: () => (state === "tour" ? "" : state === "play" ? why() : "empty"),
     refused: () => { if (state === "play" && why() === "order") wantShake(); },

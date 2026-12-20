@@ -80,6 +80,10 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.3.3** A key that flashes for the finger is, at its height, the same key lit: its outline honey, as a lamp
+  on, never a lighter fill inside the dark line ("This glows are different").
+- **1.3.2** A key the player turned on stays on until the player turns it off: no other key turns it off for them
+  ("Remember if player has cargo on it stays on").
 - **1.2.6** Bold doubles every stroke a pixel to the right, so a small letter's strokes stand at least two apart: Y
   and V three across read as T and a block (PLAY read PLAT).
 - **1.2.5** A truck keeps one song the whole truck; "alternate" meant from one game to the next, not within a truck
@@ -104,6 +108,25 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.3.3 · 2026-12-19 21:40
+
+**Claude:** A full truck now waves at you. Ship flashes the way Cargo does in the tutorial, and at the top of each flash the two keys finally look like twins.
+
+Asked by Marcos, 20 Dec: "Once the truck is full it should light up flashing like the cargo button", "The ship I meant", then, trying it in eva01: "This glows are different".
+
+- With the truck full, Ship's light comes and goes, as Cargo's does when the tutorial calls for it, where it used to shine with a quick blink of its rings. Sliding it, the flash stops and the key stays lit, as before.
+- Bug, "This glows are different": the flash brightened the inside but kept the key's dark outline, while a lamp on (Cargo) has a honey one; at its height Ship looked like a lighter key, not a lit one. Now the outline turns honey for the brighter half of each flash, so at its height the key is the lamp lit. The tutorial's flashing Cargo and Ship had the same mismatch and are the same now too.
+- Don't: light only the inside of a key; a lit key is outline and inside together.
+
+## 1.3.2 · 2026-12-19 21:40
+
+**Claude:** Cargo now stays on when you flip. Flip used to turn it off without asking, and nobody had asked it to.
+
+Asked by Marcos, 20 Dec: "Remember if player has cargo on it stays on".
+
+- Bug: Flip turned Cargo off. It was from when the warehouse stopped while the truck was to the front; since 1.1.0 the warehouse stays in play while flipped, so turning Cargo off only undid the player's choice. Now Cargo stays as the player left it, through Flip and back.
+- Don't: switch a key the player turned on from another key.
 
 ## 1.3.1 · 2026-12-19 21:10
 

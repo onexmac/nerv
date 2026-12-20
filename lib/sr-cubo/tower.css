@@ -198,7 +198,7 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .sc-gauge.sc-full { animation: sc-shine 0.8s steps(2, end) infinite; }
 .sc-gauge.sc-full .sc-seg.sc-on { background: var(--honey); }
 @keyframes sc-shine { 50% { filter: drop-shadow(0 0 calc(var(--u) * 2) var(--glow)); } }
-/* the foot's keys: lamps, dark when off and lit, glowing, when on; Ship shines when the truck is full */
+/* the foot's keys: lamps, dark when off and lit, glowing, when on; Ship's glow comes and goes when the truck is full */
 .sc-b .sc-bar .sc-keyw .sc-key { padding: calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 6); }
 /* (a tad bigger, the word clear of the corner the frame rounds: Marcos, 19 Dec, "cargo and ship buttons a tad bigger so
    the words can breath") */
@@ -213,7 +213,6 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .sc-lamp.sc-on .sc-key::before, .sc-bar.sc-ready .sc-ship.sc-lamp .sc-key::before { background: var(--glow-fill) 0 0 / 100% 100%; }
 .sc-lamp.sc-on::after, .sc-bar.sc-ready .sc-ship.sc-lamp::after { content: ""; position: absolute; z-index: -1; pointer-events: none;
   inset: calc(var(--u) * -3); background: var(--glow-rings) 0 0 / 100% 100%; animation: sc-glow 1.2s steps(1, end) infinite; }
-.sc-lamp.sc-shine { animation: sc-shine 0.8s steps(2, end) infinite; }
 /* Ship's slide: the key stretches left along a track laid over the other keys; ready from half way */
 .sc-slot { position: relative; display: block; height: 100%; }
 .sc-slot .sc-ship { position: absolute; right: 0; top: 50%; translate: 0 -50%; z-index: 2; }
@@ -362,11 +361,16 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .sc-coach-in { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); animation: sc-say-in 0.2s steps(3, end); }
 .sc-coach.sc-nudge { animation: sc-nope 0.12s steps(2, end) 3; }
 .sc-bar .sc-keyw.sc-off { opacity: 0.4; }
-.sc-lamp.sc-beckon .sc-key::after { content: ""; position: absolute; inset: var(--u); z-index: -1; clip-path: var(--in); pointer-events: none;
+/* (and Ship with the truck full, the same light, till the slide lights it for good: Marcos, 20 Dec) */
+.sc-lamp.sc-beckon .sc-key::after, .sc-bar:not(.sc-ready) .sc-ship.sc-full .sc-key::after { content: ""; position: absolute; inset: var(--u); z-index: -1; clip-path: var(--in); pointer-events: none;
   background: var(--glow-fill) 0 0 / 100% 100%; animation: sc-come 1.6s steps(8, end) infinite; }
-.sc-lamp.sc-beckon::after { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: calc(var(--u) * -3);
+.sc-lamp.sc-beckon::after, .sc-bar:not(.sc-ready) .sc-ship.sc-full::after { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: calc(var(--u) * -3);
   background: var(--glow-rings) 0 0 / 100% 100%; animation: sc-come 1.6s steps(8, end) infinite; }
 @keyframes sc-come { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* (and its outline turns honey while the light is past half, so at its height it is the lamp lit, the same key, not a
+   lighter one with a dark line: Marcos, 20 Dec, "This glows are different") */
+.sc-lamp.sc-beckon .sc-key, .sc-bar:not(.sc-ready) .sc-ship.sc-full .sc-key { animation: sc-come-line 1.6s linear infinite; }
+@keyframes sc-come-line { 0%, 24.9% { --box-line: var(--hp-ink); } 25%, 74.9% { --box-line: var(--honey); } 75%, 100% { --box-line: var(--hp-ink); } }
 /* how it ends: the page folds down to a line about its middle, brightening; a white line runs in to nothing; on the
    black, GOOD LUCK */
 .sc-luck { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; animation: sc-say-in 0.2s steps(3, end); }

@@ -51,7 +51,7 @@ export type Chrome = {
   level(n: number, kind: "free" | "slip" | "stencil"): void;   // the truck's number under the clock
   wants(n: number): void;                                 // how many colours the truck still wants (the order slip's tray)
   lamp(which: "cargo" | "flip", on: boolean): void;       // (the game turning one off: Cargo, when the truck flips)
-  full(on: boolean): void;                                // the truck full: Ship shines
+  full(on: boolean): void;                                // the truck full: Ship's glow comes and goes
   float(lines: string[], x: number, y: number): void;     // points, popping up over a place in the frame and rising
   busy(): boolean;                                        // the title or a pop-up is up: the clock stops
   over(score: number, best: number): void;
@@ -1006,7 +1006,9 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       if (kind !== "slip") wants(0, true);
     },
     wants,
-    full(v) { ship.wrap.classList.toggle("sc-shine", v); },
+    // the truck full: Ship's glow comes and goes as Cargo's does in the tutorial (Marcos, 20 Dec: "Once the truck is
+    // full it should light up flashing like the cargo button")
+    full(v) { ship.wrap.classList.toggle("sc-full", v); },
     // points: in gold letters built as the cubes are, over the finger; they pop in past their size with a flash,
     // rise, and fade as they go (Marcos, 18 Dec: "Points should be flashier and above the touchpoint going up fading
     // out"); kept inside the frame
