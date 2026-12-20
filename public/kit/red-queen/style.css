@@ -429,7 +429,9 @@ html:not([data-lab]) #eva{display:none}
 /* in 3D the pawn is a real piece: the 2D sprite's marker stays off */
 .three .hero-dot{display:none}
 /* the box is one scrolling page from the frame's top: the header above rides its scroll (game.js) */
-#home{position:absolute;inset:0;z-index:1;display:block;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none;
+/* only up and down, never sideways (Marcos, 20 Dec: "This cannot happen. Never sideways scroll only up and down"):
+   the 3D book's canvas reaches past its card for its shadow, and must not widen the box */
+#home{position:absolute;inset:0;z-index:1;display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;
  padding:var(--top-h,31px) 16px 0}
 /* vvt: no mask at the top (Marcos, 18 Dec, on an iPhone screenshot: "No mask frame on top, content just flushes away from
    the screen"). The frame runs to the screen's top and keeps the status bar's height as padding; the box reaches up
