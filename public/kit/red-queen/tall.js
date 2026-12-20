@@ -40,10 +40,10 @@ for (let i = 0; i < W * H; i++) {
 boardEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`; boardEl.style.gridTemplateRows = `repeat(${H},minmax(0,1fr))`;
 
 // ---------- the game ----------
-let S, ids, els, nextId, sel, moved, mover, started, paused, over, busy, clocks, base = 5, inc = 0, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null;
+let S, ids, els, nextId, sel, moved, mover, started, ready, paused, over, busy, clocks, base = 5, inc = 0, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null;
 function fresh() {
   S = initial(); ids = Array(W * H).fill(0); els = new Map(); nextId = 1; men.textContent = '';
-  sel = -1; moved = false; mover = 'w'; started = false; paused = false; over = null; busy = false; asking = false; promo = null;
+  sel = -1; moved = false; mover = 'w'; started = false; ready = false; paused = false; over = null; busy = false; asking = false; promo = null;
   clocks = {w: base * 60e3, b: base * 60e3};
   [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
   duel.classList.remove('paused', 'ended'); for (const b of Object.values(bars)) b.classList.remove('times', 'ask', 'end', 'nudge');
@@ -80,7 +80,7 @@ boardEl.addEventListener('pointerdown', e => {
   const i = +c.dataset.i;
   // before the clock is tapped the game hasn't begun (Marcos, 20 Dec: "the timer starts the game, touching the pieces
   // before the timer makes them ripple shake"): the clock flashes and the pieces ripple from the touch
-  if (!started && !over && !busy && !asking && duel.classList.contains('live')) {flash(); wave(i); return}
+  if (!started && !over && !busy && !asking && duel.classList.contains('live')) {flash(ready ? 'b' : 'w'); wave(i); return}
   if (!canTouch()) {if (moved && !over && !promo && !busy && !paused && !asking) {flash(); nudge(true); if (S.b[i] !== '.') wave(i)} return}
   if (S.b[i] !== '.' && !mine(i) && sel < 0) {wave(i); haptic([6, 40, 6]); return}
   if (mine(i)) {g = {from: i, x0: e.clientX, y0: e.clientY, id: e.pointerId, el: els.get(ids[i])}; boardEl.setPointerCapture?.(e.pointerId)}
@@ -175,12 +175,12 @@ const fmt = ms => {
 };
 let shownT = '';
 function paintClocks(all = false) {
-  const key = [Math.ceil(clocks.w / 100), Math.ceil(clocks.b / 100), mover, moved, paused, started, over].join();
+  const key = [Math.ceil(clocks.w / 100), Math.ceil(clocks.b / 100), mover, moved, paused, started, ready, over].join();
   if (!all && key === shownT) return; shownT = key;
   for (const [side, bar] of Object.entries(bars)) {
     const other = side === 'w' ? 'b' : 'w';
     bar.querySelector('.d-t').textContent = fmt(clocks[side]); bar.querySelector('.d-ot').textContent = fmt(clocks[other]);
-    bar.querySelector('.d-say').textContent = over ? '' : paused ? t('Paused') : !started ? (side === 'w' ? t('Tap to start') : '') : moved && mover === side ? '' : mover === side ? t('Your move') : '';
+    bar.querySelector('.d-say').textContent = over ? '' : paused ? t('Paused') : !started ? (side === 'w' ? (ready ? t('Wait for black') : t('Pick a time')) : (ready ? t('Start clock') : '')) : moved && mover === side ? '' : mover === side ? t('Your move') : '';
     bar.classList.toggle('low', started && clocks[side] < 10e3);
   }
   duel.classList.toggle('idle', !started);
@@ -208,7 +208,9 @@ function wave(from) {
     // fast so it doesn't look like a wave of shakes that spread")
     const i = +el.dataset.i, d = Math.hypot(((i / W) | 0) - fr, i % W - fc);
     if (d > 4.3) continue;
-    const at = Math.round(d * 130), a = Math.pow(.55, d).toFixed(2);   // each square out, a little over half the force (Marcos, 20 Dec: "less force on the shake the farther from the center")
+    // the touched piece shakes hardest, each square out a little over half the one before, the wave a touch slower
+    // (Marcos, 20 Dec: "the touched piece shakes more than the outer pieces and cascade them a tad more")
+    const at = Math.round(d * 165), a = (d < .5 ? 1.5 : Math.pow(.55, d)).toFixed(2);   // each square out, a little over half the force (Marcos, 20 Dec: "less force on the shake the farther from the center")
     el.dataset.shake = now + at; el.dataset.amp = a;
     // without the 3D board, the sprite rocks the same way
     el.classList.remove('shake'); el.style.setProperty('--sd', at + 'ms'); el.style.setProperty('--sa', a); void el.offsetWidth; el.classList.add('shake');
@@ -216,7 +218,7 @@ function wave(from) {
   snd.key?.('nope');
 }
 // the running clock flashes once: it is what the hand should go to
-function flash() {const k = bars[mover]?.querySelector('.d-clock'); if (!k) return; k.classList.remove('flash'); void k.offsetWidth; k.classList.add('flash'); k.addEventListener('animationend', () => k.classList.remove('flash'), {once: true}); haptic([8, 50, 8])}
+function flash(side = mover) {const k = bars[side]?.querySelector('.d-clock'); if (!k) return; k.classList.remove('flash'); void k.offsetWidth; k.classList.add('flash'); k.addEventListener('animationend', () => k.classList.remove('flash'), {once: true}); haptic([8, 50, 8])}
 function nudge(on) {for (const b of Object.values(bars)) b.classList.toggle('nudge', on && moved && !over && b.dataset.side === mover)}
 
 // the clock key: done with the move, hand the phone's other end the game; before the game a long press sets the time
@@ -227,18 +229,24 @@ for (const [side, bar] of Object.entries(bars)) {
   clock.addEventListener('contextmenu', e => e.preventDefault());
   clock.addEventListener('click', () => {
     if (held) {held = false; return}
+    // before the game, as over a real board (Marcos, 20 Dec: "make the black start the clock, first step is to select
+    // the clock, below we should be able to pick the time 1, 5 or 10. Then it reads wait for black. Black clock reads
+    // start clock"): white's clock opens the times; once one is picked, black's clock starts white's time
+    if (!started && !over && !busy) {
+      if (side === 'w') {times(bar, !bar.classList.contains('times')); return}
+      if (!ready) {flash('w'); haptic([8, 60, 8]); snd.key('nope'); return}
+      started = true; mover = 'w'; lastTick = performance.now(); haptic(12); snd.clock(); paintClocks(true); return;
+    }
     if (side !== mover || over || busy || promo || asking) return;
     if (paused) {pause(false); return}
     if (bar.classList.contains('times')) {times(bar, false); return}
-    // the first tap starts the game: white's time runs from it
-    if (!started) {started = true; lastTick = performance.now(); clearTimeout(nudgeT); nudge(false); haptic(12); snd.clock(); paintClocks(true); return}
     if (!moved) {clock.classList.remove('nope'); void clock.offsetWidth; clock.classList.add('nope'); haptic([8, 60, 8]); snd.key('nope'); return}
     clearTimeout(nudgeT); nudge(false); haptic(12); snd.clock();
     clocks[mover] += inc * 1000; moved = false; mover = mover === 'w' ? 'b' : 'w'; lastTick = performance.now();
     turnTo(mover); paintClocks(true);
   });
   for (const k of bar.querySelectorAll('.d-time')) k.addEventListener('click', () => {
-    base = +k.dataset.m; inc = +k.dataset.i; clocks = {w: base * 60e3, b: base * 60e3}; haptic(8); snd.key('on');
+    base = +k.dataset.m; inc = +k.dataset.i; clocks = {w: base * 60e3, b: base * 60e3}; ready = true; haptic(8); snd.key('on');
     for (const x of bar.querySelectorAll('.d-time')) x.setAttribute('aria-pressed', x === k); paintClocks(true);
     setTimeout(() => times(bar, false), 260);
   });
@@ -289,9 +297,10 @@ const crit = w => t => 1 - (1 + w * t) * Math.exp(-w * t);
 const sstep = (a, b, x) => {x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x)};
 let turning = 0;
 function turnTo(side) {
-  const from = view, to = side === 'w' ? 0 : 1, spring = under(9.5, .64), id = ++turning, T = 1.05;
-  bars[side === 'w' ? 'b' : 'w'].classList.add('away'); duel.classList.add('flipping');
-  setTimeout(() => {if (id === turning) bars[side].classList.remove('away')}, 180);
+  // a plain turn, no bounce at its end (Marcos, 20 Dec: "Don't bounce the board just 3d turn it"), and both bars stay
+  // where they are, each at its player's end (Marcos: "both footers fit on red chess so keep them both")
+  const from = view, to = side === 'w' ? 0 : 1, T = .95, spring = s => {const u = Math.min(1, s / T); return u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2}, id = ++turning;
+  duel.classList.add('flipping');
   if (reduce.matches) {view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping'); return}
   let t0 = null, stacked = false;
   const step = now => {
@@ -347,7 +356,7 @@ document.addEventListener('rq-duel', async e => {
   if (!duel.hidden) return;
   tile = e.detail; fresh(); view = 0; setTurn(0); restack(); duel.classList.remove('far');
   bars.w.classList.add('away'); bars.b.classList.add('away');
-  setTimeout(() => bars.w.classList.remove('away'), reduce.matches ? 0 : 280);   // the bar comes in as the board flies
+  setTimeout(() => {bars.w.classList.remove('away'); bars.b.classList.remove('away')}, reduce.matches ? 0 : 280);   // the bars come in as the board flies
   duel.hidden = false; duel.classList.remove('live'); rs.classList.add('duel-on'); fit(); snd.duck(.6);
   haptic(8);
   if (reduce.matches) {duel.classList.add('live'); return}
