@@ -74,7 +74,10 @@ const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q
 const stakes=()=>/[nbrq]/.test(p.start)||!!(p.rise||[]).length||took>0||gave>0;
 const starsFor=m=>haul(state)<could()?1:m>p.par?2:3;
 let resultTimer;
+// a lesson learnt (all but the last, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
+// "once finish next button should appear at the footer")
 function showResult(){
+ if(lz&&index<L-1){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
  const st=starsFor(count);
  [...$('stars').children].forEach((s,k)=>s.classList.toggle('on',k<st));$('stars').setAttribute('aria-label',tt(st+' of 3 stars',st+' de 3 estrellas'));
   $('rEaten').innerHTML=stakes()?`${haul(state)}<small> / ${could()}</small>`:'—';$('rMoves').innerHTML=`${count}<small> / ${p.par}</small>`;$('rEff').textContent=score(count)+'%';
@@ -94,7 +97,8 @@ const trayKey=q=>[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').joi
 function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){if(f===h)h=t;if(h<q.n)return h%q.n}return -1}
 // How to play: the lesson's card (#lesson) under its label, one element whose words change in place as its frames go by
 // (lessons.js). lz is the lesson on the board: its frame (k), the black pieces looked at in it, where the frame began
-// (a reset goes back there), and whether it is learnt.
+// (a reset goes back there), and whether it is learnt. Each move keeps the frame it was played in (history), so back
+// one move steps back across a frame too, its words and its board (Marcos, 20 Dec: "How to should be able to go back").
 let lz=null;
 const frame=()=>p.frames[lz.k];
 const song=()=>index<L?1000+index:index-L;   // the puzzles keep their tunes
@@ -107,11 +111,9 @@ function sayIt(text,no=false){
 }
 function say(){
  if(!lz)return;clearTimeout(lz.noT);
- const s=lz.done?(index===L-1?{en:'That’s the game. Puzzle 001 is next.',es:'Así se juega. Sigue el problema 001.'}:{en:'Well played. Tap here for the next lesson ›',es:'Bien jugado. Tocá aquí para la siguiente lección ›'}):frame().say;
- sayIt(tt(s.en,s.es));$('lesson').classList.toggle('go',lz.done&&index<L-1);
+ const s=lz.done?(index===L-1?{en:'That’s the game. Puzzle 001 is next.',es:'Así se juega. Sigue el problema 001.'}:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):frame().say;
+ sayIt(tt(s.en,s.es));
 }
-// a lesson learnt (all but the last, whose win card has Next) goes on from its own words: the card is the way to the next
-$('lesson').addEventListener('click',()=>{if(lz?.done&&index<L-1&&view==='play'&&!rs.classList.contains('flying')){snd.key('open');open(index+1)}});
 function refuse(){
  const n=frame().no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'};
  clearTimeout(lz.noT);sayIt(tt(n.en,n.es),true);haptic([8,60,8]);snd.key('nope');lz.noT=setTimeout(say,2600);
@@ -162,7 +164,7 @@ function tally(){
  }
  $('reset').disabled=view==='home';window.resetGlyph?.();
  $('reset').setAttribute('aria-label',t(atStart()?(index?'Back to the previous puzzle':'Back to the menu'):'Reset (slide left)'));
- $('undo').disabled=view==='home'||!history.length||busy||ending||done||!!lz;
+ $('undo').disabled=view==='home'||!history.length||busy||ending||done;
  $('eva').disabled=view==='home'||done||!!lz;
  $('next').hidden=view==='home';$('mark').setAttribute('aria-pressed',!!saved.marks[sk(index)]);
  $('next').classList.toggle('go',done);
@@ -266,7 +268,7 @@ function attempt(from,to){
  if(lz){const f=frame();if(f.only&&!f.only.some(([a,b])=>a===from&&b===to)){selected=-1;render();refuse();return false}}
  clearTimeout(evaTimer);evaText='';
  if(!log.active())log.begin(index+1,state);
- history.push({state,count,took,gave});
+ history.push({state,count,took,gave,lz:lz&&{k:lz.k,snap:lz.snap}});
  const before=state[from],victim=state[to],ghost=isBlack(victim)?lift(to):null,a=board.children[from],v=board.children[to];
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  if(isBlack(victim))took++;
@@ -282,7 +284,7 @@ function attempt(from,to){
   log.end('won',{stars:st,moves:count,taken:took,lost:gave,par:p.par,best:{take:p.take,lose:p.lose}});
   // the card rises once the queen has settled on the red square
   celebrate();
-  if(!lz||index===L-1)resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);
+  resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);
  }else{
   // in a lesson black stays still, unless the frame scripts its answer
   const answer=lz?()=>{const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
@@ -926,10 +928,13 @@ $('eva').onclick=async()=>{
 };
 $('next').onclick=()=>{snd.key('open');open((index+1)%shown())};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
-// back one move: yours and black's answer to it (Marcos, 17 Dec)
+// back one move: yours and black's answer to it (Marcos, 17 Dec). In a lesson too (Marcos, 20 Dec: "How to should be
+// able to go back"): the frame the move was played in comes back with it, its words and where its reset goes, and a
+// scripted answer goes back with the move that called it; at a lesson's start, back is the slide's, as in the puzzles
 $('undo').onclick=()=>{
- if(view!=='play'||busy||ending||lz||!history.length||solved(state,p))return;snd.undo();
+ if(view!=='play'||busy||ending||!history.length||solved(state,p))return;snd.undo();
  const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;
+ if(lz&&h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set();lz.done=false;say()}
  log.turn({n:count+1,undo:true,board:state});render();
 };
 // a change of language rewrites what is up now (lang.js)
