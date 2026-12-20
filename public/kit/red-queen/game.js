@@ -973,24 +973,48 @@ $('eva').onclick=async()=>{
  render();board.children[f]?.classList.add('hint-from');board.children[to]?.classList.add('hint-to');busy=true;
  evaTimer=setTimeout(()=>{busy=false;board.querySelectorAll('.hint-from,.hint-to').forEach(c=>c.classList.remove('hint-from','hint-to'));if(state===at&&index===puzzle)attempt(f,to);evaText='';tally()},reduce.matches?0:420);
 };
-// the key lights up inside as it is touched (style.css, rq-glare); a key pressed from the keyboard lights on its click
-const glare=()=>{const n=$('next');n.classList.remove('glare');void n.offsetWidth;n.classList.add('glare');clearTimeout(glare.t);glare.t=setTimeout(()=>n.classList.remove('glare'),680)};
-$('next').addEventListener('pointerdown',glare);
-// a beat between the press and the next board (Marcos, 20 Dec: "I need some delay between button press and new lesson.
-// Something feels too immediate"): the glare runs, the words fade, the pieces lift and leave past the rim the way
-// they came in, then the next board gathers. One press only; a press while leaving does nothing.
+// Next answers the finger (Marcos, 20 Dec: "I like the glare but it doesn't happen on touch, let's spring shrink and back
+// to its size on release with the glare"): pressed, the key shrinks on a spring; let go, it springs back past its size
+// and a light runs across inside it, on a real element of its own (the glint) driven by the Web Animations API, so no
+// class or pseudo-element has to restart on a touch. A key pressed from the keyboard gets the release on its click.
+const nextKey=$('next'),glint=document.createElement('i');glint.className='glint';glint.setAttribute('aria-hidden','true');nextKey.append(glint);
+let pressAnim=null;
+const press=()=>{pressAnim?.cancel();pressAnim=nextKey.animate([{transform:'scale(1)'},{transform:'scale(.9)'}],{duration:140,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'})};
+const release=()=>{if(!pressAnim)return;pressAnim.cancel();pressAnim=null;
+ nextKey.animate([{transform:'scale(.9)'},{transform:'scale(1.045)',offset:.45},{transform:'scale(.992)',offset:.75},{transform:'scale(1)'}],{duration:480,easing:'ease-out'})};
+const glare=()=>{
+ nextKey.animate([{boxShadow:'inset 0 0 0 0 rgba(255,255,255,0)'},{boxShadow:'inset 0 0 14px 2px rgba(255,255,255,.28)',offset:.25},{boxShadow:'inset 0 0 0 0 rgba(255,255,255,0)'}],{duration:600,easing:'ease-out'});
+ if(!reduce.matches)glint.animate([{transform:'translateX(-120%)',opacity:1},{transform:'translateX(120%)',opacity:1,offset:.85},{transform:'translateX(120%)',opacity:0}],{duration:600,easing:'cubic-bezier(.25,.6,.35,1)'})};
+nextKey.addEventListener('pointerdown',press);
+for(const ev of ['pointerup','pointercancel','pointerleave'])nextKey.addEventListener(ev,release);
+// the next lesson comes in as the next page of a strip (Marcos, 20 Dec: "push the board to the left and bring from the
+// right the new board soon after we pop the pieces in"): the glare is seen, the board is pushed off to the left, the new
+// one comes in from the right on a spring with its squares bare, and as it lands its pieces pop up into place, row by
+// row from the top, right to left in a row (upr). One board, carried round: it leaves by one edge and comes back by the
+// other holding the next lesson. A press while it moves does nothing.
+const shell=board.parentElement;
 let leaving=false;
-function leave(then){
+function leave(then,next=true){
  leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
- const done=()=>{leaving=false;$('lesson').classList.remove('out');then()};
- if(reduce.matches){setTimeout(done,260);return}
- const bw=board.offsetWidth,bh=board.offsetHeight,cs=[...board.children].filter(c=>c.querySelector('.figure')&&!c.classList.contains('wall'));
- cs.reverse().forEach((c,k)=>{const x=c.offsetLeft+c.offsetWidth/2-bw/2,y=c.offsetTop+c.offsetHeight/2-bh/2,l=Math.hypot(x,y)||1;
-  c.style.setProperty('--ax',x/l*bw*.75+'px');c.style.setProperty('--ay',y/l*bh*.75+'px');
-  c.style.setProperty('--dd',180+Math.min(k,4)*45+'ms');c.style.setProperty('--as',(k%2?1:-1)*7+'deg');c.classList.add('depart')});
- setTimeout(()=>{for(const c of board.querySelectorAll('.depart'))c.classList.remove('depart');done()},180+Math.min(cs.length,5)*45+520);
+ const land=()=>{leaving=false;$('lesson').classList.remove('out')};
+ if(reduce.matches){setTimeout(()=>{land();then()},260);return}
+ const W=innerWidth;
+ const out=shell.animate([{transform:'translateX(0)'},{transform:`translateX(${-W}px)`}],{duration:330,delay:140,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
+ out.onfinish=()=>{
+  if(!next){then();out.cancel();land();return}
+  shell.classList.add('bare');holdGather=true;then();holdGather=false;
+  shell.animate([{transform:`translateX(${W}px)`},{transform:'translateX(0)'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});out.cancel();
+  setTimeout(()=>{land();pop()},340);
+ };
 }
-$('next').onclick=e=>{if(leaving)return;if(!e.pointerType&&!$('next').classList.contains('glare'))glare();snd.key('open');if(lz&&index===lastDS){leave(toDuel);return}const to=(index+1)%shown();leave(()=>open(to))};
+function pop(){
+ shell.classList.remove('bare');snd.gather();
+ const cs=[...board.children].map((c,i)=>[c,i]).filter(([c])=>c.querySelector('.figure')&&!c.classList.contains('wall'))
+  .sort((x,y)=>Math.floor(x[1]/p.n)-Math.floor(y[1]/p.n)||y[1]-x[1]).map(([c])=>c);
+ cs.forEach((c,k)=>{c.style.setProperty('--pd',Math.min(k,6)*55+'ms');c.classList.add('pop')});
+ setTimeout(()=>{for(const c of cs)c.classList.remove('pop');busy=false;tally()},Math.min(cs.length,7)*55+520);
+}
+$('next').onclick=()=>{if(leaving)return;glare();snd.key('open');if(lz&&index===lastDS){leave(toDuel,false);return}const to=(index+1)%shown();leave(()=>open(to))};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
 // back one move: yours and black's answer to it (Marcos, 17 Dec). In a lesson too (Marcos, 20 Dec: "How to should be
 // able to go back"): the frame the move was played in comes back with it, its words and where its reset goes, and a

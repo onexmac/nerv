@@ -188,13 +188,14 @@ html:not([data-lab]) #eva{display:none}
  90%{translate:0 -2%;rotate:calc(var(--as)*-.15)}
  100%{translate:0 0;rotate:0deg;opacity:1}}
 @keyframes arrive-shade{0%,40%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
-.cell.depart .figure{animation:depart .52s var(--dd) cubic-bezier(.55,0,.75,.3) both}
-.cell.depart .shade,.cell.depart .hero-dot{animation:depart-shade .4s var(--dd) ease-in both}
-@keyframes depart{0%{translate:0 0;rotate:0deg}30%{translate:0 -14%;rotate:calc(var(--as)*-.4)}80%{opacity:1}100%{translate:var(--ax) calc(var(--ay) - 40%);rotate:var(--as);opacity:0}}
-@keyframes depart-shade{to{opacity:0;scale:.6}}
+.board-shell.bare .figure,.board-shell.bare .shade,.board-shell.bare .hero-dot{opacity:0}
+.cell.pop .figure{animation:pop .5s var(--pd) cubic-bezier(.3,1.55,.5,1) both}
+.cell.pop .shade,.cell.pop .hero-dot{animation:pop-shade .42s var(--pd) ease-out both}
+@keyframes pop{from{scale:.25;opacity:0}40%{opacity:1}to{scale:1;opacity:1}}
+@keyframes pop-shade{from{opacity:0;scale:.5}}
 #lesson{transition:opacity .28s ease}
 #lesson.out{opacity:0}
-@media(prefers-reduced-motion:reduce){.cell.depart .figure,.cell.depart .shade,.cell.depart .hero-dot{animation:none}#lesson{transition:none}}
+@media(prefers-reduced-motion:reduce){.cell.pop .figure,.cell.pop .shade,.cell.pop .hero-dot{animation:none}#lesson{transition:none}}
 .cell.eaten .figure,.cell.eaten .shade{opacity:0;scale:.55;transition:opacity .16s .14s,scale .24s .08s cubic-bezier(.5,0,.8,.4)}
 
 /* a sprite: its foot (sprites.js: fx, fy) on the square's centre, sw squares wide, sr its height over its width */
@@ -994,12 +995,7 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
 
 /* Next answers the tap with a light that runs across inside it, as over glazed enamel (Marcos, 20 Dec: "When user tap
    next have an inside light glare animation so it feels like it was tapped"): a soft band sweeps from the leading edge
-   to the far one while the key's inside lifts a touch; it starts on the touch itself, so it is seen before the bar closes */
+   to the far one while the key's inside lifts a touch; it runs on release, as the pressed key springs back (game.js glare) */
 #next{position:relative;isolation:isolate}
-#next::after{content:"";position:absolute;inset:-2px;pointer-events:none;z-index:1;opacity:0;translate:-120% 0;
+#next .glint{position:absolute;inset:-2px;pointer-events:none;z-index:1;opacity:0;transform:translateX(-120%);
  background:linear-gradient(105deg,transparent 22%,rgba(255,255,255,.08) 34%,rgba(255,255,255,.5) 47%,rgba(255,255,255,.16) 55%,transparent 68%)}
-#next.glare::after{animation:rq-glare .6s cubic-bezier(.25,.6,.35,1)}
-#next.glare{animation:rq-glow .6s ease-out}
-@keyframes rq-glare{0%{translate:-120% 0;opacity:1}85%{opacity:1}100%{translate:120% 0;opacity:0}}
-@keyframes rq-glow{0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}25%{box-shadow:inset 0 0 14px 2px rgba(255,255,255,.28)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
-@media(prefers-reduced-motion:reduce){#next.glare::after{animation:none}}
