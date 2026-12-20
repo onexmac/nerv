@@ -167,7 +167,11 @@ function open(i){
  defend(i);
  $('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
  render();
- if(holdGather)busy=true;else if(window.__rqIn)gather();else{busy=true;document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
+ // a board whose pieces gather later is laid out bare until they do: the 3D canvas draws each piece where the page has
+ // it, and the board's fade during the flight hides the page's copy but not the canvas's, so a piece at rest for the
+ // frame or two before its gathering showed there and then vanished to fly in (Marcos, 20 Dec: "There's a small glitch
+ // in the pawn when it starts puzzle 01"). gather lifts it as the pieces set off.
+ if(holdGather){busy=true;board.parentElement.classList.add('bare')}else if(window.__rqIn)gather();else{busy=true;board.parentElement.classList.add('bare');document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
 }
 function tally(){
  const done=solved(state,p);
@@ -409,7 +413,7 @@ function reload(){
 // once the loading screen lifts (Marcos, 17 Dec: "pieces come from outside to form the puzzle once it starts")
 function gather(after=0){
  snd.gather();
- if(reduce.matches){busy=false;settled();return}
+ if(reduce.matches){board.parentElement.classList.remove('bare');busy=false;settled();return}
  busy=true;
  const bw=board.offsetWidth,bh=board.offsetHeight;let k=0;
  for(const c of board.children){
@@ -420,6 +424,7 @@ function gather(after=0){
   c.style.setProperty('--ad',after+k++*55+'ms');c.style.setProperty('--as',(k%2?1:-1)*7+'deg');
   c.classList.add('arrive');
  }
+ board.parentElement.classList.remove('bare');
  eatTimer=setTimeout(()=>{for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');busy=false;tally();settled()},after+1100+k*55);
 }
 function tap(i){
