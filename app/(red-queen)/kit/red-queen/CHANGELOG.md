@@ -67,10 +67,131 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **1.7.5** Opening the book never restyles or lays out the whole book on the tap: a style variable goes only on the
   elements that use it, never on the book's root, and the book stays laid out, shut by a clip, never `hidden`.
 - **1.8.0** A lesson can always go back a move, and a pawn's first step may be one or two: never force one.
+- **1.8.3** iOS can take a WebGL canvas back and never return it: a lost canvas is replaced and the board rebuilt
+  behind the loading screen. Never assume a context lives as long as the page.
+- **1.8.4** A rule's diagram is sized by the room its leaf has left: never by a guess from the screen's height.
+- **1.8.5** vvt: every full-screen layer (the book, Red Chess) starts at the screen's top as the box does, and counts the
+  status bar once: never below it, with the status bar added again to its margin.
+- **1.8.6** What stands beside a board keeps its width whatever it says: never a column that shrinks to its words, which
+  slides the board as the move's name changes.
+- **1.8.7** The book's printing errors are drawn into the board as ink: never a filter laid over the page, which the
+  turning page's picture leaves out, so the errors arrived after the turn. Errors, never stains or smears. Never name an
+  SVG part `ink`: the box's stylesheet masks every `.ink` away.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
+- How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
+
+## 1.9.8 · 2026-12-20 10:36
+
+**Claude:** The Reykjavik Window is the Linares Window now. Fischer keeps Reykjavík; the opening moves to Spain, where the tournament is called the Wimbledon of chess and nobody plays tennis.
+
+- Marcos, 20 Dec: "Linares instead of Reykjavik"
+- The opening and the lines against it are named for Linares, and its note says why.
+
+## 1.9.7 · 2026-12-20 10:36
+
+**Claude:** How to Red Queen fits in five boards now, and the three it saved teach Red Chess on the tall tray: the red queen, promotion and the last life. The tray was getting lonely between games.
+
+- Marcos, 20 Dec: "Same with how to red queen, compress some lessons into one board so we make room for red chess lessons as
+  well, 8 in all including red chess."
+- How to Red Queen's lessons fold into five boards, each teaching one or two things.
+- Lessons six to eight are played on Red Chess's tray against its engine: taking the red queen wins, a pawn reaching
+  the end is promoted, and a side down to one pawn plays its last life as a king. Each has its card with what to do,
+  and its stars like the rest.
+
+## 1.9.4 · 2026-12-20 10:36
+
+**Claude:** How to chess is taught the way Bobby taught it again: eight boards, the pawn as the hero, and only the pieces each lesson needs. The red knight is back to its one job, the knight lesson.
+
+- Marcos, 20 Dec: "The how to chess is as Bobby was. The red horse was just for the puzzle where we teach them how the
+  knight moves, the rest use the pawn and the pieces necessary for the player to learn. The red horse it's an exception.
+  And try to combine the lessons so we get 8 boards (a board can teach you two things)."
+- How to chess is eight boards, some teaching two things each. The pawn walks every lesson but the knight's, where the
+  red knight does.
+- Every lesson is checked to play through to its end, with its score (`scripts/red-queen/puzzles/lessons-check.mjs`).
+
+## 1.8.9 · 2026-12-20 10:22
+
+**Claude:** Two openings renamed. The knight that runs down the rim is the Seabiscuit now, and the defense whose queen won't sit still is the Dancing Queen. Neither asked for a new name, and neither was consulted.
+
+- Marcos, 20 Dec: "Rim gallop change it to the Seabiscuit. And this shield defense has too many queen movements so let's
+  name it dancing queen"
+- Rim Gallop is the Seabiscuit, and the lines against it read "against the Seabiscuit". Shield Defense is the Dancing
+  Queen, as a defense and as a variation under the openings.
+
+## 1.8.8 · 2026-12-20 10:22
+
+**Claude:** A rule's board now shows its first move or two before you touch it, as arrows printed in red. The keys still step through it; you just don't have to.
+
+- Marcos, 20 Dec: "The interactive board should have one or two arrows at the beginning so it can be understood without
+  interaction. Interaction helps then"
+- At the start of a rule's line the board carries the line's first move, and its second, fainter. Stepping on, the
+  arrow is the move just played, as before.
+
+## 1.8.7 · 2026-12-20 10:22
+
+**Claude:** The press makes honest mistakes now: a blot where the rule took too much ink, a stretch where it took too little, a fleck beside it. The smudges are gone. So is the delay; the mistakes were printed with the page, not added by hand afterwards.
+
+- **Bug fix.** Marcos, 20 Dec: "The ink blotches you make also on the board borderline and a tiny bit of print smudge in
+  some places (tiniest so it feels organic)"; "No stains like this. Just printing errors. And have them on the drawing
+  before the page so they don't arrive later. Buggy"
+  - Cause: the slips were SVG filters laid over a page, a smear among them. The turning page is a picture painted from
+    the page, and filters aren't in it, so the slip popped in after the turn.
+  - Don't: put a page's printing in a filter; draw it into the page as ink. And keep to errors: no stain, no smear.
+- Every board's rule carries a few faults of its own, drawn in ink with it: one to three blots where the ink spread,
+  sometimes a short stretch starved to specks, a fleck or two beside the rule, now and then the rule printed twice a
+  hair apart. They are in the page before it turns.
+
+## 1.8.6 · 2026-12-20 10:22
+
+**Claude:** The rulebook's boards hold still when you step through a move. The board had been sidestepping every time the move's name changed length, like it was dodging the question.
+
+- **Bug fix.** Marcos, 20 Dec: "Bug, board moves"
+  - Cause: the column beside the board (the move's name and the two keys) could shrink to fit its words, and the board
+    and column are centred together, so a shorter name slid the board sideways. Safari shrank it; the desktop browsers
+    here didn't.
+  - Don't: let what stands beside a board size itself by its words; it keeps one width.
+- The column beside a rule's board keeps its width whatever the move's name says.
+
+## 1.8.5 · 2026-12-20 10:06
+
+**Claude:** The rulebook and Red Chess now reach the top of the screen. The puzzle box was peeking over the top of the page like a kid at a fence, and it has been sent back to its seat.
+
+- **Bug fix.** Marcos, 20 Dec: "Above the book it looks like this, maybe we could vvs when books open if you don't find
+  another solution"; "Also positioning look how much margin the page has above and how little below the board"
+  - Cause: the book and Red Chess started under the status bar while the box runs up to the screen's top (vvt), so a
+    strip of the box showed above them, and the page then added the status bar to its top margin a second time.
+  - Don't: start a full-screen layer below the status bar in vvt; it runs to the top, and only what it holds keeps clear.
+- The book and Red Chess run up under the status bar, as the box does. The book's flight in and out lands on the book's
+  own frame.
+
+## 1.8.4 · 2026-12-20 10:06
+
+**Claude:** The rulebook's diagrams now fit their page. The back and forward keys moved beside the board, where there was room all along. The page number can come out of hiding.
+
+- **Bug fix.** Marcos, 20 Dec: "This page looks cropped. May be we can move the controls to the right of the board
+  vertically. The start < >"
+  - Cause: a rule's diagram was sized from the screen's height minus a fixed guess for the words above it; with a long
+    rule and the status bar, it ran past the leaf's foot.
+  - Don't: size a diagram from the screen; it takes the height its leaf has left.
+- A rule's diagram fills the height its text leaves on the leaf, and stops above the page number.
+- The move's name, the back key and the forward key stand stacked to the right of the board, ruled off from it by a thin
+  line.
+
+## 1.8.3 · 2026-12-20 10:06
+
+**Claude:** iOS sometimes takes Red Chess's board away to save memory and never gives it back. Now the game notices, puts the loading screen up, and builds the board again while the bar fills. Nobody gets to play on bare paper.
+
+- **Bug fix.** Marcos, 20 Dec: "Red chess is broken" (the tray gone, the pieces standing on bare paper); "Remember to take
+  advantage of the loading screen loading bar for this things"
+  - Cause: iOS reclaims a WebGL canvas under memory pressure and may never restore it; the board's canvas stayed blank
+    while the pieces' canvas kept drawing.
+  - Don't: assume a WebGL context lives as long as the page; listen for its loss and rebuild.
+- A canvas still lost a moment after iOS takes it is replaced with a fresh one, and the board is rebuilt on it behind
+  the loading screen: the room's light, every wood and render, and the shader programs for the puzzles and Red Chess,
+  with the bar filling as they go. A game in progress keeps its place.
 
 ## 1.8.2 · 2026-12-20 08:15
 

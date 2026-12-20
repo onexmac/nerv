@@ -12,11 +12,14 @@ import {W, H, initial, legal, play, result, white, black} from './tall-rules.js'
 import tall from './tall/tall.js';
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
-import {t, tt} from './lang.js';
+import {t, tt, words} from './lang.js';
+import {duels, set as duelSet, refusal, answer} from './duel-lessons.js';
+import {sets} from './lessons.js';
 
 const $ = id => document.getElementById(id);
 const rs = $('rs'), duel = $('duel'), stage = $('dStage'), shell = $('dShell'), boardEl = $('dBoard'), men = $('dMen'), felt = $('dFelt');
 const bars = {w: $('dBarW'), b: $('dBarB')};
+let lz = null;   // a lesson on the tray (below), or none: the game
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 for (const [k, v] of Object.entries(tall.css)) stage.style.setProperty('--' + k, v);
 
@@ -104,7 +107,7 @@ function up(e) {
   if (!g || e.pointerId !== g.id) return;
   const s = g; g = null; cells[s.over]?.classList.remove('over');
   if (s.tapTo != null) {const m = legal(S, sel).filter(m => m.to === s.tapTo); if (m.length) go(m); else {sel = -1; marks()} return}
-  if (!s.held) {sel = sel === s.from ? -1 : s.from; marks(); haptic(6); snd.key('tap'); return}
+  if (!s.held) {sel = sel === s.from ? -1 : s.from; marks(); haptic(6); snd.key('tap'); if (lz && sel >= 0) advance({selected: sel}); return}
   const to = e.type === 'pointercancel' ? -1 : cellAt(e.clientX, e.clientY), m = legal(S, s.from).filter(m => m.to === to);
   s.el.classList.remove('held');
   if (m.length) go(m, true);
@@ -116,6 +119,9 @@ boardEl.addEventListener('contextmenu', e => e.preventDefault());
 // a move: a pawn reaching its last rank asks first which of its side's lost pieces it becomes
 function go(ms, carried = false) {
   const m = ms[0];
+  // in a lesson the frame may turn the move down: the piece goes back, shakes, and the card says why
+  const no = lz && refusal(frame(), S, m.from, m.to);
+  if (no) {const el = els.get(ids[m.from]); el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); sel = -1; marks(); refuse(no, m.from); return}
   if (ms.length > 1 || m.promo && S.b[m.from].toUpperCase() === 'P') {
     const el = els.get(ids[m.from]); place(el, m.to); el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px');
     sel = -1; marks(); snd.down(mover === 'b'); haptic(8);
@@ -135,6 +141,7 @@ function commit(m) {
   // last pawn as a king; each as the red queen comes in the puzzles, a spin into a blur and out of it
   if (m.promo) crown(el, m.promo, 360);
   for (const i of S.kinged) crown(els.get(ids[i]), S.b[i], 360);
+  if (lz) {if (!lz.black) lessonAfter(m); paintClocks(true); return}
   clearTimeout(nudgeT); nudgeT = setTimeout(() => nudge(true), 2000);   // moved, and the clock not tapped: it flashes
   paintClocks(true);
   const r = result(S); if (r) setTimeout(() => end(r), m.promo || S.kinged.length ? 1500 : 420);
@@ -178,6 +185,12 @@ const fmt = ms => {
 };
 let shownT = '';
 function paintClocks(all = false) {
+  // in a lesson the clock is no clock: its face says whose move it is, and once the lesson is learnt it is the key on
+  if (lz) {
+    const dt = bars.w.querySelector('.d-t');
+    dt.textContent = lz.done ? (lz.last ? tt('Puzzle 001', 'Problema 001') : t('Next')) : mover === 'w' ? t('White to move') : t('Black to move');
+    dt.classList.add('words'); bars.w.classList.toggle('on', lz.done); bars.w.classList.remove('low'); duel.classList.remove('idle'); return;
+  }
   const key = [Math.ceil(clocks.w / 100), Math.ceil(clocks.b / 100), mover, moved, paused, started, ready, over].join();
   if (!all && key === shownT) return; shownT = key;
   for (const [side, bar] of Object.entries(bars)) {
@@ -199,6 +212,7 @@ function tick(now) {
   requestAnimationFrame(tick);
   if (duel.hidden) return;
   const dt = now - lastTick; lastTick = now;
+  if (lz) return;   // a lesson has no clock
   if (started && !paused && !over && !asking && dt > 0) {
     clocks[mover] -= dt;
     if (clocks[mover] <= 0) {clocks[mover] = 0; paintClocks(true); end({win: mover === 'w' ? 'b' : 'w', why: 'time'}); return}
@@ -235,6 +249,11 @@ for (const [side, bar] of Object.entries(bars)) {
   const clock = bar.querySelector('.d-clock');
   clock.addEventListener('contextmenu', e => e.preventDefault());
   clock.addEventListener('click', e => {
+    if (lz) {
+      if (side !== 'w' || busy) return;
+      if (lz.done) {haptic(12); snd.key('open'); lessonNext(); return}
+      clock.classList.remove('nope'); void clock.offsetWidth; clock.classList.add('nope'); haptic([8, 60, 8]); return;
+    }
     // before the game, as over a real board: white's clock is the time picker itself, its face turned into the three
     // times (Marcos, 20 Dec: "The time picker is the clock screen itself not a separate entity"); once one is picked,
     // black's clock starts white's time
@@ -262,6 +281,7 @@ for (const [side, bar] of Object.entries(bars)) {
   // able to pause and to tap the leave game")
   bar.querySelector('.d-pause').addEventListener('click', () => {if (!started || over || asking) return; pause(!paused)});
   bar.querySelector('.d-menu').addEventListener('click', () => {
+    if (lz) {leave(); return}   // a lesson is left straight away, back to its tile
     if (busy || over) return;
     const other = bars[side === 'w' ? 'b' : 'w'];
     if (other.classList.contains('ask')) ask(other, false);
@@ -375,6 +395,7 @@ function fly(toTile) {
 document.addEventListener('rq-duel', async e => {
   if (!duel.hidden) return;
   tile = e.detail; fresh(); view = 0; setTurn(0); restack(); duel.classList.remove('far');
+  if (tile.dataset.dl != null) lessonStart(+tile.dataset.dl);
   bars.w.classList.add('away'); bars.b.classList.add('away');
   setTimeout(() => {bars.w.classList.remove('away'); bars.b.classList.remove('away')}, reduce.matches ? 0 : 280);   // the bars come in as the board flies
   duel.hidden = false; duel.classList.remove('live'); rs.classList.add('duel-on'); fit(); snd.duck(.6);
@@ -383,7 +404,8 @@ document.addEventListener('rq-duel', async e => {
   await fly(false); duel.classList.add('live');
 });
 async function leave() {
-  if (busy) return; busy = true;
+  if (busy && !lz?.done) return; busy = true;
+  const was = lz; if (was) {clearTimeout(lz.noT); tile = document.querySelector(`#box .tile[data-dl="${was.n}"]`) || tile}
   for (const b of Object.values(bars)) {if (b.classList.contains('ask') || b.classList.contains('end')) grow(b, b.classList.contains('ask') ? 'ask' : 'end', false); b.classList.add('away')}
   duel.classList.remove('live', 'paused'); snd.fly();
   if (view > .01) {turnTo('w'); bars.w.classList.add('away'); await new Promise(r => setTimeout(r, 700))}
@@ -393,7 +415,90 @@ async function leave() {
   rs.classList.remove('duel-on');
   if (!reduce.matches) await fly(true);
   duel.hidden = true; busy = false; over = null; started = false; snd.duck(1);
+  if (was) {lz = null; duel.classList.remove('lesson'); bars.w.classList.remove('on'); if (was.toFirst) document.dispatchEvent(new CustomEvent('rq-first'))}
 }
 // for the bench: read the game, or lay a position to try (a promotion, an ending)
-window.__rqDuel = {get S() {return S}, get mover() {return mover}, get view() {return view}, get tip() {return tip},
+window.__rqDuel = {get S() {return S}, get lesson() {return lz && {key: lz.d.key, k: lz.k, done: lz.done}}, get busy() {return busy}, get mover() {return mover}, get view() {return view}, get tip() {return tip},
   set(b, eaten = {w: '', b: ''}, side = 'w') {S = {...initial(), b, eaten, side, seen: {}}; mover = side; moved = false; sel = -1; clearTimeout(nudgeT); for (const x of Object.values(bars)) x.classList.remove('nudge'); ids.fill(0); els.clear(); men.textContent = ''; [...b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)}); marks()}};
+
+// ---------- How to Red Queen's last lessons, on this tray (duel-lessons.js; Marcos, 20 Dec: "8 in all including red
+// chess"). Out of their tiles in the box, as the game comes out of its own; no clock: its face says whose move it is
+// and, once the lesson is learnt, is the key on. The card is one element at the top, its words changing in place as the
+// frames go by, as the 4×5 lessons' card does (game.js). Black answers only as a frame scripts it; the first lesson
+// turns the board to black's side for it, as a game does ----------
+words(Object.fromEntries(duels.map(d => [d.name, d.es])));
+words({'White to move': 'Juegan las blancas', 'Black to move': 'Juegan las negras'});
+const sayEl = $('dSay'), labelEl = $('dLabel'), countEl = $('dCount');
+const frame = () => lz.d.frames[lz.k];
+const setEnd = () => (sets.find(x => x.name === duelSet) || sets[sets.length - 1])?.end || {en: '', es: ''};
+function sayIt(text, no = false) {
+  if (sayEl.textContent === text && sayEl.classList.contains('no') === no && !sayEl.classList.contains('swap')) return;
+  const put = () => {sayEl.textContent = text; sayEl.classList.toggle('no', no); sayEl.classList.remove('swap')};
+  clearTimeout(sayEl._t); if (reduce.matches || !sayEl.textContent) {put(); return}
+  sayEl.classList.add('swap'); sayEl._t = setTimeout(put, 170);
+}
+function say() {
+  if (!lz) return; clearTimeout(lz.noT);
+  const w = lz.d.won, end = lz.last ? setEnd() : {en: 'On to the next lesson.', es: 'A la siguiente lección.'};
+  const s = lz.done ? {en: w.en + ' ' + end.en, es: w.es + ' ' + end.es} : frame().say;
+  sayIt(tt(s.en, s.es));
+  labelEl.textContent = `${t('Lesson')} ${lz.num} · ${t(lz.d.name)}`; countEl.textContent = `${lz.num} / ${lz.of}`;
+}
+function refuse(no, from) {
+  clearTimeout(lz.noT); sayIt(tt(no.en, no.es), true); haptic([8, 60, 8]); wave(from); lz.noT = setTimeout(say, 2600);
+}
+function advance(ctx = {selected: -1}) {
+  if (!lz || lz.done) return;
+  while (lz.k < lz.d.frames.length - 1 && frame().want?.(S, ctx)) {lz.k++; lz.used = 0}
+  say();
+}
+function lessonStart(n, anew = false) {
+  const d = duels[n]; tile = document.querySelector(`#box .tile[data-dl="${n}"]`) || tile;
+  lz = {n, d, k: 0, used: 0, done: false, num: tile.dataset.n || String(n + 1).padStart(2, '0'), of: tile.dataset.of || '', last: n === duels.length - 1};
+  S = {...initial(), b: d.start, eaten: {...d.eaten}, side: 'w', seen: {}};
+  const old = [...els.values()];
+  ids.fill(0); els.clear();
+  if (anew) {for (const el of old) {el.classList.add('eaten'); setTimeout(() => el.remove(), 420)}} else men.textContent = '';
+  [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
+  if (anew) for (const el of els.values()) {el.classList.add('fresh'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('fresh')))}
+  mover = 'w'; moved = false; sel = -1; over = null; busy = false; started = true; ready = true; paused = false; asking = false; promo = null;
+  clearTimeout(nudgeT); for (const b of Object.values(bars)) b.classList.remove('picking', 'nudge', 'on');
+  duel.classList.add('lesson'); duel.classList.remove('idle', 'ended', 'paused');
+  marks(); say(); paintClocks(true);
+}
+// after white's move: the lesson learnt, or black's scripted answer (the board turned to it in the first lesson), then
+// the frames move on
+function lessonAfter(m) {
+  busy = true; clearTimeout(nudgeT);
+  const me = lz;
+  setTimeout(() => {
+    if (lz !== me) return;
+    const r = result(S), lastF = lz.k === lz.d.frames.length - 1;
+    if (r?.win === 'w' || lastF && frame().want?.(S, {selected: -1})) {learnt(); return}
+    const a = answer(frame(), S, lz.used, legal);
+    if (!a) {S = {...S, side: 'w'}; moved = false; busy = false; advance(); return}
+    lz.used = a.k + 1; mover = 'b'; paintClocks(true);
+    const turn = lz.d.turn && !reduce.matches;
+    const black = () => {
+      if (lz !== me) return;
+      moved = false; lz.black = true; commit(legal(S, a.m.from).find(x => x.to === a.m.to)); lz.black = false;
+      setTimeout(() => {
+        if (lz !== me) return;
+        const back = () => {if (lz !== me) return; mover = 'w'; moved = false; busy = false; advance(); paintClocks(true)};
+        if (turn) {turnTo('w'); setTimeout(back, 1000)} else back();
+      }, S.kinged.length ? 1500 : 560);
+    };
+    if (turn) {turnTo('b'); setTimeout(black, 1050)} else black();
+  }, m.promo || S.kinged.length ? 1500 : 460);
+}
+function learnt() {
+  lz.done = true; over = {lesson: true}; busy = false; sel = -1; marks();
+  document.dispatchEvent(new CustomEvent('rq-learnt', {detail: lz.d.key}));
+  snd.fanfare(); haptic([10, 40, 14]); say(); paintClocks(true);
+}
+// Next: the next lesson on this same tray, its pieces going and the new ones coming; after the last, puzzle 001
+function lessonNext() {
+  if (lz.last) {lz.toFirst = true; leave(); return}
+  lessonStart(lz.n + 1, true);
+}
+addEventListener('rq-lang', () => {if (lz) {say(); paintClocks(true)}});

@@ -77,7 +77,7 @@ const LEAVES = [...RULES, ...OPEN, ...DEF];
 // ---------- a board on a leaf: a printed diagram whose pieces stand on it, stepped back and forth ----------
 function diagram(line, opt = {}) {
   const el = document.createElement('div'); el.className = 'rb-diag';
-  el.innerHTML = `<div class="rb-board">${Array.from({length: W * H}, (_, i) => `<i class="${(i % W + ((i / W) | 0)) % 2 ? 'd' : ''}" data-i="${i}"></i>`).join('')}<span class="rb-men"></span><svg class="rb-arrow" viewBox="0 0 4 9" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div>` +
+  el.innerHTML = `<div class="rb-board">${Array.from({length: W * H}, (_, i) => `<i class="${(i % W + ((i / W) | 0)) % 2 ? 'd' : ''}" data-i="${i}"></i>`).join('')}<span class="rb-men"></span><svg class="rb-arrow" viewBox="0 0 4 9" preserveAspectRatio="none" aria-hidden="true"><path/><path class="nx"/><path class="nx"/></svg>${press()}</div>` +
     // the keys printed on the page: a hand pointing back in its square, the move, a hand pointing on in its square
     (line.length > 1 ? `<div class="rb-step"><button type="button" class="rb-k" data-d="-1" aria-label="${L('Back', 'Atrás')}"><span class="rb-hand" aria-hidden="true">☜</span></button><b class="rb-n"></b><button type="button" class="rb-k" data-d="1" aria-label="${L('On', 'Sigue')}"><span class="rb-hand" aria-hidden="true">☞</span></button></div>` : '');
   const men = el.querySelector('.rb-men'), cells = [...el.querySelectorAll('.rb-board i')];
@@ -100,13 +100,19 @@ function diagram(line, opt = {}) {
     });
     for (const m of men.children) if (![...ids.values()].includes(m)) m.remove();
     // the move just played, as the book marks it: an arrow from where the piece stood to where it went, in the red ink
-    const ar = el.querySelector('.rb-arrow path');
-    if (s.from != null) {
-      const fx = s.from % W + .5, fy = ((s.from / W) | 0) + .5, tx = s.to % W + .5, ty = ((s.to / W) | 0) + .5, d = Math.hypot(tx - fx, ty - fy), ux = (tx - fx) / d, uy = (ty - fy) / d;
+    const [ar, ...nx] = el.querySelectorAll('.rb-arrow path');
+    const arrow = mv => {
+      if (!mv || mv.from == null) return '';
+      const fx = mv.from % W + .5, fy = ((mv.from / W) | 0) + .5, tx = mv.to % W + .5, ty = ((mv.to / W) | 0) + .5, d = Math.hypot(tx - fx, ty - fy), ux = (tx - fx) / d, uy = (ty - fy) / d;
       const ex = tx - ux * .34, ey = ty - uy * .34, hx = ex - ux * .26, hy = ey - uy * .26;
-      ar.setAttribute('d', `M${fx + ux * .2} ${fy + uy * .2}L${hx} ${hy}M${ex} ${ey}L${hx - uy * .13} ${hy + ux * .13}L${hx + uy * .13} ${hy - ux * .13}Z`);
-      ar.parentElement.classList.remove('drawn'); void ar.parentElement.offsetWidth; ar.parentElement.classList.add('drawn');
-    } else ar.setAttribute('d', '');
+      return `M${fx + ux * .2} ${fy + uy * .2}L${hx} ${hy}M${ex} ${ey}L${hx - uy * .13} ${hy + ux * .13}L${hx + uy * .13} ${hy - ux * .13}Z`;
+    };
+    // at the start the board already reads (Marcos, 20 Dec: "The interactive board should have one or two arrows at the
+    // beginning so it can be understood without interaction. Interaction helps then"): the line's first move or two are
+    // printed on it ahead, the second fainter; stepping on, each arrow is the move just played
+    ar.setAttribute('d', arrow(s));
+    nx.forEach((p2, j) => p2.setAttribute('d', s.from == null && k === 0 ? arrow(line[j + 1]) : ''));
+    if (s.from != null || slide) {ar.parentElement.classList.remove('drawn'); void ar.parentElement.offsetWidth; ar.parentElement.classList.add('drawn')}
     void cells;
     const n = el.querySelector('.rb-n'); if (n) n.textContent = opt.label ? opt.label(k) : k ? `${k} / ${line.length - 1}` : L('the start', 'el inicio');
     for (const b2 of el.querySelectorAll('.rb-k')) b2.disabled = +b2.dataset.d < 0 ? k === 0 : k === line.length - 1;
@@ -167,28 +173,67 @@ function ruleLeaf(page, r, n) {
   if (r.vals) body.append(Object.assign(document.createElement('div'), {className: 'rb-vals', innerHTML: r.vals.concat([['K', '∞']]).map(([p, v]) => `<span>${figurine(p)}<b>${v}</b></span>`).join('')}));
 }
 
-// ---------- the press's slips (Marcos, 20 Dec: "Printing mistakes happen from time to time not everywhere ... the line
-// all blotched instead of just some parts"): most pages print clean; now and then one page carries a slip in one spot of
-// its board or score, a smear, ink starved to specks or ink run thick, sharp elsewhere. Each filter keeps the page as
-// printed and lays the slipped copy over it only inside a few soft patches of a slow noise.
-const SLIPS = [['smear', 11], ['starved', 4], ['heavy', 23], ['smear', 37], ['starved', 52], ['heavy', 8]];
-const MISPRINTS = SLIPS.map(([kind, seed], k) => {
-  const slip = kind === 'smear'
-    ? `<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="${seed}" result="g"/><feDisplacementMap in="SourceGraphic" in2="g" scale="5" xChannelSelector="R" yChannelSelector="G" result="w"/><feOffset in="SourceGraphic" dx="1.6" dy=".9"/><feComponentTransfer result="gh"><feFuncA type="linear" slope=".4"/></feComponentTransfer><feBlend in="w" in2="gh" mode="multiply" result="s"/>`
-    : kind === 'heavy'
-      ? `<feMorphology in="SourceGraphic" operator="erode" radius=".7" result="t"/><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="1" seed="${seed}" result="g"/><feDisplacementMap in="t" in2="g" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="s"/>`
-      : `<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="${seed}" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 0 0 0 -4.1" result="h"/><feComposite in="SourceGraphic" in2="h" operator="out" result="o"/><feFlood style="flood-color:var(--paper)"/><feComposite in2="h" operator="in" result="w"/><feMerge result="s"><feMergeNode in="o"/><feMergeNode in="w"/></feMerge>`;
-  return `<filter id="rb-slip${k}" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">${slip}` +
-    `<feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="2" seed="${seed + 5}" result="p"/>` +
-    `<feColorMatrix in="p" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -9.6" result="m"/>` +
-    `<feComposite in="s" in2="m" operator="in" result="a"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="a"/></feMerge></filter>`;
-}).join('');
-// which pages slip: about one in four, each with its own kind and place
-const slipOf = j => [-1, -1, 0, -1, -1, 1, -1, -1, -1, 2, -1, -1, 3, -1, -1, -1, 4, -1, -1, 5, -1][j % 21];
+// ---------- the press's slips (Marcos, 20 Dec: "Printing mistakes happen from time to time not everywhere"; "The ink
+// blotches you make also on the board borderline and a tiny bit of print smudge in some places (tiniest so it feels
+// organic)"; "No stains like this. Just printing errors. And have them on the drawing before the page so they don't
+// arrive later"): each board is printed with a few small faults of its own, drawn into it as ink, never a filter laid
+// over it, so the picture a turning page carries holds them too (leafpaint.js draws a board's SVG as it stands). Ink
+// spread where the press bit into the rule, the rule starved to specks for a stretch, a fleck of ink beside it, and
+// now and then the rule printed twice a hair apart. In the board's own units: 400 across, 900 down, the rule's middle
+// a few units in from the edge
+let presses = 0;
+function press() {
+  let s = (presses++ * 2654435761 + 977) >>> 0;
+  const rnd = () => {s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296};
+  const IN = 3.3, PER = 2 * (400 + 900);
+  // a point on the rule a length t round it, the way out from the board there and the way along it
+  const at = (t, off = 0) => {
+    t = ((t % PER) + PER) % PER;
+    if (t < 400) return [t, IN - off, 1, 0];
+    if (t < 1300) return [400 - IN + off, t - 400, 0, 1];
+    if (t < 1700) return [1700 - t, 900 - IN + off, 1, 0];
+    return [IN - off, PER - t, 0, 1];
+  };
+  const r2 = n => n.toFixed(1);
+  // a blot: a lump of ink, its edge ragged, longer along the rule than across it
+  const blot = (x, y, ax, ay, a, b) => {
+    const n = 9, pts = [];
+    for (let i = 0; i < n; i++) {
+      const th = i / n * 2 * Math.PI, k = .72 + .5 * rnd(), u = Math.cos(th) * a * k, v = Math.sin(th) * b * k;
+      pts.push([x + u * ax + v * ay, y + u * ay + v * ax]);
+    }
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], m0 = mid(pts[n - 1], pts[0]);
+    return `<path class="pi" d="M${r2(m0[0])} ${r2(m0[1])}${pts.map((p, i) => {const m = mid(p, pts[(i + 1) % n]); return `Q${r2(p[0])} ${r2(p[1])} ${r2(m[0])} ${r2(m[1])}`}).join('')}Z"/>`;
+  };
+  let out = '';
+  for (let i = 0, n = 1 + (rnd() * 2.4 | 0); i < n; i++) {
+    const [x, y, ax, ay] = at(rnd() * PER, (rnd() - .35) * 2.2);
+    out += blot(x, y, ax, ay, 7 + rnd() * 10, 5 + rnd() * 3);
+  }
+  // starved: the rule thins to specks for a short stretch, paper showing through
+  if (rnd() < .55) {
+    const t0 = rnd() * PER, len = 14 + rnd() * 26;
+    for (let d = 0; d < len; d += 2.2 + rnd() * 3) {
+      const [x, y] = at(t0 + d, (rnd() - .5) * 4);
+      out += `<circle class="pg" cx="${r2(x)}" cy="${r2(y)}" r="${r2(1.1 + rnd() * 1.3)}"/>`;
+    }
+  }
+  // flecks: a grain or two of ink thrown off beside the rule, outside or in
+  for (let i = 0, n = rnd() * 2.6 | 0; i < n; i++) {
+    const [x, y] = at(rnd() * PER, (rnd() < .6 ? 1 : -1) * (5 + rnd() * 9));
+    out += `<circle class="pi" cx="${r2(x)}" cy="${r2(y)}" r="${r2(1.2 + rnd() * 1.2)}"/>`;
+  }
+  // doubled: the rule printed again a hair outside itself, faint, for a short way
+  if (rnd() < .3) {
+    const t0 = rnd() * PER, len = 30 + rnd() * 50, [x0, y0, ax, ay] = at(t0, 4.2), [x1, y1] = at(t0 + len, 4.2);
+    if (Math.abs((x1 - x0) * ay - (y1 - y0) * ax) < 1) out += `<path class="pd" d="M${r2(x0)} ${r2(y0)}L${r2(x1)} ${r2(y1)}"/>`;
+  }
+  return `<svg class="rb-press" viewBox="-12 -12 424 924" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+}
 
 // ---------- the book ----------
 const book = document.createElement('section'); book.className = 'rb shut'; book.setAttribute('aria-label', L('The book of Red Chess', 'El libro del Red Chess'));
-book.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${MISPRINTS}</svg><div class="rb-bg"></div><div class="rb-stage"><div class="rb-bk"><i class="rb-back"></i><i class="rb-edge"></i><div class="rb-leaves"></div>
+book.innerHTML = `<div class="rb-bg"></div><div class="rb-stage"><div class="rb-bk"><i class="rb-back"></i><i class="rb-edge"></i><div class="rb-leaves"></div>
   <div class="rb-lid"><i class="rb-out rb-cloth"><i class="rb-plate"><i class="rb-queen"></i></i></i><i class="rb-in"></i></div></div></div>
   <button type="button" class="rb-home" aria-label="${L('Back to the box', 'Volver a la caja')}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button>`;
 rs.append(book);
@@ -203,7 +248,6 @@ const leaves = [];
 let rn = 0;
 LEAVES.forEach((r, j) => {
   const pg = document.createElement('article'); pg.className = 'rb-leaf'; pg.dataset.j = j;
-  if (slipOf(j) >= 0) pg.style.setProperty('--slip', `url(#rb-slip${slipOf(j)})`);
   const face = document.createElement('div'); face.className = 'rb-face'; pg.append(face, Object.assign(document.createElement('i'), {className: 'rb-backside'}));
   if (r.kind === 'open') openLeaf(face, r.side, r.o); else ruleLeaf(face, r, r.h && !r.kind ? ++rn : 0);
   if (folio(j) > 0) face.insertAdjacentHTML('beforeend', `<span class="rb-pn">${folio(j)}</span>`);
@@ -438,7 +482,7 @@ function warm(tries = 0) {
     try {fl = deep && card ? deep.fly(card, liftUnder, lift) : null} catch (err) {console.warn('rulebook: warm flight', err?.message || err)}
     if (!fl) {if (deep && tries < 40) setTimeout(() => warm(tries + 1), 500); return}
     try {
-      const fr = rs.getBoundingClientRect(), r = card.querySelector('.bk-cover')?.getBoundingClientRect() || card.getBoundingClientRect();
+      const fr = book.getBoundingClientRect(), r = card.querySelector('.bk-cover')?.getBoundingClientRect() || card.getBoundingClientRect();
       const x = r.left - fr.left, y = r.top - fr.top;
       fl.frame({ms: 0, x, y, w: r.width, h: r.height, ow: r.width, oh: r.height, W: fr.width, H: fr.height, tip: 0, yaw: 0, deg: 0, curl: 0, sheets: []});
       fl.frame({ms: 600, x: 0, y: 0, w: fr.width, h: fr.height, ow: r.width, oh: r.height, W: fr.width, H: fr.height, tip: 4, yaw: -6, deg: 90, curl: .5, sheets: []});
@@ -521,7 +565,7 @@ const openS = new Clock(0, k => {
 function takeUp(card) {
   const bkc = card?.querySelector('.bk'), body = bkc?.querySelector('.bk-body'), leaf = bkc?.querySelector('.bk-leaf'), cover = leaf?.querySelector('.bk-cover');
   if (!bkc || !body || !leaf || !cover || !planOf) return null;
-  const fr = rs.getBoundingClientRect(), r = cover.getBoundingClientRect();
+  const fr = book.getBoundingClientRect(), r = cover.getBoundingClientRect();
   if (!r.width || !fr.width) return null;
   const size = `width:${leaf.offsetWidth}px;height:${leaf.offsetHeight}px`;
   const lidOf = (layer, ...parts) => {

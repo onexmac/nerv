@@ -901,15 +901,19 @@ html:not([data-lab]) #eva{display:none}
 .rb-n{flex:1;text-align:center;font:500 calc(13*var(--rbu))/1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.rb-man{transition:none}}
 .rb-body.col{flex-direction:column;align-items:center;gap:18px}
-.rb-body.col .rb-text{align-self:stretch}
-.rb-body.col .rb-diag{width:min(48%,calc((100dvh - var(--sat) - 400px)*4/9))}
+.rb-body.col .rb-text{align-self:stretch;flex:none}
+/* a rule's diagram takes the height its words leave on the leaf, never past the leaf's foot (Marcos, 20 Dec, vvt: "This
+   page looks cropped. May be we can move the controls to the right of the board vertically. The start < >") */
+.rb-body.col{flex:1 1 0;min-height:0}
+.rb-body.col .rb-diag{flex:1 1 0;min-height:0;width:auto;max-width:100%;flex-direction:row;justify-content:center;gap:10px}
+.rb-body.col .rb-board{height:100%;max-height:calc(48cqw*9/4);width:auto;flex:none}
 /* the book's print (Marcos, 20 Dec, a page of Bobby Fischer Teaches Chess: "do it like a book, black and white and dots
    for some, like Bobby's ... make some ink printing marks to make it feel like a real book print"; "The interactive
    buttons with arrows and all that has to feel like part of the book as well"): the board ruled in ink, its dark squares
    hatched, the pieces drawn as a diagram's (figurines.js), the red queens and the move's arrow in a second, red ink; the
-   press slips now and then, in one spot of one page (rulebook.js, SLIPS); the keys are words printed on the page */
+   press slips a little on every board, drawn into it (rulebook.js, press); the keys are words printed on the page */
 .rb{--ink:#2a2015;--ink-red:var(--accent)}
-.rb-board{background:var(--paper);border:3px solid var(--ink);border-radius:0;filter:var(--slip,none);gap:0}
+.rb-board{background:var(--paper);border:3px solid var(--ink);border-radius:0;gap:0}
 .rb-board i,.rb-board i.d{background:none}
 .rb-board i.d{background:repeating-linear-gradient(-45deg,var(--ink) 0 .9px,transparent .9px 3.4px);opacity:.82}
 .rb-board::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--felt);background-size:180px;mix-blend-mode:multiply;opacity:.16}
@@ -919,6 +923,11 @@ html:not([data-lab]) #eva{display:none}
 .rb-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;overflow:visible}
 .rb-arrow path{fill:var(--ink-red);stroke:var(--ink-red);stroke-width:.075;stroke-linecap:round;stroke-linejoin:round;vector-effect:none;opacity:.9}
 .rb-arrow.drawn path{animation:rb-draw .45s ease-out both}
+.rb-arrow .nx{opacity:.9}.rb-arrow .nx+.nx{opacity:.45}
+.rb-arrow.drawn .nx{animation:none}
+/* the press's slips on the board's rule, printed with it (rulebook.js, press): ink spread, specks of paper, a fleck */
+.rb-press{position:absolute;left:calc(-3px - (100% + 6px)*.03);top:calc(-3px - (100% + 6px)*12/900);width:calc((100% + 6px)*1.06);height:calc((100% + 6px)*924/900);pointer-events:none;z-index:39;overflow:visible}
+.rb-press .pi{fill:var(--ink)}.rb-press .pg{fill:var(--paper)}.rb-press .pd{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.35}
 @keyframes rb-draw{from{opacity:0;clip-path:inset(0 100% 100% 0)}to{opacity:.9;clip-path:inset(0)}}
 .rb-step{justify-content:space-between;gap:6px;border-top:1px solid var(--ink);padding-top:6px}
 /* the keys: the pointing hand printed in a square, ruled in ink, with its word beside it (Marcos, 20 Dec: "Make the
@@ -931,6 +940,9 @@ html:not([data-lab]) #eva{display:none}
 .rb-k:active .rb-hand{color:var(--paper);background:var(--ink-red);border-color:var(--ink-red)}
 .rb-k:active{color:var(--ink-red)}
 .rb-n{font:500 calc(14*var(--rbu))/1 var(--serif);letter-spacing:.02em}
+/* beside the board: the move's name, then back, then on, stacked at its foot and ruled off from it */
+.rb-body.col .rb-step{flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;border-top:0;border-left:1px solid var(--ink);padding:0 0 0 10px;width:calc(76*var(--rbu));flex:none}
+.rb-body.col .rb-n{order:-1;flex:none;width:100%;white-space:normal;text-align:left;line-height:1.2}
 /* the variations, a list of boxes to tick, as the book asks its questions */
 .rb-vars{gap:2px}
 .rb-var{flex-direction:row;align-items:flex-start;gap:10px;padding:7px 0;border:0;border-radius:0;border-bottom:1px dotted color-mix(in srgb,var(--ink) 45%,transparent)}
@@ -941,10 +953,30 @@ html:not([data-lab]) #eva{display:none}
  background:linear-gradient(45deg,transparent 46%,var(--ink-red) 46% 58%,transparent 58%),linear-gradient(-45deg,transparent 46%,var(--ink-red) 46% 58%,transparent 58%)}
 .rb-var b{font-weight:500}
 .rb-vals .fig{width:44px;height:44px}
-.rb-score{border-radius:0;height:7px;border:1.5px solid var(--ink);gap:0;filter:var(--slip,none)}
+.rb-score{border-radius:0;height:7px;border:1.5px solid var(--ink);gap:0}
 .rb-score i.w{background:var(--paper);box-shadow:none}.rb-score i.dr{background:repeating-linear-gradient(-45deg,var(--ink) 0 .9px,transparent .9px 3px)}.rb-score i.b{background:var(--ink)}
 .rb-score i+i{border-left:1.5px solid var(--ink)}
 
 /* a lab's error line (game.js): above the bar, small, gone after a while */
 .lab-err{position:absolute;left:12px;right:12px;bottom:96px;z-index:60;font:500 10px/1.35 ui-monospace,Menlo,monospace;color:var(--crimson);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;pointer-events:none;opacity:0;transition:opacity .3s}
 .lab-err.on{opacity:.95}
+
+/* ---- How to Red Queen's last lessons, on the tall tray (duel-lessons.js, tall.js): the label and the card where the
+   4×5 lessons have theirs, under the frame's top, ink on the felt; the tray steps down to give them room. Black's bar
+   stays out and white's clock is no clock: its face says whose move it is, then lights as the key on */
+.d-lesson{display:none}
+.duel.lesson .d-lesson{display:block;position:absolute;left:16px;right:16px;top:calc(var(--sat) + 31px);z-index:4;pointer-events:none}
+.duel.lesson .d-lesson .say{display:block}
+.d-lesson .d-count{font:500 12px/1 var(--ui);letter-spacing:.16em;color:var(--mute)}
+.duel.lesson .d-stage{top:calc(var(--sat) + 170px)}
+.duel.lesson #dBarB,.duel.lesson .d-pause,.duel.lesson .d-them{display:none}
+/* their tiles in the box: the tall tray lying on its side, as Red Chess's, two columns wide */
+.tile.dl-tile{grid-column:span 2}
+.dl-tile b small{letter-spacing:.08em}
+/* while a pawn picks on the felt the board is pushed up over the card's place: the card steps out and comes back */
+.d-lesson{transition:opacity .25s ease}
+.duel.lesson.promo .d-lesson{opacity:0}
+/* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status
+   bar, their own --sat keeping what they hold below it (Marcos, 20 Dec, the rulebook: "Above the book it looks like this"; "look how much margin the page has above":
+   the box showed in a strip over the page, and the page's top margin counted the status bar twice) */
+html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
