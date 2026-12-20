@@ -361,7 +361,8 @@ const load = path => bytes(path).then(buf => new Promise((ok, no) => loader.pars
 const trays = {}; let tray = null, trayKey = '';
 async function setTray(key) {
   if (!key || key === trayKey) return; trayKey = key;
-  const g = trays[key] ??= await load(`models/tray-${key}.glb`).then(s => {
+  // the crimson king's tray (k) is 01's with the ledge closed (blender/tray-k.py): 01's model takes his shadows
+  const g = trays[key] ??= await load(`models/tray-${key === 'k' ? '01' : key}.glb`).then(s => {
     s.traverse(o => {
       if (!o.isMesh) return;
       // the render already shades the tray by itself; here it only takes the shadows of what stands on it

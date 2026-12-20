@@ -63,7 +63,9 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
 // a new player starts on the first lesson; a lab's own start (RQ_START) counts puzzles, as it always has
 let index=Math.min(window.RQ_START!=null?L+window.RQ_START:saved.at==null?0:ix(saved.at),shown()-1),p,state,count=0,selected=-1,gest=null,crowned=false,crownAt=-1,view='play',busy=false,eatTimer,taken='',ending=false,took=0,gave=0,history=[];
-const isBlack=t=>/^[nbrq]$/.test(t), movable=t=>t&&t!=='.'&&t!=='#'&&t!=='_'&&!isBlack(t);
+// black's pieces, the crimson king among them (engine.js isSentry): a tap on him is a look, never a pick (Marcos, 20 Dec:
+// "Red queen lesson 5 is broken. Nobody knows what to do": he was taken for one of yours, so the lesson never moved on)
+const isBlack=t=>/^[nbrqk]$/.test(t), movable=t=>t&&t!=='.'&&t!=='#'&&t!=='_'&&!isBlack(t);
 const rows=()=>p.rows||p.n;
 // the files' letters: a to d, or e to h on castling's king's side (lessons.js)
 const files=()=>p.files||'abcd';
@@ -74,7 +76,7 @@ const files=()=>p.files||'abcd';
 // the same at the end of the puzzle's best line (levels.js worth, or played out here with black's answers and the blocks).
 const VAL={P:1,N:3,B:3,R:5,Q:9,'*':1,'@':1};
 // every pawn and red queen is a point, less the one you crown (a puzzle may start with up to three pawns)
-const haul=b=>{let v=-1;for(const t of b)if(VAL[t])v+=VAL[t];for(const t of p.start)if(isBlack(t))v+=VAL[t.toUpperCase()];for(const t of b)if(isBlack(t))v-=VAL[t.toUpperCase()];return v};
+const haul=b=>{let v=-1;for(const t of b)if(VAL[t])v+=VAL[t];for(const t of p.start)if(isBlack(t))v+=VAL[t.toUpperCase()]||0;for(const t of b)if(isBlack(t))v-=VAL[t.toUpperCase()]||0;return v};
 const could=()=>{if(p.worth!=null)return Math.max(p.worth,haul(state));let b=p.start;(p.line||[]).forEach(([f,t],k)=>{b=turn(b,f,t,p,k+1)});return Math.max(haul(b),haul(state))};
 // a puzzle with nothing to keep or win scores its material in full (it read 0 of 0 and capped a perfect run at 30%)
 const score=m=>{const c=could(),mat=c>0?haul(state)/c:1,quick=p.par/Math.max(m,p.par);return Math.max(1,Math.round(100*(.7*Math.min(1,mat)+.3*quick)))};
@@ -110,7 +112,9 @@ const CROWN_HINT=4;   // how many puzzles show the red mark on the far rail
 // the column the pawn is crowned in, on the puzzle's own line: the rail above that square is the one marked
 // (Marcos, 17 Dec: "just the bar above the block")
 // the tray a puzzle stands in: its pawns' pockets then the red square's (01, 021, 0231)
-const trayKey=q=>q.tray||[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').join('')+q.goal%q.n;
+// the crimson king's puzzles have no red square on the tray, it stands under him (board/*-k.webp: the ledge closed, its
+// plank bookmatched from 01's, the red pocket gone; Marcos, 20 Dec: "Red queen lesson 5 is broken. Nobody knows what to do")
+const trayKey=q=>q.tray||(q.king?'k':[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').join('')+q.goal%q.n);
 function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){if(f===h)h=t;if(h<q.n)return h%q.n}return -1}
 // How to play: the lesson's card (#lesson) under its label, one element whose words change in place as its frames go by
 // (lessons.js). lz is the lesson on the board: its frame (k), the black pieces looked at in it, where the frame began
@@ -206,12 +210,12 @@ function render(){
  const done=solved(state,p), options=selected<0||done?[]:moves(state,p,selected);
  board.innerHTML=[...state].map((t,i)=>{
   if(t==='_')return '<span class="cell off" aria-hidden="true"></span>';
-  const goal=i===p.goal, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
+  const goal=p.king?t==='k':i===p.goal, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
   // each square wears its name small in the lower-right corner, as a chess board does (Marcos, 17 Dec: "a small A1 in
   // the lower right corner like a chess board"); under the pieces, in the other square colour, drawn into the tray's tilt
   const cls=['cell'];
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
-  if(wall)cls.push('wall');if(goal)cls.push('goal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
+  if(wall)cls.push('wall');if(goal)cls.push('goal');if(goal&&p.king)cls.push('kgoal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
   if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');if(!lz){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
   const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
