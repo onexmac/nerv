@@ -20,7 +20,7 @@ const ES = {
   'Double step': 'Doble paso', 'Clear the lane': 'Carril libre', 'Corner the knight': 'Caballo acorralado',
   'Poisoned rook': 'Torre envenenada', 'Lurking rook': 'Torre al acecho', 'Rush hour': 'Hora pico', 'Closing time': 'Hora de cierre', 'Mix': 'Mezcla',
   // two players (tall.js)
-  'Two players': 'Dos jugadores', 'Hold: 1 · 5 · 10': 'Mantené: 1 · 5 · 10', 'Your move': 'Te toca',
+  'Two players': 'Dos jugadores', 'Hold: 1 · 5 · 10': 'Mantené: 1 · 5 · 10', 'Tap to start': 'Tocá para empezar', 'Your move': 'Te toca',
   'Paused': 'En pausa', 'Pause': 'Pausa', 'Leave the game?': '¿Dejar la partida?', 'Stay': 'Seguir', 'Leave': 'Dejar', 'Again': 'Otra',
   'Box': 'Caja', 'Back to the box': 'Volver a la caja', 'Clock: tap when your move is done': 'Reloj: tocalo al terminar tu jugada',
   'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Two against one': 'Dos contra uno',

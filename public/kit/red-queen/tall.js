@@ -78,6 +78,9 @@ boardEl.addEventListener('pointerdown', e => {
   if (e.button > 0 || g) return;
   const c = e.target.closest('.cell'); if (!c) return;
   const i = +c.dataset.i;
+  // before the clock is tapped the game hasn't begun (Marcos, 20 Dec: "the timer starts the game, touching the pieces
+  // before the timer makes them ripple shake"): the clock flashes and the pieces ripple from the touch
+  if (!started && !over && !busy && !asking && duel.classList.contains('live')) {flash(); wave(i); return}
   if (!canTouch()) {if (moved && !over && !promo && !busy && !paused && !asking) {flash(); nudge(true); if (S.b[i] !== '.') wave(i)} return}
   if (S.b[i] !== '.' && !mine(i) && sel < 0) {wave(i); haptic([6, 40, 6]); return}
   if (mine(i)) {g = {from: i, x0: e.clientX, y0: e.clientY, id: e.pointerId, el: els.get(ids[i])}; boardEl.setPointerCapture?.(e.pointerId)}
@@ -125,7 +128,6 @@ function commit(m) {
   ids[m.to] = ids[m.from]; ids[m.from] = 0;
   el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); place(el, m.to);
   sel = -1; moved = true; marks(); snd.down(mover === 'b'); haptic(8);
-  if (!started) {started = true; lastTick = performance.now()}
   // a crowning, on the square: the promoted pawn as the piece picked, the king reaching his rank as the red queen, a
   // last pawn as a king; each as the red queen comes in the puzzles, a spin into a blur and out of it
   if (m.promo) crown(el, m.promo, 360);
@@ -178,7 +180,7 @@ function paintClocks(all = false) {
   for (const [side, bar] of Object.entries(bars)) {
     const other = side === 'w' ? 'b' : 'w';
     bar.querySelector('.d-t').textContent = fmt(clocks[side]); bar.querySelector('.d-ot').textContent = fmt(clocks[other]);
-    bar.querySelector('.d-say').textContent = over ? '' : paused ? t('Paused') : !started ? t('Hold: 1 · 5 · 10') : moved && mover === side ? '' : mover === side ? t('Your move') : '';
+    bar.querySelector('.d-say').textContent = over ? '' : paused ? t('Paused') : !started ? (side === 'w' ? t('Tap to start') : '') : moved && mover === side ? '' : mover === side ? t('Your move') : '';
     bar.classList.toggle('low', started && clocks[side] < 10e3);
   }
   duel.classList.toggle('idle', !started);
@@ -225,8 +227,10 @@ for (const [side, bar] of Object.entries(bars)) {
     if (side !== mover || over || busy || promo || asking) return;
     if (paused) {pause(false); return}
     if (bar.classList.contains('times')) {times(bar, false); return}
+    // the first tap starts the game: white's time runs from it
+    if (!started) {started = true; lastTick = performance.now(); clearTimeout(nudgeT); nudge(false); haptic(12); snd.clock(); paintClocks(true); return}
     if (!moved) {clock.classList.remove('nope'); void clock.offsetWidth; clock.classList.add('nope'); haptic([8, 60, 8]); snd.key('nope'); return}
-    clearTimeout(nudgeT); nudge(false); haptic(12); snd.key('tap');
+    clearTimeout(nudgeT); nudge(false); haptic(12); snd.clock();
     clocks[mover] += inc * 1000; moved = false; mover = mover === 'w' ? 'b' : 'w'; lastTick = performance.now();
     turnTo(mover); paintClocks(true);
   });

@@ -625,6 +625,19 @@ export function key(kind = 'tap') {
   const seq = {open: [0, 1, 2], close: [2, 1, 0], on: [1, 3], off: [3, 1], tap: [1], lang: [0, 2, 4, 3], nope: [1, 0]}[kind] || [1];
   seq.forEach((i, k) => celesta(t + k * S16 / 2, ts[i] ?? ts[0], .13, .7)); bump(.02);
 }
+// the chess clock's button (Marcos, 20 Dec: "Tapping the timer should have the signature clack of the chess clocks"):
+// at once, off the grid, as the hand hits it. The plunger's hard click, the case's hollow knock under it, a low thump of
+// the table, and a breath later the other side's button popping up with its own lighter click.
+export function clock() {
+  if (!go()) return; const t = ctx.currentTime + .002;
+  hiss(t, 'highpass', 3200, .7, .5, .012);                 // the plunger: a hard, short click
+  hiss(t + .001, 'bandpass', 1350, 3.5, .55, .045);       // the case: plastic and wood, hollow
+  const o = ctx.createOscillator(), g = ctx.createGain(); // the thump of the clock on the table
+  o.type = 'sine'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t + .05);
+  env(g, t, .001, .5, .06); o.connect(g).connect(fxBus); o.start(t); o.stop(t + .12);
+  hiss(t + .028, 'highpass', 4200, .8, .18, .008);         // the other button pops up
+  hiss(t + .029, 'bandpass', 2100, 4, .16, .025);
+}
 // the reset slider's notches, a step up the chord each, and its slam
 export function notch(i) {if (!go()) return; const ts = tones(chordAt(now()), 60, 84); pluck(now(), ts[Math.min(ts.length - 1, i * 2)], .26)}
 export function slam() {
