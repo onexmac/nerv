@@ -422,6 +422,9 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   // the warehouse in the hand: the round, the tutorial, a Match or an Async round
   const playing = () => state === "play" || state === "tour" || state === "match" || state === "async";
   let points = 0, left = TIME, cargoOn = false, flipped = false, occ: Occ = emptyOcc(), placed = 0, shipped = 0;
+  // the player's form: the size of the cubos they load, the last few weighed most (a 2×2 is 4, a 2×3 6, a 3×3 9); it
+  // sets how many Sr. Cubos the warehouse keeps (refill). A game starts in the middle, at a 2×3
+  let form = 6;
   let rnd = mulberry(18122026);
 
   // ---- the levels (Marcos, 19 Dec): each truck is one; trucks 1 to 5 take anything, 6 to 20 come with an order slip
@@ -565,6 +568,7 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     p.gone = { x: cx, y: cy - stepY() };
     addPoints(loadPts(p.w * p.h), tx, ty);
     clack(1.7, steps); haptic.select();
+    form = (form + p.w * p.h) / 2;
     refill(p.r, p.c, p.w, p.h);
     regrid(); truckChanged(); kick();
     tourDid("load");
@@ -572,13 +576,21 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   function refill(r0: number, c0: number, w: number, h: number) {
     for (let r = r0; r < r0 + h; r++) { rolled[r] += heading[r]; roll(r); }
     const cubos = live().filter((p) => p.kind === "cubo").length;
-    // a fresh Sr. Cubo now and then, a happy accident (Marcos, 18 Dec: "have them pop not as often"); always when none
-    // is left, so the warehouse never runs out of hands
-    let cr = -1;
-    if (w >= 2 && (cubos === 0 || (cubos < 3 && rnd() < 0.3))) cr = r0 + Math.floor(rnd() * h);
+    // Sr. Cubos back, as many as the player's form earns (Marcos, 20 Dec: "If user does a lot of 2x2 the odds of
+    // spawning a cube are less … multiple 2x3 or bigger favor 2s and 3s, bigger plays favor 3 or 4 (more than four I
+    // actually think it becomes a problem"), and few: each is a piece the slides can't pass ("Too crowded, too many sr.
+    // Cubos lock the slides of the board too much"). Small cubos (2×2 and under) keep one, rarely a second; 2×3s keep
+    // one, often a second; bigger keep two, now and then a third; never more than three. Every cubo made takes one, so
+    // with a fresh one only by chance the warehouse wore down to one ("The game tends to only have one sr. Cubo after
+    // a few trucks"). He is two wide: a gap one wide brings none, and the next one wide enough makes up.
+    const keep = form < 7.5 ? 1 : 2, extra = form < 5.5 ? 0.15 : form < 7.5 ? 0.5 : 0.4;
+    const want = Math.min(3, Math.max(cubos, keep) + (cubos <= keep && rnd() < extra ? 1 : 0));
+    const back = w < 2 ? 0 : Math.min(h, Math.max(0, want - cubos));
+    const rows = new Set<number>();
+    while (rows.size < back) rows.add(r0 + Math.floor(rnd() * h));
     for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) {
       const wait = 240 + (c - c0) * 40 + (r - r0) * 30;
-      if (r === cr && c === c0) { make("cubo", r, c, wait); c++; continue; }
+      if (rows.has(r) && c === c0) { make("cubo", r, c, wait); c++; continue; }
       make(SQUARES[Math.floor(rnd() * SQUARES.length)], r, c, wait);
     }
   }
@@ -667,7 +679,7 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     // (eva01's bench: Solo starts on truck 6, the first that wants colours, so the order slip can be tried; the app
     // starts on truck 1)
     const first = lab.bench ? 6 : 1;
-    points = 0; left = TIME; occ = emptyOcc(); placed = 0; shipped = first - 1; crateIn = 20 + rnd() * 12;
+    points = 0; left = TIME; occ = emptyOcc(); placed = 0; shipped = first - 1; form = 6; crateIn = 20 + rnd() * 12;
     view.leave(); setLevel(first); truckChanged();
     cargoOn = false; flipped = false; ui.lamp("cargo", false); ui.lamp("flip", false);
     ui.score(0); ui.time(left);
