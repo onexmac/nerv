@@ -63,6 +63,22 @@ const TOUR_B: Kind[][] = [
   ["orange", "cubo", "cubo", "pink"],
   ["yellow", "green", "red", "orange"],
 ];
+// then (Marcos, 20 Dec: "After the first cube we need to have an extra lesson that teaches that cubes can also be
+// rectangles and bigger in the next one"): one where the colour round him makes a long box, three across and two down;
+// and one with a cubo made (TOUR_D_CUBO, over its places in TOUR_D) and two more of its colour beside it, to grow into
+const TOUR_C: Kind[][] = [
+  ["pink", "yellow", "orange", "blue"],
+  ["green", "green", "green", "red"],
+  ["cubo", "cubo", "green", "yellow"],
+  ["blue", "orange", "pink", "red"],
+];
+const TOUR_D: Kind[][] = [
+  ["pink", "yellow", "blue", "orange"],
+  ["red", "pink", "pink", "pink"],
+  ["blue", "pink", "pink", "pink"],
+  ["yellow", "orange", "green", "red"],
+];
+const TOUR_D_CUBO = { kind: "pink" as Square, r: 1, c: 1, w: 2, h: 2 };
 const LONG = 380;                                        // a quick long press, ms
 const TIME = 90;                                         // a round's clock, s
 // points: a cubo made, 5 a place squared; loaded, 10 a place; shipped, 15 a place loaded and a bonus for how full
@@ -742,7 +758,13 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     const { r, c } = cellAt(p.x, p.y), under = grid[r][c];
     if (under && !wide) {
       const d = down;
-      d.hold = window.setTimeout(() => { if (down === d && !dragging && (merge(under, p.x, p.y) || under.kind === "cubo")) d.used = true; }, LONG);
+      d.hold = window.setTimeout(() => {
+        if (down !== d || dragging) return;
+        // with Cargo on, a hold on a cubo loads it, as a tap does (Marcos, 20 Dec: "When cargo is on long pressing a cube
+        // also should send it to the truck")
+        if (cargoOn && loadable(under) && allow("load")) { d.used = true; load(under, p.x, p.y); return; }
+        if (merge(under, p.x, p.y) || under.kind === "cubo") d.used = true;
+      }, LONG);
     }
   });
   tower.addEventListener("pointermove", (e) => {
@@ -856,20 +878,28 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   // hidden all through, Flip too; the foot has only SKIP, in words, a tap away; once cubed, Cargo pops in
   // and glows, coming and going; on, the cubo glows and a tap packs it; then Cargo goes dim and SKIP turns into the
   // Ship key, glowing. The rest waits its turn: what isn't the step's does nothing, and the words give a shake.
-  let tour = 0, tourT = 0;                                // the step (1 tap, 2 drag, 3 cube, 4 cargo, 5 ship; 0 between)
+  let tour = 0, tourT = 0;                                // the step (1 tap, 2 drag, 3 cube, 6 a long one, 7 grow it, 4 cargo, 5 ship; 0 between)
   const TOURED = "sr-cubo-toured";
   function allow(what: "move" | "cube" | "load") {
     if (state === "play" || state === "match" || state === "async") return true;
     if (state !== "tour") return false;
-    return what === "move" ? tour === 1 || tour === 2 : what === "cube" ? tour === 3 : tour === 4;
+    return what === "move" ? tour === 1 || tour === 2 : what === "cube" ? tour === 3 || tour === 6 || tour === 7 : tour === 4;
   }
   // a board laid as it's written (Sr. Cubo two entries), at once, or the old one shrinking out and this one growing in
-  function setBoard(rows: Kind[][], grow = false) {
+  // (built: a cubo already made, laid over its places)
+  function setBoard(rows: Kind[][], grow = false, built?: { kind: Square; r: number; c: number; w: number; h: number }) {
     if (grow) for (const p of live()) p.gone = { x: slotX(p.c) + (p.w * step() - gap) / 2, y: slotY(p.r) + (p.h * stepY() - gap) / 2 };
     else { for (const p of cells) p.el.remove(); cells = []; }
     ROWS = rows.length; COLS = rows[0].length;
+    const inBuilt = (r: number, c: number) => !!built && r >= built.r && r < built.r + built.h && c >= built.c && c < built.c + built.w;
+    if (built) {
+      const p = make(built.kind, built.r, built.c, grow ? 260 + (built.r + built.c) * 45 : -1);
+      Object.assign(p, { built: true, w: built.w, h: built.h });
+      p.mood = "smile"; paint(p); shape(p);
+    }
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const k = rows[r][c], wait = grow ? 260 + (r + c) * 45 : -1;
+      if (inBuilt(r, c)) continue;
       if (k !== "cubo") make(k, r, c, wait);
       else if (rows[r][c - 1] !== "cubo" || (c > 1 && rows[r][c - 2] === "cubo")) make("cubo", r, c, wait);
     }
@@ -897,7 +927,9 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     // the tap first, then the drag (the tap opens the sound; above)
     if (tour === 1 && what === "tap") praise(2, "THIS IS A CLACK", "NICE! A STEP, A CLACK");
     else if (tour === 2 && what === "drag") praise(3, "SMOOTH. NICE!", "DRAG IT AS FAR AS YOU LIKE");
-    else if (tour === 3 && what === "cube") praise(4, "YOU CUBED IT!", "BIGGER CUBOS, MORE POINTS");
+    else if (tour === 3 && what === "cube") praise(6, "YOU CUBED IT!", "A BOX OF ONE COLOUR");
+    else if (tour === 6 && what === "cube") praise(7, "A RECTANGLE!", "ANY BOX OF ONE COLOUR WORKS");
+    else if (tour === 7 && what === "cube") praise(4, "BIGGER!", "BIGGER CUBOS, MORE POINTS");
     else if (tour === 4 && what === "cargo-on") { ui.beckon(null); ui.coach("TAP THE LIT CUBO", "PACK IT IN THE TRUCK"); }
     else if (tour === 4 && what === "cargo-off") { ui.beckon("cargo"); ui.coach("TURN CARGO ON", "THE KEY DOWN LEFT"); }
     else if (tour === 4 && what === "load") {
@@ -912,6 +944,8 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
       tour = next;
       if (next === 2) ui.coach("NOW DRAG A LINE", "IT FOLLOWS YOUR FINGER");
       if (next === 3) { setBoard(TOUR_B, true); ui.coach("HOLD SR. CUBO", "HE CUBES THE COLOUR ROUND HIM"); }
+      if (next === 6) { setBoard(TOUR_C, true); ui.coach("CUBOS CAN BE RECTANGLES", "HOLD SR. CUBO AGAIN"); }
+      if (next === 7) { setBoard(TOUR_D, true, TOUR_D_CUBO); ui.coach("NOW MAKE IT BIGGER", "HOLD THE CUBO, IT GROWS"); }
       if (next === 4) { ui.cargoKey("in"); ui.beckon("cargo"); ui.coach("TURN CARGO ON", "THE KEY DOWN LEFT"); }
       if (next === 5) { ui.shipKey("SHIP"); ui.beckon("ship"); ui.coach("SLIDE SHIP", "SEND THE TRUCK OFF"); }
     }, 1500);
