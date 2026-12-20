@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "year": 2026,
   "week": 51,
-  "date": "2026-12-19",
-  "updatedAt": "2026-12-20T00:02:04.991Z",
+  "date": "2026-12-20",
+  "updatedAt": "2026-12-20T11:02:18.753Z",
   "isSample": false,
   "items": [
     {
@@ -369,6 +369,32 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-pokemon-free-to-play-game-officially-shu",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Pokémon Free-To-Play Game Officially Shutting Down in 2027",
+      "dek": "Pokémon games come in all shapes and forms.",
+      "body": [
+        "Pokémon games come in all shapes and forms. There are the mainline Pokémon games, where players must collect 'em all and engage in battle with other trainers. But these pocket monsters have appeared in other video game genres as part of several series spin-offs. For example, Pokémon Unite is a MOBA similar to League of Legends but with Pokémon. The concept is fun, and the fact that it's free-to-play caught the attention of many. Unfortunately, its servers will soon shut down permanently."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "demo"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/pokemon-unite-shutting-down-2027",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/pokemon_unite_-_team_up-_take_down-_-_screenshot_1.jpg",
+      "added": "2026-12-20",
+      "nodes": [
+        "games",
+        "free-to-play",
+        "pokemon",
+        "monsters"
+      ]
+    },
     {
       "id": "rdr-jujutsu-kaisen-season-4-teases-its-relea",
       "franchise": "radar",
@@ -1898,342 +1924,64 @@
       ]
     },
     {
-      "id": "rdr-6-upcoming-steam-games-to-wishlist-from",
+      "id": "rdr-vampire-survivors-dev-shadow-drops-an-n6",
       "franchise": "radar",
       "kind": "game",
-      "status": "upcoming",
+      "status": "out",
       "importance": 2,
-      "title": "6 Upcoming Steam Games To Wishlist From Game Awards Season Reveals",
-      "dek": "There’s something ironic about the end of a year in the video game world.",
+      "title": "Vampire Survivors dev shadow drops an N64-style party game that's free through the weekend",
+      "dek": "Looking for something to do this weekend?",
       "body": [
-        "There’s something ironic about the end of a year in the video game world. While new game releases generally slow down in December, showcases announcing new games ramp way up. This week, shows like The Game Awards and Day of the Devs gave us plenty of new games to look forward to in 2027.",
-        "We’ll be sorting through those shows over the next few weeks and recommending some games worth wishlisting from them, but before that, we’ve got some smaller discoveries you may have missed in the December hubbub. Devolver and PC…"
+        "Looking for something to do this weekend? With the holidays upon us, probably not, but on the off chance you aren't fully booked for the next few days, I have the game for you. It's called Vampire Party, and it's a gift free of charge from Vampire Survivors developer Poncle.",
+        "Poncle shadow dropped Vampire Party today alongside a 100% discount bringing the grand total, through the end of the weekend at least, down to $0.00. Granted, the game will only cost $2 when it goes full price, but hey, $2 is $2. In a brief…"
       ],
-      "date": "2026-12-12",
+      "date": "2026-12-18",
       "tags": [
-        "reveal",
-        "update"
+        "release"
       ],
-      "source": "Polygon",
-      "url": "https://polygon.com/wishlister-dec-12",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/signet-city.jpg",
-      "added": "2026-12-15",
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/fighting/vampire-survivors-dev-shadow-drops-an-n64-style-party-game-thats-free-through-the-weekend",
+      "image": "https://cdn.mos.cms.futurecdn.net/poMCa5demJnJjFkZePFpWS-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-20",
       "photos": [
-        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/signet-city.jpg",
-        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/signet-city-key-art.jpg",
-        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/breathless-key-art.jpg",
-        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/apomo-district-key-art.jpg",
-        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/rollergirl-key-art.jpg",
-        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/pvkk-key-art.jpg",
-        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/inari-seven-daughters.jpg"
+        "https://cdn.mos.cms.futurecdn.net/poMCa5demJnJjFkZePFpWS-1920-80.jpg",
+        "https://img.youtube.com/vi/hwqwEZtua5c/maxresdefault.jpg"
       ],
       "nodes": [
-        "games",
-        "pc",
-        "indie",
-        "trend",
-        "game-awards",
-        "season"
+        "games"
       ]
     },
     {
-      "id": "rdr-new-york-game-awards-2027-nominees-revea",
+      "id": "rdr-vampire-survivors-dev-surprise-launches",
       "franchise": "radar",
       "kind": "game",
-      "status": "upcoming",
+      "status": "out",
       "importance": 2,
-      "title": "New York Game Awards 2027 Nominees Revealed Alongside Three New Categories",
-      "dek": "The New York Game Awards Critics Circle has officially revealed the nominees for the 16th annual New York Game Awards.",
+      "title": "Vampire Survivors dev surprise launches a party game where you throw rocks as each other, and it's free until Sunday",
+      "dek": "Vampire Survivors developer poncle has an early Christmas gift for players—a madcap multiplayer party game all about throwing stuff at…",
       "body": [
-        "The nominees were revealed today in a livestream led by Kinda Funny Games co-host Blessing Adeoye Jr. and NYVGCC intern Saniah Etienne. Alongside the nominees, three new categories were unveiled, including the Edgar Allan Poe Award for Best Horror Game, the Ebbets Field Award for Best Multiplayer Game, and the Lion’s Head Award for Best Supporting Actor in a Game.",
-        "The New York Game Awards kicks off on January 19, 2027, and IGN will be streaming the whole show on our website and YouTube channels. As previously…"
+        "Dropping unexpectedly from Steam's rafters on Friday, Vampire Party is a couch-competitive party game in which up to four players battle brawl by proxy through chucking objects. Any object that litters the battlefield can be used, from garlic-shaped rocks to explosive rockets. The 18 playable characters also have special weapons and can even use other opponents as projectiles.",
+        "In a Steam post , poncle explained the origins of this peculiar spinoff: \"As a fan of local and multiplayer couch co-op games, I've been…"
       ],
-      "date": "2026-12-15",
-      "when": "2027-01-19",
+      "date": "2026-12-19",
       "tags": [
-        "reveal"
+        "release"
       ],
-      "source": "IGN",
-      "url": "https://ign.com/articles/new-york-game-awards-2027-nominees-revealed-alongside-three-new-categories",
-      "image": "https://assets-prd.ignimgs.com/2026/12/16/nyga-1797379515131.png",
-      "added": "2026-12-15",
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/vampire-survivors-dev-surprise-launches-a-party-game-where-you-throw-rocks-as-each-other-and-its-free-until-sunday",
+      "image": "https://cdn.mos.cms.futurecdn.net/UEAAbV2C5EhTD7AMrgpUm6-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-20",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/UEAAbV2C5EhTD7AMrgpUm6-1920-80.jpg",
+        "https://img.youtube.com/vi/hwqwEZtua5c/maxresdefault.jpg"
+      ],
       "nodes": [
         "games",
-        "game-awards",
-        "horror",
+        "competitive",
         "multiplayer",
-        "new-york-game-awards"
-      ]
-    },
-    {
-      "id": "rdr-avenged-sevenfold-frontman-responds-afte",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "Avenged Sevenfold Frontman Responds After Slayer's Kerry King Reveals He Vetoed Bands He Didn't Like for GTA 6 Radio Station",
-      "dek": "Slayer’s Kerry King revealed that he vetoed several bands and songs from the radio station he co-hosts in GTA 6, and a recent post from…",
-      "body": [
-        "Slayer’s Kerry King revealed that he vetoed several bands and songs from the radio station he co-hosts in GTA 6, and a recent post from Avenged Sevenfold’s M. Shadows hints that the group could have been one of those bands.",
-        "GTA 6 is home to several radio stations that players can flip through as they drive through Leonida. Each one is dedicated to a particular genre; Cocoteo focuses on Latin Pop, Hip-hop, and Reggaeton, while Dirty South Classics bumps a tracklist of 2000s NOLA bounce, Southern Hip-hop, and Florida…"
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "reveal"
-      ],
-      "source": "IGN",
-      "url": "https://ign.com/articles/avenged-sevenfold-frontman-responds-after-slayers-kerry-king-reveals-he-vetoed-bands-he-didnt-like-for-gta-6-radio-station",
-      "image": "https://assets-prd.ignimgs.com/2026/12/15/avenged-sevenfold-responds-gta-6-metal-station-1797363551696.jpg",
-      "video": {
-        "id": "sjl-K0lCZaw",
-        "kind": "video",
-        "title": "Kerry King revela qué hace tan especiales a los fanáticos del metal en Colombia |  Radioacktiva",
-        "by": "RadioacktivaColombia",
-        "thumb": "https://i.ytimg.com/vi/sjl-K0lCZaw/maxresdefault.jpg"
-      },
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.312,
-        "y": 0.233
-      },
-      "nodes": [
-        "games",
-        "gta-6",
-        "celebrity-gossip",
-        "comedic",
-        "crime",
-        "music",
-        "single-player",
-        "ps5",
-        "xbox-series"
-      ]
-    },
-    {
-      "id": "rdr-everything-we-saw-in-the-total-war-warha",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "Everything We Saw in the Total War: Warhammer 40,000 Aeldari Faction Reveal",
-      "dek": "Creative Assembly has shown the Aeldari in Total War: Warhammer 40,000 for the first time.",
-      "body": [
-        "During a “Show & Tell” livestream to close out 2026, the Sega-owned developer showed pre-alpha footage of its upcoming sci-fi strategy game, including a first look at Warhammer 40,000’s famous space elves.",
-        "Highlights include confirmation that Eldrad Ulthran, High Farseer of the Ulthwé craftworld and one of the most powerful psykers in the Warhammer 40,000 universe, is in the game. We also got to see the iconic Eldar unit the Avatar of Khaine, Dark Reapers, and the faction’s famous Webway Gates."
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "reveal"
-      ],
-      "source": "IGN",
-      "url": "https://ign.com/articles/everything-we-saw-in-the-total-war-warhammer-40000-aeldari-faction-reveal",
-      "image": "https://assets-prd.ignimgs.com/2026/12/15/screenshot-2026-12-15-165512-1797355643396.png",
-      "added": "2026-12-15",
-      "photos": [
-        "https://assets-prd.ignimgs.com/2026/12/15/screenshot-2026-12-15-165512-1797355643396.png",
-        "https://assets-prd.ignimgs.com/2026/12/15/screenshot-2026-12-15-165512-1797355657221.png?width=3936&format=jpg&auto=webp&quality=80"
-      ],
-      "nodes": [
-        "games",
-        "total-war-warhammer-40-000",
-        "strategy",
-        "sci-fi",
-        "space",
-        "war",
-        "pc",
-        "studios",
-        "dark"
-      ]
-    },
-    {
-      "id": "rdr-blizzard-delays-wow-midnight-season-3-pr",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "Blizzard Delays WoW Midnight Season 3, Promises Slower Updates in the Future",
-      "dek": "While World of Warcraft Forever is still riding high after a record-breaking launch , the modern version of WoW has been struggling due…",
-      "body": [
-        "While World of Warcraft Forever is still riding high after a record-breaking launch , the modern version of WoW has been struggling due to buggy and repetitive content. Now, Blizzard is delaying its next major patch to hopefully give it some more time in the oven.",
-        "World of Warcraft executive producer Ion Hazzikostas posted an update announcing the delay of 12.2 Eclipse, the next update coming to WoW: Midnight. Initially, 12.2 was going to come out sometime at the end of January, but now it will be likely be…"
-      ],
-      "date": "2026-12-14",
-      "when": "2027-02-16",
-      "tags": [
-        "release",
-        "update"
-      ],
-      "source": "IGN",
-      "url": "https://ign.com/articles/blizzard-delays-wow-midnight-season-3-promises-slower-updates-in-the-future",
-      "image": "https://assets-prd.ignimgs.com/2026/08/10/worldthumb-1786385578078.png",
-      "added": "2026-12-15",
-      "nodes": [
-        "games",
-        "blizzard",
-        "world-of-warcraft-forever",
-        "patch-notes",
-        "season",
-        "multiplayer",
-        "bug",
-        "pc",
-        "business-news"
-      ]
-    },
-    {
-      "id": "rdr-warriors-of-the-nile-2-a-crash-course-in",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Warriors of the Nile 2 – A Crash Course in Egyptian Tactics",
-      "dek": "The fast-paced Roguelite strategy game Warriors of the Nile 2 , is out today on XBOX Series X|S and XBOX on PC with XBOX Play Anywhere.",
-      "body": [
-        "The fast-paced Roguelite strategy game Warriors of the Nile 2 , is out today on XBOX Series X|S and XBOX on PC with XBOX Play Anywhere. There are no sprawling maps or forty-unit armies here, just three fighters, a small grid, and a Roman wave that never stops coming. Here a few things to internalize before your first deep run.",
-        "Treat Your Three Fighters as One Creature",
-        "The characters in your roster fall roughly into three types: warriors who fight in close combat, archers who deal damage at range, and mages who excel…"
-      ],
-      "date": "2026-12-15",
-      "source": "Xbox Wire",
-      "url": "https://news.xbox.com/en-us/2026/12/15/warriors-of-the-nile-2-a-crash-course-in-egyptian-tactics",
-      "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/ss2-5da070dbf7844ab2ec2d-1024x576.jpg",
-      "added": "2026-12-15",
-      "photos": [
-        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/ss2-5da070dbf7844ab2ec2d-1024x576.jpg",
-        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/hero-image-c6b89a714b5939cfa91c.jpg",
-        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/ss4-879748809fa675c89fbf.jpg",
-        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/ss3-70ef733e50979e89b0a7.jpg",
-        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/ss1-f031c1c1556e6b2e011b.jpg"
-      ],
-      "nodes": [
-        "games",
-        "warriors-of-the-nile-2",
-        "roguelite",
-        "strategy",
-        "historical",
-        "war",
-        "xbox-series",
-        "pc",
-        "tactical"
-      ]
-    },
-    {
-      "id": "rdr-seasons-greetings-2026-from-playstation",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Seasons greetings 2026 from PlayStation Blog and friends",
-      "dek": "2026 may be coming to a close, but we can’t help taking a look back to celebrate this incredible year in gaming.",
-      "body": [
-        "2026 may be coming to a close, but we can’t help taking a look back to celebrate this incredible year in gaming. The PlayStation Blog team wants to thank you for your support throughout the year, and wish you happy holidays.",
-        "Joining us in wishing warm seasons greetings are our talent developer and studio friends from around the world. We’ll see you in 2027.",
-        "11 Bit Studios ❅ 2K Games (Mafia) ❅ 2K Games (PGA 2K25) ❅ 2K Games (WWE 2K26) ❅ 505 Games ❅ Amplitude Studios ❅ Arc System Works ❅ Astragon ❅ Auroch Digital ❅…"
-      ],
-      "date": "2026-12-15",
-      "source": "PlayStation Blog",
-      "url": "https://blog.playstation.com/2026/12/15/seasons-greetings-2026-from-playstation-blog-and-friends",
-      "image": "https://live.staticflickr.com/65535/55703143630_dd778c7bfd_k.jpg",
-      "added": "2026-12-15",
-      "photos": [
-        "https://live.staticflickr.com/65535/55703143630_dd778c7bfd_k.jpg",
-        "https://blog.playstation.com/tachyon/2026/12/88acce2f38fd596c02ccb7d539194577a66316b7.jpg?resize=1000%2C560&zoom=1",
-        "https://live.staticflickr.com/65535/55702857663_5dcf66c62f_b.jpg",
-        "https://live.staticflickr.com/65535/55702746056_be1fdaa161_k.jpg",
-        "https://live.staticflickr.com/65535/55702857898_637eadbdfa_3k.jpg",
-        "https://live.staticflickr.com/65535/55703143695_bb48b654a6_k.jpg",
-        "https://live.staticflickr.com/65535/55702857988_3ff089105f_k.jpg",
-        "https://live.staticflickr.com/65535/55702746376_92f075afae_3k.jpg",
-        "https://live.staticflickr.com/65535/55701756987_c7eabd197a_4k.jpg",
-        "https://live.staticflickr.com/65535/55702746021_0b18703bab_4k.jpg",
-        "https://live.staticflickr.com/65535/55701756302_4d9db5d349_b.jpg",
-        "https://live.staticflickr.com/65535/55701756652_3449c5b061_b.jpg"
-      ],
-      "focus": {
-        "x": 0.768,
-        "y": 0.161
-      },
-      "nodes": [
-        "games",
-        "wholesome",
-        "ps5",
-        "ps4",
-        "switch",
-        "pc",
-        "xbox-series",
-        "studios",
-        "season"
-      ]
-    },
-    {
-      "id": "rdr-mcu-boss-kevin-feige-open-to-james-gunn",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "MCU Boss Kevin Feige Open to James Gunn Returning to Direct More Marvel Movies",
-      "dek": "Marvel Studios boss Kevin Feige has said he's open to bringing James Gunn back to direct more Marvel movies after he exited DC Studios…",
-      "body": [
-        "The MCU orchestrator gave a brief but certain response on the matter when speaking to New Rockstars . With much of Gunn's future in film up in the air, it's an update that will no doubt put Guardians of the Galaxy fans – and Marvel watchers in general – on the edge of their seats.",
-        "\"Yeah, of course,\" Feige said when asked if he was open to Gunn returning to direct more Marvel movies.",
-        "Feige admitted that there haven't been any discussions with the former DC executive, but the fact that he's open to the idea proves…"
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "reveal"
-      ],
-      "source": "IGN",
-      "url": "https://ign.com/articles/mcu-boss-kevin-feige-open-to-james-gunn-returning-to-direct-more-marvel-movies",
-      "image": "https://assets-prd.ignimgs.com/2026/12/14/james-gunn-marvel-1797283362141.png",
-      "video": {
-        "id": "3p02kbxEi2o",
-        "kind": "video",
-        "title": "I INTERVIEWED KEVIN FEIGE! | Doomsday, X-Men, Secret Wars, James Gunn! | New Rockstars + Kevin Feige",
-        "by": "New Rockstars",
-        "thumb": "https://i.ytimg.com/vi/3p02kbxEi2o/maxresdefault.jpg"
-      },
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.462,
-        "y": 0.281
-      },
-      "nodes": [
-        "games",
-        "james-gunn",
-        "superhero",
-        "dc",
-        "interview",
-        "kevin-feige",
-        "studios"
-      ]
-    },
-    {
-      "id": "rdr-we-saw-all-the-rumours-bioshock-memento",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "‘We Saw All the Rumours’ – BioShock Memento Mori's Trailer Deliberately Wants to Confuse You",
-      "dek": "The Game Awards 2026 opened on something many of us had been waiting over a decade for: the reveal of a brand new BioShock .",
-      "body": [
-        "The Game Awards 2026 opened on something many of us had been waiting over a decade for: the reveal of a brand new BioShock . During that wait, there have been many rumours about what developer Cloud Chamber – now known as Lightkeeper – is working on, but the most persistent has been the suggestion that the fourth BioShock game is set in an Antarctic city called Borealis. And so, when the trailer for BioShock Memento Mori began during The Game Awards and very clearly depicted a snowy tundra, it sure looked like…"
-      ],
-      "date": "2026-12-11",
-      "tags": [
-        "reveal"
-      ],
-      "source": "IGN",
-      "url": "https://ign.com/articles/we-saw-all-the-rumours-bioshock-memento-moris-trailer-deliberately-wants-to-confuse-you",
-      "image": "https://assets-prd.ignimgs.com/2026/12/11/bioshock-memento-mori-gun-1797000173887.jpg",
-      "added": "2026-12-15",
-      "nodes": [
-        "games",
-        "bioshock",
-        "trailer",
-        "horror",
-        "mystery",
-        "dark",
-        "game-awards",
-        "lightkeeper",
-        "brand"
+        "co-op"
       ]
     },
     {
@@ -2618,190 +2366,67 @@
       ]
     },
     {
-      "id": "rdr-3d-metroidvania-moonblade-the-goddess-of",
+      "id": "trl-avatar-legends-fighting-game-tagah-character",
       "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
+      "kind": "character",
+      "status": "out",
       "importance": 2,
-      "title": "3D Metroidvania Moonblade: The Goddess of the Abyss announced for PC",
-      "dek": "alchymic\" href=\"https://www.gematsu.com/companies/alchymic\">alchymic , a team of four developers based in Mexico City, the United…",
+      "title": "Avatar Legends: The Fighting Game – Tagah Character Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
       "body": [
-        "A 3D Metroidvania adventure deep in the hollow Earth. As the Girl with No Name, you dash, bounce, and duel with halberd and pistol through jungles and machine temples full of strange life, hunting the Spirit Eaters to free the spirits they’ve devoured. Down here, every new power opens a new path.",
-        "Beyond it lies the hollow Earth: lush wilds built by strange technology, immense machine temples, and colossal beasts still wandering the dark.",
-        "Awaken as the Girl with No Name in a 3D Metroidvania with the heart of a…"
+        "After 5,000 years, Tagah breaks free and joins Avatar Legends: The Fighting Game. Meet Tagah and see this character in action in the latest trailer for the fighting game. Avatar Legends: The Fighting Game is available now on PlayStation 5 (PS5), Steam, Xbox Series X/S, Nintendo Switch, and Nintendo Switch 2. Tagah arrives in Avatar Legends: The Fighting Game in Patch 5.0 on December 21, 2026.",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "trailer",
+        "character"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=2NNMAkVn5Xs",
+      "image": "https://i.ytimg.com/vi/2NNMAkVn5Xs/maxresdefault.jpg",
+      "video": {
+        "id": "2NNMAkVn5Xs",
+        "kind": "video",
+        "title": "Avatar Legends: The Fighting Game - Official Tagah Character Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/2NNMAkVn5Xs/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.779,
+        "y": 0.201
+      }
+    },
+    {
+      "id": "trl-akari-boss-girl",
+      "franchise": "tv",
+      "kind": "tv",
+      "status": "upcoming",
+      "importance": 1,
+      "title": "Akari The Final Boss Girl – Teaser",
+      "dek": "Trailer from Crunchyroll's channel.",
+      "body": [
+        "Akari The Final Boss Girl is coming to Crunchyroll!",
+        "ABOUT AKARI THE FINAL BOSS GIRL: After 10,000 years in the final dungeon of another world, the demon king Avalon is weary of being unbeatable and waits for an opponent worthy of him. He reincarnates to find someone strong enough to defeat him, but he wakes in the body of Akari, a high school girl whose life was cut short by bullying.",
+        "That is Crunchyroll's own description of the video."
       ],
       "date": "2026-12-18",
       "tags": [
-        "reveal"
+        "trailer",
+        "series"
       ],
-      "source": "Gematsu",
-      "url": "https://gematsu.com/2026/12/3d-metroidvania-moonblade-the-goddess-of-the-abyss-announced-for-pc",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-Ann_12-18-26.jpg",
-      "random": true,
-      "added": "2026-12-18",
-      "photos": [
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-Ann_12-18-26.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_001.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_002.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_003.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_004.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_005.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_006.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_007.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_008.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_009.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_010.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/Moonblade-The-Goddess-of-the-Abyss_2026_12-18-26_011.jpg"
-      ],
-      "nodes": [
-        "games",
-        "metroidvania",
-        "adventure",
-        "mexico",
-        "dark"
-      ]
-    },
-    {
-      "id": "rdr-ever-after-again-a-stories-adventure-add",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "Ever After Again: A Stories Adventure adds Switch 2 version, launches January 28, 2027",
-      "dek": "Ever After Again: A Stories Adventure [2 articles]\" href=\"https://www.gematsu.com/games/ever-after-again-a-stories-adventure\">Ever After…",
-      "body": [
-        "Ever After Again: A Stories Adventure [2 articles]\" href=\"https://www.gematsu.com/games/ever-after-again-a-stories-adventure\">Ever After Again: A Stories Adventure , an action RPG sequel to Stories: The Path of Destinies , will launch for PS5 [13,749 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 , Xbox Series [10,473 articles]\" href=\"https://www.gematsu.com/platforms/xbox/xbox-series\">Xbox Series , Switch 2 [2,349 articles]\"…"
-      ],
-      "date": "2026-12-17",
-      "when": "2027-01-28",
-      "tags": [
-        "release"
-      ],
-      "source": "Gematsu",
-      "url": "https://gematsu.com/2026/12/ever-after-again-a-stories-adventure-adds-switch-2-version-launches-january-28-2027",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Ever-After-Again-Date_12-17-26.jpg",
-      "random": true,
-      "added": "2026-12-18",
-      "nodes": [
-        "games",
-        "adventure",
-        "switch-2",
-        "switch",
-        "xbox-series",
-        "action-rpg"
-      ]
-    },
-    {
-      "id": "rdr-gungrave-g-o-r-e-blood-heat-launches-mar",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "Gungrave G.O.R.E: Blood Heat launches March 25, 2027",
-      "dek": "Gungrave G.O.R.E: Blood Heat [3 articles]\" href=\"https://www.gematsu.com/games/gungrave-gore-blood-heat\">Gungrave G.O.R.E: Blood Heat ,…",
-      "body": [
-        "Gungrave G.O.R.E: Blood Heat [3 articles]\" href=\"https://www.gematsu.com/games/gungrave-gore-blood-heat\">Gungrave G.O.R.E: Blood Heat , the fully rebuilt version of Gungrave G.O.R.E [31 articles]\" href=\"https://www.gematsu.com/games/gungrave-gore\">Gungrave G.O.R.E , will launch for PS5 [13,752 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 , Xbox Series [10,475 articles]\" href=\"https://www.gematsu.com/platforms/xbox/xbox-series\">Xbox Series , and PC [28,352 articles]\"…"
-      ],
-      "date": "2026-12-17",
-      "when": "2027-03-25",
-      "tags": [
-        "release"
-      ],
-      "source": "Gematsu",
-      "url": "https://gematsu.com/2026/12/gungrave-gore-blood-heat-launches-march-25-2027",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Gungrave-GORE-Date_12-17-26.jpg",
+      "source": "Crunchyroll",
+      "url": "https://www.youtube.com/watch?v=XpkyhK845M8",
+      "image": "https://i.ytimg.com/vi/XpkyhK845M8/maxresdefault.jpg",
       "video": {
-        "id": "6eWMEP2zr9k",
+        "id": "XpkyhK845M8",
         "kind": "video",
-        "title": "Gungrave G.O.R.E: Blood Heat - Release Date Trailer | PS5 Games",
-        "by": "PlayStation",
-        "thumb": "https://i.ytimg.com/vi/6eWMEP2zr9k/maxresdefault.jpg"
+        "title": "Akari The Final Boss Girl | Official Teaser | Crunchyroll",
+        "by": "Crunchyroll",
+        "thumb": "https://i.ytimg.com/vi/XpkyhK845M8/maxresdefault.jpg"
       },
-      "random": true,
-      "added": "2026-12-18",
-      "nodes": [
-        "games",
-        "xbox-series"
-      ]
-    },
-    {
-      "id": "rdr-dokev-launches-in-2028-for-ps5-xbox-seri",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 3,
-      "title": "DokeV launches in 2028 for PS5, Xbox Series, and PC; gameplay trailer",
-      "dek": "Open-world action adventure game DokeV [8 articles]\" href=\"https://www.gematsu.com/games/dokev\">DokeV will launch for PlayStation 5 ,…",
-      "body": [
-        "“Our team is hard at work on DokeV , and we wanted to give you a quick update with a look at our latest development progress and gameplay,” Pearl Abyss said in an update. “There’s more to reveal before our release in 2028, and we look forward to sharing more when we’re ready. Enjoy!”",
-        "DokeV , a creature-collecting open-world action adventure, takes its name from Dokkaebi (stylized in the game as Dokebi), creatures of Korean folklore. In traditional tales, they’re often referred to as mischievous spirits. In the…"
-      ],
-      "date": "2026-12-16",
-      "tags": [
-        "trailer",
-        "release",
-        "reveal"
-      ],
-      "source": "Gematsu",
-      "url": "https://gematsu.com/2026/12/dokev-launches-in-2028-for-ps5-xbox-series-and-pc-gameplay-trailer",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/DokeV_2026_12-16-26_002.jpg",
-      "video": {
-        "id": "1oZjwUUNIpU",
-        "kind": "video",
-        "title": "DokeV - Development Update: 2026 Gameplay | PS5 Games",
-        "by": "PlayStation",
-        "thumb": "https://i.ytimg.com/vi/1oZjwUUNIpU/maxresdefault.jpg"
-      },
-      "random": true,
-      "added": "2026-12-18",
-      "photos": [
-        "https://www.gematsu.com/wp-content/uploads/2026/12/DokeV_2026_12-16-26_002.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/DokeV_2026_12-16-26_001.jpg"
-      ],
-      "focus": {
-        "x": 0.652,
-        "y": 0.505
-      },
-      "nodes": [
-        "games",
-        "xbox-series",
-        "trailer",
-        "dokev",
-        "pearl-abyss",
-        "adventure"
-      ]
-    },
-    {
-      "id": "rdr-star-wars-kotor-remake-trailer-almost-go",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "Star Wars: KOTOR Remake Trailer Almost Got Pulled From The Game Awards, Report Says",
-      "dek": "The new trailer for the Star Wars: Knights of the Old Republic remake was a big hit at The Game Awards last week, but hardly a surprise…",
-      "body": [
-        "The new trailer for the Star Wars: Knights of the Old Republic remake was a big hit at The Game Awards last week, but hardly a surprise for anyone online that day. The teaser had leaked hours ahead of schedule, and reportedly, the official reveal was almost yanked from The Game Awards schedule.",
-        "According to a new report by Bloomberg's Jason Schreier, people familiar with the events claimed that TGA host and organizer Geoff Keighley had called publisher Saber Interactive after the trailer had leaked to tell them…"
-      ],
-      "date": "2026-12-16",
-      "tags": [
-        "trailer",
-        "reveal"
-      ],
-      "source": "GameSpot",
-      "url": "https://gamespot.com/articles/star-wars-kotor-remake-trailer-almost-got-pulled-from-the-game-awards-report-says",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/KOTOR-Remake.jpg?w=1280",
-      "random": true,
-      "added": "2026-12-18",
-      "nodes": [
-        "games",
-        "game-awards",
-        "star-wars",
-        "trailer",
-        "remake",
-        "knights-of-the-old-republic",
-        "saber-interactive"
-      ]
+      "reel": true
     },
     {
       "id": "trl-astra-yao-ep-heartbeat-zenless-zone-zero",
@@ -2891,35 +2516,6 @@
       "reel": true
     },
     {
-      "id": "trl-cyberpunk-night-city-stories-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Cyberpunk: Night City Stories – Announcement Trailer – The Game Awards 2026",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "See all new sides of Night City in Cyberpunk: Night City Stories, a new animated anthology series coming to Netflix. The world of Cyberpunk is where everything burns brighter, moves faster, and hits harder. Where every deal has a price and no one gets out clean. Keanu Reeves reprises his role as rocker Johnny Silverhand in this super stylish action series that tells stories from eight different viewpoints.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-18",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=fC7UGDNqSS0",
-      "image": "https://i.ytimg.com/vi/fC7UGDNqSS0/maxresdefault.jpg",
-      "video": {
-        "id": "fC7UGDNqSS0",
-        "kind": "video",
-        "title": "Cyberpunk: Night City Stories - Official Announcement Trailer | The Game Awards 2026",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/fC7UGDNqSS0/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-dead-as-disco-winter-lights-update",
       "franchise": "radar",
       "kind": "game",
@@ -2952,35 +2548,6 @@
         "x": 0.787,
         "y": 0.103
       }
-    },
-    {
-      "id": "trl-gang-of-frogs-public-playtest",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Gang of Frogs – Public Playtest Trailer",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "Get a fresh look at chaotic gameplay and more from Gang of Frogs in this latest trailer for the upcoming co-op shooter game. A Steam playtest is open now until December 21, 2026. Gang of Frogs will be available in Early Access on PC in 2027.",
-        "In Gang of Frogs, players join Hank Co., a pirate outfit with ambitions of making it filthy rich (or dying gloriously in the attempt). Play solo or team up with up to three friends, assembling your own gang of outlaw frogs before heading out aboard your intergalactic spaceship hideout to take on increasingly desperate raids across the galaxy.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-18",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=P-DGIYlKYhs",
-      "image": "https://i.ytimg.com/vi/P-DGIYlKYhs/maxresdefault.jpg",
-      "video": {
-        "id": "P-DGIYlKYhs",
-        "kind": "video",
-        "title": "Gang of Frogs - Official Public Playtest Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/P-DGIYlKYhs/maxresdefault.jpg"
-      },
-      "reel": true
     },
     {
       "id": "trl-heroes-of-might-magic-3-remake-tower-faction",
@@ -3016,39 +2583,6 @@
       }
     },
     {
-      "id": "trl-injustice-3-pre-order",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Injustice 3 – Pre-order Trailer",
-      "dek": "Trailer from Nintendo's channel.",
-      "body": [
-        "Still haunted by the loss of Lois Lane and the destruction of Metropolis, Superman seeks to eliminate all threats to peace through absolute control. His former ally and friend, Batman, rallies a fractured resistance determined to restore freedom to a world living under the shadow of the Regime.",
-        "Choose from an expansive roster of DC Super Heroes and Super-Villains, featuring fan-favorites and new characters making their Injustice debut. Utilize the gear system to represent iconic looks across different DC eras to build your fighter, your way.",
-        "That is Nintendo's own description of the video."
-      ],
-      "date": "2026-12-18",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Nintendo",
-      "url": "https://www.youtube.com/watch?v=9R32SLUqUyM",
-      "image": "https://i.ytimg.com/vi/9R32SLUqUyM/maxresdefault.jpg",
-      "video": {
-        "id": "9R32SLUqUyM",
-        "kind": "video",
-        "title": "Injustice 3 – Pre-order Trailer – Nintendo Switch 2",
-        "by": "Nintendo of America",
-        "thumb": "https://i.ytimg.com/vi/9R32SLUqUyM/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.665,
-        "y": 0.15
-      }
-    },
-    {
       "id": "trl-kagurabachi",
       "franchise": "tv",
       "kind": "tv",
@@ -3076,35 +2610,6 @@
         "title": "Kagurabachi | Official Trailer | Crunchyroll",
         "by": "Crunchyroll",
         "thumb": "https://i.ytimg.com/vi/h3oz5l1aq2I/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-monster-hunter-outlanders-season-1-molten-su",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Monster Hunter Outlanders – Season 1: Molten Sun & Spark of Blue Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
-      "body": [
-        "Check out the trailer for Season 1: Molten Sun & Spark of Blue of Monster Hunter Outlanders to see what's coming to the action RPG. In Season 1, Ruger Aidal has undergone a mutation, and the story shifts to a new area: Magma Lake. Season 1 brings a new Apex Challenge, a new Adventurer, and more.",
-        "Monster Hunter Outlanders is available now on iOS and Android, and the new season begins December 25, 2026.",
-        "That is GameTrailers' own description of the video."
-      ],
-      "date": "2026-12-18",
-      "tags": [
-        "trailer"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=OdbX31KAJY8",
-      "image": "https://i.ytimg.com/vi/OdbX31KAJY8/maxresdefault.jpg",
-      "video": {
-        "id": "OdbX31KAJY8",
-        "kind": "video",
-        "title": "Monster Hunter Outlanders - Official Season 1: Molten Sun & Spark of Blue Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/OdbX31KAJY8/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -3162,35 +2667,6 @@
         "title": "Raft: The Deep - Official Expansion Reveal Trailer",
         "by": "IGN",
         "thumb": "https://i.ytimg.com/vi/CiGCAaAxip8/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-spaceballs-one-format-awakens-rick-moranis",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Spaceballs: The New One – 'The Format Awakens' Trailer (2027) Rick Moranis",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "'A new Vision for the future of cinema.' Check out the latest trailer for Spaceballs: The New One, an upcoming film starring Rick Moranis, Josh Gad, Keke Palmer, Lewis Pullman, Anthony Carrigan, George Wyner, Daphne Zuniga, Bill Pullman, and Mel Brooks.",
-        "omehow, Dark Helmet has returned! Forty years after the events of the first Spaceballs, the galaxy is once again under threat. A threat so evil, so unstoppable, so completely lacking in any original ideas, that it has vowed to bring back the past… every last bit of it.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-18",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=y_B0hPFloM0",
-      "image": "https://i.ytimg.com/vi/y_B0hPFloM0/maxresdefault.jpg",
-      "video": {
-        "id": "y_B0hPFloM0",
-        "kind": "video",
-        "title": "Spaceballs: The New One - Official 'The Format Awakens' Trailer (2027) Rick Moranis",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/y_B0hPFloM0/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -3289,66 +2765,6 @@
       }
     },
     {
-      "id": "trl-denshattack-rhythm-showdown-mode",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Denshattack! – Rhythm Showdown Mode Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
-      "body": [
-        "Check out this trailer for the all-new Rhythm Showdown Mode for Denshattack! Trick your way through the Denshattack's award-nominated official soundtrack in this new mode that blends the fast-paced trick-centric gameplay of Denshattack, with the addictive rush of arcade rhythm games. Move between tracks to to stay in the beat of the song to score points and earn medals!",
-        "Denshattack! Rhythm Showdown is out now for PC (Steam), PlayStation 5 (PS5), Nintendo Switch 2, and Xbox Series X|S.",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-17",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=ZutnDb0Bqog",
-      "image": "https://i.ytimg.com/vi/ZutnDb0Bqog/maxresdefault.jpg",
-      "video": {
-        "id": "ZutnDb0Bqog",
-        "kind": "video",
-        "title": "Denshattack! - Official Rhythm Showdown Mode Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/ZutnDb0Bqog/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.611,
-        "y": 0.124
-      }
-    },
-    {
-      "id": "trl-find-needle-early-access",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Find The Needle – Early Access Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
-      "body": [
-        "From IGN's channel. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-17",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=6dO-o_jPlM0",
-      "image": "https://i.ytimg.com/vi/6dO-o_jPlM0/maxresdefault.jpg",
-      "video": {
-        "id": "6dO-o_jPlM0",
-        "kind": "video",
-        "title": "Find The Needle - Official Early Access Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/6dO-o_jPlM0/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-jumanji-open-world-4k",
       "franchise": "film",
       "kind": "movie",
@@ -3441,68 +2857,6 @@
       },
       "reel": true,
       "about": "A game about searching for your father on the Isle of Neasied, a retro-fantasy action RPG from Freshly Baked Games inspired by King's Field. This trailer adds critics' reactions to the game. It follows the October 30 release and shows more of the island."
-    },
-    {
-      "id": "trl-victory-banner-early-access-release-date",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Victory Banner – Early Access Release Date Trailer",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "Watch the Early Access Release Date Trailer for Victory Banner, a historical WW2 action real-time strategy game developed by Peresvet. Players will take the fight to the front lines to make key decisions, place soldiers and vehicles in key choke points, and do what it takes to reign victorious. Victory Banner is launching into Early Access on January 19, 2027, for PC (Steam).",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-17",
-      "tags": [
-        "trailer",
-        "release date"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=RoC3_DzL5tM",
-      "image": "https://i.ytimg.com/vi/RoC3_DzL5tM/maxresdefault.jpg",
-      "video": {
-        "id": "RoC3_DzL5tM",
-        "kind": "video",
-        "title": "Victory Banner - Official Early Access Release Date Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/RoC3_DzL5tM/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-vindictus-defying-fate-open-beta-test",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Vindictus: Defying Fate – Open Beta Test Trailer",
-      "dek": "Trailer from PlayStation's channel.",
-      "body": [
-        "The Open Beta Test begins January 6, 2027 (PST) on PS5.",
-        "Join the Kalbram Mercenaries and face the colossal foes of Taranúil for yourself. See you on the battlefield.",
-        "That is PlayStation's own description of the video."
-      ],
-      "date": "2026-12-17",
-      "tags": [
-        "trailer"
-      ],
-      "source": "PlayStation",
-      "url": "https://www.youtube.com/watch?v=1vq8MpMoGoo",
-      "image": "https://i.ytimg.com/vi/1vq8MpMoGoo/maxresdefault.jpg",
-      "video": {
-        "id": "1vq8MpMoGoo",
-        "kind": "video",
-        "title": "Vindictus: Defying Fate - Open Beta Test Trailer | PS5 Games",
-        "by": "PlayStation",
-        "thumb": "https://i.ytimg.com/vi/1vq8MpMoGoo/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.289,
-        "y": 0.162
-      }
     },
     {
       "id": "trl-neuromancer-introducing-bridge",
@@ -3822,6 +3176,701 @@
         "x": 0.5,
         "y": 0
       }
+    },
+    {
+      "id": "mag-pagesix-z4_wnwbiqha",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Kylie Jenner, Jordyn Woods, Charli XCX & Stassie K. spotted partying in NYC until 4 a.m.",
+      "dek": "From Page Six's channel.",
+      "body": [
+        "Kylie Jenner, Jordyn Woods, Charli XCX & Stassie K. had quite the night, the crew was spotted at a late-night outing partying until 4 a.m. on Friday. Watch the full video to see Kylie and Stassie's reunion after rumors the two were feuding.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "That is Page Six's own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/watch?v=Z4_wnWBiqHA",
+      "image": "https://i.ytimg.com/vi/Z4_wnWBiqHA/maxresdefault.jpg",
+      "video": {
+        "id": "Z4_wnWBiqHA",
+        "kind": "video",
+        "title": "Kylie Jenner, Jordyn Woods, Charli XCX & Stassie K. spotted partying in NYC until 4 a.m.",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/Z4_wnWBiqHA/maxresdefault.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.612,
+        "y": 0.205
+      },
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-insideedition-ojm8tceapps",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Meet Donut, The World's Loudest Cat",
+      "dek": "From Inside Edition's channel.",
+      "body": [
+        "Donut, a deaf kitty from the UK, just broke the Guinness World Record for loudest meow. But just how loud was it? Donut's record-breaking roar measured a mighty 82.7 decibels. That's a volume equal to sitting next to a vacuum cleaner. The 4-year-old Siberian is no stranger to the record books. Donut already holds the spot for most followers on Instagram for a deaf cat.",
+        "That is Inside Edition's own description of the video."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/watch?v=oJm8TcEAPPs",
+      "image": "https://i.ytimg.com/vi/oJm8TcEAPPs/maxresdefault.jpg",
+      "video": {
+        "id": "oJm8TcEAPPs",
+        "kind": "video",
+        "title": "Meet Donut, The World's Loudest Cat",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/oJm8TcEAPPs/maxresdefault.jpg"
+      },
+      "added": "2026-12-20",
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-elle-ovrkquo7vyk",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Ashley Park, Lucas Bravo & Lucien Laviscount Take Turns in the Hot Seat – Where Is the Lie?",
+      "dek": "From ELLE's channel.",
+      "body": [
+        "Ashley Park, Lucas Bravo, and Lucien Laviscount have stories almost too wild to believe. In this episode of “Where Is the Lie?,” the co-stars test each other with claims about playing dead while a bear ate nearby, getting drunk with Morgan Freeman, and calling out of a Broadway show after a coconut oil mishap.",
+        "Watch season six of ‘Emily In Paris’ on Netflix.",
+        "That is ELLE's own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "style",
+        "video"
+      ],
+      "source": "ELLE",
+      "url": "https://www.youtube.com/watch?v=ovRKqUO7vYk",
+      "image": "https://i.ytimg.com/vi/ovRKqUO7vYk/maxresdefault.jpg",
+      "video": {
+        "id": "ovRKqUO7vYk",
+        "kind": "video",
+        "title": "Ashley Park, Lucas Bravo & Lucien Laviscount Take Turns in the Hot Seat | Where Is the Lie?",
+        "by": "ELLE",
+        "thumb": "https://i.ytimg.com/vi/ovRKqUO7vYk/maxresdefault.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.515,
+        "y": 0.213
+      },
+      "nodes": [
+        "style",
+        "netflix",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-a16z-tbuag_euwh4",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Blue Owl’s CEO on Where the Trillions to Build AI Will Come From",
+      "dek": "From a16z's channel.",
+      "body": [
+        "AI may look like a software revolution, but financing it is becoming an infrastructure problem measured in trillions of dollars.",
+        "a16z’s David Haber sits down with Blue Owl co-CEO Marc Lipschultz to discuss how private markets evolved from a niche corner of finance into a major source of long-duration capital. Marc traces Blue Owl’s growth across private credit, GP stakes, and real assets, and explains the common philosophy connecting those businesses: predictability, privacy, and partnership.",
+        "That is a16z's own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "tech",
+        "video"
+      ],
+      "source": "a16z",
+      "url": "https://www.youtube.com/watch?v=TBuAG_EuwH4",
+      "image": "https://i.ytimg.com/vi/TBuAG_EuwH4/maxresdefault.jpg",
+      "video": {
+        "id": "TBuAG_EuwH4",
+        "kind": "video",
+        "title": "Blue Owl’s CEO on Where the Trillions to Build AI Will Come From",
+        "by": "a16z",
+        "thumb": "https://i.ytimg.com/vi/TBuAG_EuwH4/maxresdefault.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.73,
+        "y": 0.238
+      },
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-variety-zzkgpu8b38w",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Curry Barker & Chris Rock – Directors on Directors",
+      "dek": "From Variety's channel.",
+      "body": [
+        "With 'Obsession,' Curry Barker created a box office phenomenon and now counts many fellow filmmakers as fans of his work. Chris Rock, director of this year's 'Misty Green,' is one of those fans, and saw 'Obsession' multiple times. The pair unpack screenwriting devices, standup comedy, and the best directing advice they've received.",
+        "Variety Directors on Directors presented by Your Mother Your Mother Your Mother",
+        "That is Variety's own description of the video."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Variety",
+      "url": "https://www.youtube.com/watch?v=ZzkgPU8B38w",
+      "image": "https://i.ytimg.com/vi/ZzkgPU8B38w/maxresdefault.jpg",
+      "video": {
+        "id": "ZzkgPU8B38w",
+        "kind": "video",
+        "title": "Curry Barker & Chris Rock | Directors on Directors",
+        "by": "Variety",
+        "thumb": "https://i.ytimg.com/vi/ZzkgPU8B38w/maxresdefault.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.535,
+        "y": 0.274
+      },
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-verge-of-course-ai-can-t-make-gta-vi",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Of course AI can’t make GTA VI",
+      "dek": "The biggest and most influential piece of culture from this year is notable in large part because it was made by people.",
+      "body": [
+        "The biggest and most influential piece of culture from this year is notable in large part because it was made by people. Grand Theft Auto VI , which had the biggest launch of any video game ever in the US , is a huge technical achievement, but also one filled with carefully crafted details that make it feel as if a human designer anticipated your every action and created a little moment to reward you for exploring and experimenting. It's a testament to the powers of human ingenuity and creativity. Yet those working in the realm of AI seem to think that the technology is capable of re-creating it with little human input, despite no evidence to …"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "tech",
+        "magazine",
+        "games",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/entertainment/1059453/gta-6-ai-epic-games",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/11/GTAVI-18-copy.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.649,
+        "y": 0.184
+      },
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-verge-these-are-our-favorite-on-sale-gifts-you-can-sti",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "These are our favorite on-sale gifts you can still grab ahead of Christmas",
+      "dek": "With Christmas around the corner and Black Friday behind us, you might think you’ve missed your chance to snag a deal on a would-be holiday gift.",
+      "body": [
+        "With Christmas around the corner and Black Friday behind us, you might think you’ve missed your chance to snag a deal on a would-be holiday gift. Fortunately, that’s not the case. Many of our favorite gifts are getting steep discounts right now, and some have returned to their lowest price to date, including the latest AirPods Pro , Octobuddy’s suction mount , and Amazon’s new Alexa Photo Frame .",
+        "To help you narrow down your options, we’ve rounded up the best deals on Verge -approved gifts, many of which you can still grab ahead of Christmas. We’ve sprinkled in recs for a wide range of budgets and passions, such as Nintendo’s latest console , a smart bird feeder for nature lovers, and a crafting machine for creative types. There are also more practical picks that can make everyday life a little easier or more comfortable, from a self-heating mug to a portable tire inflator .",
+        "Just be sure to double-check the estimated delivery date before placing your order, as shipping times may vary depending on where you live and your preferred shipping method. Also, keep in mind that, in many cases, in-store pickup is also available up until December 25th."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/gadgets/1056581/best-christmas-gifts-on-sale-last-minute-holiday-deals-2026",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/2026-Kindle-Llifestyle-Press-Image.webp?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-20",
+      "nodes": [
+        "tech",
+        "console"
+      ]
+    },
+    {
+      "id": "mag-wallpaper-experiential-tables-are-the-next-frontier-in-fin",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Experiential tables are the next frontier in fine dining – revolving, orbiting or lit from within",
+      "dek": "A century ago, via her 1922 Etiquette in Society manual, American author Emily Post detailed the dinner party convention, ‘the turning of…",
+      "body": [
+        "A century ago, via her 1922 Etiquette in Society manual, American author Emily Post detailed the dinner party convention, ‘the turning of the table’, whereby the host turns their attention from the person on their left to the one on the right, prompting the rest of the table to do likewise; 'and in a moment, everyone at table is talking to a new neighbour'.",
+        "While the practice’s overly regimented aspect has long since fallen from grace, the core social dynamic remains happily in evidence, evolving with a little help from the table itself.",
+        "Guests attending recent dining series The Gastrolabe, were seated around a 51-place table of two concentric circles. The circles were positioned on independently revolving dials which proceeded to orbit one another at various intervals throughout the evening, affording diners a constantly shifting array of companions."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "design",
+        "magazine"
+      ],
+      "source": "Wallpaper*",
+      "url": "https://wallpaper.com/design-interiors/experiential-tables-the-next-frontier-in-fine-dining",
+      "image": "https://cdn.mos.cms.futurecdn.net/y3sb8gZjfuwTZyMY8v2tj7-1920-80.png",
+      "added": "2026-12-20",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/y3sb8gZjfuwTZyMY8v2tj7-1920-80.png",
+        "https://cdn.mos.cms.futurecdn.net/TZKGTUCurHSV3mjkHQhKrL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3f4yk5Kn8mgdBLygv57BNM-1600-80.jpg"
+      ],
+      "nodes": [
+        "design"
+      ]
+    },
+    {
+      "id": "mag-inc-before-steve-jobs-was-a-tech-icon-he-was-a-flop",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Before Steve Jobs Was a Tech Icon, He Was a Flop. Bill Gates Says This Book Explains What Changed",
+      "dek": "Bill Gates witnessed Steve Jobs’s exile from Apple firsthand—and says Geoffrey Cain’s new book nails how the volatile founder turned failure into iconic leadership.",
+      "body": [
+        "Bill Gates witnessed Steve Jobs’s exile from Apple firsthand—and says Geoffrey Cain’s new book nails how the volatile founder turned failure into iconic leadership."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "business",
+        "magazine"
+      ],
+      "source": "Inc.",
+      "url": "https://inc.com/jessica-stillman/before-steve-jobs-was-a-tech-icon-he-was-a-flop-bill-gates-says-this-book-explains-what-changed/91457295",
+      "image": "https://img-cdn.inc.com/image/upload/f_webp,q_auto,c_fit/vip/2026/12/bill-gates-steve-jobs-book-inc.jpg",
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.461,
+        "y": 0.163
+      },
+      "nodes": [
+        "business"
+      ]
+    },
+    {
+      "id": "mag-wired-the-dune-universe-hates-ai-weapons-we-all-should",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The ‘Dune’ Universe Hates AI Weapons. We All Should",
+      "dek": "The latest adaptation of Frank Herbert’s Dune novels— Dune: Part Three —begins with war.",
+      "body": [
+        "The latest adaptation of Frank Herbert’s Dune novels— Dune: Part Three —begins with war.",
+        "Paul Atreides (Timothée Chalamet), whose ascent to power was the crescendo of Dune: Part Two , has sent Fremen soldiers to foreign worlds to destroy his (real and perceived) enemies. It’s an explosive and bloody affair—bombs, hand-to-hand combat. Although it's set thousands of years in the future, combat in the world of Dune is very low-tech. In the film, the AI-powered tools of warfare that real-world militaries around the world are now implementing have already been outlawed for being too dangerous.",
+        "Before the events of Dune: Part Three there was, in Herbert’s imagination, something called the Butlerian Jihad. It was a revolt by humans against a technocracy powered by the machines they created to do their bidding. (People, Herbert wrote, hoped that giving their thinking over to machines would free them; it didn’t. Instead, those with the best AI had all the power. Sound familiar?) The outcome of this revolt was an intergalactic law ordaining “thou shalt not make a machine in the likeness of a human mind.”"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "tech",
+        "magazine"
+      ],
+      "source": "WIRED",
+      "url": "https://wired.com/story/dune-ai-weapons-warfare",
+      "image": "https://media.wired.com/photos/6b185250bd095ab69d2dd6bb/master/pass/What-Dune-Teaches-Us-About-AI-Warfare-Culture.jpg",
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.368,
+        "y": 0.357
+      },
+      "nodes": [
+        "tech",
+        "timothee-chalamet",
+        "dune-part-three",
+        "frank-herbert"
+      ]
+    },
+    {
+      "id": "mag-lithub-lit-hub-weekly-december-14-18-2026",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Lit Hub Weekly: December 14 – 18, 2026",
+      "dek": "Sick burn! These are the most scathing book reviews of 2026 .",
+      "body": [
+        "Sick burn! These are the most scathing book reviews of 2026 . | Book Marks",
+        "These titles might not be new, but they’re (mostly) new to us. Here are the 34 best old books we read in 2026 . | Lit Hub Reading Lists",
+        "Renate Mattar dives into Marguerite Duras’s archives and considers what was left out of The Lover . | Lit Hub Criticism"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "Lit Hub",
+      "url": "https://lithub.com/lit-hub-weekly-december-14-18-2026",
+      "image": "https://s26162.pcdn.co/wp-content/uploads/2026/12/jeanganet-768x344.jpg",
+      "added": "2026-12-20",
+      "photos": [
+        "https://s26162.pcdn.co/wp-content/uploads/2026/12/jeanganet-768x344.jpg",
+        "https://s26162.pcdn.co/wp-content/uploads/2026/12/George_Charles_Beresford_-_Virginia_Woolf_in_1902_-_Restoration.jpg"
+      ],
+      "focus": {
+        "x": 0.509,
+        "y": 0.118
+      },
+      "nodes": [
+        "books",
+        "review"
+      ]
+    },
+    {
+      "id": "mag-electriclit-electric-literature-s-most-popular-articles-of-2",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Electric Literature’s Most Popular Articles of 2026",
+      "dek": "This annual collection gathers the pieces our readers returned to most over the past 12 months, spanning interviews, reading lists, most…",
+      "body": [
+        "This annual collection gathers the pieces our readers returned to most over the past 12 months, spanning interviews, reading lists, most anticipated and best-of guides, and cultural criticism essays. Together, they form an eclectic topography of contemporary literary life, navigating questions of craft and revision , storytelling from queer voices and women of color , the indispensable vitality of small presses , prize prognostications , and the ongoing, necessary arguments about how and why we read.",
+        "Among these categories, our interviews offer a quiet wonder, operating almost like a backstage pass into the room where a book was born. Away from the polished veneer of the finished page or the public authorial persona, an interview invites us into the artist’s immediate atmosphere. Even across the distance of a screen, you begin to take in the writer’s frame: their surroundings, the cadence of their voice, the visual world they inhabit, and the subtle ways they notice what others might overlook. It is an art form built through genuine attention and presence, allowing readers to witness a mind actively grappling with ideas beyond just the explanations of a text. When I had the privilege of conducting our interview with Marlon James —guiding the conversation through 23 questions thoughtfully crafted by our Electric Literature editorial team—I felt that intimacy firsthand, seeing…"
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "Electric Literature",
+      "url": "https://electricliterature.com/electric-literatures-most-popular-articles-of-2026",
+      "image": "https://electricliterature.com/wp-content/uploads/2026/01/Kamilah_Aisha_Moon5182609.jpg",
+      "added": "2026-12-20",
+      "photos": [
+        "https://electricliterature.com/wp-content/uploads/2026/01/Kamilah_Aisha_Moon5182609.jpg",
+        "https://electricliterature.com/wp-content/uploads/2026/12/EL-TOP-STORIES-2026-Feature-Images-9.png"
+      ],
+      "buy": {
+        "https://electricliterature.com/wp-content/uploads/2026/01/Kamilah_Aisha_Moon5182609.jpg": "https://www.amazon.com/s?k=Kamilah+Aisha+Moon%2C+Salman+Rushdie%2C+and+an+Archive+of+Love+Nina+Sharma&i=stripbooks"
+      },
+      "shelf": {
+        "https://electricliterature.com/wp-content/uploads/2026/01/Kamilah_Aisha_Moon5182609.jpg": {
+          "title": "Kamilah Aisha Moon, Salman Rushdie, and an Archive of Love",
+          "author": "Nina Sharma"
+        }
+      },
+      "focus": {
+        "x": 0.644,
+        "y": 0.132
+      },
+      "nodes": [
+        "books",
+        "interview"
+      ]
+    },
+    {
+      "id": "mag-bigthink-the-most-important-question-in-physics",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The most important question in physics",
+      "dek": "A dead mouse carries exactly as many genes as a living one.",
+      "body": [
+        "A dead mouse carries exactly as many genes as a living one. So what did it lose? In 1944, Erwin Schrödinger asked what life is and guessed that heredity must be stored in an “aperiodic crystal,” the idea that pointed Watson and Crick toward DNA. His own answer to the question gets less attention. He said life is something that keeps moving long after it should have stopped.",
+        "In this episode, physicists and astrobiologists test the definitions on offer, from Aristotle’s three kinds of soul to NASA’s “self-replicating chemical system capable of Darwinian evolution.” They make the case that living things depend on rising entropy and do not fight it, that information only counts when something is flowing through it, and that today’s AI might be better described as a mimic than as a mind.",
+        "This video The most important question in physics is featured on Big Think ."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/series/the-big-think-interview/entropy-life",
+      "image": "https://bigthink.com/wp-content/uploads/2026/12/B1-Web-WIL03.jpg?quality=85&w=640",
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.485,
+        "y": 0.322
+      },
+      "nodes": [
+        "ideas",
+        "physics"
+      ]
+    },
+    {
+      "id": "mag-vox-a-surprisingly-simple-way-to-stop-the-ai-race",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "A surprisingly simple way to stop the AI race",
+      "dek": "With the dangers of AI becoming more and more glaring, polling suggests a majority of American voters now support a pause on the development of the technology.",
+      "body": [
+        "With the dangers of AI becoming more and more glaring, polling suggests a majority of American voters now support a pause on the development of the technology. But when AI researchers or everyday people advocate for a global moratorium, they’re often met with objections: China would never agree to that; America must keep racing so it stays in the lead; you can’t stop technological progress — it’s just…inevitable.",
+        "AI expert David Krueger runs an organization called Evitable — and his mission is to show that none of that is true.",
+        "This month, Krueger released the Stop AI Now (SAIN) plan , which argues that the sanest thing the world could do is to institute an immediate global moratorium on frontier AI development. Together with other leading experts, he lays out a promising way to do this: a “ hardwired pause .” The basic idea is to focus on governing the hardware itself — all the chips needed for AI training and all the factories that make the chips. Do that, and you can stop AI advancement in its tracks."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/future-perfect/515025/ai-hardwired-pause-chips-compute-nvidia",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/GettyImages-1852118357.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-20",
+      "nodes": [
+        "ideas",
+        "racing",
+        "china"
+      ]
+    },
+    {
+      "id": "mag-newyorker-what-is-luigi-mangione-a-symbol-of-now",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "What Is Luigi Mangione a Symbol of Now?",
+      "dek": "Remember Luigi Mangione ? I realize that there was a time, not so long ago, when a gal couldn’t scroll through her feed without seeing…",
+      "body": [
+        "Remember Luigi Mangione ? I realize that there was a time, not so long ago, when a gal couldn’t scroll through her feed without seeing that name, but for those of us who have gone a little fuzzy on the details, here’s a refresher: In the early-morning hours of December 4, 2024, Mangione, then twenty-six and a cum laude University of Pennsylvania graduate, stalked and shot the UnitedHealthcare C.E.O. Brian Thompson outside a Hilton hotel in midtown Manhattan, and then fled the scene as the executive lay bleeding on the sidewalk. Thompson, who was shot at around 6:45 A.M. , was pronounced dead from his wounds less than half an hour later; Mangione, who became the subject of a nationwide manhunt, evaded the authorities for five days, before he was ultimately arrested at a McDonald’s in Altoona, Pennsylvania. Afterward, he was brought into custody in New York, where he would be prosecuted in both federal and state court.",
+        "Mangione, his defense has argued, had been radicalized against the health-insurance industry by chronic back pain caused by a 2022 surfing accident. After a spinal-fusion surgery, in 2023, failed to bring him relief, his frustrations mounted over his difficulty navigating the health-care system, prompting him to plan out Thompson’s murder. In a note found on Mangione when he was detained, he had written, “Frankly, these parasites simply had it coming . . . they…"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/culture/critics-notebook/what-is-luigi-mangione-a-symbol-of-now",
+      "image": "https://media.newyorker.com/photos/6b26ce8e8157af0a4fd30f8d/master/pass/Fry:Luigi:GettyImages-2308579492.jpg",
+      "added": "2026-12-20",
+      "photos": [
+        "https://media.newyorker.com/photos/6b26ce8e8157af0a4fd30f8d/master/pass/Fry:Luigi:GettyImages-2308579492.jpg",
+        "https://media.newyorker.com/photos/5a96f494ad969403c9085901/master/w_1600,c_limit/naomi-fry-avitar.png"
+      ],
+      "focus": {
+        "x": 0.44,
+        "y": 0.273
+      },
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-atlantic-the-dangers-of-the-anti-aging-obsession",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Dangers of the Anti-Aging Obsession",
+      "dek": "This is an edition of The Wonder Reader, a newsletter in which our editors recommend a set of stories to spark your curiosity and fill you with delight.",
+      "body": [
+        "This is an edition of The Wonder Reader, a newsletter in which our editors recommend a set of stories to spark your curiosity and fill you with delight. Sign up here to get it every Saturday morning.",
+        "This week, my colleague Nancy Walecki wrote about what she calls “no-age face.” You might see a photo of a person — “their forehead is smooth, their lips are plump, their brows are lifted”—and find it impossible to tell whether they’re young or just the beneficiary of cosmetic procedures. “As plastic surgery has spread beyond wealthy, aging women, so has this face,” Nancy writes.",
+        "We’re edging closer to a society where fewer people look old. But these interventions can’t erase the realities of time’s passage. And do we really want to destroy all signs of the years we’ve lived? Today’s newsletter explores aging and what it would look like to surrender happily to getting older."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/newsletters/2026/12/anti-aging-obsession-america/689881",
+      "image": "https://cdn.theatlantic.com/thumbor/L345yKalW18vZbGyOYZ6J71W7QQ=/media/img/mt/2026/12/WRleadimage-3/original.avif",
+      "added": "2026-12-20",
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-vox-why-are-people-smuggling-eels",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Why are people smuggling eels?",
+      "dek": "This story is part of a series supported by Animal Charity Evaluators, which received a grant from EarthShare.",
+      "body": [
+        "This story is part of a series supported by Animal Charity Evaluators, which received a grant from EarthShare.",
+        "What comes to mind when you think about eels? Slippery, slimy…water-snakey?",
+        "They are actually fish. But ones that are very scientifically slippery. For example, scientists have never seen eels reproduce in the wild or in captivity."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/podcasts/515004/eel-smuggling-endangered-japanese-european-freshwater",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-549040441.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-20",
+      "photos": [
+        "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-549040441.jpg?quality=90&strip=all&crop=0,0,100,100",
+        "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-2205265008.jpg",
+        "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/DSCN2507.jpg"
+      ],
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-newyorker-wild-things-in-spring-awakening-and-hole",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Wild Things in “Spring Awakening” and “Hole!”",
+      "dek": "The legendary 2006 production of “Spring Awakening,” at the Atlantic Theatre Company, has been fetishized by its fans for two decades,…",
+      "body": [
+        "The legendary 2006 production of “Spring Awakening,” at the Atlantic Theatre Company, has been fetishized by its fans for two decades, celebrated as a rock-and-roll intervention into the terminal dorkiness of musical theatre. Written by the Gen X visionaries Steven Sater and the late Duncan Sheik, it was based on a self-published play from 1891 by the German firebrand Frank Wedekind, a provocative text subtitled “A Children’s Tragedy,” which explored themes of suicide, sadomasochism, abortion, and rape in a village in nineteenth-century Germany. Sater and Sheik distilled this dark material into an ardent antifascist indie-rock opera, full of adolescents thrashing back at a cruel school system that the fourteen-year-old antihero Melchior sums up, with revulsion, as a “parentocracy.” In their tight schoolboy suits and modest dresses, the killer ensemble—which included the baby-faced Lea Michele and Jonathan Groff—stomped, moshed, and pulled handheld microphones from their period frocks, belting out their lust, rage, and confusion to mesmeric effect. The show was a lot of things—sexy, sleek, brooding—but, crucially, it was cool.",
+        "A new version, staged at the small Studio Seaview and directed by Danya Taymor, is a dreamier, messier, and, ultimately, deeply affecting reworking of the material, but it isn’t cool, which I don’t mean as an insult. Grotty and fluidly naturalistic, it’s…"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/magazine/2027/01/04/spring-awakening-theatre-review-hole",
+      "image": "https://media.newyorker.com/photos/6b2588d9aeadba8b17fa9ed5/master/pass/r50894.jpg",
+      "added": "2026-12-20",
+      "nodes": [
+        "ideas",
+        "indie",
+        "dark"
+      ]
+    },
+    {
+      "id": "mag-wired-your-phone-now-comes-with-a-feature-to-cure-your",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Your Phone Now Comes With a Feature to Cure Your Motion Sickness",
+      "dek": "Motion sickness isn't a pleasant experience for those affected—whether in a car, on a boat, or on a train.",
+      "body": [
+        "Motion sickness isn't a pleasant experience for those affected—whether in a car, on a boat, or on a train.",
+        "The problem, which is accompanied by dizziness and nausea, is thought to be caused by a mismatch between the inner ear (which tells your body you're moving at speed) and your eyes (which report no movement if you're focusing on a book, phone screen, or car interior).",
+        "Looking out of the window or gazing at the horizon can help because it gives the brain a more consistent series of reports to deal with."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "tech",
+        "magazine",
+        "games"
+      ],
+      "source": "WIRED",
+      "url": "https://wired.com/story/your-phone-now-comes-with-a-feature-to-cure-your-motion-sickness",
+      "image": "https://media.wired.com/photos/6b25a9f9079c7c4cdf93d47a/master/pass/Gear_Your%20Phone%20Now%20Comes%20With%20a%20Feature%20to%20Cure%20Your%20Car%20Sickness-v1.jpg",
+      "added": "2026-12-20",
+      "photos": [
+        "https://media.wired.com/photos/6b25a9f9079c7c4cdf93d47a/master/pass/Gear_Your%20Phone%20Now%20Comes%20With%20a%20Feature%20to%20Cure%20Your%20Car%20Sickness-v1.jpg",
+        "https://media.wired.com/photos/6b25a97e6d7714330ed1bd18/master/w_1600,c_limit/01-ios.jpg",
+        "https://media.wired.com/photos/6b25a9bf0d5255cb6679846d/master/w_1600,c_limit/02-android.jpg"
+      ],
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-pagesix-u-qnej96chw",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Connor Wood seemed to quickly change the subject when asked about \"friends\" he made on DWTS",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Connor Wood seemed to quickly change the subject when asked about the \"friends\" he made while competing on \"Dancing with the Stars\" 👀 🎥: \"In Your Dreams with Owen Thiele\"",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/u-QnEJ96cHw",
+      "image": "https://i.ytimg.com/vi/u-QnEJ96cHw/oar2.jpg",
+      "video": {
+        "id": "u-QnEJ96cHw",
+        "kind": "short",
+        "title": "Connor Wood seemed to quickly change the subject when asked about \"friends\" he made on DWTS #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/u-QnEJ96cHw/oar2.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.412,
+        "y": 0.458
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-ft-m5outf3ymek",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Anthropic's Dario and Daniela Amodei are the FT's People of the Year – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Dario and Daniela Amodei, the siblings who have steered their company Anthropic to the forefront of the AI revolution, have been named the FT’s People of the Year.",
+        "‘We picked them because they have had, we believe, the greatest impact over the past year. Not only in terms of technological advances, but also because Anthropic went public in the biggest IPO ever,’ the FT’s editor, Roula Khalaf explains.",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/M5OUtF3Ymek",
+      "image": "https://i.ytimg.com/vi/M5OUtF3Ymek/oar2.jpg",
+      "video": {
+        "id": "M5OUtF3Ymek",
+        "kind": "short",
+        "title": "Anthropic's Dario and Daniela Amodei are the FT's People of the Year | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/M5OUtF3Ymek/oar2.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.544,
+        "y": 0.193
+      },
+      "nodes": [
+        "business",
+        "anthropic",
+        "short"
+      ]
     },
     {
       "id": "mag-pagesix-6cdk7022qo8",
@@ -9352,185 +9401,6 @@
       ]
     },
     {
-      "id": "mag-wip-cycles-of-taste",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Cycles of taste",
-      "dek": "Architectural writing from the past is often full of surprises.",
-      "body": [
-        "Architectural writing from the past is often full of surprises. For example, many writers of the nineteenth century were scathing about their own built environment, comparing it unfavorably with that of the distant past. Perhaps the most famous case was the architect AWN Pugin. Pugin wrote an extremely influential book called Contrasts , in which he juxtaposed ‘the noble edifices of the Middle Ages’ against ‘the present decay of taste’. Some of the buildings Pugin selects to exemplify this so-called ‘present decay’ are recognizably ugly to us, but most show classical buildings that strike us as rather appealing, though they apparently seemed self-evidently bad to Pugin.",
-        "Pugin was far from alone. The critic John Ruskin thought that post-Renaissance European architecture was ‘utterly devoid of all life, virtue, honorableness, or power of doing good’. In fact he was unconvinced by any architectural style from later than the thirteenth century. In France, medieval architecture was influentially championed by the novelist Victor Hugo, with the curious twist that he believed it to have been introduced by the Germanic barbarians. ‘This magnificent art produced by the Vandals has been slain by the academies’, he remarked. Meanwhile the designer William Morris prized the ‘pretty, carefully whitened houses’ of the English rural vernacular and regretted that they would soon be submerged…"
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "Works in Progress",
-      "url": "https://worksinprogress.co/issue/cycles-of-taste",
-      "image": "https://assets.worksinprogress.co/wp-content/uploads/2026/12/Love_Modern-Architecture_Feature_Image-scaled.jpg",
-      "summary": "Nineteenth-century architecture writers often despised their own built world. Pugin's Contrasts set medieval buildings against the \"present decay of taste,\" even though many of his targets look appealing to us. Ruskin, Hugo and Morris shared the disdain, which shows how much architectural taste shifts over time.",
-      "added": "2026-12-16",
-      "nodes": [
-        "ideas",
-        "opinion",
-        "design",
-        "historical",
-        "a-w-n-pugin",
-        "architecture"
-      ]
-    },
-    {
-      "id": "mag-bigthink-the-unaffordable-true-cost-of-1-million-ai-data",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "The unaffordable true cost of 1 million AI data centers in space",
-      "dek": "As 2026 nears its end, there are more objects in space, including in low-Earth orbit, than ever before.",
-      "body": [
-        "As 2026 nears its end, there are more objects in space, including in low-Earth orbit, than ever before. As of right now, there are:",
-        "over 11,000 of which are active Starlink satellites ,",
-        "along with more than 3000 dead (inactive) satellite payloads,"
-      ],
-      "date": "2026-12-16",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "Big Think",
-      "url": "https://bigthink.com/starts-with-a-bang/true-cost-million-ai-data-centers-space",
-      "image": "https://bigthink.com/wp-content/uploads/2026/12/261125-starmind2-1260x709-1.jpg?quality=85&w=640",
-      "added": "2026-12-16",
-      "photos": [
-        "https://bigthink.com/wp-content/uploads/2026/12/261125-starmind2-1260x709-1.jpg?quality=85&w=640",
-        "https://bigthink.com/wp-content/uploads/2026/12/re-entry.jpg",
-        "https://bigthink.com/wp-content/uploads/2021/10/https___specials-images.forbesimg.com_imageserve_60e680d1df98c6fcd9591b3f_A-simulation-of-the-full-network-of-Starlink-satellites-with-12-000-satellites-_960x0.jpg",
-        "https://bigthink.com/wp-content/uploads/2026/03/Debris_objects_in_low-Earth_orbit_LEO.jpg",
-        "https://bigthink.com/wp-content/uploads/2024/02/conjunction-streaming-service.jpg",
-        "https://bigthink.com/wp-content/uploads/2025/05/ISS4-3_0.jpg",
-        "https://bigthink.com/wp-content/uploads/2026/02/sts098-335-015.jpg",
-        "https://bigthink.com/wp-content/uploads/2024/02/gallery_302361_20884_5489676-e1709163915883.jpg",
-        "https://bigthink.com/wp-content/uploads/2021/10/https___specials-images.forbesimg.com_imageserve_5be0f6d34bbe6f78bda70deb_Thousands-of-human-made-objects-including-space-junk-occupy-low-and-medium-Earth_960x0.jpg",
-        "https://bigthink.com/wp-content/uploads/2021/10/https___specials-images.forbesimg.com_imageserve_577c12c8d7c6ee6a37c4485b_The-atmospheric-re-entry-of-the-ATV-1-satellite-_960x0.jpg"
-      ],
-      "nodes": [
-        "ideas",
-        "people",
-        "ai",
-        "space",
-        "science",
-        "business-news",
-        "sci-fi",
-        "orbital-data-centers"
-      ]
-    },
-    {
-      "id": "mag-newyorker-daily-cartoon-tuesday-december-15th",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Daily Cartoon: Tuesday, December 15th",
-      "dek": "A drawing that riffs on the latest news and happenings.",
-      "body": [
-        "A drawing that riffs on the latest news and happenings."
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "The New Yorker",
-      "url": "https://newyorker.com/cartoons/daily-cartoon/tuesday-december-15th-your-parents",
-      "image": "https://media.newyorker.com/cartoons/6b215818dfaa60c926264a16/master/pass/A62446.jpg",
-      "added": "2026-12-16",
-      "focus": {
-        "x": 0.675,
-        "y": 0.507
-      },
-      "nodes": [
-        "ideas",
-        "satire",
-        "comedic",
-        "politics",
-        "opinion"
-      ]
-    },
-    {
-      "id": "mag-atlantic-the-wrong-question-to-ask-about-cities",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "The Wrong Question to Ask About Cities",
-      "dek": "Some years ago, I asked the architectural historian Greg Hise what he thought made a city feel authentic.",
-      "body": [
-        "Some years ago, I asked the architectural historian Greg Hise what he thought made a city feel authentic. At the time, I was working on a book about Los Angeles, which—with the possible exception of Las Vegas, where Hise was a professor—is the American metropolis most often dismissed by critics as inorganic. Hise, however, resisted any distinction between the real and the fake. “The organic city we admire so much in places like New York is itself an invention,” he told me. “The city we take for granted was built.” His idea was “to get away from this kind of binary thinking.”",
-        "The Imperfect City , Paul Goldberger’s new book about what makes cities work, is in the business of exploding all kinds of false binaries—not just realness versus fakery, but also design versus serendipity. Goldberger, a former architecture critic at The New York Times and The New Yorker , uses case studies of several global cities, including Los Angeles and New York, to frame a capacious vision of the urban landscape as a place where different values and approaches intersect. “Has any neighborhood in New York, or the city itself, ever felt entirely natural?” he asks. “Every piece of urban architecture is, to some degree or another, possessed of artifice.” Goldberger, who received a Pulitzer Prize in 1984, has written or collaborated on 16 previous books. The most effective aspect of this new work is the…"
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "The Atlantic",
-      "url": "https://theatlantic.com/books/2026/12/paul-goldberger-what-makes-cities-work-book-review/689776",
-      "image": "https://cdn.theatlantic.com/thumbor/uY7iRplWwm8ZAZSOPWGb_IDYNY8=/media/img/mt/2026/12/2026_12_09_The_Productive_Chaos_of_Cities_David_Ulin_1/original.jpg",
-      "summary": "Reviewing Paul Goldberger's The Imperfect City, the piece argues that asking whether a city is authentic or fake is the wrong question. Goldberger uses cases like Los Angeles and New York to dissolve such binaries, including design versus serendipity, and insists every urban place carries some artifice.",
-      "added": "2026-12-16",
-      "nodes": [
-        "ideas",
-        "urban",
-        "opinion",
-        "design",
-        "greg-hise",
-        "los-angeles"
-      ]
-    },
-    {
-      "id": "mag-popmech-the-7-best-xbox-controllers-for-every-kind-of-pl",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "The 7 Best Xbox Controllers for Every Kind of Player",
-      "dek": "After playing platformers, RPGs, and fighters, these pads stood out from the rest.",
-      "body": [
-        "After playing platformers, RPGs, and fighters, these pads stood out from the rest.",
-        "Gear-obsessed editors choose every product we review. We may earn commission if you buy from a link. Why Trust Us?",
-        "Xbox controllers are better now than they have ever been. The gamepad that comes with a Series X or Series S is one of the best around, and if you want something different, you are picking from a deep field of strong options. Brands like 8BitDo, Razer, and GameSir all make Xbox pads worth owning, so it is hard to end up with a bad one."
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "tech",
-        "magazine",
-        "games"
-      ],
-      "source": "Popular Mechanics",
-      "url": "https://popularmechanics.com/technology/g37282048/best-xbox-controllers",
-      "image": "https://hips.hearstapps.com/hmg-prod/images/xbox-controllers-0039-6579d55566053.jpg",
-      "summary": "Popular Mechanics picks seven Xbox controllers after testing them on platformers, RPGs and fighters. Its premise is that the pad bundled with the Series X or S is already among the best, and that makers like 8BitDo, Razer and GameSir offer strong alternatives, so a bad choice is hard.",
-      "added": "2026-12-16",
-      "photos": [
-        "https://hips.hearstapps.com/hmg-prod/images/xbox-controllers-0039-6579d55566053.jpg",
-        "https://hips.hearstapps.com/hmg-prod/images/6c1a7a29-d235-41c2-abf9-ba8f23c56cd3.jpg?resize=1600:*"
-      ],
-      "nodes": [
-        "tech",
-        "review",
-        "xbox-series",
-        "console",
-        "8bitdo",
-        "razer",
-        "gift-guide",
-        "platformer",
-        "brand"
-      ]
-    },
-    {
       "id": "mag-variety-uiyohk1n4ya",
       "franchise": "magz",
       "kind": "article",
@@ -9992,127 +9862,6 @@
       ]
     },
     {
-      "id": "mag-popmech-the-7-best-portable-monitors-for-working-and-gam",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "The 7 Best Portable Monitors for Working and Gaming on the Go",
-      "dek": "These models can elevate your mobile setup by adding extra screen space for work, gaming, and more.",
-      "body": [
-        "These models can elevate your mobile setup by adding extra screen space for work, gaming, and more.",
-        "Gear-obsessed editors choose every product we review. We may earn commission if you buy from a link. Why Trust Us?",
-        "If you need an extra screen for your laptop or tablet while on the move, or something more compact than a full-size desktop , a portable monitor is guaranteed to help. With a display that's the same size as that of a laptop, such a gadget gives you a dual-screen workstation anywhere. A portable monitor is also great for streaming content and gaming in scenarios when a TV screen isn't convenient."
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "tech",
-        "magazine",
-        "games"
-      ],
-      "source": "Popular Mechanics",
-      "url": "https://popularmechanics.com/technology/g38006381/best-portable-monitors",
-      "image": "https://hips.hearstapps.com/hmg-prod/images/arzopa-portable-monitor-0053-6489d98a8d475.jpg",
-      "summary": "A portable monitor can turn a laptop or tablet into a dual-screen workstation wherever you are, with a display about the size of a laptop's. Popular Mechanics' editors pick seven models for working on the move, and for streaming and gaming when a TV isn't convenient.",
-      "added": "2026-12-15",
-      "photos": [
-        "https://hips.hearstapps.com/hmg-prod/images/arzopa-portable-monitor-0053-6489d98a8d475.jpg",
-        "https://hips.hearstapps.com/hmg-prod/images/6c1a7a29-d235-41c2-abf9-ba8f23c56cd3.jpg?resize=1600:*"
-      ],
-      "nodes": [
-        "tech",
-        "review",
-        "pc",
-        "switch",
-        "trend",
-        "short",
-        "mobile",
-        "space"
-      ]
-    },
-    {
-      "id": "mag-verge-grand-theft-auto-vi-on-ps5-is-discounted-for-the",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Grand Theft Auto VI on PS5 is discounted for the first time",
-      "dek": "Own a PlayStation 5 but somehow don’t already have a copy of Grand Theft Auto VI ?",
-      "body": [
-        "Own a PlayStation 5 but somehow don’t already have a copy of Grand Theft Auto VI ? I know the spot on the venn diagram — small as it may be — is real, and this Woot deal is for people in that little sliver. The retailer is offering digital codes of the standard PS5 version for $69.99, which is $10 off the usual price at every other store.",
-        "While it’s technically possible to buy Grand Theft Auto VI in stores with a physical case, all that’s included in the box is a digital code. As for the Woot deal, you won’t even get the case, just the code. The code you’ll be able to redeem on the PlayStation Store will arrive within a confirmation email (within one to two business days) from Woot in the form of a tracking number. I repeat: The tracking number is the redemption code. Weird, but seems pretty straightforward.",
-        "Grand Theft Auto VI is the biggest game launch of all time, selling millions in preorders , and being one of the major factors behind the modern consoles selling out almost everywhere. Beyond its sales figures, the game is a hit, delivering experiences that go well beyond what the franchise was known best for. Sure, you can rob banks, steal cars, and race, but there’s a lot of heart in the latest game, as well. Jason and Lucia are memorable protagonists, with great performances, interesting backstories, and…"
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "tech",
-        "magazine",
-        "games",
-        "favourite"
-      ],
-      "source": "The Verge",
-      "url": "https://theverge.com/gadgets/1056874/grand-theft-auto-vi-6-gta-playstation-5-ps5-deal-sale",
-      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/07/Lucia_Caminos_03.jpg?quality=90&strip=all&crop=0,0,100,100",
-      "summary": "Woot is selling the standard PS5 version of Grand Theft Auto VI for $69.99, $10 below the price everywhere else, the first discount on the game. The catch: you get a digital code only, and it arrives as a tracking number in a confirmation email within one to two business days.",
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.337,
-        "y": 0.116
-      },
-      "nodes": [
-        "tech",
-        "gta-6",
-        "ps5",
-        "business-news",
-        "crime",
-        "open-world"
-      ]
-    },
-    {
-      "id": "mag-gq-the-15-video-games-that-deserve-a-remake-asap",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "The 15 Video Games That Deserve a Remake ASAP",
-      "dek": "2026 was a big year for video games. There was, of course, the release of Grand Theft Auto VI , reviving Rockstar's Vice City and sending gamers into a frenzy.",
-      "body": [
-        "2026 was a big year for video games. There was, of course, the release of Grand Theft Auto VI , reviving Rockstar's Vice City and sending gamers into a frenzy. But there was also a slew of remakes, spearheaded by the Nintendo Switch 2 release of The Legend of Zelda: Ocarina of Time and, earlier in the year, Halo: Campaign Evolved , an ode to the chaotic gameplay of the 2001 original. That got GQ editors reminiscing on the video games of our youths, several of which—from Final Fantasy and Dark Souls to Kingdom Hearts and Jet Set Radio —are due for remakes of their own.",
-        "Kingdom Hearts is a triumph of experimentation and creative talent. I mean, who else at Disney is gonna throw Mickey in such a sick outfit ? Tetsuya Nomura and the team smashed together Disney animation with Final Fantasy styling, and somehow they landed on a weirdly brilliant combo of striking art and one of the best soundtracks in gaming. Kingdom Hearts has a very emotional, albeit notoriously confusing, story, but if you can suspend a little disbelief, there's a lot of magic in this series. As we approach the release of Kingdom Hearts 4 later next year, there’s a chance that a Kingdom Hearts 1 remake with all of the modern bells and whistles (and zippers and belts ) could happen in the near future. Here’s to hoping, at least. — Chris Panicker",
-        "Final Fantasy 8 gets a bad rap. Next to FF7’s genre-defining…"
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "style",
-        "magazine",
-        "games"
-      ],
-      "source": "GQ",
-      "url": "https://gq.com/story/video-games-remake-list",
-      "image": "https://media.gq.com/photos/6b20583412157035523f3991/master/pass/Video%20Games%202027%20copy.jpg",
-      "summary": "After a 2026 that brought Grand Theft Auto VI and a run of remakes, including Halo: Campaign Evolved and Ocarina of Time on Switch 2, GQ's editors name 15 games from their youth that deserve the same treatment. Kingdom Hearts, Final Fantasy 8, Dark Souls and Jet Set Radio are among them.",
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.578,
-        "y": 0.079
-      },
-      "nodes": [
-        "style",
-        "opinion",
-        "trend",
-        "remake",
-        "halo",
-        "gta-6",
-        "rpg",
-        "action-rpg",
-        "soulslike",
-        "switch-2",
-        "fantasy",
-        "switch",
-        "dark"
-      ]
-    },
-    {
       "id": "mag-verge-4bwygu_f8is",
       "franchise": "magz",
       "kind": "article",
@@ -10148,612 +9897,6 @@
         "tech",
         "short",
         "trend"
-      ]
-    },
-    {
-      "id": "mag-ft-ebi4kszitka",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Pipeline Politics: Canada's oil and Trump's trade war – FT Film",
-      "dek": "Canada wants to become an energy superpower, but it lacks the pipelines to get more of its oil to global markets.",
-      "body": [
-        "Canada has ambitions to become an energy superpower but lacks the pipeline infrastructure to get more of its oil to global markets. With its biggest customer, the US, now embroiled in a trade war with Canada, the FT's Ilya Gridneff investigates the politics, economics and environmental costs of Alberta's bid to double oil production",
-        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
-        "That is Financial Times's own description of the video."
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "business",
-        "video",
-        "explainer"
-      ],
-      "source": "Financial Times",
-      "url": "https://www.youtube.com/watch?v=Ebi4kSzitKA",
-      "image": "https://i.ytimg.com/vi/Ebi4kSzitKA/maxresdefault.jpg",
-      "video": {
-        "id": "Ebi4kSzitKA",
-        "kind": "video",
-        "title": "Pipeline Politics: Canada's oil and Trump's trade war | FT Film",
-        "by": "Financial Times",
-        "thumb": "https://i.ytimg.com/vi/Ebi4kSzitKA/maxresdefault.jpg"
-      },
-      "about": "Canada wants to become an energy superpower, but it lacks the pipelines to get more of its oil to global markets. The FT's Ilya Gridneff examines Alberta's bid to double oil production. The film weighs the politics, economics and environmental costs of that plan. It asks how it fits with a trade war between Canada and the US, its biggest customer.",
-      "added": "2026-12-15",
-      "nodes": [
-        "business",
-        "business-news",
-        "politics",
-        "donald-trump",
-        "oil-pipelines",
-        "climate-costs",
-        "documentary"
-      ]
-    },
-    {
-      "id": "mag-insideedition-1nj4uj7tuyk",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Entire Police Department Resigns After Outrage Over Grandmother's Tasing",
-      "dek": "A police officer in Howe, Oklahoma, was filmed tasing a 70-year-old grandmother during a traffic stop.",
-      "body": [
-        "Shocking video shows a police officer tasing a 70-year-old grandmother during a traffic stop in Howe, Oklahoma. The video sparked such an intense backlash, the entire police department resigned. The sheriff's office from a nearby town is handling Howe's emergency calls for now. Inside Edition's Steven Fabian reports.",
-        "That is Inside Edition's own description of the video."
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "culture",
-        "video"
-      ],
-      "source": "Inside Edition",
-      "url": "https://www.youtube.com/watch?v=1Nj4Uj7tUYk",
-      "image": "https://i.ytimg.com/vi/1Nj4Uj7tUYk/maxresdefault.jpg",
-      "video": {
-        "id": "1Nj4Uj7tUYk",
-        "kind": "video",
-        "title": "Entire Police Department Resigns After Outrage Over Grandmother's Tasing",
-        "by": "Inside Edition",
-        "thumb": "https://i.ytimg.com/vi/1Nj4Uj7tUYk/maxresdefault.jpg"
-      },
-      "about": "A police officer in Howe, Oklahoma, was filmed tasing a 70-year-old grandmother during a traffic stop. The video caused such backlash that the entire police department resigned. For now, the sheriff's office from a nearby town is handling Howe's emergency calls. Inside Edition's Steven Fabian reports.",
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.146,
-        "y": 0.359
-      },
-      "nodes": [
-        "culture",
-        "crime",
-        "politics",
-        "grim",
-        "police-brutality",
-        "urban"
-      ]
-    },
-    {
-      "id": "mag-cosmo-u5m1ay77cxy",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Can Slushy Noobz Spot the $60 vs. $190 Gaming Controller? – Expensive Taste Test – Cosmopolitan",
-      "dek": "Gamers Hamzah and Martin of Slushy Noobz try to guess which product is the expensive one across eight rounds.",
-      "body": [
-        "\"Can two gamers tell cheap from expensive? 💸 Hamzah and Martin of Slushy Noobz take on Cosmo's Expensive Taste Test, guessing which product costs more across eight rounds: gaming controllers, kitten heels, wigs, ski goggles, lotion, maple syrup, potato chips, and blueberry juice.",
-        "🎮 Check out Slushy Noobz and their podcast, Out of Character!",
-        "That is Cosmopolitan's own description of the video."
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "style",
-        "video"
-      ],
-      "source": "Cosmopolitan",
-      "url": "https://www.youtube.com/watch?v=U5M1Ay77cxY",
-      "image": "https://i.ytimg.com/vi/U5M1Ay77cxY/maxresdefault.jpg",
-      "video": {
-        "id": "U5M1Ay77cxY",
-        "kind": "video",
-        "title": "Can Slushy Noobz Spot the $60 vs. $190 Gaming Controller? | Expensive Taste Test | Cosmopolitan",
-        "by": "Cosmopolitan",
-        "thumb": "https://i.ytimg.com/vi/U5M1Ay77cxY/maxresdefault.jpg"
-      },
-      "about": "Gamers Hamzah and Martin of Slushy Noobz try to guess which product is the expensive one across eight rounds. The items are gaming controllers, kitten heels, wigs, ski goggles, lotion, maple syrup, potato chips and blueberry juice. The video ends with a final score showing whether they have expensive taste.",
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.525,
-        "y": 0.192
-      },
-      "nodes": [
-        "style",
-        "comedic",
-        "fashion",
-        "slushy-noobz",
-        "comedians",
-        "interview",
-        "short"
-      ]
-    },
-    {
-      "id": "mag-pagesix-dsjzpbkamdq",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Robert Downey Jr. speaks out on 'Avengers: Doomsday' cast: 'A class reunion'",
-      "dek": "Robert Downey Jr. talks about the cast of \"Avengers: Doomsday\" at a recent press event.",
-      "body": [
-        "Robert Downey Jr. spoke about \"Avengers: Doomsday\" at a recent press event. \"I knew we'd eventually find ourselves having a class reunion,\" the actor said. The comments come after a clip began circulating online from the Marvel film’s premiere in London on December 7. Downey Jr.’s interaction with his co-star Simu Liu raised eyebrows.",
-        "The “Iron Man” actor hugs actress Kathryn Newton, who’s standing next to Liu on the red carpet, and then skips over Liu to embrace Sebastian Stan, who’s standing directly to the right of Liu. A source told Page Six there is “no drama whatsoever” between the two.",
-        "That is Page Six's own description of the video."
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "culture",
-        "video"
-      ],
-      "source": "Page Six",
-      "url": "https://www.youtube.com/watch?v=dsjzpbkaMDQ",
-      "image": "https://i.ytimg.com/vi/dsjzpbkaMDQ/maxresdefault.jpg",
-      "video": {
-        "id": "dsjzpbkaMDQ",
-        "kind": "video",
-        "title": "Robert Downey Jr. speaks out on 'Avengers: Doomsday' cast: 'A class reunion'",
-        "by": "Page Six",
-        "thumb": "https://i.ytimg.com/vi/dsjzpbkaMDQ/maxresdefault.jpg"
-      },
-      "about": "Robert Downey Jr. talks about the cast of \"Avengers: Doomsday\" at a recent press event. He says he knew they would eventually end up having a class reunion. His comments follow a clip from the December 7 London premiere, in which he hugged Kathryn Newton and Sebastian Stan but skipped over Simu Liu. A source says there is no drama between the two.",
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.274,
-        "y": 0.179
-      },
-      "nodes": [
-        "culture",
-        "avengers-doomsday",
-        "superhero",
-        "robert-downey-jr",
-        "sebastian-stan",
-        "celebrity-gossip",
-        "comedic"
-      ]
-    },
-    {
-      "id": "mag-vanityfair-fb32-vpqbug",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "'Dune: Part Three' Cast Test How Well They Know Each Other – Vanity Fair",
-      "dek": "The cast of Dune: Part Three plays a quiz to see who knows the others best.",
-      "body": [
-        "Timothée Chalamet, Zendaya, Florence Pugh, Robert Pattinson, Anya Taylor-Joy, and Jason Momoa put their knowledge to the test! In this episode of Vanity Fair’s Quiz Show, the cast of Dune: Part Three goes head-to-head in a battle to see who knows the most about one another. Watch as the stars tackle questions, reveal surprising answers, and find out who comes out on top.",
-        "ABOUT VANITY FAIR: Arts and entertainment, business and media, politics, and world affairs—Vanity Fair’s features and exclusive videos capture the people, places, and ideas that define modern culture.",
-        "That is Vanity Fair's own description of the video."
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "culture",
-        "video"
-      ],
-      "source": "Vanity Fair",
-      "url": "https://www.youtube.com/watch?v=fb32-VpqBUg",
-      "image": "https://i.ytimg.com/vi/fb32-VpqBUg/maxresdefault.jpg",
-      "video": {
-        "id": "fb32-VpqBUg",
-        "kind": "video",
-        "title": "'Dune: Part Three' Cast Test How Well They Know Each Other | Vanity Fair",
-        "by": "Vanity Fair",
-        "thumb": "https://i.ytimg.com/vi/fb32-VpqBUg/maxresdefault.jpg"
-      },
-      "about": "The cast of Dune: Part Three plays a quiz to see who knows the others best. Timothée Chalamet, Zendaya, Florence Pugh, Robert Pattinson, Anya Taylor-Joy and Jason Momoa answer questions about one another. Some of the answers surprise them, and one of them comes out on top.",
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.214,
-        "y": 0.198
-      },
-      "nodes": [
-        "culture",
-        "dune-part-three",
-        "sci-fi",
-        "timothee-chalamet",
-        "zendaya",
-        "florence-pugh",
-        "anya-taylor-joy",
-        "reality-competition",
-        "comedic",
-        "celebrity-gossip",
-        "politics"
-      ]
-    },
-    {
-      "id": "mag-a16z--ucrbie1mu0",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Reid Hoffman on How AI Will Reach the Rest of the Economy",
-      "dek": "Investor and entrepreneur Reid Hoffman argues that AI's transformation will arrive unevenly rather than all at once.",
-      "body": [
-        "AI is making coding, experimentation, and company building dramatically cheaper, but Reid Hoffman argues that the transformation will arrive unevenly rather than all at once.",
-        "Erik Torenberg and Josh Elman sit down with Hoffman to revisit what changed in AI over the past year, from the explosion of coding agents to the slower adoption of agentic workflows across the rest of the economy.",
-        "That is a16z's own description of the video."
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "tech",
-        "video"
-      ],
-      "source": "a16z",
-      "url": "https://www.youtube.com/watch?v=-UcrbIE1Mu0",
-      "image": "https://i.ytimg.com/vi/-UcrbIE1Mu0/maxresdefault.jpg",
-      "video": {
-        "id": "-UcrbIE1Mu0",
-        "kind": "video",
-        "title": "Reid Hoffman on How AI Will Reach the Rest of the Economy",
-        "by": "a16z",
-        "thumb": "https://i.ytimg.com/vi/-UcrbIE1Mu0/maxresdefault.jpg"
-      },
-      "about": "Investor and entrepreneur Reid Hoffman argues that AI's transformation will arrive unevenly rather than all at once. Coding has changed fastest, while agentic workflows have spread more slowly through the rest of the economy. He says AI-native companies may need to reinvent whole processes instead of bolting new tools onto old ones. He believes young people who opt out of AI are making a serious mistake. He sees agency, not resistance, as the better response to the transition.",
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.728,
-        "y": 0.283
-      },
-      "nodes": [
-        "tech",
-        "reid-hoffman",
-        "ai",
-        "business-news",
-        "interview",
-        "opinion",
-        "coding-agents"
-      ]
-    },
-    {
-      "id": "mag-elle-the-audiobooks-that-defined-2026",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "The Audiobooks That Defined 2026",
-      "dek": "2026 has been an excellent year in books, no matter if you prefer gossipy celebrity memoirs, sweeping historical fiction, or emotional, all-consuming love stories.",
-      "body": [
-        "2026 has been an excellent year in books, no matter if you prefer gossipy celebrity memoirs, sweeping historical fiction, or emotional, all-consuming love stories. It’s been the type of literary year in which the breadth of worthy titles is so vast, even the most seasoned readers haven’t been able to get to all of the year’s buzziest books.",
-        "While there’s nothing lovelier than bringing your current book with you everywhere, sometimes practicality—or your hopelessly tiny but on-trend bag—takes priority, which is why I like to turn to audiobooks for on-the-go reading. Me? I’m known to even squeeze in a chapter while waiting at baggage claim.",
-        "Should you be interested in dabbling with audiobooks yourself, Audible , Amazon’s in-house audiobook platform, is making a compelling case with its year-end deal. Now through January 3, you can score four months of Audible’s Standard plan, which earns you one audiobook credit per cycle, for just $0.99 a month. Plus, Audible is sweetening the deal, giving new subscribers a $20 credit to spend on additional audiobooks."
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "style",
-        "magazine"
-      ],
-      "source": "ELLE",
-      "url": "https://elle.com/culture/books/a74676571/audible-best-audiobooks-2026",
-      "image": "https://hips.hearstapps.com/hmg-prod/images/9457ffca-5c61-4769-83b4-16987ff28f0c.jpeg",
-      "summary": "Audiobooks suit readers who want to squeeze in a chapter on the go, and Audible has a year-end offer. Through January 3, new subscribers get four months of the Standard plan, one credit per cycle, for $0.99 a month, plus a $20 credit.",
-      "added": "2026-12-15",
-      "photos": [
-        "https://hips.hearstapps.com/hmg-prod/images/9457ffca-5c61-4769-83b4-16987ff28f0c.jpeg",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/4a562981-a83f-4491-b698-178a9168e6c2/7e795df7-31cb-4928-9575-9851c044e408.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/39b21e18-5f13-40e1-95c9-0732c625b5b4/d4aab20f-40a0-45e2-bca6-41145fd62df4.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/f5af7619-00ab-4aa3-88da-947150361011/12ece147-e3a1-4621-b6c2-046e1db7e531.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/b0952db7-a8ad-4142-8920-d48446f17880/99576b6f-3da3-48a3-9ce5-378016413982.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/b711ef18-6073-4ee9-9143-8d78dd154e98/c5f2e011-756d-4294-9482-13eb50dee68d.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/031365df-cdbe-4ac3-88c6-e07588f1888e/db442ca5-0beb-487a-a23d-14e42a49ad44.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/a2d82b89-d466-435e-aa14-73955b6d5fae/73812ecb-b87d-46fb-9811-6ae61d51457f.jpg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/91f56aea-e48c-478a-ba69-f77e52864b4c/5339fc81-a0a1-4603-945d-4ef5f83b47b3.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/00ac2152-8e20-4311-abe0-18494d9b84dc/8c70f5cd-ceb4-4cc9-91a9-43278cb03800.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/e6a7b925-93f9-49ae-8f34-947c45efe664/3b5b604e-eb1f-4206-9e04-a69514d299fb.jpg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/421c9daf-7bb9-4259-9f50-7f843f1431be/12254f88-897c-49f6-890c-1a09f7e16a7d.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/843e8c88-18bf-4078-b898-8a385eb2325a/27fef6dc-1fb1-4ea2-9e53-eb960547f6fe.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/61a17664-9a55-4990-94b4-d6fe29e0559c/c75a0ff2-42ca-4b2c-8be2-28e920376299.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/28c7e901-a023-4868-a273-b2a8efdc2082/5209a13a-b0ef-444c-a7f2-08caf227fc02.jpg?resize=1600:*",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/2478e8a2-e423-4c50-842c-b71d0eca9e1b/aa4c36ac-8cfd-48aa-bd4b-6c9681812d60.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/vidthumb/5b4c05f1-9c0c-4f97-9681-ae5c85681a99/thumb_1920x1080.0000001.jpg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/136855f6-db8f-44ab-97f8-2648204c3cdb.jpeg?resize=1600:*"
-      ],
-      "buy": {
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/4a562981-a83f-4491-b698-178a9168e6c2/7e795df7-31cb-4928-9575-9851c044e408.jpeg?resize=1600:*": "https://www.amazon.com/s?k=American+Hagwon+Min+Jin+Lee&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/39b21e18-5f13-40e1-95c9-0732c625b5b4/d4aab20f-40a0-45e2-bca6-41145fd62df4.jpeg?resize=1600:*": "https://www.amazon.com/s?k=And+Now%2C+Back+to+You+B.+K+Borison&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/f5af7619-00ab-4aa3-88da-947150361011/12ece147-e3a1-4621-b6c2-046e1db7e531.jpeg?resize=1600:*": "https://www.amazon.com/s?k=Big+Little+Truths+Liane+Moriarty&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/b0952db7-a8ad-4142-8920-d48446f17880/99576b6f-3da3-48a3-9ce5-378016413982.jpeg?resize=1600:*": "https://www.amazon.com/s?k=Daddy+Issues+Sofia+Franklyn&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/b711ef18-6073-4ee9-9143-8d78dd154e98/c5f2e011-756d-4294-9482-13eb50dee68d.jpeg?resize=1600:*": "https://www.amazon.com/s?k=Famesick+Lena+Dunham&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/031365df-cdbe-4ac3-88c6-e07588f1888e/db442ca5-0beb-487a-a23d-14e42a49ad44.jpeg?resize=1600:*": "https://www.amazon.com/s?k=Fruit+Fly+Josh+Silver&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/a2d82b89-d466-435e-aa14-73955b6d5fae/73812ecb-b87d-46fb-9811-6ae61d51457f.jpg?resize=1600:*": "https://www.amazon.com/s?k=Good+People+Patmeena+Sabit&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/91f56aea-e48c-478a-ba69-f77e52864b4c/5339fc81-a0a1-4603-945d-4ef5f83b47b3.jpeg?resize=1600:*": "https://www.amazon.com/s?k=Hollywood%2C+Ending+John+Green&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/00ac2152-8e20-4311-abe0-18494d9b84dc/8c70f5cd-ceb4-4cc9-91a9-43278cb03800.jpeg?resize=1600:*": "https://www.amazon.com/s?k=Kin+Tayari+Jones&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/e6a7b925-93f9-49ae-8f34-947c45efe664/3b5b604e-eb1f-4206-9e04-a69514d299fb.jpg?resize=1600:*": "https://www.amazon.com/s?k=Strangers+Belle+Burden&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/421c9daf-7bb9-4259-9f50-7f843f1431be/12254f88-897c-49f6-890c-1a09f7e16a7d.jpeg?resize=1600:*": "https://www.amazon.com/s?k=The+Calamity+Club+Kathryn+Stockett&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/843e8c88-18bf-4078-b898-8a385eb2325a/27fef6dc-1fb1-4ea2-9e53-eb960547f6fe.jpeg?resize=1600:*": "https://www.amazon.com/s?k=The+True+Confessions+of+First+Lady+Freeman+Deesha+Philyaw&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/61a17664-9a55-4990-94b4-d6fe29e0559c/c75a0ff2-42ca-4b2c-8be2-28e920376299.jpeg?resize=1600:*": "https://www.amazon.com/s?k=Victorious+V.E.+Schwab&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/28c7e901-a023-4868-a273-b2a8efdc2082/5209a13a-b0ef-444c-a7f2-08caf227fc02.jpg?resize=1600:*": "https://www.amazon.com/s?k=Whistler+Ann+Patchett&i=stripbooks",
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/2478e8a2-e423-4c50-842c-b71d0eca9e1b/aa4c36ac-8cfd-48aa-bd4b-6c9681812d60.jpeg?resize=1600:*": "https://www.amazon.com/s?k=Yesteryear+Caro+Claire+Burke&i=stripbooks"
-      },
-      "shelf": {
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/4a562981-a83f-4491-b698-178a9168e6c2/7e795df7-31cb-4928-9575-9851c044e408.jpeg?resize=1600:*": {
-          "title": "American Hagwon",
-          "author": "Min Jin Lee"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/39b21e18-5f13-40e1-95c9-0732c625b5b4/d4aab20f-40a0-45e2-bca6-41145fd62df4.jpeg?resize=1600:*": {
-          "title": "And Now, Back to You",
-          "author": "B. K Borison"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/f5af7619-00ab-4aa3-88da-947150361011/12ece147-e3a1-4621-b6c2-046e1db7e531.jpeg?resize=1600:*": {
-          "title": "Big Little Truths",
-          "author": "Liane Moriarty"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/b0952db7-a8ad-4142-8920-d48446f17880/99576b6f-3da3-48a3-9ce5-378016413982.jpeg?resize=1600:*": {
-          "title": "Daddy Issues",
-          "author": "Sofia Franklyn"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/b711ef18-6073-4ee9-9143-8d78dd154e98/c5f2e011-756d-4294-9482-13eb50dee68d.jpeg?resize=1600:*": {
-          "title": "Famesick",
-          "author": "Lena Dunham"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/031365df-cdbe-4ac3-88c6-e07588f1888e/db442ca5-0beb-487a-a23d-14e42a49ad44.jpeg?resize=1600:*": {
-          "title": "Fruit Fly",
-          "author": "Josh Silver"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/a2d82b89-d466-435e-aa14-73955b6d5fae/73812ecb-b87d-46fb-9811-6ae61d51457f.jpg?resize=1600:*": {
-          "title": "Good People",
-          "author": "Patmeena Sabit"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/91f56aea-e48c-478a-ba69-f77e52864b4c/5339fc81-a0a1-4603-945d-4ef5f83b47b3.jpeg?resize=1600:*": {
-          "title": "Hollywood, Ending",
-          "author": "John Green"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/00ac2152-8e20-4311-abe0-18494d9b84dc/8c70f5cd-ceb4-4cc9-91a9-43278cb03800.jpeg?resize=1600:*": {
-          "title": "Kin",
-          "author": "Tayari Jones"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/e6a7b925-93f9-49ae-8f34-947c45efe664/3b5b604e-eb1f-4206-9e04-a69514d299fb.jpg?resize=1600:*": {
-          "title": "Strangers",
-          "author": "Belle Burden"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/421c9daf-7bb9-4259-9f50-7f843f1431be/12254f88-897c-49f6-890c-1a09f7e16a7d.jpeg?resize=1600:*": {
-          "title": "The Calamity Club",
-          "author": "Kathryn Stockett"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/843e8c88-18bf-4078-b898-8a385eb2325a/27fef6dc-1fb1-4ea2-9e53-eb960547f6fe.jpeg?resize=1600:*": {
-          "title": "The True Confessions of First Lady Freeman",
-          "author": "Deesha Philyaw"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/61a17664-9a55-4990-94b4-d6fe29e0559c/c75a0ff2-42ca-4b2c-8be2-28e920376299.jpeg?resize=1600:*": {
-          "title": "Victorious",
-          "author": "V.E. Schwab"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/28c7e901-a023-4868-a273-b2a8efdc2082/5209a13a-b0ef-444c-a7f2-08caf227fc02.jpg?resize=1600:*": {
-          "title": "Whistler",
-          "author": "Ann Patchett"
-        },
-        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/2478e8a2-e423-4c50-842c-b71d0eca9e1b/aa4c36ac-8cfd-48aa-bd4b-6c9681812d60.jpeg?resize=1600:*": {
-          "title": "Yesteryear",
-          "author": "Caro Claire Burke"
-        }
-      },
-      "focus": {
-        "x": 0.457,
-        "y": 0.197
-      },
-      "nodes": [
-        "style",
-        "people",
-        "book-roundup",
-        "romance",
-        "historical",
-        "audiobooks",
-        "celebrity-gossip",
-        "cozy",
-        "trend"
-      ]
-    },
-    {
-      "id": "mag-bazaar-in-the-age-of-ai-how-can-anyone-trust-that-a-nov",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "In the Age of AI, How Can Anyone Trust That a Novel Is \"Real\"?",
-      "dek": "Every product on this page was chosen by a Harper's BAZAAR editor.",
-      "body": [
-        "Every product on this page was chosen by a Harper's BAZAAR editor. We may earn commission on some of the items you choose to buy.",
-        "Editors, agents, and writers weigh in on the publishing industry's sudden legitimacy crisis",
-        "Imagine finally selling your debut novel. You’ve spent months, sometimes years, carefully constructing your manuscript, writing multiple drafts, reorganizing chapters, and rewriting lines of prose. You’ve got the agent. There is film and TV interest. Other countries are paying attention to your work. Then, in a flash, it evaporates because, unbeknownst to you, your book was uploaded to AI-detection software and your writing was flagged as AI-assisted. This is the reality that authors face in today’s publishing landscape."
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "style",
-        "magazine"
-      ],
-      "source": "Harper's BAZAAR",
-      "url": "https://harpersbazaar.com/culture/art-books-music/a74653072/novels-ai",
-      "image": "https://hips.hearstapps.com/hmg-prod/images/a414849f-4e69-4bf1-b673-5f5f07acb5c8.gif",
-      "summary": "Publishing is facing a legitimacy crisis over AI detection. Editors, agents and writers describe a debut novelist with an agent and film and TV interest who loses it all when software flags the manuscript as AI-assisted, a scenario the piece says authors now face.",
-      "added": "2026-12-15",
-      "photos": [
-        "https://hips.hearstapps.com/hmg-prod/images/a414849f-4e69-4bf1-b673-5f5f07acb5c8.gif",
-        "https://hips.hearstapps.com/hmg-prod/images/0f244af3-e72c-4833-8e70-5df2b792521a.png?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/79902f85-f811-4096-a0f0-f4289b58a093.jpg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/10804910-3556-453d-b8f4-26ddad98c694.jpg?resize=1600:*"
-      ],
-      "nodes": [
-        "style",
-        "ai",
-        "opinion",
-        "book-roundup",
-        "publishing-industry",
-        "tense"
-      ]
-    },
-    {
-      "id": "mag-bazaar-zendaya-wears-archival-iris-van-herpen-couture-a",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Zendaya Wears Archival Iris Van Herpen Couture and Woven Blade Boots",
-      "dek": "It turns out that if you look hard enough, you can find a Dune-coded outfit anywhere.",
-      "body": [
-        "It turns out that if you look hard enough, you can find a Dune-coded outfit anywhere. On their latest method dressing mission, Zendaya and her style architect, Law Roach , have brought Frank Herbert’s futuristic, desert-esque world to life once more, turning to every label from Mugler to McQueen to Schiaparelli to Gareth Pugh . And it appears there’s still more of Dune to be found in former collections.",
-        "While promoting the third and final installment of Denis Villeneuve’s Dune film trilogy in New York City today, Zendaya stepped out in a coiling, artful design from the Iris Van Herpen Fall 2016 haute couture collection.",
-        "The sandy-hued minidress was consistent with many of Herpen’s designs, which take inspiration from science and entomology , highlighting the beauty of the natural world through fashion."
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "style",
-        "magazine"
-      ],
-      "source": "Harper's BAZAAR",
-      "url": "https://harpersbazaar.com/celebrity/latest/a74696092/zendaya-iris-van-herpen-couture-blade-boots-dune-part-three-nyc-press-photos",
-      "image": "https://hips.hearstapps.com/hmg-prod/images/b6735057-5547-4b1c-90e5-8a9396523dd7.png",
-      "summary": "Zendaya and stylist Law Roach keep method dressing for Dune. Promoting the trilogy's final film in New York, she wore a coiling, sandy-hued minidress from Iris Van Herpen's Fall 2016 haute couture collection, a design drawn from science and entomology.",
-      "added": "2026-12-15",
-      "photos": [
-        "https://hips.hearstapps.com/hmg-prod/images/b6735057-5547-4b1c-90e5-8a9396523dd7.png",
-        "https://hips.hearstapps.com/hmg-prod/images/041fb251-ba5a-4890-8890-62e18f6cca2f.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/71e41e23-8d2b-4e28-9744-9547c7ac2c83.png?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/af802074-52c7-4709-bb2b-f3be2d1ceeb7.png?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/11235774-1feb-45a4-a8d5-8d594b5f7475.jpg?resize=1600:*"
-      ],
-      "focus": {
-        "x": 0.524,
-        "y": 0.194
-      },
-      "nodes": [
-        "style",
-        "zendaya",
-        "fashion",
-        "glamorous",
-        "law-roach",
-        "dune-part-three",
-        "sci-fi",
-        "celebrity-gossip",
-        "frank-herbert"
-      ]
-    },
-    {
-      "id": "mag-gq-13-best-men-s-toiletry-bags-of-2026-toss-that-fl",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "13 Best Men's Toiletry Bags of 2026: Toss That Flimsy Ziploc",
-      "dek": "Are you a razor and toothbrush man, or a shameless overpacker?",
-      "body": [
-        "Are you a razor and toothbrush man, or a shameless overpacker? That’s not a rhetorical question—your answer will determine which of the best men's toiletry bags you pick for your next trip. The best dopp kits for men today have useful features like waterproof linings, easy-to-clean materials, and internal pockets, and there are hundreds if not thousands of them. So to narrow down your options, we tested dozens of these bags on our latest travel adventures. We found small bags for just-the-essentials overnights, luxe leather bags, hanging bags, and bags with room for every moisturizer , razor , sunscreen , face wash , beard trimmer , and hair brush you could possibly need to be your most dapper self.",
-        "Now, if you travel infrequently, there are a ton of well-priced bags out there that will do you good. If you’re on the road more frequently , however, it's well worth upgrading a bit. Either way, you can do better than the plastic bag you usually put your sandwiches in. We’ve gathered all of our favorites into this guide.",
-        "With a roomy interior that accommodates full-size toiletries, Dagne Dover’s Hunter toiletry bag is great for the type-A traveler who insists on bringing their entire grooming regimen along, no matter how long the trip. The soft neoprene construction (a Dagne Dover signature) makes the interior easy to clean, and there's even a separate compartment for a (manual)…"
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "style",
-        "magazine"
-      ],
-      "source": "GQ",
-      "url": "https://gq.com/story/best-mens-toiletry-bags",
-      "image": "https://media.gq.com/photos/689e08e77027d42fd4e129a6/master/pass/DoppKitLede.png",
-      "summary": "GQ tested dozens of dopp kits and picked 13, from small overnight bags to luxe leather and hanging styles. Look for waterproof linings, easy-to-clean materials and internal pockets. A top pick is Dagne Dover's Hunter, a roomy neoprene bag for full-size toiletries.",
-      "added": "2026-12-15",
-      "photos": [
-        "https://media.gq.com/photos/689e08e77027d42fd4e129a6/master/pass/DoppKitLede.png",
-        "https://media.gq.com/photos/67e56fae57998a75f8196283/master/w_1600,c_limit/Screenshot%202025-03-27%20at%2011.32.53.png"
-      ],
-      "nodes": [
-        "style",
-        "mens",
-        "fashion",
-        "review",
-        "travel-gear",
-        "adventure"
-      ]
-    },
-    {
-      "id": "mag-reactor-the-walking-dead-dead-city-is-dead-long-live-a-n",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "The Walking Dead: Dead City Is Dead, Long Live a Negan Spinoff",
-      "dek": "An anime series and a sequel targeted to Gen-Z viewers are also in the works",
-      "body": [
-        "An anime series and a sequel targeted to Gen-Z viewers are also in the works",
-        "The Walking Dead: Dead City Is Dead, Long Live a Negan Spinoff&url=https://reactormag.com/the-walking-dead-dead-city-negan-spinoff-details/” target=”_blank” title=”Twitter”>",
-        "The Walking Dead: Dead City Is Dead, Long Live a Negan Spinoff” target=”_blank” title=”Pinterest”>"
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "books",
-        "magazine"
-      ],
-      "source": "Reactor",
-      "url": "https://reactormag.com/the-walking-dead-dead-city-negan-spinoff-details",
-      "image": "https://reactormag.com/wp-content/uploads/2026/12/TWDDC_306_RC_00453-RT-740x493.jpg",
-      "summary": "The Walking Dead: Dead City has ended, and a Negan spinoff is coming to take its place. Reactor reports that an anime series and a sequel aimed at Gen-Z viewers are also in the works.",
-      "added": "2026-12-15",
-      "focus": {
-        "x": 0.404,
-        "y": 0.165
-      },
-      "nodes": [
-        "books",
-        "the-walking-dead-dead-city",
-        "zombies",
-        "post-apocalyptic",
-        "horror",
-        "anime-style",
-        "animation",
-        "business-news"
-      ]
-    },
-    {
-      "id": "mag-newyorker-briefly-noted-book-reviews",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Briefly Noted Book Reviews",
-      "dek": "Between the River and the Railroad Tracks , by Nicole R.",
-      "body": [
-        "Between the River and the Railroad Tracks , by Nicole R. Fleetwood (Little, Brown) . This vivid family memoir is also a portrait of the author’s home town of Hamilton, Ohio, during the nineteen-seventies and eighties. Fleetwood, an art historian and a MacArthur Fellow, focusses on Hamilton’s Second Ward, the majority-Black neighborhood where she grew up. As she recounts family stories in detail, she charts attempts to transcend social ills including redlining, the aftermath of segregation, the departure of industry, and the crack-cocaine epidemic. Throughout, women of the community emerge as a source of solace. Fleetwood writes of her grandmother, for example, “She was my gravitational force and my sense of home.”",
-        "The Invisible Hand of Maria Edgeworth , by Jeanna Smialek (Knopf) . This biography contends that its subject, the nineteenth-century author of such novels as “Belinda,” from 1801, should be considered in terms not only of her engaging stories but also of her thinking on economics. Edgeworth’s father, a liberal-minded member of the landed gentry, cultivated her intellect from a young age. As an adult, Edgeworth composed fictions informed by thinkers from the nascent field of political economy—including Adam Smith and Thomas Robert Malthus—and by lessons gleaned from helping her father manage tenants. Though Smialek’s readings of the economic subtext in Edgeworth’s…"
-      ],
-      "date": "2026-12-14",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "The New Yorker",
-      "url": "https://newyorker.com/magazine/2026/12/21/between-the-river-and-the-railroad-tracks-the-invisible-hand-of-maria-edgeworth-terrestrial-eisen",
-      "image": "https://media.newyorker.com/photos/6b1823c1dd5afa8cbb16bf79/master/pass/r50828.jpg",
-      "summary": "Short reviews of two books. Nicole R. Fleetwood's memoir portrays her Ohio hometown's majority-Black Second Ward, where women offer solace amid redlining and the crack epidemic. Jeanna Smialek's biography argues that novelist Maria Edgeworth deserves attention for her economic thinking, shaped by Adam Smith and Malthus.",
-      "added": "2026-12-15",
-      "photos": [
-        "https://media.newyorker.com/photos/6b1823c1dd5afa8cbb16bf79/master/pass/r50828.jpg",
-        "https://media.newyorker.com/photos/6b1823c1f6f2490ae466b5ab/master/w_1600,c_limit/r50822.jpg",
-        "https://media.newyorker.com/photos/6b1823c23bd48aafec30f04b/master/w_1600,c_limit/r50830.jpg",
-        "https://media.newyorker.com/photos/6b1823c20423ba32867d31e1/master/w_1600,c_limit/r50829.jpg"
-      ],
-      "buy": {
-        "https://media.newyorker.com/photos/6b1823c1f6f2490ae466b5ab/master/w_1600,c_limit/r50822.jpg": "https://www.amazon.com/dp/0316564303",
-        "https://media.newyorker.com/photos/6b1823c23bd48aafec30f04b/master/w_1600,c_limit/r50830.jpg": "https://www.amazon.com/dp/0593801512",
-        "https://media.newyorker.com/photos/6b1823c1dd5afa8cbb16bf79/master/pass/r50828.jpg": "https://www.amazon.com/dp/0593980085",
-        "https://media.newyorker.com/photos/6b1823c20423ba32867d31e1/master/w_1600,c_limit/r50829.jpg": "https://www.amazon.com/dp/B0GLFGGJVG"
-      },
-      "focus": {
-        "x": 0.492,
-        "y": 0.339
-      },
-      "nodes": [
-        "ideas",
-        "book-roundup",
-        "review",
-        "memoir",
-        "racism",
-        "urban"
       ]
     },
     {
@@ -11125,6 +10268,202 @@
         "balenciaga",
         "fashion",
         "short"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-bella-hadid-takes-on-2026-s-biggest-holiday-seas",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Bella Hadid Takes on 2026's Biggest Holiday Season Trend",
+      "dek": "Bella Hadid is embracing the holiday season by wearing a celeb-beloved trend , paired with vintage plaid pieces from more than 20 years ago.",
+      "body": [
+        "Bella Hadid is embracing the holiday season by wearing a celeb-beloved trend , paired with vintage plaid pieces from more than 20 years ago.",
+        "In a new Instagram post, the model revealed that she was gifting both her own brand, Ôrəbella, and sister Gigi Hadid's knitwear line, Guest in Residence , in 2026. Posing by a decorated tree with a plethora of presents, Bella opted for a festive outfit combining 2026's holiday season velvet trend with an unexpected plaid outfit.",
+        "For footwear, Bella wore a pair of Louis Vuitton's Balmoral Pumps , taken from the fashion house's Fall/Winter 2004 collection. Constructed from red pleated satin and featuring a black velvet trim and bow accent, the archival heels are the ideal holiday season choice."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/celebrity-style/bella-hadid-velvet-holiday-trend-vintage-plaid",
+      "image": "https://cdn.mos.cms.futurecdn.net/mVLbGHLs7QmSbDpvhcqwR3-1600-80.jpg",
+      "added": "2026-12-20",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/mVLbGHLs7QmSbDpvhcqwR3-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/nC4E3s4DUs74mwXHFirapf-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3WU8fxQ6krQB4WNpK5eipL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/4aTo9Y3Rp6ceNVHPQ4RJ59-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/eLsD6UpYNPvGzn5BpYKgE3-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/VQcDz4gXCuv7SbygQvDFkf-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/UqALoDvgZKsAUvnT4nZQ5e-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/sijSwqdZM3qguSDTVSbkRK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/HAzCyV2K6bJ3KnzheiqRmf-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/DwcDjtN3M2Abm45QLFpksj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/vaXMUzKNFk7KctduNjbrc6-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ThQgsUQ8K48Ta4rfcNA35H-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/C9zSQTiVrjs8Z6odN9swPA-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/n8MHRherk8urx8k2nTSbRf-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/89kzjbk4iGmrfSAtomspK3-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/HptAMLJX2U8ADUrjob642N-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/G9W64a4Ae5b95W3QcvCjtY-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/7r4N525auCCmAeXC3A3H5S-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/tjEnZatsVj3FKe8vVLVPCj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/2EoqcU2bjvwwjfHmqEftzC-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/jFjNSHoJKJfixSKUAfWBg7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Gb2zdsRmiyRVv4SeWxAPMH-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.472,
+        "y": 0.248
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "season",
+        "trend",
+        "brand"
+      ]
+    },
+    {
+      "id": "ps-elle-all-about-jason-bard-yarmosky-katie-holmes-s-boy",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "All About Jason Bard Yarmosky, Katie Holmes’s Boyfriend",
+      "dek": "On July 10, Holmes was photographed holding hands with New York artist Jason Bard Yarmosky as they arrived at a screening of The Invite ,…",
+      "body": [
+        "On July 10, Holmes was photographed holding hands with New York artist Jason Bard Yarmosky as they arrived at a screening of The Invite , hosted by The Cinema Society in East Hampton. An eyewitness told People that the pair was affectionate throughout the evening.",
+        "A few days later, the two stepped out together again in New York City, where they were photographed walking arm in arm after dinner.",
+        "On July 22, sources confirmed to People that the pair is romantically involved, and days later they made their first public appearance together as a couple at a Ferragamo dinner in Bridgehampton."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/celebrities/a72024638/who-is-jason-bard-yarmosky-katie-holmes-boyfriend",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/f03775ac-fbae-488d-a650-9a9089428eb6.jpg?resize=1600:*",
+      "added": "2026-12-20",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/f03775ac-fbae-488d-a650-9a9089428eb6.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4513b9ae-4839-4a58-9c8f-4a86e81cf5b6.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/73b45d9d-becd-40e6-a73c-13e613274151.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/aef481f5-6d0b-472a-981c-35a7464f5d81.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/d7bf0eb1-f553-4c06-8e7a-efe549af6030.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/d4463aff-1eb8-4ce2-8413-5a2b1f28edc8.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/1878aa11-a4a7-4d7b-a188-dfef94441f3a.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9ddd3197-2e57-48b6-a41d-3d2c31cd4cf4.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/69306ea9-0491-4dba-b800-72759c3853b1.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6e29b111-751e-4665-bed6-a5c9e9181bee.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/0f5f0cd3-1c16-472a-9d03-85f52f5346fd.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/82456a61-b67e-4158-ae1a-bfba38664749.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/7001c967-d06a-4cc7-9a63-4eebd73e161a.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.332,
+        "y": 0.335
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-george-charlotte-and-louis-might-visit-australia",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "George, Charlotte, and Louis Might Visit Australia",
+      "dek": "Prince William just announced some exciting Earthshot Prize news, which might influence his children's travel plans.",
+      "body": [
+        "Prince William just announced some exciting Earthshot Prize news, which might influence his children's travel plans. While Prince George, Princess Charlotte , and Prince Louis didn't accompany their parents to India for this year's ceremony, 2027 could mean an important international trip for the trio, according to multiple reports.",
+        "On December 19, Prince William revealed that he was \"delighted\" to be taking the Earthshot Prize to Sydney, Australia , in 2027, saying, \"The region is on the frontline of so many of the challenges our planet faces, yet from Indigenous rangers protecting ancient deserts to communities reviving entire ocean ecosystems, people are rising to meet them.\"",
+        "In a video announcing the news, which was posted on the Prince and Princess of Wales's official Instagram account , William was joined by singer Kylie Minogue and actress Cate Blanchett."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/prince-george-louis-princess-charlotte-first-joint-visit-australia-william-delighted",
+      "image": "https://cdn.mos.cms.futurecdn.net/2ESYWwmzg9EWJRh3oheFNS-1600-80.jpg",
+      "added": "2026-12-20",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/2ESYWwmzg9EWJRh3oheFNS-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Tz5kwMTqu7AutE92ERb2yE-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/m3k3C9pzmSZ2nvYvAVGcnX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/m7g2msJ7CEvx9MX97Ecm6U-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/C4CXvhpjsqKCgJhV47zPQH-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/tS9Nq6BHyXzjdbPRPh2sw8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/PjDham99d9fTJougGmjv9C-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/VDZ5Ch9UscUk5BSrMjP9FB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/9ELLU64Cb4YUWnAaxJsaWG-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/NnZoBRiwu2SrBLrMSKpKPJ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/vioGvcjRU3bshDWvpM3NzK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ieekLi5B4YCoVDSDYpKrgN-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qHLaC9Es4TnsSkpaRyibpQ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/U82zaTx784xnA4cuTSyseX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/MoXcDf5pqzYHs6fP9XN9jK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/XBBQT6EQozLnEA7w7jGp6M-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Vkhw9pZr4fvp24jtTpUc68-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/jTypqRqtDQF9DrXQj77ghL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/7VuvyJ2zvnPtktro2tM2pL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/6qUry5jmPjBvePVnvSCgGE-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.465,
+        "y": 0.313
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-elle-jessica-biel-and-justin-timberlake-s-full-relati",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Jessica Biel and Justin Timberlake’s Full Relationship Timeline",
+      "dek": "Every item on this page was chosen by an ELLE editor.",
+      "body": [
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "Actress Jessica Biel and pop star Justin Timberlake have been married for 14 years and together for almost 20 years, and they’re still going strong. The pair have had their ups and downs, including a brief breakup and an even briefer photo scandal. But they have since renewed their vows and welcomed two sons, one of whom was born during the COVID-19 lockdown.",
+        "Shortly after his breakup with Cameron Diaz, Justin Timberlake and Jessica Biel were seen snowboarding together with a group of friends in Park City, Utah. Biel had just broken up with baseball star Derek Jeter. Amid rumors of them flirting, a source told People that Timberlake was only “trying to have a good time.”"
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/celebrities/a43102874/jessica-biel-justin-timberlake-relationship-timeline",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/jessica-biel-and-justin-timberlake-attend-justin-news-photo-1728233295.jpg?resize=1600:*",
+      "added": "2026-12-20",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/jessica-biel-and-justin-timberlake-attend-justin-news-photo-1728233295.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/2d72556d-7bf8-419d-a536-d696711b8c97.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/singer-songwriter-justin-timberlake-and-wife-actress-news-photo-1706473949.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6decb0a7-382b-439e-88b9-452ce53aaaf8.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/78150b12-0085-4ae3-93d9-a27bb180deb3.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/justin-bieber-and-hailey-bieber-attend-the-2021-met-gala-news-photo-1631970523.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.486,
+        "y": 0.253
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
       ]
     },
     {
@@ -13668,14 +13007,6 @@
       "checked": "2026-12-13"
     },
     {
-      "franchise": "shoots",
-      "label": "The Perfect Couple Season 2:",
-      "state": "tba",
-      "source": "ELLE",
-      "item": "ps-elle-the-perfect-couple-season-2-everything-we-know",
-      "checked": "2026-12-13"
-    },
-    {
       "franchise": "radar",
       "label": "Tomb Raider: Legacy of Atlantis",
       "state": "dated",
@@ -13696,9 +13027,17 @@
       "also": [],
       "item": "zzz-version-3-4-the-finality-of-the-day-upda",
       "checked": "2026-12-12"
+    },
+    {
+      "franchise": "shoots",
+      "label": "The Perfect Couple Season 2:",
+      "state": "tba",
+      "source": "ELLE",
+      "item": "ps-elle-the-perfect-couple-season-2-everything-we-know",
+      "checked": "2026-12-13"
     }
   ],
-  "run": "full",
+  "run": "morning",
   "led": [
     "tfd-summary-of-the-december-7th-mon-develope",
     "rdr-injustice-3-announced-coming-in-2027-wit",
