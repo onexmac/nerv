@@ -755,8 +755,9 @@ html:not([data-lab]) #eva{display:none}
 .rb{font-size:1rem;--rbu:calc(1em/16)}
 @media(pointer:coarse){@supports(font:-apple-system-body){.rb{font:-apple-system-body;--rbu:calc(1em/17)}}}
 .rb{position:absolute;inset:0;z-index:30;--sat:env(safe-area-inset-top,0px);touch-action:none;
- /* Hunny's paper, the Pooh book's ink: the page as its Paper theme, the red as the crimson book's */
- --paper:#fbf8f1;--paper-ink:#1d1a16;--paper-mute:#857c6f;--paper-line:#e7e0d3;--accent:#a81c2e;
+ /* Hunny's paper in its Hunny theme, the honey-toned page (Marcos, 20 Dec: "Can we use this page colors"), and the red
+    a crimson book wears on it (hunny.css: .hb[data-theme="hunny"], [data-cloth="crimson"]) */
+ --paper:#f4e8ca;--paper-ink:#2a2015;--paper-mute:#7f6b4d;--paper-line:#e0cfa4;--accent:#9c1a2a;
  --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif}
 .rb-bg{position:absolute;inset:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto;opacity:var(--in,0)}
 .rs.book-on .top,.rs.book-on #bar{opacity:0;pointer-events:none}
@@ -872,7 +873,7 @@ html:not([data-lab]) #eva{display:none}
    buttons with arrows and all that has to feel like part of the book as well"): the board ruled in ink, its dark squares
    hatched, the pieces drawn as a diagram's (figurines.js), the red queens and the move's arrow in a second, red ink; the
    press slips now and then, in one spot of one page (rulebook.js, SLIPS); the keys are words printed on the page */
-.rb{--ink:#1d1a16;--ink-red:var(--accent)}
+.rb{--ink:#2a2015;--ink-red:var(--accent)}
 .rb-board{background:var(--paper);border:3px solid var(--ink);border-radius:0;filter:var(--slip,none);gap:0}
 .rb-board i,.rb-board i.d{background:none}
 .rb-board i.d{background:repeating-linear-gradient(-45deg,var(--ink) 0 .9px,transparent .9px 3.4px);opacity:.82}
