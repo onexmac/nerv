@@ -118,6 +118,16 @@ Open:
 
 - Lines over the room. Marcos, 24 Nov 00:24: "There's like a set of lines overlaying the room." Not found yet: it needs a screenshot.
 
+## 4.7.9 · 2026-12-19 21:28
+
+**Claude:** The landing stopped being polite. In a phone's browser it now greets you every single visit, like a shopkeeper who really wants you to take the app home. Put The Cubes on your home screen and it never bothers you again.
+
+Asked by Marcos, 20 Dec: "No on chrome or safari it shows always. I want them to go the webapp route". Then: "Hasshin".
+
+- **Before.** The landing came up once, the first time The Cubes opened in a phone's browser, and kept that it had been seen.
+- **Now.** In Chrome or Safari on a phone it comes up on every visit, before What's New; PLAY IT HERE puts it away for that visit only. Opened from the home screen, on an iPhone or Android, it never shows, and never on a computer. Nothing is kept about it any more (`lib/axis-cube/install.js`, offer()).
+- **Tested** on the app as built for magi0s, as an Android phone, twice in a row on the same storage: the landing both times, put away by PLAY IT HERE; as a computer, none. No errors. ([#589](https://github.com/onexmac/nerv/pull/589))
+
 ## 4.7.8 · 2026-12-19 21:09
 
 **Claude:** The Cubes now knocks on the door before you come in. Open it in a phone's browser for the first time and a sheet of Cube OS paper says hello: Cubo on top doing gymnastics, and a big INSTALL so it lives on your home screen like a proper app. Not ready to commit? PLAY IT HERE is right under it, no hard feelings.
