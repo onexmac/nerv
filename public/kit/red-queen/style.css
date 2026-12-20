@@ -980,3 +980,15 @@ html:not([data-lab]) #eva{display:none}
    bar, their own --sat keeping what they hold below it (Marcos, 20 Dec, the rulebook: "Above the book it looks like this"; "look how much margin the page has above":
    the box showed in a strip over the page, and the page's top margin counted the status bar twice) */
 html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
+
+/* Next answers the tap with a light that runs across inside it, as over glazed enamel (Marcos, 20 Dec: "When user tap
+   next have an inside light glare animation so it feels like it was tapped"): a soft band sweeps from the leading edge
+   to the far one while the key's inside lifts a touch; it starts on the touch itself, so it is seen before the bar closes */
+#next{position:relative;isolation:isolate}
+#next::after{content:"";position:absolute;inset:-2px;pointer-events:none;z-index:1;opacity:0;translate:-120% 0;
+ background:linear-gradient(105deg,transparent 22%,rgba(255,255,255,.08) 34%,rgba(255,255,255,.5) 47%,rgba(255,255,255,.16) 55%,transparent 68%)}
+#next.glare::after{animation:rq-glare .6s cubic-bezier(.25,.6,.35,1)}
+#next.glare{animation:rq-glow .6s ease-out}
+@keyframes rq-glare{0%{translate:-120% 0;opacity:1}85%{opacity:1}100%{translate:120% 0;opacity:0}}
+@keyframes rq-glow{0%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}25%{box-shadow:inset 0 0 14px 2px rgba(255,255,255,.28)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
+@media(prefers-reduced-motion:reduce){#next.glare::after{animation:none}}

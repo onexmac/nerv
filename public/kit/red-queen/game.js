@@ -969,7 +969,10 @@ $('eva').onclick=async()=>{
  render();board.children[f]?.classList.add('hint-from');board.children[to]?.classList.add('hint-to');busy=true;
  evaTimer=setTimeout(()=>{busy=false;board.querySelectorAll('.hint-from,.hint-to').forEach(c=>c.classList.remove('hint-from','hint-to'));if(state===at&&index===puzzle)attempt(f,to);evaText='';tally()},reduce.matches?0:420);
 };
-$('next').onclick=()=>{snd.key('open');if(lz&&index===lastDS){toDuel();return}open((index+1)%shown())};
+// the key lights up inside as it is touched (style.css, rq-glare); a key pressed from the keyboard lights on its click
+const glare=()=>{const n=$('next');n.classList.remove('glare');void n.offsetWidth;n.classList.add('glare');clearTimeout(glare.t);glare.t=setTimeout(()=>n.classList.remove('glare'),680)};
+$('next').addEventListener('pointerdown',glare);
+$('next').onclick=e=>{if(!e.pointerType&&!$('next').classList.contains('glare'))glare();snd.key('open');if(lz&&index===lastDS){toDuel();return}open((index+1)%shown())};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
 // back one move: yours and black's answer to it (Marcos, 17 Dec). In a lesson too (Marcos, 20 Dec: "How to should be
 // able to go back"): the frame the move was played in comes back with it, its words and where its reset goes, and a
