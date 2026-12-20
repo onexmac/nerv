@@ -25,13 +25,20 @@ const FIRST = {n: 4, rows: 5, hero: 'P', forward: [0, -1], goal: 17, start: '...
 // (black once defended off the whole game's table, built on the phone, which kept these games small; it plays on its own
 // reading now, black.js, and any size will do)
 const light = x => true;
-const handBy = {};
+const handBy = {}, used = new Set();
+// a hand-made puzzle names its theme (theme, or the theme's name); a snippet of a master's game carries its title and
+// where it comes from (Marcos, 19 Dec: "snippets of grand master games in Bobby"), and the door to the secret sets is
+// marked last (puzzle 200)
+let lastHand = null;
 for (const p of hand) {
-  const T = THEMES.find(t => t.name === p.name); if (!T) continue;
+  const T = THEMES.find(t => t.id === p.theme) || THEMES.find(t => t.name === p.name); if (!T) continue;
   const S = solve(p.start, p, 2e6), {nar, only} = narrowness(S);
-  (handBy[T.id] ||= []).push({theme: T.id, goal: p.goal, start: p.start, rise: p.rise, forced: p.forced, nar, only, take: p.take, lose: p.lose, worth: p.worth, par: p.par, fewest: p.fewest, line: p.line, hand: true});
+  if (S.forced !== p.forced) console.warn(`hand puzzle ${p.title || p.start}: solved in ${S.forced}, stored ${p.forced}`);
+  const x = {theme: T.id, goal: p.goal, ...(p.king ? {king: true} : {}), start: p.start, rise: p.rise, forced: p.forced, nar, only, take: p.take, lose: p.lose, worth: p.worth, stake: p.stake, par: p.par, fewest: p.fewest, line: p.line, hand: true, ...(p.title ? {title: p.title, about: p.about} : {})};
+  if (p.last) lastHand = {x, T}; else (handBy[T.id] ||= []).push(x);
 }
-const used = new Set(), out = [], report = [];
+if (lastHand) used.add(lastHand.x.start);
+const out = [], report = [];
 let prev = 0; // the last chapter's median D: a chapter's picks stay near or above it, so every chapter is harder than the one before
 const ledge = x => x.start.slice(16);
 // a chapter takes the harder part of each theme's pool, more so the later it is (Marcos, 18 Dec: "it bumps difficulty"):
@@ -116,7 +123,9 @@ out.sort((a, b) => a.ci - b.ci);
   let best = null, bt = null;
   for (const T of gm) for (const x of pool[T.id] || []) if (!used.has(x.start) && !twin(x) && (!best || H(x) > H(best))) {best = x; bt = T}
   const at = out.map(o => o.ci).lastIndexOf(9);
-  if (best && at >= 0 && H(best) > H(out[at].x)) {out[at] = {...out[at], x: best, T: bt}; used.add(best.start)}
+  // a hand-made last one (the king hunt of the game of the century) takes the place whatever the pools hold
+  if (lastHand && at >= 0) out[at] = {...out[at], ...lastHand, mix: true};
+  else if (best && at >= 0 && H(best) > H(out[at].x)) {out[at] = {...out[at], x: best, T: bt}; used.add(best.start)}
   if (at >= 0) report.push(`Grandmaster  last (puzzle ${at + 1}): ${out[at].T.id} forced ${out[at].x.forced} D ${D(out[at].x).toFixed(1)} stake ${out[at].x.stake ?? '-'}`);
 }
 const head = `// Red Queen's puzzles, written by scripts/red-queen/puzzles/assemble.mjs: do not edit by hand, change the themes or the
@@ -139,7 +148,7 @@ const head = `// Red Queen's puzzles, written by scripts/red-queen/puzzles/assem
 // 3, rook 5, queen 9, every pawn 1 less the one crowned; your pieces standing and the black ones taken), which the
 // result's material reads against.
 `;
-const fmt = ({x, T, ci, mix}) => JSON.stringify({...{n: 4, rows: 5, hero: 'P', forward: [0, -1]}, name: T.name, theme: T.id, chapter: ci, ...(mix ? {mix: true} : {}), goal: x.goal, ...(x.king ? {king: true} : {}), start: x.start, ...(x.rise ? {rise: x.rise} : {}), take: x.take, lose: x.lose, worth: x.worth, par: x.par, fewest: x.fewest, forced: x.forced, line: x.line});
+const fmt = ({x, T, ci, mix}) => JSON.stringify({...{n: 4, rows: 5, hero: 'P', forward: [0, -1]}, name: T.name, theme: T.id, chapter: ci, ...(mix ? {mix: true} : {}), goal: x.goal, ...(x.king ? {king: true} : {}), ...(x.title ? {title: x.title, about: x.about} : {}), start: x.start, ...(x.rise ? {rise: x.rise} : {}), take: x.take, lose: x.lose, worth: x.worth, par: x.par, fewest: x.fewest, forced: x.forced, line: x.line});
 const chap = `// The chapters and themes the puzzles belong to (scripts/red-queen/puzzles/themes.mjs)
 export const chapters=${JSON.stringify(CHAPTERS.map(c => ({name: c.name, es: c.es, ...(c.secret ? {secret: true} : {})})))};
 export const themes=${JSON.stringify(Object.fromEntries(THEMES.map(t => [t.id, {name: t.name, es: t.es}])))};

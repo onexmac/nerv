@@ -7,6 +7,7 @@
 import {writeFileSync, existsSync, readFileSync} from 'node:fs';
 import {THEMES, CHAPTERS, pick, spec as themeSpec, fits} from './themes.mjs';
 import {solve, narrowness, record, clever, opensOnCapture, blackMatters} from './solve.mjs';
+import {moves} from '../../../public/kit/red-queen/engine.js';
 const [, , secs, out, id, ...seedFiles] = process.argv;
 const T = THEMES.find(t => t.id === id); if (!T) throw new Error('no theme ' + id);
 // black defends off the whole game's table, built on the phone as the puzzle opens: a puzzle with black stays small
@@ -20,6 +21,9 @@ const rnd = ([a, b]) => a + (Math.random() * (b - a + 1) | 0);
 // what the theme allows: its pieces and how many, and the ones it always has
 const spec = themeSpec(T);
 const stones = T.stones || [0, 0], F = T.F || CHAPTERS[Math.max(0, T.ch)].F;
+// the shortest win a walk may stand on: a theme with no puzzles yet (the king's) starts from short ones and climbs; what
+// is kept still has to reach the chapter (assemble.mjs reads the forced range)
+const SHORT = +(process.env.SHORT || Math.max(5, F[0] - 3));
 const P0 = {n: 4, rows: 5, hero: 'P', forward: [0, -1], ...(T.king ? {king: true} : {})};
 function setup() {
   const [ledge, , goal] = pick(ledges), b = [...'................'];
@@ -79,13 +83,15 @@ const strip = (p, i) => ({...p, start: p.start.slice(0, i) + '.' + p.start.slice
 function look(p, floor = -Infinity) {
   const nb = count(p.start, /[nbrq]/);
   if (!fits(spec, p.start)) return no('pieces');
+  // the crimson king where a piece of yours already takes him is a one-move puzzle: don't solve it
+  if (T.king) {const k = p.start.indexOf('k'); for (let f = 0; f < 16; f++) if (/[RBNQ*]/.test(p.start[f]) && moves(p.start, P0, f).includes(k)) return no('short')}
   const black = nb > 0; let S = solve(p.start, p, black ? CAP_B : CAP_W);
   // too big to prove at the usual cap is not unwinnable: with BIG set, an overflow gets one look at that cap (the rich
   // boards the sacrifice themes need are the ones that overflow; Marcos, 20 Dec: "How come we cannot have the game of
   // the century")
   if (S.overflow && +process.env.BIG) {S = solve(p.start, p, +process.env.BIG); if (S.overflow) return no('overflow big')}
   if (S.overflow) return no('overflow'); if (S.forced == null) return no('unwinnable');
-  if (S.forced < Math.max(5, F[0] - 3)) return no('short'); if (T.intro && S.forced > F[1]) return no('long');
+  if (S.forced < SHORT) return no('short'); if (T.intro && S.forced > F[1]) return no('long');
   const {nar, only} = narrowness(S), x0 = {forced: S.forced, nar, stake: 9};
   if (!T.clever && score(x0) < floor) return no('easier');
   const r = record(p, S, +(process.env.MCAP || 4e5)); if (!r) return no('norecord');

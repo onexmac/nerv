@@ -181,6 +181,9 @@ for (const t of THEMES) if (t.ch >= 3 && t.ch < 9 && t.b !== none && !t.fixed) t
 // enough to solve on the phone (their games may be bigger than the rest: the phone works out the next puzzle's while
 // you play this one)
 for (const t of THEMES) if (t.ch >= 9 && !t.king && !t.fixed) {t.stones = [3, 6]; t.cap = 3e5}
+// the crimson king's hunts too: among two to five stones a random hunt was over in a move or too big to solve; three to
+// six give the long ones (20 Dec)
+for (const id of ['royal-hunt', 'clean-mate', 'game-of-the-century']) THEMES.find(t => t.id === id).stones = [3, 6];
 // what a theme allows, sampled from its picks: the pieces each side may have, how many, and the ones it always has (the
 // queen of Royal guard, the two rooks of Two rooks)
 export function spec(T) {
