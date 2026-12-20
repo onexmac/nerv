@@ -81,6 +81,36 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
+- How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
+
+## 1.9.8 · 2026-12-20 10:36
+
+**Claude:** The Reykjavik Window is the Linares Window now. Fischer keeps Reykjavík; the opening moves to Spain, where the tournament is called the Wimbledon of chess and nobody plays tennis.
+
+- Marcos, 20 Dec: "Linares instead of Reykjavik"
+- The opening and the lines against it are named for Linares, and its note says why.
+
+## 1.9.7 · 2026-12-20 10:36
+
+**Claude:** How to Red Queen fits in five boards now, and the three it saved teach Red Chess on the tall tray: the red queen, promotion and the last life. The tray was getting lonely between games.
+
+- Marcos, 20 Dec: "Same with how to red queen, compress some lessons into one board so we make room for red chess lessons as
+  well, 8 in all including red chess."
+- How to Red Queen's lessons fold into five boards, each teaching one or two things.
+- Lessons six to eight are played on Red Chess's tray against its engine: taking the red queen wins, a pawn reaching
+  the end is promoted, and a side down to one pawn plays its last life as a king. Each has its card with what to do,
+  and its stars like the rest.
+
+## 1.9.4 · 2026-12-20 10:36
+
+**Claude:** How to chess is taught the way Bobby taught it again: eight boards, the pawn as the hero, and only the pieces each lesson needs. The red knight is back to its one job, the knight lesson.
+
+- Marcos, 20 Dec: "The how to chess is as Bobby was. The red horse was just for the puzzle where we teach them how the
+  knight moves, the rest use the pawn and the pieces necessary for the player to learn. The red horse it's an exception.
+  And try to combine the lessons so we get 8 boards (a board can teach you two things)."
+- How to chess is eight boards, some teaching two things each. The pawn walks every lesson but the knight's, where the
+  red knight does.
+- Every lesson is checked to play through to its end, with its score (`scripts/red-queen/puzzles/lessons-check.mjs`).
 
 ## 1.8.9 · 2026-12-20 10:22
 

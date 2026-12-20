@@ -960,6 +960,22 @@ html:not([data-lab]) #eva{display:none}
 /* a lab's error line (game.js): above the bar, small, gone after a while */
 .lab-err{position:absolute;left:12px;right:12px;bottom:96px;z-index:60;font:500 10px/1.35 ui-monospace,Menlo,monospace;color:var(--crimson);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;pointer-events:none;opacity:0;transition:opacity .3s}
 .lab-err.on{opacity:.95}
+
+/* ---- How to Red Queen's last lessons, on the tall tray (duel-lessons.js, tall.js): the label and the card where the
+   4×5 lessons have theirs, under the frame's top, ink on the felt; the tray steps down to give them room. Black's bar
+   stays out and white's clock is no clock: its face says whose move it is, then lights as the key on */
+.d-lesson{display:none}
+.duel.lesson .d-lesson{display:block;position:absolute;left:16px;right:16px;top:calc(var(--sat) + 31px);z-index:4;pointer-events:none}
+.duel.lesson .d-lesson .say{display:block}
+.d-lesson .d-count{font:500 12px/1 var(--ui);letter-spacing:.16em;color:var(--mute)}
+.duel.lesson .d-stage{top:calc(var(--sat) + 170px)}
+.duel.lesson #dBarB,.duel.lesson .d-pause,.duel.lesson .d-them{display:none}
+/* their tiles in the box: the tall tray lying on its side, as Red Chess's, two columns wide */
+.tile.dl-tile{grid-column:span 2}
+.dl-tile b small{letter-spacing:.08em}
+/* while a pawn picks on the felt the board is pushed up over the card's place: the card steps out and comes back */
+.d-lesson{transition:opacity .25s ease}
+.duel.lesson.promo .d-lesson{opacity:0}
 /* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status
    bar, their own --sat keeping what they hold below it (Marcos, 20 Dec, the rulebook: "Above the book it looks like this"; "look how much margin the page has above":
    the box showed in a strip over the page, and the page's top margin counted the status bar twice) */
