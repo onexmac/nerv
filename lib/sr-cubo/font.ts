@@ -46,10 +46,10 @@ function glyph(ch: string, bold: boolean, face: Face = "big"): Run {
   }
   const raw: [number, number][] = [];
   if (face === "small") {
-    const rows = ch === " " ? [] : (SMALL[ch] ?? SMALL[ch.toUpperCase()] ?? SMALL["?"]);
+    const rows = (ch === " " || ch === "\u00a0") ? [] : (SMALL[ch] ?? SMALL[ch.toUpperCase()] ?? SMALL["?"]);
     rows.forEach((r, y) => [...r].forEach((c, i) => { if (c === "#") raw.push([i, y]); }));
   } else {
-    const rows = ch === " " ? null : (GLYPH[ch] ?? GLYPH[ch.toUpperCase()] ?? GLYPH["?"]);
+    const rows = (ch === " " || ch === "\u00a0") ? null : (GLYPH[ch] ?? GLYPH[ch.toUpperCase()] ?? GLYPH["?"]);
     rows?.forEach((bits, y) => { for (let i = 0; i < 5; i++) if (bits & (16 >> i)) raw.push([i, y]); });
   }
   let g: Run;
@@ -112,8 +112,8 @@ export type TextOpts = { cls: string; face?: Face; bold?: boolean; maxW?: number
  * title's menu, a pop-up's name and the count.
  */
 export function pixText(text: string, o: TextOpts) {
-  // (in the player's language: ./lang.ts)
-  text = say(text);
+  // (in the player's language: ./lang.ts; and his name never broken over two lines, "SR. / CUBO")
+  text = say(text).replace(/SR\. CUBO/gi, (m) => m.replace(" ", "\u00a0"));
   const bold = !!o.bold, shadow = o.shadow !== false, face = o.face ?? "small", { cap, lead: LEAD } = METRIC[face];
   const lines = (o.maxW ? wrap(text, bold, o.maxW, face) : [text]).map((t) => line(t, bold, face));
   const W = Math.max(1, ...lines.map((l) => l.w));
