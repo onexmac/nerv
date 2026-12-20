@@ -2,7 +2,17 @@
 // shows passes through t(), keyed by its English; what is written in the page carries data-t (its words) or data-ta
 // (its label for a screen reader). The list of changes stays in English, as The Cubes' does.
 const KEY = 'red-queen-lang';
-export let LANG = (() => {try {return localStorage.getItem(KEY) === 'es' ? 'es' : 'en'} catch {return 'en'}})();
+// The game opens in the device's language (Marcos, 20 Dec: "Can we detect the user device language and display
+// accordingly (they can change it in the settings of the app as well)"): the first of the phone's languages that the game
+// speaks, English when it speaks none of them. A choice made with the settings' key is kept and wins from then on.
+const device = () => {
+  for (const l of (navigator.languages?.length ? navigator.languages : [navigator.language || ''])) {
+    const k = String(l).toLowerCase().split('-')[0];
+    if (k === 'es' || k === 'en') return k;
+  }
+  return 'en';
+};
+export let LANG = (() => {try {const v = localStorage.getItem(KEY); return v === 'es' || v === 'en' ? v : device()} catch {return device()}})();
 const ES = {
   'Puzzle': 'Problema', 'Puzzle box': 'Caja de problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas',
   'Setting up again': 'Armando de nuevo', 'Fewest': 'Mínimo', 'Material': 'Material', 'Moves': 'Jugadas',
