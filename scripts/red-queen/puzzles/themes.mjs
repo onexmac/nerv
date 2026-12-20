@@ -54,7 +54,7 @@ export const has = {
   // a piece put where black can take it, not a capture (Fischer–Benko, 1963: 19.Rf6!!)
   offer: r => by(r, (t, v, a, b, k) => /[RBNQ]/.test(t) && v === '.' && attacked(apply(r.boards[k], a, b, P), P, b)).length > 0,
   // a pawn given so another crowns (Reykjavík, 1972: the pawns that decided the match)
-  pawnGiven: r => {const c = b => [...b].filter(t => t === '*' || t === '@').length; return c(r.boards[0]) - c(r.boards.at(-1)) >= 2},
+  pawnGiven: r => {const c = b => [...b].filter(t => t === '*' || t === '@').length; return c(r.boards[0]) - c(r.boards.at(-1)) >= 1},   // two given found none against the new black (20 Dec): one notch down, one
   // squeezed: black can only wait, twice or more, while white closes in (the 1971 Candidates, 6–0 and 6–0)
   squeeze: r => r.line.filter(([a, b], k) => r.boards[k + 1] === apply(r.boards[k], a, b, P)).length >= 2,
   // the masters' sets (20 Dec)
