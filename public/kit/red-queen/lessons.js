@@ -66,20 +66,26 @@ const chess=[
     want:crowned},
    {say:{en:'Here she is the red queen, and she wins by coming home to the red square. Bring her.',es:'Acá es la reina roja, y gana volviendo a casa, a la casilla roja. Traela.'}},
   ]},
- {...base,key:'H1',name:'The rook',es:'La torre',goal:ix('c1'),start:pos({a3:'R',d3:'b',a1:'*'},T02),par:6,worth:8,
-  line:mv('a3-d3 a1-a3 a3-a4 a4-a5 a5-c5 c5-c1'),
+ // the rook's board (Marcos, 20 Dec: "two bishops so that way the pawn will die regardless of the opening and let's
+ // position the rook in a way that he has to move two times to eat either (so the player knows he has to move in an L
+ // the rook doesn't do diagonals)"): c5 watches a3, d5 watches a2, so one step or two the pawn is taken; the rook on b2
+ // reaches neither in one move, and the bishops' watch shows on its own as the board settles (warn)
+ {...base,key:'H1',name:'The rook',es:'La torre',goal:ix('c1'),warn:true,start:pos({b2:'R',c5:'b',d5:'b',a1:'*'},T02),par:8,worth:11,
+  line:mv('b2-b5 b5-c5 c5-d5 a1-a3 a3-a4 a4-a5 a5-c3 c3-c1'),
   frames:[
-   {say:L('A rook moves straight, any distance, while the way is clear, and takes by landing on a black piece. Yours blocks your pawn’s file. Clear it, and win something as you go.','La torre va derecho, tan lejos como quiera mientras el camino esté libre, y come cayendo en una pieza negra. La tuya le tapa la columna a tu peón. Despejala, y ganá algo de paso.'),
-    want:b=>!b.includes('b'),only:mv('a3-d3'),
-    no:by({R:(b,f,t)=>t%4===0?L('Still on the a-file: your pawn is blocked yet.','Sigue en la columna a: tu peón sigue tapado.'):L('Clear, but a rook goes as far as the way is clear. Look along its row.','Despejado, pero la torre llega tan lejos como el camino esté libre. Mirá su fila.')},L('The rook still stands on your pawn’s file.','La torre sigue en la columna de tu peón.'))},
-   {say:L('The lane is clear. Crown and bring her home to c1.','El camino quedó libre. Coroná y traela a casa, a c1.')},
+   {say:L('Red squares are watched: a black piece could take there. Both bishops watch your pawn’s way, one step or two. Your rook moves straight, any distance while the way is clear, never on a diagonal. How does it reach a bishop?','Las casillas rojas están vigiladas: ahí una pieza negra podría comer. Los dos alfiles vigilan el camino de tu peón, avance una o dos. Tu torre va derecho, tan lejos como el camino esté libre, nunca en diagonal. ¿Cómo llega a un alfil?'),
+    want:b=>(b.match(/b/g)||[]).length<2,only:(b,f)=>b[f]==='R',
+    no:L('a2 and a3 are both watched: one step or two, your pawn is taken.','a2 y a3 están vigiladas: avance una o dos, se comen a tu peón.')},
+   {say:L('One bishop left. Take it too.','Queda un alfil. Comételo también.'),
+    want:b=>!b.includes('b'),only:(b,f)=>b[f]==='R',no:first('bishop','El alfil')},
+   {say:L('The lane is clear. Crown and bring her home to c1.','El camino quedó libre. Coroná y traela a casa, a c1.'),safe:true},
   ]},
- {...base,key:'H2',name:'The bishop',es:'El alfil',goal:17,start:'.......r.....B..*.__',par:6,worth:8,
+ // the bishop's board: the rook's watch shows as it settles, no tap asked for (Marcos, 20 Dec: "03 don't make me press
+ // the opposing rook, is not intuitive; have it marking the red threats at the beginning")
+ {...base,key:'H2',name:'The bishop',es:'El alfil',goal:17,warn:true,start:'.......r.....B..*.__',par:6,worth:8,
   line:[[13,7],[16,8],[8,4],[4,0],[0,5],[5,17]],also:[[[13,7],[16,8],[8,4],[4,0],[0,1],[1,17]]],
   frames:[
-   {say:L('A black piece watches every square it could take on. Tap the black rook to see them.','Una pieza negra vigila cada casilla donde podría comer. Tocá la torre negra para verlas.'),
-    want:(b,c)=>c.looked.has(7),only:[],no:L('Tap the black rook first.','Primero tocá la torre negra.')},
-   {say:L('It watches a4, on your pawn’s way. Which of your pieces can take it?','Vigila a4, en el camino de tu peón. ¿Cuál de tus piezas puede comerla?'),
+   {say:L('The black rook watches a4, on your pawn’s way. Which of your pieces can take it?','La torre negra vigila a4, en el camino de tu peón. ¿Cuál de tus piezas puede comerla?'),
     want:b=>!b.includes('r'),only:[[13,7]],
     no:by({B:L('A bishop moves on its diagonals. One of them reaches d4.','El alfil va por sus diagonales. Una de ellas llega a d4.'),'*':L('Walk on and the rook takes your pawn on a4.','Si seguís, la torre se come a tu peón en a4.')})},
    {say:L('Never step onto a watched square. Nothing watches now: crown and home.','Nunca pises una casilla vigilada. Ya nada vigila: coroná y a casa.'),safe:true},

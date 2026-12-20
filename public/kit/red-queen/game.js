@@ -234,8 +234,25 @@ function render(){
  }).join('');
  const at=crowned?crownAt:-1;crowned=false;
  for(const r of [...rides]){bind(r);if(!r.els.length)rides.delete(r)}
+ if(warned.state===state)for(const q of warned.lit)board.children[q]?.classList.add('threatened');
  tally();
  if(at>=0)promote(at);
+}
+// a lesson that warns shows black's watch by itself once its board has settled, never asking for a tap on the black
+// piece (Marcos, 20 Dec: "03 don't make me press the opposing rook, is not intuitive; have it marking the red threats at
+// the beginning ... but once the puzzle settles fire one growing threat line after the other not at the same time"):
+// one line at a time, piece by piece, each growing out of its piece a square at a time. The marks stay on the board
+// until it changes: a tap that only picks a piece keeps them.
+const warned={state:null,lit:new Set(),timers:[]};
+function settled(){
+ for(const t of warned.timers)clearTimeout(t);warned.timers=[];warned.lit=new Set();warned.state=null;
+ if(!lz||!p.warn||history.length||lz.k)return;
+ const b0=warned.state=state,step=reduce.matches?0:90;let at=reduce.matches?0:220;
+ for(const line of attackLines(state,p)){
+  line.squares.forEach((q,k)=>warned.timers.push(setTimeout(()=>{if(state!==b0)return;warned.lit.add(q);
+   const c=board.children[q];if(c){c.classList.add('threatened','grow')}},at+k*step)));
+  at+=reduce.matches?0:line.squares.length*step+170;
+ }
 }
 // the pawn that reaches the far edge floats up, spins faster and faster, tilted like a top, into a blur, and comes out of
 // it the red queen: one piece, its picture swapped at the height of the spin (Marcos, 16 Dec: "float shake him into a red
@@ -392,7 +409,7 @@ function reload(){
 // once the loading screen lifts (Marcos, 17 Dec: "pieces come from outside to form the puzzle once it starts")
 function gather(after=0){
  snd.gather();
- if(reduce.matches){busy=false;return}
+ if(reduce.matches){busy=false;settled();return}
  busy=true;
  const bw=board.offsetWidth,bh=board.offsetHeight;let k=0;
  for(const c of board.children){
@@ -403,7 +420,7 @@ function gather(after=0){
   c.style.setProperty('--ad',after+k++*55+'ms');c.style.setProperty('--as',(k%2?1:-1)*7+'deg');
   c.classList.add('arrive');
  }
- eatTimer=setTimeout(()=>{for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');busy=false;tally()},after+1100+k*55);
+ eatTimer=setTimeout(()=>{for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');busy=false;tally();settled()},after+1100+k*55);
 }
 function tap(i){
  if(busy||solved(state,p))return;
@@ -1020,7 +1037,7 @@ function pop(dir=1){
  const cs=[...board.children].map((c,i)=>[c,i]).filter(([c])=>c.querySelector('.figure')&&!c.classList.contains('wall'))
   .sort((x,y)=>(Math.floor(x[1]/p.n)-Math.floor(y[1]/p.n)||y[1]-x[1])*dir).map(([c])=>c);
  cs.forEach((c,k)=>{c.style.setProperty('--pd',Math.min(k,6)*55+'ms');c.classList.add('pop')});
- setTimeout(()=>{for(const c of cs)c.classList.remove('pop');busy=false;tally()},Math.min(cs.length,7)*55+520);
+ setTimeout(()=>{for(const c of cs)c.classList.remove('pop');busy=false;tally();settled()},Math.min(cs.length,7)*55+520);
 }
 $('next').onclick=()=>{if(leaving)return;glare();snd.key('open');if(lz&&index===lastDS){leave(toDuel,false);return}const to=(index+1)%shown();leave(()=>open(to))};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};

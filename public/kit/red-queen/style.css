@@ -150,6 +150,10 @@ html:not([data-lab]) #eva{display:none}
 .cell.drop-target{box-shadow:inset 0 0 0 2px #fff2b1,inset 0 0 19px 3px #ffd67b88}
 .cell.drop-blocked{box-shadow:inset 0 0 0 2px #922c22c0,inset 0 0 18px #a928263c}
 .cell.threatened{box-shadow:inset 0 0 0 2px #ad3728b0,inset 0 0 17px #dc492474}
+/* a watch line growing out of its piece (game.js settled): each square lights in on a spring of its glow */
+.cell.threatened.grow{animation:watch-in .34s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes watch-in{from{box-shadow:inset 0 0 0 0 #ad372800,inset 0 0 0 #dc492400}55%{box-shadow:inset 0 0 0 3px #ad3728d0,inset 0 0 22px #dc492490}}
+@media(prefers-reduced-motion:reduce){.cell.threatened.grow{animation:none}}
 /* marks lie on the squares, so they are drawn foreshortened like them (k is the camera's sine) */
 .cell.legal::after{content:"";position:absolute;left:50%;top:50%;width:15cqw;height:calc(15cqw*var(--k));translate:-50% -50%;border-radius:50%;
  background:#fae4ad;box-shadow:0 1px 1px #3a1f0e88;z-index:2;pointer-events:none}
