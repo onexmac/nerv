@@ -762,8 +762,10 @@ async function main() {
   // change per day. Just one"): the day's first run cuts it, the 6 am one, and
   // the 1 pm refresh and the 7 pm full edition keep it, its story with it. A
   // new day's is led by a story no earlier day of the week led with, another
-  // game's when there is one, and always one with footage (cover.mjs). Never
-  // worth failing the run for: without a new one the day keeps the last clip.
+  // game's when there is one, always one with footage, and always one of the
+  // day's own stories (cover.mjs). Never worth failing the run for: without a
+  // new one the day has no cover, never the last day's again (Marcos, 19 Dec:
+  // "If there aren't any more news of watched don't repeat them").
   const led = [...new Set([...(current?.led ?? []), ...(current?.cover ? [current.cover.item] : [])])];
   if (led.length) edition.led = led;
   // The trailers every earlier cover was cut from, this week's and every week's before it, so a new day's clip is
@@ -790,9 +792,14 @@ async function main() {
         edition.cover = cover;
         edition.led = [...new Set([...led, cover.item])];
         if (cover.trailer) edition.shown = [...new Set([...cutFrom, cover.trailer])];
+      } else if (edition.cover) {
+        console.log(`cover: none of today's stories has footage; yesterday's (${edition.cover.item}) goes, not shown again`);
+        delete edition.cover;
       }
     } catch (err) {
       console.warn(`cover: skipped (${err instanceof Error ? err.message : err})`);
+      // Not yesterday's again: the next run tries again.
+      delete edition.cover;
     }
   }
   if (edition.cover && !hasCover(edition)) delete edition.cover;

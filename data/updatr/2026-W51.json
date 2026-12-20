@@ -13698,16 +13698,6 @@
       "checked": "2026-12-12"
     }
   ],
-  "cover": {
-    "item": "rdr-mega-man-dual-override-launches-april-23",
-    "clip": "/kit/updatr/covers/2026-W51-12-19.mp4",
-    "still": "/kit/updatr/covers/2026-W51-12-19.jpg",
-    "day": "2026-12-19",
-    "name": "07_MMDO_PV02_Multi_EN-US_ESRB_1080p",
-    "source": "Steam",
-    "url": "https://store.steampowered.com/app/4223290/",
-    "trailer": 257463780
-  },
   "run": "full",
   "led": [
     "tfd-summary-of-the-december-7th-mon-develope",
