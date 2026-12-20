@@ -35,6 +35,7 @@ export type Song = {
   n: number; pc: number; scale: number[]; bpm: number; swing: number;
   chords: number[]; tune: Note[][];                       // 16 bars
   lead: number; arpDuty: number; echo: boolean; arp: "up" | "updown" | "broken"; bassWalk: boolean;
+  title?: boolean;                                        // the title's theme: no drums, all of it softer (play)
 };
 const rng = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -47,6 +48,7 @@ const songs = new Map<number, Song>();
 export function song(n: number): Song {
   const hit = songs.get(n);
   if (hit) return hit;
+  if (n === 0) { songs.set(0, TITLE); return TITLE; }
   const r = rng(n * 7919 + 101), pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
   const u = r(), scale = n === 0 ? MAJOR : u < 0.5 ? MAJOR : u < 0.65 ? MIXO : u < 0.85 ? DORIAN : MINOR;
   const pa = pick(PROG_A), pb = pick(PROG_B);
@@ -94,6 +96,20 @@ export function song(n: number): Song {
   songs.set(n, s);
   return s;
 }
+
+// the title's theme, written by hand (Marcos, 19 Dec: "We need a calm title screen theme"): a lullaby in F, slow, a
+// gentle swing; I vi IV V, then home; its B climbs to the top and walks back down. No drums: a soft tune with its
+// echo, a slow arpeggio under it, the bass in whole bars
+const mb = (...ns: [number, number][]) => { let s = 0; return ns.map(([i, l]) => { const x = { s, i, l }; s += l; return x; }); };
+const T_A = [mb([4, 6], [2, 2], [4, 4], [7, 4]), mb([5, 8], [4, 4], [2, 4]), mb([3, 6], [5, 2], [7, 4], [5, 4]), mb([4, 4], [1, 4], [4, 8])];
+const T_A2 = [T_A[0], T_A[1], T_A[2], mb([2, 4], [1, 4], [0, 8])];
+const T_B = [mb([5, 4], [7, 4], [8, 8]), mb([8, 4], [7, 4], [6, 4], [4, 4]), mb([4, 6], [6, 2], [4, 4], [2, 4]), mb([5, 8], [4, 8])];
+const TITLE: Song = {
+  n: 0, pc: 5, scale: MAJOR, bpm: 76, swing: 0.08,
+  chords: [0, 5, 3, 4, 0, 5, 3, 0, 3, 4, 2, 5, 0, 5, 3, 0],
+  tune: [...T_A, ...T_A2, ...T_B, ...T_A2],
+  lead: 0.5, arpDuty: 0.25, echo: true, arp: "broken", bassWalk: true, title: true,
+};
 
 // ---- the voices -----------------------------------------------------------------------------------------------------
 const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
@@ -179,6 +195,23 @@ function drum(t: number, kind: "kick" | "snare" | "hat" | "open" | "crash", vol:
 // ---- the player -----------------------------------------------------------------------------------------------------
 let cur: Song = song(0), want: Tension = "calm", now: Tension = "calm", playing = false, held = false;
 let step = 0, bar = 0, t16 = 0, timer = 0, quietTill = 0, nextSong: Song | null = null;
+// The first three trucks have a few songs each and play the next one every new game; a truck keeps its song the whole
+// truck (Marcos, 20 Dec: "let's do four sounds for the first truck and we alternate them as well, 3 for the second, 2
+// for the third, and then we keep with the ones we have for the rest", then "No the song stays in the truck the whole
+// time, the rotation happens after each play through"). Truck t's own song first, the extra ones from 101 up, so the
+// rest keep theirs. The games are counted on the phone.
+const ROTA: Record<number, number[]> = { 1: [1, 101, 102, 103], 2: [2, 104, 105], 3: [3, 106] };
+const PLAYS = "sr-cubo-plays";
+let plays = 0;
+/** A new game: the first trucks move on to their next song. */
+export function newGame() {
+  try { plays = Number(localStorage.getItem(PLAYS)) || 0; localStorage.setItem(PLAYS, String(plays + 1)); } catch { plays++; }
+}
+/** The song truck t plays this game. */
+export function forTruck(t: number): number {
+  const l = ROTA[t];
+  return l ? l[plays % l.length] : t;
+}
 const LEVEL = 0.34;
 const tempo = () => cur.bpm * (now === "calm" ? 1 : now === "anxious" ? 1.12 : 1.4);
 const s16 = () => 60 / tempo() / 4;
@@ -191,7 +224,10 @@ function pump() {
   const T = ctx.currentTime;
   if (t16 < T) { t16 = T + 0.05; }
   while (t16 < T + 0.12) {
-    if (t16 < quietTill) { t16 = quietTill; step = 0; bar = 0; if (nextSong) { cur = nextSong; nextSong = null; } continue; }
+    // the next song comes in where the jingle ends; shipped() parks the clock right there, so the swap is on reaching
+    // it, not on being short of it (it never was, and every truck kept the first truck's song)
+    if (t16 < quietTill) { t16 = quietTill; continue; }
+    if (nextSong) { cur = nextSong; nextSong = null; step = 0; bar = 0; if (echo) echo.delayTime.setValueAtTime(s16() * 3, t16); }
     const s = step % 16;
     if (s % 4 === 0 && want !== now) { now = want; if (echo) echo.delayTime.setValueAtTime(s16() * 3, t16); }
     if (s === 0 && step > 0) bar = (bar + 1) % 16;
@@ -211,7 +247,7 @@ function play(s: number, t: number) {
   for (const x of cur.tune[bar]) if (x.s === s) {
     const m = lt + semis(sc, x.i);
     const len = x.l * d * (now === "frenzy" ? 0.8 : 0.92);
-    note(t, m, len, { wave: pulse(now === "calm" ? cur.lead : now === "anxious" ? 0.25 : 0.125), vol: now === "calm" ? 0.085 : 0.1, to: cur.echo && now === "calm" ? lead! : bus!, vib: 14, decay: now === "calm" ? 0.35 : 0 });
+    note(t, m, len, { wave: pulse(now === "calm" ? cur.lead : now === "anxious" ? 0.25 : 0.125), vol: cur.title ? 0.07 : now === "calm" ? 0.085 : 0.1, to: cur.echo && now === "calm" ? lead! : bus!, vib: cur.title ? 10 : 14, decay: cur.title ? 0.6 : now === "calm" ? 0.35 : 0 });
   }
   // the arpeggio, the second pulse
   const arpSeq = (k: number) => {
@@ -220,10 +256,16 @@ function play(s: number, t: number) {
     if (cur.arp === "updown") return [up[0], up[1], up[2], up[3], up[2], up[1]][k % 6];
     return [up[0], up[2], up[1], up[3]][k % 4];
   };
-  if (now === "calm") { if (s % 4 === 2) note(t, arpSeq(s / 2), d * 1.6, { wave: pulse(cur.arpDuty), vol: 0.03 }); }
+  if (cur.title) { if (s % 2 === 0) note(t, arpSeq(s / 2), d * 1.8, { wave: pulse(cur.arpDuty), vol: 0.02, decay: 0.12 }); }
+  else if (now === "calm") { if (s % 4 === 2) note(t, arpSeq(s / 2), d * 1.6, { wave: pulse(cur.arpDuty), vol: 0.03 }); }
   else if (now === "anxious") note(t, arpSeq(s), d * 0.7, { wave: pulse(cur.arpDuty), vol: 0.028 });
   else note(t, arpSeq(s) + 12, d * 0.6, { wave: pulse(0.125), vol: 0.03 });
   // the bass, the triangle
+  if (cur.title) {
+    if (s === 0) note(t, bass, d * 11.5, { wave: "triangle", vol: 0.16 });
+    if (s === 12) note(t, bass + 7, d * 3.6, { wave: "triangle", vol: 0.1 });
+    return;                                                 // (and no drums)
+  }
   if (now === "calm") {
     if (s === 0) note(t, bass, d * 7.5, { wave: "triangle", vol: 0.2 });
     if (s === 8) note(t, cur.bassWalk ? bass + 7 : bass, d * 7.5, { wave: "triangle", vol: 0.17 });
@@ -292,4 +334,4 @@ function jingle(t: number, b: number, q: number) {
 }
 
 /** For the bench: what is playing. */
-export const playingNow = () => ({ n: cur.n, mood: now, bpm: Math.round(tempo()), on: playing });
+export const playingNow = () => ({ n: cur.n, plays, mood: now, bpm: Math.round(tempo()), on: playing });
