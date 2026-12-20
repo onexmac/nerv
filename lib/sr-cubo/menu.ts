@@ -1095,7 +1095,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     // Sr. Cubo on the home screen, after the language the first time, and from Options: his icon, then on Android the
     // key to Chrome's install (Chrome has no prompt to give: its menu's steps), on iPhone Share and Add to Home Screen;
     // and play here for now (Marcos, 20 Dec: "So instead of installing the web app they have an install the cubes
-    // screen?"). bench (eva04): which phone to show, and a switch between the two.
+    // screen?"). bench (eva02): which phone to show, and a switch between the two.
     install(then, bench) {
       const as = bench ?? inst.platform();
       let done = false;
@@ -1121,7 +1121,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
           body.append(label("How"));
           body.append(steps([["TAP SHARE DOWN BELOW", SHARE], ["ADD TO HOME SCREEN", PLUS], ["OPEN SR. CUBO FROM THERE"]]));
         } else if (bench || inst.canPrompt()) {
-          // Chrome's own dialog, from the key (eva04: as if accepted)
+          // Chrome's own dialog, from the key (eva02: as if accepted)
           // (its well as wide as Sr. Cubo's, padded the same all the way round: Marcos, 20 Dec, "have more padding in the
           // dark container so the padding all around matches", "Extend the install container to be aligned with the one
           // where sr. Cubo is")
@@ -1142,7 +1142,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
         here.key.addEventListener("click", () => { buzz.select(); go(); });
         body.append(here.wrap);
         if (bench) {
-          // (eva04's bench: the other phone's screen)
+          // (eva02's bench: the other phone's screen)
           body.append(label("Bench"));
           body.append(card(row(...(["android", "ios"] as const).map((p) => {
             const k = honeyKey(pixText(p === "ios" ? "IPHONE" : "ANDROID", { cls: "sc-t-key", bold: true, shadow: false }), p, p === as ? "sc-on" : "");

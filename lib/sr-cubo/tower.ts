@@ -114,7 +114,7 @@ function mulberry(seed: number) {
 
 /** lab: what only a lab (eva01) carries, its bench tools (none in Options now: no jukebox, no trucks, no bot; Marcos, 19 Dec;
  * Solo from truck 6). */
-export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: boolean; install?: boolean } = {}): { stop(): void } {
+export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: boolean; fresh?: boolean } = {}): { stop(): void } {
   const look = LOOK;
   const { frame, stop: unframe } = mountVvv(host, { fit: "tall", radius: RADIUS, gutter: 6, className: "sc sc-b" });
   const steps = true;                                     // pixel art: it moves in steps
@@ -1216,23 +1216,25 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   ui.score(0); ui.time(TIME); truckChanged();
   layout();
   tickClock();
-  // first timers start with the tutorial; eva01, the lab, always does
+  // first timers start with the tutorial; eva02 always does, eva01 never (Marcos, 20 Dec: "for eva01 open it as old
+  // player": the first visit, language, install and tutorial, moved to eva02)
   let toured = false;
   try { toured = !!localStorage.getItem(TOURED); } catch { /* (none kept: a first timer) */ }
-  const tours = lab.bench || !toured;
+  const old = lab.bench && !lab.fresh;
+  const tours = lab.fresh || (!old && !toured);
   // the loading screen (loader.ts), while it is up: the game is all mounted behind it, and it hears so ("sc-ready");
   // when it goes ("sc-reveal") the set comes on, with the tutorial or with the title. No screen, or one already gone
   // (it gives up after 20 s): straight on, as before it.
   const loading = !!document.getElementById("scLd") && !(window as { __scRevealed?: boolean }).__scRevealed;
-  // (a first visit is asked its language first, and eva01, the lab, always is: ./lang.ts)
+  // (a first visit is asked its language first, and eva02 always is: ./lang.ts)
   const begin0 = () => { if (tours) startTour(); else ui.boot(); };
   // and first of all, on a phone in its browser, the first time: Sr. Cubo on the home screen (./install.ts), in the
-  // phone's own language; eva04 always (Marcos, 20 Dec: "The first thing that pops is the installer if it detects it
+  // phone's own language; eva02 always (Marcos, 20 Dec: "The first thing that pops is the installer if it detects it
   // is in a browser")
-  const greet = () => { if (lab.bench || !lang.chosen()) ui.hello(begin0); else begin0(); };
-  const reveal = () => { if (lab.install) ui.install(greet, "android"); else if (install.firstOffer()) ui.install(greet); else greet(); };
+  const greet = () => { if (lab.fresh || (!old && !lang.chosen())) ui.hello(begin0); else begin0(); };
+  const reveal = () => { if (lab.fresh) ui.install(greet, "android"); else if (!old && install.firstOffer()) ui.install(greet); else greet(); };
   if (loading) document.addEventListener("sc-reveal", reveal, { once: true });
-  else if (lab.bench || !lang.chosen() || install.firstOffer()) reveal();
+  else if (lab.fresh || (!old && (!lang.chosen() || install.firstOffer()))) reveal();
   else if (tours) startTour();
   document.dispatchEvent(new CustomEvent("sc-ready"));
 
