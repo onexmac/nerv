@@ -935,6 +935,14 @@ $('undo').onclick=()=>{
 // a change of language rewrites what is up now (lang.js)
 addEventListener('rq-lang',()=>{if(p)$('label').textContent=title(index);say();tally();if($('bar').classList.contains('open'))showResult()});
 paintWords();
+// in a lab, what goes wrong is shown on the screen, a line above the bar, so a phone's failure can be read off it
+// (Marcos, 20 Dec, on an iPhone: "Rulebook still doesn't open"): uncaught errors, refused promises and warnings
+if(lab()){
+ const line=Object.assign(document.createElement('div'),{className:'lab-err'});rs.append(line);let hide=0;
+ const say=(...a)=>{line.textContent=a.map(x=>x?.stack?.split('\n').slice(0,2).join(' ')||x?.message||String(x)).join(' ').slice(0,300);line.classList.add('on');clearTimeout(hide);hide=setTimeout(()=>line.classList.remove('on'),12000)};
+ addEventListener('error',e=>say(e.error||e.message));addEventListener('unhandledrejection',e=>say(e.reason));
+ const w=console.warn.bind(console);console.warn=(...a)=>{w(...a);say(...a)};
+}
 open(index);
 // the game opens on the box (Marcos, 20 Dec: "Game now starts on main first time on the top and scrolled to the bottom
 // after the second visit"): the first time at its top, How to play; every visit after, at its foot, where the newest

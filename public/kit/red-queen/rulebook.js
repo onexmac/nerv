@@ -477,7 +477,7 @@ function takeUp(card) {
   const fly = Object.assign(document.createElement('i'), {className: 'bk-flyleaf'});
   const lids = [lidOf(liftUnder, body), lidOf(lift, Object.assign(document.createElement('i'), {className: 'bk-cast'}), fly, leaf)];
   bkc.classList.add('up');
-  const fl = deep?.fly(card, liftUnder, lift) ?? null;
+  let fl = null; try {fl = deep?.fly(card, liftUnder, lift) ?? null} catch (err) {console.warn('book in depth: fly', err)}
   if (fl) for (const l of lifts) l.classList.add('b3fly');
   op = {x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: r.height, W: fr.width, H: fr.height, lids, leaf, fly, fl, plan: planOf(0, 0)};
   bk.classList.add('carried'); bk.style.transformOrigin = '0 0';
@@ -489,17 +489,24 @@ function takeUp(card) {
   };
 }
 
+// a motion that hasn't ended by its time is taken as ended (a frame loop a phone stopped must not hold the book)
+const within = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(r, ms))]);
 document.addEventListener('rq-book', async e => {
   if (open || busy) return; busy = true; tile = e.detail;
   book.hidden = false; rs.classList.add('book-on'); stage.style.translate = '';
   const card = cardOf(tile);
   await new Promise(r => requestAnimationFrame(r));
-  const back = takeUp(card);
+  // the book in depth, and if any of it fails on this phone, the lid as before: never stuck half open with every tap
+  // after it refused (Marcos, 20 Dec: "Rulebook still doesn't open")
+  let back = null;
+  try {back = takeUp(card)} catch (err) {console.warn('book in depth: take up', err); back = null}
   if (back) {
-    setLid(1); haptic(8); snd.fly?.(); snd.key?.('open');
-    await new Promise(r => {openS.jump(0); openS.to(1, op.plan.ms, r)});
-    back(); book.style.setProperty('--in', 1);
-    open = true; busy = false; queueSnap(); return;
+    try {
+      setLid(1); haptic(8); snd.fly?.(); snd.key?.('open');
+      await within(new Promise(r => {openS.jump(0); openS.to(1, op.plan.ms, r)}), op.plan.ms + 1500);
+      back(); book.style.setProperty('--in', 1);
+      open = true; busy = false; queueSnap(); return;
+    } catch (err) {console.warn('book in depth: open', err); try {back()} catch {} book.style.setProperty('--in', 0)}
   }
   // without the book in depth: the lid swings up, as before
   const mini = card?.querySelector('.bk') || tile; setLid(0);
@@ -518,11 +525,14 @@ async function shut() {
   // the box brought to the book's place first, behind the page (reader.ts `closeCover`)
   const home = $('home'), card = cardOf(tile);
   if (card) {const hr = home.getBoundingClientRect(), cr = card.getBoundingClientRect(); if (cr.top < hr.top + 12) home.scrollTop += cr.top - hr.top - 12; else if (cr.bottom > hr.bottom - 120) home.scrollTop += cr.bottom - (hr.bottom - 120)}
-  const back = takeUp(card);
+  let back = null;
+  try {back = takeUp(card)} catch (err) {console.warn('book in depth: take up', err); back = null}
   if (back) {
-    snd.fly?.();
-    await new Promise(r => {openS.jump(1); openS.to(0, SHUT_MS, r)});
-    back(); rs.classList.remove('book-on'); book.hidden = true; busy = false; return;
+    try {
+      snd.fly?.();
+      await within(new Promise(r => {openS.jump(1); openS.to(0, SHUT_MS, r)}), SHUT_MS + 1500);
+      back(); rs.classList.remove('book-on'); book.hidden = true; busy = false; return;
+    } catch (err) {console.warn('book in depth: shut', err); try {back()} catch {}}
   }
   if (page) await goTo(0);
   await swing(() => lidAt, setLid, 0, {w: 11, z: .9});
