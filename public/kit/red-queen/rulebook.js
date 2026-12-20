@@ -438,7 +438,7 @@ function warm(tries = 0) {
     try {fl = deep && card ? deep.fly(card, liftUnder, lift) : null} catch (err) {console.warn('rulebook: warm flight', err?.message || err)}
     if (!fl) {if (deep && tries < 40) setTimeout(() => warm(tries + 1), 500); return}
     try {
-      const fr = rs.getBoundingClientRect(), r = card.querySelector('.bk-cover')?.getBoundingClientRect() || card.getBoundingClientRect();
+      const fr = book.getBoundingClientRect(), r = card.querySelector('.bk-cover')?.getBoundingClientRect() || card.getBoundingClientRect();
       const x = r.left - fr.left, y = r.top - fr.top;
       fl.frame({ms: 0, x, y, w: r.width, h: r.height, ow: r.width, oh: r.height, W: fr.width, H: fr.height, tip: 0, yaw: 0, deg: 0, curl: 0, sheets: []});
       fl.frame({ms: 600, x: 0, y: 0, w: fr.width, h: fr.height, ow: r.width, oh: r.height, W: fr.width, H: fr.height, tip: 4, yaw: -6, deg: 90, curl: .5, sheets: []});
@@ -521,7 +521,7 @@ const openS = new Clock(0, k => {
 function takeUp(card) {
   const bkc = card?.querySelector('.bk'), body = bkc?.querySelector('.bk-body'), leaf = bkc?.querySelector('.bk-leaf'), cover = leaf?.querySelector('.bk-cover');
   if (!bkc || !body || !leaf || !cover || !planOf) return null;
-  const fr = rs.getBoundingClientRect(), r = cover.getBoundingClientRect();
+  const fr = book.getBoundingClientRect(), r = cover.getBoundingClientRect();
   if (!r.width || !fr.width) return null;
   const size = `width:${leaf.offsetWidth}px;height:${leaf.offsetHeight}px`;
   const lidOf = (layer, ...parts) => {
