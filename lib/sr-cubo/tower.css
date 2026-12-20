@@ -230,7 +230,8 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 /* Flip with the truck empty: its frame blinks honey and a note says why, over it, then goes */
 .sc-truck.sc-want { animation: sc-want 0.9s steps(1, end); }
 @keyframes sc-want { 0%, 34%, 68% { --box-line: var(--honey); } 17%, 51%, 85% { --box-line: var(--rim); } }
-.sc-say { position: absolute; z-index: 6; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2);
+/* (four pixels between the lines: a Spanish capital's accent rises three over its line, and keeps one of air: font.ts) */
+.sc-say { position: absolute; z-index: 6; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4);
   padding: calc(var(--u) * 4) calc(var(--u) * 5); --box-line: var(--honey); --box-fill: var(--well); pointer-events: none;
   animation: sc-say-in 0.2s steps(3, end); }
 .sc-say.sc-out { opacity: 0; transition: opacity 0.2s steps(3, end); }
@@ -358,7 +359,7 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 .sc-popin { animation: sc-popin 0.3s steps(5, end); }
 @keyframes sc-popin { 0% { scale: 0.4; } 60% { scale: 1.12; } 100% { scale: 1; } }
 .sc-touring .sc-wh { transform: translate(-50%, var(--ty, var(--fy, 0))); }
-.sc-coach-in { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); animation: sc-say-in 0.2s steps(3, end); }
+.sc-coach-in { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); animation: sc-say-in 0.2s steps(3, end); }
 .sc-coach.sc-nudge { animation: sc-nope 0.12s steps(2, end) 3; }
 .sc-bar .sc-keyw.sc-off { opacity: 0.4; }
 .sc-lamp.sc-beckon .sc-key::after { content: ""; position: absolute; inset: var(--u); z-index: -1; clip-path: var(--in); pointer-events: none;
