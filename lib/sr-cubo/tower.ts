@@ -24,6 +24,7 @@
 import { mountVvv } from "../../components/vvv/plain";
 import { best as bestSpot, copy, crates, emptyOcc, fill, free, kept, stencils, take, TRUCK, type Occ, type Spot, type Stencil } from "./cargo";
 import { BACK, cubeDesk, GAP, TV_MS, type Release } from "./menu";
+import { lang } from "./lang";
 import { box, el, RADIUS } from "./pix";
 import { buzz as haptic } from "./prefs";
 import { LOOK, type Kind, type Mood, type Square } from "./skins";
@@ -1168,8 +1169,11 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   // when it goes ("sc-reveal") the set comes on, with the tutorial or with the title. No screen, or one already gone
   // (it gives up after 20 s): straight on, as before it.
   const loading = !!document.getElementById("scLd") && !(window as { __scRevealed?: boolean }).__scRevealed;
-  const reveal = () => { if (tours) startTour(); else ui.boot(); };
+  // (a first visit is asked its language first, and eva01, the lab, always is: ./lang.ts)
+  const begin0 = () => { if (tours) startTour(); else ui.boot(); };
+  const reveal = () => { if (lab.bench || !lang.chosen()) ui.hello(begin0); else begin0(); };
   if (loading) document.addEventListener("sc-reveal", reveal, { once: true });
+  else if (lab.bench || !lang.chosen()) ui.hello(begin0);
   else if (tours) startTour();
   document.dispatchEvent(new CustomEvent("sc-ready"));
 

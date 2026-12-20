@@ -16,6 +16,7 @@
 import { harmonics } from "../harmonics";
 import { logo, pixText } from "./font";
 import { box, el, RADIUS, ring, stairs } from "./pix";
+import { lang } from "./lang";
 import { buzz, feel } from "./prefs";
 import { blockKeySvg, flipCuboSvg, glowKey, LOOK, photoCubeSvg, SHADES, type Mood, type Square } from "./skins";
 import * as music from "./music";
@@ -63,6 +64,7 @@ export type Chrome = {
   outro(reset: () => void, word?: string): void;
   tvOn(): void;
   boot(): void;                                           // the loading screen gone: the set comes on with the title
+  hello(then: () => void): void;                          // a first visit: which language (./lang.ts), then on
   // two players: the screen for a Match or an Async round (null: back to the round's), the bar of how full each side
   // is, Merge and Ship lit when they'd do something, a merge's burst, a jolt when cubos land, an Async round's end
   mode(m: Mode | null, top?: string, sub?: string): void;
@@ -86,6 +88,8 @@ const EDGE = 5;
 /** How long the set takes to go off, or to come on (tv()'s steps: the line, then the rows). */
 export const TV_MS = 48 * (8 + 1 + 6 + 1);
 const pad5 = (n: number) => String(n).padStart(5, "0");
+// the two languages, as the player picks them (Marcos, 20 Dec: "mi hablo o I'm a gringo"), never translated
+const LANGS: ["es" | "en", string][] = [["es", "MI HABLO"], ["en", "I'M A GRINGO"]];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 type Rect = { x: number; y: number; w: number; h: number };
 const all = (k: number): Box4 => [k, k, k, k];
@@ -407,10 +411,14 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
   // (Marcos, 19 Dec: "The items in main screen will be: options, match, async, solo (in that order)"; Match and Async
   // are keys only, for now; Solo is the game)
   const items: [string, (from: HTMLElement) => void][] = [["OPTIONS", (f) => options(f)], ["MATCH", (f) => pairing("match", f)], ["ASYNC", (f) => pairing("async", f)], ["SOLO", () => play()]];
+  const words: [HTMLElement, string][] = [];
   const rows = items.map(([label, act], i) => {
     const b = el("button", "sc-item"), ptr = pixText("▶", { cls: "sc-t-white", face: "big" });
     ptr.classList.add("sc-ptr");
-    b.append(ptr, pixText(label, { cls: "sc-t-white", face: "big", bold: true }));
+    const word = el("span", "sc-item-w");
+    word.append(pixText(label, { cls: "sc-t-white", face: "big", bold: true }));
+    words.push([word, label]);
+    b.append(ptr, word);
     b.setAttribute("aria-label", label);
     b.addEventListener("click", () => { wake(); buzz.select(); clack(1.3, true); choose(i); later(140, () => act(b)); });
     list.append(b);
@@ -502,6 +510,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
   const layer = el("div", "sc-layer");
   frame.append(layer);
   let shut: null | ((now?: boolean) => void) = null;
+  let refill: null | (() => void) = null;
 
   // one box carried between two rects: across first, then down (or the other way round going home), on springs, its
   // picture changing every 33 ms on whole pixels; what it holds stays where it will be, uncovered as the box grows
@@ -559,8 +568,11 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     // the cards inside: a corner of their own, as harmonics has it for one 7 pixels in (the plate's outline, its rim,
     // the body's padding) from a corner of 4
     const ck = Math.max(1, Math.round(harmonics(4 * u, 7 * u, 3 * u) / u));
-    for (const c of body.querySelectorAll<HTMLElement>(".sc-card")) { box(c, all(ck), u); c.style.setProperty("--ring", ring(Math.max(1, ck - 2), 2, u)); }
-    for (const k of body.querySelectorAll<HTMLElement>(".sc-keyw")) box(k, all(1), u);
+    const dress = () => {
+      for (const c of body.querySelectorAll<HTMLElement>(".sc-card")) { box(c, all(ck), u); c.style.setProperty("--ring", ring(Math.max(1, ck - 2), 2, u)); }
+      for (const k of body.querySelectorAll<HTMLElement>(".sc-keyw")) box(k, all(1), u);
+    };
+    dress();
     const H = Math.ceil(inner.offsetHeight / u) * u;
     const to: Rect = { x: snap((fw - W) / 2), y: snap((fh - H) / 2), w: W, h: H };
     const fr = frame.getBoundingClientRect(), r = from?.getBoundingClientRect();
@@ -572,7 +584,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     buzz.select(); clack(1.6, true);
     const close = (now = false) => {
       if (shut !== close) return;
-      shut = null;
+      shut = null; refill = null;
       onClose?.();
       stopFly();
       if (now) { back.remove(); pop.remove(); if (!shut) layer.classList.remove("sc-up"); return; }
@@ -581,6 +593,16 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       stopFly = fly(pop, inner, to, start, true, () => { back.remove(); pop.remove(); if (!shut) layer.classList.remove("sc-up"); });
     };
     shut = close;
+    // the language changed with it open (Options): the same box, its words again, at the height they now take
+    refill = () => {
+      head.firstElementChild?.replaceWith(pixText(label, { cls: "sc-t-head", face: "big", bold: true }));
+      body.replaceChildren();
+      fill(body, Math.round(W / u) - 2 * (1 + 5) - 2 * (1 + 5));
+      dress();
+      const h = Math.ceil(inner.offsetHeight / u) * u;
+      to.h = h; to.y = snap((fh - h) / 2);
+      pop.style.height = `${h}px`; pop.style.top = `${to.y}px`;
+    };
     x.key.addEventListener("click", () => { buzz.select(); close(); });
     back.addEventListener("click", () => close());
     // a pull down or a swipe right closes it too
@@ -669,6 +691,10 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       ));
       body.append(label("Haptics"));
       body.append(card(row(text("Taps", w - 30), toggle(() => feel.haptics, (v) => { feel.haptics = v; }, "Taps"))));
+      // the language, as the first visit asked it (Marcos, 20 Dec: "Options is missing mi hablo espanhol"): the one in
+      // use pointed at, a tap on the other changes every word on screen
+      body.append(label("Language"));
+      body.append(card(...LANGS.map(([l, t]) => wide(`${lang.get() === l ? "▶ " : ""}${t}`, () => { lang.set(l); clack(1.2, true); }))));
     }, from);
   }
   // time's up: the score and the best, again or back to the title (closing it is the title too)
@@ -844,12 +870,37 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     ship.wrap.classList.toggle("sc-beckon", which === "ship");
   }
 
-  return {
+  // ---- the language (./lang.ts): changed, every word on screen is set again, and the keys fitted to their new words
+  let said: [string, string] | null = null, levelNo = 0, lastPad = 0;
+  const shipWords = () => {
+    const skip = ship.key.getAttribute("aria-label") === "Skip", plainNow = ship.wrap.classList.contains("sc-plain");
+    ship.key.replaceChildren(pixText(skip ? "SKIP" : "SHIP", plainNow ? { cls: "sc-t-white", bold: true } : { cls: "sc-t-key", bold: true, shadow: false }));
+  };
+  const relabel = () => {
+    for (const [w, t] of words) w.replaceChildren(pixText(t, { cls: "sc-t-white", face: "big", bold: true }));
+    for (const [k, t] of [[cargo, "CARGO"], [mergeKey, "MERGE"], [sendKey, "SHIP"], [doneKey, "DONE"]] as const)
+      k.key.replaceChildren(pixText(t, { cls: "sc-t-key", bold: true, shadow: false }));
+    shipWords();
+    track.replaceChildren(pixText("◀ SLIDE", { cls: "sc-t-mute", bold: true }));
+    score(points);
+    if (levelNo) levelText.replaceChildren(pixText(`TRUCK ${levelNo}`, { cls: "sc-t-mute" }));
+    if (said && coachBox.firstChild) {
+      const [big, small] = said, sayIn = el("div", "sc-coach-in");
+      sayIn.append(pixText(big, { cls: "sc-t-honey", face: "big", bold: true }));
+      if (small) sayIn.append(pixText(small, { cls: "sc-t-white" }));
+      coachBox.replaceChildren(sayIn);
+    }
+    if (lastPad) chrome.fit(u, lastPad);
+    refill?.();
+  };
+  lang.on(relabel);
+
+  const chrome: Chrome = {
     stage, panel, tower, truck, orderBox,
     edge: { u: EDGE, px: 0 },
     uiW: 70,
     fit(nu, pad) {
-      u = nu;
+      u = nu; lastPad = pad;
       // the keys at the foot's ends sit in the frame's bottom corners: that corner's curve drawn in by their distance,
       // in stairs; the others keep their own; the wells hold the cubes' step and a rim
       const kb = Math.max(1, Math.round(harmonics(RADIUS, 4 * u, u) / u)), w = Math.round(EDGE + pad / u + 1);
@@ -919,6 +970,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       }, null, () => { if (!chose) later(200, toTitle); });
     },
     level(n, kind) {
+      levelNo = n;
       levelText.replaceChildren(pixText(`TRUCK ${n}`, { cls: "sc-t-mute" }));
       if (kind !== "slip") wants(0, true);
     },
@@ -958,6 +1010,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     },
     coach(big, small, how) {
       if (how === "nudge") { refuse(); return; }
+      said = [big, small];
       const say = el("div", "sc-coach-in");
       say.append(pixText(big, { cls: "sc-t-honey", face: "big", bold: true }));
       if (small) say.append(pixText(small, { cls: "sc-t-white" }));
@@ -992,7 +1045,24 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     tvOn() { shut?.(true); tvOn([page], 320); },
     // the loading screen has gone (loader.ts): the set comes on with the title, as it does after a round
     boot() { tvOn([page, title]); },
+    // a first visit: before anything, a pop-up grows on the black asking which language, in both (Marcos, 20 Dec:
+    // "have a menu grow at the beginning where player selects mi hablo o I'm a gringo"). Closed without a choice, the
+    // phone's own language.
+    hello(then) {
+      let chose = false;
+      // (on the black: the title and the play wait under the set's coming on)
+      page.style.visibility = "hidden"; title.style.visibility = "hidden";
+      const pick = (l: "es" | "en") => { chose = true; lang.set(l); shut?.(); later(240, then); };
+      openPanel("HOLA · HELLO", (body) => {
+        body.append(card(...LANGS.map(([l, t]) => wide(t, () => pick(l)))));
+      }, null, () => {
+        if (chose) return;
+        lang.set(/^es\b/i.test(navigator.language || "") ? "es" : "en");
+        later(240, then);
+      });
+    },
     over,
     stop() { for (const t of timers) clearTimeout(t); timers.clear(); shut?.(true); },
   };
+  return chrome;
 }

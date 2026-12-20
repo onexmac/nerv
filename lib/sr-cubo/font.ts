@@ -8,6 +8,7 @@
 // the caller names a colour class (sc-t-white, sc-t-ink, …).
 import { GLYPH } from "../axis-cube/glyph.js";
 import type { Shades } from "./skins";
+import { say } from "./lang";
 import { SMALL } from "./small";
 
 type Run = { w: number; px: [number, number][] };
@@ -17,10 +18,32 @@ export type Face = "big" | "small";
 // big: the Cube OS letters, seven tall; small: ./small.ts, five tall; each with two rows of tails under it
 const METRIC: Record<Face, { cap: number; lead: number }> = { big: { cap: 7, lead: 11 }, small: { cap: 5, lead: 9 } };
 
+// Spanish capitals (Marcos, 20 Dec, "mi hablo"): the whole capital, as tall as the others, and its accent above the
+// capital's top with a row of air, outside the line's box (pixText lets it show there), so a line in Spanish is as
+// tall as one in English and no letter is squeezed to make room. Marks in pixels from the letter's left, rows above it.
+const MARKS: Record<string, [string, "acute" | "tilde" | "dia"]> = {
+  "Á": ["A", "acute"], "É": ["E", "acute"], "Í": ["I", "acute"], "Ó": ["O", "acute"], "Ú": ["U", "acute"], "Ñ": ["N", "tilde"], "Ü": ["U", "dia"],
+};
+function mark(kind: "acute" | "tilde" | "dia", w: number): [number, number][] {
+  const m = Math.floor((w - 1) / 2);
+  if (kind === "acute") return [[m, -2], [m + 1, -3]];
+  if (kind === "dia") return [[m - 1, -2], [m + 1, -2]];
+  return w >= 5 ? [[0, -2], [1, -3], [2, -3], [3, -2], [4, -3]] : [[0, -2], [1, -3], [2, -2], [3, -3]];
+}
+
 /** One letter: its lit pixels, trimmed to its ink, and how wide it is. */
 function glyph(ch: string, bold: boolean, face: Face = "big"): Run {
   const key = face + (bold ? "b" : "r") + ch, hit = cache.get(key);
   if (hit) return hit;
+  const marked = MARKS[ch];
+  if (marked) {
+    const base = glyph(marked[0], false, face), w = base.w;
+    const px = [...base.px, ...mark(marked[1], w)];
+    if (bold) for (const [x, y] of px.slice()) px.push([x + 1, y]);
+    const g = { w: w + (bold ? 1 : 0), px };
+    cache.set(key, g);
+    return g;
+  }
   const raw: [number, number][] = [];
   if (face === "small") {
     const rows = ch === " " ? [] : (SMALL[ch] ?? SMALL[ch.toUpperCase()] ?? SMALL["?"]);
@@ -89,6 +112,8 @@ export type TextOpts = { cls: string; face?: Face; bold?: boolean; maxW?: number
  * title's menu, a pop-up's name and the count.
  */
 export function pixText(text: string, o: TextOpts) {
+  // (in the player's language: ./lang.ts)
+  text = say(text);
   const bold = !!o.bold, shadow = o.shadow !== false, face = o.face ?? "small", { cap, lead: LEAD } = METRIC[face];
   const lines = (o.maxW ? wrap(text, bold, o.maxW, face) : [text]).map((t) => line(t, bold, face));
   const W = Math.max(1, ...lines.map((l) => l.w));
@@ -103,7 +128,8 @@ export function pixText(text: string, o: TextOpts) {
   span.style.setProperty("--pw", String(W));
   span.style.setProperty("--ph", String(H));
   span.setAttribute("aria-label", text);
-  span.innerHTML = `<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${shadow ? runs(px, "s", 0, 1) : ""}${runs(px, "f")}</svg>`;
+  // (an accent over a capital sits above the box: the picture lets it show, the box keeps the line's height)
+  span.innerHTML = `<svg viewBox="0 0 ${W} ${H}" overflow="visible" shape-rendering="crispEdges" aria-hidden="true">${shadow ? runs(px, "s", 0, 1) : ""}${runs(px, "f")}</svg>`;
   return span;
 }
 
