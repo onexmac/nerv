@@ -107,15 +107,20 @@ const chess=[
     want:b=>b[16]!=='*'},
    {say:{en:'L by L, take him to the red square.',es:'De L en L, llevalo a la casilla roja.'}},
   ]},
- {...base,key:'H4',name:'The queen',es:'La reina',dead:L('Your pawn needed the knight to take, to get round the stone. Back to just before.','Tu peón necesitaba comerse el caballo para rodear la piedra. Volvemos a justo antes.'),goal:17,start:'...Q..r.....#n..*.__',par:6,worth:17,
-  line:[[16,13],[3,6],[13,9],[9,5],[5,1],[1,17]],
+ // black answers this one (Marcos, 20 Dec: "If queen takes first the knight eats her, but she has to be in a position that
+ // if pawn takes which is what we want, the rook taking the queen will put him diagonal to the pawn, so pawn has to take
+ // again"): the queen stands where the rook takes her and lands on the pawn's next capture; she can reach the knight, as
+ // any square the pawn could take back on touches the knight's, but then the pawn has nothing to take round the stone
+ {...base,key:'H4',name:'The queen',es:'La reina',react:true,goal:ix('c1'),start:'..........Qr#n..*_._',par:5,worth:8,
+  dead:b=>b[ix('d3')]==='n'?L('The knight guarded d3: it took your queen, and left your pawn nothing to take round the stone. Back to just before.','El caballo cuidaba d3: se comió tu reina, y tu peón se quedó sin nada que comer para rodear la piedra. Volvemos a justo antes.')
+   :b[ix('a1')]==='*'&&b[ix('b2')]!=='n'?L('Your pawn needed the knight to take, to get round the stone. Back to just before.','Tu peón necesitaba comerse el caballo para rodear la piedra. Volvemos a justo antes.'):null,
+  line:mv('a1-b2 b2-c3 c3-c4 c4-c5 c5-c1'),
   frames:[
-   {say:L('A stone blocks your pawn: nothing stands on a stone. Yet your pawn has a move. Find it.','Una piedra tapa a tu peón: en una piedra no se para nada. Pero tu peón tiene una jugada. Encontrala.'),
-    want:b=>!b.includes('n'),only:[[16,13]],no:by({Q:L('The queen can wait. Your pawn has a move of its own.','La reina puede esperar. Tu peón tiene una jugada propia.')})},
-   {say:L('The queen moves as a rook and a bishop together. One black piece watches your pawn’s way: take it with her.','La reina se mueve como torre y alfil juntos. Una pieza negra vigila el camino de tu peón: cometela con ella.'),
-    want:b=>!b.includes('r'),only:[[3,6]],
-    no:by({Q:L('Tap the black rook: it watches b4, on your pawn’s way.','Tocá la torre negra: vigila b4, en el camino de tu peón.')},first('rook','La torre'))},
-   {say:L('Up the b-file, and home.','Subí por la columna b, y a casa.'),safe:true},
+   {say:L('Black answers every move here. A stone blocks your pawn, yet it has a move. Find it.','Acá el negro responde cada jugada. Una piedra tapa a tu peón, pero tiene una jugada. Encontrala.'),
+    want:b=>b[ix('b2')]==='*',only:mv('a1-b2')},
+   {say:L('The rook took your queen and stands where your pawn can take it. Take it, or it roams free.','La torre se comió tu reina y quedó donde tu peón la puede comer. Cometela, o queda suelta.'),
+    want:b=>!b.includes('r'),only:mv('b2-c3')},
+   {say:L('Up the c-file, crown, and home to c1.','Subí por la columna c, coroná, y a casa en c1.'),safe:true},
   ]},
  {...base,key:'H9',name:'Stuck',es:'Trabado',goal:ix('b1'),start:pos({a2:'#',b2:'b',d2:'R',a1:'*'},T01),par:5,worth:8,
   line:mv('a1-b2 b2-b3 b3-b4 b4-b5 b5-b1'),

@@ -8,7 +8,7 @@
 // Both sets (Marcos, 20 Dec: "So it's a how to chess and how to red queen"): How to chess, the red knight's, with the
 // white king and castling (engine.js kingMoves, castleWhy), then How to Red Queen. Before the lessons, the king's rules
 // are checked on boards of their own, so a change to the engine that breaks castling shows here and not in a lesson.
-import {moves, apply, solved, rise, lost, isSentry, castleWhy} from '../../../public/kit/red-queen/engine.js';
+import {moves, apply, solved, rise, lost, isSentry, castleWhy, reply} from '../../../public/kit/red-queen/engine.js';
 import {blackAnswers} from '../../../public/kit/red-queen/forced.js';
 import {lessons, sets, refusal} from '../../../public/kit/red-queen/lessons.js';
 
@@ -38,7 +38,9 @@ function turn(p, b, k, n, from, to) {
   a = rise(a, p, n + 1).b;
   if (lost(a)) return {b: a, k, lost: true};
   let scripted = null;
-  if (f.black) {
+  // a reacting lesson: black answers every move as the engine plays it; a hero it takes ends the run
+  if (p.react) {const r = reply(a, p); if (r && !r.none) {if (r.hero) return {b: r.b, k, lost: true}; a = r.b}}
+  else if (f.black) {
     const [bf, bt] = f.black, r = put(put(a, bt, a[bf]), bf, '.');
     scripted = isSentry(a[bf]) && blackAnswers(a, p).includes(r);
     if (scripted) a = r;

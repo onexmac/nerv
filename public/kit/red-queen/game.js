@@ -397,9 +397,14 @@ function attempt(from,to){
  }else{
   // in a lesson black stays still, unless the frame scripts its answer
   const answer=lz?()=>{const pun=punish();if(pun){busy=true;lz.caught=true;eatTimer=setTimeout(()=>eat(pun.go,()=>caught(pun)),reduce.matches?0:crowned?PROMOTE+320:420);return}
+   // a lesson with no way left to the win says so and goes back to just before the move that lost it
+   const dead=()=>{if(winnable(state,count))return false;busy=true;lz.caught=true;const why=(typeof p.dead==='function'?p.dead(state):p.dead)||{en:'That move leaves no way to win. Back to just before it.',es:'Esa jugada deja sin forma de ganar. Volvemos a justo antes.'};
+    eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(why.en,why.es),true);haptic([10,50,18]);snd.resign();eatTimer=setTimeout(rewind,reduce.matches?1600:2800)},reduce.matches?0:crowned?PROMOTE+200:300);return true};
+   // a reacting lesson (06, the queen): black answers every move as it does in a puzzle, and the board is judged after
+   if(p.react){const r=reply(state,p),go=r&&!r.none?r:null,after=()=>{if(!dead()){busy=false;advance()}};
+    if(go){busy=true;eatTimer=setTimeout(()=>eat(go,after),reduce.matches?0:crowned?PROMOTE+320:420)}else after();return}
    // a frame still to answer with black's scripted move is judged only once it has been played: the search keeps black still
-   if(!p.frames.slice(lz.k).some(f=>f.black)&&!winnable(state,count)){busy=true;lz.caught=true;const why=p.dead||{en:'That move leaves no way to win. Back to just before it.',es:'Esa jugada deja sin forma de ganar. Volvemos a justo antes.'};
-    eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(why.en,why.es),true);haptic([10,50,18]);snd.resign();eatTimer=setTimeout(rewind,reduce.matches?1600:2800)},reduce.matches?0:crowned?PROMOTE+200:300);return}
+   if(!p.frames.slice(lz.k).some(f=>f.black)&&dead())return;
    const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
    log.turn({n:count,you:yours,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:wait?120:crowned?PROMOTE+320:330)}else if(wait){busy=false;render();deadEnd()}};
@@ -421,7 +426,7 @@ function eat(r,then){
  if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25)}
  snd.brush(ms/1000);snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1);
  // a quiet move is a threat: once it lands, its line to your piece lights up
- eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
+ eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz&&!then)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
 }
 // the taken piece leaves its square as a copy in a layer of its own over the board, so the board can redraw under it
 function lift(i){
