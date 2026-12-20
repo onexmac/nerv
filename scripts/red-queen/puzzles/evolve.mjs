@@ -78,7 +78,11 @@ const strip = (p, i) => ({...p, start: p.start.slice(0, i) + '.' + p.start.slice
 function look(p, floor = -Infinity) {
   const nb = count(p.start, /[nbrq]/);
   if (!fits(spec, p.start)) return no('pieces');
-  const black = nb > 0, S = solve(p.start, p, black ? CAP_B : CAP_W);
+  const black = nb > 0; let S = solve(p.start, p, black ? CAP_B : CAP_W);
+  // too big to prove at the usual cap is not unwinnable: with BIG set, an overflow gets one look at that cap (the rich
+  // boards the sacrifice themes need are the ones that overflow; Marcos, 20 Dec: "How come we cannot have the game of
+  // the century")
+  if (S.overflow && +process.env.BIG) {S = solve(p.start, p, +process.env.BIG); if (S.overflow) return no('overflow big')}
   if (S.overflow) return no('overflow'); if (S.forced == null) return no('unwinnable');
   if (S.forced < Math.max(5, F[0] - 3)) return no('short'); if (T.intro && S.forced > F[1]) return no('long');
   const {nar, only} = narrowness(S), x0 = {forced: S.forced, nar, stake: 9};
