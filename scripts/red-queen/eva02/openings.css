@@ -1,0 +1,58 @@
+/* eva02, the openings: the tall tray between the stats and a bar that steps through the moves. The game's tokens and
+   tray (style.css) and the maker's board (make.css); only what is new is here. */
+.op{display:flex;flex-direction:column;height:100%}
+.op .label{margin-top:22px}
+.op-var{margin:12px 4px 0;font:400 22px/1.1 var(--serif);color:var(--ink)}
+.op-stats{margin:6px 4px 0;font:500 12px/1.45 var(--ui);color:var(--mute);letter-spacing:.01em}
+.op-stats b{color:var(--ink);font-weight:600}
+.op-stats span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-top:2px}
+.op #play{flex:1;min-height:0;overflow:hidden;display:flex}
+.op .stage{flex:1;padding:6px 0 calc(126px + 2 * var(--gap));display:grid;place-items:center}
+/* the last move: where it came from a soft ring, where it went a warmer one */
+.op .cell.was::before,.op .cell.now::before{content:"";position:absolute;inset:6%;border-radius:6px;pointer-events:none;z-index:0}
+.op .cell.was::before{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--crimson) 35%,transparent)}
+.op .cell.now::before{background:color-mix(in srgb,var(--crimson) 16%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--crimson) 70%,transparent)}
+/* a king: its pawn with a small crown over it */
+.op-crown{position:absolute;left:50%;top:6%;width:30%;aspect-ratio:1.4;translate:-50% 0;z-index:3;pointer-events:none;
+ background:var(--crimson);clip-path:polygon(0 100%,0 30%,25% 60%,50% 0,75% 60%,100% 30%,100% 100%)}
+/* the bar: the moves in a strip above its keys. harmonics: the bar's 20 (the frame's 28 less the 8 gap); the strip
+   inside its 8 padding and 1 border takes 11, its keys are pills, 15 tall halves, past what 11 asks of them */
+.op-bar{gap:6px}
+.op-moves{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;padding:4px 6px;border-radius:11px;background:var(--key)}
+.op-moves::-webkit-scrollbar{display:none}
+.op-moves i{font:600 10px/1 var(--ui);color:var(--mute);font-style:normal;padding:0 2px 0 6px;font-variant-numeric:tabular-nums}
+.op-moves button{flex:none;height:30px;padding:0 8px;border-radius:15px;font:500 14px/1 var(--serif);color:var(--ink);font-variant-numeric:lining-nums}
+.op-moves button.after{color:var(--mute)}
+.op-moves button.on{background:var(--crimson);color:var(--on-crimson)}
+.op-bar .tally{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding-left:4px}
+.op-bar .tally b{font:400 22px/1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-bar .tally small{font:600 9px/1 var(--ui);letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.op-bar .k svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.op-bar .k:disabled{opacity:.3}
+.op-bar .k:not(:disabled):active{background:var(--key)}
+/* the list of openings: its line, how often, and how its games ended (white, draws, black) */
+.op .list-rows button{align-items:center}
+.op-l{display:flex;align-items:baseline;gap:12px;min-width:0}
+.op-l em{font:400 15px/1.3 var(--serif);font-style:normal;color:var(--ink)}
+.op-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.op-wdb{width:64px;height:6px;border-radius:3px;overflow:hidden;background:linear-gradient(90deg,var(--panel) 0 calc(var(--w) * 100%),var(--mute) 0 calc((var(--w) + var(--d)) * 100%),var(--drop) 0);
+ box-shadow:inset 0 0 0 1px var(--line)}
+/* an opening's own row over its variations: its name, its first move, how it went */
+.op-h{display:flex;align-items:baseline;gap:10px;padding:16px 12px 6px}
+.op-h b{font:600 11px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.op-h em{flex:1;font:400 14px/1 var(--serif);font-style:normal;color:var(--mute)}
+.op-h .op-r{align-self:center}
+.op .list-rows button.op-h{padding:16px 12px 6px;align-items:baseline}
+.op .list-rows button{padding:10px 12px}
+.op-l b{font:400 18px/1.1 var(--serif)}
+.op-l em{font-size:13px;color:var(--mute)}
+/* white or black, at the head of the picker: a track with one pill sliding between its two keys on a spring. harmonics: the track 28 tall, as the
+   close key's height asks no more, is a pill (14); inside its 1 border and 2 padding the pill takes 14 − 3 = 11, 22 tall, a pill too */
+.op-side{position:relative;display:grid;grid-template-columns:1fr 1fr;height:28px;padding:2px;border-radius:14px;border:1px solid var(--line);background:var(--key)}
+.op-side i{position:absolute;top:2px;left:2px;width:calc(50% - 2px);height:22px;border-radius:11px;background:var(--ink);transition:translate .45s cubic-bezier(.3,1.35,.5,1)}
+.op-side[data-on="b"] i{translate:100% 0}
+.op-side button{position:relative;z-index:1;padding:0 10px;font:600 9px/22px var(--ui);letter-spacing:.16em;color:var(--mute);transition:color .25s}
+.op-side button[aria-pressed="true"]{color:var(--panel)}
+/* a line's moves never break; a long name wraps before them */
+.op-l em,.op-h em{white-space:nowrap}
+.op-h b{white-space:nowrap}

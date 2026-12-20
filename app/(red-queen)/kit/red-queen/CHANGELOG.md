@@ -60,9 +60,144 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.8.2** vvt: the box scrolls on under the status bar and off the screen's top. Never start a vvt page's scroller
   below the status bar's padding: it reads as a mask at the top.
 
+- **1.0.4** The box and every list scroll only up and down: nothing inside them may be wider than the frame (the 3D
+  book's canvas was). Never let a page scroll sideways.
+- **1.7.5** Text painted onto a turning page is set in fonts the canvas can draw exactly as the page does: never
+  `font-variation-settings` (a canvas can't apply an optical size), and tracked text is placed letter by letter.
+- **1.7.5** Opening the book never restyles or lays out the whole book on the tap: a style variable goes only on the
+  elements that use it, never on the book's root, and the book stays laid out, shut by a clip, never `hidden`.
+- **1.8.0** A lesson can always go back a move, and a pawn's first step may be one or two: never force one.
+
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
+
+## 1.8.2 · 2026-12-20 08:15
+
+**Claude:** The game now does its homework while you look at the box. By the time your finger lands, the next puzzle's tray, Red Chess's board and the rulebook's pages are already set out. The butler has been told to anticipate.
+
+- Once the box stands, the first taps' work is made ahead in idle moments: the puzzle woods and board, Red Chess's woods,
+  tray and its shader programs, the book's first pages for turning, its fonts and the paper's grain, and the likely
+  next trays after a win.
+
+## 1.8.0 · 2026-12-20 08:15
+
+**Claude:** School starts before Kinder now. Two new sets open the box: How to chess, where a red knight L's his way to the red square and the king learns to castle, and How to Red Queen, which teaches the house rules. Seventeen lessons in all. Homework is optional; the knight is not.
+
+- **Bug fix.** Marcos, 20 Dec: "How to should be able to go back, pawn first lesson don't force me to make on or two
+  jumps at start. And once finish next button should appear at the footer"
+  - Cause: a lesson's undo stopped at the frame it started on, the pawn lesson asked for a set first step, and a learnt
+    lesson left the bar as it was.
+  - Don't: force a move a real game allows two ways; a lesson goes back a move like a puzzle does.
+- How to chess, ten lessons in the manner of Fischer's book: the knight's L (a red knight to the red square), the rook,
+  the bishop and taking, black watches, the queen, the king, the pawn, black answers, castling, and when you can't
+  castle (a square under attack is refused, and the tap says why).
+- How to Red Queen, seven: the red queen, stones, clear the lane, the pawn takes, black thinks, rising stones, stars.
+- Lessons already learnt stay learnt; the two sets carry no chapter number, so Kinder is still 01.
+
+## 1.7.5 · 2026-12-20 08:15
+
+**Claude:** The rules of Red Chess come bound now: a crimson book on the shelf beside the board, with a white queen on the cover. It opens like Hunny's books, the pages turn under your finger, and the printer has left a misprint here and there, for authenticity.
+
+- **Bug fix.** Marcos, 20 Dec: "It janks and then just shows open, when it closes you get a frozen glimpse or the book
+  halfway open and then closes"
+  - Cause: every frame of the opening restyled the whole book (a style variable set on its root, inherited by about
+    7,400 elements), the tap laid out the whole book at once (it had been `hidden`), and the 3D cover's first frame
+    built its programs on the spot.
+  - Don't: put an animated variable on the book's root, or hide the book with `hidden`; the book stays laid out, shut
+    by a clip, the far pages skipped, and the 3D flight is rehearsed once ahead. A phone too slow for it hands over
+    mid-flight to the painted book, on the same path.
+- **Bug fix.** Marcos, 20 Dec: "when I grab a page the format on the ext changes"
+  - Cause: the titles used Bodoni's optical size through `font-variation-settings`, which a canvas can't apply, so the
+    turning picture of the page was set in another cut.
+  - Don't: style painted text with font variations; the page now uses fixed cuts (Bodoni at 9, 11 and 20 pt) served
+    with the app, and tracked letters are placed one by one where the page has them.
+- **Bug fix.** Marcos, 20 Dec: "Rulebook still doesn't open"
+  - Cause: the frame scrolled a little sideways, so the book opened beside the screen.
+  - Don't: let the frame scroll; it never does now.
+- The book is Hunny's: in depth on the shelf, its crest across the head, opening and shutting as Hunny's books do;
+  inside, its pages on Hunny's honey paper, turned on Hunny's bending sheet: the rules, then the openings by name, with
+  their variations, from the agents' games.
+
+## 1.7.0 · 2026-12-20 08:15
+
+**Claude:** Bring a friend. Red Chess is two players on the tall tray, eight ranks deep and four wide, with a chess clock between you. The board turns over the top when it's the other side's move. Touch a piece out of turn and the whole board shivers at you, ring by ring.
+
+- **Bug fix.** Marcos, 20 Dec: "You didn't the other way, the timer starts the game" and "The time picker is the clock
+  screen itself ... (no under message never)"
+  - Cause: the times were a separate menu and black's clock said nothing about whose turn it was to start.
+  - Don't: put the time anywhere but the clock face, or a line under it. White's clock opens as the picker (1, 5 or 10
+    minutes); then it reads "Wait to start" big with black's time small, and black's reads "Start clock" (while white
+    picks, "Waiting"). Black's tap starts the game.
+- **Bug fix.** Marcos, 20 Dec: "The shake is not rippling?" and "less force on the shake the farther from the center"
+  - Cause: every piece shook at once and alike.
+  - Don't: shake the board as one; the refused touch's piece shakes hardest and the shake spreads in rings, 130 ms a
+    square, each piece hopping as it reaches it and weaker with distance.
+- **Bug fix.** Marcos, 20 Dec: "Either side should be able to pause and to tap the leave game."
+  - Don't: tie pause or leave to the side on move.
+- The start: rank 9 `r n q b`, rank 8 four pawns, and white's mirror. A pawn promotes only to a piece its side has lost;
+  the last pawn with no queen to come back becomes a king. Pieces are worth pawn 1, bishop 2, knight 3, rook 5, red
+  queen 9, king 3.
+- In live 3D, the board flips over the top between turns; the clock is lit while it runs and clacks like a chess clock,
+  louder than before, with the music at 60%. Both bars stay up, one at each end.
+- Its tile sits under the puzzles, titled Red Chess and centred, with the rulebook beside it.
+
+## 1.2.5 · 2026-12-20 08:15
+
+**Claude:** Four secret sets wait behind Grandmaster: Capablanca, Kasparov, Magnus and, last and hardest, Bobby. Each opens once every puzzle before it has three stars. Fischer's own moments carry their names. Puzzle 200 is the king hunt from the Game of the Century, 36 moves forced; we are sorry in advance.
+
+- Capablanca (simplify, only move, rook endings, clean mates), Kasparov (Deep Blue, exchange sacrifices; his king hunt
+  and initiative found no boards long enough, so their rows come from his other themes), Magnus (zugzwang, the grind,
+  break the wall; king walk likewise filled), Bobby (the game of the century, Reykjavík, brilliancy, candidates).
+- Bobby's four moments by name: Be6!! (Byrne–Fischer, 1956), Rf6!! (Fischer–Benko, 1963), the pawn roller (Spassky–Fischer,
+  Reykjavík 1972, game 13), and six–nil (the 1971 Candidates).
+- Puzzle 200, the king hunt: the pawn crowns, the bishop is given, and the knight takes the crimson king.
+- The sets were picked by how the two rating players actually played them, so they climb: Capablanca, Kasparov,
+  Magnus, Bobby. Capablanca plays a touch easier than Grandmaster, the gentle way in.
+
+## 1.2.0 · 2026-12-20 08:15
+
+**Claude:** All 280 puzzles were played again against the new black, and Kinder, School and University are now one plain ladder, easiest first. The trick puzzles where a piece just stands there are gone, and so is most of the free food. Gridlock got smarter: it now rewards the move that looks wrong.
+
+- The new black plays as a chess player (it answers threats and keeps its pieces), and every puzzle is rated by two
+  simulated players against it.
+- The plain ladder: Kinder, School and University are pooled and sorted by how they play, in rows of four with no theme
+  names; the themed sets keep their themes, each sorted within.
+- Out: puzzles with a piece that never moves and changes nothing (a stone in its place would do), and puzzles whose
+  black is only there to be eaten, except Kinder's two (First enemy, and First bite, which now opens on its capture).
+- Gridlock's Rush hour counts what makes a move-around clever: moves that look wrong, lures, shuffles, one right order.
+- Kinder and School never open on a capture; puzzle 4 boxes the pawn in its own pieces.
+
+## 1.1.4 · 2026-12-20 08:15
+
+**Claude:** Black has a king now, and he's crimson. The red square follows him around the board; only your red queen can take him. Any other piece that tries turns red with embarrassment, and then takes him anyway.
+
+- In Grandmaster's king themes and Bobby's set, black's king stands on the red square, which moves with him; taking
+  him wins, and whatever takes him turns red.
+
+## 1.1.1 · 2026-12-20 08:15
+
+**Claude:** Black has been to chess school. It now plays like a chess player instead of a goalkeeper, and the knight finally looks where he's going, left or right, turning from where he stood.
+
+- black.js: black answers threats, keeps its material and is rated in points.
+- The knight faces the way he moves and turns from his last heading.
+
+## 1.0.6 · 2026-12-20 08:15
+
+**Claude:** You can bookmark a puzzle now: a ribbon drops on with some momentum and tucks in under your press, and the puzzle gets a shelf at the top of the box. And the sound comes on with your first touch, even a hold, and comes back after iOS takes it away.
+
+- Bookmarks: the ribbon drops and tucks in; bookmarked puzzles keep a shelf at the top of the box; removing one resists,
+  then swooshes off.
+- Sound starts on the first touch of any kind and recovers from iOS's interrupted state.
+
+## 1.0.4 · 2026-12-20 08:15
+
+**Claude:** The box only goes up and down now. It was sneaking off sideways when the book was on the shelf. The game also opens on the box, at the top your first time and at the bottom after.
+
+- **Bug fix.** Marcos, 20 Dec: "This cannot happen. Never sideways scroll only up and down."
+  - Cause: the 3D book's canvas was wider than the frame, so the box could be pushed sideways; the changes list too.
+  - Don't: let anything in a list be wider than the frame; the box and the changes list scroll only up and down.
+- The game opens on the box: at its top the first time, at its foot (where you left off) after.
 
 ## 1.0.3 · 2026-12-19 07:11
 

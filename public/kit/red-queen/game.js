@@ -1,11 +1,28 @@
-import {moves,apply,solved,reply,stuck,lost,attacked,attackLines,square,turn,rise,useTable} from './engine.js';
+import {moves,apply,solved,reply,stuck,lost,attacked,attackLines,square,turn,rise} from './engine.js';
 import * as log from './log.js';
-import {puzzles,chapters,themes} from './levels.js';
+import {puzzles as PZ,chapters as CH,themes} from './levels.js';
+import {lessons,sets,refusal,kingNo} from './lessons.js';
+import {blackAnswers} from './forced.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
 import {t,tt,paint as paintWords,words} from './lang.js';
-// the chapters' and themes' names in Spanish, from the puzzles' own list
-words(Object.fromEntries([...(chapters||[]),...Object.values(themes||{})].map(x=>[x.name,x.es])));
+// How to play (lessons.js), in two sets before the puzzles, How to chess and How to Red Queen (Marcos, 20 Dec: "So it's a
+// how to chess and how to red queen"): a chapter each at the top of the box, unnumbered as Red Chess is, so the puzzles'
+// chapters still count from 01. They sit at the front of the one list the game walks; what is kept for each is keyed
+// apart (sk): a lesson by its own key (C0… for chess; the Red Queen lessons keep the L keys they had), a puzzle by its
+// number, so a score stays where it was whatever comes before it
+const L=lessons.length,S=sets.length;
+const chapters=[...sets.map(s=>({...s,lessons:true})),...(CH||[])];
+const puzzles=[...lessons.map((q,k)=>({...q,chapter:q.set,lesson:k})),...PZ.map(q=>({...q,chapter:q.chapter+S}))];
+const sk=i=>i<L?lessons[i].key:i-L, ix=k=>{if(typeof k!=='string'||!/^[A-Z]/.test(k))return (+k|0)+L;const j=lessons.findIndex(q=>q.key===k);return j<0?0:j};
+const isLesson=i=>i<L;
+// a lesson's number and count are its set's: lesson 03 / 10 of How to chess
+const inSet=i=>lessons.slice(0,i).filter(q=>q.set===lessons[i].set).length, setSize=i=>lessons.filter(q=>q.set===lessons[i].set).length;
+const lastOfSet=i=>i<L&&(i===L-1||lessons[i+1].set!==lessons[i].set);
+// the chapters', themes' and lessons' names in Spanish, from their own lists
+words(Object.fromEntries([...chapters,...Object.values(themes||{}),...lessons].map(x=>[x.name,x.es])));
+words({'Knight under attack':'Caballo amenazado'});
+words({'Lesson':'Lección'});
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
 
@@ -13,30 +30,53 @@ const $=id=>document.getElementById(id), board=$('board'), rs=$('rs');
 // the render's numbers (sprites.js, written by setprep.py): where the squares sit on the tray picture, and how a sprite hangs from its foot
 for(const [k,v] of Object.entries(sprite.css))rs.style.setProperty('--'+k,v);
 const FOOT=.5;   // a foot stands on its square's centre
-const asset=(t,red)=>red?'red-q':t.toLowerCase()===t?'black-'+t:t.toLowerCase();
+// the red queen, and How to chess's hero, the red knight (Marcos, 20 Dec: "let's have a red knight so the player has to
+// L his way to the red square"): the white piece's picture in her crimson stain
+const asset=(t,red)=>red?'red-'+t.toLowerCase():t.toLowerCase()===t?'black-'+t:t.toLowerCase();
+const redHero=t=>t==='@'||t==='*'&&p.hero!=='P';
 const art=(key,angle='front')=>'pieces/'+key+'-'+angle+'.webp';
-for(const k of ['p','r','n','b','red-q'])for(const f of ['front','left','right'])new Image().src=art(k,f);
+for(const k of ['p','r','n','b','red-q','red-n'])for(const f of ['front','left','right'])new Image().src=art(k,f);
+new Image().src=art('k');
 for(const k of ['black-r','black-n','black-b','black-q'])new Image().src=art(k);
 
 // what a player keeps: the best score per puzzle and where they were
 const KEY='red-queen-v5';   // v5: the 200 puzzles (18 Dec); the old nine's scores sat at other numbers
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}})();
-saved.best??={};saved.stars3??={};
+saved.best??={};saved.stars3??={};saved.marks??={};
+// the secret chapter (Marcos, 19 Dec: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer
+// set"): out of the box until every puzzle before it has three stars; always there in the labs
+const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
+// a puzzle opens once the one before it is solved (Marcos, 19 Dec: "Puzzles remain locked until the previous one gets
+// unlocked"). The labs show the locks and open them all the same, so any puzzle can be tried there
+// The lessons are never shut, and puzzle 001 always opens
+const locked=i=>i>L&&!saved.best[sk(i-1)];
+const lab=()=>document.documentElement.hasAttribute('data-lab');
+// the masters' sets after it open one after another (Marcos, 20 Dec: "Capablanca, Kasparov, Magnus, Bobby. In this
+// order, Bobby is last"): each secret chapter shows once every puzzle before it has three stars
+const secretStarts=puzzles.map((q,i)=>i).filter(i=>chapters?.[puzzles[i].chapter]?.secret&&puzzles[i-1]?.chapter!==puzzles[i].chapter);
+const shown=()=>{if(secretAt<0||lab())return puzzles.length;for(const s of secretStarts)if(!puzzles.slice(0,s).every((_,i)=>i<L||(saved.stars3[sk(i)]||0)>=3))return s;return puzzles.length};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
-let index=Math.min(window.RQ_START??saved.at|0,puzzles.length-1),p,state,count=0,selected=-1,gest=null,crowned=false,view='play',busy=false,eatTimer,taken='',ending=false,took=0,gave=0,history=[];
+// a new player starts on the first lesson; a lab's own start (RQ_START) counts puzzles, as it always has
+let index=Math.min(window.RQ_START!=null?L+window.RQ_START:saved.at==null?0:ix(saved.at),shown()-1),p,state,count=0,selected=-1,gest=null,crowned=false,crownAt=-1,view='play',busy=false,eatTimer,taken='',ending=false,took=0,gave=0,history=[];
 const isBlack=t=>/^[nbrq]$/.test(t), movable=t=>t&&t!=='.'&&t!=='#'&&t!=='_'&&!isBlack(t);
 const rows=()=>p.rows||p.n;
+// the files' letters: a to d, or e to h on castling's king's side (lessons.js)
+const files=()=>p.files||'abcd';
 // efficiency leans on material the way the stars do: seven parts material, three parts moves
 // material is in points, as a chess player counts it (Marcos, 17 Dec: "material is how much it could have how much it end
 // up having, those pieces aren't worth 2 points"): knight and bishop 3, rook 5, queen 9, a pawn 1, the pawn you are
 // crowning left out. What you end with is your pieces still standing and the black ones you took; what you could have,
 // the same at the end of the puzzle's best line (levels.js worth, or played out here with black's answers and the blocks).
-const VAL={P:1,N:3,B:3,R:5,Q:9};
-const haul=b=>{let v=0;for(const t of b)if(VAL[t])v+=VAL[t];for(const t of p.start)if(isBlack(t))v+=VAL[t.toUpperCase()];for(const t of b)if(isBlack(t))v-=VAL[t.toUpperCase()];return v};
+const VAL={P:1,N:3,B:3,R:5,Q:9,'*':1,'@':1};
+// every pawn and red queen is a point, less the one you crown (a puzzle may start with up to three pawns)
+const haul=b=>{let v=-1;for(const t of b)if(VAL[t])v+=VAL[t];for(const t of p.start)if(isBlack(t))v+=VAL[t.toUpperCase()];for(const t of b)if(isBlack(t))v-=VAL[t.toUpperCase()];return v};
 const could=()=>{if(p.worth!=null)return Math.max(p.worth,haul(state));let b=p.start;(p.line||[]).forEach(([f,t],k)=>{b=turn(b,f,t,p,k+1)});return Math.max(haul(b),haul(state))};
-const score=m=>{const mat=haul(state)/Math.max(1,could()),quick=p.par/Math.max(m,p.par);return Math.max(1,Math.round(100*(.7*Math.min(1,mat)+.3*quick)))};
-const pad=i=>String(i+1).padStart(puzzles.length>99?3:2,'0');
+// a puzzle with nothing to keep or win scores its material in full (it read 0 of 0 and capped a perfect run at 30%)
+const score=m=>{const c=could(),mat=c>0?haul(state)/c:1,quick=p.par/Math.max(m,p.par);return Math.max(1,Math.round(100*(.7*Math.min(1,mat)+.3*quick)))};
+const pad=i=>i<L?String(inSet(i)+1).padStart(2,'0'):String(i-L+1).padStart(PZ.length>99?3:2,'0');
+// a master's own moment carries its own name (20 Dec: Be6!!, Rf6!!, the pawn roller, six–nil, the king hunt)
+const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q.title?' · '+tt(q.title.en,q.title.es):q.name?' · '+t(q.name):'')};
 
 // Stars (Marcos, 17 Dec: "if I can eat all the blacks and don't suffer any losses the better for me"): one for the red
 // square; the second for material as good as the best win's, in points; the third for that within
@@ -47,7 +87,10 @@ const pad=i=>String(i+1).padStart(puzzles.length>99?3:2,'0');
 const stakes=()=>/[nbrq]/.test(p.start)||!!(p.rise||[]).length||took>0||gave>0;
 const starsFor=m=>haul(state)<could()?1:m>p.par?2:3;
 let resultTimer;
+// a lesson learnt (all but the last, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
+// "once finish next button should appear at the footer")
 function showResult(){
+ if(lz&&index<L-1){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
  const st=starsFor(count);
  [...$('stars').children].forEach((s,k)=>s.classList.toggle('on',k<st));$('stars').setAttribute('aria-label',tt(st+' of 3 stars',st+' de 3 estrellas'));
   $('rEaten').innerHTML=stakes()?`${haul(state)}<small> / ${could()}</small>`:'—';$('rMoves').innerHTML=`${count}<small> / ${p.par}</small>`;$('rEff').textContent=score(count)+'%';
@@ -62,41 +105,80 @@ let holdGather=false;
 const CROWN_HINT=4;   // how many puzzles show the red mark on the far rail
 // the column the pawn is crowned in, on the puzzle's own line: the rail above that square is the one marked
 // (Marcos, 17 Dec: "just the bar above the block")
+// the tray a puzzle stands in: its pawns' pockets then the red square's (01, 021, 0231)
+const trayKey=q=>q.tray||[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').join('')+q.goal%q.n;
 function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){if(f===h)h=t;if(h<q.n)return h%q.n}return -1}
+// How to play: the lesson's card (#lesson) under its label, one element whose words change in place as its frames go by
+// (lessons.js). lz is the lesson on the board: its frame (k), the black pieces looked at in it, where the frame began
+// (a reset goes back there), and whether it is learnt. Each move keeps the frame it was played in (history), so back
+// one move steps back across a frame too, its words and its board (Marcos, 20 Dec: "How to should be able to go back").
+let lz=null;
+const frame=()=>p.frames[lz.k];
+const song=()=>index<L?1000+index:index-L;   // the puzzles keep their tunes
+function sayIt(text,no=false){
+ const el=$('lesson');
+ if(el.textContent===text&&el.classList.contains('no')===no&&!el.classList.contains('swap'))return;
+ const put=()=>{el.textContent=text;el.classList.toggle('no',no);el.classList.remove('swap')};
+ clearTimeout(el._t);if(reduce.matches||!el.textContent){put();return}
+ el.classList.add('swap');el._t=setTimeout(put,170);
+}
+function say(){
+ if(!lz)return;clearTimeout(lz.noT);
+ const s=lz.done?(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):frame().say;
+ sayIt(tt(s.en,s.es));
+}
+function refuse(n=frame().no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'}){
+ clearTimeout(lz.noT);sayIt(tt(n.en,n.es),true);haptic([8,60,8]);snd.key('nope');lz.noT=setTimeout(say,2600);
+}
+function enter(k){
+ lz.k=k;lz.looked=new Set();const f=frame();if(f.set){state=f.set;render()}
+ lz.snap={state,count,took,gave,h:history.length};
+}
+function advance(){
+ if(!lz||lz.done)return;
+ while(lz.k<p.frames.length-1&&frame().want?.(state,{selected,looked:lz.looked}))enter(lz.k+1);
+ say();
+}
+// a frame's scripted answer, as black would play it: only if it is still a move black has
+function scripted([f,to]){
+ if(!isBlack(state[f]))return null;
+ const b=state.slice(0,to)+state[f]+state.slice(to+1),nb=b.slice(0,f)+'.'+b.slice(f+1);if(!blackAnswers(state,p).includes(nb))return null;
+ const v=state[to];return {b:nb,from:f,to,hero:v==='*'||v==='@',quiet:!/[RBNQ*@]/.test(v)};
+}
 function open(i){
- if(gest)cancelDrag(false);waiting=null;unflood();
- clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=i;keep();
+ if(gest)cancelDrag(false);unflood();
+ clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
- const key=`${state.indexOf('*')%p.n}${p.goal%p.n}`;$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
+ const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
  {const sh=board.parentElement.style;sh.setProperty('--tray-l',`url(board/light-${key}.webp)`);sh.setProperty('--tray-d',`url(board/dark-${key}.webp)`)}
  document.documentElement.dataset.tray=key;document.dispatchEvent(new CustomEvent('tray',{detail:key}));
  // the first puzzles stain the far rail red where the pawn is crowned, until the goal is learnt (Marcos, 17 Dec: "This
  // part ought to be red so player knows that's where the pawn needs to go ... the rest won't need them")
- const cc=i<CROWN_HINT?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
+ const cc=(lz?p.crown:i-L<CROWN_HINT)?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
  defend(i);
- $('label').textContent=t('Puzzle')+' '+pad(i)+(p.name?' · '+t(p.name):'');$('count').textContent=pad(i)+' / '+pad(puzzles.length-1);
+ $('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
  render();
  if(holdGather)busy=true;else if(window.__rqIn)gather();else{busy=true;document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
 }
 function tally(){
  const done=solved(state,p);
- rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:index);
+ rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song());
  if(view==='home'){
-  const solvedN=puzzles.filter((_,i)=>saved.best[i]).length;
-  $('big').textContent=t('Puzzle box');$('small').textContent=tt(`${solvedN} of ${puzzles.length} solved`,`${solvedN} de ${puzzles.length} resueltos`);
+  const solvedN=puzzles.slice(L,shown()).filter((_,k)=>saved.best[k]).length,all=shown()-L;   // puzzles only, keyed from 0
+  $('big').textContent=t('Puzzle box');$('small').textContent=tt(`${solvedN} of ${all} solved`,`${solvedN} de ${all} resueltos`);
  }else if(done){
   $('big').textContent=t('Solved');$('small').textContent=tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
   const out=ending||(!busy&&stuck(state,p)),gone=out&&lost(state);
   $('big').textContent=gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t('No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
-  $('small').textContent=evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
+  $('small').textContent=evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
  }
  $('reset').disabled=view==='home';window.resetGlyph?.();
  $('reset').setAttribute('aria-label',t(atStart()?(index?'Back to the previous puzzle':'Back to the menu'):'Reset (slide left)'));
  $('undo').disabled=view==='home'||!history.length||busy||ending||done;
- $('eva').disabled=view==='home'||done;
- $('next').hidden=view==='home';
+ $('eva').disabled=view==='home'||done||!!lz;
+ $('next').hidden=view==='home';$('mark').setAttribute('aria-pressed',!!saved.marks[sk(index)]);
  $('next').classList.toggle('go',done);
  
 }
@@ -120,24 +202,24 @@ function render(){
  const done=solved(state,p), options=selected<0||done?[]:moves(state,p,selected);
  board.innerHTML=[...state].map((t,i)=>{
   if(t==='_')return '<span class="cell off" aria-hidden="true"></span>';
-  const goal=i===p.goal, wall=t==='#', red=t==='@', hero=t==='*'||red, kind=hero?(red?'Q':p.hero):t;
+  const goal=i===p.goal, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
   // each square wears its name small in the lower-right corner, as a chess board does (Marcos, 17 Dec: "a small A1 in
   // the lower right corner like a chess board"); under the pieces, in the other square colour, drawn into the tray's tilt
   const cls=['cell'];
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
   if(wall)cls.push('wall');if(goal)cls.push('goal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
-  if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}
-  const promoting=red&&crowned;if(promoting)cls.push('promoting');
+  if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');if(!lz){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
+  const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
-  const label=t==='.'?'empty':wall?'block':(hero&&!red?'your pawn':red?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen'})[kind.toUpperCase()]);
-  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}" aria-label="${'ABCD'[i%p.n]}${rows()-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
-   +(wall?'':`<span class="coord${(i%p.n+Math.floor(i/p.n))%2?' on-dark':''}" aria-hidden="true">${'abcd'[i%p.n]}${rows()-Math.floor(i/p.n)}</span>`)
+  const label=t==='.'?'empty':wall?'block':(t==='*'?(p.hero==='P'?'your pawn':'your red knight'):t==='@'?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen',K:'king'})[kind.toUpperCase()]);
+  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}" aria-label="${files().toUpperCase()[i%p.n]}${rows()-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
+   +(wall?'':`<span class="coord${(i%p.n+Math.floor(i/p.n))%2?' on-dark':''}" aria-hidden="true">${files()[i%p.n]}${rows()-Math.floor(i/p.n)}</span>`)
    +(up?'<span class="slot" aria-hidden="true"></span>':'')
    +(wall?'<span class="shade block"></span><span class="figure block"><i class="ft"></i><i class="tp"></i></span>':'')
    +(key?`<span class="shade"><img src="shadows/${key}.webp" alt="" draggable="false" onerror="this.parentNode.remove()"></span><span class="figure"><img src="${art(key)}" alt="" draggable="false"><i class="ft"></i><i class="tp"></i></span>`:'')
    +(hero&&!done&&t==='*'?'<span class="hero-dot"></span>':'')+'</button>';
  }).join('');
- const at=crowned?state.indexOf('@'):-1;crowned=false;
+ const at=crowned?crownAt:-1;crowned=false;
  for(const r of [...rides]){bind(r);if(!r.els.length)rides.delete(r)}
  tally();
  if(at>=0)promote(at);
@@ -193,26 +275,33 @@ function celebrate(){
 }
 function unflood(){const fl=$('flood');fl.classList.remove('on','leave');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
 function attempt(from,to){
- if(busy||solved(state,p)||!moves(state,p,from).includes(to)){selected=-1;render();return false}
+ // a king refused in a lesson says why: a castle the rules don't allow, or a step onto a watched square
+ if(busy||solved(state,p)||!moves(state,p,from).includes(to)){const why=lz&&!busy&&kingNo(state,p,from,to);selected=-1;render();if(why)refuse(why);return false}
+ // a lesson's frame may allow only some moves, or keep your hero off watched squares: any other is turned down in the
+ // card's words
+ if(lz){const no=refusal(frame(),state,p,from,to);if(no){selected=-1;render();refuse(no);return false}}
  clearTimeout(evaTimer);evaText='';
  if(!log.active())log.begin(index+1,state);
- history.push({state,count,took,gave});
+ history.push({state,count,took,gave,lz:lz&&{k:lz.k,snap:lz.snap}});
  const before=state[from],victim=state[to],ghost=isBlack(victim)?lift(to):null,a=board.children[from],v=board.children[to];
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  if(isBlack(victim))took++;
  let yours=`${before==='*'?'P':before==='@'?'Q':before}${square(from,p)}-${square(to,p)}${isBlack(victim)?' takes '+victim:''}`;
  lastAct=[from,to];state=apply(state,from,to,p);count++;selected=-1;
- crowned=before==='*'&&state[to]==='@';if(crowned)yours+=', promotes';
+ crowned=before==='*'&&state[to]==='@';crownAt=crowned?to:-1;if(crowned)yours+=', promotes';
  if(solved(state,p)){
   const s=score(count),st=starsFor(count);
-  if(s>(saved.best[index]||0))saved.best[index]=s;if(st>(saved.stars3[index]||0))saved.stars3[index]=st;keep();
+  // a lesson learnt counts in full; the card's stars, on the last one, are the run's own
+  if(lz){saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;lz.done=true;say()}
+  else{if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
   log.turn({n:count,you:yours,board:state});
   log.end('won',{stars:st,moves:count,taken:took,lost:gave,par:p.par,best:{take:p.take,lose:p.lose}});
   // the card rises once the queen has settled on the red square
   celebrate();
   resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);
  }else{
-  const answer=()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
+  // in a lesson black stays still, unless the frame scripts its answer
+  const answer=lz?()=>{const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
    log.turn({n:count,you:yours,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:wait?120:crowned?PROMOTE+320:330)}else if(wait){busy=false;render();deadEnd()}};
   const wait=!ready();
@@ -233,7 +322,7 @@ function eat(r,then){
  if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25)}
  snd.brush(ms/1000);snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1);
  // a quiet move is a threat: once it lands, its line to your piece lights up
- eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
+ eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
 }
 // the taken piece leaves its square as a copy in a layer of its own over the board, so the board can redraw under it
 function lift(i){
@@ -253,7 +342,7 @@ function kick(g,dx,dy,delay){
 // a block comes up out of its slot (scene3d grows it from the floor by --up) and tosses whatever stood there up and off
 // the board, past the far rail
 function raise(up){
- const out=up.kicked.map(i=>{const t=state[i];if(t==='*'||t==='@')taken=t+'k';else if(/[RBNQ]/.test(t))gave++;else took++;return lift(i)});
+ let heroes=[...state].filter(t=>t==='*'||t==='@').length;const out=up.kicked.map(i=>{const t=state[i];if(t==='*'||t==='@'){if(heroes-->1)gave++;else taken=t+'k'}else if(/[RBNQ]/.test(t))gave++;else took++;return lift(i)});
  state=up.b;render();
  for(const g of out)kick(g,(Math.random()-.5)*.6,-1,.04);
  haptic(out.length?25:12);snd.rise();if(out.length)snd.kick(.1);
@@ -276,9 +365,14 @@ function deadEnd(){
  eatTimer=setTimeout(reload,reduce.matches?400:c?1500:taken[1]==='k'?1400:500);
 }
 function reload(){
- if(gest)cancelDrag(false);waiting=null;unflood();
- clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');state=p.start;count=0;took=gave=0;history=[];selected=-1;crowned=false;taken='';ending=false;
- render();
+ if(gest)cancelDrag(false);unflood();
+ clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');
+ // a lesson resets only the frame it is on; a lesson learnt starts over from its first
+ const s=lz&&!lz.done&&lz.snap;
+ if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set()}
+ else{state=p.start;count=0;took=gave=0;history=[];if(lz){lz.done=false;enter(0)}}
+ selected=-1;crowned=false;taken='';ending=false;
+ render();say();
  gather();
 }
 // the pieces come in from beyond the rim and set the puzzle up: on a reset, and as a puzzle starts, the first one
@@ -302,9 +396,9 @@ function tap(i){
  if(busy||solved(state,p))return;
  const t=state[i];
  if(t==='#'||t==='_')return;
- if(isBlack(t)){if(selected>=0&&moves(state,p,selected).includes(i)){snd.brush(.22);attempt(selected,i)}else showThreat(i);return}
+ if(isBlack(t)){if(selected>=0&&moves(state,p,selected).includes(i)){snd.brush(.22);attempt(selected,i)}else{showThreat(i);if(lz){lz.looked.add(i);advance()}}return}
  if(i===selected){selected=-1;render();return}
- if(t!=='.'){selected=i;render()}
+ if(t!=='.'){selected=i;render();if(lz)advance()}
  else if(selected>=0){if(moves(state,p,selected).includes(i))snd.brush(.22);attempt(selected,i)}
 }
 let threatTimer;
@@ -444,6 +538,7 @@ function rideTick(now){
 }
 // what a push will be, worked out once the finger rests on a square; the strain starts
 function prime(g,train=false){
+ if(lz)return;
  if(gest!==g||g.shown<0||g.crew)return;
  if(!ready()){clearTimeout(g.hold);g.hold=setTimeout(()=>prime(g,train),120);return}
  const seq=forecast(crew(g.from,g.shown)||[],g.from);if(!seq)return;
@@ -546,8 +641,8 @@ board.addEventListener('pointermove',e=>{
  if(!gest||gest.id!==e.pointerId||solved(state,p))return;
  const g=gest,t=state[g.from];
  if(!g.dragging&&movable(t)&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){
-  g.dragging=true;selected=g.from;g.pushes=t==='*'?[]:pushOnly(g.from);g.legal=[...moves(state,p,g.from),...g.pushes];render();
-  g.key=asset(t==='@'?'Q':t==='*'?p.hero:t,t==='@');
+  g.dragging=true;selected=g.from;g.pushes=t==='*'||lz?[]:pushOnly(g.from);g.legal=[...moves(state,p,g.from),...g.pushes];render();if(lz)advance();
+  g.key=asset(t==='@'?'Q':t==='*'?p.hero:t,redHero(t));
   g.el=document.createElement('div');g.el.className='lifted';g.el.setAttribute('aria-hidden','true');
   g.el.style.setProperty('--cell',g.bounds.width/p.n+'px');for(const k of ['sw','sr','fx','fy'])g.el.style.setProperty('--'+k,sprite.css[k]);
   g.el.innerHTML=`<div class="spot"></div><div class="model"><img src="${art(g.key)}" alt="" draggable="false"><i class="ft"></i><i class="tp"></i></div>`;
@@ -571,16 +666,46 @@ board.addEventListener('click',e=>{if(e.detail===0){const c=e.target.closest('.c
 // home: the puzzle box
 // 200 puzzles in ten chapters (Marcos, 18 Dec): each chapter opens with its number and name, and each theme is a row of
 // four under its own name, the mix last
-function shelf(){
- $('box').innerHTML=puzzles.map((q,i)=>{
-  const was=puzzles[i-1],ch=q.chapter!=null&&(!was||was.chapter!==q.chapter)?`<div class="chap"><span class="cn">${String(q.chapter+1).padStart(2,'0')}</span><b data-t="${chapters[q.chapter].name}">${t(chapters[q.chapter].name)}</b><i></i></div>`:'';
-  const th=q.chapter!=null&&(!was||ch||(q.mix?!was.mix:was.theme!==q.theme||was.mix))?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
-  return ch+th+tileFor(q,i)}).join('');
+// a new chapter, a new theme row (its name over it), or the mix after a theme
+const newChap=(q,was)=>q.chapter!=null&&(!was||was.chapter!==q.chapter);
+// the plain ladder (Marcos, 20 Dec: "1. Plain ladder"): Kinder, School and University are one climb, easiest first
+// (arrange.mjs), so they carry no theme names, only rows of four counted from the chapter's first puzzle
+const PLAIN=new Set(['Kinder','School','University']),plain=q=>PLAIN.has(chapters[q.chapter]?.name);
+const at=puzzles.map((q,i)=>i&&puzzles[i-1].chapter===q.chapter?0:1).map((s,i,a)=>s?0:null);
+for(let i=0;i<puzzles.length;i++)if(at[i]==null)at[i]=at[i-1]+1;
+const newRow=(q,was,i=puzzles.indexOf(q))=>q.chapter!=null&&q.lesson==null&&(!was||newChap(q,was)||(plain(q)?at[i]%4===0:q.mix?!was.mix:was.theme!==q.theme||was.mix));
+// how far the box goes (Marcos, 19 Dec: "Puzzles don't show all at the same time, it shows the unlocked ones and at the
+// bottom the next set to be unlocked"): every puzzle open, then the rest of the row the first shut one stands in. The
+// labs show the same cut and still open what is shut
+function reach(){
+ const n=shown(),k=puzzles.slice(0,n).findIndex((_,i)=>locked(i)&&!saved.best[sk(i)]);if(k<0)return n;
+ let e=k+1;while(e<n&&!newRow(puzzles[e],puzzles[e-1],e))e++;return e;
 }
-function tileFor(q,i){{
+function shelf(){
+ // bookmarked puzzles keep a shelf of their own at the top of the box (Marcos, 19 Dec: "bookmarked puzzles go into the
+ // puzzle box"), the same tiles, carried there by their own copies
+ const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
+ $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,reach()).map((q,i)=>{
+  const was=puzzles[i-1],c=chapters[q.chapter],ch=newChap(q,was)?`<div class="chap${c.lessons?' how':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i></div>`:'';
+  const th=newRow(q,was,i)&&!plain(q)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
+  return ch+th+tileFor(q,i)}).join('')+duelTile();
+}
+// under the cut, the tall tray for two players (Marcos, 19 Dec: "then a line cut and then an 8x4 board as puzzle icon
+// (that means horizontal)"): its tile is the tray seen from above lying on its side, white's ranks on the left, the
+// same dots as a puzzle's tile; a tap flies it out into the game (tall.js)
+const TALL='rnqb'+'pppp'+'....'.repeat(5)+'PPPP'+'RNQB';
+function duelTile(){
+ const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=TALL[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"></i>`)}
+ // its name as big as a set's, beside the line (Marcos, 20 Dec: "have a bigger title like the sets next to the line break
+ // for the game. It won't say two players, just red chess"); the board in the middle of its row and, at its right, the
+ // book of its rules and openings (rulebook.js)
+ return `<div class="chap duel-h"><b>Red Chess</b><i></i></div><button class="tile duel-tile" type="button" data-duel aria-label="Red Chess"><span class="mini wide"><span class="mini-grid">${cells.join('')}</span></span></button><button class="tile book-tile" type="button" data-book aria-label="${t('Rules and openings')}"><div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div></button>`;
+}
+function tileFor(q,i,bm=false){{
   const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
-  const b=saved.best[i],st=saved.stars3[i]||0;
-  return `<button class="tile${i===index?' current':''}" type="button" data-l="${i}"><span class="mini${i<CROWN_HINT&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${st?st+' stars':'not solved'}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
+  const b=saved.best[sk(i)],st=saved.stars3[sk(i)]||0;
+  const lk=locked(i)&&!b;
+  return `<button class="tile${i===index?' current':''}${lk?' locked':''}${saved.marks[sk(i)]?' marked':''}${bm?' bm':''}" type="button" data-l="${i}"><span class="mini${(i<L?q.crown:i-L<CROWN_HINT)&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${lk?'locked':st?st+' stars':'not solved'}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
 }}
 function show(v){
  const from=$(view),to=$(v);if(v===view)return;
@@ -631,14 +756,14 @@ const crit=w=>t=>1-(1+w*t)*Math.exp(-w*t);
 const sstep=(a,b,t)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
 const OUT={move:under(14,.7),tip:under(12,.62),end:.8},HOME={pop:.13,move:crit(13),tip:crit(12),end:.79};
 function fly(toHome,i){
- snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:index);
+ snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
  if(reduce.matches||busy&&!toHome){if(toHome){shelf();show('home')}else{if(i!==index)open(i);show('play')}return}
  clearTimeout(eatTimer);for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');
  if(toHome)shelf();
  home.hidden=false;play.hidden=false;home.classList.remove('out');play.classList.remove('out');
- const tile=$('box').querySelector(`.tile[data-l="${i}"]`),mini=tile.querySelector('.mini');
+ const tile=(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile.querySelector('.mini');
  if(toHome){const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
   if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top}
  // out of its tile a puzzle always starts from its beginning: nothing of a game left half way, or won, is kept (Marcos,
@@ -697,7 +822,38 @@ function fly(toHome,i){
 $('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(t)t.classList.add('press')});
 for(const ev of ['pointerup','pointercancel','pointerleave'])$('box').addEventListener(ev,e=>{for(const t of $('box').querySelectorAll('.tile.press'))t.classList.remove('press')});
 $('box').addEventListener('scroll',()=>{for(const t of $('box').querySelectorAll('.tile.press'))t.classList.remove('press')},{passive:true});
-$('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||rs.classList.contains('flying'))return;fly(false,+t.dataset.l)});
+// a long press on a tile bookmarks it, or takes the bookmark off (Marcos, 19 Dec: "Long pressing puzzles on main
+// bookmarks then and remove bookmark"): the ribbon drops or lifts, and the shelf at the top gains or gives up the tile
+// with the pressed one held where it is (zero jerks)
+let fromBm=false,holdT=0,held=false,hx=0,hy=0;
+function setMark(i,on){
+ if(on)saved.marks[sk(i)]=true;else delete saved.marks[sk(i)];keep();
+ if(i===index){$('mark').setAttribute('aria-pressed',on);$('mark').classList.remove('pop');void $('mark').offsetWidth;$('mark').classList.add('pop')}
+}
+let tucking=null;const untuck=()=>{clearTimeout(holdT);if(tucking){for(const x of $('box').querySelectorAll(`.tile[data-l="${tucking}"]`))x.classList.remove('tuck');tucking=null}};
+$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-duel')||t.hasAttribute('data-book'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
+ // a kept one starts to tuck its ribbon in as the press begins
+ if(saved.marks[sk(+t.dataset.l)]){tucking=t.dataset.l;t.classList.add('tuck')}
+ holdT=setTimeout(()=>{
+  for(const x of $('box').querySelectorAll('.tile.tuck'))x.classList.remove('tuck');tucking=null;
+  held=true;const i=+t.dataset.l,on=!saved.marks[sk(i)],home=$('home'),y0=t.getBoundingClientRect().top,bm=t.classList.contains('bm');
+  setMark(i,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off');t.classList.remove('press');
+  for(const x of $('box').querySelectorAll(`.tile[data-l="${i}"]`)){if(!on){x.classList.add('swoosh');setTimeout(()=>x.classList.remove('swoosh'),260)}x.classList.toggle('marked',on)}
+  // the shelf changes once the ribbon has moved, the pressed tile held at its place on the screen
+  setTimeout(()=>{shelf();const n=$('box').querySelector(`.tile${bm&&on?'.bm':':not(.bm)'}[data-l="${i}"]`);if(n){home.scrollTop+=n.getBoundingClientRect().top-y0;n.classList.add('mark-tick')}},on?380:220);
+ },480)});
+$('box').addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-hx,e.clientY-hy)>8)untuck()},{passive:true});
+for(const ev of ['pointerup','pointercancel'])$('box').addEventListener(ev,untuck);
+$('box').addEventListener('scroll',untuck,{passive:true});
+$('box').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
+$('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;
+ if(held){held=false;return}
+ if(t.hasAttribute('data-duel')){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
+ if(t.hasAttribute('data-book')){document.dispatchEvent(new CustomEvent('rq-book',{detail:t}));return}
+ fromBm=t.classList.contains('bm');
+ // a locked one shakes no, a small wobble on a spring, and stays shut
+ if(t.classList.contains('locked')&&!lab()){t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');haptic([8,60,8]);snd.key('nope');return}
+ fly(false,+t.dataset.l)});
 $('homeKey').onclick=()=>{if(rs.classList.contains('flying'))return;if(view==='home')fly(false,index);else fly(true,index)};
 // reset (Marcos, 17 Dec): always a slide to confirm ("Reset requires slide always, even when going back to the menu");
 // at the start, where there is nothing to reset, the slide goes back a puzzle (the menu from the first). A keyboard press, or Repeat on the win card, acts straight away.
@@ -760,48 +916,22 @@ $('reset').onclick=e=>{if(view!=='play'||ending)return;if($('bar').classList.con
 // Eva (Marcos, 17 Dec: "shows me the next step in the puzzle from the current one"): the first move of your best line
 // from here (the most material, then the fewest moves), worked out off the page's thread and shown on the board.
 let evaWorker=null,evaText='',evaTimer;
-// black's best defence: each puzzle's whole game, solved once off the page's thread as it opens (table-worker.js); until
-// it arrives (a second or two on a phone) black plays on its own reading
-// two builders (18 Dec, with the 200: the biggest take seconds on a phone): one for the puzzle on the board, and one that
-// builds the next puzzle's while this one is played, so opening it rarely waits. A builder still on a puzzle you left is
-// stopped, and only the tables of this puzzle and the next are kept
-const tables=[],asked=new Set(),builders=[];
-const black=i=>!!puzzles[i]&&/[nbrq]/.test(puzzles[i].start);
-function build(i,slot){
- const w=builders[slot];if(w?.i===i)return;
- if(w?.i!=null){w.worker.terminate();asked.delete(w.i);builders[slot]=null}
- asked.add(i);
- try{const worker=builders[slot]?.worker||new Worker(new URL('./table-worker.js',import.meta.url),{type:'module'});
-  const me=builders[slot]={worker,i};worker.onmessage=m=>{me.i=null;tookTable(m.data.i,m.data.t)};worker.postMessage({i,start:puzzles[i].start,p:puzzles[i]})}
- catch{import('./forced.js').then(({table})=>setTimeout(()=>tookTable(i,table(puzzles[i].start,puzzles[i],600000)),0))}
-}
-function ahead(i){const j=i+1;if(black(j)&&tables[j]===undefined&&!asked.has(j))build(j,1)}
-function tookTable(i,t){asked.delete(i);if(i!==index&&i!==index+1)return;tables[i]=t||false;if(index!==i)return;ahead(i);if(t)useTable(puzzles[i].goal,t);const go=waiting;waiting=null;go?.()}
-// black answers only once it knows its best defence (the table, built while the puzzle before was played, or as it opens): a move
-// made before then waits for it, so a quick first move never meets a weaker black
-let waiting=null;
-const ready=()=>!/[nbrq]/.test(p.start)||tables[index]!==undefined;
-function whenReady(fn){if(ready())fn();else waiting=fn}
-function defend(i){
- const q=puzzles[i];useTable(-1,null);
- tables.forEach((_,k)=>{if(k!==i&&k!==i+1)delete tables[k]});
- builders.forEach((w,slot)=>{if(w?.i!=null&&w.i!==i&&w.i!==i+1){w.worker.terminate();asked.delete(w.i);builders[slot]=null}});
- if(!black(i)){ahead(i);return}
- if(tables[i]!==undefined){if(tables[i])useTable(q.goal,tables[i]);ahead(i);return}
- if(!asked.has(i))build(i,0);
-}
+// black answers at once: it plays as a chess player (black.js), with no solved table to build first (Marcos, 19 Dec)
+const ready=()=>true;
+function whenReady(fn){fn()}
+function defend(){}
 function onLine(at){
  if(!p.line)return null;let b=p.start;
  for(let k=0;k<p.line.length;k++){if(b===at&&k===count)return {move:p.line[k],left:p.line.length-k};b=turn(b,p.line[k][0],p.line[k][1],p,k+1)}
  return null;
 }
 $('eva').onclick=async()=>{
- if(view!=='play'||busy||ending||solved(state,p)||$('eva').classList.contains('busy'))return;snd.eva();
+ if(view!=='play'||busy||ending||lz||solved(state,p)||$('eva').classList.contains('busy'))return;snd.eva();
  const at=state,puzzle=index;$('eva').classList.add('busy');evaText=t('Eva is looking…');tally();
  // on the puzzle's own best line the answer is already known: no waiting
  const known=onLine(at);
  const answer=known||await new Promise(res=>{
-  try{evaWorker??=new Worker(new URL('./hint-worker.js',import.meta.url),{type:'module'});evaWorker.onmessage=m=>res(m.data);evaWorker.onerror=()=>res(null);evaWorker.postMessage({start:at,p:{...p,count0:count},table:tables[index]||null})}
+  try{evaWorker??=new Worker(new URL('./hint-worker.js',import.meta.url),{type:'module'});evaWorker.onmessage=m=>res(m.data);evaWorker.onerror=()=>res(null);evaWorker.postMessage({start:at,p:{...p,count0:count},table:null})}
   catch{import('./solve.js').then(({material})=>{const r=material(at,{...p,count0:count},900000);res(r&&r.path.length?{move:r.path[0],left:r.moves}:{move:null})})}
  });
  $('eva').classList.remove('busy');
@@ -815,14 +945,51 @@ $('eva').onclick=async()=>{
  render();board.children[f]?.classList.add('hint-from');board.children[to]?.classList.add('hint-to');busy=true;
  evaTimer=setTimeout(()=>{busy=false;board.querySelectorAll('.hint-from,.hint-to').forEach(c=>c.classList.remove('hint-from','hint-to'));if(state===at&&index===puzzle)attempt(f,to);evaText='';tally()},reduce.matches?0:420);
 };
-$('next').onclick=()=>{snd.key('open');open((index+1)%puzzles.length)};
-// back one move: yours and black's answer to it (Marcos, 17 Dec)
+$('next').onclick=()=>{snd.key('open');open((index+1)%shown())};
+$('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
+// back one move: yours and black's answer to it (Marcos, 17 Dec). In a lesson too (Marcos, 20 Dec: "How to should be
+// able to go back"): the frame the move was played in comes back with it, its words and where its reset goes, and a
+// scripted answer goes back with the move that called it; at a lesson's start, back is the slide's, as in the puzzles
 $('undo').onclick=()=>{
  if(view!=='play'||busy||ending||!history.length||solved(state,p))return;snd.undo();
  const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;
+ if(lz&&h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set();lz.done=false;say()}
  log.turn({n:count+1,undo:true,board:state});render();
 };
 // a change of language rewrites what is up now (lang.js)
-addEventListener('rq-lang',()=>{if(p)$('label').textContent=t('Puzzle')+' '+pad(index)+(p.name?' · '+t(p.name):'');tally();if($('bar').classList.contains('open'))showResult()});
+addEventListener('rq-lang',()=>{if(p)$('label').textContent=title(index);say();tally();if($('bar').classList.contains('open'))showResult()});
 paintWords();
+// in a lab, what goes wrong is shown on the screen, a line above the bar, so a phone's failure can be read off it
+// (Marcos, 20 Dec, on an iPhone: "Rulebook still doesn't open"): uncaught errors, refused promises and warnings
+if(lab()){
+ const line=Object.assign(document.createElement('div'),{className:'lab-err'});rs.append(line);let hide=0;
+ const say=(...a)=>{line.textContent=a.map(x=>x?.stack?.split('\n').slice(0,2).join(' ')||x?.message||String(x)).join(' ').slice(0,300);line.classList.add('on');clearTimeout(hide);hide=setTimeout(()=>line.classList.remove('on'),12000)};
+ addEventListener('error',e=>say(e.error||e.message));addEventListener('unhandledrejection',e=>say(e.reason));
+ const w=console.warn.bind(console);console.warn=(...a)=>{w(...a);say(...a)};
+}
 open(index);
+// the game opens on the box (Marcos, 20 Dec: "Game now starts on main first time on the top and scrolled to the bottom
+// after the second visit"): the first time at its top, How to play; every visit after, at its foot, where the newest
+// puzzles and Red Chess are. A lab opening on its own start (RQ_START) goes straight to that puzzle
+if(window.RQ_START==null){
+ const home=$('home'),n=saved.visits|0;saved.visits=n+1;keep();
+ shelf();$('play').hidden=true;home.hidden=false;view='home';tally();snd.setScene('home');snd.setSong(-1);
+ requestAnimationFrame(()=>{home.scrollTop=n?home.scrollHeight:0;document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`});
+}
+// ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
+// puzzle"): once the box stands, and again after each puzzle opens, the puzzles likeliest to be tapped next (the one
+// left open, the one after it, the newest the box reaches, at the foot where it opens) have their trays' pictures and
+// the pieces' shadows fetched and decoded in idle moments, and scene3d.js their trays' renders (rq-likely). Only the
+// last few are held, so a long session keeps no more pictures than a puzzle needs.
+{const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,120);let pics=[],soon=0;
+ const likely=()=>{const out=[];for(const i of [index,index+1,reach()-1])if(i>=0&&i<shown()&&!out.includes(i))out.push(i);return out};
+ const ahead=()=>idle(()=>{
+  const th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',trays=[...new Set(likely().map(i=>trayKey(puzzles[i])))];
+  document.dispatchEvent(new CustomEvent('rq-likely',{detail:{trays}}));
+  const srcs=[...trays.map(k=>`board/${th}-${k}.webp`),`blocks/${th}.webp`,`shadows/block-${th}.webp`,...['p','r','n','b','red-q','black-p','black-r','black-n','black-b','black-q'].map(k=>`shadows/${k}.webp`)];
+  pics=srcs.map(s=>{const im=new Image();im.decoding='async';im.src=s;im.decode?.().catch(()=>{});return im});
+ });
+ const later=()=>{clearTimeout(soon);soon=setTimeout(ahead,1500)};
+ document.addEventListener('tray',()=>{if(window.__rqIn)later()});
+ if(window.__rqIn)later();else document.addEventListener('rq-reveal',later,{once:true});
+ void pics;}

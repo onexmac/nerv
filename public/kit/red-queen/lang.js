@@ -7,7 +7,7 @@ const ES = {
   'Puzzle': 'Problema', 'Puzzle box': 'Caja de problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas',
   'Setting up again': 'Armando de nuevo', 'Fewest': 'Mínimo', 'Material': 'Material', 'Moves': 'Jugadas',
   'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Siguiente', '‹ Reset': '‹ Reiniciar', '‹ Previous': '‹ Anterior',
-  '‹ Menu': '‹ Menú', 'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema',
+  '‹ Menu': '‹ Menú', 'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema', 'Bookmark': 'Marcador', 'Bookmarks': 'Marcadores',
   'Eva: show the next step': 'Eva: mostrar el siguiente paso', 'Back to the previous puzzle': 'Volver al problema anterior',
   'Back to the menu': 'Volver al menú', 'Reset (slide left)': 'Reiniciar (deslizá a la izquierda)',
   'Queen taken': 'Reina capturada', 'Pawn taken': 'Peón capturado', 'Queen kicked out': 'Reina expulsada',
@@ -19,6 +19,13 @@ const ES = {
   // the puzzles
   'Double step': 'Doble paso', 'Clear the lane': 'Carril libre', 'Corner the knight': 'Caballo acorralado',
   'Poisoned rook': 'Torre envenenada', 'Lurking rook': 'Torre al acecho', 'Rush hour': 'Hora pico', 'Closing time': 'Hora de cierre', 'Mix': 'Mezcla',
+  // two players (tall.js)
+  'Two players': 'Dos jugadores', 'Hold: 1 · 5 · 10': 'Mantené: 1 · 5 · 10', 'Pick a time': 'Elegí el tiempo', 'Wait for black': 'Esperá a las negras', 'Wait to start': 'Esperá la salida', 'Waiting': 'Esperando', 'Start clock': 'Arrancá el reloj', 'Your move': 'Te toca',
+  'Paused': 'En pausa', 'Pause': 'Pausa', 'Leave the game?': '¿Dejar la partida?', 'Stay': 'Seguir', 'Leave': 'Dejar', 'Again': 'Otra',
+  'Box': 'Caja', 'Back to the box': 'Volver a la caja', 'Clock: tap when your move is done': 'Reloj: tocalo al terminar tu jugada',
+  'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Two against one': 'Dos contra uno',
+  'On time': 'Por tiempo', 'The same position three times': 'La misma posición tres veces', 'Fifty moves without a capture or a pawn move': 'Cincuenta jugadas sin captura ni peón',
+  'No legal move': 'Sin jugadas legales', 'Pick a piece': 'Elegí una pieza', 'pawn': 'peón', 'rook': 'torre', 'knight': 'caballo', 'bishop': 'alfil', 'red queen': 'reina roja', 'king': 'rey',
 };
 // more words, from the puzzles' own list (game.js): the chapters' and themes' names
 export function words(m) {Object.assign(ES, m)}

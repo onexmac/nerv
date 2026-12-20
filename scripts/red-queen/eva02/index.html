@@ -1,0 +1,36 @@
+<!doctype html><html lang="en" data-lab><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Red Queen · eva02</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="make.css"><link rel="stylesheet" href="openings.css"><link rel="stylesheet" href="games.css">
+</head>
+<body>
+<!-- eva02, the openings (Marcos, 19 Dec: "can I see in eva02 with buttons for me to pick opening and go fwd or rwd to see
+the most used openings"): the tall openings most played, from the arena's games, one at a time on the tall tray, a move
+at a time. The sketch maker is one key away (maker.html). -->
+<div class="rs mk op" id="rs">
+ <header class="top"><span class="brand">RED QUEEN</span><span class="perch"><a class="eva" href="maker.html" aria-label="Sketches">SKETCH</a></span></header>
+ <div class="label"><span id="title"></span><i></i></div>
+ <p class="op-var" id="vname"></p>
+ <p class="op-stats" id="stats"></p>
+ <section class="view" id="play">
+  <div class="stage" id="stage"><div class="board-shell" id="shell"><picture><source id="trayDark" media="(prefers-color-scheme: dark)"><img id="trayLight" class="tray" alt="" draggable="false"></picture><div class="board mk-board" id="board" role="grid" aria-label="Tall board, 9 by 4"></div></div></div>
+ </section>
+ <nav class="bar op-bar" id="bar" aria-label="Openings">
+  <div class="op-moves" id="moves"></div>
+  <div class="row">
+   <button class="k" id="pick" type="button" aria-label="Pick an opening"><svg viewBox="0 0 24 24"><path d="M5 7.5h14"/><path d="M5 12h14"/><path d="M5 16.5h9"/></svg></button>
+   <div class="tally"><b id="big"></b><small id="small"></small></div>
+   <button class="k" id="prev" type="button" aria-label="Back a move"><svg viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg></button>
+   <button class="k" id="fwd" type="button" aria-label="Forward a move"><svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>
+  </div>
+ </nav>
+ <div class="list" id="list" hidden><div class="list-in"><div class="list-h"><span class="op-side" id="side" data-on="w" role="group" aria-label="Side"><i aria-hidden="true"></i><button type="button" data-s="w" aria-pressed="true">WHITE</button><button type="button" data-s="b" aria-pressed="false">BLACK</button><button type="button" data-s="g" aria-pressed="false">GAMES</button></span><button class="k" id="listX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="list-rows" id="rows"></div></div></div>
+</div>
+<script src="vvv.js"></script>
+<script>{const v=VVV.mountVvv(document.body,{fit:"tall"});v.frame.append(document.getElementById("rs"));v.frame.style.overflow="hidden";}</script>
+<script src="openings.js" type="module"></script>
+</body></html>

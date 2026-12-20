@@ -11,7 +11,7 @@ export function blackAnswers(b,p){
   const W=p.n,H=p.rows||p.n,out=[b];
   for(let f=0;f<b.length;f++){const t=b[f];if(!isSentry(t))continue;const x=f%W,y=(f/W)|0;
     const dirs=t==='n'?HORSE:t==='b'?DIAG:t==='r'?CROSS:[...CROSS,...DIAG];
-    for(const [dx,dy] of dirs)for(let k=1;k<(t==='n'?2:Math.max(W,H));k++){const a=x+k*dx,c=y+k*dy;if(a<0||a>=W||c<0||c>=H)break;const i=c*W+a,u=b[i];
+    for(const [dx,dy] of dirs)for(let k=1;k<(t==='n'||t==='k'?2:Math.max(W,H));k++){const a=x+k*dx,c=y+k*dy;if(a<0||a>=W||c<0||c>=H)break;const i=c*W+a,u=b[i];
       if(wallT(u))break;if(u==='.'){out.push(put(put(b,i,t),f,'.'));continue}
       if(!isSentry(u))out.push(put(put(b,i,t),f,'.'));break}}
   return out;

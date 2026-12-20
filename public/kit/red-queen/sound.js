@@ -30,7 +30,11 @@ const KS = 'red-queen-sound', KM = 'red-queen-music';
 let sfxOn = P(KS), musOn = P(KM);
 export const soundOn = () => sfxOn, musicOn = () => musOn;
 export function setSound(v) {sfxOn = v; try {localStorage.setItem(KS, v ? 'on' : 'off')} catch {} if (v) wake()}
-export function setMusic(v) {musOn = v; try {localStorage.setItem(KM, v ? 'on' : 'off')} catch {} if (wake()) musBus.gain.setTargetAtTime(v ? LEVEL.music : 0, ctx.currentTime, .3)}
+export function setMusic(v) {musOn = v; try {localStorage.setItem(KM, v ? 'on' : 'off')} catch {} if (wake()) musBus.gain.setTargetAtTime(v ? LEVEL.music * duckBy : 0, ctx.currentTime, .3)}
+// the music lowered under a game that wants the room for its own sounds (Marcos, 20 Dec: "Music a bit quieter on red
+// chess, the clock louder"): Red Chess plays it at 60%
+let duckBy = 1;
+export function duck(k = 1) {duckBy = k; if (ctx && musBus) musBus.gain.setTargetAtTime(musOn ? LEVEL.music * k : 0, ctx.currentTime, .4)}
 export const bench = () => ({E: +E.toFixed(2), Ev: +Ev.toFixed(2), bpm: Math.round(bpm), song: songId, key: song.key, lh: song.lh, w: voice.w.m + song.key, i: voice.w.i, line: line.length, notes: heard.splice(0), away, tense, queen, chord: ctx ? chordAt(ctx.currentTime) : null});   // for the bench
 
 const LEVEL = {music: .30, fx: .85, verb: .22};
@@ -191,7 +195,7 @@ const drag = {on: false, v: 0, dir: 0, m: 83};
 // ---- the room -----------------------------------------------------------------------------------------------------
 let ctx = null, out = null, musBus = null, fxBus = null, verb = null, nbuf = null, timer = 0;
 let stepT = 0, step = 0, bar = 0, prev = 0, barT = 0, jump = -1, scene = 'home', gk = 0;
-function wake() {
+function wake(gesture) {
   if (!sfxOn && !musOn) return null;
   try {
     if (!ctx) {
@@ -205,16 +209,25 @@ function wake() {
       verb = ctx.createConvolver(); const len = ctx.sampleRate * 2.2 | 0, ir = ctx.createBuffer(2, len, ctx.sampleRate);
       for (let c = 0; c < 2; c++) {const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2)}
       verb.buffer = ir; const vg = ctx.createGain(); vg.gain.value = LEVEL.verb; verb.connect(vg).connect(out);
-      musBus = ctx.createGain(); musBus.gain.value = musOn ? LEVEL.music : 0; musBus.connect(out); musBus.connect(verb);
+      musBus = ctx.createGain(); musBus.gain.value = musOn ? LEVEL.music * duckBy : 0; musBus.connect(out); musBus.connect(verb);
       fxBus = ctx.createGain(); fxBus.gain.value = LEVEL.fx; fxBus.connect(out); fxBus.connect(verb);
       stepT = last = ctx.currentTime + .08; step = 0; barT = stepT; bpm = song.bpm0; S16 = 60 / bpm / 4;
       timer = setInterval(pump, 25);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    // iOS keeps a context 'suspended' until a gesture, and 'interrupted' after a call or another app's sound: either way
+    // it is asked to run again on every touch until it does
+    if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume()?.catch?.(() => {});
+    // and some iOS versions open the speaker only once a sound starts inside the gesture itself: a silent sample, until
+    // the room is running
+    if (gesture && ctx.state !== 'running') {const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); s.connect(ctx.destination); s.start(0)}
   } catch {return null}
   return ctx;
 }
-for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, () => wake(), {capture: true, passive: true});
+// the first touch anywhere starts the sound, a puzzle's included (Marcos, 19 Dec: "First touch or press and hold from a
+// puzzle should start the audio on iOS"). iOS lets audio start only from certain events: a finger lifted, a tap's
+// click, a key. A finger set down is not one of them, so a touch that becomes a hold or a drag starts it as it ends. Every
+// one of those events is listened for, before the page's own handlers can stop it, so whichever comes first starts it.
+for (const ev of ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'click', 'keydown']) addEventListener(ev, () => wake(true), {capture: true, passive: true});
 document.addEventListener('visibilitychange', () => {
   if (!ctx) return;
   if (document.hidden) ctx.suspend(); else {ctx.resume(); if (stepT < ctx.currentTime) {const k = Math.ceil((ctx.currentTime + .05 - stepT) / S16); step += k; stepT += k * S16; last = ctx.currentTime}}
@@ -613,8 +626,22 @@ export function fly() {if (!go()) return; const t = now(), k = song.key; shushRu
 // the keys: a note or two of the chord on the next sixteenth, up to open or turn on, down to close or turn off
 export function key(kind = 'tap') {
   if (!go()) return; const t = grid(), ts = tones(chordAt(t), 72, 88);
-  const seq = {open: [0, 1, 2], close: [2, 1, 0], on: [1, 3], off: [3, 1], tap: [1], lang: [0, 2, 4, 3]}[kind] || [1];
+  const seq = {open: [0, 1, 2], close: [2, 1, 0], on: [1, 3], off: [3, 1], tap: [1], lang: [0, 2, 4, 3], nope: [1, 0]}[kind] || [1];
   seq.forEach((i, k) => celesta(t + k * S16 / 2, ts[i] ?? ts[0], .13, .7)); bump(.02);
+}
+// the chess clock's button (Marcos, 20 Dec: "Tapping the timer should have the signature clack of the chess clocks"):
+// at once, off the grid, as the hand hits it. The plunger's hard click, the case's hollow knock under it, a low thump of
+// the table, and a breath later the other side's button popping up with its own lighter click. About twice as loud as
+// the game's other sounds (Marcos, 20 Dec: "the clock louder").
+export function clock() {
+  if (!go()) return; const t = ctx.currentTime + .002;
+  hiss(t, 'highpass', 3200, .7, 1, .012);                 // the plunger: a hard, short click
+  hiss(t + .001, 'bandpass', 1350, 3.5, 1.1, .05);       // the case: plastic and wood, hollow
+  const o = ctx.createOscillator(), g = ctx.createGain(); // the thump of the clock on the table
+  o.type = 'sine'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t + .05);
+  env(g, t, .001, .9, .07); o.connect(g).connect(fxBus); o.start(t); o.stop(t + .12);
+  hiss(t + .028, 'highpass', 4200, .8, .36, .008);         // the other button pops up
+  hiss(t + .029, 'bandpass', 2100, 4, .32, .025);
 }
 // the reset slider's notches, a step up the chord each, and its slam
 export function notch(i) {if (!go()) return; const ts = tones(chordAt(now()), 60, 84); pluck(now(), ts[Math.min(ts.length - 1, i * 2)], .26)}
