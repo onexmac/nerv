@@ -95,6 +95,27 @@ From the lab, before the first push:
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
 
+## 1.1.9 · 2026-12-19 19:57
+
+**Claude:** Two new lessons after the first cube. Turns out a cube can be a rectangle, and a rectangle can grow. Geometry teachers, please hold your letters.
+
+Asked by Marcos, 20 Dec: "After the first cube we need to have an extra lesson that teaches that cubes can also be rectangles and bigger in the next one."
+
+- The tutorial now runs tap, drag, first cube, rectangle, bigger, cargo, ship.
+- The first cube's praise reads YOU CUBED IT! / A BOX OF ONE COLOUR, which sets up the next lesson.
+- Rectangle: CUBOS CAN BE RECTANGLES / HOLD SR. CUBO AGAIN. Sr. Cubo sits by a green patch that squares up 3×2; holding him makes a green rectangle. A RECTANGLE! / ANY BOX OF ONE COLOUR WORKS.
+- Bigger: NOW MAKE IT BIGGER / HOLD THE CUBO, IT GROWS. A pink 2×2 cubo, already built, sits by two pink cubes; holding it grows it to 3×2, for +100. BIGGER! / BIGGER CUBOS, MORE POINTS. Then on to cargo, with the cubo just grown.
+- In Spanish: LOS CUBOS PUEDEN SER RECTÁNGULOS / SOSTENÉ APRETADO A SR. CUBO OTRA VEZ, and AHORA HACELO MÁS GRANDE / SOSTENÉ APRETADO EL CUBO Y CRECE.
+
+## 1.1.7 · 2026-12-19 19:57
+
+**Claude:** With Cargo on, a long press on a cubo now packs it too. Your thumb is no longer wasted.
+
+Asked by Marcos, 20 Dec: "When cargo is on long pressing a cube also should send it to the truck".
+
+- With Cargo on, holding a cubo loads it into the truck, the same as a tap; before, the hold tried to grow it and nothing went to the truck.
+- With Cargo off, holding a cubo still grows it.
+
 ## 1.1.6 · 2026-12-19 19:50
 
 **Claude:** Two words fixed by the man who speaks the language. And Sr. Cubo's name no longer breaks in half on a small screen.
