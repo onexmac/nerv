@@ -20,7 +20,7 @@ Open: none.
 
 Asked by Marcos, 20 Dec: "At the end of the eval magi0s share a button that directs to GitHub Nerv evals"
 
-- A dark card closes the sheet, under Método: the green square with a code mark, "Las evals en GitHub", `onexmac/nerv · evals/ad` and the command that runs them, and the house arrow out. It opens https://github.com/onexmac/nerv/tree/main/evals/ad. Shipped in the same push as 0.1.5. ([#PRNUM](https://github.com/onexmac/nerv/pull/PRNUM))
+- A dark card closes the sheet, under Método: the green square with a code mark, "Las evals en GitHub", `onexmac/nerv · evals/ad` and the command that runs them, and the house arrow out. It opens https://github.com/onexmac/nerv/tree/main/evals/ad. Shipped in the same push as 0.1.5. ([#601](https://github.com/onexmac/nerv/pull/601))
 
 ## 0.1.5 · 2026-12-20 13:20
 
@@ -32,7 +32,7 @@ Asked by Marcos, 20 Dec: "Roomy ui, and colors like the one that has a dark uppe
 - Under the head, a warm light sheet (`#e9e6e0`) with 32 px top corners holds the sections: Rieles, Apps, Permisos, Método, each with its title on the left and its kind on the right, 48 px apart.
 - Every task and every app is a card (22 px corners, 16 px in): a 52 px square with the score (green when all pass, a red tint when some miss; a lock on the waiting permission tasks), the name, a line that names who fails, and the dots, one per app or per rail. The square's corners follow harmonics: 11 px, 16 px into a 22 px card.
 - A card opens under a hairline, as one element growing down. The permission tasks carry a green "Espera" tag.
-- The accent is `#add010` everywhere; green words on the light sheet use a deeper `#546600`, so they read. Shipped in the same push as 0.1.6. ([#PRNUM](https://github.com/onexmac/nerv/pull/PRNUM))
+- The accent is `#add010` everywhere; green words on the light sheet use a deeper `#546600`, so they read. Shipped in the same push as 0.1.6. ([#601](https://github.com/onexmac/nerv/pull/601))
 
 ## 0.1.0 · 2026-12-20 13:01
 
