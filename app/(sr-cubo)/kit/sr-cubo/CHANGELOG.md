@@ -80,6 +80,8 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.2.3** A key that does something nobody would guess says so: the pairing's cubo beckons until it is first
+  flipped, and the line under the code names it ("The flip on the multiplayer modes is not doing the hint").
 - **1.2.0** The next truck's song comes in when the jingle ends, checked as "reached the end", never "short of it":
   `shipped()` parks the beat right on the jingle's end, so a check for "before the end" never fired and every truck
   kept truck 1's song ("Why it isn't changing songs between trucks?"). Test a song change by reading what plays
@@ -98,6 +100,16 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.2.3 · 2026-12-19 20:23
+
+**Claude:** The cubo under your code now waves at you, so you know it turns over into the camera. Shy cubos need not apply.
+
+Reported by Marcos, 20 Dec: "The flip on the multiplayer modes is not doing the hint to let the player knows that they can flip to tune the camera on".
+
+- Cause: the MATCH and ASYNC pop-ups only said HOLD YOUR CODE TO SHARE IT; nothing said the cubo at the foot flips the code over into the camera, and the cubo sat still.
+- Now the line under the code has a second row, FLIP THE CUBO FOR THE CAMERA (DALE VUELTA AL CUBO PARA LA CÁMARA), and until it is first flipped the cubo beckons every few seconds: it tips toward its flip and springs back, in pixel steps. Flipped once, it stops for that pop-up. Back on the code side, the two lines come back.
+- Don't: leave a key's job to be guessed.
 
 ## 1.2.2 · 2026-12-19 20:09
 

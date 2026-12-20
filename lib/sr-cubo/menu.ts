@@ -731,7 +731,13 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     const code = encode(me(), mode);
     let cam = false, stream: MediaStream | null = null, scanT = 0, pollT = 0, found = false, holdT = 0;
     const say = el("div", "sc-qsay");
-    const tell = (t: string) => say.replaceChildren(pixText(t, { cls: "sc-t-ink", align: "center" }));
+    const tell = (...t: string[]) => say.replaceChildren(...t.map((x) => pixText(x, { cls: "sc-t-ink", align: "center" })));
+    // with my code up, the line says the cubo turns over into the camera, and until it first does the cubo beckons:
+    // every few seconds it tips toward its flip and springs back (Marcos, 20 Dec: "The flip on the multiplayer modes
+    // is not doing the hint to let the player knows that they can flip to turn the camera on")
+    const onCode = () => tell("HOLD YOUR CODE TO SHARE IT", "FLIP THE CUBO FOR THE CAMERA");
+    let teaseT = 0;
+    const unTease = () => { clearInterval(teaseT); teaseT = 0; };
     const qbox = el("div", "sc-qrc"), art = el("div", "sc-qart"), camBox = el("div", "sc-qcam");
     const video = document.createElement("video");
     video.muted = true; video.playsInline = true; video.setAttribute("playsinline", "");
@@ -740,6 +746,9 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     camBox.hidden = true;
     qbox.append(art, camBox);
     const turn = cuboKey("Read their code");
+    const tease = () => { const a = turn.key.querySelector(".sc-cubok-art"); if (!a || cam) return; a.classList.remove("sc-tease"); void (a as HTMLElement).offsetWidth; a.classList.add("sc-tease"); };
+    later(900, tease);
+    teaseT = window.setInterval(tease, 2800);
     const photo = el("button", "sc-key sc-photo");
     photo.innerHTML = photoCubeSvg(); photo.setAttribute("aria-label", "A photo of their code");
     const file = document.createElement("input");
@@ -763,7 +772,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     };
     turn.key.addEventListener("click", () => {
       wake(); buzz.select(); clack(cam ? 0.9 : 1.3, true);
-      cam = !cam;
+      cam = !cam; unTease(); turn.key.querySelector(".sc-cubok-art")?.classList.remove("sc-tease");
       turn.wrap.classList.toggle("sc-on", cam);
       turn.key.setAttribute("aria-label", cam ? "Show my code" : "Read their code");
       qbox.classList.remove("sc-qturn"); void qbox.offsetWidth; qbox.classList.add("sc-qturn");
@@ -772,7 +781,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       photo.classList.add(cam ? "sc-shown" : "sc-going");
       later(160, () => {
         art.hidden = cam; camBox.hidden = !cam;
-        if (cam) startCam(); else { stopCam(); tell(mode === "match" ? "HOLD YOUR CODE TO SHARE IT" : "HOLD YOUR CODE TO SHARE IT"); }
+        if (cam) startCam(); else { stopCam(); onCode(); }
       });
     });
     photo.addEventListener("animationend", () => photo.classList.remove("sc-going"));
@@ -847,8 +856,8 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       // (its black frame round in stairs, a rim of black round the code so no corner of the code is cut)
       box(qbox, all(3), u);
       body.append(label(games.length ? "A new game" : mode === "match" ? "Play someone here" : "Play someone"), card(qbox, say, qfoot));
-      tell("HOLD YOUR CODE TO SHARE IT");
-    }, from, () => { stopCam(); clearInterval(pollT); unhold(); });
+      onCode();
+    }, from, () => { stopCam(); clearInterval(pollT); unhold(); unTease(); });
     pollT = window.setInterval(poll, 2500);
     poll();
   }
