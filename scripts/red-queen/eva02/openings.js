@@ -22,10 +22,14 @@ for (let i = 0; i < N; i++) {
   const c = document.createElement('div'); c.className = 'cell' + (i >= W * (H - 1) ? ' ledge' : ''); c.dataset.i = i;
   board.append(c); cells.push(c);
 }
-let at = 0, ply = 0;
-const open = () => data.openings[at], line = () => open().line;
+// an opening is white's first move, its variations black's main replies (Marcos, 20 Dec: "Let's give them name
+// openings. Clever ones with variations as in chess when it makes sense"); at = [opening, variation]
+let at = [0, 0], ply = 0;
+const opening = () => data.openings[at[0]], open = () => opening().vars[at[1]], line = () => open().line, BOOK = 2;
 const boardAt = (k) => k ? line()[k - 1].b : data.start;
 const pct = (x, n) => Math.round(100 * x / n) + '%';
+// Fischer's Gate first: the agents' own opening and the one Marcos named
+{const f = data.openings.findIndex((o) => o.name.startsWith('Fischer')); if (f > 0) at = [f, 0]}
 
 function paint(slide = 0) {
   const o = open(), b = boardAt(ply), mv = ply ? line()[ply - 1] : null;
@@ -42,10 +46,10 @@ function paint(slide = 0) {
     for (const el of cells[to].querySelectorAll('.figure,.shade,.op-crown'))
       el.animate([{transform: `translate(${a.left - z.left}px,${a.top - z.top}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.3,1.3,.5,1)'});
   }
-  $('title').textContent = `Opening ${at + 1} of ${data.openings.length}`;
-  $('stats').innerHTML = `Played <b>${o.n}</b> of ${data.games} games · white wins ${pct(o.w, o.n)} · draws ${pct(o.d, o.n)} · black wins ${pct(o.b, o.n)}<span>${o.agents} by the agents, ${o.engine} by the engine</span>`;
+  $('title').textContent = opening().name; $('vname').textContent = o.name + ' variation';
+  $('stats').innerHTML = `${opening().about}.<span>Played ${o.n} times · white ${pct(o.w, o.n)} · draws ${pct(o.d, o.n)} · black ${pct(o.b, o.n)}</span>`;
   $('big').textContent = ply ? `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${mv.san}` : 'Start';
-  $('small').textContent = ply > o.book ? 'played most after it' : `move ${ply} of ${line().length}`;
+  $('small').textContent = ply > BOOK ? 'played most after it' : `move ${ply} of ${line().length}`;
   $('prev').disabled = ply === 0; $('fwd').disabled = ply === line().length;
   moves();
 }
@@ -55,7 +59,7 @@ function moves() {
   line().forEach((m, k) => {
     if (k % 2 === 0) {const n = document.createElement('i'); n.textContent = k / 2 + 1 + '.'; el.append(n)}
     const b = document.createElement('button'); b.type = 'button'; b.textContent = m.san; b.dataset.k = k + 1;
-    if (k >= open().book) b.classList.add('after'); if (k + 1 === ply) b.classList.add('on');
+    if (k >= BOOK) b.classList.add('after'); if (k + 1 === ply) b.classList.add('on');
     el.append(b);
   });
   el.querySelector('.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
@@ -74,19 +78,25 @@ addEventListener('keydown', (e) => {if (e.key === 'ArrowRight') step(1); else if
 const sheet = $('list');
 function openList() {
   const rows = $('rows'); rows.textContent = '';
-  data.openings.forEach((o, k) => {
-    const b = document.createElement('button'); b.type = 'button'; if (k === at) b.className = 'on';
-    const l = document.createElement('span'); l.className = 'op-l';
-    const n = document.createElement('b'); n.textContent = String(k + 1).padStart(2, '0');
-    const s = document.createElement('em'); s.textContent = o.line.slice(0, o.book).map((m, j) => (j % 2 ? '' : j / 2 + 1 + '. ') + m.san).join(' ');
-    l.append(n, s);
-    const r = document.createElement('span'); r.className = 'op-r';
+  const wdb = (o) => {const r = document.createElement('span'); r.className = 'op-r';
     const c = document.createElement('small'); c.textContent = `${o.n}×`;
     const bar = document.createElement('span'); bar.className = 'op-wdb'; bar.style.setProperty('--w', o.w / o.n); bar.style.setProperty('--d', o.d / o.n);
     bar.setAttribute('aria-label', `white ${pct(o.w, o.n)}, draws ${pct(o.d, o.n)}, black ${pct(o.b, o.n)}`);
-    r.append(c, bar); b.append(l, r);
-    b.onclick = () => {at = k; ply = open().book; paint(); closeList(); haptic(8)};
-    rows.append(b);
+    r.append(c, bar); return r};
+  data.openings.forEach((o, k) => {
+    const h = document.createElement('div'); h.className = 'op-h';
+    const n = document.createElement('b'); n.textContent = o.name;
+    const m = document.createElement('em'); m.textContent = '1. ' + o.vars[0].line[0].san;
+    h.append(n, m, wdb(o)); rows.append(h);
+    o.vars.forEach((v, j) => {
+      const b = document.createElement('button'); b.type = 'button'; if (k === at[0] && j === at[1]) b.className = 'on';
+      const l = document.createElement('span'); l.className = 'op-l';
+      const vn = document.createElement('b'); vn.textContent = v.name;
+      const s = document.createElement('em'); s.textContent = `1. ${v.line[0].san} ${v.line[1].san}`;
+      l.append(vn, s); b.append(l, wdb(v));
+      b.onclick = () => {at = [k, j]; ply = BOOK; paint(); closeList(); haptic(8)};
+      rows.append(b);
+    });
   });
   sheet.hidden = false; sheet.classList.add('out'); requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.remove('out')));
   rows.querySelector('.on')?.scrollIntoView({block: 'center'});
@@ -118,10 +128,12 @@ function tock(up) {
 
 // ---------- the tray, as large as fits between the stats and the bar ----------
 function fit() {
-  const r = stage.getBoundingClientRect(), ar = parseFloat(tall.css['tray-ar']);
-  const w = Math.min(r.width - 16, (r.height - 12) * ar, 460);
+  // the stage's own room, its padding (the bar's height under it) left out
+  const cs = getComputedStyle(stage), ar = parseFloat(tall.css['tray-ar']);
+  const h = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const w = Math.min(stage.clientWidth - 16, h * ar, 460);
   shell.style.setProperty('--s', w + 'px');
 }
 new ResizeObserver(fit).observe(stage); addEventListener('resize', fit);
-ply = open().book; paint(); fit();
+ply = BOOK; paint(); fit();
 window.__rqOpen = {data, get: () => ({at, ply})};   // for the bench

@@ -2,7 +2,8 @@
    tray (style.css) and the maker's board (make.css); only what is new is here. */
 .op{display:flex;flex-direction:column;height:100%}
 .op .label{margin-top:22px}
-.op-stats{margin:10px 4px 0;font:500 12px/1.45 var(--ui);color:var(--mute);letter-spacing:.01em}
+.op-var{margin:12px 4px 0;font:400 22px/1.1 var(--serif);color:var(--ink)}
+.op-stats{margin:6px 4px 0;font:500 12px/1.45 var(--ui);color:var(--mute);letter-spacing:.01em}
 .op-stats b{color:var(--ink);font-weight:600}
 .op-stats span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-top:2px}
 .op #play{flex:1;min-height:0;overflow:hidden;display:flex}
@@ -36,3 +37,11 @@
 .op-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
 .op-wdb{width:64px;height:6px;border-radius:3px;overflow:hidden;background:linear-gradient(90deg,var(--panel) 0 calc(var(--w) * 100%),var(--mute) 0 calc((var(--w) + var(--d)) * 100%),var(--drop) 0);
  box-shadow:inset 0 0 0 1px var(--line)}
+/* an opening's own row over its variations: its name, its first move, how it went */
+.op-h{display:flex;align-items:baseline;gap:10px;padding:16px 12px 6px}
+.op-h b{font:600 11px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+.op-h em{flex:1;font:400 14px/1 var(--serif);font-style:normal;color:var(--mute)}
+.op-h .op-r{align-self:center}
+.op .list-rows button{padding:10px 12px}
+.op-l b{font:400 18px/1.1 var(--serif)}
+.op-l em{font-size:13px;color:var(--mute)}
