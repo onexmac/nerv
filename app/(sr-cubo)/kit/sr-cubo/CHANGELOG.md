@@ -80,6 +80,8 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.2.5** A truck keeps one song the whole truck; "alternate" meant from one game to the next, not within a truck
+  ("No the song stays in the truck the whole time, the rotation happens after each play through").
 - **1.2.3** A key that does something nobody would guess says so: the pairing's cubo beckons until it is first
   flipped, and the line under the code names it ("The flip on the multiplayer modes is not doing the hint").
 - **1.2.0** The next truck's song comes in when the jingle ends, checked as "reached the end", never "short of it":
@@ -100,6 +102,18 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.2.5 · 2026-12-19 20:30
+
+**Claude:** I had the mixtape on shuffle inside each truck. Wrong tape deck. Now each truck keeps one song the whole way, and the next game deals the first three trucks a new one.
+
+Marcos, 20 Dec, on 1.2.4: "No the song stays in the truck the whole time, the rotation happens after each play through".
+
+- Cause: 1.2.4 read "alternate" as songs taking turns inside a truck, each after one play-through of its 16 bars. He meant play-through as a game.
+- Now a truck plays one song from its start to its ship. Each new Solo game moves the first three trucks on to their next song: truck 1 through 1, 101, 102 and 103; truck 2 through 2, 104 and 105; truck 3 through 3 and 106; then round again. Truck 4 on keep their own. The games are counted on the phone.
+- And a game that starts past truck 1 (eva01's bench starts on truck 6) now plays its first truck's song, not truck 1's.
+- Checked in a browser over five games: trucks 1 to 4 played 1 2 3 4, then 101 104 106 4, then 102 105 3 4, then 103 2 106 4, then 1 104 3 4; and a truck's song held past 40 s.
+- Don't: guess what "play through" means when it can mean a song or a game.
 
 ## 1.2.4 · 2026-12-19 20:27
 

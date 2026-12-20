@@ -584,7 +584,7 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     const f = fill(occ);
     if (state !== "play" || why()) return;
     shipped++;
-    // the cargo-sent jingle, then the next truck's songs (trucks 1-3 a few taking turns, the rest one each: forTruck)
+    // the cargo-sent jingle, then the next truck's song (trucks 1-3 a new one each game, the rest their own: forTruck)
     music.shipped(music.forTruck(shipped + 1));
     const pts = shipPts(placed, f), more = shipTime(f);
     left += more;
@@ -670,7 +670,7 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     ui.score(0); ui.time(left);
     tickAt = performance.now();
     state = "play";
-    music.start(music.forTruck(1));
+    music.newGame(); music.start(music.forTruck(first));
     mind();
   }
   // the warehouse empty at first, then its cubes and cubos dropping in, the bottom row first and up a row at a time,
