@@ -208,7 +208,7 @@ function wave(from) {
     // fast so it doesn't look like a wave of shakes that spread")
     const i = +el.dataset.i, d = Math.hypot(((i / W) | 0) - fr, i % W - fc);
     if (d > 4.3) continue;
-    const at = Math.round(d * 130), a = (1 - d * .15).toFixed(2);
+    const at = Math.round(d * 130), a = Math.pow(.55, d).toFixed(2);   // each square out, a little over half the force (Marcos, 20 Dec: "less force on the shake the farther from the center")
     el.dataset.shake = now + at; el.dataset.amp = a;
     // without the 3D board, the sprite rocks the same way
     el.classList.remove('shake'); el.style.setProperty('--sd', at + 'ms'); el.style.setProperty('--sa', a); void el.offsetWidth; el.classList.add('shake');

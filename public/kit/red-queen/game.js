@@ -936,3 +936,11 @@ $('undo').onclick=()=>{
 addEventListener('rq-lang',()=>{if(p)$('label').textContent=title(index);say();tally();if($('bar').classList.contains('open'))showResult()});
 paintWords();
 open(index);
+// the game opens on the box (Marcos, 20 Dec: "Game now starts on main first time on the top and scrolled to the bottom
+// after the second visit"): the first time at its top, How to play; every visit after, at its foot, where the newest
+// puzzles and Red Chess are. A lab opening on its own start (RQ_START) goes straight to that puzzle
+if(window.RQ_START==null){
+ const home=$('home'),n=saved.visits|0;saved.visits=n+1;keep();
+ shelf();$('play').hidden=true;home.hidden=false;view='home';tally();snd.setScene('home');snd.setSong(-1);
+ requestAnimationFrame(()=>{home.scrollTop=n?home.scrollHeight:0;document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`});
+}
