@@ -135,6 +135,6 @@
 /* the stamping: nothing but the queen, on the plate's core, a size up from Hunny's device (30cqi; Marcos, 20 Dec: "Just
    without title, just the icon, a tad bigger than what an usual hunny cover would be") */
 .rq-card .bk-plate, .rq-lift .bk-plate { justify-content: center; padding: 6cqi 8cqi; }
-.rq-card .lib-art, .rq-lift .lib-art { height: 44cqi; margin: 0 0 5cqi; }
+.rq-card .lib-art, .rq-lift .lib-art { height: 50cqi; margin: 0 0 5cqi; }
 .rq-card .lib-art .ink, .rq-lift .lib-art .ink { --src: url(queen.svg); }
 .book-tile:active .rq-card { scale: .97; }

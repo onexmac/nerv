@@ -8,7 +8,7 @@
 // arena), one a leaf, its line stepped a move at a time, its variations one tap away.
 import data from './openings-data.js';
 import {figurine} from './figurines.js';
-import {PageCurl, foldAt, foldY, pulled, solveU, rgb, Spring, Tracker, SPRINGS, rubber, grainTile, GRAIN} from './curl.js';
+import {PageCurl, foldAt, foldY, pulled, solveU, rgb, Spring, Tracker, SPRINGS, rubber, Clock, grainTile, GRAIN} from './curl.js';
 import {paintLeaf, ready} from './leafpaint.js';
 import {haptic} from './haptic.js';
 import * as snd from './sound.js';
@@ -400,11 +400,109 @@ function carry(p, A, B) {   // the book from its tile's box (p = 0) to the whole
   bk.style.setProperty('--r', lerp(3, 0) + 'px');
 }
 const unlay = () => {for (const k of ['left', 'top', 'width', 'height']) bk.style[k] = ''};
+// ---------- the book in depth: Hunny's ----------
+// The book in the box is Hunny's card (hunnybook.css): cover.ts paints its cover, stamping the queen and the crest into
+// the cloth, and book3d.ts renders it in three, boards, leaves, head, under one light; a sideways drag on it turns it in
+// the hand. It opens as Hunny's books open (lib/hunny/reader.ts, "a book opens", ported below as it is there): it
+// comes up off its place toward the reader in one arc, tipping and turning a little, its board swinging over the top
+// while it travels, the blank leaf under it rolling away, and the page under that grows to be the screen. Shutting
+// runs it back, quicker. book.js (three and Hunny's book) is fetched once the box is up; until then, or where there
+// is no WebGL 2, the book opens as it did, its lid swinging up (below).
+let fronts = null, deep = null, planOf = null;
+const cardOf = t => (t || document).querySelector('.rq-card');
+(async () => {
+  const m = await import('./book.js');
+  await new Promise(r => {const go = () => cardOf() ? r() : setTimeout(go, 200); go()});
+  fronts = m.covers(rs);
+  // the box is laid again now and then: each new card is laid (cover.ts carries the cover's one canvas to it)
+  const lay = () => {const c = cardOf(); if (c && !c._laid) {c._laid = true; fronts.lay(c)}};
+  lay(); new MutationObserver(lay).observe($('box'), {childList: true, subtree: true});
+  deep = m.shelf3d({frame: rs, scroller: $('home'), fronts, can: () => !open && !busy && !rs.classList.contains('book-on')});
+  planOf = m.planOf;
+})().catch(e => console.warn('book in depth', e));
+
+// the opening, as reader.ts has it: the book in two layers about the page, its body under and its board over
+const lifts = ['hb-lift rq-lift under', 'hb-lift rq-lift'].map(c => Object.assign(document.createElement('div'), {className: c}));
+stage.before(lifts[0]); stage.after(lifts[1]);
+const [liftUnder, lift] = lifts;
+const DEPTH = 1500, SHUT_MS = 1150;
+let op = null;
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const seg = (t, a, b) => clamp01((t - a) / (b - a));
+const easeSine = u => (1 - Math.cos(Math.PI * u)) / 2;
+const hump = u => Math.sin(Math.PI * easeSine(u));
+function beats(t, P) {
+  const e = clamp01(t) * P.ms, T = P.ms, span = w => easeSine(seg(e, w[0], w[1]));
+  return {e, travel: easeSine(clamp01(t) ** P.k), up: hump(seg(e, 0, Math.min(T, 1150))),
+    tip: -7 * hump(seg(e, 0, 640)) + 13 * hump(seg(e, 220, T)), yaw: -11 * hump(seg(e, 60, T)),
+    deg: 176 * span(P.cover), curl: span(P.fly), shade: easeSine(seg(e, 0, .6 * T))};
+}
+const openS = new Clock(0, k => {
+  const o = op; if (!o) return;
+  const t = clamp01(k), B = beats(t, o.plan);
+  const bw = o.w + (o.W - o.w) * B.travel, bh = o.h + (o.H - o.h) * B.travel, g = 1 + .1 * B.up;
+  const w = bw * g, hh = bh * g, x = o.x * (1 - B.travel) - (w - bw) / 2, y = o.y * (1 - B.travel) - (hh - bh) / 2 - 28 * B.up;
+  const sc = Math.max(w / o.W, hh / o.H), cutX = Math.max(0, (o.W * sc - w) / 2 / sc), cutB = Math.max(0, (o.H * sc - hh) / sc);
+  const {tip, yaw, deg, curl} = B, cx = x + w / 2, cy = y + hh / 2;
+  const turn = `translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) rotateX(${tip.toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg) translate3d(${(-cx).toFixed(2)}px,${(-cy).toFixed(2)}px,0)`;
+  const px = o.W / 2, py = o.H * .45;
+  bk.style.transform = `translate3d(${px}px,${py}px,0) perspective(${DEPTH}px) translate3d(${-px}px,${-py}px,0) ${turn} translate3d(${(x - cutX * sc).toFixed(2)}px,${y.toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
+  bk.style.clipPath = `inset(0 ${cutX.toFixed(2)}px ${cutB.toFixed(2)}px ${cutX.toFixed(2)}px round ${(3 / sc).toFixed(2)}px)`;
+  book.style.setProperty('--in', B.shade.toFixed(3));
+  const sx = w / o.w, sy = hh / o.h, body = `${turn} translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale3d(${sx.toFixed(4)},${sy.toFixed(4)},${sy.toFixed(4)})`;
+  for (const l of o.lids) {l.style.transform = body; l.style.setProperty('--up', t.toFixed(3))}
+  const rad = deg * Math.PI / 180;
+  o.leaf.style.transform = `rotateX(${deg.toFixed(2)}deg)`;
+  o.fly.style.transform = `translateZ(calc(.2px - var(--b))) rotateX(${(175 * curl).toFixed(2)}deg)`;
+  o.fly.style.setProperty('--dim', Math.sin(Math.PI * curl).toFixed(3));
+  const top = o.lids[1];
+  top.style.setProperty('--dim', Math.abs(Math.sin(rad)).toFixed(3));
+  top.style.setProperty('--cast', (Math.max(0, Math.cos(rad)) * Math.min(1, Math.max(0, deg / 6))).toFixed(3));
+  top.style.setProperty('--reach', Math.max(.05, Math.cos(rad)).toFixed(3));
+  o.fl?.frame({ms: B.e, x, y, w, h: hh, ow: o.w, oh: o.h, W: o.W, H: o.H, tip, yaw, deg, curl, sheets: []});
+});
+/** Take the card's book up off the box into the two layers (reader.ts `takeUp`). Says how to put it back, or nothing
+ *  where it cannot be taken. */
+function takeUp(card) {
+  const bkc = card?.querySelector('.bk'), body = bkc?.querySelector('.bk-body'), leaf = bkc?.querySelector('.bk-leaf'), cover = leaf?.querySelector('.bk-cover');
+  if (!bkc || !body || !leaf || !cover || !planOf) return null;
+  const fr = rs.getBoundingClientRect(), r = cover.getBoundingClientRect();
+  if (!r.width || !fr.width) return null;
+  const size = `width:${leaf.offsetWidth}px;height:${leaf.offsetHeight}px`;
+  const lidOf = (layer, ...parts) => {
+    const l = document.createElement('div'); l.className = 'bk-lid'; l.style.cssText = size;
+    for (const k of ['book', 'cloth', 'foil', 'crest', 'crestH']) if (card.dataset[k]) layer.dataset[k] = card.dataset[k];
+    l.append(...parts); layer.append(l); return l;
+  };
+  const fly = Object.assign(document.createElement('i'), {className: 'bk-flyleaf'});
+  const lids = [lidOf(liftUnder, body), lidOf(lift, Object.assign(document.createElement('i'), {className: 'bk-cast'}), fly, leaf)];
+  bkc.classList.add('up');
+  const fl = deep?.fly(card, liftUnder, lift) ?? null;
+  if (fl) for (const l of lifts) l.classList.add('b3fly');
+  op = {x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: r.height, W: fr.width, H: fr.height, lids, leaf, fly, fl, plan: planOf(0, 0)};
+  bk.classList.add('carried'); bk.style.transformOrigin = '0 0';
+  return () => {
+    bkc.append(body, leaf); bkc.classList.remove('up'); leaf.style.transform = '';
+    for (const l of lids) l.remove();
+    fl?.end(); for (const l of lifts) l.classList.remove('b3fly');
+    op = null; bk.classList.remove('carried'); bk.style.transformOrigin = bk.style.clipPath = bk.style.transform = '';
+  };
+}
+
 document.addEventListener('rq-book', async e => {
   if (open || busy) return; busy = true; tile = e.detail;
-  const mini = tile.querySelector('.rq-book');
-  book.hidden = false; rs.classList.add('book-on'); setLid(0); stage.style.translate = '';
+  book.hidden = false; rs.classList.add('book-on'); stage.style.translate = '';
+  const card = cardOf(tile);
   await new Promise(r => requestAnimationFrame(r));
+  const back = takeUp(card);
+  if (back) {
+    setLid(1); haptic(8); snd.fly?.(); snd.key?.('open');
+    await new Promise(r => {openS.jump(0); openS.to(1, op.plan.ms, r)});
+    back(); book.style.setProperty('--in', 1);
+    open = true; busy = false; queueSnap(); return;
+  }
+  // without the book in depth: the lid swings up, as before
+  const mini = card?.querySelector('.bk') || tile; setLid(0);
   const A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();
   carry(0, A, B); tile.classList.add('hold'); haptic(8); snd.fly?.();
   await swing(() => 0, p => {carry(p, A, B); book.style.setProperty('--in', Math.min(1, p).toFixed(3))}, 1, {w: 14, z: .78}).catch(() => {});
@@ -417,9 +515,18 @@ async function shut() {
   if (!open || busy) return; busy = true; open = false; haptic(8); snd.key?.('close');
   stage.style.translate = '';
   finishFlip();
+  // the box brought to the book's place first, behind the page (reader.ts `closeCover`)
+  const home = $('home'), card = cardOf(tile);
+  if (card) {const hr = home.getBoundingClientRect(), cr = card.getBoundingClientRect(); if (cr.top < hr.top + 12) home.scrollTop += cr.top - hr.top - 12; else if (cr.bottom > hr.bottom - 120) home.scrollTop += cr.bottom - (hr.bottom - 120)}
+  const back = takeUp(card);
+  if (back) {
+    snd.fly?.();
+    await new Promise(r => {openS.jump(1); openS.to(0, SHUT_MS, r)});
+    back(); rs.classList.remove('book-on'); book.hidden = true; busy = false; return;
+  }
   if (page) await goTo(0);
   await swing(() => lidAt, setLid, 0, {w: 11, z: .9});
-  const mini = tile.querySelector('.rq-book'), A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();
+  const mini = card?.querySelector('.bk') || tile, A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();
   snd.fly?.();
   await swing(() => 1, p => {carry(p, A, B); book.style.setProperty('--in', Math.max(0, p).toFixed(3))}, 0, {w: 15, z: 1});
   tile.classList.remove('hold'); rs.classList.remove('book-on'); book.hidden = true; unlay(); busy = false;
