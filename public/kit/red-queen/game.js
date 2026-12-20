@@ -2,6 +2,7 @@ import {moves,apply,solved,reply,stuck,lost,attacked,attackLines,square,turn,ris
 import * as log from './log.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
 import {lessons,sets,refusal,kingNo} from './lessons.js';
+import {duels,set as duelSet} from './duel-lessons.js';
 import {blackAnswers} from './forced.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
@@ -16,11 +17,14 @@ const chapters=[...sets.map(s=>({...s,lessons:true})),...(CH||[])];
 const puzzles=[...lessons.map((q,k)=>({...q,chapter:q.set,lesson:k})),...PZ.map(q=>({...q,chapter:q.chapter+S}))];
 const sk=i=>i<L?lessons[i].key:i-L, ix=k=>{if(typeof k!=='string'||!/^[A-Z]/.test(k))return (+k|0)+L;const j=lessons.findIndex(q=>q.key===k);return j<0?0:j};
 const isLesson=i=>i<L;
+// How to Red Queen ends with three lessons on the tall tray (duel-lessons.js, played in tall.js): not in this list, they
+// follow the set's last 4×5 lesson (lastDS) in its count, its box and its Next
+const D=duels.length,DS=Math.max(0,sets.findIndex(s=>s.name===duelSet)),lastDS=D?lessons.reduce((a,q,i)=>q.set===DS?i:a,-1):-1;
 // a lesson's number and count are its set's: lesson 03 / 10 of How to chess
-const inSet=i=>lessons.slice(0,i).filter(q=>q.set===lessons[i].set).length, setSize=i=>lessons.filter(q=>q.set===lessons[i].set).length;
-const lastOfSet=i=>i<L&&(i===L-1||lessons[i+1].set!==lessons[i].set);
+const inSet=i=>lessons.slice(0,i).filter(q=>q.set===lessons[i].set).length, setSize=i=>lessons.filter(q=>q.set===lessons[i].set).length+(lessons[i].set===DS?D:0);
+const lastOfSet=i=>i<L&&i!==lastDS&&(i===L-1||lessons[i+1].set!==lessons[i].set);
 // the chapters', themes' and lessons' names in Spanish, from their own lists
-words(Object.fromEntries([...chapters,...Object.values(themes||{}),...lessons].map(x=>[x.name,x.es])));
+words(Object.fromEntries([...chapters,...Object.values(themes||{}),...lessons,...duels].map(x=>[x.name,x.es])));
 words({'Knight under attack':'Caballo amenazado'});
 words({'Lesson':'Lección'});
 import * as snd from './sound.js';
@@ -90,7 +94,7 @@ let resultTimer;
 // a lesson learnt (all but the last, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
 // "once finish next button should appear at the footer")
 function showResult(){
- if(lz&&index<L-1){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
+ if(lz&&(index<L-1||!lastOfSet(index))){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
  const st=starsFor(count);
  [...$('stars').children].forEach((s,k)=>s.classList.toggle('on',k<st));$('stars').setAttribute('aria-label',tt(st+' of 3 stars',st+' de 3 estrellas'));
   $('rEaten').innerHTML=stakes()?`${haul(state)}<small> / ${could()}</small>`:'—';$('rMoves').innerHTML=`${count}<small> / ${p.par}</small>`;$('rEff').textContent=score(count)+'%';
@@ -688,14 +692,34 @@ function shelf(){
  $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,reach()).map((q,i)=>{
   const was=puzzles[i-1],c=chapters[q.chapter],ch=newChap(q,was)?`<div class="chap${c.lessons?' how':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i></div>`:'';
   const th=newRow(q,was,i)&&!plain(q)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
-  return ch+th+tileFor(q,i)}).join('')+duelTile();
+  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+duelTile();
 }
 // under the cut, the tall tray for two players (Marcos, 19 Dec: "then a line cut and then an 8x4 board as puzzle icon
 // (that means horizontal)"): its tile is the tray seen from above lying on its side, white's ranks on the left, the
 // same dots as a puzzle's tile; a tap flies it out into the game (tall.js)
 const TALL='rnqb'+'pppp'+'....'.repeat(5)+'PPPP'+'RNQB';
+const wide=b=>{const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=b[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"></i>`)}return cells};
+// the Red Chess lessons' tiles: each its own position on the tray lying on its side, numbered in How to Red Queen; a tap
+// flies it into tall.js, which reads its number off the tile
+function duelLessonTiles(){
+ const n0=lessons.filter(q=>q.set===DS).length,of=String(n0+D).padStart(2,'0');
+ return duels.map((d,k)=>{const n=String(n0+k+1).padStart(2,'0'),st=saved.stars3[d.key]||0;
+  return `<button class="tile dl-tile" type="button" data-dl="${k}" data-n="${n}" data-of="${of}" aria-label="${t('Lesson')} ${n} · ${t(d.name)}"><span class="mini wide"><span class="mini-grid">${wide(d.start).join('')}</span></span><b>${n}<small class="${saved.best[d.key]?'done':''}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`}).join('');
+}
+// a Red Chess lesson learnt (tall.js) is kept by its key, and its tile's stars change in place
+document.addEventListener('rq-learnt',e=>{const k=e.detail;saved.best[k]=100;saved.stars3[k]=3;keep();
+ const s=$('box').querySelector(`.tile[data-dl="${duels.findIndex(d=>d.key===k)}"] small`);if(s){s.textContent='★★★';s.classList.add('done')}});
+// after the last of them, puzzle 001, out of its tile as from the box
+document.addEventListener('rq-first',()=>{if(view==='home')fly(false,L)});
+// Next on the set's last 4×5 lesson: the board home to its tile, then the first Red Chess lesson out of its own
+function toDuel(){
+ fly(true,index);
+ const go=()=>{if(rs.classList.contains('flying')||view!=='home'){requestAnimationFrame(go);return}
+  const t=$('box').querySelector('.tile[data-dl="0"]');if(t){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}))}};
+ requestAnimationFrame(go);
+}
 function duelTile(){
- const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=TALL[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"></i>`)}
+ const cells=wide(TALL);
  // its name as big as a set's, beside the line (Marcos, 20 Dec: "have a bigger title like the sets next to the line break
  // for the game. It won't say two players, just red chess"); the board in the middle of its row and, at its right, the
  // book of its rules and openings (rulebook.js)
@@ -831,7 +855,7 @@ function setMark(i,on){
  if(i===index){$('mark').setAttribute('aria-pressed',on);$('mark').classList.remove('pop');void $('mark').offsetWidth;$('mark').classList.add('pop')}
 }
 let tucking=null;const untuck=()=>{clearTimeout(holdT);if(tucking){for(const x of $('box').querySelectorAll(`.tile[data-l="${tucking}"]`))x.classList.remove('tuck');tucking=null}};
-$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-duel')||t.hasAttribute('data-book'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
+$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-duel')||t.hasAttribute('data-dl')||t.hasAttribute('data-book'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
  // a kept one starts to tuck its ribbon in as the press begins
  if(saved.marks[sk(+t.dataset.l)]){tucking=t.dataset.l;t.classList.add('tuck')}
  holdT=setTimeout(()=>{
@@ -848,7 +872,7 @@ $('box').addEventListener('scroll',untuck,{passive:true});
 $('box').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
 $('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;
  if(held){held=false;return}
- if(t.hasAttribute('data-duel')){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
+ if(t.hasAttribute('data-duel')||t.hasAttribute('data-dl')){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
  if(t.hasAttribute('data-book')){document.dispatchEvent(new CustomEvent('rq-book',{detail:t}));return}
  fromBm=t.classList.contains('bm');
  // a locked one shakes no, a small wobble on a spring, and stays shut
@@ -945,7 +969,7 @@ $('eva').onclick=async()=>{
  render();board.children[f]?.classList.add('hint-from');board.children[to]?.classList.add('hint-to');busy=true;
  evaTimer=setTimeout(()=>{busy=false;board.querySelectorAll('.hint-from,.hint-to').forEach(c=>c.classList.remove('hint-from','hint-to'));if(state===at&&index===puzzle)attempt(f,to);evaText='';tally()},reduce.matches?0:420);
 };
-$('next').onclick=()=>{snd.key('open');open((index+1)%shown())};
+$('next').onclick=()=>{snd.key('open');if(lz&&index===lastDS){toDuel();return}open((index+1)%shown())};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
 // back one move: yours and black's answer to it (Marcos, 17 Dec). In a lesson too (Marcos, 20 Dec: "How to should be
 // able to go back"): the frame the move was played in comes back with it, its words and where its reset goes, and a
