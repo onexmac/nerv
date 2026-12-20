@@ -24,12 +24,23 @@ for (let i = 0; i < N; i++) {
 }
 // an opening is white's first move, its variations black's main replies (Marcos, 20 Dec: "Let's give them name
 // openings. Clever ones with variations as in chess when it makes sense"); at = [opening, variation]
-let at = [0, 0], ply = 0;
-const opening = () => data.openings[at[0]], open = () => opening().vars[at[1]], line = () => open().line, BOOK = 2;
+// white's openings or black's defenses, a toggle at the top (Marcos, 20 Dec: "Black and white as a toggle on top"):
+// the same lines from the other side, each defense with the openings it met; the tray stays as it is
+let side = 'w', at = [0, 0], ply = 0;
+const groups = () => side === 'w' ? data.openings : data.defenses;
+const opening = () => groups()[at[0]], open = () => opening().vars[at[1]], line = () => open().line, BOOK = 2;
 const boardAt = (k) => k ? line()[k - 1].b : data.start;
 const pct = (x, n) => Math.round(100 * x / n) + '%';
 // Fischer's Gate first: the agents' own opening and the one Marcos named
-{const f = data.openings.findIndex((o) => o.name.startsWith('Fischer')); if (f > 0) at = [f, 0]}
+const home = () => {at = [0, 0]; if (side === 'w') {const f = data.openings.findIndex((o) => o.name.startsWith('Fischer')); if (f > 0) at = [f, 0]}};
+home();
+// the toggle: one pill sliding between its two keys
+const tog = $('side');
+function setSide(x) {
+  if (x === side) return; side = x; home(); ply = BOOK; paint(); haptic(8); tock(x === 'w');
+  tog.dataset.on = x; for (const k of tog.querySelectorAll('button')) k.setAttribute('aria-pressed', k.dataset.s === x);
+}
+tog.onclick = (e) => {const k = e.target.closest('button'); if (k) setSide(k.dataset.s)};
 
 function paint(slide = 0) {
   const o = open(), b = boardAt(ply), mv = ply ? line()[ply - 1] : null;
@@ -47,7 +58,7 @@ function paint(slide = 0) {
       el.animate([{transform: `translate(${a.left - z.left}px,${a.top - z.top}px)`}, {transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.3,1.3,.5,1)'});
   }
   $('title').textContent = opening().name; $('vname').textContent = o.name;
-  $('stats').innerHTML = `${opening().about}.<span>Played ${o.n} times · white ${pct(o.w, o.n)} · draws ${pct(o.d, o.n)} · black ${pct(o.b, o.n)}</span>`;
+  $('stats').innerHTML = `${opening().about}.<span>Played ${o.n} times · ${side === 'w' ? `white ${pct(o.w, o.n)} · draws ${pct(o.d, o.n)} · black ${pct(o.b, o.n)}` : `black ${pct(o.b, o.n)} · draws ${pct(o.d, o.n)} · white ${pct(o.w, o.n)}`}</span>`;
   $('big').textContent = ply ? `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'} ${mv.san}` : 'Start';
   $('small').textContent = ply > BOOK ? 'played most after it' : `move ${ply} of ${line().length}`;
   $('prev').disabled = ply === 0; $('fwd').disabled = ply === line().length;
@@ -83,10 +94,11 @@ function openList() {
     const bar = document.createElement('span'); bar.className = 'op-wdb'; bar.style.setProperty('--w', o.w / o.n); bar.style.setProperty('--d', o.d / o.n);
     bar.setAttribute('aria-label', `white ${pct(o.w, o.n)}, draws ${pct(o.d, o.n)}, black ${pct(o.b, o.n)}`);
     r.append(c, bar); return r};
-  data.openings.forEach((o, k) => {
+  sheet.querySelector('.list-h span').textContent = side === 'w' ? 'OPENINGS' : 'DEFENSES';
+  groups().forEach((o, k) => {
     const h = document.createElement('div'); h.className = 'op-h';
     const n = document.createElement('b'); n.textContent = o.name;
-    const m = document.createElement('em'); m.textContent = '1. ' + o.vars[0].line[0].san;
+    const m = document.createElement('em'); m.textContent = side === 'w' ? '1. ' + o.vars[0].line[0].san : '1… ' + o.vars[0].line[1].san;
     h.append(n, m, wdb(o)); rows.append(h);
     o.vars.forEach((v, j) => {
       const b = document.createElement('button'); b.type = 'button'; if (k === at[0] && j === at[1]) b.className = 'on';

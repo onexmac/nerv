@@ -45,3 +45,14 @@
 .op .list-rows button{padding:10px 12px}
 .op-l b{font:400 18px/1.1 var(--serif)}
 .op-l em{font-size:13px;color:var(--mute)}
+/* white or black: a track with one pill sliding between its two keys on a spring. harmonics: the track 28 tall, as the
+   SKETCH key beside it, is a pill (14); inside its 1 border and 2 padding the pill takes 14 − 3 = 11, 22 tall, a pill too */
+.op .perch{display:flex;align-items:center;gap:8px}
+.op-side{position:relative;display:grid;grid-template-columns:1fr 1fr;height:28px;padding:2px;border-radius:14px;border:1px solid var(--line);background:var(--key)}
+.op-side i{position:absolute;top:2px;left:2px;width:calc(50% - 2px);height:22px;border-radius:11px;background:var(--ink);transition:translate .45s cubic-bezier(.3,1.35,.5,1)}
+.op-side[data-on="b"] i{translate:100% 0}
+.op-side button{position:relative;z-index:1;padding:0 10px;font:600 9px/22px var(--ui);letter-spacing:.16em;color:var(--mute);transition:color .25s}
+.op-side button[aria-pressed="true"]{color:var(--panel)}
+/* a line's moves never break; a long name wraps before them */
+.op-l em,.op-h em{white-space:nowrap}
+.op-h b{white-space:nowrap}
