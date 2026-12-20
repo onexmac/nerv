@@ -921,7 +921,12 @@ async function ahead() {
   for (const p of dps) held.add(p.obj, p.shadow);
   dps.forEach((p, i) => p.obj.position.set(-1.5 + i, 0, i === 1 ? 1 : 0)); dFade(dps[1], .5); dFade(dps[3], .5);
   Object.assign(dCam, {left: -sc / 2, right: sc / 2, top: sc, bottom: -sc}); dCam.position.set(0, 30 * sinE, 30 * cosE); dCam.lookAt(0, 0, 0); dCam.updateProjectionMatrix(); dCam.updateMatrixWorld();
-  for (const r of [rUnder, rOver]) {dScene.environment = r.env; await r.compileAsync?.(held, dCam, dScene).catch(() => {})}
+  // (off the thread only where the browser has it: elsewhere three says so in a warning, which a lab shows on screen,
+  // so there each canvas's are made on an idle moment of their own)
+  for (const r of [rUnder, rOver]) {
+    if (r.extensions.has('KHR_parallel_shader_compile')) {dScene.environment = r.env; await r.compileAsync(held, dCam, dScene).catch(() => {})}
+    else await when(() => {dScene.environment = r.env; r.compile(held, dCam, dScene)});
+  }
   await when(() => {
     if (dDrawn) return;
     for (const p of dps) {dScene.add(p.obj, p.shadow); dLive.set(p, p)}
