@@ -30,8 +30,14 @@ const { chromium } = require("playwright");
 const b = await chromium.launch();
 const p = await b.newPage();
 const ROUTE = path.join(ROOT, "app/(sr-cubo)/kit/sr-cubo");
+const PUB = path.join(ROOT, "public/kit/sr-cubo");
+await fs.mkdir(PUB, { recursive: true });
 for (const [file, size, art] of [[path.join(OUT, "icon-1020.png"), 1020, svg], [path.join(OUT, "apple-icon.png"), 180, svg],
-  [path.join(ROUTE, "icon.png"), 480, round], [path.join(ROUTE, "apple-icon.png"), 1020, home]]) {
+  [path.join(ROUTE, "icon.png"), 480, round], [path.join(ROUTE, "apple-icon.png"), 1020, home],
+  // (Android, by the manifest, public/kit/sr-cubo/manifest.webmanifest: the curve drawn in for "any", and the square,
+  // run to its edges, for "maskable", which Android cuts to its own shape; 480 and 240, whole multiples of the 60)
+  [path.join(PUB, "icon-480.png"), 480, round], [path.join(PUB, "icon-240.png"), 240, round],
+  [path.join(PUB, "icon-maskable-480.png"), 480, svg]]) {
   await p.setViewportSize({ width: size, height: size });
   await p.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${art}`);
   await p.screenshot({ path: file, omitBackground: true });

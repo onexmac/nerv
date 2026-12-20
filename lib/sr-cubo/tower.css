@@ -476,3 +476,26 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 @keyframes sc-ld-in { 0% { transform: translate(-50%, -50%) scaleY(0.050); opacity: 0.00; } 24.5% { transform: translate(-50%, -50%) scaleY(0.050); opacity: 0.00; } 25% { transform: translate(-50%, -50%) scaleY(0.287); opacity: 0.25; } 49.5% { transform: translate(-50%, -50%) scaleY(0.287); opacity: 0.25; } 50% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 74.5% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 75% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 99.5% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 100% { transform: translate(-50%, -50%) scaleY(1.000); opacity: 1.00; } }
 @keyframes sc-ld-gone { 0% { transform: translate(-50%, -50%) scaleY(1.000); opacity: 1.00; } 24.5% { transform: translate(-50%, -50%) scaleY(1.000); opacity: 1.00; } 25% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 49.5% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 50% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 74.5% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 75% { transform: translate(-50%, -50%) scaleY(0.288); opacity: 0.25; } 99.5% { transform: translate(-50%, -50%) scaleY(0.288); opacity: 0.25; } 100% { transform: translate(-50%, -50%) scaleY(0.050); opacity: 0.00; } }
 @media (prefers-reduced-motion: reduce) { .sc-ld-stage, .sc-ld.sc-ld-out .sc-ld-stage { animation-duration: 1ms; } }
+
+/* the install screen (menu.ts, install): his icon over his name and a line, centred; the steps numbered, a little sign
+   at the end of a line where the phone shows one */
+.sc-inst { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 3) 0; }
+.sc-inst-cubo { width: calc(var(--u) * 66); height: calc(var(--u) * 36); }
+.sc-inst-cubo svg { display: block; width: 100%; height: 100%; }
+.sc-inst-step { display: flex; align-items: center; gap: calc(var(--u) * 4); min-height: calc(var(--u) * 14); }
+.sc-inst-step + .sc-inst-step { border-top: var(--u) dotted var(--pp-well-hi); }
+.sc-inst-n { flex: none; width: calc(var(--u) * 8); display: flex; justify-content: center; }
+.sc-inst-glyph { margin-left: auto; flex: none; display: flex; }
+.sc-inst-glyph svg { display: block; fill: var(--pp-text); }
+/* a key on the plate (the install screen's PLAY HERE FOR NOW): the plate's yellow, an ink line, lit a pixel along the
+   top and shaded two along the foot, as the honey keys are, its words in the small letters */
+.sc-hk.sc-plate .sc-key { --box-line: var(--pp-ink); }
+.sc-hk.sc-plate .sc-key::before { background: linear-gradient(var(--pp-hi) 0 var(--u), var(--pp-body) var(--u) calc(100% - var(--u) * 2), var(--pp-lo) calc(100% - var(--u) * 2)); }
+.sc-b .sc-wide.sc-plate .sc-key { padding: calc(var(--u) * 5) calc(var(--u) * 10) calc(var(--u) * 6); }
+/* (narrower than the wells, its words and some air either side, and room above and below it: Marcos, 20 Dec, "More
+   margins between that button and narrower, height is ok") */
+.sc-wide.sc-plate, .sc-wide.sc-plate .sc-key { width: auto; }
+.sc-wide.sc-plate { align-self: center; margin: calc(var(--u) * 5) 0; }
+/* (as wide as Sr. Cubo's well above it, its edges in line with his: Marcos, 20 Dec, "Extend the install container to be
+   aligned with the one where sr. Cubo is"; the key fills it, the well's padding the same on every side) */
+.sc-card.sc-inst-well { padding: calc(var(--u) * 7); }

@@ -80,6 +80,8 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.2.6** Bold doubles every stroke a pixel to the right, so a small letter's strokes stand at least two apart: Y
+  and V three across read as T and a block (PLAY read PLAT).
 - **1.2.5** A truck keeps one song the whole truck; "alternate" meant from one game to the next, not within a truck
   ("No the song stays in the truck the whole time, the rotation happens after each play through").
 - **1.2.3** A key that does something nobody would guess says so: the pairing's cubo beckons until it is first
@@ -102,6 +104,29 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.3.1 · 2026-12-19 21:10
+
+**Claude:** Sr. Cubo can move in now. On Android, one tap and Chrome builds him into a real app, APK and all; on iPhone, three steps to the home screen. He asks once, politely, then waits in Options.
+
+Asked by Marcos, 20 Dec: "Can we wrap it as an apk for android users? So instead of installing the web app they have an install the cubes screen?", then, trying it in eva04: "The first thing that pops is the installer if it detects it is in a browser", "It landing is in English", "the cubo it has to be in game sr. Cubo not the icon", "the play now cannot be as prominent as install", "Play here for now it has to be be contained in a subtle button", "Dude pixel always pixels, now I like the in the yellow side, just do a black strokes button with some pixel bevel", "More margins between that button and narrower, height is ok", "Install as well ought to be narrower, and have more padding in the dark container so the padding all around matches", "Extend the install container to be aligned with the one where sr. Cubo is".
+
+- Sr. Cubo has a web app manifest now (public/kit/sr-cubo/manifest.webmanifest): full screen, portrait, black, his icons for Android (the curve drawn in, and a square one Android cuts to its own shape). With it, Chrome on Android installs him as a real app: Chrome makes and signs the APK itself (a WebAPK), with his icon in the app drawer and his place in Android's settings. No file to download, no "unknown sources".
+- The install screen comes first, right after the loading screen, when the game is opened in a phone's browser, the first time only: before the language is asked, so it is in English. Then the language, then the tutorial. Opened from the home screen, or on a computer, it never shows.
+- On it: Sr. Cubo as he is in the game, SR. CUBO, ON YOUR HOME SCREEN, FULL SCREEN; then on Android the INSTALL key, honey, in a dark well lined up with Sr. Cubo's, which opens Chrome's install dialog (if Chrome has none to give, the three steps through its menu instead); on iPhone, numbered steps with little pixel signs: tap Share down below, Add to Home Screen, open Sr. Cubo from there.
+- Under it, PLAY HERE FOR NOW: the lesser way, a narrower key on the yellow plate itself, an ink line and a pixel bevel, small letters, room above and below. Closing the screen does the same.
+- After the first time, Options has an App card, INSTALL SR. CUBO, to bring the screen back.
+- Built and tried in its own lab, eva04, which shows it every time with a bench switch between Android's screen and iPhone's.
+
+## 1.2.6 · 2026-12-19 21:10
+
+**Claude:** PLAY was reading PLAT. The Y had been doing bench presses: bold doubles every stroke, and its arms grew into each other.
+
+Found while making the install screen's PLAY HERE FOR NOW key.
+
+- Cause: bold small letters are drawn by doubling every stroke a pixel to the right. Y and V were three pixels across with one pixel between their arms, so in bold the gap closed: Y became T, V a block.
+- Now Y and V are five across, as M and W are, and keep their gap in bold. Every Y and V in the small letters changes with them, a pixel or two wider.
+- Don't: draw a small letter whose strokes are one pixel apart; bold fills that pixel.
 
 ## 1.2.5 · 2026-12-19 20:30
 

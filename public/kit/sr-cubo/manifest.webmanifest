@@ -1,0 +1,18 @@
+{
+  "name": "Sr. Cubo",
+  "short_name": "Sr. Cubo",
+  "description": "Un puzzle de cubitos en pixel: girá las filas, armá cajas de un color con Sr. Cubo, cargá el camión y despachalo.",
+  "id": "/kit/sr-cubo",
+  "start_url": "/kit/sr-cubo",
+  "scope": "/kit/sr-cubo",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "/kit/sr-cubo/icon-240.png", "sizes": "240x240", "type": "image/png", "purpose": "any" },
+    { "src": "/kit/sr-cubo/icon-480.png", "sizes": "480x480", "type": "image/png", "purpose": "any" },
+    { "src": "/kit/sr-cubo/icon-maskable-480.png", "sizes": "480x480", "type": "image/png", "purpose": "maskable" }
+  ]
+}

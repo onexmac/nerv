@@ -8,6 +8,8 @@ const KEY = "sr-cubo-lang";
 
 let kept: Lang | null = null;
 try { const v = localStorage.getItem(KEY); kept = v === "es" || v === "en" ? v : null; } catch { /* (a private window keeps none) */ }
+// (before a choice, English: the install screen, which comes before the language is asked, lands in English; Marcos,
+// 20 Dec: "It landing is in English")
 let cur: Lang = kept ?? "en";
 const heard = new Set<() => void>();
 
@@ -60,7 +62,12 @@ const ES: Record<string, string> = {
   Match: "En vivo", Async: "Por turnos", "Your games": "Tus partidas", "A new game": "Una partida nueva",
   "Play someone here": "Jugá con alguien acá", "Play someone": "Jugá con alguien",
   "POINT AT THEIR CODE": "APUNTÁ A SU CÓDIGO", "NO CAMERA HERE: USE A PHOTO": "NO HAY CÁMARA: USÁ UNA FOTO",
-  "HOLD YOUR CODE TO SHARE IT": "MANTENÉ TU CÓDIGO PARA COMPARTIRLO", "FLIP THE CUBO FOR THE CAMERA": "DALE VUELTA AL CUBO PARA LA CÁMARA", "NO CODE IN THAT PHOTO": "NO HAY CÓDIGO EN ESA FOTO",
+  "HOLD YOUR CODE TO SHARE IT": "MANTENÉ TU CÓDIGO PARA COMPARTIRLO", "INSTALL": "INSTALAR", "INSTALL SR. CUBO": "INSTALAR SR. CUBO", App: "App",
+  "ON YOUR HOME SCREEN, FULL SCREEN": "EN TU PANTALLA DE INICIO, A PANTALLA COMPLETA",
+  How: "Cómo", "TAP SHARE DOWN BELOW": "TOCÁ COMPARTIR ABAJO", "ADD TO HOME SCREEN": "AGREGAR A INICIO",
+  "OPEN SR. CUBO FROM THERE": "ABRÍ SR. CUBO DESDE AHÍ", "TAP THE MENU UP RIGHT": "TOCÁ EL MENÚ ARRIBA A LA DERECHA",
+  "INSTALL APP": "INSTALAR APLICACIÓN", "OPEN SR. CUBO FROM YOUR APPS": "ABRÍ SR. CUBO DESDE TUS APPS",
+  "PLAY HERE FOR NOW": "JUGÁ ACÁ POR AHORA", Bench: "Banco", "FLIP THE CUBO FOR THE CAMERA": "DALE VUELTA AL CUBO PARA LA CÁMARA", "NO CODE IN THAT PHOTO": "NO HAY CÓDIGO EN ESA FOTO",
   "SAVED AS A PICTURE": "GUARDADO COMO FOTO", "SENT!": "¡ENVIADO!", "COULDN'T MAKE THE PICTURE": "NO SALIÓ LA FOTO",
   "THAT'S YOUR OWN CODE": "ESE ES TU CÓDIGO", "CAN'T REACH THEM. TRY AGAIN": "NO LOS ENCUENTRO. PROBÁ DE NUEVO",
   "YOU WON": "GANASTE", "THEY WON": "GANARON", "THEIR TURN": "LES TOCA",

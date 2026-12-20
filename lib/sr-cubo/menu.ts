@@ -17,6 +17,7 @@ import { harmonics } from "../harmonics";
 import { logo, pixText } from "./font";
 import { box, el, RADIUS, ring, stairs } from "./pix";
 import { lang } from "./lang";
+import * as inst from "./install";
 import { buzz, feel } from "./prefs";
 import { blockKeySvg, flipCuboSvg, glowKey, LOOK, photoCubeSvg, SHADES, type Mood, type Square } from "./skins";
 import * as music from "./music";
@@ -65,6 +66,7 @@ export type Chrome = {
   tvOn(): void;
   boot(): void;                                           // the loading screen gone: the set comes on with the title
   hello(then: () => void): void;                          // a first visit: which language (./lang.ts), then on
+  install(then: () => void, bench?: inst.Platform): void; // Sr. Cubo on the home screen (./install.ts), then on
   // two players: the screen for a Match or an Async round (null: back to the round's), the bar of how full each side
   // is, Merge and Ship lit when they'd do something, a merge's burst, a jolt when cubos land, an Async round's end
   mode(m: Mode | null, top?: string, sub?: string): void;
@@ -93,6 +95,22 @@ const LANGS: ["es" | "en", string][] = [["es", "MI HABLO ESPAÑOL"], ["en", "I'M
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 type Rect = { x: number; y: number; w: number; h: number };
 const all = (k: number): Box4 => [k, k, k, k];
+
+// the install screen's little signs, in pixels: iPhone's Share (a tray, an arrow up out of it), Add (a plus in a
+// square) and a menu's three dots
+const glyph = (w: number, h: number, px: [number, number][]) =>
+  `<svg viewBox="0 0 ${w} ${h}" style="width:calc(var(--u)*${w});height:calc(var(--u)*${h})" shape-rendering="crispEdges">${px.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1"/>`).join("")}</svg>`;
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const SHARE = glyph(11, 13, [
+  ...range(0, 8).map((y) => [5, y] as [number, number]), [4, 1], [6, 1], [3, 2], [7, 2],
+  ...range(0, 3).map((x) => [x, 4] as [number, number]), ...range(7, 10).map((x) => [x, 4] as [number, number]),
+  ...range(5, 11).flatMap((y) => [[0, y], [10, y]] as [number, number][]), ...range(0, 10).map((x) => [x, 12] as [number, number]),
+]);
+const PLUS = glyph(11, 11, [
+  ...range(0, 10).flatMap((i) => [[i, 0], [i, 10], [0, i], [10, i]] as [number, number][]),
+  ...range(3, 7).flatMap((i) => [[i, 5], [5, i]] as [number, number][]),
+]);
+const DOTS = glyph(3, 11, [[0, 0], [1, 0], [0, 1], [1, 1], [0, 4], [1, 4], [0, 5], [1, 5], [0, 8], [1, 8], [0, 9], [1, 9]].map(([x, y]) => [x + 0.5, y] as [number, number]));
 
 /** A key in honey, its label in bold ink. */
 function honeyKey(label: string | HTMLElement, aria: string, cls = "") {
@@ -693,6 +711,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       body.append(card(row(text("Taps", w - 30), toggle(() => feel.haptics, (v) => { feel.haptics = v; }, "Taps"))));
       // the language, as the first visit asked it (Marcos, 20 Dec: "Options is missing mi hablo espanhol"): the one in
       // use pointed at, a tap on the other changes every word on screen
+      if (inst.offer()) { body.append(label("App")); body.append(card(wide("INSTALL SR. CUBO", () => { shut?.(); later(240, () => chrome.install(() => {})); }))); }
       body.append(label("Language"));
       body.append(card(...LANGS.map(([l, t]) => wide(`${lang.get() === l ? "▶ " : ""}${t}`, () => { lang.set(l); clack(1.2, true); }))));
     }, from);
@@ -1072,6 +1091,66 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
         lang.set(/^es\b/i.test(navigator.language || "") ? "es" : "en");
         later(240, then);
       });
+    },
+    // Sr. Cubo on the home screen, after the language the first time, and from Options: his icon, then on Android the
+    // key to Chrome's install (Chrome has no prompt to give: its menu's steps), on iPhone Share and Add to Home Screen;
+    // and play here for now (Marcos, 20 Dec: "So instead of installing the web app they have an install the cubes
+    // screen?"). bench (eva04): which phone to show, and a switch between the two.
+    install(then, bench) {
+      const as = bench ?? inst.platform();
+      let done = false;
+      const go = () => { if (done) return; done = true; inst.seen(); shut?.(); later(240, then); };
+      page.style.visibility = "hidden"; title.style.visibility = "hidden";
+      openPanel("INSTALL", (body, w) => {
+        // Sr. Cubo himself, as he is in the game and on the title, not the app's icon (Marcos, 20 Dec: "the cubo it has
+        // to be in game sr. Cubo not the icon")
+        const ic = el("div", "sc-inst-cubo");
+        ic.innerHTML = LOOK.cubo("smile");
+        const hero = el("div", "sc-inst");
+        hero.append(ic, pixText("SR. CUBO", { cls: "sc-t-head", face: "big", bold: true }),
+          pixText("ON YOUR HOME SCREEN, FULL SCREEN", { cls: "sc-t-ink", align: "center", maxW: w }));
+        body.append(card(hero));
+        const steps = (lines: [string, string?][]) => card(...lines.map(([t, glyph], i) => {
+          const r = el("div", "sc-inst-step"), n = el("span", "sc-inst-n");
+          n.append(pixText(String(i + 1), { cls: "sc-t-accent", face: "big", bold: true }));
+          r.append(n, pixText(t, { cls: "sc-t-ink", maxW: w - 26 }));
+          if (glyph) { const g = el("span", "sc-inst-glyph"); g.innerHTML = glyph; r.append(g); }
+          return r;
+        }));
+        if (as === "ios") {
+          body.append(label("How"));
+          body.append(steps([["TAP SHARE DOWN BELOW", SHARE], ["ADD TO HOME SCREEN", PLUS], ["OPEN SR. CUBO FROM THERE"]]));
+        } else if (bench || inst.canPrompt()) {
+          // Chrome's own dialog, from the key (eva04: as if accepted)
+          // (its well as wide as Sr. Cubo's, padded the same all the way round: Marcos, 20 Dec, "have more padding in the
+          // dark container so the padding all around matches", "Extend the install container to be aligned with the one
+          // where sr. Cubo is")
+          const well = card(wide("INSTALL", () => {
+            void inst.prompt().then((r) => { if (r === "accepted" || (bench && r === "none")) { clack(1.8, true); later(300, go); } });
+          }));
+          well.classList.add("sc-inst-well");
+          body.append(well);
+        } else {
+          // (Chrome has no prompt to give yet, or it isn't Chrome: its menu does it)
+          body.append(label("How"));
+          body.append(steps([["TAP THE MENU UP RIGHT", DOTS], ["INSTALL APP"], ["OPEN SR. CUBO FROM YOUR APPS"]]));
+        }
+        // playing here: the lesser way, a key on the plate itself, not in a well: the plate's own yellow with an ink
+        // line and a pixel bevel, its words small (Marcos, 20 Dec: "the play now cannot be as prominent as install",
+        // then "Dude pixel always pixels ... in the yellow side, just do a black strokes button with some pixel bevel")
+        const here = honeyKey(pixText("PLAY HERE FOR NOW", { cls: "sc-t-key", bold: true, shadow: false }), "PLAY HERE FOR NOW", "sc-wide sc-plate");
+        here.key.addEventListener("click", () => { buzz.select(); go(); });
+        body.append(here.wrap);
+        if (bench) {
+          // (eva04's bench: the other phone's screen)
+          body.append(label("Bench"));
+          body.append(card(row(...(["android", "ios"] as const).map((p) => {
+            const k = honeyKey(pixText(p === "ios" ? "IPHONE" : "ANDROID", { cls: "sc-t-key", bold: true, shadow: false }), p, p === as ? "sc-on" : "");
+            k.key.addEventListener("click", () => { if (p === as) return; buzz.select(); done = true; shut?.(); later(260, () => chrome.install(then, p)); });
+            return k.wrap;
+          }))));
+        }
+      }, null, () => { if (!done) { done = true; inst.seen(); later(240, then); } });
     },
     over,
     stop() { for (const t of timers) clearTimeout(t); timers.clear(); shut?.(true); },

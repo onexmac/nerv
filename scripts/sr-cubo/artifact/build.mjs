@@ -1,16 +1,18 @@
 // Sr. Cubo's eva01 as one artifact, built from the repo's own code: little pixel cubes on black (lib/sr-cubo/skins.ts).
 //
 //   npm i --no-save esbuild@0.24.2
-//   node scripts/sr-cubo/artifact/build.mjs <outDir>   → <outDir>/sr-cubo.html
+//   node scripts/sr-cubo/artifact/build.mjs <outDir> [eva04]   → <outDir>/sr-cubo.html (eva04: sr-cubo-eva04.html, the
+//   install screen's lab, entry04.ts)
 import fs from "node:fs";
 import path from "node:path";
 import * as esbuild from "esbuild";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
 const OUT = path.resolve(process.argv[2] ?? "sr-cubo-labs");
+const LAB = process.argv[3] === "eva04" ? "eva04" : "eva01";
 fs.mkdirSync(OUT, { recursive: true });
 const js = await esbuild.build({
-  entryPoints: [path.join(ROOT, "scripts/sr-cubo/artifact/entry.ts")],
+  entryPoints: [path.join(ROOT, `scripts/sr-cubo/artifact/${LAB === "eva04" ? "entry04" : "entry"}.ts`)],
   bundle: true, minify: true, write: false, format: "iife", target: "es2020",
   resolveExtensions: [".ts", ".js"], nodePaths: [path.join(ROOT, "node_modules")],
 });
@@ -48,7 +50,7 @@ s.textContent=document.getElementById("scGame").textContent;document.body.append
 </body>
 </html>
 `;
-  const file = path.join(OUT, "sr-cubo.html");
+  const file = path.join(OUT, LAB === "eva04" ? "sr-cubo-eva04.html" : "sr-cubo.html");
   fs.writeFileSync(file, page);
   console.log(file, Math.round(page.length / 1024) + " KB");
 }
