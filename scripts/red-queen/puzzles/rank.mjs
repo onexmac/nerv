@@ -19,17 +19,32 @@
 //   [--every k] [--reuse old/rank.json] [--cap 4e5]
 // Writes <out>/rank.json and <out>/report.md. --reuse keeps the play of any puzzle whose board, goal and blocks are
 // unchanged (a rebuilt levels.js only plays what changed).
-import {readFileSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
+// Re-rating fast (Marcos, 20 Dec: "Let's try to design a more efficient (time) way to re-rate"; rerate.mjs drives it):
+//   --cache file: the play of every puzzle ever played, under its board, goal and blocks and a hash of everything its play
+//     depends on: the rules and black (engine.js, black.js, forced.js), the solved game (solve.mjs, solve-lean.mjs), the
+//     players themselves (this file from "the board as a player reads it" to "every puzzle") and their settings. A rules or
+//     black change plays everything again, a moved or renamed puzzle nothing. Default: <tmpdir>/red-queen-rank-cache.json.
+//     The players' seeds come from the puzzle itself, not its place, so a puzzle plays the same wherever it sits.
+//   --part k/N: play only the k-th of N shares of what the cache lacks (heaviest first, dealt to the lightest share),
+//     write those rows to --rows file and stop (no score). A later run given --rows a.json,b.json,... adds them to the cache.
+//   --plan: print what the cache lacks, heaviest first, and stop. --worker: run under rerate.mjs, playing the puzzles it
+//     sends one at a time and sending back each row.
+//   The score is the cheap part and global (its scale is fitted on every puzzle), so it is always done whole, on one core.
+import {readFileSync, writeFileSync, mkdirSync, existsSync, renameSync} from 'node:fs';
 import {resolve as resolvePath} from 'node:path';
+import {createHash} from 'node:crypto';
+import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {moves, apply, solved, lost, rise, turn, stuck, attacked, hold, whiteSees, isSentry} from '../../../public/kit/red-queen/engine.js';
 import {blackAnswers} from '../../../public/kit/red-queen/forced.js';
-import {solve, narrowness} from './solve.mjs';
+import {narrowness} from './solve.mjs';
+import {solveLean} from './solve-lean.mjs';
 
 const arg = (k, d) => {const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]};
 const LEVELS = resolvePath(arg('levels', new URL('../../../public/kit/red-queen/levels.js', import.meta.url).pathname));
 const OUT = arg('out', null), TRIES = +arg('tries', 6), PEOPLE = +arg('people', 6), CAREFUL = +arg('careful', 2), CAP = +arg('cap', 4e5), EVERY = +arg('every', 1);
 const ONLY = arg('only', null), REUSE = arg('reuse', null), SEED = +arg('seed', 1);
+const CACHE = arg('cache', tmpdir() + '/red-queen-rank-cache.json'), PART = arg('part', null), ROWS = arg('rows', null), WORKER = process.argv.includes('--worker');
 const {puzzles, chapters = []} = await import(pathToFileURL(LEVELS).href);
 
 // ---- the board as a player reads it ----
@@ -135,11 +150,11 @@ function careful(r) {
 // the solved game marks a blunder: from a won position (a forced win) a move after which black has an answer that saves it
 function moveValue(S, b, c, f, t) {
   if (!S || S.overflow) return null;
-  const i = S.id.get(S.key(b, c)); if (i === undefined || S.dist[i] < 0) return null;
+  const i = S.at(b, c); if (i === undefined || S.dist[i] < 0) return null;
   let a = apply(b, f, t, P); if (solved(a, P)) return {d: S.dist[i], v: 1};
   if (P.rise) a = rise(a, P, c + 1).b; if (lost(a)) return {d: S.dist[i], v: -1};
   let worst = 0;
-  for (const rb of blackAnswers(a, P)) {if (lost(rb)) return {d: S.dist[i], v: -1}; const j = S.id.get(S.key(rb, c + 1)); if (j === undefined || S.dist[j] < 0) return {d: S.dist[i], v: -1}; worst = Math.max(worst, S.dist[j])}
+  for (const rb of blackAnswers(a, P)) {if (lost(rb)) return {d: S.dist[i], v: -1}; const j = S.at(rb, c + 1); if (j === undefined || S.dist[j] < 0) return {d: S.dist[i], v: -1}; worst = Math.max(worst, S.dist[j])}
   return {d: S.dist[i], v: worst + 1};
 }
 const haul = b => {let v = -1; for (const t of b) if (VAL[t]) v += VAL[t]; return v + B0 - blackPts(b)};
@@ -179,34 +194,80 @@ function play(player, S) {
 const kind = p => /[nbrqk]/.test(p.start) ? 'black' : p.rise?.length ? 'blocks' : 'gridlock';
 const pkey = p => [p.start, p.goal, JSON.stringify(p.rise || []), p.king ? 'k' : '', p.n, p.rows].join('|');
 const SETTINGS = `${TRIES}/${CAREFUL}/${PEOPLE}/${SEED}`;
-const old = REUSE && existsSync(REUSE) ? new Map(JSON.parse(readFileSync(REUSE, 'utf8')).puzzles.filter(x => x.settings === SETTINGS).map(x => [x.key, x])) : new Map();
+// what a puzzle's play depends on besides the puzzle (see the head of this file). ROW: bump it when playOne or the row
+// it keeps changes (they sit outside the hashed part)
+const ROW = 2;
+const HASH = (() => {
+  const h = createHash('sha256'), here = readFileSync(new URL(import.meta.url), 'utf8');
+  for (const f of ['../../../public/kit/red-queen/engine.js', '../../../public/kit/red-queen/black.js', '../../../public/kit/red-queen/forced.js', './solve.mjs', './solve-lean.mjs']) h.update(readFileSync(new URL(f, import.meta.url)));
+  h.update(here.slice(here.indexOf('// ---- the board as a player reads it ----'), here.indexOf('// ---- every puzzle' + ' ----')));
+  h.update(`${SETTINGS}/${CAP}/${ROW}`);
+  return h.digest('hex').slice(0, 16);
+})();
+const seedOf = key => {let h = 2166136261; for (let k = 0; k < key.length; k++) h = Math.imul(h ^ key.charCodeAt(k), 16777619); return h >>> 0};
+const pos = i => puzzles.slice(0, i).filter(q => q.chapter === puzzles[i].chapter).length;
+// one puzzle played: what depends only on the puzzle (the row the cache keeps)
+function playOne(i) {
+  const p = puzzles[i], key = pkey(p), t0 = Date.now(), s = seedOf(key);
+  P = p; B0 = blackPts(p.start);
+  const S = solveLean(p.start, p, CAP), nar = S.overflow ? null : narrowness(S).nar, forced = S.overflow ? p.forced : S.forced;
+  const tSolve = Date.now() - t0;
+  const res = {careful: [], casual: []};
+  for (let k = 0; k < CAREFUL; k++) res.careful.push(play(careful(rng(SEED * 7919 + s * 17 + k)), S));
+  for (let k = 0; k < PEOPLE; k++) res.casual.push(play(casual(rng(SEED * 104729 + s * 31 + k)), S));
+  const row = {key, hash: HASH, settings: SETTINGS, kind: kind(p), forced, nar, par: p.par ?? null, N: S.N, overflow: !!S.overflow,
+    careful: res.careful, casual: res.casual, ms: Date.now() - t0, msSolve: tSolve};
+  const line = g => `${g.filter(x => x.won).length}/${g.length} ${g.map(x => x.spent).join(',')}m b${g.reduce((s, x) => s + x.blunders, 0)}`;
+  process.stderr.write(`${String(i + 1).padStart(3)} ${(chapters[p.chapter]?.name || p.chapter).padEnd(12)} ${p.name.padEnd(20)} ${row.kind.padEnd(8)} F${forced} nar ${nar} | careful ${line(res.careful)} | casual ${line(res.casual)} | ${row.ms}ms (solve ${tSolve})\n`);
+  return row;
+}
+// the cache: rows under hash|key, the newest kept when it grows past CACHE_MAX
+const CACHE_MAX = 4000;
+const readJSON = f => {try {return JSON.parse(readFileSync(f, 'utf8'))} catch {return null}};
+const cache = new Map((readJSON(CACHE)?.rows || []).map(r => [r.hash + '|' + r.key, r]));
+const cacheSize0 = cache.size;
+if (ROWS && !PART) for (const f of ROWS.split(',')) for (const r of readJSON(f)?.rows || []) cache.set(r.hash + '|' + r.key, r);
+function saveCache() {
+  let rows = [...cache.values()]; if (rows.length > CACHE_MAX) rows = rows.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, CACHE_MAX);
+  writeFileSync(CACHE + '.tmp', JSON.stringify({about: 'Red Queen rank.mjs play cache: rows under hash|key', rows})); renameSync(CACHE + '.tmp', CACHE);
+}
+// how heavy a puzzle is to play, for sharing the work: its last time under any hash, else a guess from its pieces
+const lastMs = new Map(); for (const r of cache.values()) lastMs.set(r.key, Math.max(lastMs.get(r.key) || 0, r.ms || 0));
+const weight = i => {const p = puzzles[i]; return lastMs.get(pkey(p)) ?? (kind(p) === 'black' ? 300 * 2 ** (p.start.replace(/[.#_]/g, '').length - 4) : 200)};
+
+if (WORKER) {
+  process.on('message', m => {if (m.stop) process.exit(0); const row = playOne(m.i); row.at = Date.now(); process.send({i: m.i, row})});
+  process.send({ready: true, hash: HASH});
+} else {
 let pick = puzzles.map((p, i) => i);
 if (ONLY) {const [a, z] = ONLY.split('-').map(Number); pick = pick.filter(i => i >= a && i <= (z ?? a))}
 pick = pick.filter((i, k) => k % EVERY === 0);
-const T0 = Date.now(), rows = [];
-let reused = 0;
-const perChapter = new Map();
-for (const i of pick) {
-  const p = puzzles[i], ch = p.chapter, at = (perChapter.get(ch) || 0); perChapter.set(ch, at + 1);
-  const key = pkey(p), prev = old.get(key);
-  if (prev) {reused++; rows.push({...prev, i, chapter: ch, pos: puzzles.slice(0, i).filter(q => q.chapter === ch).length, mix: !!p.mix, theme: p.theme}); continue}
-  const t0 = Date.now();
-  P = p; B0 = blackPts(p.start);
-  const S = solve(p.start, p, CAP), nar = S.overflow ? null : narrowness(S).nar, forced = S.overflow ? p.forced : S.forced;
-  const tSolve = Date.now() - t0;
-  const res = {careful: [], casual: []};
-  for (let k = 0; k < CAREFUL; k++) res.careful.push(play(careful(rng(SEED * 7919 + i * 17 + k)), S));
-  for (let k = 0; k < PEOPLE; k++) res.casual.push(play(casual(rng(SEED * 104729 + i * 31 + k)), S));
-  const row = {
-    i, key, settings: SETTINGS, chapter: ch, pos: puzzles.slice(0, i).filter(q => q.chapter === ch).length, theme: p.theme, name: p.name, mix: !!p.mix,
-    kind: kind(p), forced, nar, par: p.par ?? null, N: S.N, overflow: !!S.overflow,
-    careful: res.careful, casual: res.casual, ms: Date.now() - t0, msSolve: tSolve,
-  };
-  rows.push(row);
-  const line = g => `${g.filter(x => x.won).length}/${g.length} ${g.map(x => x.spent).join(',')}m b${g.reduce((s, x) => s + x.blunders, 0)}`;
-  process.stderr.write(`${String(i + 1).padStart(3)} ${(chapters[ch]?.name || ch).padEnd(12)} ${p.name.padEnd(20)} ${row.kind.padEnd(8)} F${forced} nar ${nar} | careful ${line(res.careful)} | casual ${line(res.casual)} | ${row.ms}ms (solve ${tSolve})\n`);
+const old = REUSE && existsSync(REUSE) ? new Map(JSON.parse(readFileSync(REUSE, 'utf8')).puzzles.filter(x => x.settings === SETTINGS).map(x => [x.key, x])) : new Map();
+const has = i => cache.has(HASH + '|' + pkey(puzzles[i])) || old.has(pkey(puzzles[i]));
+// what is missing, heaviest first (one copy of a repeated board)
+const seen = new Set(), todo = pick.filter(i => !has(i) && !seen.has(pkey(puzzles[i])) && seen.add(pkey(puzzles[i]))).sort((a, b) => weight(b) - weight(a) || a - b);
+if (process.argv.includes('--plan')) {console.log(JSON.stringify({hash: HASH, todo, weights: todo.map(weight)})); process.exit(0)}
+if (PART) {
+  // the k-th share: each puzzle to the lightest share so far
+  const [k, n] = PART.split('/').map(Number), load = new Array(n).fill(0), mine = [];
+  for (const i of todo) {let s = 0; for (let j = 1; j < n; j++) if (load[j] < load[s]) s = j; load[s] += weight(i); if (s === k - 1) mine.push(i)}
+  const rows = mine.map(i => ({...playOne(i), at: Date.now()}));
+  if (!ROWS) throw new Error('--part needs --rows file');
+  writeFileSync(ROWS, JSON.stringify({rows})); process.stderr.write(`part ${PART}: ${rows.length} played of ${todo.length} missing, wrote ${ROWS}\n`);
+  process.exit(0);
 }
-
+var T0 = Date.now(), rows = [], reused = 0, played = 0;
+for (const i of pick) {
+  const p = puzzles[i], ch = p.chapter, key = pkey(p), place = {i, chapter: ch, pos: pos(i), theme: p.theme, name: p.name, mix: !!p.mix};
+  let row = cache.get(HASH + '|' + key);
+  if (row) reused++;
+  else if (old.has(key)) {reused++; row = old.get(key)}
+  else {row = {...playOne(i), at: Date.now()}; cache.set(HASH + '|' + key, row); played++}
+  rows.push({...row, ...place, kind: kind(p), par: p.par ?? null});
+}
+if (played || cache.size !== cacheSize0) saveCache();
+}
+if (!WORKER && !PART) {
 // ---- the score ----
 const mean = a => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length);
 const lg = x => Math.log2(Math.max(1, x));
@@ -326,3 +387,4 @@ md.push('', `## Every puzzle, hardest first`, '', `Players: won/runs, mean moves
 for (const r of [...rows].sort((a, b) => b.score - a.score)) md.push(`| ${r.i + 1} | ${chName(r.chapter)} | ${r.pos + 1} | ${r.kind} | ${r.name}${r.mix ? ' (mix)' : ''} | ${r.forced} | ${f1(r.nar)} | ${r.D} | ${r.score} | ${sg(r.resid)} | ${pl(r.careful)} | ${pl(r.casual)} |`);
 if (OUT) {mkdirSync(OUT, {recursive: true}); writeFileSync(OUT + '/rank.json', JSON.stringify(out, null, 1)); writeFileSync(OUT + '/report.md', md.join('\n') + '\n'); process.stderr.write(`wrote ${OUT}/rank.json, ${OUT}/report.md (${secs} s)\n`)}
 else console.log(md.join('\n'));
+}
