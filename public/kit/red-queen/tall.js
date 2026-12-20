@@ -186,7 +186,8 @@ function paintClocks(all = false) {
     // the other's time small beside it, and nothing under (Marcos, 20 Dec: "once selected it says in big letters wait
     // to start instead of owns clock, and black time small (no under message never), on the other side same thing
     // white clock small and big letters saying start clock")
-    const words = !started && !over && ready ? (side === 'w' ? t('Wait to start') : t('Start clock')) : '';
+    // (and while white picks, black's reads Waiting: Marcos, 20 Dec: "While white picks above it say waiting")
+    const words = started || over ? '' : side === 'b' ? (ready ? t('Start clock') : t('Waiting')) : ready ? t('Wait to start') : '';
     const dt = bar.querySelector('.d-t'); dt.textContent = words || fmt(clocks[side]); dt.classList.toggle('words', !!words);
     bar.querySelector('.d-ot').textContent = fmt(clocks[other]);
     bar.classList.toggle('low', started && clocks[side] < 10e3);
@@ -250,15 +251,22 @@ for (const [side, bar] of Object.entries(bars)) {
       picking(bars.w, false);
       started = true; mover = 'w'; lastTick = performance.now(); haptic(12); snd.clock(); paintClocks(true); return;
     }
+    if (paused && !over && !asking) {pause(false); return}   // either clock takes the game off pause
     if (side !== mover || over || busy || promo || asking) return;
-    if (paused) {pause(false); return}
     if (!moved) {clock.classList.remove('nope'); void clock.offsetWidth; clock.classList.add('nope'); haptic([8, 60, 8]); snd.key('nope'); return}
     clearTimeout(nudgeT); nudge(false); haptic(12); snd.clock();
     clocks[mover] += inc * 1000; moved = false; mover = mover === 'w' ? 'b' : 'w'; lastTick = performance.now();
     turnTo(mover); paintClocks(true);
   });
-  bar.querySelector('.d-pause').addEventListener('click', () => {if (!started || over || side !== mover) return; pause(!paused)});
-  bar.querySelector('.d-menu').addEventListener('click', () => {if (side !== mover || busy) return; ask(bar, !bar.classList.contains('ask'))});
+  // either side may pause the game or ask to leave it, whoever's move it is (Marcos, 20 Dec: "Either side should be
+  // able to pause and to tap the leave game")
+  bar.querySelector('.d-pause').addEventListener('click', () => {if (!started || over || asking) return; pause(!paused)});
+  bar.querySelector('.d-menu').addEventListener('click', () => {
+    if (busy || over) return;
+    const other = bars[side === 'w' ? 'b' : 'w'];
+    if (other.classList.contains('ask')) ask(other, false);
+    ask(bar, !bar.classList.contains('ask'));
+  });
   bar.addEventListener('click', e => {
     const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
     if (a === 'stay') ask(bar, false);
