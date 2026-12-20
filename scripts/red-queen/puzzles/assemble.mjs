@@ -139,7 +139,7 @@ const head = `// Red Queen's puzzles, written by scripts/red-queen/puzzles/assem
 // 3, rook 5, queen 9, every pawn 1 less the one crowned; your pieces standing and the black ones taken), which the
 // result's material reads against.
 `;
-const fmt = ({x, T, ci, mix}) => JSON.stringify({...{n: 4, rows: 5, hero: 'P', forward: [0, -1]}, name: T.name, theme: T.id, chapter: ci, ...(mix ? {mix: true} : {}), goal: x.goal, start: x.start, ...(x.rise ? {rise: x.rise} : {}), take: x.take, lose: x.lose, worth: x.worth, par: x.par, fewest: x.fewest, forced: x.forced, line: x.line});
+const fmt = ({x, T, ci, mix}) => JSON.stringify({...{n: 4, rows: 5, hero: 'P', forward: [0, -1]}, name: T.name, theme: T.id, chapter: ci, ...(mix ? {mix: true} : {}), goal: x.goal, ...(x.king ? {king: true} : {}), start: x.start, ...(x.rise ? {rise: x.rise} : {}), take: x.take, lose: x.lose, worth: x.worth, par: x.par, fewest: x.fewest, forced: x.forced, line: x.line});
 const chap = `// The chapters and themes the puzzles belong to (scripts/red-queen/puzzles/themes.mjs)
 export const chapters=${JSON.stringify(CHAPTERS.map(c => ({name: c.name, es: c.es, ...(c.secret ? {secret: true} : {})})))};
 export const themes=${JSON.stringify(Object.fromEntries(THEMES.map(t => [t.id, {name: t.name, es: t.es}])))};

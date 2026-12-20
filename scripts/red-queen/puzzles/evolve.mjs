@@ -14,13 +14,13 @@ const CAP_B = +(process.env.CAP_B || 3e5), CAP_W = +(process.env.CAP_W || 3e5);
 // ledges with a tray rendered for them: one pawn in a pocket and the red square in another, or two or three pawns
 // (keys 021 and 0231) and the red square always free between them
 const LEDGES = {1: [['*.__', [16], 17], ['.*__', [17], 16], ['*_._', [16], 18]], 2: [['*.*_', [16, 18], 17]], 3: [['*.**', [16, 18, 19], 17]]};
-const ledges = LEDGES[T.ledges || 1];
+const ledges = T.king ? [['____', [], -1]] : LEDGES[T.ledges || 1];   // the king's hunt: no pockets, the red square is his
 const val = f => typeof f === 'function' ? f() : f;
 const rnd = ([a, b]) => a + (Math.random() * (b - a + 1) | 0);
 // what the theme allows: its pieces and how many, and the ones it always has
 const spec = themeSpec(T);
 const stones = T.stones || [0, 0], F = T.F || CHAPTERS[Math.max(0, T.ch)].F;
-const P0 = {n: 4, rows: 5, hero: 'P', forward: [0, -1]};
+const P0 = {n: 4, rows: 5, hero: 'P', forward: [0, -1], ...(T.king ? {king: true} : {})};
 function setup() {
   const [ledge, , goal] = pick(ledges), b = [...'................'];
   const free = () => {const f = []; for (let i = 0; i < 16; i++) if (b[i] === '.') f.push(i); return f};
@@ -88,7 +88,7 @@ function look(p, floor = -Infinity) {
   const {nar, only} = narrowness(S), x0 = {forced: S.forced, nar, stake: 9};
   if (!T.clever && score(x0) < floor) return no('easier');
   const r = record(p, S, +(process.env.MCAP || 4e5)); if (!r) return no('norecord');
-  const x = {theme: T.id, goal: p.goal, start: p.start, ...(p.rise ? {rise: p.rise} : {}), forced: S.forced, nar, only, N: S.N, take: r.take, lose: r.lose, worth: r.worth, stake: r.stake, par: r.par, fewest: r.fewest, line: r.line};
+  const x = {theme: T.id, goal: p.goal, ...(T.king ? {king: true} : {}), start: p.start, ...(p.rise ? {rise: p.rise} : {}), forced: S.forced, nar, only, N: S.N, take: r.take, lose: r.lose, worth: r.worth, stake: r.stake, par: r.par, fewest: r.fewest, line: r.line};
   if (T.clever && !black) {const c = clever(S, p); x.clever = c.score; x.cl = c; if (c.spare) return {...x, off: true}}
   if (score(x) < floor) return no('easier');
   if (!T.ok({...r, forced: S.forced, nar, only})) return {...x, off: true};

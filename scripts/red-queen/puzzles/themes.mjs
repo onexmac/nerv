@@ -122,14 +122,20 @@ export const THEMES = [
   // other pieces not to lose that much material, we could have more than one starting pawn as well on some (never more
   // than three so the red square is always free)"). Every one has material at stake: the fastest win gives away at
   // least a minor piece that the best one keeps. A piece here may be on the board only to be kept.
-  {id: 'crowded-court', from: 'royal-guard', name: 'Crowded court', es: 'Corte llena', ch: 9, material: true, w: () => pick([['R', 'N', 'B'], ['R', 'N', 'N'], ['N', 'B', 'B'], ['R', 'R', 'N']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b'], ['q', 'n'], ['n', 'n']]), stones: [1, 3], ok: r => has.stake(r, 3)},
+  // the crimson king (Marcos, 20 Dec: "add on some grandmaster a red crimson dark king and wherever he is the red square
+  // is"): the red square goes where black's king goes and any of your pieces that takes him turns red there; your pawn
+  // must live. No pockets: the pawns start on the squares, one or two, with whatever pieces the puzzle needs (Marcos: "there
+  // could be no queen and just pawns and the other pieces. Whatever the puzzle requires")
+  {id: 'royal-hunt', king: true, name: 'Royal hunt', es: 'Cacería real', ch: 9, w: () => [...pick([['*'], ['*'], ['*', '*']]), ...pick([['R'], ['N'], ['R', 'N'], ['N', 'B'], ['R', 'B'], ['N', 'N'], ['R', 'R'], ['Q', 'N'], ['R', 'N', 'B']])], b: () => ['k', ...pick([['r'], ['n'], ['b'], ['r', 'n'], ['b', 'n']])], stones: [2, 5], ok: r => r.forced >= 5},
+  // (Crowded court, a crowd with material to keep, gave its place to the hunt: none held against the new black)
+    {id: 'crowded-court', from: 'royal-guard', name: 'Crowded court', es: 'Corte llena', ch: -1, material: true, w: () => pick([['R', 'N', 'B'], ['R', 'N', 'N'], ['N', 'B', 'B'], ['R', 'R', 'N']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b'], ['q', 'n'], ['n', 'n']]), stones: [1, 3], ok: r => has.stake(r, 3)},
   {id: 'two-heirs', name: 'Two heirs', es: 'Dos herederos', ch: 9, material: true, ledges: 2, w: () => pick([['R'], ['N'], ['B'], ['R', 'N'], ['N', 'B'], ['R', 'B']]), b: () => pick([['r'], ['n'], ['b'], ['q'], ['r', 'n'], ['b', 'n']]), stones: [1, 3], ok: r => has.stake(r, 3)},
   {id: 'three-heirs', name: 'Three heirs', es: 'Tres herederos', ch: 9, material: true, ledges: 3, w: () => pick([['R'], ['N'], ['B'], ['N', 'B'], ['R', 'N']]), b: () => pick([['r'], ['n'], ['b'], ['n', 'n'], ['r', 'b']]), stones: [1, 3], ok: r => has.stake(r, 3)},
   {id: 'royal-guard', name: 'Royal guard', es: 'Guardia real', ch: 9, material: true, w: () => pick([['Q'], ['Q', 'N'], ['Q', 'R'], ['Q', 'B']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b'], ['n', 'n']]), stones: [1, 3], ok: r => has.stake(r, 3)},
   // Bobby Fischer: the secret chapter, open once every puzzle before it has three stars. Grandmaster's boards, more of
   // them at stake and fewer ways through; each also draws on the Grandmaster theme it grows from (from), and
   // chooses before Grandmaster does, so the secret twenty are the hardest in the box.
-  {id: 'game-of-the-century', from: 'royal-guard', name: 'Game of the century', es: 'La partida del siglo', ch: 10, material: true, w: () => pick([['Q', 'R', 'N'], ['Q', 'N', 'B'], ['Q', 'R', 'B'], ['R', 'R', 'N', 'B']]), b: () => pick([['q', 'r'], ['q', 'n'], ['r', 'b', 'n'], ['q', 'b']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.queenGiven(r)},   // stake 5 found none against the new black (20 Dec): one notch down,
+  {id: 'game-of-the-century', king: true, material: true, name: 'Game of the century', es: 'La partida del siglo', ch: 10, w: () => ['*', 'Q', ...pick([['N'], ['B'], ['R'], ['N', 'B'], ['R', 'N']])], b: () => ['k', ...pick([['r'], ['q'], ['r', 'n'], ['q', 'b'], ['r', 'b']])], stones: [2, 5], ok: r => has.queenGiven(r)},   // the king's hunt (20 Dec): the queen given and the crimson king taken, as Byrne–Fischer ended
   {id: 'reykjavik', from: 'three-heirs', name: 'Reykjavík', es: 'Reikiavik', ch: 10, material: true, ledges: 3, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['Q']]), b: () => pick([['r', 'n'], ['q'], ['b', 'n'], ['r', 'b']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.pawnGiven(r)},
   {id: 'brilliancy', from: 'crowded-court', name: 'Brilliancy', es: 'Brillantez', ch: 10, material: true, w: () => pick([['R', 'N', 'B'], ['Q', 'N'], ['R', 'N', 'N'], ['Q', 'R']]), b: () => pick([['q', 'n'], ['q', 'b'], ['r', 'b', 'n'], ['q', 'r']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.offer(r) && r.only >= r.forced * .4},   // .6 found none against the new black (20 Dec): one notch down,
   {id: 'candidates', from: 'two-heirs', name: 'Candidates', es: 'Candidatos', ch: 10, material: true, ledges: 2, w: () => pick([['R', 'N'], ['Q'], ['N', 'B'], ['R', 'B'], ['R', 'N', 'B']]), b: () => pick([['q'], ['r', 'n'], ['b', 'n'], ['q', 'n'], ['r', 'b']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.squeeze(r)},
@@ -141,7 +147,7 @@ for (const t of THEMES) if (t.ch >= 3 && t.ch < 9 && t.b !== none && !t.fixed) t
 // Grandmaster's and Fischer's crowds are gridlocks: stones fill what the pieces leave, which keeps black's game small
 // enough to solve on the phone (their games may be bigger than the rest: the phone works out the next puzzle's while
 // you play this one)
-for (const t of THEMES) if (t.ch >= 9) {t.stones = [3, 6]; t.cap = 3e5}
+for (const t of THEMES) if (t.ch >= 9 && !t.king) {t.stones = [3, 6]; t.cap = 3e5}
 // what a theme allows, sampled from its picks: the pieces each side may have, how many, and the ones it always has (the
 // queen of Royal guard, the two rooks of Two rooks)
 export function spec(T) {

@@ -3,8 +3,10 @@ export const names={P:'Pawn',R:'Rook',B:'Bishop',N:'Knight',K:'King',Q:'Queen'};
 export const isWall=t=>t==='#'||t==='_';
 export const isSentry=piece=>piece==='n'||piece==='b'||piece==='r'||piece==='q'||piece==='k';
 // The crimson king (Marcos, 20 Dec: "add on some grandmaster a red crimson dark king and wherever he is the red square
-// is"): black's king steps one square any way and takes as he steps. The red square is under him and goes where he goes;
-// only your red queen can take him, and taking him is the win. Your other pieces can't: they hem him in.
+// is"): black's king steps one square any way and takes as he steps. The red square is under him and goes where he goes.
+// Any of your pieces may take him, and whichever does turns red on his square, the win (Marcos, 20 Dec: "any piece that
+// takes the king becomes red on the spot of the king under this puzzle mode. So the queen can sacrifice herself in this
+// one, you have to still have at least one pawn tho"): lose your last pawn (or the red queen it became) and it's lost.
 export const goalOf=(b,p)=>p.king?b.indexOf('k'):p.goal;
 const CROSS=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],ALL=[...CROSS,...DIAG],HORSE=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
 // The tray is n squares wide and rows deep (rows defaults to n). Under the 4×4 runs a ledge (Marcos, 16 Dec: the pawn and
@@ -19,13 +21,13 @@ export function moves(b,p,from){
       const a=x+k*dx,c=y+k*dy,i=c*n+a;
       if(a<0||a>=n||c<0||c>=h)break;
       if(b[i]==='.'){out.push(i);continue}
-      if(type!=='P'&&isSentry(b[i])&&(b[i]!=='k'||piece==='@'))out.push(i);   // white takes black too (Marcos, 16 Dec: "white should be able to capture")
+      if(type!=='P'&&isSentry(b[i]))out.push(i);   // white takes black too (Marcos, 16 Dec: "white should be able to capture")
       break;
     }
   }
   // the pawn takes as in chess: one square diagonally forward
   if(type==='P')for(const [dx,dy] of fw[0]?[[fw[0],1],[fw[0],-1]]:[[1,fw[1]],[-1,fw[1]]]){
-    const a=x+dx,c=y+dy;if(a>=0&&a<n&&c>=0&&c<h&&isSentry(b[c*n+a])&&b[c*n+a]!=='k')out.push(c*n+a);
+    const a=x+dx,c=y+dy;if(a>=0&&a<n&&c>=0&&c<h&&isSentry(b[c*n+a]))out.push(c*n+a);
   }
   // no shelter: the pawn moves as a chess pawn moves, into danger too, and so does every piece that guards it
   // (Marcos, 16 Dec: "If i move a piece and this will result on my pawn being eaten it should happen")
@@ -69,7 +71,7 @@ export function attacked(b,p,square){
 export function onHome(i,p){const [dx,dy]=p.forward||[0,-1],n=W(p),h=H(p),x=i%n,y=Math.floor(i/n);return dx<0?x===n-1:dx>0?x===0:dy>0?y===0:y===h-1}
 export function isBackRank(i,p){const [dx,dy]=p.forward||[0,-1],n=W(p),h=H(p),x=i%n,y=Math.floor(i/n);return dx<0?x===0:dx>0?x===n-1:dy>0?y===h-1:y===0}
 const put=(b,i,t)=>b.slice(0,i)+t+b.slice(i+1);
-export function apply(b,from,to,p){const t=p?.hero==='P'&&b[from]==='*'&&isBackRank(to,p)?'@':b[from];return put(put(b,to,t),from,'.')}
+export function apply(b,from,to,p){const t=b[to]==='k'||p?.hero==='P'&&b[from]==='*'&&isBackRank(to,p)?'@':b[from];return put(put(b,to,t),from,'.')}
 export function solved(b,p){return p.king?!b.includes('k'):b[p.goal]===(p.hero==='P'?'@':'*')}
 // Rising blocks (Marcos, 17 Dec: "a special square that has the block indented and it starts to glow from the cracks,
 // and in the next turn the block appears and kicks any piece that's there ... So those squares become disabled after

@@ -294,6 +294,18 @@ def make(kind, m, accent):
         lathe(prof, 'Queen')
         bead(410, 21, accent, 'Queen bead')
 
+    if kind == 'k':
+        # the crimson king (Marcos, 20 Dec: "That's a generic king", with the set's photograph): the Soviet king, traced off
+        # it at the queen's scale (both photos put her foot at 190 px): a taller trumpet stem, one wide flange two thirds
+        # up, a column that widens to a flat top, and the flame finial in the accent wood where the queen has her bead
+        stem = smooth([(80, 62), (64, 80), (52, 106), (42, 150), (35, 200), (30, 250), (28, 284)])
+        prof = foot(102, 54, 86, 80) + stem + collar(286, 61, 28, 13)
+        prof += [(33, 304, 2)] + smooth([(33, 306), (36, 328), (40, 348), (45, 368), (49, 386)], 3)
+        prof += [(50, 391, 3), (47, 396, 3), (14, 397, 1), (0, 397, 0)]
+        lathe(prof, 'King')
+        fin = [(0, 395, 0), (11, 395, 1), (10, 399, 1), (6, 402, 0)] + smooth([(6, 402), (13, 407), (16.5, 414), (17, 422), (15.5, 434), (12.5, 447), (9, 460), (5.5, 473), (2.5, 484), (0, 491)], 3)
+        lathe(fin, 'King finial', m=accent)
+
     if kind == 'b':
         stem = smooth([(68, 60), (54, 75), (43, 94), (35, 120), (29, 152), (25, 188), (22, 220), (21, 236)])
         prof = foot(89, 50, 74, 68) + stem + collar(236, 54, 21, 13)
@@ -633,7 +645,7 @@ if 'export' in WHAT:
     for f in o.data.polygons: f.use_smooth = True
     o.modifiers.new('Normals', 'WEIGHTED_NORMAL'); o.data.materials.append(named['Frame'])
     export([o], os.path.join(OUT, 'block.glb')); bpy.data.objects.remove(o, do_unlink=True)
-    for kind in 'prbnq':
+    for kind in os.environ.get('RS_KINDS', 'prbnq'):
         r = make(kind, named['Body'], named['Accent']); kids = list(r.children)
         export(kids, os.path.join(OUT, f'piece-{kind}.glb'))
         for c in kids: bpy.data.objects.remove(c, do_unlink=True)
@@ -705,7 +717,7 @@ if 'pieces' in WHAT:
             ('q', SCARLET, BOX, 'red-q-light'), ('q', GARNET, EBONY, 'black-red-q'), ('p', EBONY, EBONY, 'black-p'),
             ('q', BOX, BOX, 'q'),   # white's own queen, which the puzzles have had in 3D only; eva02's picker needs her sprite
             ('r', EBONY, EBONY, 'black-r'), ('b', EBONY, EBONY, 'black-b'), ('n', EBONY, EBONY, 'black-n'),
-            ('q', EBONY, BOX, 'black-q')]
+            ('q', EBONY, BOX, 'black-q'), ('k', GARNET, EBONY, 'black-red-k')]
     if os.environ.get('RS_PIECES'): jobs = [j for j in jobs if j[3] in os.environ['RS_PIECES'].split()]
     if os.environ.get('RS_ANGLES'): FRAMES = [(f'a{a}', int(a)) for a in os.environ['RS_ANGLES'].split()]
     for kind, m, accent, name in jobs:
