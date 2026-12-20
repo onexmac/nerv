@@ -32,7 +32,8 @@ const bytes = async path => {const b = atob((await assets).files[path]), u = new
 const E = 52 * Math.PI / 180, sinE = Math.sin(E), cosE = Math.cos(E);
 const S = .9, FIELD = 4 * S, DEPTH = 5 * S, FY = .7185;      // FY: where a sprite's foot sits down its frame (sprites.js)
 const $ = id => document.getElementById(id);
-const board = $('board'), kicks = $('kicks'), under = $('glUnder'), over = $('glOver'), shell = board.parentElement;
+const board = $('board'), kicks = $('kicks'), shell = board.parentElement;
+let under = $('glUnder'), over = $('glOver');   // let: a canvas iOS takes back is replaced (rebuild, at the end)
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -143,10 +144,11 @@ function renderer(canvas) {
   const pm = new THREE.PMREMGenerator(r); r.env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
   return r;
 }
-const rUnder = renderer(under), rOver = renderer(over);
+let rUnder = renderer(under), rOver = renderer(over);
 // the room the tray was rendered in, seen from just above the squares: the window, the fill and the rim in it, so a
 // piece's coat shines where the render's would. The light theme's room is the open sky and the sun (room-sun.hdr);
 // the other theme's is fetched only when it is first worn
+let rebuilt = false;
 const envs = {}, roomOf = () => dark.matches ? 'room' : 'room-sun';
 function roomEnv() {
   const k = roomOf();
@@ -157,7 +159,7 @@ function roomEnv() {
       const out = [rUnder, rOver].map(r => {const pm = new THREE.PMREMGenerator(r), e = pm.fromEquirectangular(t).texture; pm.dispose(); return e});
       t.dispose(); return out;
     });
-    envs[k] = Object.keys(envs).length ? load : track('room', load, 2);   // the first room counts toward the loading pill
+    envs[k] = Object.keys(envs).length || rebuilt ? load : track('room', load, 2);   // the first room counts toward the loading pill
   }
   envs[k].then(([a, b]) => {if (k === roomOf()) {rUnder.env = a; rOver.env = b; dirty = 6}});
 }
@@ -956,3 +958,44 @@ track('pieces', ready).then(async () => {
 }).catch(e => console.error('3D board did not load', e))
   .finally(() => document.dispatchEvent(new CustomEvent('rq-ready')));
 requestAnimationFrame(tick);
+
+// ---- a canvas taken back (Marcos, 20 Dec, on the phone: Red Chess's tray gone, its pieces standing on bare paper). iOS
+// reclaims a WebGL context under memory pressure and may never hand it back: three rebuilds itself on a restore, but a
+// context that stays lost leaves its canvas blank for good. A canvas still lost a moment later is replaced by a fresh
+// one and the board is built again on it behind the loading screen, its bar filling as the room, the woods and the
+// programs go up (Marcos: "Remember to take advantage of the loading screen loading bar for this things")
+const isLost = r => {try {return r.getContext().isContextLost()} catch {return true}};
+let rebuilding = null;
+function watchLoss(c) {
+  c.addEventListener('webglcontextlost', () => setTimeout(() => {if (isLost(rUnder) || isLost(rOver)) rebuild()}, 1200));
+  c.addEventListener('webglcontextrestored', () => {dirty = 8; lastSig = ''; dSig = ''});
+}
+watchLoss(under); watchLoss(over);
+function rebuild() {
+  return rebuilding ??= (async () => {
+    const bar = window.__rqLoad; bar?.show(); bar?.progress(.04); await frame();
+    for (const k of ['under', 'over']) {
+      const r = k === 'under' ? rUnder : rOver; if (!isLost(r)) continue;
+      const old = r.domElement, c = old.cloneNode(false); old.replaceWith(c);
+      try {r.dispose()} catch {}
+      const nr = renderer(c); watchLoss(c); if (c.offsetWidth) nr.setSize(c.offsetWidth, c.offsetHeight, false);
+      if (k === 'under') {rUnder = nr; under = c} else {rOver = nr; over = c}
+    }
+    // the room's light is each canvas's own: made again for the new ones
+    rebuilt = true; for (const k of Object.keys(envs)) delete envs[k]; roomEnv();
+    await envs[roomOf()].catch(() => {}); bar?.progress(.3);
+    // every wood and render, up to both canvases a few at a time, the bar moving with them
+    const ts = new Set(), keys = ['map', 'normalMap', 'roughnessMap', 'alphaMap', 'emissiveMap'];
+    const take = m => {for (const x of [].concat(m || [])) for (const k of keys) if (x?.[k]?.isTexture) ts.add(x[k])};
+    for (const m of Object.values(mats)) take(m);
+    for (const sc of [scene, trayScene, projScene, dScene]) sc.traverse(o => take(o.material));
+    let i = 0;
+    for (const t of ts) {for (const r of [rUnder, rOver]) try {r.initTexture(t)} catch {} if (++i % 3 === 0) {bar?.progress(.3 + .45 * i / ts.size); await frame()}}
+    // the programs, the puzzles' and Red Chess's, made now and not on the first frame that needs them
+    warm(); bar?.progress(.85); await frame();
+    try {for (const r of [rUnder, rOver]) {dScene.environment = r.env; r.compile(dScene, dCam)}} catch (e) {console.warn('rebuild', e)}
+    dirty = 8; lastSig = ''; dSig = ''; sig = '';
+    await frame(); await frame(); bar?.done(); rebuilding = null;
+  })();
+}
+window.__rqRebuild = rebuild;   // for the bench
