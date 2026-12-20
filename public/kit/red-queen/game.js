@@ -29,7 +29,10 @@ const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
 // unlocked"). The labs show the locks and open them all the same, so any puzzle can be tried there
 const locked=i=>i>0&&!saved.best[i-1];
 const lab=()=>document.documentElement.hasAttribute('data-lab');
-const shown=()=>secretAt<0||document.documentElement.hasAttribute('data-lab')||puzzles.slice(0,secretAt).every((_,i)=>(saved.stars3[i]||0)>=3)?puzzles.length:secretAt;
+// the masters' sets after it open one after another (Marcos, 20 Dec: "Capablanca, Kasparov, Magnus, Bobby. In this
+// order, Bobby is last"): each secret chapter shows once every puzzle before it has three stars
+const secretStarts=puzzles.map((q,i)=>i).filter(i=>chapters?.[puzzles[i].chapter]?.secret&&puzzles[i-1]?.chapter!==puzzles[i].chapter);
+const shown=()=>{if(secretAt<0||lab())return puzzles.length;for(const s of secretStarts)if(!puzzles.slice(0,s).every((_,i)=>(saved.stars3[i]||0)>=3))return s;return puzzles.length};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
 let index=Math.min(window.RQ_START??saved.at|0,shown()-1),p,state,count=0,selected=-1,gest=null,crowned=false,crownAt=-1,view='play',busy=false,eatTimer,taken='',ending=false,took=0,gave=0,history=[];
