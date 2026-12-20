@@ -901,8 +901,12 @@ html:not([data-lab]) #eva{display:none}
 .rb-n{flex:1;text-align:center;font:500 calc(13*var(--rbu))/1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.rb-man{transition:none}}
 .rb-body.col{flex-direction:column;align-items:center;gap:18px}
-.rb-body.col .rb-text{align-self:stretch}
-.rb-body.col .rb-diag{width:min(48%,calc((100dvh - var(--sat) - 400px)*4/9))}
+.rb-body.col .rb-text{align-self:stretch;flex:none}
+/* a rule's diagram takes the height its words leave on the leaf, never past the leaf's foot (Marcos, 20 Dec, vvt: "This
+   page looks cropped. May be we can move the controls to the right of the board vertically. The start < >") */
+.rb-body.col{flex:1 1 0;min-height:0}
+.rb-body.col .rb-diag{flex:1 1 0;min-height:0;width:auto;max-width:100%;flex-direction:row;justify-content:center;gap:10px}
+.rb-body.col .rb-board{height:100%;max-height:calc(48cqw*9/4);width:auto;flex:none}
 /* the book's print (Marcos, 20 Dec, a page of Bobby Fischer Teaches Chess: "do it like a book, black and white and dots
    for some, like Bobby's ... make some ink printing marks to make it feel like a real book print"; "The interactive
    buttons with arrows and all that has to feel like part of the book as well"): the board ruled in ink, its dark squares
@@ -931,6 +935,9 @@ html:not([data-lab]) #eva{display:none}
 .rb-k:active .rb-hand{color:var(--paper);background:var(--ink-red);border-color:var(--ink-red)}
 .rb-k:active{color:var(--ink-red)}
 .rb-n{font:500 calc(14*var(--rbu))/1 var(--serif);letter-spacing:.02em}
+/* beside the board: the move's name, then back, then on, stacked at its foot and ruled off from it */
+.rb-body.col .rb-step{flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;border-top:0;border-left:1px solid var(--ink);padding:0 0 0 10px;width:calc(76*var(--rbu))}
+.rb-body.col .rb-n{order:-1;flex:none;width:100%;white-space:normal;text-align:left;line-height:1.2}
 /* the variations, a list of boxes to tick, as the book asks its questions */
 .rb-vars{gap:2px}
 .rb-var{flex-direction:row;align-items:flex-start;gap:10px;padding:7px 0;border:0;border-radius:0;border-bottom:1px dotted color-mix(in srgb,var(--ink) 45%,transparent)}

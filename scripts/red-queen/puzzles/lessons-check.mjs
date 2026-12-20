@@ -21,7 +21,7 @@ const blacks = b => new Set([...b].map((t, i) => isSentry(t) ? i : -1).filter(i 
 const allowed = (f, from, to, b = cur) => !refusal(f, b, p0, from, to);
 let cur = '';
 const VAL = {P: 1, N: 3, B: 3, R: 5, Q: 9, '*': 1, '@': 1};
-const haul = (b, p) => {let v = -1; for (const t of b) v += VAL[t] || 0; for (const t of p.start) if (isSentry(t)) v += VAL[t.toUpperCase()]; for (const t of b) if (isSentry(t)) v -= VAL[t.toUpperCase()]; return v};
+const haul = (b, p) => {let v = -1; for (const t of b) v += VAL[t] || 0; for (const t of p.start) if (isSentry(t)) v += VAL[t.toUpperCase()] || 0; for (const t of b) if (isSentry(t)) v -= VAL[t.toUpperCase()] || 0; return v};
 // a frame's want; a frame asking for a tap is passed by the tap the next move starts with (selected) and a look at
 // every black piece; a frame that wants one piece tapped (the king, say, before the bishop moves) is passed by a tap on
 // it before the move, so any of your pieces counts as tapped there

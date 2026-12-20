@@ -31,144 +31,109 @@ const crowned=b=>b.includes('@');
 const off=(b,t,file)=>![0,1,2,3,4].some(r=>b[r*4+file]===t);
 const homeSay={en:'L by L, take it to the red square.',es:'De L en L, llevalo a la casilla roja.'};
 
-// How to chess: your hero is a red knight (hero 'N'), and wins standing on the red square. No crowning in this set.
+// How to chess, as Fischer's book teaches it (Marcos, 20 Dec: "The how to chess is as Bobby was. The red horse was just
+// for the puzzle where we teach them how the knight moves, the rest use the pawn and the pieces necessary for the player
+// to learn ... combine the lessons so we get 8 boards (a board can teach you two things)"): your hero is the pawn, as in
+// every puzzle, and each board brings the pieces its lesson needs; the knight's board alone has a red knight for hero.
+const base={n:4,rows:5,hero:'P',forward:[0,-1]};
 const knight={n:4,rows:5,hero:'N',forward:[0,-1]};
 const chess=[
- {...knight,name:'The knight',es:'El caballo',goal:17,start:'................*.__',par:3,worth:0,
+ {...base,key:'H0',name:'The pawn',es:'El peón',crown:true,goal:17,start:'................*.__',par:5,worth:0,
+  line:[[16,8],[8,4],[4,0],[0,5],[5,17]],also:[[[16,12],[12,8],[8,4],[4,0],[0,5],[5,17]]],
+  frames:[
+   {say:{en:'Your hero is a pawn, in its pocket on the ledge. Tap it.',es:'Tu héroe es un peón, en su hueco del borde. Tocalo.'},
+    want:(b,c)=>c.selected===16,only:[],no:{en:'Tap the pawn first.',es:'Primero tocá el peón.'}},
+   {say:{en:'A pawn steps straight ahead, one square; from where it starts it may step two. Push it up.',es:'El peón avanza derecho, de a una casilla; desde donde arranca puede avanzar dos. Subilo.'},
+    want:b=>b[16]!=='*',only:[[16,12],[16,8]],no:{en:'Straight up, one square or two.',es:'Derecho hacia arriba, una casilla o dos.'}},
+   {say:{en:'On the far row a pawn promotes: it becomes a queen. Walk it there.',es:'En la última fila el peón corona: se vuelve reina. Llevalo hasta ahí.'},
+    want:crowned},
+   {say:{en:'Here she is the red queen, and she wins by coming home to the red square. Bring her.',es:'Acá es la reina roja, y gana volviendo a casa, a la casilla roja. Traela.'}},
+  ]},
+ {...base,key:'H1',name:'The rook',es:'La torre',goal:18,start:'........R..b....*_._',par:6,worth:8,
+  line:[[8,11],[16,8],[8,4],[4,0],[0,2],[2,18]],
+  frames:[
+   {say:{en:'Your rook stands in the pawn’s way. A rook moves straight, any distance, while the way is clear.',es:'Tu torre le estorba al peón. La torre va derecho, tan lejos como quiera mientras el camino esté libre.'},
+    want:(b,c)=>c.selected===8,only:[],no:{en:'Tap the rook first.',es:'Primero tocá la torre.'}},
+   {say:{en:'It takes by landing on a black piece, which leaves the board. Every piece takes that way. Take the bishop.',es:'Come cayendo en una pieza negra, que sale del tablero. Todas las piezas comen así. Comete el alfil.'},
+    want:b=>!b.includes('b'),only:[[8,11]],no:{en:'Take the bishop with the rook.',es:'Comete el alfil con la torre.'}},
+   {say:{en:'The lane is clear. Crown and bring her home to c1.',es:'El camino quedó libre. Coroná y traela a casa, a c1.'}},
+  ]},
+ {...base,key:'H2',name:'The bishop',es:'El alfil',goal:17,start:'.......r.....B..*.__',par:6,worth:8,
+  line:[[13,7],[16,8],[8,4],[4,0],[0,5],[5,17]],also:[[[13,7],[16,8],[8,4],[4,0],[0,1],[1,17]]],
+  frames:[
+   {say:{en:'A black piece watches the squares it could take on. Tap the black rook to see them.',es:'Una pieza negra vigila las casillas donde podría comer. Tocá la torre negra para verlas.'},
+    want:(b,c)=>c.looked.has(7),only:[],no:{en:'Tap the black rook first.',es:'Primero tocá la torre negra.'}},
+   {say:{en:'It watches a4, on your pawn’s way. A bishop moves on the diagonals: take the rook with it.',es:'Vigila a4, en el camino de tu peón. El alfil va por las diagonales: comete la torre con él.'},
+    want:b=>!b.includes('r'),only:[[13,7]],no:{en:'Take the rook with the bishop, on the diagonal.',es:'Comete la torre con el alfil, en diagonal.'}},
+   {say:{en:'Never step onto a watched square. Nothing watches now: crown and home.',es:'Nunca pises una casilla vigilada. Ya nada vigila: coroná y a casa.'},safe:true},
+  ]},
+ // the one red knight (Marcos: "The red horse it's an exception"): the knight's move is learnt by being him
+ {...knight,key:'H3',name:'The knight',es:'El caballo',goal:17,start:'............##..*.__',par:3,worth:0,
   line:[[16,9],[9,15],[15,17]],also:[[[16,14],[14,8],[8,17]]],
   frames:[
-   {say:{en:'This is your red knight. Tap it.',es:'Este es tu caballo rojo. Tocalo.'},
+   {say:{en:'For this one lesson your hero is a red knight. Tap him.',es:'Por esta lección tu héroe es un caballo rojo. Tocalo.'},
     want:(b,c)=>c.selected===16,only:[],no:{en:'Tap the red knight first.',es:'Primero tocá el caballo rojo.'}},
-   {say:{en:'A knight moves in an L: two squares straight, then one to the side. Jump to a lit square.',es:'El caballo se mueve en L: dos casillas derecho y una de costado. Saltá a una casilla marcada.'},
+   {say:{en:'A knight moves in an L, two squares straight and one to the side, and jumps over whatever stands between. Jump.',es:'El caballo se mueve en L, dos casillas derecho y una de costado, y salta lo que haya en el medio. Saltá.'},
     want:b=>b[16]!=='*'},
-   {say:homeSay},
+   {say:{en:'L by L, take him to the red square.',es:'De L en L, llevalo a la casilla roja.'}},
   ]},
- {...knight,name:'The rook',es:'La torre',goal:18,start:'.........R......*_._',par:3,worth:5,
-  line:[[9,11],[16,9],[9,18]],
+ {...base,key:'H4',name:'The queen',es:'La reina',goal:17,start:'...Q..r.....#n..*.__',par:6,worth:17,
+  line:[[16,13],[3,6],[13,9],[9,5],[5,1],[1,17]],
   frames:[
-   {say:{en:'Your rook stands on b3, just where the knight wants to land. A rook moves straight, any distance, while the way is clear. Move it.',es:'Tu torre está en b3, justo donde quiere caer el caballo. La torre va derecho, tan lejos como quiera mientras el camino esté libre. Movela.'},
-    want:b=>b[9]!=='R',only:from(9),no:{en:'Move the rook first.',es:'Primero mové la torre.'}},
-   {say:{en:'Now the knight: b3, then the red square.',es:'Ahora el caballo: b3, y a la casilla roja.'},
-    only:hero,no:{en:'Now the knight.',es:'Ahora el caballo.'}},
+   {say:{en:'A stone blocks your pawn. A pawn moves straight but takes one square diagonally forward. Take the knight.',es:'Una piedra tapa a tu peón. El peón avanza derecho pero come una casilla en diagonal hacia adelante. Comete el caballo.'},
+    want:b=>!b.includes('n'),only:[[16,13]],no:{en:'Take the knight, on the diagonal.',es:'Comete el caballo, en diagonal.'}},
+   {say:{en:'The queen moves as a rook and a bishop together. The black rook watches b4: take it with her.',es:'La reina se mueve como torre y alfil juntos. La torre negra vigila b4: cometela con ella.'},
+    want:b=>!b.includes('r'),only:[[3,6]],no:{en:'Take the rook with the queen.',es:'Comete la torre con la reina.'}},
+   {say:{en:'Now up the b-file, and home.',es:'Ahora subí por la columna b, y a casa.'},safe:true},
   ]},
- {...knight,name:'The bishop',es:'El alfil',goal:16,start:'....B.........r..*__',par:4,worth:8,
-  line:[[4,14],[17,15],[15,9],[9,16]],
-  frames:[
-   {say:{en:'A bishop moves on the diagonals. It takes a black piece by landing on its square, and the piece leaves the board. Take the black rook.',es:'El alfil va por las diagonales. Come una pieza negra cayendo en su casilla, y la pieza sale del tablero. Comete la torre negra.'},
-    want:b=>!b.includes('r'),only:[[4,14]],no:{en:'Take the rook with the bishop.',es:'Comete la torre con el alfil.'}},
-   {say:{en:'Every piece takes that way. Now hop home to a1.',es:'Todas las piezas comen así. Ahora saltá a casa, a a1.'},
-    only:hero,no:{en:'Now the knight.',es:'Ahora el caballo.'}},
-  ]},
- {...knight,name:'Black watches',es:'Las negras vigilan',goal:17,start:'......b.........*.__',par:3,worth:0,
-  line:[[16,14],[14,8],[8,17]],
-  frames:[
-   {say:{en:'Black pieces watch the squares they could take on. Tap the black bishop to see what it watches.',es:'Las piezas negras vigilan las casillas donde podrían comer. Tocá el alfil negro para ver qué vigila.'},
-    want:(b,c)=>c.looked.has(6),only:[],no:{en:'Tap the black bishop first.',es:'Primero tocá el alfil negro.'}},
-   {say:{en:'It watches b3: a knight landing there would be taken. Never land on a watched square. Go around.',es:'Vigila b3: un caballo que caiga ahí sería comido. Nunca caigas en una casilla vigilada. Dá la vuelta.'},
-    safe:true},
-  ]},
- {...knight,name:'The queen',es:'La reina',goal:17,start:'Q.........r.....*.__',par:4,worth:14,
-  line:[[0,10],[16,9],[9,15],[15,17]],
-  frames:[
-   {say:{en:'The queen moves as a rook and a bishop together: straight or diagonal, any distance. The black rook watches your way. Take it.',es:'La reina se mueve como torre y alfil juntos: derecho o en diagonal, tan lejos como quiera. La torre negra vigila tu camino. Cometela.'},
-    want:b=>!b.includes('r'),only:[[0,10]],no:{en:'Take the rook with the queen, on the diagonal.',es:'Comete la torre con la reina, en diagonal.'}},
-   {say:homeSay,only:hero,safe:true,no:{en:'Now the knight.',es:'Ahora el caballo.'}},
-  ]},
- {...knight,name:'The king',es:'El rey',goal:18,start:'.......r.K......*_._',par:3,worth:0,
-  line:[[9,8],[16,9],[9,18]],
+ {...base,key:'H5',name:'The king',es:'El rey',goal:18,start:'.......bK.......*_._',par:6,worth:0,
+  line:[[8,9],[16,8],[8,4],[4,0],[0,2],[2,18]],also:[[[8,5],[16,8],[8,4],[4,0],[0,2],[2,18]]],
   frames:[
    {say:{en:'This is your king, the piece chess is played for. He steps one square, any way. Tap him.',es:'Este es tu rey, la pieza por la que se juega al ajedrez. Da un paso, para cualquier lado. Tocalo.'},
-    want:(b,c)=>c.selected===9,only:[],no:{en:'Tap the king first.',es:'Primero tocá el rey.'}},
-   {say:{en:'He never steps onto a watched square, and the black rook watches the 4th rank. Step him off b3.',es:'Nunca pisa una casilla vigilada, y la torre negra vigila la fila 4. Sacalo de b3.'},
-    want:b=>b[9]!=='K',only:from(9),no:{en:'Move the king first.',es:'Primero mové el rey.'}},
-   {say:{en:'Now the knight: b3, then the red square.',es:'Ahora el caballo: b3, y a la casilla roja.'},only:hero,safe:true,no:{en:'Now the knight.',es:'Ahora el caballo.'}},
+    want:(b,c)=>c.selected===8,only:[],no:{en:'Tap the king first.',es:'Primero tocá el rey.'}},
+   {say:{en:'He never steps onto a watched square, and the black bishop watches b2. Step him off the a-file.',es:'Nunca pisa una casilla vigilada, y el alfil negro vigila b2. Sacalo de la columna a.'},
+    want:b=>b[8]!=='K',only:[[8,5],[8,9]],no:{en:'Off the a-file, onto a square nothing watches.',es:'Fuera de la columna a, a una casilla que nada vigile.'}},
+   {say:{en:'Now crown and bring her home to c1.',es:'Ahora coroná y traela a casa, a c1.'}},
   ]},
- {...knight,name:'The pawn',es:'El peón',goal:17,tray:'021',start:'.....b..........*.P_',par:5,worth:4,
-  line:[[18,10],[10,5],[16,9],[9,15],[15,17]],
+ {...base,key:'H6',name:'Black answers',es:'Las negras responden',goal:17,start:'...............b*.__',par:4,worth:3,
+  line:[[16,8],[8,5],[5,1],[1,17]],
   frames:[
-   {say:{en:'A pawn steps straight ahead, one square; from its first square it may step two. Push yours two.',es:'El peón avanza derecho, de a una casilla; desde su primera casilla puede avanzar dos. Subí el tuyo dos.'},
-    want:b=>b[18]!=='P',only:[[18,10]],no:{en:'Two squares, straight up.',es:'Dos casillas, derecho.'}},
-   {say:{en:'A pawn takes one square diagonally forward. Take the bishop.',es:'El peón come una casilla en diagonal, hacia adelante. Comete el alfil.'},
-    want:b=>!b.includes('b'),only:[[10,5]],no:{en:'Take the bishop, on the diagonal.',es:'Comete el alfil, en diagonal.'}},
-   {say:{en:'The bishop watched a3, c3 and d2, every way in to the red square. Now home.',es:'El alfil vigilaba a3, c3 y d2, todas las entradas a la casilla roja. Ahora a casa.'},
-    only:hero,safe:true,no:{en:'Now the knight.',es:'Ahora el caballo.'}},
+   {say:{en:'Chess is played in turns: you move, then black. Push your pawn two squares and watch black answer.',es:'El ajedrez se juega por turnos: movés vos, después las negras. Subí tu peón dos casillas y mirá cómo responden.'},
+    want:b=>b[5]==='b',only:[[16,8]],no:{en:'Two squares, straight up.',es:'Dos casillas, derecho.'},black:[15,5]},
+   {say:{en:'The bishop came to attack your pawn. Take it first, diagonally forward.',es:'El alfil vino a atacar a tu peón. Comételo primero, en diagonal hacia adelante.'},
+    want:b=>!b.includes('b'),only:[[8,5]],no:{en:'Take the bishop, on the diagonal.',es:'Comete el alfil, en diagonal.'}},
+   {say:{en:'Now crown on b5 and come home.',es:'Ahora coroná en b5 y volvé a casa.'}},
   ]},
- {...knight,name:'Black answers',es:'Las negras responden',goal:17,start:'...r............*.__',par:3,worth:5,
-  line:[[16,9],[9,15],[15,17]],
+ // castling on the king's side, both what it is and when it is refused, on one board (Marcos: "a board can teach you two
+ // things"): the files are e to h, the king on e1, the rook on h1 and the red square on f1, where the rook lands
+ {...base,key:'H7',name:'Castling',es:'El enroque',goal:17,tray:'0231',files:'efgh',castle:[[16,18,19,17]],start:'.r..........*...K.BR',par:7,worth:13,
+  line:[[12,8],[8,4],[4,1],[18,15],[16,18],[17,16],[1,17]],
   frames:[
-   {say:{en:'Chess is played in turns: you move, then black. Hop to b3 and watch black answer.',es:'El ajedrez se juega por turnos: movés vos, después las negras. Saltá a b3 y mirá cómo responden.'},
-    want:b=>b[15]==='r',only:[[16,9]],no:{en:'Hop to b3.',es:'Saltá a b3.'},black:[3,15]},
-   {say:{en:'The rook came down to d2, into your way. A knight takes as it lands, as every piece does: take it.',es:'La torre bajó a d2, a tu camino. El caballo come al caer, como todas las piezas: cometela.'},
-    want:b=>!b.includes('r'),only:[[9,15]],no:{en:'Take the rook on d2.',es:'Comete la torre en d2.'}},
-   {say:{en:'Now the red square.',es:'Ahora la casilla roja.'},safe:true},
-  ]},
- // castling on the king's side: the four files are e to h, the king on e1 and the rook on h1 (Marcos, 20 Dec: "Teach how
- // to castle"). The ledge is open across (tray 0231), its red square on f1, where the rook lands
- {...knight,name:'Castling',es:'El enroque',goal:17,tray:'0231',files:'efgh',castle:[[16,18,19,17]],start:'........*.......K.BR',par:4,worth:8,
-  line:[[18,15],[16,18],[17,13],[8,17]],also:[[[18,13],[16,18],[17,16],[8,17]]],
-  frames:[
-   {say:{en:'Castling is the one move with two pieces at once, the king and a rook. Tap your king.',es:'El enroque es la única jugada con dos piezas a la vez, el rey y una torre. Tocá tu rey.'},
+   {say:{en:'Castling moves two pieces at once: the king two squares toward a rook, and the rook over him. Tap your king.',es:'El enroque mueve dos piezas a la vez: el rey dos casillas hacia una torre, y la torre por encima de él. Tocá tu rey.'},
     want:(b,c)=>c.selected===16,only:[],no:{en:'Tap the king first.',es:'Primero tocá el rey.'}},
-   {say:{en:'Nothing may stand between them. Move your bishop out of the way.',es:'Entre ellos no puede haber nada. Sacá tu alfil del medio.'},
-    want:b=>b[18]!=='B',only:from(18),no:{en:'Move the bishop first.',es:'Primero mové el alfil.'}},
-   {say:{en:'Castle: the king goes two squares toward the rook, to g1, and the rook jumps over him to f1.',es:'Enrocá: el rey va dos casillas hacia la torre, a g1, y la torre salta por encima de él hasta f1.'},
-    want:b=>b[18]==='K',only:[[16,18]],no:{en:'Move the king two squares, to g1.',es:'Mové el rey dos casillas, a g1.'}},
-   {say:{en:'The king is tucked in his corner and the rook is out, on the red square. Move it off.',es:'El rey quedó guardado en su rincón y la torre salió, a la casilla roja. Sacala de ahí.'},
-    want:b=>b[17]!=='R',only:from(17),no:{en:'Move the rook off f1.',es:'Sacá la torre de f1.'}},
-   {say:{en:'Now land your knight on the red square.',es:'Ahora caé con el caballo en la casilla roja.'},only:hero,no:{en:'Now the knight.',es:'Ahora el caballo.'}},
-  ]},
- {...knight,name:'Castling rules',es:'Cuándo se enroca',goal:17,tray:'0231',files:'efgh',castle:[[16,18,19,17]],start:'.r.....*........K..R',par:5,worth:10,
-  line:[[7,1],[16,18],[17,13],[1,10],[10,17]],also:[[[7,1],[16,18],[17,16],[1,8],[8,17]]],
-  frames:[
-   {say:{en:'To castle, the king and the rook must not have moved yet. These haven’t. Tap your king.',es:'Para enrocar, el rey y la torre no tienen que haberse movido. Estos no se movieron. Tocá tu rey.'},
-    want:(b,c)=>c.selected===16,only:[],no:{en:'Tap the king first.',es:'Primero tocá el rey.'}},
-   {say:{en:'g1 doesn’t light up: he can’t castle. The king may not cross a watched square, and the black rook watches f1. Tap it.',es:'g1 no se ilumina: no puede enrocar. El rey no puede cruzar una casilla vigilada, y la torre negra vigila f1. Tocala.'},
+   {say:{en:'g1 doesn’t light up. The king may not castle in check, nor cross or land on a watched square, and the black rook watches f1. Tap it.',es:'g1 no se ilumina. El rey no puede enrocar en jaque, ni cruzar o caer en una casilla vigilada, y la torre negra vigila f1. Tocala.'},
     want:(b,c)=>c.looked.has(1),only:[],no:{en:'Tap the black rook first.',es:'Primero tocá la torre negra.'}},
-   {say:{en:'Nor may he castle in check, or onto a watched square. Take the rook with your knight.',es:'Tampoco puede enrocar en jaque, ni caer en una casilla vigilada. Comete la torre con el caballo.'},
-    want:b=>!b.includes('r'),only:[[7,1]],no:{en:'Take the rook with the knight.',es:'Comete la torre con el caballo.'}},
-   {say:{en:'Nothing watches f1 now. Castle.',es:'Ya nada vigila f1. Enrocá.'},
-    want:b=>b[18]==='K',only:[[16,18]],no:{en:'Castle: the king to g1.',es:'Enrocá: el rey a g1.'}},
-   {say:{en:'The rook is on the red square. Move it off.',es:'La torre está en la casilla roja. Sacala.'},
-    want:b=>b[17]!=='R',only:from(17),no:{en:'Move the rook off f1.',es:'Sacá la torre de f1.'}},
-   {say:homeSay,only:hero,safe:true,no:{en:'Now the knight.',es:'Ahora el caballo.'}},
+   {say:{en:'Walk your pawn up and take the rook on f5, diagonally. It crowns as it lands.',es:'Subí tu peón y comete la torre en f5, en diagonal. Corona al caer.'},
+    want:b=>!b.includes('r'),only:(b,f,t)=>b[f]==='*'&&(f>4&&t===f-4||f===4&&t===1),no:{en:'Now the pawn.',es:'Ahora el peón.'}},
+   {say:{en:'Nothing may stand between the king and the rook either. Move the bishop out of the way.',es:'Entre el rey y la torre tampoco puede haber nada. Sacá el alfil del medio.'},
+    want:b=>b[18]!=='B',only:[[18,15]],no:{en:'Move the bishop to h2.',es:'Mové el alfil a h2.'}},
+   {say:{en:'Neither has moved, and nothing watches f1 now. Castle: the king to g1.',es:'Ninguno se movió, y ya nada vigila f1. Enrocá: el rey a g1.'},
+    want:b=>b[18]==='K',only:[[16,18]],no:{en:'Castle: the king two squares, to g1.',es:'Enrocá: el rey dos casillas, a g1.'}},
+   {say:{en:'The rook stands on the red square. Move it along the ledge to e1, then bring the red queen home.',es:'La torre está en la casilla roja. Corrila por el borde a e1, y traé a casa a la reina roja.'},
+    only:(b,f,t)=>b[f]==='@'||f===17&&t>15,no:{en:'Move the rook along the ledge first.',es:'Primero corré la torre por el borde.'}},
   ]},
 ];
 
-// How to Red Queen: the pawn that crowns into the red queen and brings her home, and what only this game has
-const base={n:4,rows:5,hero:'P',forward:[0,-1]};
+// How to Red Queen: what only this game has, compressed into five boards (Marcos, 20 Dec: "compress some lessons into
+// one board so we make room for red chess lessons as well, 8 in all including red chess"); the three Red Chess lessons
+// on the tall tray follow (duel-lessons.js). The L keys are the ones these lessons have had since How to play's ten
 const redQueen=[
- {...base,key:'L0',name:'The red queen',es:'La reina roja',crown:true,goal:17,start:'................*.__',par:5,worth:0,
-  line:[[16,8],[8,4],[4,0],[0,5],[5,17]],also:[[[16,12],[12,8],[8,4],[4,0],[0,5],[5,17]]],
-  frames:[
-   {say:{en:'In Red Queen your hero is a pawn, in its pocket on the ledge. Tap it.',es:'En Red Queen tu héroe es un peón, en su hueco del borde. Tocalo.'},
-    want:(b,c)=>c.selected===16,only:[],no:{en:'Tap the pawn first.',es:'Primero tocá el peón.'}},
-   // one or two, the player's pick (Marcos, 20 Dec: "pawn first lesson don't force me to make one or two jumps at start")
-   {say:{en:'From its pocket it may step one square or two. Push it up.',es:'Desde su hueco puede avanzar una casilla o dos. Subilo.'},
-    want:b=>b[16]!=='*',only:[[16,12],[16,8]],no:{en:'Straight up, one square or two.',es:'Derecho hacia arriba, una casilla o dos.'}},
-   {say:{en:'Walk it to the far row, by the red mark. There it turns into the red queen.',es:'Llevalo hasta la última fila, junto a la marca roja. Ahí se vuelve la reina roja.'},
-    want:crowned},
-   {say:{en:'She moves as a queen does. Bring her home to the red square.',es:'Se mueve como una reina. Traela a casa, a la casilla roja.'}},
-  ]},
- {...base,key:'L1',name:'Stones',es:'Las piedras',goal:17,start:'.....#...#...#..*.__',par:5,worth:0,
+ {...base,key:'L0',name:'The red queen',es:'La reina roja',goal:17,start:'.....#...#...#..*.__',par:5,worth:0,
   line:[[16,8],[8,4],[4,0],[0,12],[12,17]],
   frames:[
-   {say:{en:'Stones block the way: nothing stands on them, and only a knight jumps over them. Crown your pawn.',es:'Las piedras cierran el paso: nada se para sobre ellas, y solo el caballo las salta. Coroná tu peón.'},
+   {say:{en:'In Red Queen the pawn crowns into the red queen, and wins when she reaches the red square. Stones block the way: nothing stands on them, and only a knight jumps them. Crown your pawn.',es:'En Red Queen el peón corona en la reina roja, y gana cuando ella llega a la casilla roja. Las piedras cierran el paso: nada se para sobre ellas, y solo el caballo las salta. Coroná tu peón.'},
     want:crowned},
    {say:{en:'The b-file is shut. Find another way home.',es:'La columna b está cerrada. Buscá otro camino a casa.'}},
-  ]},
- {...base,key:'L2',name:'Clear the lane',es:'Despejá el camino',goal:18,start:'........R.......*_._',par:6,worth:5,
-  line:[[8,9],[16,8],[8,4],[4,0],[0,2],[2,18]],
-  frames:[
-   {say:{en:'Your pieces help the pawn. Here your rook stands in its lane. Move it off the a-file.',es:'Tus piezas ayudan al peón. Acá tu torre le estorba el camino. Sacala de la columna a.'},
-    want:b=>b[8]!=='R',only:[[8,9],[8,10],[8,11]],no:{en:'Move the rook sideways, off the a-file.',es:'Mové la torre de lado, fuera de la columna a.'}},
-   {say:{en:'Now crown and bring her to the red square, on c1.',es:'Ahora coroná y llevala a la casilla roja, en c1.'}},
-  ]},
- {...base,key:'L6',name:'The pawn takes',es:'El peón come',goal:17,start:'............#n..*.__',par:5,worth:3,
-  line:[[16,13],[13,9],[9,5],[5,1],[1,17]],
-  frames:[
-   {say:{en:'A stone blocks your pawn. A pawn takes diagonally forward, so a black piece there is its way around. Take the knight.',es:'Una piedra tapa a tu peón. El peón come en diagonal hacia adelante, así que una pieza negra ahí es su desvío. Comete el caballo.'},
-    want:b=>!b.includes('n'),only:[[16,13]],no:{en:'Take the knight, on the diagonal.',es:'Comete el caballo, en diagonal.'}},
-   {say:{en:'Now up the b-file, and home.',es:'Ahora subí por la columna b, y a casa.'}},
   ]},
  {...base,key:'L7',name:'Black thinks',es:'Las negras piensan',goal:17,start:'n......R........*.__',par:6,worth:8,
   line:[[16,8],[7,6],[8,4],[4,0],[0,5],[5,17]],
@@ -189,14 +154,25 @@ const redQueen=[
  {...base,key:'L9',name:'Stars',es:'Estrellas',goal:17,start:'.......r.......R*.__',par:6,worth:10,
   line:[[15,7],[16,8],[8,4],[4,0],[0,5],[5,17]],
   frames:[
-   {say:{en:'Stars count what you keep and take, and your moves. Take the black rook first.',es:'Las estrellas cuentan lo que guardás y comés, y tus jugadas. Primero comete la torre negra.'},
+   {say:{en:'Stars count what you keep and take, in points (pawn 1, knight and bishop 3, rook 5, queen 9), and your moves. Take the black rook first.',es:'Las estrellas cuentan lo que guardás y comés, en puntos (peón 1, caballo y alfil 3, torre 5, reina 9), y tus jugadas. Primero comete la torre negra.'},
     want:b=>!b.includes('r')},
    {say:{en:'Now crown and win, six moves in all, for three stars.',es:'Ahora coroná y ganá, seis jugadas en total, para tres estrellas.'}},
+  ]},
+ // the crimson king of the Grandmaster puzzles and Bobby's set: black's king with the red square under him
+ {...base,key:'K0',name:'The crimson king',es:'El rey carmesí',goal:-1,king:true,start:'k.............*R____',par:3,worth:1,
+  line:[[14,10],[15,3],[3,1]],
+  frames:[
+   {say:{en:'Some puzzles have a black king, the crimson king, and the red square stands under him. Tap him.',es:'Algunos problemas tienen un rey negro, el rey carmesí, y la casilla roja está debajo de él. Tocalo.'},
+    want:(b,c)=>c.looked.has(0),only:[],no:{en:'Tap the crimson king first.',es:'Primero tocá el rey carmesí.'}},
+   {say:{en:'Push your pawn and watch him: the red square goes where he goes.',es:'Subí tu peón y miralo: la casilla roja va adonde va él.'},
+    want:b=>b[1]==='k',only:[[14,10]],no:{en:'Push the pawn one square.',es:'Subí el peón una casilla.'},black:[0,1]},
+   {say:{en:'Any of your pieces may take him, and it turns red as it does. Take him with the rook.',es:'Cualquiera de tus piezas puede comerlo, y se vuelve roja al hacerlo. Comételo con la torre.'},
+    only:(b,f)=>b[f]==='R',no:{en:'Now the rook.',es:'Ahora la torre.'}},
   ]},
 ];
 
 export const lessons=[
- ...chess.map((q,k)=>({...q,set:0,key:'C'+k})),
+ ...chess.map(q=>({...q,set:0})),
  ...redQueen.map(q=>({...q,set:1})),
 ];
 
