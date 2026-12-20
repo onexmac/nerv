@@ -44,7 +44,9 @@ function run() {
     + `.sc-ld-track{left:calc(var(--u) * ${-LOOP * LD_PLACE});width:calc(var(--u) * ${(LOOP + LD_PLACES) * LD_PLACE});animation:sc-ld-run ${T}ms linear 120ms infinite}`;
 }
 
-/** The loading screen's markup. hold (eva01's bench, never the app): the least it stays up, in ms, so the lab shows it. */
+/** The loading screen's markup. hold: the least it stays up, in ms, counted from the page's start (the app 2000,
+ * Marcos, 20 Dec: "On safari it happens so fast that we cannot tell, as like at least a forced 2 seconds so i can see";
+ * eva01's bench 3000). */
 export function loaderHtml(hold = 0) {
   const word = (t: string) => { const l = logoSvg(t, [SHADES.cubo]); return `<span class="sc-px" style="--pw:${l.w};--ph:${l.h}">${l.svg}</span>`; };
   return `<div class="sc-ld sc-b" id="scLd" role="progressbar" aria-label="Loading Señor Cubo"${hold ? ` data-hold="${hold}"` : ""}><style>${run()}</style>`

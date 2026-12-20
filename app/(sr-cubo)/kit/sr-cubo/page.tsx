@@ -11,7 +11,7 @@ export default function Page() {
   const { version } = readChangelog("app/(sr-cubo)/kit/sr-cubo");
   return (
     <>
-      <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: loaderHtml() }} />
+      <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: loaderHtml(2000) }} />
       <script dangerouslySetInnerHTML={{ __html: LOADER_JS }} />
       <SrCubo version={version} />
     </>
