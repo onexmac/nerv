@@ -28,10 +28,10 @@ export const CHAPTERS = [
   // the secret sets, one after another, each opening once the one before has every star (Marcos, 20 Dec: "Let's have
   // this secret sets: Capablanca, Kasparov, Magnus, Bobby. In this order, Bobby is last ... Bobby the hardest"): each
   // master's way of playing, in four themes and a mix
-  {name: 'Capablanca', es: 'Capablanca', F: [13, 20], D: 30, secret: true},
-  {name: 'Kasparov', es: 'Kasparov', F: [13, 21], D: 31, secret: true},
-  {name: 'Magnus', es: 'Magnus', F: [14, 22], D: 32, secret: true},
-  {name: 'Bobby Fischer', es: 'Bobby Fischer', F: [14, 24], D: 34, secret: true},
+  {name: 'Capablanca', es: 'Capablanca', F: [13, 20], D: 29, secret: true},
+  {name: 'Kasparov', es: 'Kasparov', F: [14, 21], D: 30.5, secret: true},
+  {name: 'Magnus', es: 'Magnus', F: [15, 22], D: 31, secret: true},
+  {name: 'Bobby Fischer', es: 'Bobby Fischer', F: [16, 24], D: 43, secret: true},
 ];
 // the best line's facts (line: [from, to] moves, boards: the board before each move and after the last)
 const by = (r, f) => r.line.filter(([a, b], k) => f(r.boards[k][a], r.boards[k][b], a, b, k));
@@ -169,17 +169,18 @@ export const THEMES = [
   {id: 'rook-ending', from: 'two-rooks', name: 'Rook ending', es: 'Final de torres', ch: 10, w: () => pick([['R'], ['R', 'R']]), b: () => ['r'], stones: [2, 5], ok: r => r.forced >= 5},
   {id: 'clean-mate', king: true, name: 'The clean mate', es: 'El mate limpio', ch: 10, w: () => ['*', ...pick([['R'], ['N'], ['B'], ['R', 'N']])], b: () => ['k', ...pick([[], ['n'], ['b']])], stones: [2, 5], ok: r => r.forced >= 5},
   // Kasparov: attack
-  {id: 'topalov-hunt', king: true, name: "Topalov's hunt", es: 'La cacería de Topalov', ch: 11, w: () => [...pick([['*'], ['*', '*']]), ...pick([['R', 'N'], ['R', 'B'], ['R', 'R'], ['Q', 'R'], ['R', 'N', 'B']])], b: () => ['k', ...pick([['r'], ['n'], ['b'], ['r', 'n']])], stones: [2, 5], ok: r => has.kingRuns(r, 3), near: r => Math.min(1, has.kingSteps(r) / 3)},
+  // no king hunt, initiative or king walk long enough was found on 20 Dec: their rows fill from the set's other themes
+  {id: 'topalov-hunt', fill: ['deep-blue', 'break-the-wall'], king: true, name: "Topalov's hunt", es: 'La cacería de Topalov', ch: 11, w: () => [...pick([['*'], ['*', '*']]), ...pick([['R', 'N'], ['R', 'B'], ['R', 'R'], ['Q', 'R'], ['R', 'N', 'B']])], b: () => ['k', ...pick([['r'], ['n'], ['b'], ['r', 'n']])], stones: [2, 5], ok: r => has.kingRuns(r, 3), near: r => Math.min(1, has.kingSteps(r) / 3)},
   // initiative: .8 found none in two searches against the new black (20 Dec): one notch down, seven moves in ten leave
   // a black piece under fire
-  {id: 'initiative', from: 'royal-guard', material: true, name: 'Initiative', es: 'Iniciativa', ch: 11, w: () => pick([['R', 'N'], ['Q', 'N'], ['R', 'B'], ['N', 'B'], ['Q', 'R']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b'], ['q', 'n']]), stones: [2, 5], ok: r => has.initiative(r, .7), near: r => Math.min(1, has.hot(r) / .7)},
+  {id: 'initiative', fill: ['exchange-sac', 'deep-blue'], from: 'royal-guard', material: true, name: 'Initiative', es: 'Iniciativa', ch: 11, w: () => pick([['R', 'N'], ['Q', 'N'], ['R', 'B'], ['N', 'B'], ['Q', 'R']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b'], ['q', 'n']]), stones: [2, 5], ok: r => has.initiative(r, .7), near: r => Math.min(1, has.hot(r) / .7)},
   {id: 'exchange-sac', from: 'poisoned-rook', material: true, name: 'Exchange sacrifice', es: 'Sacrificio de calidad', ch: 11, w: () => pick([['R', 'N'], ['R', 'B'], ['R', 'R', 'N'], ['R', 'N', 'B']]), b: () => pick([['n'], ['b'], ['b', 'n'], ['n', 'n'], ['r', 'n']]), stones: [2, 5], ok: r => has.exchangeSac(r), near: r => has.sacHalves(r) / 2},
-  {id: 'deep-blue', from: 'royal-guard', name: 'Deep Blue', es: 'Deep Blue', ch: 11, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['Q', 'N']]), b: () => pick([['r', 'n'], ['b', 'n'], ['q'], ['r', 'b']]), stones: [3, 6], ok: r => r.forced >= 14 && r.only >= r.forced * .6},   // a long line, and most of its moves the only one
+  {id: 'deep-blue', fill: ['exchange-sac', 'zugzwang'], from: 'royal-guard', name: 'Deep Blue', es: 'Deep Blue', ch: 11, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['Q', 'N']]), b: () => pick([['r', 'n'], ['b', 'n'], ['q'], ['r', 'b']]), stones: [3, 6], ok: r => r.forced >= 14 && r.only >= r.forced * .6},   // a long line, and most of its moves the only one
   // Magnus: the squeeze
   {id: 'zugzwang', from: 'candidates', name: 'Zugzwang', es: 'Zugzwang', ch: 12, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['N', 'N']]), b: () => pick([['r'], ['n'], ['b'], ['r', 'n'], ['b', 'n']]), stones: [2, 5], ok: r => has.squeeze(r)},
   {id: 'grind', from: 'two-heirs', material: true, name: 'The grind', es: 'La molienda', ch: 12, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['R', 'N', 'B']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b'], ['n']]), stones: [2, 5], ok: r => r.forced >= 14 && has.stake(r, 1)},   // long: at least Magnus's floor
-  {id: 'king-walk', king: true, name: 'King walk', es: 'Paseo del rey', ch: 12, w: () => [...pick([['*'], ['*', '*']]), ...pick([['N'], ['B'], ['R'], ['N', 'B']])], b: () => ['k', ...pick([['n'], ['b'], ['r']])], stones: [2, 5], ok: r => has.crowned(r)},
-  {id: 'break-the-wall', from: 'gauntlet', name: 'Break the wall', es: 'Romper el muro', ch: 12, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['N', 'N'], ['R', 'R']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b']]), stones: [5, 7], fixed: true, ok: r => r.forced >= 8},
+  {id: 'king-walk', fill: ['grind', 'break-the-wall', 'zugzwang'], king: true, name: 'King walk', es: 'Paseo del rey', ch: 12, w: () => [...pick([['*'], ['*', '*']]), ...pick([['N'], ['B'], ['R'], ['N', 'B']])], b: () => ['k', ...pick([['n'], ['b'], ['r']])], stones: [2, 5], ok: r => has.crowned(r)},
+  {id: 'break-the-wall', fill: ['zugzwang', 'grind'], from: 'gauntlet', name: 'Break the wall', es: 'Romper el muro', ch: 12, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['N', 'N'], ['R', 'R']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b']]), stones: [5, 7], fixed: true, ok: r => r.forced >= 8},
   // Bobby: the hardest. A theme still short of its four after the searches fills them from the nearest one with puzzles
   // to spare (fill; 20 Dec: Capablanca's only-move and simplify have plenty), under that theme's own name
   {id: 'game-of-the-century', fill: ['only-move', 'rook-ending'], king: true, material: true, name: 'Game of the century', es: 'La partida del siglo', ch: 13, w: () => ['*', 'Q', ...pick([['N'], ['B'], ['R'], ['N', 'B'], ['R', 'N']])], b: () => ['k', ...pick([['r'], ['q'], ['r', 'n'], ['q', 'b'], ['r', 'b']])], stones: [2, 5], ok: r => has.queenGiven(r)},   // the king's hunt (20 Dec): the queen given and the crimson king taken, as Byrne–Fischer ended

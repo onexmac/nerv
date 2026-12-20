@@ -75,7 +75,8 @@ const could=()=>{if(p.worth!=null)return Math.max(p.worth,haul(state));let b=p.s
 // a puzzle with nothing to keep or win scores its material in full (it read 0 of 0 and capped a perfect run at 30%)
 const score=m=>{const c=could(),mat=c>0?haul(state)/c:1,quick=p.par/Math.max(m,p.par);return Math.max(1,Math.round(100*(.7*Math.min(1,mat)+.3*quick)))};
 const pad=i=>i<L?String(inSet(i)+1).padStart(2,'0'):String(i-L+1).padStart(PZ.length>99?3:2,'0');
-const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q.name?' · '+t(q.name):'')};
+// a master's own moment carries its own name (20 Dec: Be6!!, Rf6!!, the pawn roller, six–nil, the king hunt)
+const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q.title?' · '+tt(q.title.en,q.title.es):q.name?' · '+t(q.name):'')};
 
 // Stars (Marcos, 17 Dec: "if I can eat all the blacks and don't suffer any losses the better for me"): one for the red
 // square; the second for material as good as the best win's, in points; the third for that within

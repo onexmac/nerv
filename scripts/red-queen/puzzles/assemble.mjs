@@ -46,7 +46,11 @@ for (const T of THEMES) if (T.clever && pool[T.id]) {
 // keep puzzles that pass both, against black as it plays (black.js), save Kinder's two first bites
 // difficulty: the moves forced and how narrow the way is, and in a material theme what the careless win gives away
 const isMat = x => THEMES.find(t => t.id === x.theme)?.material;
-const D = x => x.forced + .4 * x.nar + (isMat(x) ? .6 * Math.min(x.stake || 0, 9) : 0);
+const D0 = x => x.forced + .4 * x.nar + (isMat(x) ? .6 * Math.min(x.stake || 0, 9) : 0);
+// RANKS=<file.json>: how a board plays, where rerate.mjs has played it ({start + rise: score}), in place of the guess
+// above (20 Dec: by the guess Bobby's set came out easier than Magnus's once the players had played them)
+const RK = process.env.RANKS ? JSON.parse(readFileSync(process.env.RANKS, 'utf8')) : {};
+const D = x => RK[x.start + (x.rise?.length ? JSON.stringify(x.rise) : '')] ?? D0(x);
 // the first puzzle stays as it was (Marcos, 19 Dec: "The first puzzle is perfect")
 const FIRST = {n: 4, rows: 5, hero: 'P', forward: [0, -1], goal: 17, start: '...#.##......#..*.__'};
 // black defends from the whole game's table, built on the phone as the puzzle opens: a puzzle with black keeps that
@@ -76,7 +80,9 @@ const ledge = x => x.start.slice(16);
 // difficulty is the moves forced and how narrow the way is (D), and the picks spread over that part, easiest first
 // a grown puzzle has siblings a square or two apart (evolve.mjs): the box takes one of them
 const picked = [], near = (a, b) => {let d = 0; for (let i = 0; i < 20; i++) if (a[i] !== b[i]) d++; return d <= 3};
-const twin = x => picked.some(s => near(s, x.start));
+// (a secret set may hold a board a few squares off one in another chapter, never in its own: 20 Dec, the four masters'
+// sets came to only about 65 puzzles that differ from everything else)
+const twin = (x, ci = -1) => picked.some(([s, c]) => near(s, x.start) && (c === ci || !CHAPTERS[ci]?.secret));
 // each chapter aims at a difficulty (themes.mjs, D), a step above the one before: a theme's four spread over the
 // chapter's band easiest first, the mix near its top. Grown pools reach far past some chapters' aims (University's took
 // the old Grandmaster themes to 40), and the aim keeps the box climbing rather than taking each pool's hardest.
@@ -86,11 +92,11 @@ function choose(list, n, ci, top = false) {
   for (const want of wants) {
     const near = [];
     for (const x of list) {
-      if (used.has(x.start) || twin(x)) continue;
+      if (used.has(x.start) || twin(x, ci)) continue;
       near.push([Math.abs(D(x) - want) + (got.length && ledge(x) === ledge(got.at(-1)) ? .8 : 0), x]);
     }
     const c = firstClean(near.sort((a, b) => a[0] - b[0]).map(e => e[1]));
-    if (!c) break; got.push(c); used.add(c.start); picked.push(c.start);
+    if (!c) break; got.push(c); used.add(c.start); picked.push([c.start, ci]);
   }
   return got;
 }
@@ -114,8 +120,17 @@ const intro = THEMES.filter(t => t.intro != null).sort((a, b) => a.intro - b.int
     if (x) {introRow.push(x); used.add(x.start)}
   }
 }
-// the secret chapter chooses before Grandmaster, so it gets the hardest; the box lists them in order all the same
-const order = CHAPTERS.map((_, i) => i), sc = order.findIndex(i => CHAPTERS[i].secret); if (sc > 0) order.splice(sc - 1, 2, sc, sc - 1);
+// the box lists the chapters in order all the same
+const order = CHAPTERS.map((_, i) => i), sc = order.findIndex(i => CHAPTERS[i].secret);
+// (Grandmaster first, its fills being the secret sets' themes; then Capablanca, the easiest, on the easy end of the
+// themes it shares, then the others in order; a set still short tops up after, the hardest first)
+const SECRET = ['Bobby Fischer', 'Capablanca', 'Kasparov', 'Magnus'].map(n => CHAPTERS.findIndex(c => c.name === n));
+if (sc > 0) order.splice(sc, order.length, ...SECRET);
+const short = [], topUp = (mix, need, ci, C, floor, kin) => {
+  for (const c of kin) for (const T of THEMES.filter(t => t.ch === c && t.intro == null)) for (let k = 0; k < 4 && mix.length < need; k++) {
+    const [m] = choose((pool[T.id] || []).filter(x => x.forced >= floor && x.forced <= C.F[1] + 2 && light(x)), 1, ci, true); if (!m) break; mix.push({x: m, T});
+  }
+};
 for (const ci of order) {const C = CHAPTERS[ci];
   const ts = THEMES.filter(t => t.ch === ci && (t.intro == null || t.intro === 3)), floor = C.F[0] - (ci >= 3 ? 3 : 0), rows = [];
   if (ci === 0) rows.push({T: intro[0], row: introRow});
@@ -124,7 +139,7 @@ for (const ci of order) {const C = CHAPTERS[ci];
     // a move-around theme takes its cleverest dozen, then spreads them over the chapter's band as any theme does
     if (T.clever) all = all.filter(x => x.clever != null).sort((a, b) => b.clever - a.clever).slice(0, 12);
     // the hand-made ones too: Rush hour's three by hand each had pieces that never move (20 Dec); and no twin of a hand-made one beside it
-    const hands = (handBy[T.id] || []).filter(clean); for (const h of hands) {used.add(h.start); picked.push(h.start)}
+    const hands = (handBy[T.id] || []).filter(clean); for (const h of hands) {used.add(h.start); picked.push([h.start, ci])}
     const picks = choose(all, 4 - hands.length, ci);
     // a thin theme loosens its bar before it comes up short: first the narrowness, then two moves off the floor
     if (picks.length + hands.length < 4) picks.push(...choose((pool[T.id] || []).filter(x => x.forced >= floor && light(x)), 4 - hands.length - picks.length, ci));
@@ -146,11 +161,21 @@ for (const ci of order) {const C = CHAPTERS[ci];
   for (let pass = 0; pass < 3; pass++) for (const {T} of [...mixFrom].sort((a, b) => (pool[b.T.id] || []).length - (pool[a.T.id] || []).length)) if (mix.length < need) {const [m] = choose((pool[T.id] || []).filter(x => x.forced >= floor && light(x)), 1, ci, true); if (m) mix.push({x: m, T})}
   for (const {T} of mixFrom) if (mix.length < need) {const [m] = choose(pool[T.id + '~'] || [], 1, ci, true); if (m) mix.push({x: m, T})}
   for (const {T} of mixFrom) for (const f of T.fill || []) if (mix.length < need) {const [m] = choose((pool[f] || []).filter(x => x.forced >= floor), 1, ci, true); if (m) mix.push({x: m, T: THEMES.find(t => t.id === f)})}
+  // last, a chapter still short of twenty (20 Dec: University, Kasparov, Magnus and Bobby came up a puzzle or three
+  // short) takes from any theme of its own chapter, then of the chapters beside it, in its band, under that theme's name
+  // (a secret set waits until every set has chosen its own, so one does not take what the next one's rows need)
+  const kin = [ci, ci + 1, ci - 1].filter(c => CHAPTERS[c] && !CHAPTERS[c].secret === !C.secret);
+  if (C.secret) short.push({ci, C, floor, kin, n: need - mix.length});
+  else topUp(mix, need, ci, C, floor, kin);
   mix.sort((a, b) => D(a.x) - D(b.x));
   for (const {x, T} of mix) out.push({x, T, ci, mix: true});
   const all = [...rows.flatMap(r => r.row), ...mix.map(m => m.x)].map(D).sort((a, b) => a - b);
   prev = all[all.length >> 1] || prev;
   report.push(`${C.name.padEnd(12)} ${'mix'.padEnd(18)} forced ${mix.map(m => m.x.forced).join(' ')}  · chapter ${all.length} puzzles, median D ${all[all.length >> 1]?.toFixed(1)}`);
+}
+for (const {ci, C, floor, kin, n} of short.sort((a, b) => CHAPTERS[b.ci].D - CHAPTERS[a.ci].D)) {
+  const mix = []; topUp(mix, n, ci, C, floor, kin); for (const {x, T} of mix) out.push({x, T, ci, mix: true});
+  if (mix.length) report.push(`${C.name.padEnd(12)} ${'top-up'.padEnd(18)} forced ${mix.map(m => m.x.forced).join(' ')}  · ${n - mix.length} still short`);
 }
 out.sort((a, b) => a.ci - b.ci);
 // the last of Grandmaster, the door to the secret chapter, is the hardest left in its themes (Marcos, 19 Dec: "the last
@@ -158,7 +183,7 @@ out.sort((a, b) => a.ci - b.ci);
 // the most at stake, against black as it plays
 {
   const gm = THEMES.filter(t => t.ch === 9), H = x => D(x) + .6 * Math.min(x.stake || 0, 9) + 3 * (x.only || 0) / Math.max(1, x.forced);
-  const cand = []; for (const T of gm) for (const x of pool[T.id] || []) if (!used.has(x.start) && !twin(x)) cand.push([H(x), x, T]);
+  const cand = []; for (const T of gm) for (const x of pool[T.id] || []) if (!used.has(x.start) && !twin(x, 9)) cand.push([H(x), x, T]);
   cand.sort((a, b) => b[0] - a[0]);
   const top = firstClean(cand.map(e => e[1])), best = top, bt = top && cand.find(e => e[1] === top)[2];
   const at = out.map(o => o.ci).lastIndexOf(9);
