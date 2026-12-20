@@ -269,30 +269,60 @@ export const LOOK = cubes;
  * drawn in by that gap (harmonics: the same centre, R − P), its rows running out to that curve, its stairs the
  * outline, its bevels following them in.
  */
-/** iOS's corner: not a quarter circle but its continuous curve, which starts bending 1.53 radii from the corner and
- * eases in and out of the straight edges (UIKit's continuous corners, the shape iOS masks an app icon with; points from
- * PaintCode's reconstruction, in radii, from a corner's vertical edge to its horizontal one). Every curve on the icon
- * is drawn with it, so his outline, his corners and the light in them follow the mask iOS cuts him with (Marcos, 19
- * Dec: "The radius you made for Sr. Cubo icon don't match iOS. Redo. Don't leave loose ends again"). */
-const IOS_K: [number, number][] = [[0, 1.52866483], [0, 1.08849299], [0, 0.86840701], [0.065496, 0.66993397], [0.074911, 0.63149399],
-  [0.16906001, 0.37282401], [0.37282401, 0.16906001], [0.63149399, 0.074911], [0.86840701, 0], [1.08849299, 0], [1.52866483, 0]];
+/** iOS's corner, Apple's own: the app icon mask of the iOS 26 and 27 icon templates (Apple Design Resources, "iOS 27 -
+ * Icon Templates", App Icon Template.ai, its 1024 mask path), not a quarter circle and not UIKit's continuous corner
+ * (Marcos, 20 Dec: "Why you can't nail the apple radius?", "Figma has the value, google it m, apple radius is a known
+ * value"). iOS 26 made the icon rounder: on a 1024 icon the curve starts 373 from the corner, where UIKit's corner at
+ * the old 22.37 % started 350, so a border drawn to the old curve showed thicker on the turn. The radius stays
+ * 22.37 % of the side and the curve is Apple's, in radii, from a corner's vertical edge to its horizontal one: ten
+ * cubics, its two halves mirrored about the diagonal. */
+const IOS_K: [number, number][] = [[0, 1.628332], [0, 1.566157], [-3.4e-05, 1.503983], [0.000358, 1.441809], [0.000665, 1.38944],
+  [0.001262, 1.337088], [0.002694, 1.284719], [0.005781, 1.170636], [0.0125, 1.055564], [0.032775, 0.942744], [0.053358, 0.828286],
+  [0.086935, 0.721774], [0.139849, 0.617787], [0.191877, 0.51559], [0.259867, 0.422055], [0.340952, 0.340952], [0.422055, 0.259867],
+  [0.51559, 0.191877], [0.617787, 0.139849], [0.721774, 0.086935], [0.828286, 0.053358], [0.942744, 0.032775], [1.055564, 0.0125],
+  [1.170636, 0.005781], [1.284719, 0.002694], [1.337088, 0.001262], [1.38944, 0.000665], [1.441809, 0.000358], [1.503983, -3.4e-05],
+  [1.566157, 0], [1.628332, 0]];
 export const IOS_SPAN = IOS_K[0][1];
+/** The icon's corner, as a fraction of its side (22.37 %). */
+export const IOS_R = 0.2237;
 const fx = (n: number) => +n.toFixed(3);
-/** One corner, as path commands from the point the path stands on, which must be the corner's first: `at(a, b)` places
- * the point a radii in from the corner's vertical edge and b in from its horizontal one; `fromSide` runs from the
- * vertical edge to the horizontal one, else the other way round. */
-export function iosCorner(at: (a: number, b: number) => [number, number], fromSide: boolean) {
-  const q = (fromSide ? IOS_K : IOS_K.map(([a, b]) => [b, a] as [number, number])).map(([a, b]) => at(a, b).map(fx).join(" "));
-  return `C${q[1]} ${q[2]} ${q[3]}L${q[4]}C${q[5]} ${q[6]} ${q[7]}C${q[8]} ${q[9]} ${q[10]}`;
+/** Points along a corner of radius r, from its vertical edge to its horizontal one, as [a, b]: a in from the vertical
+ * edge, b in from the horizontal one. inset: the corner of radius r drawn in by that much, its true offset (every point
+ * moved in along the curve's normal), given from the inset box's own corner, so a border cut by it is the same width
+ * all the way round; a smaller copy of the curve is thinner on the turn (Marcos, 20 Dec, the apple radius). */
+function iosPts(r: number, inset: number) {
+  const out: [number, number][] = [];
+  for (let k = 0; k + 3 < IOS_K.length; k += 3) {
+    const [p0, p1, p2, p3] = IOS_K.slice(k, k + 4);
+    for (let j = k ? 1 : 0; j <= 16; j++) {
+      const t = j / 16, u = 1 - t;
+      const pt = [0, 1].map((i) => (u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i]) * r);
+      const d = [0, 1].map((i) => 3 * u * u * (p1[i] - p0[i]) + 6 * u * t * (p2[i] - p1[i]) + 3 * t * t * (p3[i] - p2[i]));
+      const l = Math.hypot(d[0], d[1]) || 1;
+      out.push([pt[0] - (d[1] / l) * inset - inset, pt[1] + (d[0] / l) * inset - inset]);
+    }
+  }
+  out[0] = [0, IOS_SPAN * r - inset];
+  out[out.length - 1] = [IOS_SPAN * r - inset, 0];
+  return out;
 }
-/** A rectangle with iOS's corners of radius r, as a path, clockwise from the top edge. */
-export function iosRect(x: number, y: number, w: number, h: number, r: number) {
-  r = Math.min(r, Math.min(w, h) / 2 / IOS_SPAN);
-  const s = IOS_SPAN * r, R = x + w, B = y + h;
-  return `M${fx(x + s)} ${fx(y)}H${fx(R - s)}` + iosCorner((a, b) => [R - a * r, y + b * r], false)
-    + `V${fx(B - s)}` + iosCorner((a, b) => [R - a * r, B - b * r], true)
-    + `H${fx(x + s)}` + iosCorner((a, b) => [x + a * r, B - b * r], false)
-    + `V${fx(y + s)}` + iosCorner((a, b) => [x + a * r, y + b * r], true) + "Z";
+/** One corner, as path commands from the point the path stands on, which must be the corner's first: `at(x, y)` places
+ * the point x in from the corner's vertical edge and y in from its horizontal one; `fromSide` runs from the vertical
+ * edge to the horizontal one, else the other way round. r and inset as in iosPts. */
+export function iosCorner(at: (x: number, y: number) => [number, number], fromSide: boolean, r: number, inset = 0) {
+  const q = iosPts(r, inset);
+  return (fromSide ? q : q.map(([a, b]) => [b, a] as [number, number])).slice(1)
+    .map(([a, b]) => "L" + at(a, b).map(fx).join(" ")).join("");
+}
+/** A rectangle with iOS's corners of radius r, as a path, clockwise from the top edge; inset: the corner of radius r
+ * drawn in by that much (iosPts), for a box set that far inside the icon's own. */
+export function iosRect(x: number, y: number, w: number, h: number, r: number, inset = 0) {
+  r = Math.min(r, (Math.min(w, h) / 2 + inset) / IOS_SPAN);
+  const s = IOS_SPAN * r - inset, R = x + w, B = y + h;
+  return `M${fx(x + s)} ${fx(y)}H${fx(R - s)}` + iosCorner((a, b) => [R - a, y + b], false, r, inset)
+    + `V${fx(B - s)}` + iosCorner((a, b) => [R - a, B - b], true, r, inset)
+    + `H${fx(x + s)}` + iosCorner((a, b) => [x + a, B - b], false, r, inset)
+    + `V${fx(y + s)}` + iosCorner((a, b) => [x + a, y + b], true, r, inset) + "Z";
 }
 /** How far the icon's highlight line drops at its ends, in the icon's pixels. */
 export const ICON_DROP = 3;
@@ -314,7 +344,7 @@ export function iconSvg(round = false, drop = ICON_DROP, rim = 0, look: { k?: Sh
   // border's width and his corners its curve less that width (harmonics), so his top, its line and its light are his
   // own shapes and none of them runs under the outline (Marcos, 19 Dec: "take into account the stroke, don't draw the
   // cubo and then stroke it, stroke goes before and then draw")
-  const N = 60, P = 4, k = look.k ?? SHADES.gold, C = +(N * 0.2237).toFixed(3);
+  const N = 60, P = 4, k = look.k ?? SHADES.gold, C = +(N * IOS_R).toFixed(3);
   const o = look.border ?? 0, M = N - 2 * o, R = +(C - o).toFixed(3), Y = o + (look.top ?? 4.5);
   const glow = look.lit ? lightOf(k) : null, at = glow ? lightAt(glow.LV, [o, o + 6, N - 1 - o, N - 1 - o], 16, 8) : null;
   // (the line's middle on the old pixel row; each end a quarter of an ellipse, the corner's width across, drop down)
@@ -336,8 +366,8 @@ export function iconSvg(round = false, drop = ICON_DROP, rim = 0, look: { k?: Sh
     const f = (n: number) => +n.toFixed(2), lb = Y + 0.5, r2 = R / 2, jx = o + R - r2;
     const wedge = (m: number) => {
       const P2 = (x: number, y: number): [number, number] => [m < 0 ? N - x : x, y];
-      const [x0] = P2(o, 0), [x1] = P2(o + IOS_SPAN * R, 0);
-      return `M${f(x0)} ${o}H${f(x1)}V${f(lb)}` + iosCorner((a, b) => P2(o + a * R, lb + b * R), false) + "Z";
+      const [x0] = P2(o, 0), [x1] = P2(o + IOS_SPAN * C - o, 0);
+      return `M${f(x0)} ${o}H${f(x1)}V${f(lb)}` + iosCorner((a, b) => P2(o + a, lb + b), false, C, o) + "Z";
     };
     pix += `<path d="${wedge(1)}${wedge(-1)}" fill="${sh}"/>`;
     light = `<clipPath id="sc-icon-t"><path d="${iosRect(jx, o, N - 2 * jx, N, r2)}"/></clipPath><g clip-path="url(#sc-icon-t)">${light}</g>`;
@@ -357,7 +387,7 @@ export function iconSvg(round = false, drop = ICON_DROP, rim = 0, look: { k?: Sh
   // then him on it in his own box (above). One colour all round the edge, as iOS 26 needs (rim, above). (Marcos, 19
   // Dec: "Also can we have the border?", "Vector border")
   if (o) {
-    pix = `<rect width="${N}" height="${N}" fill="${k.D}"/><clipPath id="sc-icon-b"><path d="${iosRect(o, o, M, M, R)}"/></clipPath>`
+    pix = `<rect width="${N}" height="${N}" fill="${k.D}"/><clipPath id="sc-icon-b"><path d="${iosRect(o, o, M, M, C, o)}"/></clipPath>`
       + `<g clip-path="url(#sc-icon-b)">${pix}</g>`;
   }
   const body = round ? `<clipPath id="sc-icon-r"><path d="${iosRect(0, 0, N, N, C)}"/></clipPath><g clip-path="url(#sc-icon-r)">${pix}</g>` : pix;

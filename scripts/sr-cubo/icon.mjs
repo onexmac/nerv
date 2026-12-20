@@ -16,7 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const OUT = path.resolve(process.argv[2] ?? ".labs/sr-cubo");
 const require = createRequire(import.meta.url);
 const bundled = await build({ entryPoints: [path.join(ROOT, "lib/sr-cubo/skins.ts")], bundle: true, format: "esm", write: false, platform: "node" });
-const { iconSvg, ICON, iosRect } = await import("data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].text).toString("base64"));
+const { iconSvg, ICON, iosRect, IOS_R } = await import("data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].text).toString("base64"));
 // (apple-icon goes to iOS square, to its own mask; icon.png, which no one masks, has the curve drawn in, in vector)
 const svg = iconSvg(false, ICON.drop, 0, ICON.look), round = iconSvg(true, ICON.drop, 0, ICON.look);
 // (the one iOS puts on a home screen: 1020, seventeen to each of the icon's pixels. His border is one colour all round
@@ -41,7 +41,7 @@ await b.close();
 // the preview: the icon as iOS masks it, large, and on a home screen row at its real size; the raw square beside
 const uri = "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64");
 // (the previews cut the icon as iOS does, with its continuous corners, never a CSS radius, which is a circle)
-const MASK = `url("data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><path d="${iosRect(0, 0, 60, 60, 60 * 0.2237)}"/></svg>`).toString("base64")}") 0 0/100% 100%`;
+const MASK = `url("data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><path d="${iosRect(0, 0, 60, 60, 60 * IOS_R)}"/></svg>`).toString("base64")}") 0 0/100% 100%`;
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sr. Cubo icon</title><style>
 html,body{margin:0;background:#000;color:#e0e7f4;font:600 13px/1.3 -apple-system,system-ui,sans-serif}

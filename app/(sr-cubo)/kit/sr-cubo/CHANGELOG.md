@@ -80,6 +80,9 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.0.9** The icon's curve is the mask path in Apple's own icon template, never a radius, Figma's smoothing or a
+  superellipse, and an inner edge is its true offset, never a smaller copy: both left the border thin on the turn ("Why
+  you can't nail the apple radius?").
 - **1.0.2** Nothing on the page selects, calls out or zooms: the rules sit on html and body as well as the game's
   box, never on one element only ("the zoom lens of iOS was triggered while playing").
 - **1.0.7** The loader runs as one looping CSS animation laid once, its jumps written as linear keyframes 1 ms apart:
@@ -88,6 +91,18 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.0.9 · 2026-12-19 18:45
+
+**Claude:** Sr. Cubo now wears Apple's own corner, read straight off Apple's icon template, not guessed from a radius. His border is the same width all the way round, corners included.
+
+Bug reported by Marcos, 19 and 20 Dec: "Mmmm you are kinda clumsy sometimes. The radius you made for Sr. Cubo icon don't match iOS", then "Why you can't nail the apple radius?", "Figma has the value, google it m, apple radius is a known value".
+
+- Cause: the icon's curve was UIKit's continuous corner at 22.37 % of the side, the shape of iOS 18 and before. iOS 26 made the icon rounder: on a 1024 icon its curve starts bending 373 from the corner, where ours started at 350, so iOS's mask cut into the border on the turn. Measured against Apple's mask, the live border was 34 along the sides of the 1020 icon and as thin as 17.5 in the corners, half its width.
+- A second loose end: the border's inner edge was a smaller copy of the curve, which on its own leaves it about 7 % thinner on the turn.
+- Now every curve on the icon is the mask path from Apple's App Icon Template (Apple Design Resources, iOS 27 icon templates, the iOS 26 grid), and the border's inner edge is that curve's true offset, every point moved in along its normal. Measured against Apple's mask: 33.25 to 34.25 all the way round (the spread is anti-aliasing).
+- On a home screen iOS keeps the old icon: remove Sr. Cubo and add him again to see the new one.
+- Don't: a radius from a blog, Figma's 60 % smoothing, a superellipse (Marcos's n = 5 strays up to 16.7 from Apple's mask at 1024, half our border; the best one, n ≈ 4.5, still 7), or a scaled-down copy of the curve for an inner edge.
 
 ## 1.0.8 · 2026-12-19 18:17
 
