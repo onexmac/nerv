@@ -67,10 +67,53 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **1.7.5** Opening the book never restyles or lays out the whole book on the tap: a style variable goes only on the
   elements that use it, never on the book's root, and the book stays laid out, shut by a clip, never `hidden`.
 - **1.8.0** A lesson can always go back a move, and a pawn's first step may be one or two: never force one.
+- **1.8.3** iOS can take a WebGL canvas back and never return it: a lost canvas is replaced and the board rebuilt
+  behind the loading screen. Never assume a context lives as long as the page.
+- **1.8.4** A rule's diagram is sized by the room its leaf has left: never by a guess from the screen's height.
+- **1.8.5** vvt: every full-screen layer (the book, Red Chess) starts at the screen's top as the box does, and counts the
+  status bar once: never below it, with the status bar added again to its margin.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
+
+## 1.8.5 · 2026-12-20 10:06
+
+**Claude:** The rulebook and Red Chess now reach the top of the screen. The puzzle box was peeking over the top of the page like a kid at a fence, and it has been sent back to its seat.
+
+- **Bug fix.** Marcos, 20 Dec: "Above the book it looks like this, maybe we could vvs when books open if you don't find
+  another solution"; "Also positioning look how much margin the page has above and how little below the board"
+  - Cause: the book and Red Chess started under the status bar while the box runs up to the screen's top (vvt), so a
+    strip of the box showed above them, and the page then added the status bar to its top margin a second time.
+  - Don't: start a full-screen layer below the status bar in vvt; it runs to the top, and only what it holds keeps clear.
+- The book and Red Chess run up under the status bar, as the box does. The book's flight in and out lands on the book's
+  own frame.
+
+## 1.8.4 · 2026-12-20 10:06
+
+**Claude:** The rulebook's diagrams now fit their page. The back and forward keys moved beside the board, where there was room all along. The page number can come out of hiding.
+
+- **Bug fix.** Marcos, 20 Dec: "This page looks cropped. May be we can move the controls to the right of the board
+  vertically. The start < >"
+  - Cause: a rule's diagram was sized from the screen's height minus a fixed guess for the words above it; with a long
+    rule and the status bar, it ran past the leaf's foot.
+  - Don't: size a diagram from the screen; it takes the height its leaf has left.
+- A rule's diagram fills the height its text leaves on the leaf, and stops above the page number.
+- The move's name, the back key and the forward key stand stacked to the right of the board, ruled off from it by a thin
+  line.
+
+## 1.8.3 · 2026-12-20 10:06
+
+**Claude:** iOS sometimes takes Red Chess's board away to save memory and never gives it back. Now the game notices, puts the loading screen up, and builds the board again while the bar fills. Nobody gets to play on bare paper.
+
+- **Bug fix.** Marcos, 20 Dec: "Red chess is broken" (the tray gone, the pieces standing on bare paper); "Remember to take
+  advantage of the loading screen loading bar for this things"
+  - Cause: iOS reclaims a WebGL canvas under memory pressure and may never restore it; the board's canvas stayed blank
+    while the pieces' canvas kept drawing.
+  - Don't: assume a WebGL context lives as long as the page; listen for its loss and rebuild.
+- A canvas still lost a moment after iOS takes it is replaced with a fresh one, and the board is rebuilt on it behind
+  the loading screen: the room's light, every wood and render, and the shader programs for the puzzles and Red Chess,
+  with the bar filling as they go. A game in progress keeps its place.
 
 ## 1.8.2 · 2026-12-20 08:15
 
