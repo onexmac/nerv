@@ -187,12 +187,18 @@ const MISPRINTS = SLIPS.map(([kind, seed], k) => {
 const slipOf = j => [-1, -1, 0, -1, -1, 1, -1, -1, -1, 2, -1, -1, 3, -1, -1, -1, 4, -1, -1, 5, -1][j % 21];
 
 // ---------- the book ----------
-const book = document.createElement('section'); book.className = 'rb'; book.hidden = true; book.setAttribute('aria-label', L('The book of Red Chess', 'El libro del Red Chess'));
+const book = document.createElement('section'); book.className = 'rb shut'; book.setAttribute('aria-label', L('The book of Red Chess', 'El libro del Red Chess'));
 book.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${MISPRINTS}</svg><div class="rb-bg"></div><div class="rb-stage"><div class="rb-bk"><i class="rb-back"></i><i class="rb-edge"></i><div class="rb-leaves"></div>
   <div class="rb-lid"><i class="rb-out rb-cloth"><i class="rb-plate"><i class="rb-queen"></i></i></i><i class="rb-in"></i></div></div></div>
   <button type="button" class="rb-home" aria-label="${L('Back to the box', 'Volver a la caja')}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button>`;
 rs.append(book);
 const stage = book.querySelector('.rb-stage'), bk = book.querySelector('.rb-bk'), lid = book.querySelector('.rb-lid'), leavesEl = book.querySelector('.rb-leaves');
+// the shade the book brings in (the felt behind it, the key) is set on the two things it shades, never on the book: a
+// variable on the book is a new style for every page in it, every frame, and that was what held the opening on a
+// phone (Marcos, 20 Dec: "It janks and then just shows open")
+const shaded = [book.querySelector('.rb-bg'), book.querySelector('.rb-home')];
+const rounded = [...book.querySelectorAll('.rb-back,.rb-out,.rb-in')];
+const shadeIn = v => {for (const el of shaded) el.style.setProperty('--in', v)};
 const leaves = [];
 let rn = 0;
 LEAVES.forEach((r, j) => {
@@ -212,7 +218,8 @@ LEAVES.forEach((r, j) => {
 // a flick finishes or takes back, a slow release goes by how far it was carried.
 let page = 0, open = false, busy = false, tile = null;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-function show(n) {leaves.forEach((pg, j) => pg.classList.toggle('on', j === n))}
+// only the open leaf and the two beside it are laid out (the rest skipped, style.css): a sheet turns to one of them
+function show(n) {leaves.forEach((pg, j) => {pg.classList.toggle('on', j === n); pg.classList.toggle('near', Math.abs(j - n) === 1)})}
 let curl = null, flip = null, paper = null, tilt = .14, snapT = 0, grain = null;
 const ver = new Uint16Array(LEAVES.length);   // a leaf's look changed (a step on its board, a variation): its picture is old
 const scratch = document.createElement('canvas'), probe = document.createElement('i');
@@ -397,7 +404,7 @@ const setLid = x => {lidAt = x; lid.style.visibility = x > .995 ? 'hidden' : 'vi
 function carry(p, A, B) {   // the book from its tile's box (p = 0) to the whole frame (p = 1); laid, never stretched
   const F = book.getBoundingClientRect(), k = 1 - p, lerp = (a, b) => a * k + b * p;
   Object.assign(bk.style, {left: lerp(A.left - F.left, 0) + 'px', top: lerp(A.top - F.top, 0) + 'px', width: lerp(A.width, B.width) + 'px', height: lerp(A.height, B.height) + 'px'});
-  bk.style.setProperty('--r', lerp(3, 0) + 'px');
+  {const r = lerp(3, 0) + 'px'; for (const el of rounded) el.style.setProperty('--r', r)}
 }
 const unlay = () => {for (const k of ['left', 'top', 'width', 'height']) bk.style[k] = ''};
 // ---------- the book in depth: Hunny's ----------
@@ -409,6 +416,32 @@ const unlay = () => {for (const k of ['left', 'top', 'width', 'height']) bk.styl
 // runs it back, quicker. book.js (three and Hunny's book) is fetched once the box is up; until then, or where there
 // is no WebGL 2, the book opens as it did, its lid swinging up (below).
 let fronts = null, deep = null, planOf = null;
+// Everything the first opening and the first turn would make on the tap is made once, ahead, in idle moments (Marcos,
+// 20 Dec: "It janks and then just shows open", "Have all that on loading screen"): the sheet that turns and the first
+// leaves' pictures on it, and one flight of the book in depth, drawn and put away in the same moment, so its shaders,
+// its canvases and its lining are there before the tap. Nothing of it shows.
+let warmed = false;
+function warm(tries = 0) {
+  if (warmed || open || busy) return;
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, {timeout: 1500}) : f => setTimeout(f, 120);
+  idle(() => {
+    if (warmed || open || busy) return;
+    try {if (curlOn()) for (const j of [0, 1]) if (!snapOf(j)) ready(leaves[j].firstChild).then(() => !open && snapOf(j))} catch (err) {console.warn('rulebook: warm sheet', err?.message || err)}
+    const card = cardOf();
+    let fl = null;
+    try {fl = deep && card ? deep.fly(card, liftUnder, lift) : null} catch (err) {console.warn('rulebook: warm flight', err?.message || err)}
+    if (!fl) {if (deep && tries < 40) setTimeout(() => warm(tries + 1), 500); return}
+    try {
+      const fr = rs.getBoundingClientRect(), r = card.querySelector('.bk-cover')?.getBoundingClientRect() || card.getBoundingClientRect();
+      const x = r.left - fr.left, y = r.top - fr.top;
+      fl.frame({ms: 0, x, y, w: r.width, h: r.height, ow: r.width, oh: r.height, W: fr.width, H: fr.height, tip: 0, yaw: 0, deg: 0, curl: 0, sheets: []});
+      fl.frame({ms: 600, x: 0, y: 0, w: fr.width, h: fr.height, ow: r.width, oh: r.height, W: fr.width, H: fr.height, tip: 4, yaw: -6, deg: 90, curl: .5, sheets: []});
+    } catch (err) {console.warn('rulebook: warm frame', err?.message || err)}
+    try {fl.end()} catch {}
+    for (const l of lifts) l.classList.remove('b3fly');
+    warmed = true;
+  });
+}
 const cardOf = t => (t || document).querySelector('.rq-card');
 (async () => {
   const m = await import('./book.js');
@@ -419,6 +452,7 @@ const cardOf = t => (t || document).querySelector('.rq-card');
   const lay = () => {const c = cardOf(); if (c && !c._laid) {c._laid = true; fronts.lay(c)}};
   lay(); new MutationObserver(lay).observe($('box'), {childList: true, subtree: true});
   try {deep = m.shelf3d({frame: rs, scroller: $('home'), fronts, can: () => !open && !busy && !rs.classList.contains('book-on')})} catch (err) {console.warn('book in depth: shelf', err?.message || err)}
+  warm();
 })().catch(e => console.warn('book in depth', e));
 
 // the opening, as reader.ts has it: the book in two layers about the page, its body under and its board over
@@ -448,7 +482,7 @@ const openS = new Clock(0, k => {
   const px = o.W / 2, py = o.H * .45;
   bk.style.transform = `translate3d(${px}px,${py}px,0) perspective(${DEPTH}px) translate3d(${-px}px,${-py}px,0) ${turn} translate3d(${(x - cutX * sc).toFixed(2)}px,${y.toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
   bk.style.clipPath = `inset(0 ${cutX.toFixed(2)}px ${cutB.toFixed(2)}px ${cutX.toFixed(2)}px round ${(3 / sc).toFixed(2)}px)`;
-  book.style.setProperty('--in', B.shade.toFixed(3));
+  shadeIn(B.shade.toFixed(3));
   const sx = w / o.w, sy = hh / o.h, body = `${turn} translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale3d(${sx.toFixed(4)},${sy.toFixed(4)},${sy.toFixed(4)})`;
   for (const l of o.lids) {l.style.transform = body; l.style.setProperty('--up', t.toFixed(3))}
   const rad = deg * Math.PI / 180;
@@ -461,6 +495,13 @@ const openS = new Clock(0, k => {
   top.style.setProperty('--reach', Math.max(.05, Math.cos(rad)).toFixed(3));
   // the book in depth draws its frame; a frame it cannot draw on this phone hands the flight to the painted book
   // under it, which has run along unseen, and the opening goes on (a throw here stopped the clock: no opening at all)
+  // and a phone that can't draw it at the page's pace (two of its first six frames over 45 ms) has the painted book,
+  // which has run along under it on the same path: the opening never stalls behind the book in depth
+  const now = performance.now();
+  if (o.fl && o.at && ++o.seen <= 6 && now - o.at > 45 && ++o.slow >= 2) {
+    console.warn('rulebook: painted flight'); try {o.fl.end()} catch {} o.fl = null; for (const l of lifts) l.classList.remove('b3fly');
+  }
+  o.at = now;
   if (o.fl) try {o.fl.frame({ms: B.e, x, y, w, h: hh, ow: o.w, oh: o.h, W: o.W, H: o.H, tip, yaw, deg, curl, sheets: []})} catch (err) {
     console.warn('book in depth: frame', err?.message || err); try {o.fl.end()} catch {} o.fl = null; for (const l of lifts) l.classList.remove('b3fly');
   }
@@ -483,7 +524,7 @@ function takeUp(card) {
   bkc.classList.add('up');
   let fl = null; try {fl = deep?.fly(card, liftUnder, lift) ?? null} catch (err) {console.warn('book in depth: fly', err)}
   if (fl) for (const l of lifts) l.classList.add('b3fly');
-  op = {x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: r.height, W: fr.width, H: fr.height, lids, leaf, fly, fl, plan: planOf(0, 0)};
+  op = {at: 0, seen: 0, slow: 0, x: r.left - fr.left, y: r.top - fr.top, w: r.width, h: r.height, W: fr.width, H: fr.height, lids, leaf, fly, fl, plan: planOf(0, 0)};
   bk.classList.add('carried'); bk.style.transformOrigin = '0 0';
   return () => {
     bkc.append(body, leaf); bkc.classList.remove('up'); leaf.style.transform = '';
@@ -497,7 +538,7 @@ function takeUp(card) {
 const within = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(r, ms))]);
 document.addEventListener('rq-book', async e => {
   if (open || busy) return; busy = true; tile = e.detail;
-  book.hidden = false; rs.classList.add('book-on'); stage.style.translate = '';
+  book.classList.remove('shut'); rs.classList.add('book-on'); stage.style.translate = '';
   const card = cardOf(tile);
   await new Promise(r => requestAnimationFrame(r));
   // the book in depth, and if any of it fails on this phone, the lid as before: never stuck half open with every tap
@@ -510,16 +551,16 @@ document.addEventListener('rq-book', async e => {
       const t0 = performance.now();
       await within(new Promise(r => {openS.jump(0); openS.to(1, op.plan.ms, r)}), op.plan.ms + 1500);
       if (performance.now() - t0 > op.plan.ms + 1400) console.warn('rulebook: opening timed out');
-      back(); book.style.setProperty('--in', 1);
+      back(); shadeIn(1);
       open = true; busy = false; queueSnap(); return;
-    } catch (err) {console.warn('book in depth: open', err); try {back()} catch {} book.style.setProperty('--in', 0)}
+    } catch (err) {console.warn('book in depth: open', err); try {back()} catch {} shadeIn(0)}
   }
   // without the book in depth: the lid swings up, as before
   console.warn('rulebook: plain lid', planOf ? (card ? 'no take up' : 'no card') : 'book.js not in');
   const mini = card?.querySelector('.bk') || tile; setLid(0);
   const A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();
   carry(0, A, B); tile.classList.add('hold'); haptic(8); snd.fly?.();
-  await swing(() => 0, p => {carry(p, A, B); book.style.setProperty('--in', Math.min(1, p).toFixed(3))}, 1, {w: 14, z: .78}).catch(() => {});
+  await swing(() => 0, p => {carry(p, A, B); shadeIn(Math.min(1, p).toFixed(3))}, 1, {w: 14, z: .78}).catch(() => {});
   unlay();
   snd.key?.('open');
   await swing(() => lidAt, setLid, 1, {w: 9, z: .8});
@@ -538,15 +579,15 @@ async function shut() {
     try {
       snd.fly?.();
       await within(new Promise(r => {openS.jump(1); openS.to(0, SHUT_MS, r)}), SHUT_MS + 1500);
-      back(); rs.classList.remove('book-on'); book.hidden = true; busy = false; return;
+      back(); rs.classList.remove('book-on'); book.classList.add('shut'); busy = false; return;
     } catch (err) {console.warn('book in depth: shut', err); try {back()} catch {}}
   }
   if (page) await goTo(0);
   await swing(() => lidAt, setLid, 0, {w: 11, z: .9});
   const mini = card?.querySelector('.bk') || tile, A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();
   snd.fly?.();
-  await swing(() => 1, p => {carry(p, A, B); book.style.setProperty('--in', Math.max(0, p).toFixed(3))}, 0, {w: 15, z: 1});
-  tile.classList.remove('hold'); rs.classList.remove('book-on'); book.hidden = true; unlay(); busy = false;
+  await swing(() => 1, p => {carry(p, A, B); shadeIn(Math.max(0, p).toFixed(3))}, 0, {w: 15, z: 1});
+  tile.classList.remove('hold'); rs.classList.remove('book-on'); book.classList.add('shut'); unlay(); busy = false;
 }
 show(0);
 void LANG;

@@ -805,6 +805,11 @@ html:not([data-lab]) #eva{display:none}
 /* the leaves, as Hunny's pages (rulebook.js): one lies open, the real page; the rest wait unseen and are laid, so a
    leaf can be painted for the turning sheet (leafpaint.js) */
 .rb-leaf{position:absolute;inset:0;opacity:0;pointer-events:none}
+/* the book stands laid out from the start, shut out of sight: opening it lays nothing out (Marcos, 20 Dec: "It janks and
+   then just shows open"; "Have all that on loading screen"), and a leaf far from the open one is not laid out at all */
+/* (cut away, not made invisible: a leaf painted ahead for its turn is painted from what the page shows) */
+.rb.shut{clip-path:inset(50%)}.rb.shut,.rb.shut *{pointer-events:none!important}
+.rb-leaf:not(.on):not(.near){content-visibility:hidden}
 .rb-leaf.on{opacity:1;pointer-events:auto}
 .rb-curl{position:absolute;inset:0;width:100%;height:100%;z-index:250;display:none;pointer-events:none}
 .rb-curl.on{display:block}
