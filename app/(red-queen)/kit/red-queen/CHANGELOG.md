@@ -83,6 +83,26 @@ Open:
   icon added after 0.2.5.
 - How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
 
+## 2.0.4 · 2026-12-20 13:25
+
+**Claude:** Red Chess's clocks now run as grandmasters set them: 1 minute plus 1 second a move, 5 plus 3, 10 plus 5. The seconds come back each time you press your clock, so the endgame is a race and not a coin toss.
+
+- Marcos, 20 Dec: "Yeah clock has to work like grandmaster blitz and their rules. This applies to 1:00 ; 5:00 ; 10:00 as
+  per official chess rules"
+- The picker offers 1:00 +1, 5:00 +3 and 10:00 +5. The increment is added from the first move, each time a player
+  presses after moving; black's press starts white's clock, and a player whose time runs out before pressing loses.
+- The rulebook's clock rule names the three times and their seconds, and the time-out rule: in chess a flag is a draw
+  when the other side could never win, and in Red Chess the other side always can, so the flag always loses.
+
+## 2.0.2 · 2026-12-20 13:25
+
+**Claude:** The Red Chess book now starts with chess itself: five pages, one per piece, each with a board that already shows its move before you touch it. You can skip them if you already know which way the horse jumps.
+
+- Marcos, 20 Dec: "Red chess rule book should have the chess basics as well."
+- After the contents, a part page, "Chess, first", then the pawn, the rook (with how every piece takes), the bishop, the
+  knight and the queen, each marked "Chess" in place of a rule's number. The contents name only the part, so they still
+  fit their leaf; the rules keep their numbers.
+
 ## 1.9.9 · 2026-12-20 12:59
 
 **Claude:** Red Queen now speaks your phone's language from the first screen, as long as that language is English or Spanish. The rest of the world gets English and our apologies.
