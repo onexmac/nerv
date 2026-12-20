@@ -107,7 +107,7 @@ const chess=[
     want:b=>b[16]!=='*'},
    {say:{en:'L by L, take him to the red square.',es:'De L en L, llevalo a la casilla roja.'}},
   ]},
- {...base,key:'H4',name:'The queen',es:'La reina',goal:17,start:'...Q..r.....#n..*.__',par:6,worth:17,
+ {...base,key:'H4',name:'The queen',es:'La reina',dead:L('Your pawn needed the knight to take, to get round the stone. Back to just before.','Tu peón necesitaba comerse el caballo para rodear la piedra. Volvemos a justo antes.'),goal:17,start:'...Q..r.....#n..*.__',par:6,worth:17,
   line:[[16,13],[3,6],[13,9],[9,5],[5,1],[1,17]],
   frames:[
    {say:L('A stone blocks your pawn: nothing stands on a stone. Yet your pawn has a move. Find it.','Una piedra tapa a tu peón: en una piedra no se para nada. Pero tu peón tiene una jugada. Encontrala.'),

@@ -163,6 +163,38 @@ function punish(){
  }
  return null;
 }
+// a lesson that can no longer be won ends there too (Marcos, 20 Dec, lesson 06: "What's stopping the Queen from eating
+// both pieces, if player does there's no fail, game feels stuck"): after each move the board is searched, your moves
+// only, black standing still as it does in a lesson and a hero never left watched; with no way left to the win the card
+// says so and the board goes back to the last position that still had one, just before the move that lost it
+function winnable(b0,n0){
+ if(solved(b0,p))return true;
+ const seen=new Set([b0+'|'+(p.rise?n0:'')]);let level=[[b0,n0]];
+ for(let depth=0;depth<14&&level.length;depth++){
+  const next=[];
+  for(const [b,n] of level)for(let f=0;f<b.length;f++){
+   const t=b[f];if(t==='.'||isBlack(t)||t==='#'||t==='_')continue;
+   for(const to of moves(b,p,f)){
+    let nb=apply(b,f,to,p);if(solved(nb,p))return true;
+    if(p.rise)nb=rise(nb,p,n+1).b;if(lost(nb))continue;
+    let watched=false;for(let h=0;h<nb.length&&!watched;h++)if((nb[h]==='*'||nb[h]==='@')&&attacked(nb,p,h))watched=true;
+    if(watched)continue;
+    const key=nb+'|'+(p.rise?n+1:'');if(seen.has(key))continue;seen.add(key);
+    if(seen.size>40000)return true;   // too wide to judge: let it play on
+    next.push([nb,n+1]);
+   }
+  }
+  level=next;
+ }
+ return false;
+}
+function rewind(){
+ lz.caught=false;let i=history.length-1;while(i>0&&!winnable(history[i].state,history[i].count))i--;
+ const h=history[Math.max(0,i)];history=history.slice(0,Math.max(0,i));
+ state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;taken='';
+ if(h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set();lz.done=false}
+ render();say();gather();
+}
 function caught(pun){
  const [en,es]=MEN[pun.by]||['piece','La pieza'],sq=square(pun.at,p),on=square(pun.on,p);
  const who=pun.hero==='@'?['red queen','tu reina roja']:p.hero==='N'?['knight','tu caballo']:['pawn','tu peón'];
@@ -365,6 +397,9 @@ function attempt(from,to){
  }else{
   // in a lesson black stays still, unless the frame scripts its answer
   const answer=lz?()=>{const pun=punish();if(pun){busy=true;lz.caught=true;eatTimer=setTimeout(()=>eat(pun.go,()=>caught(pun)),reduce.matches?0:crowned?PROMOTE+320:420);return}
+   // a frame still to answer with black's scripted move is judged only once it has been played: the search keeps black still
+   if(!p.frames.slice(lz.k).some(f=>f.black)&&!winnable(state,count)){busy=true;lz.caught=true;const why=p.dead||{en:'That move leaves no way to win. Back to just before it.',es:'Esa jugada deja sin forma de ganar. Volvemos a justo antes.'};
+    eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(why.en,why.es),true);haptic([10,50,18]);snd.resign();eatTimer=setTimeout(rewind,reduce.matches?1600:2800)},reduce.matches?0:crowned?PROMOTE+200:300);return}
    const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
    log.turn({n:count,you:yours,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:wait?120:crowned?PROMOTE+320:330)}else if(wait){busy=false;render();deadEnd()}};
