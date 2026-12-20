@@ -55,7 +55,9 @@ A line that doesn't apply says so. The detail behind every line is in
 
 ## Look
 16. (script) Icons are hairlines with square caps and mitred joins.
-17. (script) No colours in code: tokens in the app's stylesheet.
+17. (script) No colours in code: tokens in the app's stylesheet. An app that
+    draws its art in code (pixel art shaded as it is drawn) keeps every colour
+    in one `palette.ts` instead, its tokens for code (Sr. Cubo's).
 18. (eye) No characters iOS turns into emoji (↘ ← →): drawn as SVG.
 19. (eye) LCL: every odd shape, and every shape inside another, centred by
     volume (ink and the space around it), not by its box (`lib/lcl.ts`).
