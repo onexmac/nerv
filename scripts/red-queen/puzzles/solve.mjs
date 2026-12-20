@@ -135,7 +135,8 @@ export function fastest(p, cap = 3e5) {
 // every black piece matters (Marcos, 19 Dec: "Remove the trapped pieces ones"): take it off and, against black as it
 // plays, white wins faster or gives up less. One that changes neither is food or boxed in. (Its own capture doesn't
 // count: the material line spends moves eating it, so the fastest win is what it is measured on.)
-export function blackMatters(p, r, cap = 4e5) {
+// (BMCAP: a smaller cap for the searches; at 4e5 one look at a rich board could hold a walk for a quarter of an hour, 20 Dec)
+export function blackMatters(p, r, cap = +(process.env.BMCAP || 4e5)) {
   const base = rate(p, cap), quick = fastest(p); if (!base || quick == null) return false;
   for (let i = 0; i < 16; i++) if (/[nbrq]/.test(p.start[i])) {
     const q = {...p, start: p.start.slice(0, i) + '.' + p.start.slice(i + 1)}, s = rate(q, cap), f = fastest(q);

@@ -124,7 +124,7 @@ for (const s of seedBoards.slice(0, +(process.env.NSEED || 14))) {
   p = fit(p); if (!p) continue;
   const x = look(p); if (x) {add({...x, p}); if (!x.off && !seen.has(key(p))) {seen.add(key(p)); kept.push(x)}}
 }
-for (let k = 0; k < 400 && pop.length < 3 && left(); k++) {const p = setup(); if (p) {const x = look(p); if (x) add({...x, p})}}
+for (let k = 0; k < 400 && pop.length < +(process.env.POP0 || 3) && left(); k++) {const p = setup(); if (p) {const x = look(p); if (x) add({...x, p})}}
 let tries = 0, best = pop[0] ? score(pop[0]) : 0, stale = 0;
 while (left() && pop.length) {
   tries++;
@@ -137,7 +137,7 @@ while (left() && pop.length) {
   else if (T.material && x.stake >= 1) (pool[T.id + '~'] ||= []).push(x);
   // stuck on a hill: start a fresh walk from a random board
   if (++stale > 600) {stale = 0; for (let k = 0; k < 200; k++) {const q = setup(); const y = q && look(q); if (y) {pop.splice(pop.length >> 1); add({...y, p: q}); break}}}
-  if (tries % 50 === 0) writeFileSync(out, JSON.stringify(pool));
+  if (tries % 10 === 0) {writeFileSync(out, JSON.stringify(pool)); console.log('tries', tries, 'kept', kept.length, 'best', best.toFixed(1), JSON.stringify(why))}
 }
 writeFileSync(out, JSON.stringify(pool));
 const top = kept.map(score).sort((a, b) => b - a);
