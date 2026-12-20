@@ -71,8 +71,20 @@ The bugs Marcos reported come first in the version that fixed them: his words, t
 - **5.0.5** State is not news: a followed game gets a post only when something came out since last week's issue, never an estimate or last week's news restated.
 - **5.0.7** Answer "why don't I see it" from the page, never from the file: the app shows each day its own pieces, so check what the page showed on the day.
 - **5.1.2** A schedule GitHub runs when it can is no clock, and a fix that waits on a key only Marcos can make is no fix until he makes it: a run started by another run starts at once, so the clock lives inside GitHub.
+- **5.1.3** A day without news has no cover: the cover is only ever one of the day's own stories, never an earlier day's again, and never the clip the day before kept.
 
 Still open: 2.5.9's clock on Vercel still waits for its GitHub token in the Vercel project (`UPDATR_GITHUB_TOKEN`: a fine-grained token for onexmac/nerv, Actions read and write, then a redeploy; only Marcos can add it). Since 5.1.2 the clock inside GitHub starts the runs without it; until that clock has run a few days, watch that each edition lands on its hour. 4.1.2: what threw inside the frame loop on the iPhone is not found yet; the guard keeps the app moving past it, and the lab's bench lists what it catches. 4.2.7: what leaves the snap off on the iPhone is not found yet; the guard carries the page back, and the lab's bench lists every mend.
+
+## 5.1.3 · 2026-12-19 19:52
+
+**Claude:** The cover used to reach back into the week when the day ran dry, and Mega Man got a second Tuesday. Now a quiet day goes without a cover rather than rerun one.
+
+- **Bug fix.** Marcos, 19 Dec: "If there aren't any more news of watched don't repeat them"
+  - Cause: on 19 Dec no story came about the games Marcos follows. The cover (`makeCover`, `scripts/updatr/cover.mjs`) then fell back to the week's stories and took Mega Man Dual Override's, which came on 16 Dec. The cover's story always shows in the day's issue (`lib/updatr/editions.ts`), so a three-day-old story led all three of 19 Dec's editions. When no story cut at all, the run kept the day before's clip.
+  - Don't: never fill a quiet day with an earlier day's story. Every way into the day's issue (the cover included) takes only what came that day.
+- The cover is tried only on the day's own stories: the watched ones first, then any of the day's, a story an earlier day led with only after the rest. When none of them has footage, the day has no cover and opens on Next up. The 1 pm and 7 pm runs try again with their new stories.
+- The day before's cover no longer stays when the run can't cut a new one, whether no story has footage or the cut fails (`scripts/updatr/edition.mjs`).
+- 19 Dec's issue loses the Mega Man cover. None of the day's stories has a trailer to cut, so it has none.
 
 ## 5.1.2 · 2026-12-17 10:15
 

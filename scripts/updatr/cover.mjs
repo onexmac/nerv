@@ -20,7 +20,11 @@
  *      Steam trailer: a followed game's, or the one Steam's search finds by
  *      the entry's name. A film's or a show's are only on YouTube, so they
  *      never cover the issue. When no watched entry has footage, any of the
- *      day's stories can. That entry leads the issue (lib/updatr/issue.ts).
+ *      day's stories can. Only the day's: a day without news of its own has
+ *      no cover, never an earlier day's story again (Marcos, 19 Dec, the
+ *      cover back on Mega Man Dual Override, which came on 16 Dec: "If there
+ *      aren't any more news of watched don't repeat them"). That entry leads
+ *      the issue (lib/updatr/issue.ts).
  *   2. The shot. One pass over the trailer's smallest rendition gives each
  *      frame's light, how much moved in it and how far it is from the frame
  *      before. The stretch kept is one with no cut and no flash in it, lit,
@@ -441,10 +445,12 @@ export function hasCover(edition) {
  *
  * Always a clip (Marcos, 13 Dec: "it has to be able to fetch video to create
  * the cover short"): the stories are tried in turn, best first, until one's
- * trailer gives a swing: today's watched ones, then the issue's, then any of
- * today's stories, then any of the issue's. Returns the `cover` to store, or
- * null when not one story has footage that cuts; the edition then keeps the
- * clip it had, never a still in its place.
+ * trailer gives a swing: today's watched ones, then any of today's stories,
+ * a story an earlier day led with only after the rest. Never one that came
+ * on an earlier day (Marcos, 19 Dec: "If there aren't any more news of
+ * watched don't repeat them"). Returns the `cover` to store, or null when
+ * not one of today's stories has footage that cuts; the day then has no
+ * cover (edition.mjs), never a still and never yesterday's clip.
  */
 export async function makeCover(edition, franchises, { force = false, dry = false, log = console.log, avoid = [], not = null, shown = [], follows = [] } = {}) {
   const name = coverName(edition);
@@ -456,15 +462,12 @@ export async function makeCover(edition, franchises, { force = false, dry = fals
   const fresh = (list) => (list ?? []).filter((i) => i.added === edition.date);
   const today = fresh(edition.items);
   const more = fresh(edition.suggestions);
-  const all = edition.suggestions ?? [];
+  // Only today's: the week's earlier stories were their days' news, and a day without its own has no cover.
   const tiers = [
     [today, { avoid, more }],
-    [today, { more }],
-    [edition.items, { avoid, more: all }],
-    [edition.items, { more: all }],
     [today, { avoid, more, any: true }],
-    [edition.items, { avoid, more: all, any: true }],
-    [edition.items, { more: all, any: true }],
+    [today, { more }],
+    [today, { more, any: true }],
   ];
   const tried = new Set();
   for (const [items, opts] of tiers) {
@@ -478,7 +481,7 @@ export async function makeCover(edition, franchises, { force = false, dry = fals
       if (dry && cover === undefined) return null;
     }
   }
-  log("cover: no story in the issue has footage to cut; the clip it had stays");
+  log("cover: none of today's stories has footage to cut; the day has no cover");
   return null;
 }
 

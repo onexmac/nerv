@@ -39,6 +39,13 @@ The bugs Marcos reported come first in the version that fixed them: his words, t
 
 Open: none.
 
+## 0.9.1 · 2026-12-19 19:52
+
+**Claude:** The edition stops holding on to yesterday's cover when today brings nothing to cut.
+
+- `edition.mjs`: when the day's first run cuts no cover, or the cut fails, the day before's goes; the next run tries again (Updatr 5.1.3: Marcos, 19 Dec: "If there aren't any more news of watched don't repeat them"). The cover itself (`cover.mjs`, outside the engine) takes only the day's own stories.
+- Shipped with Updatr 5.1.3, in one push.
+
 ## 0.9.0 · 2026-12-17 10:16
 
 **Claude:** The engine gets a clock it can wind itself. `updatr-clock.yml` waits inside GitHub and starts the edition and the collector on their hour.
