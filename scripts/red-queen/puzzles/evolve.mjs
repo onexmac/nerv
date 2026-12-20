@@ -98,7 +98,8 @@ function look(p, floor = -Infinity) {
   const x = {theme: T.id, goal: p.goal, ...(T.king ? {king: true} : {}), start: p.start, ...(p.rise ? {rise: p.rise} : {}), forced: S.forced, nar, only, N: S.N, take: r.take, lose: r.lose, worth: r.worth, stake: r.stake, par: r.par, fewest: r.fewest, line: r.line};
   if (T.clever && !black) {const c = clever(S, p, F); x.clever = c.score; x.cl = c; if (c.spare) return {...x, off: true}}
   if (score(x) < floor) return no('easier');
-  if (!T.ok({...r, forced: S.forced, nar, only})) return {...x, off: true};
+  // a theme whose rule is rare says how near a board comes to it (near, 0 to 1), and the walk climbs toward it
+  if (!T.ok({...r, forced: S.forced, nar, only})) return {...x, off: true, ...(T.near ? {near: T.near({...r, forced: S.forced, nar, only})} : {})};
   // against black as it plays (Marcos, 19 Dec): no opening on a free bite, and every black piece in the game
   if (black && !T.bite && opensOnCapture(r)) return no('opens on capture');
   // every white piece matters (a material theme's pieces may be there only to be kept: they matter by what they're worth)
@@ -114,18 +115,25 @@ const kept = pool[T.id] ||= [], seen = new Set(kept.map(x => x.start + JSON.stri
 const key = p => p.start + JSON.stringify(p.rise || '');
 // seeds: this theme's puzzles from earlier pools, and for a new theme the boards of the ones it grows out of
 const pop = [];
-const add = x => {if (!x || x.off && pop.length > 4) return; pop.push(x); pop.sort((a, b) => score(b) - score(a) - (b.off ? 6 : 0) + (a.off ? 6 : 0)); if (pop.length > 14) pop.length = 14};
+// an off board ranks below the theme's own, and with near the nearer ranks higher: those walks are kept going, not
+// dropped once the population fills
+const rank = x => score(x) - (x.off ? 6 + (T.near ? 15 * (1 - x.near) : 0) : 0);
+const add = x => {if (!x || x.off && pop.length > 4 && !T.near) return; pop.push(x); pop.sort((a, b) => rank(b) - rank(a)); if (pop.length > 14) pop.length = 14};
 const t0 = Date.now(), left = () => Date.now() - t0 < secs * 1000;
 const seedBoards = [];
-for (const f of seedFiles) for (const [k, v] of Object.entries(JSON.parse(readFileSync(f, 'utf8')))) if (k === T.id || (process.env.SEEDS || '').split(',').includes(k)) seedBoards.push(...v);
+for (const f of seedFiles) for (const [k, v] of Object.entries(JSON.parse(readFileSync(f, 'utf8')))) if (k === T.id || (process.env.SEEDS || '').split(',').includes(k)) seedBoards.push(...v.filter(x => !T.king || x.king));   // a king hunt grows from king boards
 seedBoards.sort((a, b) => T.clever ? (b.clever ?? 0) - (a.clever ?? 0) : D(b) - D(a));
+// VERIFY=1: no walk, every seed in the chapter's range looked at once (a theme's rule or checks changed, or other
+// themes' boards tried as this one's), what passes written as it comes
+if (process.env.VERIFY) {const C = CHAPTERS[Math.max(0, T.ch)], u = new Set(); for (let i = seedBoards.length - 1; i >= 0; i--) {const s = seedBoards[i], k = s.start.slice(0, 16); if (s.forced < C.F[0] || s.forced > C.F[1] || u.has(k)) seedBoards.splice(i, 1); else u.add(k)}}
 for (const s of seedBoards.slice(0, +(process.env.NSEED || 14))) {
   if (!left()) break;
   let p = {...P0, goal: s.goal, start: s.start, ...(s.rise ? {rise: s.rise} : {})};
   if (!ledges.some(([l]) => l === s.start.slice(16))) {const [l, , g] = pick(ledges); p = {...p, start: s.start.slice(0, 16) + l, goal: g}}
   p = fit(p); if (!p) continue;
-  const x = look(p); if (x) {add({...x, p}); if (!x.off && !seen.has(key(p))) {seen.add(key(p)); kept.push(x)}}
+  const x = look(p); if (x) {add({...x, p}); if (!x.off && !seen.has(key(p))) {seen.add(key(p)); kept.push(x); if (process.env.VERIFY) writeFileSync(out, JSON.stringify(pool))}}
 }
+if (process.env.VERIFY) {writeFileSync(out, JSON.stringify(pool)); console.log(T.id, 'verified', kept.length, 'of', seedBoards.length, JSON.stringify(why)); process.exit(0)}
 for (let k = 0; k < 400 && pop.length < +(process.env.POP0 || 3) && left(); k++) {const p = setup(); if (p) {const x = look(p); if (x) add({...x, p})}}
 let tries = 0, best = pop[0] ? score(pop[0]) : 0, stale = 0;
 while (left() && pop.length) {
