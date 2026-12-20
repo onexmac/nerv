@@ -24,21 +24,25 @@ for (let i = 0; i < N; i++) {
 }
 // an opening is white's first move, its variations black's main replies (Marcos, 20 Dec: "Let's give them name
 // openings. Clever ones with variations as in chess when it makes sense"); at = [opening, variation]
-// white's openings or black's defenses, a toggle at the top (Marcos, 20 Dec: "Black and white as a toggle on top"):
-// the same lines from the other side, each defense with the openings it met; the tray stays as it is
-let side = 'w', at = [0, 0], ply = 0;
-const groups = () => side === 'w' ? data.openings : data.defenses;
+// white's openings or black's defenses (Marcos, 20 Dec: "Black and white as a toggle"), the toggle in the picker: the
+// same lines from the other side, each defense with the openings it met; the tray stays as it is
+let side = 'w', at = [0, 0], ply = 0, listing = 'w';   // listing: the side the picker shows, until a line is picked
+const groupsOf = (x) => (x === 'w' ? data.openings : data.defenses).slice().sort((a, b) => b.n - a.n)
+  .map((o) => ({...o, vars: o.vars.slice().sort((a, b) => b.n - a.n)}));   // most used first, its lines too
+const byside = {w: groupsOf('w'), b: groupsOf('b')}, groups = () => byside[side];
 const opening = () => groups()[at[0]], open = () => opening().vars[at[1]], line = () => open().line, BOOK = 2;
 const boardAt = (k) => k ? line()[k - 1].b : data.start;
 const pct = (x, n) => Math.round(100 * x / n) + '%';
 // Fischer's Gate first: the agents' own opening and the one Marcos named
-const home = () => {at = [0, 0]; if (side === 'w') {const f = data.openings.findIndex((o) => o.name.startsWith('Fischer')); if (f > 0) at = [f, 0]}};
-home();
+{const f = byside.w.findIndex((o) => o.name.startsWith('Fischer')); if (f > 0) at = [f, 0]}
 // the toggle: one pill sliding between its two keys
 const tog = $('side');
+// in the picker (Marcos, 20 Dec: "the toggle inside the opening picker"): it turns the list to the other side; the tray
+// keeps its line until one is picked
 function setSide(x) {
-  if (x === side) return; side = x; home(); ply = BOOK; paint(); haptic(8); tock(x === 'w');
+  if (x === listing) return; listing = x; haptic(8); tock(x === 'w');
   tog.dataset.on = x; for (const k of tog.querySelectorAll('button')) k.setAttribute('aria-pressed', k.dataset.s === x);
+  fill(); $('rows').scrollTop = 0;
 }
 tog.onclick = (e) => {const k = e.target.closest('button'); if (k) setSide(k.dataset.s)};
 
@@ -87,31 +91,35 @@ addEventListener('keydown', (e) => {if (e.key === 'ArrowRight') step(1); else if
 
 // ---------- the openings, most played first ----------
 const sheet = $('list');
-function openList() {
+function openList() {listing = side; tog.dataset.on = side; for (const k of tog.querySelectorAll('button')) k.setAttribute('aria-pressed', k.dataset.s === side); fill(); show()}
+// how much it was used: an opening or defense of all the games, a line of its opening's or defense's games
+const used = (n, of) => Math.round(100 * n / of) + '%';
+function fill() {
   const rows = $('rows'); rows.textContent = '';
-  const wdb = (o) => {const r = document.createElement('span'); r.className = 'op-r';
-    const c = document.createElement('small'); c.textContent = `${o.n}×`;
+  const wdb = (o, of) => {const r = document.createElement('span'); r.className = 'op-r';
+    const c = document.createElement('small'); c.textContent = used(o.n, of);
     const bar = document.createElement('span'); bar.className = 'op-wdb'; bar.style.setProperty('--w', o.w / o.n); bar.style.setProperty('--d', o.d / o.n);
     bar.setAttribute('aria-label', `white ${pct(o.w, o.n)}, draws ${pct(o.d, o.n)}, black ${pct(o.b, o.n)}`);
     r.append(c, bar); return r};
-  sheet.querySelector('.list-h span').textContent = side === 'w' ? 'OPENINGS' : 'DEFENSES';
-  groups().forEach((o, k) => {
+  byside[listing].forEach((o, k) => {
     const h = document.createElement('div'); h.className = 'op-h';
     const n = document.createElement('b'); n.textContent = o.name;
-    const m = document.createElement('em'); m.textContent = side === 'w' ? '1. ' + o.vars[0].line[0].san : '1… ' + o.vars[0].line[1].san;
-    h.append(n, m, wdb(o)); rows.append(h);
+    const m = document.createElement('em'); m.textContent = listing === 'w' ? '1. ' + o.vars[0].line[0].san : '1… ' + o.vars[0].line[1].san;
+    h.append(n, m, wdb(o, data.games)); rows.append(h);
     o.vars.forEach((v, j) => {
-      const b = document.createElement('button'); b.type = 'button'; if (k === at[0] && j === at[1]) b.className = 'on';
+      const b = document.createElement('button'); b.type = 'button'; if (listing === side && k === at[0] && j === at[1]) b.className = 'on';
       const l = document.createElement('span'); l.className = 'op-l';
       const vn = document.createElement('b'); vn.textContent = v.name;
       const s = document.createElement('em'); s.textContent = `1. ${v.line[0].san} ${v.line[1].san}`;
-      l.append(vn, s); b.append(l, wdb(v));
-      b.onclick = () => {at = [k, j]; ply = BOOK; paint(); closeList(); haptic(8)};
+      l.append(vn, s); b.append(l, wdb(v, o.n));
+      b.onclick = () => {side = listing; at = [k, j]; ply = BOOK; paint(); closeList(); haptic(8)};
       rows.append(b);
     });
   });
+}
+function show() {
   sheet.hidden = false; sheet.classList.add('out'); requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.remove('out')));
-  rows.querySelector('.on')?.scrollIntoView({block: 'center'});
+  $('rows').querySelector('.on')?.scrollIntoView({block: 'center'});
 }
 function closeList() {if (sheet.hidden) return; sheet.classList.add('out'); setTimeout(() => {sheet.hidden = true; sheet.querySelector('.list-in').style.transform = ''}, 320)}
 $('pick').onclick = openList; $('listX').onclick = closeList;

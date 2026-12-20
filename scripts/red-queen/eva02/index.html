@@ -12,7 +12,7 @@
 the most used openings"): the tall openings most played, from the arena's games, one at a time on the tall tray, a move
 at a time. The sketch maker is one key away (maker.html). -->
 <div class="rs mk op" id="rs">
- <header class="top"><span class="brand">RED QUEEN</span><span class="perch"><span class="op-side" id="side" data-on="w" role="group" aria-label="Side"><i aria-hidden="true"></i><button type="button" data-s="w" aria-pressed="true">WHITE</button><button type="button" data-s="b" aria-pressed="false">BLACK</button></span><a class="eva" href="maker.html" aria-label="Sketches">SKETCH</a></span></header>
+ <header class="top"><span class="brand">RED QUEEN</span><span class="perch"><a class="eva" href="maker.html" aria-label="Sketches">SKETCH</a></span></header>
  <div class="label"><span id="title"></span><i></i></div>
  <p class="op-var" id="vname"></p>
  <p class="op-stats" id="stats"></p>
@@ -28,7 +28,7 @@ at a time. The sketch maker is one key away (maker.html). -->
    <button class="k" id="fwd" type="button" aria-label="Forward a move"><svg viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></svg></button>
   </div>
  </nav>
- <div class="list" id="list" hidden><div class="list-in"><div class="list-h"><span>OPENINGS</span><button class="k" id="listX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="list-rows" id="rows"></div></div></div>
+ <div class="list" id="list" hidden><div class="list-in"><div class="list-h"><span class="op-side" id="side" data-on="w" role="group" aria-label="Side"><i aria-hidden="true"></i><button type="button" data-s="w" aria-pressed="true">WHITE</button><button type="button" data-s="b" aria-pressed="false">BLACK</button></span><button class="k" id="listX" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="list-rows" id="rows"></div></div></div>
 </div>
 <script src="vvv.js"></script>
 <script>{const v=VVV.mountVvv(document.body,{fit:"tall"});v.frame.append(document.getElementById("rs"));v.frame.style.overflow="hidden";}</script>
