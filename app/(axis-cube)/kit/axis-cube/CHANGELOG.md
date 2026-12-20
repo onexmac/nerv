@@ -128,7 +128,7 @@ Asked by Marcos, 20 Dec: "Can we use the cube os design style for a landing page
 - **INSTALL.** On Android, Chrome's own install dialog when Chrome has handed one over (from the app's manifest); installed, the landing goes. Anywhere else it unfolds three steps in the same sheet and stays pressed: on an iPhone Share, Add to Home Screen, open The Cubes from there, each with its pixel sign; on Android without the dialog, the ⋮ menu, Install app, open it from your apps. The steps are for the phone it's on, read from the device: no switch.
 - **Away.** PLAY IT HERE, a pull down, a slide right, a push past the end or Escape put it away, and it doesn't come up on its own again (`lib/axis-cube/install.js` keeps that it was seen); then What's New has its turn. In English and Spanish.
 - **Don't** offer a choice of phone where the phone can be read: the switch is a bench's, on a computer, in eva01 only. And don't put two keys side by side where one is the way in and the other the way past: PLAY IT HERE goes under INSTALL, dashed.
-- **Tested** in a browser on eva01 as an iPhone and as a computer: the sheet, the steps unfolding under a pressed INSTALL, PLAY IT HERE putting it away with What's New after it; the dashed key's corners against the frame's, cropped and enlarged. The Android dialog needs a real phone. No errors.
+- **Tested** in a browser on eva01 as an iPhone and as a computer: the sheet, the steps unfolding under a pressed INSTALL, PLAY IT HERE putting it away with What's New after it; the dashed key's corners against the frame's, cropped and enlarged. The Android dialog needs a real phone. No errors. ([#587](https://github.com/onexmac/nerv/pull/587))
 
 ## 4.7.5 · 2026-12-19 21:09
 
@@ -138,7 +138,7 @@ Asked by Marcos, 20 Dec: "It has to have the cubes cubo flipping and clacking". 
 
 - **Now.** Cubo has a flip (`lib/axis-cube/cubo.js`, flip()): a crouch, a jump that turns him once round on himself in twelve steps of 55 ms, as high as nine of his pixels, squeezed to a sliver edge-on and mirrored from behind halfway, a landing squash, and then two or three clacks. Where he's asked to (the landing), he flips by himself now and then among his clacks, and a tap on him flips him; a tap while he clacks waits for him to land.
 - **Don't** run the flip and a clack at once: they share the holder that leans and hops him.
-- **Tested** frame by frame on eva01 (the flip paused at every other step). No errors.
+- **Tested** frame by frame on eva01 (the flip paused at every other step). No errors. ([#587](https://github.com/onexmac/nerv/pull/587))
 
 ## 4.7.4 · 2026-12-17 13:35
 
