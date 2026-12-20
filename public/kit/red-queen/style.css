@@ -188,6 +188,13 @@ html:not([data-lab]) #eva{display:none}
  90%{translate:0 -2%;rotate:calc(var(--as)*-.15)}
  100%{translate:0 0;rotate:0deg;opacity:1}}
 @keyframes arrive-shade{0%,40%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
+.cell.depart .figure{animation:depart .52s var(--dd) cubic-bezier(.55,0,.75,.3) both}
+.cell.depart .shade,.cell.depart .hero-dot{animation:depart-shade .4s var(--dd) ease-in both}
+@keyframes depart{0%{translate:0 0;rotate:0deg}30%{translate:0 -14%;rotate:calc(var(--as)*-.4)}80%{opacity:1}100%{translate:var(--ax) calc(var(--ay) - 40%);rotate:var(--as);opacity:0}}
+@keyframes depart-shade{to{opacity:0;scale:.6}}
+#lesson{transition:opacity .28s ease}
+#lesson.out{opacity:0}
+@media(prefers-reduced-motion:reduce){.cell.depart .figure,.cell.depart .shade,.cell.depart .hero-dot{animation:none}#lesson{transition:none}}
 .cell.eaten .figure,.cell.eaten .shade{opacity:0;scale:.55;transition:opacity .16s .14s,scale .24s .08s cubic-bezier(.5,0,.8,.4)}
 
 /* a sprite: its foot (sprites.js: fx, fy) on the square's centre, sw squares wide, sr its height over its width */

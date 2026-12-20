@@ -976,7 +976,21 @@ $('eva').onclick=async()=>{
 // the key lights up inside as it is touched (style.css, rq-glare); a key pressed from the keyboard lights on its click
 const glare=()=>{const n=$('next');n.classList.remove('glare');void n.offsetWidth;n.classList.add('glare');clearTimeout(glare.t);glare.t=setTimeout(()=>n.classList.remove('glare'),680)};
 $('next').addEventListener('pointerdown',glare);
-$('next').onclick=e=>{if(!e.pointerType&&!$('next').classList.contains('glare'))glare();snd.key('open');if(lz&&index===lastDS){toDuel();return}open((index+1)%shown())};
+// a beat between the press and the next board (Marcos, 20 Dec: "I need some delay between button press and new lesson.
+// Something feels too immediate"): the glare runs, the words fade, the pieces lift and leave past the rim the way
+// they came in, then the next board gathers. One press only; a press while leaving does nothing.
+let leaving=false;
+function leave(then){
+ leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
+ const done=()=>{leaving=false;$('lesson').classList.remove('out');then()};
+ if(reduce.matches){setTimeout(done,260);return}
+ const bw=board.offsetWidth,bh=board.offsetHeight,cs=[...board.children].filter(c=>c.querySelector('.figure')&&!c.classList.contains('wall'));
+ cs.reverse().forEach((c,k)=>{const x=c.offsetLeft+c.offsetWidth/2-bw/2,y=c.offsetTop+c.offsetHeight/2-bh/2,l=Math.hypot(x,y)||1;
+  c.style.setProperty('--ax',x/l*bw*.75+'px');c.style.setProperty('--ay',y/l*bh*.75+'px');
+  c.style.setProperty('--dd',180+Math.min(k,4)*45+'ms');c.style.setProperty('--as',(k%2?1:-1)*7+'deg');c.classList.add('depart')});
+ setTimeout(()=>{for(const c of board.querySelectorAll('.depart'))c.classList.remove('depart');done()},180+Math.min(cs.length,5)*45+520);
+}
+$('next').onclick=e=>{if(leaving)return;if(!e.pointerType&&!$('next').classList.contains('glare'))glare();snd.key('open');if(lz&&index===lastDS){leave(toDuel);return}const to=(index+1)%shown();leave(()=>open(to))};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
 // back one move: yours and black's answer to it (Marcos, 17 Dec). In a lesson too (Marcos, 20 Dec: "How to should be
 // able to go back"): the frame the move was played in comes back with it, its words and where its reset goes, and a
