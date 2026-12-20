@@ -10,8 +10,29 @@ None yet. Found while building 0.1.0, so the next change doesn't repeat them:
 
 - **0.1.0** A grader that reads its own source flags itself: write the patterns it hunts so they never spell what they hunt (a secret's name split in two, a message that doesn't quote the call it warns about).
 - **0.1.0** A first run that fails is a list of debt, not a broken suite: read the lines that missed before trusting or changing a grader.
+- **0.1.5** Name the fonts in the stylesheet too (`--font-inter: "Inter"` and its two siblings): the portal sets them on `<html>`, the artifact doesn't, and a stack built on an unset variable falls all the way back to a serif.
 
 Open: none.
+
+## 0.1.6 · 2026-12-20 13:20
+
+**Claude:** The page now ends at the source: one tap at the bottom takes you to the tasks and the harness on GitHub.
+
+Asked by Marcos, 20 Dec: "At the end of the eval magi0s share a button that directs to GitHub Nerv evals"
+
+- A dark card closes the sheet, under Método: the green square with a code mark, "Las evals en GitHub", `onexmac/nerv · evals/ad` and the command that runs them, and the house arrow out. It opens https://github.com/onexmac/nerv/tree/main/evals/ad. Shipped in the same push as 0.1.5. ([#PRNUM](https://github.com/onexmac/nerv/pull/PRNUM))
+
+## 0.1.5 · 2026-12-20 13:20
+
+**Claude:** New paint and more room. The score is a sentence on the dark, the green is Adelante's, and every task got a card of its own to breathe in.
+
+Asked by Marcos, 20 Dec: "Roomy ui, and colors like the one that has a dark upper part but with #add010 as accent"
+
+- The head sits on the frame's warm charcoal (`#262523`): the name with a green dot, the build's commit in a pill, a greeting by the hour in Costa Rica, and the score as a 26 px sentence whose figures are green with a dotted green underline. Below it, the task count, the build time and the rails' percentage (green) with hairline icons.
+- Under the head, a warm light sheet (`#e9e6e0`) with 32 px top corners holds the sections: Rieles, Apps, Permisos, Método, each with its title on the left and its kind on the right, 48 px apart.
+- Every task and every app is a card (22 px corners, 16 px in): a 52 px square with the score (green when all pass, a red tint when some miss; a lock on the waiting permission tasks), the name, a line that names who fails, and the dots, one per app or per rail. The square's corners follow harmonics: 11 px, 16 px into a 22 px card.
+- A card opens under a hairline, as one element growing down. The permission tasks carry a green "Espera" tag.
+- The accent is `#add010` everywhere; green words on the light sheet use a deeper `#546600`, so they read. Shipped in the same push as 0.1.6. ([#PRNUM](https://github.com/onexmac/nerv/pull/PRNUM))
 
 ## 0.1.0 · 2026-12-20 13:01
 
