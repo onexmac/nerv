@@ -73,10 +73,10 @@ const chess=[
  {...base,key:'H1',name:'The rook',es:'La torre',goal:ix('c1'),warn:true,start:pos({b2:'R',c5:'b',d5:'b',a1:'*'},T02),par:8,worth:11,
   line:mv('b2-b5 b5-c5 c5-d5 a1-a3 a3-a4 a4-a5 a5-c3 c3-c1'),
   frames:[
-   {say:L('Red squares are watched: a black piece could take there. Both bishops watch your pawn’s way, one step or two. Your rook moves straight, any distance while the way is clear, never on a diagonal. How does it reach a bishop?','Las casillas rojas están vigiladas: ahí una pieza negra podría comer. Los dos alfiles vigilan el camino de tu peón, avance una o dos. Tu torre va derecho, tan lejos como el camino esté libre, nunca en diagonal. ¿Cómo llega a un alfil?'),
+   {say:L('Red squares are watched. Both bishops watch your pawn’s way. Your rook goes straight, never diagonally: how does it reach one?','Las casillas rojas están vigiladas. Los dos alfiles vigilan el camino de tu peón. Tu torre va derecho, nunca en diagonal: ¿cómo llega a uno?'),
     want:b=>(b.match(/b/g)||[]).length<2,only:(b,f)=>b[f]==='R',
     no:L('a2 and a3 are both watched: one step or two, your pawn is taken.','a2 y a3 están vigiladas: avance una o dos, se comen a tu peón.')},
-   {say:L('One bishop left. Take it too.','Queda un alfil. Comételo también.'),
+   {say:L('One bishop left. A rook goes as far as its way is clear: take it.','Queda un alfil. La torre llega tan lejos como su camino esté libre: comételo.'),
     want:b=>!b.includes('b'),only:(b,f)=>b[f]==='R',no:first('bishop','El alfil')},
    {say:L('The lane is clear. Crown and bring her home to c1.','El camino quedó libre. Coroná y traela a casa, a c1.'),safe:true},
   ]},
@@ -135,13 +135,15 @@ const chess=[
     no:by({R:L('A rook moves straight; c4 is on neither its row nor its file.','La torre va derecho; c4 no está ni en su fila ni en su columna.'),B:L('A bishop moves on its diagonals. Which one reaches c4?','El alfil va por sus diagonales. ¿Cuál llega a c4?')},first('knight','El caballo'))},
    {say:home,safe:true},
   ]},
- {...base,key:'H5',name:'The king',es:'El rey',goal:18,start:'.......bK.......*_._',par:6,worth:0,
-  line:[[8,9],[16,8],[8,4],[4,0],[0,2],[2,18]],also:[[[8,5],[16,8],[8,4],[4,0],[0,2],[2,18]]],
+ // the bishop that was here watched a1 from d4, the pawn's own pocket: harmless while black never moved in a lesson,
+ // taken now that black punishes (Marcos, 20 Dec); a knight on d2 watches b3 instead, so the king has a square to refuse
+ {...base,key:'H5',name:'The king',es:'El rey',goal:18,start:pos({a3:'K',d2:'n',a1:'*'},'b1 d1'),par:6,worth:0,
+  line:mv('a3-b4 a1-a3 a3-a4 a4-a5 a5-c5 c5-c1'),also:[mv('a3-b2 a1-a3 a3-a4 a4-a5 a5-c5 c5-c1')],
   frames:[
    {say:L('This is your king, the piece chess is played for. He steps one square, any way. Tap him.','Este es tu rey, la pieza por la que se juega al ajedrez. Da un paso, para cualquier lado. Tocalo.'),
     want:(b,c)=>c.selected===8,only:[],no:L('Tap the king first.','Primero tocá el rey.')},
    {say:L('He never steps onto a watched square. He stands in your pawn’s way: where can he go?','Nunca pisa una casilla vigilada. Está en el camino de tu peón: ¿adónde puede ir?'),
-    want:b=>b[8]!=='K',only:[[8,5],[8,9]],no:L('Off the a-file, or he still blocks your pawn.','Fuera de la columna a, o sigue tapando a tu peón.')},
+    want:b=>b[8]!=='K',only:mv('a3-b4 a3-b2'),no:L('Off the a-file, or he still blocks your pawn.','Fuera de la columna a, o sigue tapando a tu peón.')},
    {say:L('Now crown and bring her home to c1.','Ahora coroná y traela a casa, a c1.')},
   ]},
  {...base,key:'H11',name:'The jump',es:'El salto',goal:ix('b1'),start:pos({b5:'b',c3:'N',d4:'R',a1:'*'},T01),par:6,worth:11,
@@ -247,7 +249,7 @@ const redQueen=[
  {...base,key:'L0',name:'The red queen',es:'La reina roja',goal:17,start:'.....#...#...#..*.__',par:5,worth:0,
   line:[[16,8],[8,4],[4,0],[0,12],[12,17]],
   frames:[
-   {say:{en:'In Red Queen the pawn crowns into the red queen, and wins when she reaches the red square. Stones block the way: nothing stands on them, and only a knight jumps them. Crown your pawn.',es:'En Red Queen el peón corona en la reina roja, y gana cuando ella llega a la casilla roja. Las piedras cierran el paso: nada se para sobre ellas, y solo el caballo las salta. Coroná tu peón.'},
+   {say:{en:'Here the pawn crowns into the red queen, who wins on the red square. Nothing stands on a stone; a knight jumps it. Crown.',es:'Acá el peón corona en la reina roja, que gana en la casilla roja. En una piedra no se para nada; solo el caballo la salta. Coroná tu peón.'},
     want:crowned},
    {say:{en:'The b-file is shut. Find another way home.',es:'La columna b está cerrada. Buscá otro camino a casa.'}},
   ]},
@@ -313,9 +315,11 @@ const redQueen=[
  {...base,key:'L9',name:'Stars',es:'Estrellas',goal:17,start:'.......r.......R*.__',par:6,worth:10,
   line:[[15,7],[16,8],[8,4],[4,0],[0,5],[5,17]],
   frames:[
-   {say:L('Stars count what you keep and take (pawn 1, knight and bishop 3, rook 5, queen 9) and how few moves you use. Three stars: take everything, and win in six.','Las estrellas cuentan lo que guardás y comés (peón 1, caballo y alfil 3, torre 5, reina 9) y en cuántas jugadas. Tres estrellas: comé todo, y ganá en seis.')},
+   {say:L('Stars weigh what you take and keep (pawn 1, knight and bishop 3, rook 5, queen 9) and your moves. Three: take all in six.','Las estrellas pesan lo que comés y guardás (peón 1, caballo y alfil 3, torre 5, reina 9) y tus jugadas. Tres: comé todo en seis.')},
   ]},
- {...base,key:'R7',name:'Four moves',es:'Cuatro jugadas',goal:ix('b1'),start:pos({a1:'*',c3:'n',b5:'r'},T01),par:4,worth:5,
+ // the knight sat on c3, watching a4 and guarding the rook: the four-move line walked into both, unseen while black
+ // never moved in a lesson; on d3 it watches b4, b2 and c5, off the line but beside it
+ {...base,key:'R7',name:'Four moves',es:'Cuatro jugadas',goal:ix('b1'),start:pos({a1:'*',d3:'n',b5:'r'},T01),par:4,worth:5,
   line:mv('a1-a3 a3-a4 a4-b5 b5-b1'),
   frames:[
    {say:L('Three stars: win in four moves, and take what you can on the way.','Tres estrellas: ganá en cuatro jugadas, y comé lo que puedas en el camino.')},

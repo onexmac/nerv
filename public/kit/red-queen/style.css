@@ -76,9 +76,10 @@ html:not([data-lab]) #eva{display:none}
    ones (sprites.js gives their corners); they carry no picture of their own, only marks. */
 .board-shell{--s:min(calc(100vw - 24px),calc((100svh - 300px)*var(--tray-ar)),460px);position:relative;width:var(--s);aspect-ratio:var(--tray-ar)}
 /* How to play: a lesson's words sit under its label as a page of a book is printed, ink on the felt, no box; three
-   lines held open so a frame's new words never move the board. The tray steps down a little to give them room. One
+   lines, fixed, so a frame's new words never move the board (Marcos, 20 Dec: "02 text is making board glitch up": a
+   five-line frame grew the box and pushed the tray; every card is kept to three lines at a phone's width). The tray steps down a little to give them room. One
    element: a frame's words fade out and the next fade in, in place; a move turned down reads in italic crimson. */
-.say{display:none;margin:12px 6px 0;min-height:calc(3em * 1.36);font:400 17px/1.36 var(--serif);color:var(--ink);text-wrap:pretty;transition:opacity .17s ease}
+.say{display:none;margin:12px 6px 0;height:calc(3em * 1.36);font:400 17px/1.36 var(--serif);color:var(--ink);text-wrap:pretty;transition:opacity .17s ease}
 .rs.lesson .say{display:block}
 .say.swap{opacity:0}
 .say.no{font-style:italic;color:var(--crimson)}
@@ -154,11 +155,14 @@ html:not([data-lab]) #eva{display:none}
 .figure.pushed,.shade.pushed{transition:none}
 .cell.drop-target{box-shadow:inset 0 0 0 2px #fff2b1,inset 0 0 19px 3px #ffd67b88}
 .cell.drop-blocked{box-shadow:inset 0 0 0 2px #922c22c0,inset 0 0 18px #a928263c}
-.cell.threatened{box-shadow:inset 0 0 0 2px #ad3728b0,inset 0 0 17px #dc492474}
+.cell.threatened{box-shadow:inset 0 0 0 2px #ad3728b0,inset 0 0 17px #dc492474;background:#dc49241f}
+/* the piece a watch line comes from pulses as its line starts (game.js settled) */
+.cell.watcher{animation:watcher .7s ease-out}
+@keyframes watcher{0%{box-shadow:inset 0 0 0 0 #ad372800}30%{box-shadow:inset 0 0 0 3px #ad3728e0,inset 0 0 24px #dc4924a0}100%{box-shadow:inset 0 0 0 0 #ad372800}}
 /* a watch line growing out of its piece (game.js settled): each square lights in on a spring of its glow */
 .cell.threatened.grow{animation:watch-in .34s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes watch-in{from{box-shadow:inset 0 0 0 0 #ad372800,inset 0 0 0 #dc492400}55%{box-shadow:inset 0 0 0 3px #ad3728d0,inset 0 0 22px #dc492490}}
-@media(prefers-reduced-motion:reduce){.cell.threatened.grow{animation:none}}
+@media(prefers-reduced-motion:reduce){.cell.threatened.grow,.cell.watcher{animation:none}}
 /* marks lie on the squares, so they are drawn foreshortened like them (k is the camera's sine) */
 .cell.legal::after{content:"";position:absolute;left:50%;top:50%;width:15cqw;height:calc(15cqw*var(--k));translate:-50% -50%;border-radius:50%;
  background:#fae4ad;box-shadow:0 1px 1px #3a1f0e88;z-index:2;pointer-events:none}

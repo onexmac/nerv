@@ -1,7 +1,7 @@
 import {moves,apply,solved,reply,stuck,lost,attacked,attackLines,square,turn,rise} from './engine.js';
 import * as log from './log.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
-import {lessons,sets,refusal,kingNo} from './lessons.js';
+import {lessons,sets,kingNo} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
 import {blackAnswers} from './forced.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
@@ -143,9 +143,32 @@ function enter(k){
  lz.snap={state,count,took,gave,h:history.length};
 }
 function advance(){
- if(!lz||lz.done)return;
- while(lz.k<p.frames.length-1&&frame().want?.(state,{selected,looked:lz.looked}))enter(lz.k+1);
+ if(!lz||lz.done||lz.caught)return;
+ // a frame that only asks for a tap or a look is passed by a move made instead
+ const tapOnly=f=>Array.isArray(f.only)&&!f.only.length;
+ while(lz.k<p.frames.length-1&&(frame().want?.(state,{selected,looked:lz.looked})||tapOnly(frame())&&count>lz.snap.count))enter(lz.k+1);
  say();
+}
+// the mistake is punished by the board, not refused (Marcos, 20 Dec: "Review the learning lessons, they have to allow the
+// user to mess it up. There's the lesson."): a hero left where a black piece watches is taken by that piece, the card
+// says who watched which square, and the frame sets up again from where it began
+const MEN={b:['bishop','El alfil'],r:['rook','La torre'],n:['knight','El caballo'],q:['queen','La reina'],k:['king','El rey'],p:['pawn','El peón']};
+function punish(){
+ const lines=attackLines(state,p);
+ for(let h=0;h<state.length;h++){
+  const t=state[h];if(t!=='*'&&t!=='@'||!attacked(state,p,h))continue;
+  const line=lines.find(l=>l.squares.includes(h));if(!line)continue;
+  const f=line.from,b=state.slice(0,h)+state[f]+state.slice(h+1),nb=b.slice(0,f)+'.'+b.slice(f+1);
+  return {go:{b:nb,from:f,to:h,hero:true,quiet:false},by:state[f],at:f,on:h,hero:t};
+ }
+ return null;
+}
+function caught(pun){
+ const [en,es]=MEN[pun.by]||['piece','La pieza'],sq=square(pun.at,p),on=square(pun.on,p);
+ const who=pun.hero==='@'?['red queen','tu reina roja']:p.hero==='N'?['knight','tu caballo']:['pawn','tu peón'];
+ clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${sq} watched ${on}: it takes your ${who[0]}.`,`${es} de ${sq} vigilaba ${on}: se come ${who[1]}.`),true);
+ haptic([10,50,18]);snd.resign();
+ eatTimer=setTimeout(()=>{lz.caught=false;reload()},reduce.matches?1400:2400);
 }
 // a frame's scripted answer, as black would play it: only if it is still a move black has
 function scripted([f,to]){
@@ -251,11 +274,17 @@ const warned={state:null,lit:new Set(),timers:[]};
 function settled(){
  for(const t of warned.timers)clearTimeout(t);warned.timers=[];warned.lit=new Set();warned.state=null;
  if(!lz||!p.warn||history.length||lz.k)return;
- const b0=warned.state=state,step=reduce.matches?0:90;let at=reduce.matches?0:220;
+ // each line on its own, so it reads where it comes from (Marcos, 20 Dec: "the diagonal lines specially the one in
+ // black a square is not clear where is coming from, cascade more independently"): its piece's square pulses first,
+ // then the line runs out of it a square at a time, and only once it is down does the next one start
+ const b0=warned.state=state,step=reduce.matches?0:130,src=reduce.matches?0:260;let at=reduce.matches?0:260;
+ const mark=(q,cls,t)=>warned.timers.push(setTimeout(()=>{if(state!==b0)return;const c=board.children[q];if(!c)return;
+  if(cls==='watcher'){c.classList.remove('watcher');void c.offsetWidth;c.classList.add('watcher');setTimeout(()=>c.classList.remove('watcher'),700)}
+  else{warned.lit.add(q);c.classList.add('threatened','grow')}},t));
  for(const line of attackLines(state,p)){
-  line.squares.forEach((q,k)=>warned.timers.push(setTimeout(()=>{if(state!==b0)return;warned.lit.add(q);
-   const c=board.children[q];if(c){c.classList.add('threatened','grow')}},at+k*step)));
-  at+=reduce.matches?0:line.squares.length*step+170;
+  mark(line.from,'watcher',at);
+  line.squares.forEach((q,k)=>mark(q,'grow',at+src+k*step));
+  at+=reduce.matches?0:src+line.squares.length*step+380;
  }
 }
 // the pawn that reaches the far edge floats up, spins faster and faster, tilted like a top, into a blur, and comes out of
@@ -311,9 +340,9 @@ function unflood(){const fl=$('flood');fl.classList.remove('on','leave');fl.inne
 function attempt(from,to){
  // a king refused in a lesson says why: a castle the rules don't allow, or a step onto a watched square
  if(busy||solved(state,p)||!moves(state,p,from).includes(to)){const why=lz&&!busy&&kingNo(state,p,from,to);selected=-1;render();if(why)refuse(why);return false}
- // a lesson's frame may allow only some moves, or keep your hero off watched squares: any other is turned down in the
- // card's words
- if(lz){const no=refusal(frame(),state,p,from,to);if(no){selected=-1;render();refuse(no);return false}}
+ // a lesson turns no legal move down (Marcos, 20 Dec: "allow the user to fail by trying to move the pawn if they
+ // decide ... The board and the enemy pieces has to punish the mistake, not by blocking usability"): whatever you play
+ // is played, and a hero left on a watched square is taken (punish, below)
  clearTimeout(evaTimer);evaText='';
  if(!log.active())log.begin(index+1,state);
  history.push({state,count,took,gave,lz:lz&&{k:lz.k,snap:lz.snap}});
@@ -335,7 +364,8 @@ function attempt(from,to){
   resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);
  }else{
   // in a lesson black stays still, unless the frame scripts its answer
-  const answer=lz?()=>{const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
+  const answer=lz?()=>{const pun=punish();if(pun){busy=true;lz.caught=true;eatTimer=setTimeout(()=>eat(pun.go,()=>caught(pun)),reduce.matches?0:crowned?PROMOTE+320:420);return}
+   const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
    log.turn({n:count,you:yours,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:wait?120:crowned?PROMOTE+320:330)}else if(wait){busy=false;render();deadEnd()}};
   const wait=!ready();
