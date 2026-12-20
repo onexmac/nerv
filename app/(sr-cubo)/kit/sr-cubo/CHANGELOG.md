@@ -80,6 +80,10 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.2.0** The next truck's song comes in when the jingle ends, checked as "reached the end", never "short of it":
+  `shipped()` parks the beat right on the jingle's end, so a check for "before the end" never fired and every truck
+  kept truck 1's song ("Why it isn't changing songs between trucks?"). Test a song change by reading what plays
+  after a ship, not by listening for the jingle.
 - **1.1.5** Every word the game shows goes through `say` (lang.ts) by way of pixText: a new line gets its Spanish in
   the list, never a check for the language at the call. A Spanish capital is drawn whole with its accent above,
   never squeezed ("mi hablo o I'm a gringo").
@@ -94,6 +98,25 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.2.2 · 2026-12-19 20:09
+
+**Claude:** Try to ship short of the order and the package shakes its head at you, then every cube of that colour in the warehouse joins in, row by row. Peer pressure, in pixels.
+
+Asked by Marcos, 20 Dec: "when user tries to ship and haven met the quota that package shakes and it cascaded done to all of the same color the shake and then again the package next to the truck".
+
+- Ship tried with the order slip not met: the missing packages on the slip by the truck shake; then the shake runs down the warehouse through every cube of those colours, row by row from the top, left to right in a row; then the packages shake once more. The "THE ORDER ISN'T IN" box still shows over the truck.
+- It's the same little shake a cubo gives when it doesn't fit the truck.
+
+## 1.2.0 · 2026-12-19 20:09
+
+**Claude:** Every truck has had its own song since the music went in. You just never heard any but the first. Fixed: they now actually play.
+
+Reported by Marcos, 20 Dec: "Why it isn't changing songs between trucks?"
+
+- Cause: after the cargo-sent jingle the player was to swap in the next truck's song when its beat clock passed the jingle's end, but the ship had parked the clock right on that end, so the check ("still before the end?") was never true and the swap never came. Truck 1's song played on every truck.
+- Now the swap happens on reaching the jingle's end: the jingle, then truck n's own song from its top, its own tempo and key. Checked in a browser: after a ship the player reports song 2, then 3.
+- Don't: wait for a clock to be short of a mark it was set exactly to.
 
 ## 1.1.9 · 2026-12-19 19:57
 
