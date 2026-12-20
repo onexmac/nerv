@@ -523,7 +523,7 @@ def build_board(th, pawn_cols, goal_col):
     tray.modifiers.new('Normals', 'WEIGHTED_NORMAL')
     if SCANS and WIN:
         ma = scanwood(f'Light squares {th}', *WIN_SCAN[th]['a']); mb = scanwood(f'Dark squares {th}', *WIN_SCAN[th]['b']); mr = scanwood(f'Red square {th}', *SCAN[th]['red'])
-        x, y = sq_center(FR, goal_col); objs.append(lamp(mr, th, x, y))
+        if goal_col is not None: x, y = sq_center(FR, goal_col); objs.append(lamp(mr, th, x, y))
     elif SCANS:
         ma = scanwood(f'Light squares {th}', *SCAN[th]['a']); mb = scanwood(f'Dark squares {th}', *SCAN[th]['b']); mr = scanwood(f'Red square {th}', *SCAN[th]['red'])
     else:
@@ -576,7 +576,7 @@ if 'layers' in WHAT:
     os.makedirs(os.path.join(OUT, 'layers'), exist_ok=True)
     for th in [t for t in THEMES if t in os.environ.get('RS_THEMES', 'light dark').split()]:
         for key in os.environ.get('RS_KEYS', '30').split():
-            objs, cutters = build_board(th, [int(c) for c in key[:-1]], int(key[-1])); card = glow_card(th); chome = card.location.copy()
+            objs, cutters = build_board(th, [int(c) for c in key[:-1]], None if key[-1] == 'x' else int(key[-1])); card = glow_card(th); chome = card.location.copy()
             frame((0, -.25, -.1), 1120, 1290)
             def shot(name):
                 if os.environ.get('RS_SHOTS') and name not in os.environ['RS_SHOTS'].split(): return

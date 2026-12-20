@@ -4,7 +4,7 @@
 // themes of four puzzles and a mix of four, each chapter harder than the last (forced: the moves white needs against
 // black's best defence). A theme is a set of pieces and a thing the best line must do.
 // Pieces: white R B N Q, black r b n q, '#' stones, and rising blocks (rise: how many; a puzzle with blocks has no black).
-import {attackLines, attacked, apply} from '../../../public/kit/red-queen/engine.js';
+import {attackLines, attacked, apply, whiteSees} from '../../../public/kit/red-queen/engine.js';
 const P = {n: 4, rows: 5, hero: 'P', forward: [0, -1]};
 // The ramp, moved up a step (Marcos, 19 Dec: "The first puzzle is perfect. After that in kinder let's crank up a bit the
 // difficulty ... second one adds white pieces and a jumping block, third white pieces and an enemy. Then the real kinder
@@ -25,7 +25,13 @@ export const CHAPTERS = [
   {name: 'Hunters', es: 'Cazadores', F: [12, 17], D: 28.5},
   {name: 'Gridlock', es: 'Embotellamiento', F: [12, 18], D: 29.5},
   {name: 'Grandmaster', es: 'Gran maestro', F: [14, 20], D: 28.5},
-  {name: 'Bobby Fischer', es: 'Bobby Fischer', F: [13, 22], D: 33, secret: true},
+  // the secret sets, one after another, each opening once the one before has every star (Marcos, 20 Dec: "Let's have
+  // this secret sets: Capablanca, Kasparov, Magnus, Bobby. In this order, Bobby is last ... Bobby the hardest"): each
+  // master's way of playing, in four themes and a mix
+  {name: 'Capablanca', es: 'Capablanca', F: [13, 20], D: 30, secret: true},
+  {name: 'Kasparov', es: 'Kasparov', F: [13, 21], D: 31, secret: true},
+  {name: 'Magnus', es: 'Magnus', F: [14, 22], D: 32, secret: true},
+  {name: 'Bobby Fischer', es: 'Bobby Fischer', F: [14, 24], D: 34, secret: true},
 ];
 // the best line's facts (line: [from, to] moves, boards: the board before each move and after the last)
 const by = (r, f) => r.line.filter(([a, b], k) => f(r.boards[k][a], r.boards[k][b], a, b, k));
@@ -51,6 +57,17 @@ export const has = {
   pawnGiven: r => {const c = b => [...b].filter(t => t === '*' || t === '@').length; return c(r.boards[0]) - c(r.boards.at(-1)) >= 2},
   // squeezed: black can only wait, twice or more, while white closes in (the 1971 Candidates, 6–0 and 6–0)
   squeeze: r => r.line.filter(([a, b], k) => r.boards[k + 1] === apply(r.boards[k], a, b, P)).length >= 2,
+  // the masters' sets (20 Dec)
+  // Capablanca: trade down into the win (the line takes and gives); every turn one winning move and no other
+  simplify: r => r.take >= 1 && r.lose >= 1,
+  onlyMove: r => (r.only || 0) >= r.forced * .75,
+  // Kasparov: the king driven across the board (Kasparov–Topalov, Wijk aan Zee 1999), the initiative (every move of yours
+  // leaves a black piece under fire), a rook given for a lesser piece
+  kingRuns: (r, k) => {let n = 0; for (let i = 1; i < r.boards.length; i++) if (r.boards[i].indexOf('k') !== r.boards[i - 1].indexOf('k') && r.boards[i].includes('k')) n++; return n >= k},
+  initiative: r => {const hot = r.line.filter(([a, b], k) => {const nb = apply(r.boards[k], a, b, P); return [...nb].some((t, i) => /[nbrqk]/.test(t) && whiteSees(nb, P, i))}).length; return hot >= r.line.length * .8},
+  exchangeSac: r => {const c = (b, re) => [...b].filter(t => re.test(t)).length, f = r.boards[0], l = r.boards.at(-1); return c(f, /R/) > c(l, /R/) && c(f, /[nb]/) > c(l, /[nb]/)},
+  // Magnus: the king hunt won by a pawn that crowns on the way
+  crowned: r => !r.boards[0].includes('@') && r.boards.some(b => b.includes('@')),
   hanging: r => attackLines(r.boards[0], P).some(l => /[RBNQ]/.test(r.boards[0][l.squares.at(-1)])),
 };
 const W = (...a) => a, none = [];
@@ -135,10 +152,26 @@ export const THEMES = [
   // Bobby Fischer: the secret chapter, open once every puzzle before it has three stars. Grandmaster's boards, more of
   // them at stake and fewer ways through; each also draws on the Grandmaster theme it grows from (from), and
   // chooses before Grandmaster does, so the secret twenty are the hardest in the box.
-  {id: 'game-of-the-century', king: true, material: true, name: 'Game of the century', es: 'La partida del siglo', ch: 10, w: () => ['*', 'Q', ...pick([['N'], ['B'], ['R'], ['N', 'B'], ['R', 'N']])], b: () => ['k', ...pick([['r'], ['q'], ['r', 'n'], ['q', 'b'], ['r', 'b']])], stones: [2, 5], ok: r => has.queenGiven(r)},   // the king's hunt (20 Dec): the queen given and the crimson king taken, as Byrne–Fischer ended
-  {id: 'reykjavik', from: 'three-heirs', name: 'Reykjavík', es: 'Reikiavik', ch: 10, material: true, ledges: 3, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['Q']]), b: () => pick([['r', 'n'], ['q'], ['b', 'n'], ['r', 'b']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.pawnGiven(r)},
-  {id: 'brilliancy', from: 'crowded-court', name: 'Brilliancy', es: 'Brillantez', ch: 10, material: true, w: () => pick([['R', 'N', 'B'], ['Q', 'N'], ['R', 'N', 'N'], ['Q', 'R']]), b: () => pick([['q', 'n'], ['q', 'b'], ['r', 'b', 'n'], ['q', 'r']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.offer(r) && r.only >= r.forced * .4},   // .6 found none against the new black (20 Dec): one notch down,
-  {id: 'candidates', from: 'two-heirs', name: 'Candidates', es: 'Candidatos', ch: 10, material: true, ledges: 2, w: () => pick([['R', 'N'], ['Q'], ['N', 'B'], ['R', 'B'], ['R', 'N', 'B']]), b: () => pick([['q'], ['r', 'n'], ['b', 'n'], ['q', 'n'], ['r', 'b']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.squeeze(r)},
+  // Capablanca: clarity
+  {id: 'simplify', from: 'two-heirs', material: true, name: 'Simplify', es: 'Simplificar', ch: 10, w: () => pick([['R', 'N'], ['R', 'B'], ['N', 'B'], ['R', 'R'], ['R', 'N', 'B']]), b: () => pick([['r'], ['n'], ['b'], ['r', 'n'], ['b', 'n']]), stones: [2, 5], ok: r => has.simplify(r)},
+  {id: 'only-move', from: 'royal-guard', name: 'Only move', es: 'Jugada única', ch: 10, w: () => pick([['R'], ['N'], ['B'], ['R', 'N'], ['N', 'B']]), b: () => pick([['r'], ['n'], ['b']]), stones: [2, 5], ok: r => has.onlyMove(r)},
+  {id: 'rook-ending', from: 'two-rooks', name: 'Rook ending', es: 'Final de torres', ch: 10, w: () => pick([['R'], ['R', 'R']]), b: () => ['r'], stones: [2, 5], ok: r => r.forced >= 5},
+  {id: 'clean-mate', king: true, name: 'The clean mate', es: 'El mate limpio', ch: 10, w: () => ['*', ...pick([['R'], ['N'], ['B'], ['R', 'N']])], b: () => ['k', ...pick([[], ['n'], ['b']])], stones: [2, 5], ok: r => r.forced >= 5},
+  // Kasparov: attack
+  {id: 'topalov-hunt', king: true, name: "Topalov's hunt", es: 'La cacería de Topalov', ch: 11, w: () => [...pick([['*'], ['*', '*']]), ...pick([['R', 'N'], ['R', 'B'], ['R', 'R'], ['Q', 'R'], ['R', 'N', 'B']])], b: () => ['k', ...pick([['r'], ['n'], ['b'], ['r', 'n']])], stones: [2, 5], ok: r => has.kingRuns(r, 3)},
+  {id: 'initiative', from: 'royal-guard', material: true, name: 'Initiative', es: 'Iniciativa', ch: 11, w: () => pick([['R', 'N'], ['Q', 'N'], ['R', 'B'], ['N', 'B'], ['Q', 'R']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b'], ['q', 'n']]), stones: [2, 5], ok: r => has.initiative(r)},
+  {id: 'exchange-sac', from: 'poisoned-rook', material: true, name: 'Exchange sacrifice', es: 'Sacrificio de calidad', ch: 11, w: () => pick([['R', 'N'], ['R', 'B'], ['R', 'R', 'N'], ['R', 'N', 'B']]), b: () => pick([['n'], ['b'], ['b', 'n'], ['n', 'n'], ['r', 'n']]), stones: [2, 5], ok: r => has.exchangeSac(r)},
+  {id: 'deep-blue', from: 'royal-guard', name: 'Deep Blue', es: 'Deep Blue', ch: 11, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['Q', 'N']]), b: () => pick([['r', 'n'], ['b', 'n'], ['q'], ['r', 'b']]), stones: [3, 6], ok: r => r.forced >= 14},
+  // Magnus: the squeeze
+  {id: 'zugzwang', from: 'candidates', name: 'Zugzwang', es: 'Zugzwang', ch: 12, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['N', 'N']]), b: () => pick([['r'], ['n'], ['b'], ['r', 'n'], ['b', 'n']]), stones: [2, 5], ok: r => has.squeeze(r)},
+  {id: 'grind', from: 'two-heirs', material: true, name: 'The grind', es: 'La molienda', ch: 12, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['R', 'N', 'B']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b'], ['n']]), stones: [2, 5], ok: r => r.forced >= 12 && has.stake(r, 1)},
+  {id: 'king-walk', king: true, name: 'King walk', es: 'Paseo del rey', ch: 12, w: () => [...pick([['*'], ['*', '*']]), ...pick([['N'], ['B'], ['R'], ['N', 'B']])], b: () => ['k', ...pick([['n'], ['b'], ['r']])], stones: [2, 5], ok: r => has.crowned(r)},
+  {id: 'break-the-wall', from: 'gauntlet', name: 'Break the wall', es: 'Romper el muro', ch: 12, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['N', 'N'], ['R', 'R']]), b: () => pick([['r', 'n'], ['b', 'n'], ['r', 'b']]), stones: [5, 7], fixed: true, ok: r => r.forced >= 8},
+  // Bobby: the hardest
+  {id: 'game-of-the-century', king: true, material: true, name: 'Game of the century', es: 'La partida del siglo', ch: 13, w: () => ['*', 'Q', ...pick([['N'], ['B'], ['R'], ['N', 'B'], ['R', 'N']])], b: () => ['k', ...pick([['r'], ['q'], ['r', 'n'], ['q', 'b'], ['r', 'b']])], stones: [2, 5], ok: r => has.queenGiven(r)},   // the king's hunt (20 Dec): the queen given and the crimson king taken, as Byrne–Fischer ended
+  {id: 'reykjavik', from: 'three-heirs', name: 'Reykjavík', es: 'Reikiavik', ch: 13, material: true, ledges: 3, w: () => pick([['R', 'N'], ['N', 'B'], ['R', 'B'], ['Q']]), b: () => pick([['r', 'n'], ['q'], ['b', 'n'], ['r', 'b']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.pawnGiven(r)},
+  {id: 'brilliancy', from: 'crowded-court', name: 'Brilliancy', es: 'Brillantez', ch: 13, material: true, w: () => pick([['R', 'N', 'B'], ['Q', 'N'], ['R', 'N', 'N'], ['Q', 'R']]), b: () => pick([['q', 'n'], ['q', 'b'], ['r', 'b', 'n'], ['q', 'r']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.offer(r) && r.only >= r.forced * .4},   // .6 found none against the new black (20 Dec): one notch down,
+  {id: 'candidates', from: 'two-heirs', name: 'Candidates', es: 'Candidatos', ch: 13, material: true, ledges: 2, w: () => pick([['R', 'N'], ['Q'], ['N', 'B'], ['R', 'B'], ['R', 'N', 'B']]), b: () => pick([['q'], ['r', 'n'], ['b', 'n'], ['q', 'n'], ['r', 'b']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.takeAll(r, [...r.boards[0]].filter(t => /[nbrq]/.test(t)).length)},   // the 1971 Candidates, 6–0 and 6–0: every black piece taken (20 Dec; the squeeze went to Magnus)
 ];
 export function pick(a) {return a[Math.random() * a.length | 0]}
 // From the fourth chapter on, black's games get big fast: every puzzle's whole game is solved on the phone as it opens
@@ -147,7 +180,7 @@ for (const t of THEMES) if (t.ch >= 3 && t.ch < 9 && t.b !== none && !t.fixed) t
 // Grandmaster's and Fischer's crowds are gridlocks: stones fill what the pieces leave, which keeps black's game small
 // enough to solve on the phone (their games may be bigger than the rest: the phone works out the next puzzle's while
 // you play this one)
-for (const t of THEMES) if (t.ch >= 9 && !t.king) {t.stones = [3, 6]; t.cap = 3e5}
+for (const t of THEMES) if (t.ch >= 9 && !t.king && !t.fixed) {t.stones = [3, 6]; t.cap = 3e5}
 // what a theme allows, sampled from its picks: the pieces each side may have, how many, and the ones it always has (the
 // queen of Royal guard, the two rooks of Two rooks)
 export function spec(T) {

@@ -608,7 +608,10 @@ function shelf(){
 const TALL='rnqb'+'pppp'+'....'.repeat(5)+'PPPP'+'RNQB';
 function duelTile(){
  const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=TALL[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"></i>`)}
- return `<div class="cut" aria-hidden="true"></div><button class="tile duel-tile" type="button" data-duel><span class="mini wide"><span class="mini-grid">${cells.join('')}</span></span><b><span>Red Chess</span><small data-t="Two players">${t('Two players')}</small></b></button>`;
+ // its name as big as a set's, beside the line (Marcos, 20 Dec: "have a bigger title like the sets next to the line break
+ // for the game. It won't say two players, just red chess"); the board in the middle of its row and, at its right, the
+ // book of its rules and openings (rulebook.js)
+ return `<div class="chap duel-h"><b>Red Chess</b><i></i></div><button class="tile duel-tile" type="button" data-duel aria-label="Red Chess"><span class="mini wide"><span class="mini-grid">${cells.join('')}</span></span></button><button class="tile book-tile" type="button" data-book aria-label="${t('Rules and openings')}"><span class="rq-book" aria-hidden="true"><i class="bk-pages"></i><i class="bk-cover"><i class="bk-queen"></i><i class="bk-rule"></i></i></span></button>`;
 }
 function tileFor(q,i,bm=false){{
   const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
@@ -740,7 +743,7 @@ function setMark(i,on){
  if(i===index){$('mark').setAttribute('aria-pressed',on);$('mark').classList.remove('pop');void $('mark').offsetWidth;$('mark').classList.add('pop')}
 }
 let tucking=null;const untuck=()=>{clearTimeout(holdT);if(tucking){for(const x of $('box').querySelectorAll(`.tile[data-l="${tucking}"]`))x.classList.remove('tuck');tucking=null}};
-$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-duel'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
+$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-duel')||t.hasAttribute('data-book'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
  // a kept one starts to tuck its ribbon in as the press begins
  if(saved.marks[+t.dataset.l]){tucking=t.dataset.l;t.classList.add('tuck')}
  holdT=setTimeout(()=>{
@@ -758,6 +761,7 @@ $('box').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preve
 $('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;
  if(held){held=false;return}
  if(t.hasAttribute('data-duel')){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
+ if(t.hasAttribute('data-book')){document.dispatchEvent(new CustomEvent('rq-book',{detail:t}));return}
  fromBm=t.classList.contains('bm');
  // a locked one shakes no, a small wobble on a spring, and stays shut
  if(t.classList.contains('locked')&&!lab()){t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');haptic([8,60,8]);snd.key('nope');return}

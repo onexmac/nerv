@@ -77,8 +77,9 @@ const cellAt = (x, y) => {const e = document.elementFromPoint(x, y)?.closest?.('
 boardEl.addEventListener('pointerdown', e => {
   if (e.button > 0 || g) return;
   const c = e.target.closest('.cell'); if (!c) return;
-  if (!canTouch()) {if (moved && !over && !promo) nudge(true); return}
   const i = +c.dataset.i;
+  if (!canTouch()) {if (moved && !over && !promo && !busy && !paused && !asking) {flash(); nudge(true); if (S.b[i] !== '.') wave(i)} return}
+  if (S.b[i] !== '.' && !mine(i) && sel < 0) {wave(i); haptic([6, 40, 6]); return}
   if (mine(i)) {g = {from: i, x0: e.clientX, y0: e.clientY, id: e.pointerId, el: els.get(ids[i])}; boardEl.setPointerCapture?.(e.pointerId)}
   else if (sel >= 0) g = {tapTo: i, id: e.pointerId};
 });
@@ -181,6 +182,7 @@ function paintClocks(all = false) {
     bar.classList.toggle('low', started && clocks[side] < 10e3);
   }
   duel.classList.toggle('idle', !started);
+  for (const [side, bar] of Object.entries(bars)) bar.classList.toggle('on', started && !paused && !over && side === mover);
 }
 function tick(now) {
   requestAnimationFrame(tick);
@@ -193,6 +195,23 @@ function tick(now) {
   paintClocks();
 }
 requestAnimationFrame(t0 => {lastTick = t0; tick(t0)});
+// a piece touched when it can't be moved shakes, and the shake runs out from it to its neighbours as a ripple, nearest
+// first, as far as four squares away, fainter as it goes (Marcos, 20 Dec: "If player tries to grab a piece the timer
+// flashes and the pieces shake (the shake happens like a wave starting from the one player touched and then it propagates
+// to the closest one to its square up to four squares)")
+function wave(from) {
+  const fr = (from / W) | 0, fc = from % W, now = performance.now();
+  for (const [id, el] of els) {
+    const i = +el.dataset.i, d = Math.max(Math.abs(((i / W) | 0) - fr), Math.abs(i % W - fc));
+    if (d > 4) continue;
+    el.dataset.shake = now + d * 70; el.dataset.amp = (1 - d * .17).toFixed(2);
+    // without the 3D board, the sprite rocks the same way
+    el.classList.remove('shake'); el.style.setProperty('--sd', d * 70 + 'ms'); el.style.setProperty('--sa', 1 - d * .17); void el.offsetWidth; el.classList.add('shake');
+  }
+  snd.key?.('nope');
+}
+// the running clock flashes once: it is what the hand should go to
+function flash() {const k = bars[mover]?.querySelector('.d-clock'); if (!k) return; k.classList.remove('flash'); void k.offsetWidth; k.classList.add('flash'); k.addEventListener('animationend', () => k.classList.remove('flash'), {once: true}); haptic([8, 50, 8])}
 function nudge(on) {for (const b of Object.values(bars)) b.classList.toggle('nudge', on && moved && !over && b.dataset.side === mover)}
 
 // the clock key: done with the move, hand the phone's other end the game; before the game a long press sets the time
@@ -278,14 +297,16 @@ function turnTo(side) {
 }
 // overhead, the tray is seen without its tilt: its squares as deep as they are wide (1 / sin 52°, 27% deeper), its pieces
 // down to their tops; there its picture turns to the other side, where the turn can't be seen
+const deep = () => document.documentElement.classList.contains('duel3d');
 function setTurn(v, squash = 1, dip = 1, over = 0) {
+  if (deep()) {squash = 1; dip = 1; over = 0}   // in 3D the camera turns over the top: nothing is scaled
   duel.style.setProperty('--turn', v); duel.style.setProperty('--squash', squash); duel.style.setProperty('--dip', dip); duel.style.setProperty('--tall', 1 + .27 * over);
 }
 
 // ---------- in from its tile, and back: the same board, lying on its side in the box, grows into its place and turns
 // upright, tipping from straight above down to the angle it is played at; going back, the same way home ----------
 const E = 52 * Math.PI / 180;
-let tile = null;
+let tile = null, tip = 0;
 function fit() {
   const ar = parseFloat(tall.css['tray-ar']), w = Math.min(stage.clientWidth - 8, stage.clientHeight * ar, 460);
   shell.style.width = Math.max(120, w) + 'px'; stage.style.setProperty('--sqw', Math.max(120, w) * parseFloat(tall.css.fw) / 400 + 'px');
@@ -299,7 +320,8 @@ function fly(toTile) {
   const s0 = mh / A.width;   // lying on its side in the box, the tray's width is the tile's height
   const at = s => {const m = spring(s); return toTile ? {p: m, op: 1 - sstep(T - .36, T - .06, s), mop: sstep(T - .42, T - .12, s)} : {p: 1 - m, op: sstep(0, .3, s), mop: 1 - sstep(0, .3, s)}};
   const put = s => {
-    const f = at(s), a = E + f.p * (Math.PI / 2 - E), k = 1 + (s0 - 1) * f.p, tipY = Math.sin(a) / Math.sin(E);
+    const f = at(s), a = E + f.p * (Math.PI / 2 - E), k = 1 + (s0 - 1) * f.p, tipY = deep() ? 1 : Math.sin(a) / Math.sin(E);
+    tip = f.p;   // the 3D board tips its camera from overhead (the tile) down to the play angle
     shell.style.transform = `translate(${dx * f.p}px,${dy * f.p}px) rotate(${90 * f.p}deg) scale(${k},${k * tipY})`; shell.style.opacity = f.op;
     // the tile's drawing rides on the board: turned with it, as wide as it is deep, its depth shortened by the tip
     const q = 1 - f.p, depth = A.width / .4875 * Math.sin(a), sxx = 1 + (depth / mw - 1) * q, syy = 1 + (A.width / mh - 1) * q;
@@ -310,7 +332,7 @@ function fly(toTile) {
     let t0 = null;
     const step = now => {t0 ??= now; const s = (now - t0) / 1000; put(Math.min(s, T)); if (s < T) requestAnimationFrame(step); else {
       shell.style.transform = ''; shell.style.opacity = ''; shell.style.transition = ''; mini.style.transform = ''; mini.style.opacity = ''; mini.style.transition = '';
-      duel.classList.remove('flying'); tile.classList.remove('hold'); res()}};
+      tip = 0; duel.classList.remove('flying'); tile.classList.remove('hold'); res()}};
     requestAnimationFrame(() => requestAnimationFrame(step));
   });
 }
@@ -337,5 +359,5 @@ async function leave() {
   duel.hidden = true; busy = false; over = null; started = false;
 }
 // for the bench: read the game, or lay a position to try (a promotion, an ending)
-window.__rqDuel = {get S() {return S}, get mover() {return mover}, get view() {return view},
+window.__rqDuel = {get S() {return S}, get mover() {return mover}, get view() {return view}, get tip() {return tip},
   set(b, eaten = {w: '', b: ''}, side = 'w') {S = {...initial(), b, eaten, side, seen: {}}; mover = side; moved = false; sel = -1; clearTimeout(nudgeT); for (const x of Object.values(bars)) x.classList.remove('nudge'); ids.fill(0); els.clear(); men.textContent = ''; [...b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)}); marks()}};

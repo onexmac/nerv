@@ -16,6 +16,7 @@ import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import {RectAreaLightUniformsLib} from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 // ---- loading: every asset is counted, and the loading screen lifts only on a board that is all there (Marcos, 17
 // Dec: "Assets must be in place after loading"): the models, every scan of wood, the room, each tray's renders
@@ -179,12 +180,15 @@ function wood(n, tint, o = {}) {
 const THEMES = {
   light: {frame: ['teak_veneer', [1.21, 1.28, 1.84]],   // the block in the tray's own colour (Marcos, 17 Dec: "the wooden block should match the color of the board")
           red: ['sapele_veneer_02', [.95, .2, .14]], box: ['white_maple_veneer', [.93, .76, .5]], ebony: ['flamed_black_veneer', [.2, .19, .21]],
-          crimson: ['sapele_veneer_02', [.85, .12, .1]], sun: 3.4, sky: .45, shade: [.05, .08, .16], shadeA: .32,   // a shadow in the sun is the sky's blue, and light (Marcos, 17 Dec: "Shadows are too strong")
+          crimson: ['sapele_veneer_02', [.85, .12, .1]], garnet: ['sapele_veneer_02', [.36, .035, .045]],
+          // Red Chess's tray (tall.js): its squares the render's, cherry stained to birch gold and figured rosewood
+          sqA: ['cherry_veneer', [1.04, .78, .52]], sqB: ['rosewood_veneer1', [.95, .55, .42]], sun: 3.4, sky: .45, shade: [.05, .08, .16], shadeA: .32,   // a shadow in the sun is the sky's blue, and light (Marcos, 17 Dec: "Shadows are too strong")
           // in the sun (Marcos, 17 Dec: "It feels too sunset ... I want it to feel for the light version more like in the sun")
           sunC: 0xfffaf2, skyC: 0xcfe0ff, groundC: 0x9a7650},
   dark: {frame: ['teak_veneer:dye', [.169, .218, .333]],
          red: ['sapele_veneer_02', [.85, .2, .16]], box: ['white_maple_veneer', [1.0, .84, .58]], ebony: ['flamed_black_veneer', [.4, .4, .46]],
-         crimson: ['sapele_veneer_02', [1.0, .2, .16]], sun: 2.8, sky: .1, shade: [.01, .02, .05], shadeA: .42,
+         crimson: ['sapele_veneer_02', [1.0, .2, .16]], garnet: ['sapele_veneer_02', [.5, .06, .07]],
+         sqA: ['cherry_veneer:dye', [.36, .5, .8]], sqB: ['rosewood_veneer1:dye', [.17, .24, .42]], sun: 2.8, sky: .1, shade: [.01, .02, .05], shadeA: .42,
          sunC: 0xfff1e0, skyC: 0xfff4e6, groundC: 0x3a2a1c},
 };
 let mats = null;
@@ -224,8 +228,10 @@ function facing(m) {
 }
 function dress() {
   const t = THEMES[dark.matches ? 'dark' : 'light'];
-  const m = k => wood(t[k][0], t[k][1], k === 'box' || k === 'ebony' || k === 'crimson' ? {rough: .48, coat: .7, coatRough: .22, relief: .3, env: .4} : {relief: .3});   // the block's grain quieter (Marcos, 17 Dec: "The veta wood is too visible")
-  mats = {block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: underlit(m('crimson')),
+  const m = k => wood(t[k][0], t[k][1], k === 'box' || k === 'ebony' || k === 'crimson' || k === 'garnet' ? {rough: .48, coat: .7, coatRough: .22, relief: .3, env: .4} : {relief: .3});   // the block's grain quieter (Marcos, 17 Dec: "The veta wood is too visible")
+  mats = {block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: underlit(m('crimson')), garnet: underlit(m('garnet')),
+    frame: m('frame'), sqA: m('sqA'), sqB: m('sqB'),
+    floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
     lifted: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)}))};
   sun.color.set(t.sunC); sky.color.set(t.skyC); sky.groundColor.set(t.groundC);
@@ -368,7 +374,7 @@ function paint() {
   for (const p of live.values()) p.obj.traverse(o => {if (o.isMesh) o.material = o.userData.body ? mats[p.body] : mats[p.accent]});
 }
 const kinds = {}; let blockModel = null;
-const ready = Promise.all([...'prbnq'].map(k => load(`models/piece-${k}.glb`).then(s => {
+const ready = Promise.all([...'prbnqk'].map(k => load(`models/piece-${k}.glb`).then(s => {
   s.traverse(o => {if (o.isMesh) {turnedUV(o.geometry); o.userData.body = o.material.name === 'Body'}}); kinds[k] = s;
 })).concat(load('models/block.glb').then(s => {s.traverse(o => {if (o.isMesh) {o.userData.body = true; boxUV(o.geometry, q('bk', .4), [o.scale.x, o.scale.y, o.scale.z])}}); blockModel = s})));
 
@@ -540,6 +546,7 @@ let booted = false;
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (booted && duelOn()) {lean(dt); duelTick(now, dt); return}
   if (!booted || !tray || !frameCamera(now)) return;
   lean(dt);
   sig = `${scale.toFixed(3)},${origin[0].toFixed(1)},${origin[1].toFixed(1)},${Math.round(tilt.x * 160)},${Math.round(tilt.y * 160)},${tip.toFixed(4)};`;   // a sensor's tremor below a step redraws nothing
@@ -682,7 +689,7 @@ function draw() {
   for (const m of [...tw, mats.lifted]) m.colorWrite = true;
 }
 
-dark.addEventListener('change', () => {dress(); roomEnv(); paint(); relight(); dirty = 6});
+dark.addEventListener('change', () => {dress(); roomEnv(); paint(); relight(); duelPaint(); dirty = 6});
 document.addEventListener('tray', e => setTray(e.detail));
 track('fonts', document.fonts?.ready ?? Promise.resolve());
 for (const k of TRAYS) track(`tray-${k}`, load(`models/tray-${k}.glb`).then(s => (s.traverse(o => {if (o.isMesh) {o.castShadow = false; o.receiveShadow = true}}), trays[k] = s)));
@@ -708,6 +715,166 @@ function warm() {
     for (const m of p.faded || []) {fades.delete(m); warmKeep.push(m)}
   }
 }
+
+// ---- Red Chess in 3D (tall.js; Marcos, 20 Dec: "the flip has to be in 3d, the board will be 3d at all times, so we can
+// do the real 3d flip, no size change"). The tall tray is made here, in the scene's own woods, not a render, so it can be
+// seen from anywhere: a frame of teak round thirty-six squares of cherry and rosewood, lying on the felt and throwing
+// its shadow on it. The game lays its pieces out unseen in the page (tall.js), as the puzzles do; each frame they are
+// read and stood on the wood. The hand-off is the camera going over the top: up from white's side to straight above
+// the tray and down the far side to black's, the room and its window staying where they are, so the light on the
+// pieces turns as the view does. Nothing is scaled: the tray is as long as it is all the way round, only seen from
+// higher. Going to and from its tile in the box the camera tips the same way, from overhead down to the play angle.
+// The puzzles' two canvases are lent to it while it is up: the tray drawn under the page's marks, the pieces over them.
+const DW = 4, DH = 9, DF = DW * S, DD = DH * S, DRAIL = .34, DRIM = .13, DT = .36, DCR = .22;
+const duelEl = $('duel'), dShell = $('dShell'), dBoard = $('dBoard'), dMen = $('dMen');
+const duelOn = () => !!duelEl && !duelEl.hidden && !!dShell;
+const dScene = new THREE.Scene(), dCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 80);
+dCam.up.set(0, 0, -1);   // the tray's far end, black's, is always up the screen: the view turns over it, never round it
+const dSun = new THREE.DirectionalLight(0xfff1e0, 2.6); dSun.castShadow = true;
+Object.assign(dSun.shadow.camera, {left: -6.2, right: 6.2, top: 6.2, bottom: -6.2, near: 1, far: 40});
+dSun.shadow.mapSize.set(2048, 2048); dSun.shadow.radius = 4; dSun.shadow.blurSamples = 16; dSun.shadow.bias = -.0004; dSun.shadow.normalBias = .015;
+const dSky = new THREE.HemisphereLight(0xfff4e6, 0x3a2a1c, .05), dFill = new THREE.DirectionalLight(0xe8efff, .45), dRim = new THREE.DirectionalLight(0xfff4e6, .7);
+dFill.position.copy(fill.position); dRim.position.copy(rim.position);
+dScene.add(dSun, dSun.target, dSky, dFill, dRim);
+const rrect = (w, d, r, path = new THREE.Shape()) => {
+  const x = w / 2, y = d / 2; path.moveTo(-x + r, -y); path.lineTo(x - r, -y); path.quadraticCurveTo(x, -y, x, -y + r); path.lineTo(x, y - r);
+  path.quadraticCurveTo(x, y, x - r, y); path.lineTo(-x + r, y); path.quadraticCurveTo(-x, y, -x, y - r); path.lineTo(-x, -y + r); path.quadraticCurveTo(-x, -y, -x + r, -y); return path;
+};
+let dTray = null; const dSquares = [];
+function tallTray() {
+  const g = new THREE.Group(), bv = .035, W = DF + 2 * DRAIL, D = DD + 2 * DRAIL;
+  // the frame: its outline and the well cut through it, the edges softened all round
+  const sh = rrect(W - 2 * bv, D - 2 * bv, DCR - bv); sh.holes.push(rrect(DF + 2 * bv, DD + 2 * bv, .02 + bv, new THREE.Path()));
+  const fg = new THREE.ExtrudeGeometry(sh, {depth: DT + DRIM - 2 * bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 4, curveSegments: 12});
+  fg.rotateX(-Math.PI / 2); fg.translate(0, -DT + bv, 0); fg.computeVertexNormals();
+  // the grain along each rail: the long ones down the tray, the short ones across it
+  boxUV(fg, q('dk', .32), [1, 1, 1], (x, z) => Math.abs(x) > DF / 2 - .01 && Math.abs(z) < DD / 2 + .01 ? 'z' : 'x');
+  const frame = new THREE.Mesh(fg, mats.frame); frame.receiveShadow = true; frame.castShadow = true; frame.userData.w = 'frame'; g.add(frame);
+  // the squares, each cut from its own part of the sheet; the dark ones' figure runs the other way
+  const sq = new RoundedBoxGeometry(S - .008, .14, S - .008, 2, .012);
+  for (let r = 0; r < DH; r++) for (let c = 0; c < DW; c++) {
+    const dark = (r + c) % 2 === 1, geo = sq.clone();
+    boxUV(geo, .36, [1, 1, 1], () => dark ? 'z' : 'x', [((r * 7 + c * 13) % 11) * .137, ((r * 5 + c * 3) % 7) * .191]);
+    const m = new THREE.Mesh(geo, dark ? mats.sqB : mats.sqA); m.userData.w = dark ? 'sqB' : 'sqA';
+    m.position.set(-DF / 2 + (c + .5) * S, -.07, -DD / 2 + (r + .5) * S); m.receiveShadow = true; g.add(m); dSquares.push(m);
+  }
+  // the felt it lies on takes its shadow, and a soft dark where it rests
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), mats.floor); floor.position.y = -DT - .001; floor.receiveShadow = true; floor.userData.w = 'floor'; g.add(floor);
+  const rest = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
+    x.filter = 'blur(9px)'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(14, 14, 36, 100);
+    const t = new THREE.CanvasTexture(c); return new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, toneMapped: false});
+  })();
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.6, D * 1.28).rotateX(-Math.PI / 2), rest); pad.position.y = -DT; pad.renderOrder = -1; pad.userData.w = 'pad'; g.add(pad);
+  return g;
+}
+function duelPaint() {
+  if (!dTray) return;
+  dTray.traverse(o => {if (o.isMesh && mats[o.userData.w]) o.material = mats[o.userData.w]});
+  for (const p of dLive.values()) p.obj.traverse(o => {if (o.isMesh) o.material = o.userData.body ? mats[p.body] : mats[p.accent]});
+}
+// a piece of Red Chess by its letter: white's in maple, black's in ebony, the red queens scarlet and garnet
+const dLive = new Map();
+const dLook = p => ({k: p.toLowerCase(), body: p === 'Q' ? 'crimson' : p === 'q' ? 'garnet' : p === p.toUpperCase() ? 'box' : 'ebony', accent: p === 'q' ? 'ebony' : 'box'});
+function dMake(letter) {
+  const {k, body, accent} = dLook(letter), obj = kinds[k].clone(true);
+  obj.traverse(o => {if (o.isMesh) {o.castShadow = o.receiveShadow = true; o.material = o.userData.body ? mats[body] : mats[accent]}});
+  const shadow = new THREE.Mesh(blobGeo, blob); shadow.renderOrder = 1; shadow.position.y = .003;
+  dScene.add(obj, shadow);
+  // a knight looks across the board, toward the other side, never square to it
+  const yaw = k === 'n' ? (letter === 'N' ? 0 : Math.PI) + (Math.random() < .5 ? -1 : 1) * (Math.PI / 2 - (12 + Math.random() * 20) * Math.PI / 180) : 0;
+  return {obj, shadow, letter, body, accent, yaw, h: 0, mats: null};
+}
+function dFade(p, op) {
+  if (op >= .999) {if (p.mats) {p.obj.traverse(o => {if (o.isMesh) {o.material = o.userData.body ? mats[p.body] : mats[p.accent]; o.castShadow = true}}); for (const m of p.mats) m.dispose(); p.mats = null} return}
+  if (!p.mats) {p.mats = []; p.obj.traverse(o => {if (o.isMesh) {const m = cloneMat(o.material); m.transparent = true; p.mats.push(m); o.material = m}})}
+  for (const m of p.mats) m.opacity = op;
+  p.obj.traverse(o => {if (o.isMesh) o.castShadow = op > .45});
+}
+const dDrop = p => {dScene.remove(p.obj, p.shadow); for (const m of p.mats || []) m.dispose()};
+// the canvases, lent while the game is up
+const home = {};
+function lend(on) {
+  for (const c of [under, over]) {
+    if (on) {home[c.id] ??= [c.parentElement, c.nextSibling]; c.classList.add('d-gl')} else c.classList.remove('d-gl');
+  }
+  if (on) {dShell.insertBefore(under, dBoard); dShell.append(over)}
+  else for (const c of [under, over]) {const [par, next] = home[c.id]; par.insertBefore(c, next && next.parentElement === par ? next : null)}
+  dirty = 8;
+}
+let lent = false, dSig = '';
+const sv = new THREE.Vector3();
+function duelTick(now, dt) {
+  if (!dTray) {dTray = tallTray(); dScene.add(dTray)}
+  if (!lent) {lent = true; lend(true); document.documentElement.classList.add('duel3d')}
+  // the camera: the board's middle on the page's, its squares on the page's squares, seen from as high as the game says
+  const sw = dShell.offsetWidth, shh = dShell.offsetHeight, cw = under.offsetWidth, ch = under.offsetHeight;
+  if (!sw || !cw) return;
+  const bx = dBoard.offsetLeft + dBoard.offsetWidth / 2 - under.offsetLeft, by = dBoard.offsetTop + dBoard.offsetHeight / 2 - under.offsetTop;
+  const sc = dBoard.offsetWidth / DF, R = window.__rqDuel || {};
+  // view: 0 white's side, 1 black's (tall.js turns it on a spring); tip: 1 straight down, as the tile in the box shows it
+  const v = window.__rqV ?? R.view ?? 0, tp = R.tip ?? 0, a = E + v * (Math.PI - 2 * E), el = a + tp * (Math.PI / 2 - a);
+  dCam.left = -bx / sc; dCam.right = (cw - bx) / sc; dCam.top = by / sc; dCam.bottom = -(ch - by) / sc;
+  dCam.position.set(0, 30 * Math.sin(el), 30 * Math.cos(el)); dCam.lookAt(0, 0, 0); dCam.updateProjectionMatrix(); dCam.updateMatrixWorld();
+  for (const r of [rUnder, rOver]) if (r.domElement.width !== Math.round(cw * r.getPixelRatio()) || r.domElement.height !== Math.round(ch * r.getPixelRatio())) {r.setSize(cw, ch, false); dirty = 4}
+  // the room's light, leaning with the hand as on the puzzles
+  const w = weights(tilt.x, tilt.y); dSun.position.copy(windowAt(w)); dSun.target.position.set(0, 0, 0);
+  for (const [a2, b2] of [[dSun, sun], [dSky, sky], [dFill, fill], [dRim, rim]]) {a2.color.copy(b2.color); a2.intensity = b2.intensity; if (b2.groundColor) a2.groundColor.copy(b2.groundColor)}
+  dScene.environmentRotation.set(18 * (w.f - w.b) * Math.PI / 180, q('envRot', 0) * Math.PI / 180, -24 * (w.r - w.l) * Math.PI / 180);
+  dScene.environmentIntensity = scene.environmentIntensity;
+  let sig = `${el.toFixed(4)},${cw},${ch},${bx.toFixed(1)},${by.toFixed(1)},${Math.round(tilt.x * 160)},${Math.round(tilt.y * 160)};`;
+  // the pieces, from where the game has laid them: each one's box in the page, its middle the middle of its square
+  const seen = new Set(), sinE2 = sc * sinE, ox = dMen.offsetLeft, oy = dMen.offsetTop;
+  for (const el2 of dMen.children) {
+    const letter = el2.dataset.p; if (!letter) continue;
+    let p = dLive.get(el2); if (p && p.letter !== letter) {dDrop(p); p = null}
+    if (!p) {p = dMake(letter); dLive.set(el2, p)}
+    seen.add(el2);
+    const cs = getComputedStyle(el2), tr = (cs.translate || '0px 0px').split(' ').map(parseFloat);
+    const px = ox + el2.offsetLeft + el2.offsetWidth / 2 + (tr[0] || 0), py = oy + el2.offsetTop + el2.offsetHeight / 2 + (tr[1] || 0);
+    const x = (px - (dBoard.offsetLeft + dBoard.offsetWidth / 2)) / sc, z = (py - (dBoard.offsetTop + dBoard.offsetHeight / 2)) / sinE2;
+    const held = el2.classList.contains('held'), fig = el2.firstElementChild?.nextElementSibling;
+    const fcs = fig ? getComputedStyle(fig) : null, spin = fcs ? parseFloat(fcs.getPropertyValue('--spin')) || 0 : 0;
+    // carried, it rises off the wood; crowning, it rises and spins as the puzzles' pawn does
+    const want = held ? .32 : el2.classList.contains('promoting') ? .45 * Math.min(1, spin / .4, (4 - spin) / .6 + .0) : 0;
+    p.h += (want - p.h) * (1 - Math.exp(-dt / .07));
+    // a shake: tall.js sets a start and a strength; the piece rocks on its foot, a few quick turns dying away
+    let rock = 0, jig = 0; const sh0 = +el2.dataset.shake || 0;
+    if (sh0) {const t2 = (now - sh0) / 1000; if (t2 > 0 && t2 < .5) {const e2 = Math.exp(-t2 / .12) * (+el2.dataset.amp || 1); rock = Math.sin(t2 * 2 * Math.PI * 9) * .2 * e2; jig = Math.sin(t2 * 2 * Math.PI * 9 + 1.2) * .05 * e2}}
+    const op = +cs.opacity, scl = parseFloat(cs.scale) || 1;
+    p.obj.position.set(x + jig, p.h, z); p.obj.rotation.set(0, p.yaw + spin * 2 * Math.PI, rock); p.obj.scale.setScalar(scl);
+    dFade(p, op); p.obj.visible = op > .02;
+    p.shadow.visible = op > .02; p.shadow.position.set(x + jig, .003, z);
+    const bs = {p: .62, r: .7, b: .68, n: .7, q: .74, k: .74}[letter.toLowerCase()] || .7; p.shadow.scale.setScalar(bs * scl * Math.max(0, 1 - p.h / .3));
+    sig += `${letter}${x.toFixed(3)},${z.toFixed(3)},${p.h.toFixed(3)},${spin.toFixed(2)},${rock.toFixed(3)},${op.toFixed(2)},${scl.toFixed(2)};`;
+  }
+  for (const [e2, p] of dLive) if (!seen.has(e2)) {dDrop(p); dLive.delete(e2)}
+  if (sig === dSig && dirty <= 0) return;
+  if (sig !== dSig) dirty = 2; dSig = sig; dirty--;
+  duelDraw();
+}
+function duelDraw() {
+  const pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, ...[...dLive.values()].flatMap(p => p.mats || [])];
+  const tw = [mats.frame, mats.sqA, mats.sqB, mats.floor];
+  // under the page: the tray, the felt's shadows and the pieces' shadows on the wood; the pieces themselves unseen
+  for (const m of pw) {m.colorWrite = false; m.depthWrite = false}
+  dScene.environment = rUnder.env; rUnder.autoClear = true; rUnder.render(dScene, dCam);
+  // over it: the tray in depth only, so the rail hides what stands behind it, then the pieces
+  for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
+  dTray.traverse(o => {if (o.isMesh) o.material = o.userData.w === 'floor' || o.userData.w === 'pad' ? o.material : rimDepth});
+  for (const p of dLive.values()) p.shadow.visible = false;
+  dScene.environment = rOver.env; rOver.render(dScene, dCam);
+  for (const p of dLive.values()) p.shadow.visible = p.obj.visible;
+  dTray.traverse(o => {if (o.isMesh && mats[o.userData.w]) o.material = mats[o.userData.w]});
+  void tw;
+}
+// back in the box: the canvases home, the puzzles' board drawn again
+function duelOff() {
+  if (!lent) return; lent = false; lend(false); document.documentElement.classList.remove('duel3d');
+  for (const p of dLive.values()) dDrop(p); dLive.clear(); dSig = '';
+}
+if (duelEl) new MutationObserver(() => {if (duelEl.hidden) duelOff()}).observe(duelEl, {attributes: true, attributeFilter: ['hidden']});
+
 const settled = async () => {let n; do {n = pending.length; await Promise.allSettled(pending)} while (n !== pending.length)};
 track('pieces', ready).then(async () => {
   await settled(); await setTray(document.documentElement.dataset.tray);
