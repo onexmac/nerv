@@ -208,6 +208,11 @@ function feel(){
 function render(){
  feel();
  const done=solved(state,p), options=selected<0||done?[]:moves(state,p,selected);
+ // where to go next, on the boards that show the way (crown-hint): the red on the far rail flashes while the hero is a pawn,
+ // and once she is the red queen the red square flashes instead (Marcos, 20 Dec: "The first pawn puzzle end of the line
+ // flashes redder, once we have a red queen the red square flashes so it becomes clear that's the way to go")
+ {const sh=board.parentElement,hint=sh.classList.contains('crown-hint')&&!p.king&&!done,q=state.includes('@');
+  sh.classList.toggle('to-crown',hint&&!q&&state.includes('*'));sh.classList.toggle('to-goal',hint&&q)}
  board.innerHTML=[...state].map((t,i)=>{
   if(t==='_')return '<span class="cell off" aria-hidden="true"></span>';
   const goal=p.king?t==='k':i===p.goal, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
