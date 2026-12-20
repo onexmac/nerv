@@ -331,6 +331,27 @@ html:has(.axis-loader:not(.out)), html:has(.axis-loader:not(.out)) body { backgr
 .axis .news .news-cubo > .cubo { padding: 4px 0 8px 2px; }
 .axis .news .news-cubo > p { margin: 0; }
 .axis .news .news-lede + .rel { border-top: 0; padding-top: 4px; }
+/* The landing (eva01, 20 Dec): What's New's sheet, for the first time on a phone's browser (scene.js, makeLand). Cubo
+   big in the middle with room over him for his flips, what the app is, ON YOUR HOME SCREEN on its ink bar, the steps
+   folded under it, and INSTALL and PLAY HERE side by side, as equals, under the foot's line */
+.axis .land .land-hero { display: flex; justify-content: center; padding: 52px 0 26px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.axis .land .land-lede { margin: 0 4px 22px; text-align: center; }
+.axis .land .land-rel { padding: 16px 0 6px; }
+.axis .land .land-rel h3 { margin-bottom: 10px; }
+.axis .land .land-steps { margin: 14px 0 0; padding: 0; }
+.axis .land .land-steps li { display: flex; align-items: center; gap: 12px; min-height: 46px; margin: 0; }
+.axis .land .land-steps li::before { content: none; }
+.axis .land .land-steps li + li { border-top: 1px dashed var(--key-line); }
+.axis .land .land-steps .num { flex: none; min-width: 1ch; padding: 0 0.3em; text-align: center; background: var(--crt-ink); color: var(--log-bg); }
+.axis .land .land-glyph { flex: none; margin-left: auto; display: flex; }
+.axis .land .land-glyph svg { display: block; fill: var(--log-text); }
+.axis .land .land-bench { display: flex; justify-content: center; gap: 10px; margin: 26px 0 4px; }
+.axis .land .land-sw { font: inherit; color: var(--log-input); background: none; border: 2px dashed var(--log-input); border-radius: 0; padding: 4px 10px; cursor: pointer; }
+.axis .land .land-sw.on { color: var(--log-bg); background: var(--log-input); border-style: solid; }
+.axis .land .land-foot { gap: 12px; }
+.axis .land .land-key { flex: 1 1 0; min-width: 0; }
+.axis.mac .land .land-key.on { background: var(--mac-ink); border-color: var(--mac-ink); transform: translateY(2px); box-shadow: 0 1px 0 var(--mac-ink); }
+.axis.mac .land .land-key.on canvas { filter: none; }
 .axis .news .rel h3 { margin-bottom: 10px; }
 .axis .news .rel h3 .v { flex: none; color: var(--log-input); }
 .axis .news .rel p { margin: 0; }
