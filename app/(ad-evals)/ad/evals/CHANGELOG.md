@@ -25,7 +25,7 @@ Asked by Marcos, 20 Dec: "More margins on the sides, enter title font. Better us
 - Over each headline, a short mono label (the suite, its kind, its goal) sits on a black rule. Under it comes the dek in 16 px Inter at a reading measure. Sections are 64 px apart.
 - The head reads like a magazine page's opening: a mono "ADELANTE" label with its green dot, the title, a rule, the sentence in 18 px with the green figures, and the build's facts in mono.
 - Método is now a glossary: each term in a 26 px italic serif over its definition, divided by hairlines. The GitHub card's title is in the serif too.
-- The portal loads the serif from the repo's own Fontsource files (`next/font/local`), and the artifact loads it from Google Fonts by name. ([#PRNUM](https://github.com/onexmac/nerv/pull/PRNUM))
+- The portal loads the serif from the repo's own Fontsource files (`next/font/local`), and the artifact loads it from Google Fonts by name. ([#603](https://github.com/onexmac/nerv/pull/603))
 
 ## 0.1.6 · 2026-12-20 13:20
 
