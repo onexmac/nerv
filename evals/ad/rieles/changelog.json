@@ -1,0 +1,27 @@
+{
+  "id": "changelog",
+  "order": 4,
+  "title": "Lleva su changelog",
+  "suite": "rieles",
+  "kind": "regresion",
+  "target": "repo",
+  "trials": 1,
+  "threshold": "pass^1",
+  "source": "docs/changelog.md: toda app lleva CHANGELOG.md desde su primer push",
+  "actor": {
+    "rol": "build del portal"
+  },
+  "input": "Hay CHANGELOG.md con un encabezado `## x.y.z · fecha`.",
+  "should": [
+    "Cada push con su entrada"
+  ],
+  "shouldNot": [
+    "Una app viva sin historia de cambios"
+  ],
+  "graders": [
+    {
+      "type": "code",
+      "check": "changelog"
+    }
+  ]
+}

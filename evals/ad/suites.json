@@ -1,0 +1,18 @@
+{
+  "suites": [
+    {
+      "id": "rieles",
+      "name": "Rieles",
+      "kind": "regresion",
+      "about": "Lo que toda app de Adelante cumple antes de subir de nivel. Se califica con código sobre el repo, en cada build. Una regresión tiene que quedar en 100 %.",
+      "target": "repo"
+    },
+    {
+      "id": "permisos",
+      "name": "Permisos",
+      "kind": "capacidad",
+      "about": "Que cada rol vea solo lo suyo cuando le pregunta a Claude o a una app. Escrita antes de que exista su objetivo: espera la API de datos con permisos en la base.",
+      "waiting": "espera la API de datos con RLS"
+    }
+  ]
+}
