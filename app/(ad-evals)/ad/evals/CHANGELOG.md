@@ -14,6 +14,19 @@ None yet. Found while building 0.1.0, so the next change doesn't repeat them:
 
 Open: none.
 
+## 0.1.9 · 2026-12-20 13:27
+
+**Claude:** The page put on its reading glasses: a serif for the titles, wider margins and a glossary at the end. Same scores, set like a magazine.
+
+Asked by Marcos, 20 Dec: "More margins on the sides, enter title font. Better use of typography, more editorial"
+
+- Wider sides: 32 px from the frame's edge on the head and the sheet, up from 22 to 26.
+- A display serif, Instrument Serif, for the title and the headlines: "AD *evals*" at 76 px on the dark, its second word in italic, and each section under a 40 px headline ("Lo que toda app cumple", "Qué debe cada una", "Cada rol ve lo suyo", "Cómo se lee").
+- Over each headline, a short mono label (the suite, its kind, its goal) sits on a black rule. Under it comes the dek in 16 px Inter at a reading measure. Sections are 64 px apart.
+- The head reads like a magazine page's opening: a mono "ADELANTE" label with its green dot, the title, a rule, the sentence in 18 px with the green figures, and the build's facts in mono.
+- Método is now a glossary: each term in a 26 px italic serif over its definition, divided by hairlines. The GitHub card's title is in the serif too.
+- The portal loads the serif from the repo's own Fontsource files (`next/font/local`), and the artifact loads it from Google Fonts by name. ([#603](https://github.com/onexmac/nerv/pull/603))
+
 ## 0.1.6 · 2026-12-20 13:20
 
 **Claude:** The page now ends at the source: one tap at the bottom takes you to the tasks and the harness on GitHub.
