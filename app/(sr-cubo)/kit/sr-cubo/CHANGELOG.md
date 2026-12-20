@@ -80,6 +80,9 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.1.5** Every word the game shows goes through `say` (lang.ts) by way of pixText: a new line gets its Spanish in
+  the list, never a check for the language at the call. A Spanish capital is drawn whole with its accent above,
+  never squeezed ("mi hablo o I'm a gringo").
 - **1.0.9** The icon's curve is the mask path in Apple's own icon template, never a radius, Figma's smoothing or a
   superellipse, and an inner edge is its true offset, never a smaller copy: both left the border thin on the turn ("Why
   you can't nail the apple radius?").
@@ -91,6 +94,19 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.1.5 · 2026-12-19 19:11
+
+**Claude:** Sr. Cubo habla español. The first time in, he asks which: MI HABLO or I'M A GRINGO. Vos included, at no extra charge.
+
+Asked by Marcos, 20 Dec: "Options is missing mi hablo espanhol", then "Actually have a menu grow at the beginning where player selects mi hablo o I'm a gringo", and "the menu of language shows up the first time the user gets into the app after the loading screen, then tutorial. Then bybye they start from main fork now on."
+
+- A first visit: after the loading screen a pop-up grows on the black, "HOLA · HELLO", with MI HABLO and I'M A GRINGO; then the tutorial; from then on the title. The choice is kept on the phone. Closed without a choice, it takes the phone's own language.
+- Options has an Idioma / Language card with the same two keys, the one in use pointed at; a tap on the other changes every word on screen at once: the open panel, the title, the keys, the score, the truck's number, the tutorial's line.
+- Spanish as Costa Rica speaks it, with vos: TOCÁ CERCA DE UN BORDE, AHORA ARRASTRÁ UNA FILA, MANTENÉ A SR. CUBO; CARGAR, ENVIAR, SALTAR; CAMIÓN, PUNTOS, ¡SUERTE!; the title's EN VIVO and POR TURNOS. The changelog stays in English.
+- The game is written in English and every word set in pixels passes through one list (lang.ts), so a new line needs only its Spanish there.
+- A Spanish capital is the whole capital with its accent above it, a row of air between, outside the line's box: the Cube OS letters squeezed the A to fit its accent and TOCÁ read TOCA. Lines in Spanish are as tall as in English. ¡ and ¿ added to the small letters. Four pixels between a big line and the small one under it, so an accent never touches the line above.
+- Don't: squeeze a capital to fit its accent, or build a second set of screens per language.
 
 ## 1.1.0 · 2026-12-19 18:54
 
