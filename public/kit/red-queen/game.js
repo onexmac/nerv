@@ -163,7 +163,7 @@ function punish(){
  }
  return null;
 }
-// a lesson that can no longer be won ends there too (Marcos, 20 Dec, lesson 06: "What's stopping the Queen from eating
+// a lesson that can no longer be won ends there too (Marcos, 20 Dec, lesson 06, now 07: "What's stopping the Queen from eating
 // both pieces, if player does there's no fail, game feels stuck"): after each move the board is searched, your moves
 // only, black standing still as it does in a lesson and a hero never left watched; with no way left to the win the card
 // says so and the board goes back to the last position that still had one, just before the move that lost it
@@ -400,7 +400,7 @@ function attempt(from,to){
    // a lesson with no way left to the win says so and goes back to just before the move that lost it
    const dead=()=>{if(winnable(state,count))return false;busy=true;lz.caught=true;const why=(typeof p.dead==='function'?p.dead(state):p.dead)||{en:'That move leaves no way to win. Back to just before it.',es:'Esa jugada deja sin forma de ganar. Volvemos a justo antes.'};
     eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(why.en,why.es),true);haptic([10,50,18]);snd.resign();eatTimer=setTimeout(rewind,reduce.matches?1600:2800)},reduce.matches?0:crowned?PROMOTE+200:300);return true};
-   // a reacting lesson (06, the queen): black answers every move as it does in a puzzle, and the board is judged after
+   // a reacting lesson (07, the queen): black answers every move as it does in a puzzle, and the board is judged after
    if(p.react){const r=reply(state,p),go=r&&!r.none?r:null,after=()=>{if(!dead()){busy=false;advance()}};
     if(go){busy=true;eatTimer=setTimeout(()=>eat(go,after),reduce.matches?0:crowned?PROMOTE+320:420)}else after();return}
    // a frame still to answer with black's scripted move is judged only once it has been played: the search keeps black still

@@ -107,6 +107,14 @@ const chess=[
     want:b=>b[16]!=='*'},
    {say:{en:'L by L, take him to the red square.',es:'De L en L, llevalo a la casilla roja.'}},
   ]},
+ {...base,key:'H9',name:'Stuck',es:'Trabado',goal:ix('b1'),start:pos({a2:'#',b2:'b',d2:'R',a1:'*'},T01),par:5,worth:8,
+  line:mv('a1-b2 b2-b3 b3-b4 b4-b5 b5-b1'),
+  frames:[
+   {say:L('A stone again. Get your pawn moving.','Otra vez una piedra. Poné en marcha a tu peón.'),
+    want:b=>!b.includes('b'),only:mv('a1-b2'),
+    no:by({R:(b,f,t)=>t===ix('b2')?L('Take it with the rook and your pawn is stuck: a stone ahead and nothing left to take.','Si lo comés con la torre, tu peón queda trabado: piedra adelante y nada para comer.'):L('Your pawn still has nowhere to go.','Tu peón sigue sin adónde ir.')})},
+   {say:L('Up the b-file, crown, and home.','Subí por la columna b, coroná, y a casa.')},
+  ]},
  // black answers this one (Marcos, 20 Dec: "If queen takes first the knight eats her, but she has to be in a position that
  // if pawn takes which is what we want, the rook taking the queen will put him diagonal to the pawn, so pawn has to take
  // again"): the queen stands where the rook takes her and lands on the pawn's next capture; she can reach the knight, as
@@ -121,14 +129,6 @@ const chess=[
    {say:L('The rook took your queen and stands where your pawn can take it. Take it, or it roams free.','La torre se comió tu reina y quedó donde tu peón la puede comer. Cometela, o queda suelta.'),
     want:b=>!b.includes('r'),only:mv('b2-c3')},
    {say:L('Up the c-file, crown, and home to c1.','Subí por la columna c, coroná, y a casa en c1.'),safe:true},
-  ]},
- {...base,key:'H9',name:'Stuck',es:'Trabado',goal:ix('b1'),start:pos({a2:'#',b2:'b',d2:'R',a1:'*'},T01),par:5,worth:8,
-  line:mv('a1-b2 b2-b3 b3-b4 b4-b5 b5-b1'),
-  frames:[
-   {say:L('A stone again. Get your pawn moving.','Otra vez una piedra. Poné en marcha a tu peón.'),
-    want:b=>!b.includes('b'),only:mv('a1-b2'),
-    no:by({R:(b,f,t)=>t===ix('b2')?L('Take it with the rook and your pawn is stuck: a stone ahead and nothing left to take.','Si lo comés con la torre, tu peón queda trabado: piedra adelante y nada para comer.'):L('Your pawn still has nowhere to go.','Tu peón sigue sin adónde ir.')})},
-   {say:L('Up the b-file, crown, and home.','Subí por la columna b, coroná, y a casa.')},
   ]},
  {...base,key:'H8',name:'Which piece',es:'Qué pieza',goal:ix('b1'),start:pos({b5:'B',d3:'R',c4:'n',a1:'*'},T01),par:6,worth:11,
   line:mv('b5-c4 a1-a3 a3-a4 a4-a5 a5-b5 b5-b1'),
