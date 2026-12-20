@@ -92,6 +92,16 @@ From the lab, before the first push:
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
 
+## 1.1.0 · 2026-12-19 18:54
+
+**Claude:** Flip no longer benches the warehouse. With the truck brought to the front, the lines still slide, the cubos still grow, and Cargo still loads.
+
+Asked by Marcos, 20 Dec: "Flipping should still allow me to play on the warehouse."
+
+- Flipped, the warehouse went up behind the truck, dimmed, and took no touches: a drag, a tap or a hold on it did nothing.
+- Now it stays in play while flipped: drags, taps, double taps and holds work as they do unflipped, and it stays lit, since it's in hand; the truck, below it, takes its cubos to move as before. Unflipped, the truck still dims and takes no touches.
+- Don't: dim a board that's still in play.
+
 ## 1.0.9 · 2026-12-19 18:45
 
 **Claude:** Sr. Cubo now wears Apple's own corner, read straight off Apple's icon template, not guessed from a radius. His border is the same width all the way round, corners included.

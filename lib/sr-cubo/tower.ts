@@ -726,7 +726,9 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   // on the board, so the audio wakes on every lift too (Marcos, 19 Dec: "where's the tutorial sound")
   for (const ev of ["pointerup", "touchend", "click"]) frame.addEventListener(ev, wake, { capture: true, passive: true });
   tower.addEventListener("pointerdown", (e) => {
-    if (down || !playing() || flipped || merging || performance.now() < holdUntil) return;
+    // (flipped too: the warehouse stays in play with the truck to the front; Marcos, 20 Dec: "Flipping should still allow
+    // me to play on the warehouse")
+    if (down || !playing() || merging || performance.now() < holdUntil) return;
     wake();
     const p = at(e);
     // (a tap waiting for its second: this is it if it's soon and close; if not, the first goes now)
@@ -784,7 +786,7 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
       if (cargoOn && under && loadable(under) && allow("load")) { load(under, start.x, start.y); return; }
       if (!allow("move")) { ui.coach("", "", "nudge"); return; }
       if (start.wide) { tapMove(start.x, start.y, true); return; }
-      const go = window.setTimeout(() => { tapped = null; if (playing() && !flipped && !merging) tapMove(start.x, start.y, false); }, DOUBLE_MS);
+      const go = window.setTimeout(() => { tapped = null; if (playing() && !merging) tapMove(start.x, start.y, false); }, DOUBLE_MS);
       tapped = { x: start.x, y: start.y, t: performance.now(), go };
       return;
     }
