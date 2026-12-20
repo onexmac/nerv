@@ -130,12 +130,13 @@ const chess=[
     want:b=>!b.includes('r'),only:mv('b2-c3')},
    {say:L('Up the c-file, crown, and home to c1.','Subí por la columna c, coroná, y a casa en c1.'),safe:true},
   ]},
- {...base,key:'H8',name:'Which piece',es:'Qué pieza',goal:ix('b1'),warn:true,start:pos({b5:'B',d3:'R',c4:'n',a1:'*'},T01),par:6,worth:11,
+ // both pieces take the knight; one of them was shielding the pawn (Marcos, 20 Dec, on 08: "Punish"): the rook on c3
+ // stands in the black bishop's line to a1, so taking with it opens the line and the bishop takes the pawn
+ {...base,key:'H8',name:'Which piece',es:'Qué pieza',goal:ix('b1'),warn:true,start:pos({b5:'B',c3:'R',c4:'n',d4:'b',a1:'*'},T01),par:6,worth:11,
   line:mv('b5-c4 a1-a3 a3-a4 a4-a5 a5-b5 b5-b1'),
   frames:[
-   {say:L('The knight watches two squares on your pawn’s way, a3 and a5. Which of your pieces takes it in one move?','El caballo vigila dos casillas del camino de tu peón, a3 y a5. ¿Cuál de tus piezas se lo come en una jugada?'),
-    want:b=>!b.includes('n'),only:mv('b5-c4'),
-    no:by({R:L('A rook moves straight; c4 is on neither its row nor its file.','La torre va derecho; c4 no está ni en su fila ni en su columna.'),B:L('A bishop moves on its diagonals. Which one reaches c4?','El alfil va por sus diagonales. ¿Cuál llega a c4?')},first('knight','El caballo'))},
+   {say:L('The knight watches a3 and a5, on your pawn’s way. Your rook and your bishop can both take it. Which one, safely?','El caballo vigila a3 y a5, en el camino de tu peón. Tu torre y tu alfil pueden comérselo. ¿Cuál, sin riesgo?'),
+    want:b=>!b.includes('n')},
    {say:home,safe:true},
   ]},
  // the bishop that was here watched a1 from d4, the pawn's own pocket: harmless while black never moved in a lesson,
