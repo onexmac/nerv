@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 51,
   "date": "2026-12-19",
-  "updatedAt": "2026-12-19T18:01:58.806Z",
+  "updatedAt": "2026-12-20T00:02:04.991Z",
   "isSample": false,
   "items": [
     {
@@ -91,7 +91,6 @@
         "from": "Steam",
         "topic": "The First Descendant"
       },
-      "away": "2026-12-19T18:01:53.426Z",
       "nodes": [
         "the-first-descendant",
         "looter-shooter",
@@ -370,6 +369,244 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-jujutsu-kaisen-season-4-teases-its-relea",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Jujutsu Kaisen Season 4 Teases Its Release Month With Flashy New Trailer",
+      "dek": "Jump Festa 2027 is taking place in Japan this weekend, so we're getting a lot of anime news.",
+      "body": [
+        "Jump Festa 2027 is taking place in Japan this weekend, so we're getting a lot of anime news. That includes a new trailer for Jujutsu Kaisen , which confirmed that The Culling Game Part 2 will premiere next October. There's already a lot of hype for it too, as the trailer has accrued over 5 million views in less than 12 hours."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "reveal",
+        "update"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/jujutsu-kaisen-season-4-release-date",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/panda-jujutsu-kaisen.png",
+      "added": "2026-12-19",
+      "nodes": [
+        "games",
+        "trailer",
+        "season",
+        "japan"
+      ]
+    },
+    {
+      "id": "rdr-megabonk-creator-finally-reveals-their-s",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Megabonk Creator Finally Reveals Their Secret Identity",
+      "dek": "The face behind 2025's viral roguelike game has been uncovered",
+      "body": [
+        "The roguelike-action bullet-heaven indie Megabonk was released in summer 2025, and it quickly went viral, amassing thousands of players and positive reviews. Although it's a 3D game, it's quite similar to Vampire Survivors , another popular roguelike game.",
+        "Megabonk 's creator, vedinad, appeared seemingly out of the blue and created something great. More than a year later, vedinad has finally pulled back the curtain. After a four-year hiatus, Norwegian YouTuber and game developer Dani returned to the platform and…"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/megabonk-vedinad-creator-dani-revealed",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/09/knight.jpg",
+      "added": "2026-12-19",
+      "nodes": [
+        "games",
+        "roguelike",
+        "review",
+        "indie"
+      ]
+    },
+    {
+      "id": "rdr-megabonk-developer-s-secret-identity-rev",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Megabonk Developer's Secret Identity Revealed to Be YouTuber DaniDev",
+      "dek": "The secret identity of the developer behind viral indie game Megabonk has been revealed to be none other than YouTuber DaniDev.",
+      "body": [
+        "The content creator – who is known for creating video games under a variety of different circumstances, rules, and guidelines – uploaded his first video in more than four years yesterday and quickly shocked the internet in the process. In a 40-minute video titled \" I Secretly Made a Viral Game ,\" Dani started by confirming that, after the internet spent months trying to piece the puzzle together, he is and always has been Megabonk developer Vedinad."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "reveal"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/megabonk-developers-secret-identity-revealed-to-be-youtuber-danidev",
+      "image": "https://assets-prd.ignimgs.com/2025/10/06/megabonk-quickreview-blogroll-1759785792647.jpg",
+      "video": {
+        "id": "-sGBeJfB8MU",
+        "kind": "video",
+        "title": "I Secretly Made a Viral Game",
+        "by": "Dani",
+        "thumb": "https://i.ytimg.com/vi/-sGBeJfB8MU/maxresdefault.jpg"
+      },
+      "added": "2026-12-19",
+      "nodes": [
+        "games",
+        "puzzle",
+        "indie"
+      ]
+    },
+    {
+      "id": "rdr-naruto-creator-reveals-story-details-for",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Naruto Creator Reveals Story Details for New Manga, Promises 2027 Release",
+      "dek": "Masashi Kishimoto has revealed first story details about the new Naruto manga while promising a 2027 launch plan.",
+      "body": [
+        "The author and illustrator behind the original idea and the anime it spawned showed up for Jump Fest 2027 to share more about how the upcoming Shadow Rising manga will build upon his world. Following its original reveal back in October, today's update promised that Naruto and his fellow Team 7 members, Sasuke and Sakura, will be back in a new tale set during the events of the main story.",
+        "Kishimoto said the manga, which will take shape as a limited serialization in Weekly Shonen Jump in 2027 and is expected to run…"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "reveal"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/naruto-creator-reveals-story-details-for-new-manga-promises-2027-release",
+      "image": "https://assets-prd.ignimgs.com/2026/12/19/naruto-manga-creator-1797702554228.png",
+      "added": "2026-12-19",
+      "nodes": [
+        "games"
+      ]
+    },
+    {
+      "id": "rdr-pluribus-season-2-will-reward-everybody",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "'Pluribus' Season 2 Will 'Reward Everybody's Patience,' Creator Says",
+      "dek": "Recently, Vince Gilligan joined Polygon for a conversation about “Paper Hearts,” a 1996 episode of The X-Files he wrote well before he…",
+      "body": [
+        "Recently, Vince Gilligan joined Polygon for a conversation about “Paper Hearts,” a 1996 episode of The X-Files he wrote well before he became a household name as the creator of Breaking Bad and Better Call Saul . While talking with him, we couldn’t help but ask for an update on Pluribus , his Apple TV show which is currently filming season 2."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "update"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/pluribus-season-2-update-vince-gilligan-apple-tv",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/12/pluribus.jpg",
+      "added": "2026-12-19",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/12/pluribus.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/12/breakfast.jpg"
+      ],
+      "focus": {
+        "x": 0.532,
+        "y": 0.171
+      },
+      "nodes": [
+        "games",
+        "season"
+      ]
+    },
+    {
+      "id": "rdr-pba-pro-bowling-2027-is-here-these-are-t",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "PBA Pro Bowling 2027 is Here – These are the Biggest Changes Since 2026",
+      "dek": "Learn about new features in the game in the updated version.",
+      "body": [
+        "New career mode, new pros, new venues, and more.",
+        "If you’ve been chasing strikes in PBA Pro Bowling 2026 since it was released with XBOX Game Pass last summer, you won’t want to miss out on PBA Pro Bowling 2027 . The new game feels completely different from last year’s edition in the best way. This year’s game is putting online competition and gameplay customization at the forefront of players’ experience, setting it up to be a new cult classic in the genre. Here are the new key features returning bowlers can look…"
+      ],
+      "date": "2026-12-17",
+      "source": "Xbox Wire",
+      "url": "https://news.xbox.com/en-us/2026/12/17/pba-pro-bowling-2027-is-here",
+      "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/EJTackett11-PBAProBowling2027-bf4a7058ef67eb04d894-scaled.jpg",
+      "added": "2026-12-19",
+      "photos": [
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/EJTackett11-PBAProBowling2027-bf4a7058ef67eb04d894-scaled.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/TitledHeroArt_1920x1080_null-6888e945cf00f4ab806e.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/EJTackett11-PBAProBowling2027-bf4a7058ef67eb04d894-2048x1152.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/CamCrowe3-PBAProBowling2027-c402bb1e9fe998acc284-scaled.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/CamCrowe3-PBAProBowling2027-c402bb1e9fe998acc284-2048x1152.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Preview_AMFThunderbowl-1-2e4491c5f303dc842fc1-scaled.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Preview_AMFThunderbowl-1-2e4491c5f303dc842fc1-2048x1101.jpg"
+      ],
+      "focus": {
+        "x": 0.493,
+        "y": 0.174
+      },
+      "nodes": [
+        "games",
+        "pba-pro-bowling-2027"
+      ]
+    },
+    {
+      "id": "rdr-epic-games-pulls-palworld-from-its-store",
+      "franchise": "radar",
+      "kind": "collab",
+      "status": "live",
+      "importance": 1,
+      "title": "Epic Games Pulls Palworld From Its Store and Cancels Fortnite Collab Because 'We Messed Something Up'",
+      "dek": "Epic Games has pulled Palworld from its store and canceled a Fortnite collaboration after it \"messed something up.\"",
+      "body": [
+        "The tech and gaming company shared an update on the latest deal for its ongoing multiplayer game in a social media post. The crossover would have brought developer Pockpair's hit monster-collecting game to Fortnite with a special skin based on the Palworld's peeved little Pal, Depresso.",
+        "Similar to the Doki Doki Literature Club collab that came before it, the Palworld deal was announced beforehand, with players told they'd be able to nab the Depresso skin and an emote at no extra cost so long as they purchased…"
+      ],
+      "date": "2026-12-18",
+      "when": "2026-12-15",
+      "tags": [
+        "update",
+        "collab"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/epic-games-pulls-palworld-from-its-store-and-cancels-fortnite-collab-because-we-messed-something-up",
+      "image": "https://assets-prd.ignimgs.com/2023/06/08/palwordreleasedateannouncementtrailer-ign-blogroll-1686257398374.jpg",
+      "added": "2026-12-19",
+      "nodes": [
+        "collab",
+        "games",
+        "fortnite",
+        "palworld",
+        "epic",
+        "multiplayer"
+      ]
+    },
+    {
+      "id": "rdr-picking-a-game-release-date-is-so-bad-no",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Picking a Game Release Date Is 'So Bad Now It Almost Doesn't Matter'",
+      "dek": "It's been brought to the forefront by the recent release of Grand Theft Auto 6 , which sent games of every kind scattering from prime…",
+      "body": [
+        "It's been brought to the forefront by the recent release of Grand Theft Auto 6 , which sent games of every kind scattering from prime October and November dates either forward into September or back in 2027. Sometimes, planners don't have the luxury of advance warning ; when Hollow Knight: Silksong 's September 2025 release date was announced with just a couple of weeks' notice, it played havoc with the plans of other indie games . Some developers moved their titles; others couldn't. But there's a wider crisis of…"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "release"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/indie-release-date-gta-6-murals",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/murals-campfire.jpg",
+      "added": "2026-12-19",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/murals-campfire.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/slp_pianoroomdodge.jpg"
+      ],
+      "nodes": [
+        "games",
+        "release-date",
+        "hollow-knight-silksong",
+        "indie"
+      ]
+    },
     {
       "id": "rdr-expanding-the-worlds-of-halo-and-warcraf",
       "franchise": "radar",
@@ -2000,6 +2237,105 @@
       ]
     },
     {
+      "id": "rdr-we-messed-something-up-epic-says-as-it-r",
+      "franchise": "radar",
+      "kind": "collab",
+      "status": "live",
+      "importance": 2,
+      "title": "'We messed something up,' Epic says, as it removes Palworld from its store just 3 days after launch and cancels a planned Fortnite crossover",
+      "dek": "This is a strange one: Just a few days after Palworld launched on the Epic Games Store, and literally hours before a planned Fortnite…",
+      "body": [
+        "Palworld launched on the Epic store on December 15, and everyone who purchased the game was promised the Depress Outfit and Depresso's Espresso emote as a free reward. The items were slated to be delivered at 7 pm ET on December 17, but two hours after that deadline Epic called a surprise halt to the whole thing by way of a cryptic message on the Epic Games Store's X account:",
+        "\"We messed something up on our end and cannot deliver the Depresso outfit to our players as promised,\" Epic said. \"For players who purchased…"
+      ],
+      "date": "2026-12-18",
+      "when": "2026-12-15",
+      "tags": [
+        "release",
+        "update",
+        "collab"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/software/platforms/we-messed-something-up-epic-says-as-it-removes-palworld-from-its-store-just-3-days-after-launch-and-cancels-a-planned-fortnite-crossover",
+      "image": "https://cdn.mos.cms.futurecdn.net/ZrV4Hm6F2BXLbVX54J3eTh-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-19",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/ZrV4Hm6F2BXLbVX54J3eTh-1920-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Xxur3BU8ZBdqBkw3gyABij-1600-80.png"
+      ],
+      "nodes": [
+        "collab",
+        "games",
+        "fortnite",
+        "palworld",
+        "epic"
+      ]
+    },
+    {
+      "id": "rdr-guild-wars-3-reveals-final-playable-race",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Guild Wars 3 reveals final playable race: glowing elves with a 'sorrowful' history that ended 'well before the age of Guild Wars 1 and 2'",
+      "dek": "I always felt that Guild Wars 2's lineup of playable races seemed like a gallery of intentional trope reversals.",
+      "body": [
+        "I always felt that Guild Wars 2's lineup of playable races seemed like a gallery of intentional trope reversals. The humans were not a glorious empire, but the shadow of one, abandoned by their gods. The orc-like, feline charr weren't brutish and stupid, but instead technologically advanced, secular, and organized.",
+        "A fan favorite, the sylvari, were like elves if instead of being super old and wise they were super young and naive—as a species, they had just come into existence a couple decades before the game takes…"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "reveal"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/mmo/guild-wars-3-reveals-final-playable-race-glowing-elves-with-a-sorrowful-history-that-ended-well-before-the-age-of-guild-wars-1-and-2",
+      "image": "https://cdn.mos.cms.futurecdn.net/mJes9DSxmpjnH8fCVxz7Qk-1920-80.png",
+      "random": true,
+      "added": "2026-12-19",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/mJes9DSxmpjnH8fCVxz7Qk-1920-80.png",
+        "https://img.youtube.com/vi/B2UnqDz4D84/maxresdefault.jpg"
+      ],
+      "focus": {
+        "x": 0.53,
+        "y": 0.296
+      },
+      "nodes": [
+        "games"
+      ]
+    },
+    {
+      "id": "rdr-epic-admits-we-messed-something-up-as-pa",
+      "franchise": "radar",
+      "kind": "collab",
+      "status": "live",
+      "importance": 1,
+      "title": "Epic admits \"we messed something up\" as Palworld is pulled from store, canceling Fortnite crossover",
+      "dek": "Following the full release of Palworld and its new 1.1 update , Side by Side, Pocketpair's gem landed on the Epic Games Store – an…",
+      "body": [
+        "So, Palworld made its way onto the Epic Games Store just three days ago now – right after Side by Side launched. This debut came right before the Fortnite x Palworld collab folks had been eagerly awaiting (and developers, too, seeing as Pocketpair asked for a collab with the beloved Battle Royale game way back in January).",
+        "The collab, which was supposed to take off hours ago, included a fun Depresso Outfit and the Depresso's Espresso Emote. Fans who bought Palworld on the Epic Games Store would receive both. Thing…"
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "update",
+        "collab"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/fortnite/epic-admits-we-messed-something-up-as-palworld-is-pulled-from-store-3-days-after-launch-canceling-fortnite-crossover-last-minute-in-the-process",
+      "image": "https://cdn.mos.cms.futurecdn.net/7maZGTkbtbJXnmxUx2qUo8-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-19",
+      "nodes": [
+        "collab",
+        "games",
+        "fortnite",
+        "palworld",
+        "epic"
+      ]
+    },
+    {
       "id": "rdr-dean-hall-has-a-new-submarine-management",
       "franchise": "radar",
       "kind": "game",
@@ -2109,7 +2445,6 @@
       "image": "https://www.gematsu.com/wp-content/uploads/2026/12/STRANGER-HEAVEN-Demo_12-17-26.jpg",
       "random": true,
       "added": "2026-12-19",
-      "away": "2026-12-19T18:01:53.426Z",
       "nodes": [
         "games",
         "xbox-series",
@@ -2469,215 +2804,6 @@
       ]
     },
     {
-      "id": "rdr-ace-combat-8-wings-of-theve-demo-now-ava",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Ace Combat 8: Wings of Theve demo now available",
-      "dek": "A demo for Ace Combat 8: Wings of Theve [11 articles]\" href=\"https://www.gematsu.com/games/ace-combat-8-wings-of-theve\">Ace Combat 8:…",
-      "body": [
-        "Play the early stages of the Ace Combat 8: Wings of Theve Campaign Mode. Progress in Campaign Mode can be carried over to the full version.",
-        "(Please note that some specifications of the Demo Version may differ from those of the full version. Online Mode will not be available.)",
-        "Ace Combat 8: Wings of Theve delivers high-octane aerial action! Step into the cockpit and take flight as an elite pilot across stunning skies. Enter intense dogfights, eliminate threats, and rise through gripping missions to earn your wings in…"
-      ],
-      "date": "2026-12-17",
-      "tags": [
-        "demo"
-      ],
-      "source": "Gematsu",
-      "url": "https://gematsu.com/2026/12/ace-combat-8-wings-of-theve-demo-now-available",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/AC8-Demo_12-17-26.jpg",
-      "random": true,
-      "added": "2026-12-18",
-      "nodes": [
-        "games",
-        "demo"
-      ]
-    },
-    {
-      "id": "rdr-marathon-s-fantastic-symbiosis-update-se",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "live",
-      "importance": 1,
-      "title": "Marathon's fantastic Symbiosis update sets the stage for a true Bungie comeback",
-      "dek": "In a more perfect world, we'd be celebrating Marathon earning a proper spot on PC Gamer's GOTY list.",
-      "body": [
-        "In a more perfect world, we'd be celebrating Marathon earning a proper spot on PC Gamer's GOTY list. But I knew better than to make a case for it to the wider group—not many of my coworkers played the best multiplayer FPS that came out this year, and several of those who did bounced off of it pretty hard. So I'm left to defend its honor as my 2026 personal pick. Honestly I wasn't sure my heart was in it either, because, after a passionate 80-hour love affair that culminated in a 90% review , I had barely fired…"
-      ],
-      "date": "2026-12-16",
-      "tags": [
-        "marathon",
-        "update"
-      ],
-      "source": "PC Gamer",
-      "url": "https://pcgamer.com/games/fps/marathons-fantastic-symbiosis-update-sets-the-stage-for-a-true-bungie-comeback",
-      "image": "https://cdn.mos.cms.futurecdn.net/5MZcYJv7KoVLMW7VULyf4X-1920-80.jpg",
-      "random": true,
-      "added": "2026-12-18",
-      "photos": [
-        "https://cdn.mos.cms.futurecdn.net/5MZcYJv7KoVLMW7VULyf4X-1920-80.jpg",
-        "https://cdn.mos.cms.futurecdn.net/pE9Z8iwCiorkE6FXZcoaZ4-1600-80.png",
-        "https://cdn.mos.cms.futurecdn.net/sqZHx9rKuPQqd57SCvpfRH-1600-80.jpg"
-      ],
-      "focus": {
-        "x": 0.811,
-        "y": 0.685
-      },
-      "nodes": [
-        "games",
-        "marathon",
-        "bungie",
-        "multiplayer",
-        "review"
-      ]
-    },
-    {
-      "id": "rdr-vampire-survivors-announces-final-update",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "Vampire Survivors announces \"Final Update,\" a Terraria expansion – expect 3 more final updates",
-      "dek": "Yes, Vampire Survivors is getting one, big Final Update – a new DLC expansion that crosses over with Terraria.",
-      "body": [
-        "Yes, Vampire Survivors is getting one, big Final Update – a new DLC expansion that crosses over with Terraria. In loving tribute to Terraria's many, many , MANY final updates, the developers at Poncle have gone ahead and announced the next three final updates, too.",
-        "Vampire Survivors: Final Update launches in February 2027, promising \"30+ new characters, 80+ weapons and evolutions, 15 music tracks, and monstrous bosses\" according to the YouTube description of the trailer. \"Even the biomes and their contents…"
-      ],
-      "date": "2026-12-15",
-      "tags": [
-        "reveal",
-        "update"
-      ],
-      "source": "GamesRadar+",
-      "url": "https://gamesradar.com/games/roguelike/vampire-survivors-announces-final-update-a-terraria-expansion-so-expect-at-least-3-more-final-updates-ideally-by-the-end-of-2027",
-      "image": "https://cdn.mos.cms.futurecdn.net/DTX4SEGyVnjj9qQBjzKuc3-1920-80.jpg",
-      "video": {
-        "id": "1w0hekdsJDo",
-        "kind": "video",
-        "title": "Vampire Survivors: Final Update – A Terraria Expansion | Coming February 2027",
-        "by": "poncle - Vampire Survivors",
-        "thumb": "https://i.ytimg.com/vi/1w0hekdsJDo/maxresdefault.jpg"
-      },
-      "random": true,
-      "added": "2026-12-18",
-      "photos": [
-        "https://cdn.mos.cms.futurecdn.net/DTX4SEGyVnjj9qQBjzKuc3-1920-80.jpg",
-        "https://img.youtube.com/vi/1w0hekdsJDo/maxresdefault.jpg"
-      ],
-      "focus": {
-        "x": 0.407,
-        "y": 0.311
-      },
-      "nodes": [
-        "games",
-        "new-character",
-        "trailer"
-      ]
-    },
-    {
-      "id": "rdr-vampire-survivors-has-announced-what-its",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "Vampire Survivors has announced what its final update will be because 'we're stupid enough to announce something like this'",
-      "dek": "All good things must come to an end—a Colin the Caterpillar cake, that one season of True Detective, and now Vampire Survivors .",
-      "body": [
-        "All good things must come to an end—a Colin the Caterpillar cake, that one season of True Detective, and now Vampire Survivors . I woke up today to see poncle's announcement that, five years since its release, it's preparing its last update for February of next year.",
-        "\"Aren't you all surprised by our Final Update?\" Luca Galante, aka the Poncle and creator of Vampire Survivors, says in an update post . \"Honestly, I think that by now you should know we're stupid enough to announce something like this, so I'm actually…"
-      ],
-      "date": "2026-12-16",
-      "tags": [
-        "reveal",
-        "update"
-      ],
-      "source": "PC Gamer",
-      "url": "https://pcgamer.com/games/action/vampire-survivors-has-announced-what-its-final-update-will-be-because-were-stupid-enough-to-announce-something-like-this",
-      "image": "https://cdn.mos.cms.futurecdn.net/X9yXbHMLjxpGzH46Tkohy-1920-80.png",
-      "random": true,
-      "added": "2026-12-18",
-      "photos": [
-        "https://cdn.mos.cms.futurecdn.net/X9yXbHMLjxpGzH46Tkohy-1920-80.png",
-        "https://cdn.mos.cms.futurecdn.net/FpdsiZFKa68DPy3FzxwQK3-1600-80.png",
-        "https://cdn.mos.cms.futurecdn.net/XcYnhhBXJZ6q3GQEZ5QNK3-1600-80.png"
-      ],
-      "nodes": [
-        "games",
-        "season"
-      ]
-    },
-    {
-      "id": "rdr-first-big-update-for-path-of-exile-2-1-0",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "live",
-      "importance": 2,
-      "title": "First big update for Path of Exile 2 1.0 makes the final boss even harder and mercifully fixes co-op",
-      "dek": "The first major Path of Exile 2 patch post-release of 1.0 is here, and it's actually making a climactic encounter harder.",
-      "body": [
-        "The first major Path of Exile 2 patch post-release of 1.0 is here, and it's actually making a climactic encounter harder. A number of changes heralded by Grinding Gear Games are included, amid a host of fixes for the popular action-RPG.",
-        "In what definitely feels like a rarity among updates for games like this, the biggest change is actually that the final battle is being made harder, per the patch notes . Two phases, the second and third, of the last boss of the sixth act have been tweaked to \"be more challenging,\"…"
-      ],
-      "date": "2026-12-17",
-      "tags": [
-        "update"
-      ],
-      "source": "GamesRadar+",
-      "url": "https://gamesradar.com/games/action-rpg/first-big-update-for-path-of-exile-2-1-0-makes-the-final-boss-even-harder-and-mercifully-fixes-co-op",
-      "image": "https://cdn.mos.cms.futurecdn.net/47eUjFs2QS7yY4LBQuUXqm-1920-80.jpg",
-      "random": true,
-      "added": "2026-12-18",
-      "photos": [
-        "https://cdn.mos.cms.futurecdn.net/47eUjFs2QS7yY4LBQuUXqm-1920-80.jpg",
-        "https://img.youtube.com/vi/NpK-q2hoazc/maxresdefault.jpg"
-      ],
-      "focus": {
-        "x": 0.411,
-        "y": 0.337
-      },
-      "nodes": [
-        "games",
-        "path-of-exile-2",
-        "co-op",
-        "patch-notes"
-      ]
-    },
-    {
-      "id": "rdr-dragon-quest-monsters-the-withered-world",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 3,
-      "title": "Dragon Quest Monsters: The Withered World free update announced for early January 2027",
-      "dek": "Square Enix [5,515 articles]\" href=\"https://www.gematsu.com/companies/square-enix\">Square Enix will release a free update for Dragon…",
-      "body": [
-        "Dragon Quest Monsters: The Withered World is available now for PS5 [13,748 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 , Xbox Series [10,472 articles]\" href=\"https://www.gematsu.com/platforms/xbox/xbox-series\">Xbox Series , Switch 2 [2,348 articles]\" href=\"https://www.gematsu.com/platforms/nintendo/switch-2\">Switch 2 , Switch [19,481 articles]\" href=\"https://www.gematsu.com/platforms/nintendo/switch\">Switch , and PC [28,346 articles]\"…"
-      ],
-      "date": "2026-12-17",
-      "tags": [
-        "reveal",
-        "update"
-      ],
-      "source": "Gematsu",
-      "url": "https://gematsu.com/2026/12/dragon-quest-monsters-the-withered-world-free-update-announced-for-early-january-2027",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/DQM4-Update-Ann_12-17-26_Top.jpg",
-      "random": true,
-      "added": "2026-12-18",
-      "photos": [
-        "https://www.gematsu.com/wp-content/uploads/2026/12/DQM4-Update-Ann_12-17-26_Top.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/DQM4-Update-Ann_12-17-26.jpg"
-      ],
-      "nodes": [
-        "games",
-        "monsters",
-        "xbox-series",
-        "switch-2",
-        "switch"
-      ]
-    },
-    {
       "id": "trl-astra-yao-ep-heartbeat-zenless-zone-zero",
       "franchise": "zzz",
       "kind": "game",
@@ -2735,6 +2861,65 @@
       "reel": true
     },
     {
+      "id": "trl-creepy-clicker-collection-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Creepy Clicker Collection – Announcement Trailer",
+      "dek": "Trailer from GameTrailers' channel; the same one is on Indie Games Hub.",
+      "body": [
+        "Here's your look at the announcement trailer for Creepy Clicker Collection, an upcoming incremental horror game compilation of seven games designed to delight and terrify.",
+        "Creepy Clicker Collection will be available on PC.",
+        "That is GameTrailers' own description of the video. The same trailer is on Indie Games Hub too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=V3jnZGXwd_c",
+      "image": "https://i.ytimg.com/vi/V3jnZGXwd_c/maxresdefault.jpg",
+      "video": {
+        "id": "V3jnZGXwd_c",
+        "kind": "video",
+        "title": "Creepy Clicker Collection - Official Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/V3jnZGXwd_c/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-cyberpunk-night-city-stories-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Cyberpunk: Night City Stories – Announcement Trailer – The Game Awards 2026",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "See all new sides of Night City in Cyberpunk: Night City Stories, a new animated anthology series coming to Netflix. The world of Cyberpunk is where everything burns brighter, moves faster, and hits harder. Where every deal has a price and no one gets out clean. Keanu Reeves reprises his role as rocker Johnny Silverhand in this super stylish action series that tells stories from eight different viewpoints.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=fC7UGDNqSS0",
+      "image": "https://i.ytimg.com/vi/fC7UGDNqSS0/maxresdefault.jpg",
+      "video": {
+        "id": "fC7UGDNqSS0",
+        "kind": "video",
+        "title": "Cyberpunk: Night City Stories - Official Announcement Trailer | The Game Awards 2026",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/fC7UGDNqSS0/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-dead-as-disco-winter-lights-update",
       "franchise": "radar",
       "kind": "game",
@@ -2767,6 +2952,35 @@
         "x": 0.787,
         "y": 0.103
       }
+    },
+    {
+      "id": "trl-gang-of-frogs-public-playtest",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Gang of Frogs – Public Playtest Trailer",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Get a fresh look at chaotic gameplay and more from Gang of Frogs in this latest trailer for the upcoming co-op shooter game. A Steam playtest is open now until December 21, 2026. Gang of Frogs will be available in Early Access on PC in 2027.",
+        "In Gang of Frogs, players join Hank Co., a pirate outfit with ambitions of making it filthy rich (or dying gloriously in the attempt). Play solo or team up with up to three friends, assembling your own gang of outlaw frogs before heading out aboard your intergalactic spaceship hideout to take on increasingly desperate raids across the galaxy.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=P-DGIYlKYhs",
+      "image": "https://i.ytimg.com/vi/P-DGIYlKYhs/maxresdefault.jpg",
+      "video": {
+        "id": "P-DGIYlKYhs",
+        "kind": "video",
+        "title": "Gang of Frogs - Official Public Playtest Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/P-DGIYlKYhs/maxresdefault.jpg"
+      },
+      "reel": true
     },
     {
       "id": "trl-heroes-of-might-magic-3-remake-tower-faction",
@@ -2802,6 +3016,39 @@
       }
     },
     {
+      "id": "trl-injustice-3-pre-order",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Injustice 3 – Pre-order Trailer",
+      "dek": "Trailer from Nintendo's channel.",
+      "body": [
+        "Still haunted by the loss of Lois Lane and the destruction of Metropolis, Superman seeks to eliminate all threats to peace through absolute control. His former ally and friend, Batman, rallies a fractured resistance determined to restore freedom to a world living under the shadow of the Regime.",
+        "Choose from an expansive roster of DC Super Heroes and Super-Villains, featuring fan-favorites and new characters making their Injustice debut. Utilize the gear system to represent iconic looks across different DC eras to build your fighter, your way.",
+        "That is Nintendo's own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Nintendo",
+      "url": "https://www.youtube.com/watch?v=9R32SLUqUyM",
+      "image": "https://i.ytimg.com/vi/9R32SLUqUyM/maxresdefault.jpg",
+      "video": {
+        "id": "9R32SLUqUyM",
+        "kind": "video",
+        "title": "Injustice 3 – Pre-order Trailer – Nintendo Switch 2",
+        "by": "Nintendo of America",
+        "thumb": "https://i.ytimg.com/vi/9R32SLUqUyM/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.665,
+        "y": 0.15
+      }
+    },
+    {
       "id": "trl-kagurabachi",
       "franchise": "tv",
       "kind": "tv",
@@ -2833,6 +3080,63 @@
       "reel": true
     },
     {
+      "id": "trl-monster-hunter-outlanders-season-1-molten-su",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Monster Hunter Outlanders – Season 1: Molten Sun & Spark of Blue Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Check out the trailer for Season 1: Molten Sun & Spark of Blue of Monster Hunter Outlanders to see what's coming to the action RPG. In Season 1, Ruger Aidal has undergone a mutation, and the story shifts to a new area: Magma Lake. Season 1 brings a new Apex Challenge, a new Adventurer, and more.",
+        "Monster Hunter Outlanders is available now on iOS and Android, and the new season begins December 25, 2026.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "trailer"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=OdbX31KAJY8",
+      "image": "https://i.ytimg.com/vi/OdbX31KAJY8/maxresdefault.jpg",
+      "video": {
+        "id": "OdbX31KAJY8",
+        "kind": "video",
+        "title": "Monster Hunter Outlanders - Official Season 1: Molten Sun & Spark of Blue Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/OdbX31KAJY8/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-neuron-activation-accolades",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Neuron Activation – Accolades Trailer",
+      "dek": "Trailer from GameTrailers' channel; the same one is on Indie Games Hub.",
+      "body": [
+        "Get another look at Neuron Activation and see what some critics are saying about this digital fidget box puzzle game filled with dopamine-fueled micro-challenges. Push buttons. Flip switches. Shoot targets. Boost your score through clever chains. Neuron Activation is available now on PC.",
+        "That is GameTrailers' own description of the video. The same trailer is on Indie Games Hub too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "trailer"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=4UPn50b0S3c",
+      "image": "https://i.ytimg.com/vi/4UPn50b0S3c/maxresdefault.jpg",
+      "video": {
+        "id": "4UPn50b0S3c",
+        "kind": "video",
+        "title": "Neuron Activation - Official Accolades Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/4UPn50b0S3c/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-raft-deep-expansion-reveal",
       "franchise": "radar",
       "kind": "game",
@@ -2858,6 +3162,35 @@
         "title": "Raft: The Deep - Official Expansion Reveal Trailer",
         "by": "IGN",
         "thumb": "https://i.ytimg.com/vi/CiGCAaAxip8/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-spaceballs-one-format-awakens-rick-moranis",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Spaceballs: The New One – 'The Format Awakens' Trailer (2027) Rick Moranis",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "'A new Vision for the future of cinema.' Check out the latest trailer for Spaceballs: The New One, an upcoming film starring Rick Moranis, Josh Gad, Keke Palmer, Lewis Pullman, Anthony Carrigan, George Wyner, Daphne Zuniga, Bill Pullman, and Mel Brooks.",
+        "omehow, Dark Helmet has returned! Forty years after the events of the first Spaceballs, the galaxy is once again under threat. A threat so evil, so unstoppable, so completely lacking in any original ideas, that it has vowed to bring back the past… every last bit of it.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=y_B0hPFloM0",
+      "image": "https://i.ytimg.com/vi/y_B0hPFloM0/maxresdefault.jpg",
+      "video": {
+        "id": "y_B0hPFloM0",
+        "kind": "video",
+        "title": "Spaceballs: The New One - Official 'The Format Awakens' Trailer (2027) Rick Moranis",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/y_B0hPFloM0/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -3050,6 +3383,36 @@
       }
     },
     {
+      "id": "trl-lords-of-fallen-ii-aggression-system-gamepla",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Lords of the Fallen II – Aggression System Gameplay Trailer",
+      "dek": "Trailer from PlayStation's channel.",
+      "body": [
+        "Lifting the Veil returns with its most aggressive episode yet. Discover the brand-new Aggression system in Lords of the Fallen II, including: Aggression Meter: Build It, Spend It, Lose It If You're Hit Brutal Executions Umbral Rites Boss Umbral Rites Perfect Dodge Umbral Grapple Running Drop Kick Improved Parry & Posture Armour, Weapon & Umbral Eye Effects",
+        "Sign up now for the January Closed Beta.",
+        "That is PlayStation's own description of the video."
+      ],
+      "date": "2026-12-17",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "PlayStation",
+      "url": "https://www.youtube.com/watch?v=ZQCi0ekM3Tc",
+      "image": "https://i.ytimg.com/vi/ZQCi0ekM3Tc/maxresdefault.jpg",
+      "video": {
+        "id": "ZQCi0ekM3Tc",
+        "kind": "video",
+        "title": "Lords of the Fallen II - Aggression System Gameplay Trailer | PS5 Games",
+        "by": "PlayStation",
+        "thumb": "https://i.ytimg.com/vi/ZQCi0ekM3Tc/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-queens-domain-accolades",
       "franchise": "radar",
       "kind": "game",
@@ -3080,33 +3443,66 @@
       "about": "A game about searching for your father on the Isle of Neasied, a retro-fantasy action RPG from Freshly Baked Games inspired by King's Field. This trailer adds critics' reactions to the game. It follows the October 30 release and shows more of the island."
     },
     {
-      "id": "trl-toxic-crusaders-release-date",
+      "id": "trl-victory-banner-early-access-release-date",
       "franchise": "radar",
       "kind": "game",
       "status": "out",
-      "importance": 2,
-      "title": "Toxic Crusaders – Release Date & New Demo Trailer",
-      "dek": "Trailer from GameTrailers' channel; the same one is on Indie Games Hub and IGN.",
+      "importance": 1,
+      "title": "Victory Banner – Early Access Release Date Trailer",
+      "dek": "Trailer from IGN's channel.",
       "body": [
-        "Take another look at gameplay and the world of Toxic Crusaders in this trailer for the upcoming beat-’em-up game. Toxic Crusaders will be available on PlayStation 4 (PS4), PlayStation 5 (PS5), Xbox One, Xbox Series X/S, Nintendo Switch, Nintendo Switch 2, and Steam on April 1, 2027. A demo is out now on Steam, allowing you to choose from all seven of Toxic Crusader's playable characters and face off against Dr.",
-        "That is GameTrailers' own description of the video. The same trailer is on Indie Games Hub and IGN too; one upload is shown, and the channels take turns."
+        "Watch the Early Access Release Date Trailer for Victory Banner, a historical WW2 action real-time strategy game developed by Peresvet. Players will take the fight to the front lines to make key decisions, place soldiers and vehicles in key choke points, and do what it takes to reign victorious. Victory Banner is launching into Early Access on January 19, 2027, for PC (Steam).",
+        "That is IGN's own description of the video."
       ],
       "date": "2026-12-17",
       "tags": [
         "trailer",
         "release date"
       ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=ejHpC3BkkvI",
-      "image": "https://i.ytimg.com/vi/ejHpC3BkkvI/maxresdefault.jpg",
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=RoC3_DzL5tM",
+      "image": "https://i.ytimg.com/vi/RoC3_DzL5tM/maxresdefault.jpg",
       "video": {
-        "id": "ejHpC3BkkvI",
+        "id": "RoC3_DzL5tM",
         "kind": "video",
-        "title": "Toxic Crusaders - Official Release Date & New Demo Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/ejHpC3BkkvI/maxresdefault.jpg"
+        "title": "Victory Banner - Official Early Access Release Date Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/RoC3_DzL5tM/maxresdefault.jpg"
       },
       "reel": true
+    },
+    {
+      "id": "trl-vindictus-defying-fate-open-beta-test",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Vindictus: Defying Fate – Open Beta Test Trailer",
+      "dek": "Trailer from PlayStation's channel.",
+      "body": [
+        "The Open Beta Test begins January 6, 2027 (PST) on PS5.",
+        "Join the Kalbram Mercenaries and face the colossal foes of Taranúil for yourself. See you on the battlefield.",
+        "That is PlayStation's own description of the video."
+      ],
+      "date": "2026-12-17",
+      "tags": [
+        "trailer"
+      ],
+      "source": "PlayStation",
+      "url": "https://www.youtube.com/watch?v=1vq8MpMoGoo",
+      "image": "https://i.ytimg.com/vi/1vq8MpMoGoo/maxresdefault.jpg",
+      "video": {
+        "id": "1vq8MpMoGoo",
+        "kind": "video",
+        "title": "Vindictus: Defying Fate - Open Beta Test Trailer | PS5 Games",
+        "by": "PlayStation",
+        "thumb": "https://i.ytimg.com/vi/1vq8MpMoGoo/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.289,
+        "y": 0.162
+      }
     },
     {
       "id": "trl-neuromancer-introducing-bridge",
@@ -3237,6 +3633,39 @@
       },
       "reel": true,
       "about": "A game about a platforming adventure against villain Capital B, Yooka-Laylee and the Impossible Lair mixes a puzzling 3D overworld with challenging side-scrolling levels. This trailer launches the Definitive Edition on Nintendo's platform."
+    },
+    {
+      "id": "sht-play-the-best-reviewed-call-of-duty-in-a-dec",
+      "franchise": "cod",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Play the best-reviewed Call of Duty in a decade for FREE December 18–21.",
+      "dek": "Short from Call of Duty's channel.",
+      "body": [
+        "Play the best-reviewed Call of Duty in a decade for FREE December 18–21.",
+        "Squad up across select Multiplayer playlists, deploy into the full DMZ experience, including both PvP and PvE, and jump into the opening two Campaign missions. Then, lock-in the best price of the year with Modern Warfare 4 as low as $48.99 for a limited time.",
+        "From Call of Duty's channel."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "short"
+      ],
+      "source": "Call of Duty",
+      "url": "https://www.youtube.com/shorts/Su7OrToUhUo",
+      "image": "https://i.ytimg.com/vi/Su7OrToUhUo/oar2.jpg",
+      "video": {
+        "id": "Su7OrToUhUo",
+        "kind": "short",
+        "title": "Play the best-reviewed Call of Duty in a decade for FREE December 18–21.",
+        "by": "Call of Duty",
+        "thumb": "https://i.ytimg.com/vi/Su7OrToUhUo/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.49,
+        "y": 0.217
+      }
     },
     {
       "id": "sht-cryo-archive-returns-marathon",
@@ -3393,6 +3822,195 @@
         "x": 0.5,
         "y": 0
       }
+    },
+    {
+      "id": "mag-pagesix-6cdk7022qo8",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Kelly Bensimon details her private jet moment with Dorinda and Luann – Page Six Radio",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Kelly Bensimon details her private jet moment with Dorinda and Luann.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/6cDK7022qO8",
+      "image": "https://i.ytimg.com/vi/6cDK7022qO8/oar2.jpg",
+      "video": {
+        "id": "6cDK7022qO8",
+        "kind": "short",
+        "title": "Kelly Bensimon details her private jet moment with Dorinda and Luann | Page Six Radio #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/6cDK7022qO8/oar2.jpg"
+      },
+      "added": "2026-12-19",
+      "focus": {
+        "x": 0.442,
+        "y": 0.317
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-ft-7_jkdtr3suq",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Why are the King and Andy Burnham at odds? – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Andy Burnham has vowed to legislate to replace the House of Lords with a new ‘senate of the nations and regions’ before the next election, prompting an unprecedented move by King Charles.",
+        "The FT’s Lucy Fisher is joined by George Parker, Stephen Bush and Chris Smyth to discuss what could happen next",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/7_jkdTR3sUQ",
+      "image": "https://i.ytimg.com/vi/7_jkdTR3sUQ/oar2.jpg",
+      "video": {
+        "id": "7_jkdTR3sUQ",
+        "kind": "short",
+        "title": "Why are the King and Andy Burnham at odds? | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/7_jkdTR3sUQ/oar2.jpg"
+      },
+      "added": "2026-12-19",
+      "focus": {
+        "x": 0.503,
+        "y": 0.293
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-insideedition-bobeepqsbs0",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Stranded Hiker Makes A Life-Saving Discovery",
+      "dek": "Short from Inside Edition's channel.",
+      "body": [
+        "Aidan Albidrez survived the night in freezing temperatures, pummeled by snow and strong winds. Just as he was starting to lose hope, he came across an isolated cabin.",
+        "From Inside Edition's channel."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/shorts/BobeePQsBS0",
+      "image": "https://i.ytimg.com/vi/BobeePQsBS0/oar2.jpg",
+      "video": {
+        "id": "BobeePQsBS0",
+        "kind": "short",
+        "title": "Stranded Hiker Makes A Life-Saving Discovery #shorts",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/BobeePQsBS0/oar2.jpg"
+      },
+      "added": "2026-12-19",
+      "focus": {
+        "x": 0.509,
+        "y": 0.4
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-verge-waxndbwpx3m",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Join Decoder LIVE at CES. RSVP below.",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "Excited to talk to Google’s Rick Osterloh about the future of Android and Chrome and everything else live on stage in Vegas on Jan 7 - come see us! There is an open bar and bowling.",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/WaxNDBwpx3M",
+      "image": "https://i.ytimg.com/vi/WaxNDBwpx3M/oar2.jpg",
+      "video": {
+        "id": "WaxNDBwpx3M",
+        "kind": "short",
+        "title": "Join Decoder LIVE at CES. RSVP below.",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/WaxNDBwpx3M/oar2.jpg"
+      },
+      "added": "2026-12-19",
+      "focus": {
+        "x": 0.623,
+        "y": 0.297
+      },
+      "nodes": [
+        "tech",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-cosmo-9suet5dz4yg",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Why Did Simu Liu Get Fired From His First Job? – Blind Date",
+      "dek": "Short from Cosmopolitan's channel.",
+      "body": [
+        "Before he was Shang-Chi, Simu Liu was an accountant at Deloitte, and by his own admission, he wasn't good at it. 📊 Nine months in, he got fired for skipping work to be an extra on a movie set. That's when he decided to give acting a real try.",
+        "Watch the full Blind Date with Simu Liu on our channel! 💌",
+        "From Cosmopolitan's channel."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://www.youtube.com/shorts/9suEt5Dz4Yg",
+      "image": "https://i.ytimg.com/vi/9suEt5Dz4Yg/oar2.jpg",
+      "video": {
+        "id": "9suEt5Dz4Yg",
+        "kind": "short",
+        "title": "Why Did Simu Liu Get Fired From His First Job? | Blind Date",
+        "by": "Cosmopolitan",
+        "thumb": "https://i.ytimg.com/vi/9suEt5Dz4Yg/oar2.jpg"
+      },
+      "added": "2026-12-19",
+      "focus": {
+        "x": 0.504,
+        "y": 0.203
+      },
+      "nodes": [
+        "style",
+        "simu-liu",
+        "short"
+      ]
     },
     {
       "id": "mag-pagesix-h1ty8btoxqk",
@@ -10510,6 +11128,222 @@
       ]
     },
     {
+      "id": "ps-marieclaire-kendall-jenner-and-jacob-elordi-combine-2026-s-j",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Kendall Jenner and Jacob Elordi Combine 2026's Jacket Trends",
+      "dek": "Kendall Jenner and Jacob Elordi's romance is still going strong, with the pair jetting off to Aspen , Colorado, for a romantic winter break before the Christmas holidays .",
+      "body": [
+        "Kendall Jenner and Jacob Elordi's romance is still going strong, with the pair jetting off to Aspen , Colorado, for a romantic winter break before the Christmas holidays . For their latest trip, the cute duo proved they most definitely know how to style 2026's biggest jacket trends .",
+        "On December 17, Jenner was spotted embracing the barn jacket trend in a Canada Goose Terra Coat in the brand's navy Nocturne shade. The quilted design retails for $1,125 and features corduroy accents, several large pockets, and can handle temperatures as low as 23 degrees Fahrenheit.",
+        "The model paired her stylish jacket with a pair of Khaite's Danielle High-Rise Straight Jeans in Lansing. For accessories, she opted for a black baseball cap emblazoned with the Porsche logo, black boots, and black leather gloves."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/celebrity-style/kendall-jenner-jacob-elordi-windbreaker-barn-jacket-trends-romantic-getaway",
+      "image": "https://cdn.mos.cms.futurecdn.net/SAqPcN6b8TRRcX2vFVkzyb-1600-80.jpg",
+      "added": "2026-12-19",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/SAqPcN6b8TRRcX2vFVkzyb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/B2pZybYRoPw9H36cqRb6ub-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/32Tjrmomx9DeZcpHRTKAn5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/CsgShPdYtTv8SEmC7Bewjm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QSqeMdQSLwqKpUZL86Hxyk-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/veNu66kt5vqjapMmrZqaXm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/nw6vGrChaLMVR2cGGxJtGB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/UeqPaCX8haPqHQHpoC4Bf5-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/LgEFkqY5DBtNjbazQ6ei3Q-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/G8SgC5HyQx5wvzaasPbosZ-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/YhtpdHd6LZgXHDKBQ2dqwa-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/4bZZPYc7vFwvZeRgKhaRPb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/9WpjbA2X4skE9fagt7Jkmi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/t9Z2drShTA3GjiFX7wYqWS-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/juYz46QCTLFqgtSHQ8fi2G-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/GDxxvQZ7XNPYM9md5vu3Ni-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/FoQL64SYDPrQpQCLRbXZWV-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/cyZP5ojEURzVMMVkMuUV4U-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/mcbfL9C67zbJvNjnqvMj6g-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/eoWWQEzMYAcNEb7W6RELGY-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.469,
+        "y": 0.263
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "kendall-jenner",
+        "jacob-elordi",
+        "trend",
+        "romance",
+        "brand"
+      ]
+    },
+    {
+      "id": "ps-elle-all-the-standout-fall-winter-2026-fashion-campai",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "All the Standout Fall/Winter 2026 Fashion Campaigns So Far",
+      "dek": "The fashion world is busy showing us what we should be coveting right now.",
+      "body": [
+        "The fashion world is busy showing us what we should be coveting right now. The biggest houses are ushering in fall/winter 2026 with campaigns that blend hallmarks of the season with transitional staples, from Fendi’s Peekaboo bag taking center stage on Monica Bellucci and Yara Shahidi to Louis Vuitton’s and Chanel’s après-ski wonderlands and a slew of holiday-inspired visuals from the likes of Celine, Jimmy Choo, and more.",
+        "Elsewhere, Saint Laurent celebrates 60 years of Le Smoking with Kate Moss, Rosé, and Charli XCX; ELLE Women in Hollywood cover star Julianne Moore teams with Bottega Veneta; and Prada goes cinematic in a new visual titled Simple Stories starring Hunter Schafer and Troye Sivan. Here, take in the most compelling visuals from the fall/winter 2026 season, including a festive shoot from Taller Marmo inspired by Hollywood’s Golden Age and starring Debi Mazar.",
+        "Starring Anok Yai, Charlotte Gainsbourg, Rosé, Zoë Kravitz, Anja Rubik, Kate Moss, Charli XCX, Frankie Rayder, and Loli Bahia alongside Rauw Alejandro, Connor Storrie, CORTIS James & Martin, Chen Zheyuan, and Kento Yamazaki."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/g71231506/best-fall-winter-2026-campaigns",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/90770135-faf7-448b-92bb-b7d4578cbc03.jpg?resize=1600:*",
+      "added": "2026-12-19",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/90770135-faf7-448b-92bb-b7d4578cbc03.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/580dae8e-7d1a-4b9a-b5c2-ad6242ba9fd7.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/e0b9b37a-195d-4ba7-bdb3-fe30c7bdba54.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/5d430d40-6a11-4555-89e9-6e6acc363c81.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3684fb3e-0426-426b-8fe3-e4c461e40678.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/440e4d4c-f05b-43ef-9ef2-9c1040377f70.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/78f88583-6257-4a18-8716-4918c16c6f24.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/cfdeb3ca-1d92-4368-87dd-e1bd065c7f04.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/49563970-5054-4531-be6c-b989e634c80c.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/db0c3d69-88a8-4aa1-ab7b-43243c7d09d3.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/df55552b-c216-4735-ac89-a06c5b6ac492.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f1c5a6b6-9d31-4d36-b5f9-5ee4294674a3.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/dc6d3436-caec-41e9-8542-445568ac10e0.png?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/57f8c21d-9f3b-417c-9af9-5bdf0aa3200c/thumb_1080x1350.0000001.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/05ce638f-901e-495b-bfc7-ff32daa0544d.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/bb8f7c46-5405-4c45-a21d-2d14789c4adc.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/d75a8950-563e-4e54-a1a8-2a8795789b09.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6ff733be-f18f-41a7-9ca5-c62a52d82260.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/05858775-bd40-40b9-8ad3-cc4ed6265ecd.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9e71c253-e912-4a01-8515-be54bd30d837.png?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/images/elle-whereisthelie-whitelotus-ak-v1-5-67cef7e2ce6b9.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/26704d46-0e68-4795-bd18-2ef408dcbb0f.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/89ff370e-7475-4947-bf76-3b52b5aa50b4.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/2474d4aa-5f70-40d2-8b6c-c99d9e430ced.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "julianne-moore",
+        "hollywood",
+        "season",
+        "prada"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-william-secretly-honors-key-figure-from-george-s",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "William \"Secretly\" Honors Key Figure From George's Childhood",
+      "dek": "Prince William stepped out on his own on December 18 for a very important reason.",
+      "body": [
+        "Prince William stepped out on his own on December 18 for a very important reason. On Friday morning, the Prince of Wales was spotted attending St Paul's Church in Knightsbridge , London , to \"privately\" honor a special individual.",
+        "According to Hello! magazine, Prince William \"secretly\" attended a \"private\" memorial service for former royal nanny Jessie Webb, who looked after him and brother Prince Harry for several years from 1990. Afterwards, the Prince of Wales reportedly maintained a close relationship with Webb, who attended his royal wedding to Princess Kate in 2011.",
+        "Notably, despite being retired at the time, Webb decided to \"help William and Catherine with Prince George, while the couple was living in Anglesey\" in 2013, until they hired an alternative nanny, the publication shared. Clearly, she was an incredibly special individual whom Prince William placed a huge amount of trust in."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/prince-william-secret-solo-outing-honor-key-figure-george-childhood-harry",
+      "image": "https://cdn.mos.cms.futurecdn.net/BL2CtvQrkCyBvbtSYVHDWY-1600-80.jpg",
+      "added": "2026-12-19",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/BL2CtvQrkCyBvbtSYVHDWY-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/jqR4Hi8zHxHSgNVJZVUvsi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/jqRrWJwRrkGVgXc66eLfrT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/eX7AEqjbBHzhdCb4CJptZD-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TsC75zEhTvatsyrKiCEnaL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Z7P2NCoSyL8himfu65Sicm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/n7LuRRWdnVZGbRH3aXmG-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/rB4W5ro2np43yYFYAqt5U7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/T88hDmUPA6tsb7dLUhLqW5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/JVXj9wPm2tWcdVuG9QNv2A-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3VoKias7GYY6R6tvp7VPaB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/tbbo3yCfwydPLmEx2Ws7cE-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/5sBfQ3VYoZkS8siTT26i7H-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/N7krXUhzuBuonwnL88DuNK-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.275,
+        "y": 0.236
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "princess-kate",
+        "prince-harry"
+      ]
+    },
+    {
+      "id": "ps-elle-kylie-jenner-debuted-a-new-haircut-during-a-nigh",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Kylie Jenner Debuted a New Haircut During a Night Out With Jordyn Woods",
+      "dek": "Kylie Jenner is heading into the holidays with a new haircut and old friends.",
+      "body": [
+        "Kylie Jenner is heading into the holidays with a new haircut and old friends. The beauty mogul debuted a shorter brunette hairstyle on Friday, December 18, following a night out in New York City with Jordyn Woods and Stassie Karanikolaou.",
+        "Jenner first gave followers a glimpse of the change in a selfie taken inside a car, writing, “Cut my hair a little more. Feeling alive.” Her new look lands just below her shoulders and marks a noticeable change from the longer length she’s worn in recent months.",
+        "The following day, Jenner was photographed out in Manhattan wearing a belted black leather coat, pointed-toe heels, and dark sunglasses, offering another look at her freshly cut hair. She has been spending the week in New York ahead of her boyfriend Timothée Chalamet’s hosting appearance on Saturday Night Live this evening."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/celebrities/a74749528/kylie-jenner-haircut-jordyn-woods-night-out-december-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/007e45e6-2a35-495c-a4b2-0fdcc95b36e6.jpeg?resize=1600:*",
+      "added": "2026-12-19",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/007e45e6-2a35-495c-a4b2-0fdcc95b36e6.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/bfeabcca-b46d-4a98-a363-7ca4a058a566.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/a1fc259a-7d75-4352-afbe-c523c8969c1f.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c9783c53-2fb8-4bb4-9857-ff54f1da6cc5.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/5b4c05f1-9c0c-4f97-9681-ae5c85681a99/thumb_1920x1080.0000001.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3128f0dd-247d-45ce-9683-184d95cf1136.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/e27431e8-42f0-4063-a241-701b3ba5a8f6.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/7d69e64a-8746-41a1-949a-15e8d252d1ac.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9457ffca-5c61-4769-83b4-16987ff28f0c.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/8884fa12-914f-4d5d-8bb2-e4eb8cfbfd06.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/e5ced09e-866f-47ab-83a2-9bbd3fad249f.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/carrie-coon-5-index-688c13d4911db.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/39dff18a-075d-4537-a873-75d8a8f55d80/thumb_1920x1080.0000001.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/scribe-users-prod/user_images/2072a2f4-26fa-43b4-8981-ca30a63d29a7.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.4,
+        "y": 0.193
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "dark"
+      ]
+    },
+    {
       "id": "ps-elle-the-crazy-plot-to-take-down-paul-atreides-in-dun",
       "franchise": "shoots",
       "kind": "shoot",
@@ -12874,7 +13708,7 @@
     "url": "https://store.steampowered.com/app/4223290/",
     "trailer": 257463780
   },
-  "run": "refresh",
+  "run": "full",
   "led": [
     "tfd-summary-of-the-december-7th-mon-develope",
     "rdr-injustice-3-announced-coming-in-2027-wit",
