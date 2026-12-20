@@ -31,7 +31,29 @@ export function moves(b,p,from){
   }
   // no shelter: the pawn moves as a chess pawn moves, into danger too, and so does every piece that guards it
   // (Marcos, 16 Dec: "If i move a piece and this will result on my pawn being eaten it should happen")
+  if(type==='K')return kingMoves(b,p,from,out);
   return out;
+}
+// The white king (How to chess, Marcos, 20 Dec: "Teach how to castle"): only the lessons have him; no puzzle does. He
+// steps one square any way, never onto a square a black piece watches, and castles where the lesson sets p.castle:
+// [king from, king to, rook from, rook to], the king two squares toward the rook and the rook over him, in one move.
+// He may castle only from his own square with the rook on its own, nothing between them, not out of check, and not
+// across or onto a watched square. The board keeps no record of moves: the lessons let neither piece wander first.
+function kingMoves(b,p,from,out){
+  const off=put(b,from,'.'),safe=out.filter(i=>!attacked(off,p,i));
+  for(const c of p.castle||[])if(c[0]===from&&!castleWhy(b,p,from,c[1]))safe.push(c[1]);
+  return safe;
+}
+// why the king can't castle to `to` now, or null when he can (and null when `to` is no castling square at all)
+export function castleWhy(b,p,from,to){
+  const c=(p.castle||[]).find(c=>c[0]===from&&c[1]===to);if(!c)return null;
+  const [kf,kt,rf]=c,s=Math.sign(rf-kf);
+  if(b[kf]!=='K'||b[rf]!=='R')return 'moved';
+  for(let i=kf+s;i!==rf;i+=s)if(b[i]!=='.')return 'between';
+  const off=put(b,kf,'.');
+  if(attacked(b,p,kf))return 'check';
+  for(let i=kf+s;i!==kt+s;i+=s)if(attacked(off,p,i))return i===kt?'onto':'through';
+  return null;
 }
 // Threat rays are clipped by stones, the ledge and the first occupied square.
 // The occupied endpoint is shown as threatened (including a white shield).
@@ -71,7 +93,9 @@ export function attacked(b,p,square){
 export function onHome(i,p){const [dx,dy]=p.forward||[0,-1],n=W(p),h=H(p),x=i%n,y=Math.floor(i/n);return dx<0?x===n-1:dx>0?x===0:dy>0?y===0:y===h-1}
 export function isBackRank(i,p){const [dx,dy]=p.forward||[0,-1],n=W(p),h=H(p),x=i%n,y=Math.floor(i/n);return dx<0?x===0:dx>0?x===n-1:dy>0?y===h-1:y===0}
 const put=(b,i,t)=>b.slice(0,i)+t+b.slice(i+1);
-export function apply(b,from,to,p){const t=b[to]==='k'||p?.hero==='P'&&b[from]==='*'&&isBackRank(to,p)?'@':b[from];return put(put(b,to,t),from,'.')}
+export function apply(b,from,to,p){const t=b[to]==='k'||p?.hero==='P'&&b[from]==='*'&&isBackRank(to,p)?'@':b[from];const nb=put(put(b,to,t),from,'.');
+  // castling: the rook comes over the king with him
+  const c=t==='K'&&(p?.castle||[]).find(c=>c[0]===from&&c[1]===to);return c?put(put(nb,c[3],'R'),c[2],'.'):nb}
 export function solved(b,p){return p.king?!b.includes('k'):b[p.goal]===(p.hero==='P'?'@':'*')}
 // Rising blocks (Marcos, 17 Dec: "a special square that has the block indented and it starts to glow from the cracks,
 // and in the next turn the block appears and kicks any piece that's there ... So those squares become disabled after
@@ -89,7 +113,7 @@ export function turn(b,from,to,p,n){let nb=apply(b,from,to,p);if(solved(nb,p))re
 // With explain, it also says why, and lists what it weighed (the move log, Marcos 17 Dec: "so we can review").
 const WV={Q:9,R:5,B:3,N:3,'*':1,'@':1},SV={q:9,r:5,b:3,n:3},NAME={k:'crimson king',q:'queen',r:'rook',b:'bishop',n:'knight',Q:'queen',R:'rook',B:'bishop',N:'knight','*':'pawn','@':'red queen'};
 export const lost=b=>!b.includes('*')&&!b.includes('@');
-export const square=(i,p)=>'abcd'[i%W(p)]+(H(p)-Math.floor(i/W(p)));
+export const square=(i,p)=>(p.files||'abcd')[i%W(p)]+(H(p)-Math.floor(i/W(p)));
 // the solved table black once read its defence from; kept as a no-op for the callers that still hand it one
 export function useTable(){}
 export function reply(b,p,explain=false){

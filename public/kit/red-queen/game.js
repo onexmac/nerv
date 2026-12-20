@@ -1,21 +1,27 @@
 import {moves,apply,solved,reply,stuck,lost,attacked,attackLines,square,turn,rise} from './engine.js';
 import * as log from './log.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
-import {lessons} from './lessons.js';
+import {lessons,sets,refusal,kingNo} from './lessons.js';
 import {blackAnswers} from './forced.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
 import {t,tt,paint as paintWords,words} from './lang.js';
-// How to play (lessons.js): ten lessons before the puzzles, chapter 00 at the top of the box, so the puzzles' chapters
-// count from 01. They sit at the front of the one list the game walks; what is kept for each is keyed apart (sk), so
-// a puzzle's score stays under its own number whatever comes before it
-const L=lessons.length;
-const chapters=[{name:'How to play',es:'Cómo se juega'},...(CH||[])];
-const puzzles=[...lessons.map((q,k)=>({...q,chapter:0,lesson:k})),...PZ.map(q=>({...q,chapter:q.chapter+1}))];
-const sk=i=>i<L?'L'+i:i-L, ix=k=>typeof k==='string'&&k[0]==='L'?+k.slice(1):(+k|0)+L;
+// How to play (lessons.js), in two sets before the puzzles, How to chess and How to Red Queen (Marcos, 20 Dec: "So it's a
+// how to chess and how to red queen"): a chapter each at the top of the box, unnumbered as Red Chess is, so the puzzles'
+// chapters still count from 01. They sit at the front of the one list the game walks; what is kept for each is keyed
+// apart (sk): a lesson by its own key (C0… for chess; the Red Queen lessons keep the L keys they had), a puzzle by its
+// number, so a score stays where it was whatever comes before it
+const L=lessons.length,S=sets.length;
+const chapters=[...sets.map(s=>({...s,lessons:true})),...(CH||[])];
+const puzzles=[...lessons.map((q,k)=>({...q,chapter:q.set,lesson:k})),...PZ.map(q=>({...q,chapter:q.chapter+S}))];
+const sk=i=>i<L?lessons[i].key:i-L, ix=k=>{if(typeof k!=='string'||!/^[A-Z]/.test(k))return (+k|0)+L;const j=lessons.findIndex(q=>q.key===k);return j<0?0:j};
 const isLesson=i=>i<L;
+// a lesson's number and count are its set's: lesson 03 / 10 of How to chess
+const inSet=i=>lessons.slice(0,i).filter(q=>q.set===lessons[i].set).length, setSize=i=>lessons.filter(q=>q.set===lessons[i].set).length;
+const lastOfSet=i=>i<L&&(i===L-1||lessons[i+1].set!==lessons[i].set);
 // the chapters', themes' and lessons' names in Spanish, from their own lists
 words(Object.fromEntries([...chapters,...Object.values(themes||{}),...lessons].map(x=>[x.name,x.es])));
+words({'Knight under attack':'Caballo amenazado'});
 words({'Lesson':'Lección'});
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
@@ -24,9 +30,13 @@ const $=id=>document.getElementById(id), board=$('board'), rs=$('rs');
 // the render's numbers (sprites.js, written by setprep.py): where the squares sit on the tray picture, and how a sprite hangs from its foot
 for(const [k,v] of Object.entries(sprite.css))rs.style.setProperty('--'+k,v);
 const FOOT=.5;   // a foot stands on its square's centre
-const asset=(t,red)=>red?'red-q':t.toLowerCase()===t?'black-'+t:t.toLowerCase();
+// the red queen, and How to chess's hero, the red knight (Marcos, 20 Dec: "let's have a red knight so the player has to
+// L his way to the red square"): the white piece's picture in her crimson stain
+const asset=(t,red)=>red?'red-'+t.toLowerCase():t.toLowerCase()===t?'black-'+t:t.toLowerCase();
+const redHero=t=>t==='@'||t==='*'&&p.hero!=='P';
 const art=(key,angle='front')=>'pieces/'+key+'-'+angle+'.webp';
-for(const k of ['p','r','n','b','red-q'])for(const f of ['front','left','right'])new Image().src=art(k,f);
+for(const k of ['p','r','n','b','red-q','red-n'])for(const f of ['front','left','right'])new Image().src=art(k,f);
+new Image().src=art('k');
 for(const k of ['black-r','black-n','black-b','black-q'])new Image().src=art(k);
 
 // what a player keeps: the best score per puzzle and where they were
@@ -51,6 +61,8 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 let index=Math.min(window.RQ_START!=null?L+window.RQ_START:saved.at==null?0:ix(saved.at),shown()-1),p,state,count=0,selected=-1,gest=null,crowned=false,crownAt=-1,view='play',busy=false,eatTimer,taken='',ending=false,took=0,gave=0,history=[];
 const isBlack=t=>/^[nbrq]$/.test(t), movable=t=>t&&t!=='.'&&t!=='#'&&t!=='_'&&!isBlack(t);
 const rows=()=>p.rows||p.n;
+// the files' letters: a to d, or e to h on castling's king's side (lessons.js)
+const files=()=>p.files||'abcd';
 // efficiency leans on material the way the stars do: seven parts material, three parts moves
 // material is in points, as a chess player counts it (Marcos, 17 Dec: "material is how much it could have how much it end
 // up having, those pieces aren't worth 2 points"): knight and bishop 3, rook 5, queen 9, a pawn 1, the pawn you are
@@ -62,7 +74,7 @@ const haul=b=>{let v=-1;for(const t of b)if(VAL[t])v+=VAL[t];for(const t of p.st
 const could=()=>{if(p.worth!=null)return Math.max(p.worth,haul(state));let b=p.start;(p.line||[]).forEach(([f,t],k)=>{b=turn(b,f,t,p,k+1)});return Math.max(haul(b),haul(state))};
 // a puzzle with nothing to keep or win scores its material in full (it read 0 of 0 and capped a perfect run at 30%)
 const score=m=>{const c=could(),mat=c>0?haul(state)/c:1,quick=p.par/Math.max(m,p.par);return Math.max(1,Math.round(100*(.7*Math.min(1,mat)+.3*quick)))};
-const pad=i=>i<L?String(i+1).padStart(2,'0'):String(i-L+1).padStart(PZ.length>99?3:2,'0');
+const pad=i=>i<L?String(inSet(i)+1).padStart(2,'0'):String(i-L+1).padStart(PZ.length>99?3:2,'0');
 const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q.name?' · '+t(q.name):'')};
 
 // Stars (Marcos, 17 Dec: "if I can eat all the blacks and don't suffer any losses the better for me"): one for the red
@@ -93,7 +105,7 @@ const CROWN_HINT=4;   // how many puzzles show the red mark on the far rail
 // the column the pawn is crowned in, on the puzzle's own line: the rail above that square is the one marked
 // (Marcos, 17 Dec: "just the bar above the block")
 // the tray a puzzle stands in: its pawns' pockets then the red square's (01, 021, 0231)
-const trayKey=q=>[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').join('')+q.goal%q.n;
+const trayKey=q=>q.tray||[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').join('')+q.goal%q.n;
 function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){if(f===h)h=t;if(h<q.n)return h%q.n}return -1}
 // How to play: the lesson's card (#lesson) under its label, one element whose words change in place as its frames go by
 // (lessons.js). lz is the lesson on the board: its frame (k), the black pieces looked at in it, where the frame began
@@ -111,11 +123,10 @@ function sayIt(text,no=false){
 }
 function say(){
  if(!lz)return;clearTimeout(lz.noT);
- const s=lz.done?(index===L-1?{en:'That’s the game. Puzzle 001 is next.',es:'Así se juega. Sigue el problema 001.'}:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):frame().say;
+ const s=lz.done?(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):frame().say;
  sayIt(tt(s.en,s.es));
 }
-function refuse(){
- const n=frame().no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'};
+function refuse(n=frame().no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'}){
  clearTimeout(lz.noT);sayIt(tt(n.en,n.es),true);haptic([8,60,8]);snd.key('nope');lz.noT=setTimeout(say,2600);
 }
 function enter(k){
@@ -145,7 +156,7 @@ function open(i){
  // part ought to be red so player knows that's where the pawn needs to go ... the rest won't need them")
  const cc=(lz?p.crown:i-L<CROWN_HINT)?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
  defend(i);
- $('label').textContent=title(i);$('count').textContent=pad(i)+' / '+pad(lz?L-1:shown()-1);say();
+ $('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
  render();
  if(holdGather)busy=true;else if(window.__rqIn)gather();else{busy=true;document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
 }
@@ -160,7 +171,7 @@ function tally(){
  }else{
   const out=ending||(!busy&&stuck(state,p)),gone=out&&lost(state);
   $('big').textContent=gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t('No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
-  $('small').textContent=evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
+  $('small').textContent=evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
  }
  $('reset').disabled=view==='home';window.resetGlyph?.();
  $('reset').setAttribute('aria-label',t(atStart()?(index?'Back to the previous puzzle':'Back to the menu'):'Reset (slide left)'));
@@ -190,18 +201,18 @@ function render(){
  const done=solved(state,p), options=selected<0||done?[]:moves(state,p,selected);
  board.innerHTML=[...state].map((t,i)=>{
   if(t==='_')return '<span class="cell off" aria-hidden="true"></span>';
-  const goal=i===p.goal, wall=t==='#', red=t==='@', hero=t==='*'||red, kind=hero?(red?'Q':p.hero):t;
+  const goal=i===p.goal, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
   // each square wears its name small in the lower-right corner, as a chess board does (Marcos, 17 Dec: "a small A1 in
   // the lower right corner like a chess board"); under the pieces, in the other square colour, drawn into the tray's tilt
   const cls=['cell'];
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
   if(wall)cls.push('wall');if(goal)cls.push('goal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
   if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');if(!lz){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
-  const promoting=red&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
+  const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
-  const label=t==='.'?'empty':wall?'block':(hero&&!red?'your pawn':red?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen'})[kind.toUpperCase()]);
-  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}" aria-label="${'ABCD'[i%p.n]}${rows()-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
-   +(wall?'':`<span class="coord${(i%p.n+Math.floor(i/p.n))%2?' on-dark':''}" aria-hidden="true">${'abcd'[i%p.n]}${rows()-Math.floor(i/p.n)}</span>`)
+  const label=t==='.'?'empty':wall?'block':(t==='*'?(p.hero==='P'?'your pawn':'your red knight'):t==='@'?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen',K:'king'})[kind.toUpperCase()]);
+  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}" aria-label="${files().toUpperCase()[i%p.n]}${rows()-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
+   +(wall?'':`<span class="coord${(i%p.n+Math.floor(i/p.n))%2?' on-dark':''}" aria-hidden="true">${files()[i%p.n]}${rows()-Math.floor(i/p.n)}</span>`)
    +(up?'<span class="slot" aria-hidden="true"></span>':'')
    +(wall?'<span class="shade block"></span><span class="figure block"><i class="ft"></i><i class="tp"></i></span>':'')
    +(key?`<span class="shade"><img src="shadows/${key}.webp" alt="" draggable="false" onerror="this.parentNode.remove()"></span><span class="figure"><img src="${art(key)}" alt="" draggable="false"><i class="ft"></i><i class="tp"></i></span>`:'')
@@ -263,9 +274,11 @@ function celebrate(){
 }
 function unflood(){const fl=$('flood');fl.classList.remove('on','leave');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
 function attempt(from,to){
- if(busy||solved(state,p)||!moves(state,p,from).includes(to)){selected=-1;render();return false}
- // a lesson's frame may allow only some moves: any other is turned down in the card's words
- if(lz){const f=frame();if(f.only&&!f.only.some(([a,b])=>a===from&&b===to)){selected=-1;render();refuse();return false}}
+ // a king refused in a lesson says why: a castle the rules don't allow, or a step onto a watched square
+ if(busy||solved(state,p)||!moves(state,p,from).includes(to)){const why=lz&&!busy&&kingNo(state,p,from,to);selected=-1;render();if(why)refuse(why);return false}
+ // a lesson's frame may allow only some moves, or keep your hero off watched squares: any other is turned down in the
+ // card's words
+ if(lz){const no=refusal(frame(),state,p,from,to);if(no){selected=-1;render();refuse(no);return false}}
  clearTimeout(evaTimer);evaText='';
  if(!log.active())log.begin(index+1,state);
  history.push({state,count,took,gave,lz:lz&&{k:lz.k,snap:lz.snap}});
@@ -628,7 +641,7 @@ board.addEventListener('pointermove',e=>{
  const g=gest,t=state[g.from];
  if(!g.dragging&&movable(t)&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){
   g.dragging=true;selected=g.from;g.pushes=t==='*'||lz?[]:pushOnly(g.from);g.legal=[...moves(state,p,g.from),...g.pushes];render();if(lz)advance();
-  g.key=asset(t==='@'?'Q':t==='*'?p.hero:t,t==='@');
+  g.key=asset(t==='@'?'Q':t==='*'?p.hero:t,redHero(t));
   g.el=document.createElement('div');g.el.className='lifted';g.el.setAttribute('aria-hidden','true');
   g.el.style.setProperty('--cell',g.bounds.width/p.n+'px');for(const k of ['sw','sr','fx','fy'])g.el.style.setProperty('--'+k,sprite.css[k]);
   g.el.innerHTML=`<div class="spot"></div><div class="model"><img src="${art(g.key)}" alt="" draggable="false"><i class="ft"></i><i class="tp"></i></div>`;
@@ -667,7 +680,7 @@ function shelf(){
  // puzzle box"), the same tiles, carried there by their own copies
  const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
  $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,reach()).map((q,i)=>{
-  const was=puzzles[i-1],ch=newChap(q,was)?`<div class="chap"><span class="cn">${String(q.chapter).padStart(2,'0')}</span><b data-t="${chapters[q.chapter].name}">${t(chapters[q.chapter].name)}</b><i></i></div>`:'';
+  const was=puzzles[i-1],c=chapters[q.chapter],ch=newChap(q,was)?`<div class="chap${c.lessons?' how':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i></div>`:'';
   const th=newRow(q,was)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
   return ch+th+tileFor(q,i)}).join('')+duelTile();
 }
