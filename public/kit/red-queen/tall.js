@@ -46,7 +46,7 @@ function fresh() {
   sel = -1; moved = false; mover = 'w'; started = false; ready = false; paused = false; over = null; busy = false; asking = false; promo = null;
   clocks = {w: base * 60e3, b: base * 60e3};
   [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
-  duel.classList.remove('paused', 'ended'); for (const b of Object.values(bars)) b.classList.remove('times', 'ask', 'end', 'nudge');
+  duel.classList.remove('paused', 'ended'); for (const b of Object.values(bars)) b.classList.remove('times', 'ask', 'end', 'nudge', 'picking');
   marks(); paintClocks(true);
 }
 function spawn(p, i) {
@@ -179,8 +179,13 @@ function paintClocks(all = false) {
   if (!all && key === shownT) return; shownT = key;
   for (const [side, bar] of Object.entries(bars)) {
     const other = side === 'w' ? 'b' : 'w';
-    bar.querySelector('.d-t').textContent = fmt(clocks[side]); bar.querySelector('.d-ot').textContent = fmt(clocks[other]);
-    bar.querySelector('.d-say').textContent = over ? '' : paused ? t('Paused') : !started ? (side === 'w' ? (ready ? t('Wait for black') : t('Pick a time')) : (ready ? t('Start clock') : '')) : moved && mover === side ? '' : mover === side ? t('Your move') : '';
+    // before the start, once a time is picked, the clock says what comes next in big letters where its own time goes,
+    // the other's time small beside it, and nothing under (Marcos, 20 Dec: "once selected it says in big letters wait
+    // to start instead of owns clock, and black time small (no under message never), on the other side same thing
+    // white clock small and big letters saying start clock")
+    const words = !started && !over && ready ? (side === 'w' ? t('Wait to start') : t('Start clock')) : '';
+    const dt = bar.querySelector('.d-t'); dt.textContent = words || fmt(clocks[side]); dt.classList.toggle('words', !!words);
+    bar.querySelector('.d-ot').textContent = fmt(clocks[other]);
     bar.classList.toggle('low', started && clocks[side] < 10e3);
   }
   duel.classList.toggle('idle', !started);
@@ -223,32 +228,31 @@ function nudge(on) {for (const b of Object.values(bars)) b.classList.toggle('nud
 
 // the clock key: done with the move, hand the phone's other end the game; before the game a long press sets the time
 for (const [side, bar] of Object.entries(bars)) {
-  const clock = bar.querySelector('.d-clock'); let hold = 0, held = false;
-  clock.addEventListener('pointerdown', () => {held = false; if (started || side !== 'w') return; hold = setTimeout(() => {held = true; times(bar, !bar.classList.contains('times'))}, 420)});
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) clock.addEventListener(ev, () => clearTimeout(hold));
+  const clock = bar.querySelector('.d-clock');
   clock.addEventListener('contextmenu', e => e.preventDefault());
-  clock.addEventListener('click', () => {
-    if (held) {held = false; return}
-    // before the game, as over a real board (Marcos, 20 Dec: "make the black start the clock, first step is to select
-    // the clock, below we should be able to pick the time 1, 5 or 10. Then it reads wait for black. Black clock reads
-    // start clock"): white's clock opens the times; once one is picked, black's clock starts white's time
+  clock.addEventListener('click', e => {
+    // before the game, as over a real board: white's clock is the time picker itself, its face turned into the three
+    // times (Marcos, 20 Dec: "The time picker is the clock screen itself not a separate entity"); once one is picked,
+    // black's clock starts white's time
     if (!started && !over && !busy) {
-      if (side === 'w') {times(bar, !bar.classList.contains('times')); return}
+      if (side === 'w') {
+        const m = bar.classList.contains('picking') && e.target.closest('[data-m]');
+        if (m) {
+          base = +m.dataset.m; inc = +m.dataset.i; clocks = {w: base * 60e3, b: base * 60e3}; ready = true; haptic(8); snd.key('on');
+          picking(bar, false); paintClocks(true);
+        } else picking(bar, !bar.classList.contains('picking'));
+        return;
+      }
       if (!ready) {flash('w'); haptic([8, 60, 8]); snd.key('nope'); return}
+      picking(bars.w, false);
       started = true; mover = 'w'; lastTick = performance.now(); haptic(12); snd.clock(); paintClocks(true); return;
     }
     if (side !== mover || over || busy || promo || asking) return;
     if (paused) {pause(false); return}
-    if (bar.classList.contains('times')) {times(bar, false); return}
     if (!moved) {clock.classList.remove('nope'); void clock.offsetWidth; clock.classList.add('nope'); haptic([8, 60, 8]); snd.key('nope'); return}
     clearTimeout(nudgeT); nudge(false); haptic(12); snd.clock();
     clocks[mover] += inc * 1000; moved = false; mover = mover === 'w' ? 'b' : 'w'; lastTick = performance.now();
     turnTo(mover); paintClocks(true);
-  });
-  for (const k of bar.querySelectorAll('.d-time')) k.addEventListener('click', () => {
-    base = +k.dataset.m; inc = +k.dataset.i; clocks = {w: base * 60e3, b: base * 60e3}; ready = true; haptic(8); snd.key('on');
-    for (const x of bar.querySelectorAll('.d-time')) x.setAttribute('aria-pressed', x === k); paintClocks(true);
-    setTimeout(() => times(bar, false), 260);
   });
   bar.querySelector('.d-pause').addEventListener('click', () => {if (!started || over || side !== mover) return; pause(!paused)});
   bar.querySelector('.d-menu').addEventListener('click', () => {if (side !== mover || busy) return; ask(bar, !bar.classList.contains('ask'))});
@@ -268,7 +272,12 @@ function grow(bar, kind, on) {
   in_.style.height = on ? part.offsetHeight + 'px' : '0px';
   snd.key(on ? 'open' : 'close'); haptic(6);
 }
-function times(bar, on) {for (const x of bar.querySelectorAll('.d-time')) x.setAttribute('aria-pressed', +x.dataset.m === base); grow(bar, 'times', on)}
+// the clock's face turns into the three times and back (one element: its time folds away, the times unfold in its place)
+function picking(bar, on) {
+  if (on === bar.classList.contains('picking')) return;
+  for (const x of bar.querySelectorAll('.d-pk [data-m]')) x.setAttribute('aria-pressed', ready && +x.dataset.m === base);
+  bar.classList.toggle('picking', on); snd.key(on ? 'open' : 'close'); haptic(6);
+}
 let wasPaused = false;
 function ask(bar, on) {
   if (on) {wasPaused = paused; asking = true} else {asking = false; lastTick = performance.now()}

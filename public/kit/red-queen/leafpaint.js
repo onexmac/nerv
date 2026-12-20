@@ -109,7 +109,9 @@ export function paintLeaf(face, cv, dpr, grain) {
         if (spaced || !ls) ctx.fillText(s, r.left + ox, y);
         else {let x = r.left + ox; for (const ch of s) {ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + ls}}
       };
-      if (rs.length === 1) {put(cased(m[0], tt), rs[0]); continue}
+      // a word in one box, unless its type is tracked: that is set a letter at a time where the page put each letter, not
+      // by the canvas's own spacing (Safari's is not the page's, and without it the letters lose their kerning)
+      if (rs.length === 1 && !ls) {put(cased(m[0], tt), rs[0]); continue}
       // (a word hyphenated over a line: the hyphen the browser adds is no letter of the text, so it is drawn where the
       // line breaks)
       let last = null;

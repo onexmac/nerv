@@ -65,7 +65,7 @@ const RULES = [
    line: steps(at({c7: 'K', a2: 'q', b9: 'r', d6: 'p'}), ['c7-c8', 'a2-a3', 'c8-c9=Q'])},
   {h: L('Draws, and the clock', 'Tablas, y el reloj'), p: [
     L('Draws are chess\'s: the same position three times, fifty moves each without a capture or a pawn move, or a side with no legal move.', 'Las tablas son las del ajedrez: la misma posición tres veces, cincuenta jugadas cada uno sin capturas ni movimientos de peón, o un lado sin jugada legal.'),
-    L('Each player has a clock: 1, 5 or 10 minutes, held down before the game to pick. Move, then tap your clock: the board turns to the other side.', 'Cada jugador tiene su reloj: 1, 5 o 10 minutos; se mantiene apretado antes de la partida para elegir. Mové y después tocá tu reloj: el tablero gira hacia el otro lado.')]},
+    L('Each player has a clock: 1, 5 or 10 minutes. White taps theirs to pick the time, and black starts the game by tapping theirs. Move, then tap your clock: the board turns to the other side.', 'Cada jugador tiene su reloj: 1, 5 o 10 minutos. Las blancas tocan el suyo para elegir el tiempo y las negras arrancan la partida tocando el suyo. Mové y después tocá tu reloj: el tablero gira hacia el otro lado.')]},
   {kind: 'part', h: L('Openings', 'Aperturas'), p: [L('The first moves most played in the arena, by its players and its engine, each with how it went: white\'s wins, the draws, black\'s wins.', 'Las primeras jugadas más jugadas en la arena, por sus jugadores y su motor, cada una con cómo le fue: victorias de las blancas, tablas, victorias de las negras.')]},
 ];
 const sorted = xs => xs.slice().sort((a, b) => b.n - a.n).map(o => ({...o, vars: o.vars.slice().sort((a, b) => b.n - a.n)}));
@@ -412,13 +412,13 @@ let fronts = null, deep = null, planOf = null;
 const cardOf = t => (t || document).querySelector('.rq-card');
 (async () => {
   const m = await import('./book.js');
+  planOf = m.planOf;   // first: the painted opening needs only this, whatever the rest manages on this phone
   await new Promise(r => {const go = () => cardOf() ? r() : setTimeout(go, 200); go()});
   fronts = m.covers(rs);
   // the box is laid again now and then: each new card is laid (cover.ts carries the cover's one canvas to it)
   const lay = () => {const c = cardOf(); if (c && !c._laid) {c._laid = true; fronts.lay(c)}};
   lay(); new MutationObserver(lay).observe($('box'), {childList: true, subtree: true});
-  deep = m.shelf3d({frame: rs, scroller: $('home'), fronts, can: () => !open && !busy && !rs.classList.contains('book-on')});
-  planOf = m.planOf;
+  try {deep = m.shelf3d({frame: rs, scroller: $('home'), fronts, can: () => !open && !busy && !rs.classList.contains('book-on')})} catch (err) {console.warn('book in depth: shelf', err?.message || err)}
 })().catch(e => console.warn('book in depth', e));
 
 // the opening, as reader.ts has it: the book in two layers about the page, its body under and its board over
@@ -459,7 +459,11 @@ const openS = new Clock(0, k => {
   top.style.setProperty('--dim', Math.abs(Math.sin(rad)).toFixed(3));
   top.style.setProperty('--cast', (Math.max(0, Math.cos(rad)) * Math.min(1, Math.max(0, deg / 6))).toFixed(3));
   top.style.setProperty('--reach', Math.max(.05, Math.cos(rad)).toFixed(3));
-  o.fl?.frame({ms: B.e, x, y, w, h: hh, ow: o.w, oh: o.h, W: o.W, H: o.H, tip, yaw, deg, curl, sheets: []});
+  // the book in depth draws its frame; a frame it cannot draw on this phone hands the flight to the painted book
+  // under it, which has run along unseen, and the opening goes on (a throw here stopped the clock: no opening at all)
+  if (o.fl) try {o.fl.frame({ms: B.e, x, y, w, h: hh, ow: o.w, oh: o.h, W: o.W, H: o.H, tip, yaw, deg, curl, sheets: []})} catch (err) {
+    console.warn('book in depth: frame', err?.message || err); try {o.fl.end()} catch {} o.fl = null; for (const l of lifts) l.classList.remove('b3fly');
+  }
 });
 /** Take the card's book up off the box into the two layers (reader.ts `takeUp`). Says how to put it back, or nothing
  *  where it cannot be taken. */
@@ -503,12 +507,15 @@ document.addEventListener('rq-book', async e => {
   if (back) {
     try {
       setLid(1); haptic(8); snd.fly?.(); snd.key?.('open');
+      const t0 = performance.now();
       await within(new Promise(r => {openS.jump(0); openS.to(1, op.plan.ms, r)}), op.plan.ms + 1500);
+      if (performance.now() - t0 > op.plan.ms + 1400) console.warn('rulebook: opening timed out');
       back(); book.style.setProperty('--in', 1);
       open = true; busy = false; queueSnap(); return;
     } catch (err) {console.warn('book in depth: open', err); try {back()} catch {} book.style.setProperty('--in', 0)}
   }
   // without the book in depth: the lid swings up, as before
+  console.warn('rulebook: plain lid', planOf ? (card ? 'no take up' : 'no card') : 'book.js not in');
   const mini = card?.querySelector('.bk') || tile; setLid(0);
   const A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();
   carry(0, A, B); tile.classList.add('hold'); haptic(8); snd.fly?.();

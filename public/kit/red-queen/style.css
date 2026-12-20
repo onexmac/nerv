@@ -4,6 +4,12 @@
    TYPE: Newsreader for the numbers that matter; Inter for labels, tracked capitals as Hunny sets them.
    COLOUR: Hunny's shelf tokens (felt, panel, ink, mute, wave, gold); crimson from the red queen's own stain.
    LAYOUT: vvt. Everything you touch sits in the bar at the bottom: the tally, reset, home, next. */
+/* the rulebook's display type at the optical sizes it is set in, each a cut of its own (Bodoni Moda, OFL): a canvas
+   cannot set an axis, and the page turning is painted on one, so each size is its own face and both draw the same
+   (Marcos, 20 Dec: "when I grab a page the format on the text changes") */
+@font-face{font-family:"RQ Bodoni 9";font-weight:500;font-display:block;src:url(type/bodoni-9.woff2) format("woff2")}
+@font-face{font-family:"RQ Bodoni 11";font-weight:500;font-display:block;src:url(type/bodoni-11.woff2) format("woff2")}
+@font-face{font-family:"RQ Bodoni 20";font-weight:400;font-display:block;src:url(type/bodoni-20.woff2) format("woff2")}
 :root{
  --felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .62' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%2351657b' stroke-width='1.4'/%3E%3C/svg%3E");
@@ -695,7 +701,18 @@ html:not([data-lab]) #eva{display:none}
 .d-me{display:flex;align-items:center;gap:10px}
 .d-t{font:500 28px/1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:.01em;transition:color .25s}
 .d-them{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}
-.d-say{font:600 9px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.d-say{display:none;font:600 9px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* the clock as the time picker (Marcos, 20 Dec): its own face folds into the three times, split by hairlines */
+.d-pk{display:none;flex:1;align-self:stretch;margin:0 -8px 0 -10px}
+.d-pk>span{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;font:500 22px/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--mute);position:relative;transition:color .2s}
+.d-pk>span+span::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--line)}
+.d-pk>span[aria-pressed="true"]{color:var(--crimson)}
+.d-pk small{font:600 10px/1 var(--ui);letter-spacing:.06em;color:var(--mute);align-self:center;margin-top:3px}
+.d-bar.picking .d-pk{display:flex;animation:d-unfold .32s cubic-bezier(.3,1.4,.5,1)}
+.d-bar.picking .d-me,.d-bar.picking .d-them{display:none}
+.d-me,.d-them{animation:d-unfold .32s cubic-bezier(.3,1.4,.5,1)}
+@keyframes d-unfold{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+.d-t.words{font-size:22px;letter-spacing:0;white-space:nowrap}
 .d-o{display:flex;align-items:center;gap:6px;font:500 12px/1 var(--ui);color:var(--mute);font-variant-numeric:tabular-nums}
 .d-dot{display:block;width:11px;height:11px;border-radius:50%;flex:none}
 .d-o .d-dot{width:8px;height:8px}
@@ -815,18 +832,18 @@ html:not([data-lab]) #eva{display:none}
 .rb-head{margin:0 0 calc(18*var(--rbu))}
 .rb-head small,.rb-toc small,.rb-ch,.rb-imp b{display:block;font:500 calc(10.5*var(--rbu))/1 var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--paper-ink)}
 .rb-head small{margin:0 0 calc(15*var(--rbu))}
-.rb-head h2,.rb-part h2,.rb-title h1{font:500 calc(28*var(--rbu))/1.08 var(--display);text-transform:uppercase;letter-spacing:.008em;color:var(--accent);margin:0;text-wrap:balance;font-variation-settings:"opsz" 9}
+.rb-head h2,.rb-part h2,.rb-title h1{font:500 calc(28*var(--rbu))/1.08 var(--display);text-transform:uppercase;letter-spacing:.008em;color:var(--accent);margin:0;text-wrap:balance;font-family:"RQ Bodoni 9",var(--display)}
 .rb-face p{margin:0;font:400 calc(16.5*var(--rbu))/1.55 var(--serif);color:var(--paper-ink);hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}
 .rb-text p+p{text-indent:1.3em}
 .rb-oh h2{font-size:calc(24*var(--rbu))}
-.rb-drop{float:left;font:400 3.2em/.86 var(--display);padding:.05em .09em 0 0;color:var(--accent);font-variation-settings:"opsz" 20}
+.rb-drop{float:left;font:400 3.2em/.86 var(--display);padding:.05em .09em 0 0;color:var(--accent);font-family:"RQ Bodoni 20",var(--display)}
 .rb-about{color:var(--paper-mute)!important;font-style:italic!important;margin:0 0 14px!important}
 .rb-body{display:flex;gap:16px;align-items:flex-start;min-height:0}
 .rb-text{flex:1;display:block}
 .rb-pn{position:absolute;bottom:34px;left:0;right:0;text-align:center;font:500 calc(10.5*var(--rbu))/1 var(--serif);letter-spacing:.2em;color:var(--paper-mute)}
 /* the title page: the title high, what it holds under it, the imprint at the foot */
 .rb-title{align-items:center;text-align:center;justify-content:space-between;padding-top:calc(var(--sat) + 22%);padding-bottom:12%}
-.rb-title h1{font-size:calc(44*var(--rbu));line-height:1.04;font-variation-settings:"opsz" 11}
+.rb-title h1{font-size:calc(44*var(--rbu));line-height:1.04;font-family:"RQ Bodoni 11",var(--display)}
 .rb-sub{font-style:italic!important;font-size:calc(17.5*var(--rbu))!important;margin:calc(18*var(--rbu)) 0 0!important}
 .rb-imp b{letter-spacing:.24em}
 .rb-imp span{display:block;margin-top:.6em;font:500 calc(9.5*var(--rbu))/1.5 var(--serif);letter-spacing:.24em;text-transform:uppercase;color:var(--paper-mute)}
