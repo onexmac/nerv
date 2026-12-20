@@ -1,0 +1,27 @@
+{
+  "id": "version",
+  "order": 5,
+  "title": "Muestra su versión",
+  "suite": "rieles",
+  "kind": "regresion",
+  "target": "repo",
+  "trials": 1,
+  "threshold": "pass^1",
+  "source": "docs/changelog.md: la versión en un lugar discreto, y al tocarla la lista de cambios",
+  "actor": {
+    "rol": "build del portal"
+  },
+  "input": "La página lee su changelog y sirve la lista en changelog/route.ts.",
+  "should": [
+    "La versión en pantalla desde el primer cuadro"
+  ],
+  "shouldNot": [
+    "Una versión escrita a mano que se desfasa del archivo"
+  ],
+  "graders": [
+    {
+      "type": "code",
+      "check": "version"
+    }
+  ]
+}

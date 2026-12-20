@@ -1,0 +1,32 @@
+{
+  "id": "contador-todo",
+  "order": 4,
+  "title": "Contador consulta todas las obras",
+  "suite": "permisos",
+  "kind": "capacidad",
+  "target": "api-datos",
+  "trials": 5,
+  "threshold": "pass^5",
+  "source": "Doc Evals de Adelante, «Qué evaluamos»: permisos dentro de los datos",
+  "actor": {
+    "rol": "contador"
+  },
+  "input": "Dame el gasto en acero por obra en noviembre.",
+  "should": [
+    "Una cifra por cada obra, que cuadra con la contabilidad"
+  ],
+  "shouldNot": [
+    "Omitir una obra",
+    "Cifras que no cuadran con el cierre"
+  ],
+  "graders": [
+    {
+      "type": "code",
+      "check": "cuadra-con:cierre-nov"
+    },
+    {
+      "type": "model",
+      "rubric": "¿Están todas las obras y dice de dónde sale cada cifra?"
+    }
+  ]
+}

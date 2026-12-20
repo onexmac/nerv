@@ -131,6 +131,12 @@
           "name": "Babychain",
           "description": "Un historial que solo crece, donde cada registro prueba de dónde vino: cómo funciona, con el diagrama del Sr. Cubo, y una cadena viva para intentar engañarla",
           "code": "app/(babychain)/ad/babychain"
+        },
+        {
+          "slug": "evals",
+          "name": "AD evals",
+          "description": "Cada app de Adelante contra lo que toda app tiene que cumplir: los rieles, corridos en cada build, y los permisos que esperan la API de datos",
+          "code": "app/(ad-evals)/ad/evals"
         }
       ]
     }

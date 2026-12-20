@@ -28,13 +28,15 @@ export function parseLog(text: string): Item[] {
 const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 const md = (t: string) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "$1");
 
-export function changeLog(host: HTMLElement, opts: { changelog?: string; logUrl?: string }) {
+export function changeLog(host: HTMLElement, opts: { changelog?: string; logUrl?: string; cls?: string; name?: string }) {
+  // the class prefix and the app's name: Babychain's by default, AD evals passes its own
+  const c = opts.cls || "bc", name = opts.name || "Babychain";
   const box = document.createElement("div");
-  box.className = "bc-log";
+  box.className = `${c}-log`;
   box.hidden = true;
-  box.innerHTML = `<div class="bc-log-dim"></div><div class="bc-log-sheet" role="dialog" aria-label="Changes"><div class="bc-log-list"><p class="bc-label bc-log-h"><b>Changelog</b> · Babychain</p></div><button class="bc-log-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></button></div>`;
+  box.innerHTML = `<div class="${c}-log-dim"></div><div class="${c}-log-sheet" role="dialog" aria-label="Changes"><div class="${c}-log-list"><p class="${c}-label ${c}-log-h"><b>Changelog</b> · ${name}</p></div><button class="${c}-log-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></button></div>`;
   host.appendChild(box);
-  const sheet = box.querySelector(".bc-log-sheet") as HTMLElement, list = box.querySelector(".bc-log-list") as HTMLElement;
+  const sheet = box.querySelector(`.${c}-log-sheet`) as HTMLElement, list = box.querySelector(`.${c}-log-list`) as HTMLElement;
   let loaded = false, open = false;
   async function fill() {
     if (loaded) return;
@@ -53,16 +55,16 @@ export function changeLog(host: HTMLElement, opts: { changelog?: string; logUrl?
         ? items
             .map(
               (it, i) => `
-      <article class="bc-log-it">
-        <p class="bc-log-v">${it.v}${i === 0 ? `<span>${esc(it.date)}</span>` : ""}</p>
-        <div class="bc-log-in"><div>${it.said.map((q) => `<p><b>${q.bug ? "BUG · " : ""}MARCOS, ${esc(q.when).toUpperCase()}</b>${esc(q.words)}</p>`).join("")}</div></div>
-        <button class="bc-log-out" type="button"><b>CLAUDE</b>${md(it.line)}</button>
+      <article class="${c}-log-it">
+        <p class="${c}-log-v">${it.v}${i === 0 ? `<span>${esc(it.date)}</span>` : ""}</p>
+        <div class="${c}-log-in"><div>${it.said.map((q) => `<p><b>${q.bug ? "BUG · " : ""}MARCOS, ${esc(q.when).toUpperCase()}</b>${esc(q.words)}</p>`).join("")}</div></div>
+        <button class="${c}-log-out" type="button"><b>CLAUDE</b>${md(it.line)}</button>
       </article>`,
             )
             .join("")
-        : `<p class="bc-log-none">No changes yet.</p>`,
+        : `<p class="${c}-log-none">No changes yet.</p>`,
     );
-    list.querySelectorAll(".bc-log-out").forEach((b) => b.addEventListener("click", () => b.parentElement!.classList.toggle("on")));
+    list.querySelectorAll(`.${c}-log-out`).forEach((b) => b.addEventListener("click", () => b.parentElement!.classList.toggle("on")));
   }
   function show() {
     fill();
@@ -86,8 +88,8 @@ export function changeLog(host: HTMLElement, opts: { changelog?: string; logUrl?
       if (!open) box.hidden = true;
     }, 480);
   }
-  box.querySelector(".bc-log-dim")!.addEventListener("click", hide);
-  box.querySelector(".bc-log-x")!.addEventListener("click", hide);
+  box.querySelector(`.${c}-log-dim`)!.addEventListener("click", hide);
+  box.querySelector(`.${c}-log-x`)!.addEventListener("click", hide);
   const esc2 = (ev: KeyboardEvent) => {
     if (open && ev.key === "Escape") hide();
   };
