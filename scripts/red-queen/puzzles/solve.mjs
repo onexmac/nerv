@@ -119,7 +119,7 @@ export function rate(p, cap = 4e5) {
 // the best line opens by taking a black piece (Marcos, 19 Dec: "eat the black piece on first move, let's remove those")
 export const opensOnCapture = r => /[nbrq]/.test(r.boards[0][r.line[0][1]]);
 // the fewest moves to the win against black as it plays, material aside
-export function fastest(p, cap = 3e5) {
+export function fastest(p, cap = +(process.env.FCAP || 3e5)) {   // FCAP: its cap for the searches (each step is black thinking)
   const last = Math.max(0, ...(p.rise || []).map(r => r[1])), K = (b, c) => last ? b + '|' + Math.min(c, last) : b;
   let front = [p.start]; const seen = new Set([K(p.start, 0)]);
   for (let d = 1; d <= 40 && front.length && seen.size < cap; d++) {
@@ -135,7 +135,9 @@ export function fastest(p, cap = 3e5) {
 // every black piece matters (Marcos, 19 Dec: "Remove the trapped pieces ones"): take it off and, against black as it
 // plays, white wins faster or gives up less. One that changes neither is food or boxed in. (Its own capture doesn't
 // count: the material line spends moves eating it, so the fastest win is what it is measured on.)
-export function blackMatters(p, r, cap = 4e5) {
+// (BMCAP, and FCAP for fastest: smaller caps for the searches; at the full ones one look at a rich board held a walk for
+// a quarter of an hour, 20 Dec)
+export function blackMatters(p, r, cap = +(process.env.BMCAP || 4e5)) {
   const base = rate(p, cap), quick = fastest(p); if (!base || quick == null) return false;
   for (let i = 0; i < 16; i++) if (/[nbrq]/.test(p.start[i])) {
     const q = {...p, start: p.start.slice(0, i) + '.' + p.start.slice(i + 1)}, s = rate(q, cap), f = fastest(q);

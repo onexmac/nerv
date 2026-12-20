@@ -54,13 +54,22 @@ const FIRST = {n: 4, rows: 5, hero: 'P', forward: [0, -1], goal: 17, start: '...
 // (black once defended off the whole game's table, built on the phone, which kept these games small; it plays on its own
 // reading now, black.js, and any size will do)
 const light = x => true;
-const handBy = {};
+const handBy = {}, used = new Set();
+// a hand-made puzzle names its theme (theme, or the theme's name); a snippet of a master's game carries its title and
+// where it comes from (Marcos, 19 Dec: "snippets of grand master games in Bobby"), and the door to the secret sets is
+// marked last (puzzle 200)
+let lastHand = null;
 for (const p of hand) {
-  const T = THEMES.find(t => t.name === p.name); if (!T) continue;
+  const T = THEMES.find(t => t.id === p.theme) || THEMES.find(t => t.name === p.name); if (!T) continue;
   const S = solve(p.start, p, 2e6), {nar, only} = narrowness(S);
-  (handBy[T.id] ||= []).push({theme: T.id, goal: p.goal, start: p.start, rise: p.rise, forced: p.forced, nar, only, take: p.take, lose: p.lose, worth: p.worth, par: p.par, fewest: p.fewest, line: p.line, hand: true});
+  if (S.forced !== p.forced) console.warn(`hand puzzle ${p.title || p.start}: solved in ${S.forced}, stored ${p.forced}`);
+  const x = {theme: T.id, goal: p.goal, ...(p.king ? {king: true} : {}), start: p.start, rise: p.rise, forced: p.forced, nar, only, take: p.take, lose: p.lose, worth: p.worth, stake: p.stake, par: p.par, fewest: p.fewest, line: p.line, hand: true, ...(p.title ? {title: p.title, about: p.about} : {})};
+  if (p.last) lastHand = {x, T}; else (handBy[T.id] ||= []).push(x);
 }
-const used = new Set(), out = [], report = [];
+// a hand-made board is taken before any theme chooses: a sibling theme's pool may hold the same board (the pawn roller is
+// also a Three heirs board)
+for (const p of hand) used.add(p.start);
+const out = [], report = [];
 let prev = 0; // the last chapter's median D: a chapter's picks stay near or above it, so every chapter is harder than the one before
 const ledge = x => x.start.slice(16);
 // a chapter takes the harder part of each theme's pool, more so the later it is (Marcos, 18 Dec: "it bumps difficulty"):
@@ -114,18 +123,21 @@ for (const ci of order) {const C = CHAPTERS[ci];
     let all = (pool[T.id] || []).filter(x => x.forced >= floor && (ci < 1 || x.nar >= 4) && light(x));
     // a move-around theme takes its cleverest dozen, then spreads them over the chapter's band as any theme does
     if (T.clever) all = all.filter(x => x.clever != null).sort((a, b) => b.clever - a.clever).slice(0, 12);
-    // the hand-made ones too: Rush hour's three by hand each had pieces that never move (20 Dec)
-    const hands = (handBy[T.id] || []).filter(clean); for (const h of hands) used.add(h.start);
+    // the hand-made ones too: Rush hour's three by hand each had pieces that never move (20 Dec); and no twin of a hand-made one beside it
+    const hands = (handBy[T.id] || []).filter(clean); for (const h of hands) {used.add(h.start); picked.push(h.start)}
     const picks = choose(all, 4 - hands.length, ci);
     // a thin theme loosens its bar before it comes up short: first the narrowness, then two moves off the floor
     if (picks.length + hands.length < 4) picks.push(...choose((pool[T.id] || []).filter(x => x.forced >= floor && light(x)), 4 - hands.length - picks.length, ci));
     if (picks.length + hands.length < 4) picks.push(...choose((pool[T.id] || []).filter(x => x.forced >= floor - 2 && light(x)), 4 - hands.length - picks.length, ci));
     // and a material theme last takes its near misses: less at stake than it asks, but some
     if (picks.length + hands.length < 4) picks.push(...choose(pool[T.id + '~'] || [], 4 - hands.length - picks.length, ci));
+    // still short, a theme fills its row from the nearest theme with puzzles to spare (themes.mjs fill); those keep their
+    // own theme's name
+    for (const f of T.fill || []) if (picks.length + hands.length < 4) {const F = THEMES.find(t => t.id === f); picks.push(...choose((pool[f] || []).filter(x => x.forced >= floor), 4 - hands.length - picks.length, ci).map(x => ({...x, as: F})))}
     const row = [...picks, ...hands].sort((a, b) => D(a) - D(b));
     rows.push({T, row}); report.push(`${C.name.padEnd(12)} ${T.id.padEnd(18)} pool ${String(all.length).padStart(5)}  forced ${row.map(x => x.forced + (x.hand ? '*' : '')).join(' ')}  D ${row.map(x => D(x).toFixed(1)).join(' ')}`);
   }
-  for (const {T, row} of rows) for (const x of row) out.push({x, T, ci, mix: false});
+  for (const {T, row} of rows) for (const x of row) out.push({x, T: x.as || T, ci, mix: false});
   const mix = [], need = 20 - rows.reduce((n, r) => n + r.row.length, 0);
   const mixFrom = ci === 0 ? [...rows.slice(1), {T: intro[3]}] : rows;
   // (only as many as the chapter has room for: Kinder's row of first steps is five since First bite came in, 20 Dec)
@@ -133,6 +145,7 @@ for (const ci of order) {const C = CHAPTERS[ci];
   // a theme with nothing left for the mix, or one short of its four, hands its place to the deepest of the others
   for (let pass = 0; pass < 3; pass++) for (const {T} of [...mixFrom].sort((a, b) => (pool[b.T.id] || []).length - (pool[a.T.id] || []).length)) if (mix.length < need) {const [m] = choose((pool[T.id] || []).filter(x => x.forced >= floor && light(x)), 1, ci, true); if (m) mix.push({x: m, T})}
   for (const {T} of mixFrom) if (mix.length < need) {const [m] = choose(pool[T.id + '~'] || [], 1, ci, true); if (m) mix.push({x: m, T})}
+  for (const {T} of mixFrom) for (const f of T.fill || []) if (mix.length < need) {const [m] = choose((pool[f] || []).filter(x => x.forced >= floor), 1, ci, true); if (m) mix.push({x: m, T: THEMES.find(t => t.id === f)})}
   mix.sort((a, b) => D(a.x) - D(b.x));
   for (const {x, T} of mix) out.push({x, T, ci, mix: true});
   const all = [...rows.flatMap(r => r.row), ...mix.map(m => m.x)].map(D).sort((a, b) => a - b);
@@ -149,7 +162,9 @@ out.sort((a, b) => a.ci - b.ci);
   cand.sort((a, b) => b[0] - a[0]);
   const top = firstClean(cand.map(e => e[1])), best = top, bt = top && cand.find(e => e[1] === top)[2];
   const at = out.map(o => o.ci).lastIndexOf(9);
-  if (best && at >= 0 && H(best) > H(out[at].x)) {out[at] = {...out[at], x: best, T: bt}; used.add(best.start)}
+  // a hand-made last one (the king hunt of the game of the century) takes the place whatever the pools hold
+  if (lastHand && at >= 0) out[at] = {...out[at], ...lastHand, mix: true};
+  else if (best && at >= 0 && H(best) > H(out[at].x)) {out[at] = {...out[at], x: best, T: bt}; used.add(best.start)}
   if (at >= 0) report.push(`Grandmaster  last (puzzle ${at + 1}): ${out[at].T.id} forced ${out[at].x.forced} D ${D(out[at].x).toFixed(1)} stake ${out[at].x.stake ?? '-'}`);
 }
 const head = `// Red Queen's puzzles, written by scripts/red-queen/puzzles/assemble.mjs: do not edit by hand, change the themes or the
@@ -172,7 +187,7 @@ const head = `// Red Queen's puzzles, written by scripts/red-queen/puzzles/assem
 // 3, rook 5, queen 9, every pawn 1 less the one crowned; your pieces standing and the black ones taken), which the
 // result's material reads against.
 `;
-const fmt = ({x, T, ci, mix}) => JSON.stringify({...{n: 4, rows: 5, hero: 'P', forward: [0, -1]}, name: T.name, theme: T.id, chapter: ci, ...(mix ? {mix: true} : {}), goal: x.goal, ...(x.king ? {king: true} : {}), start: x.start, ...(x.rise ? {rise: x.rise} : {}), take: x.take, lose: x.lose, worth: x.worth, par: x.par, fewest: x.fewest, forced: x.forced, line: x.line});
+const fmt = ({x, T, ci, mix}) => JSON.stringify({...{n: 4, rows: 5, hero: 'P', forward: [0, -1]}, name: T.name, theme: T.id, chapter: ci, ...(mix ? {mix: true} : {}), goal: x.goal, ...(x.king ? {king: true} : {}), ...(x.title ? {title: x.title, about: x.about} : {}), start: x.start, ...(x.rise ? {rise: x.rise} : {}), take: x.take, lose: x.lose, worth: x.worth, par: x.par, fewest: x.fewest, forced: x.forced, line: x.line});
 const chap = `// The chapters and themes the puzzles belong to (scripts/red-queen/puzzles/themes.mjs)
 export const chapters=${JSON.stringify(CHAPTERS.map(c => ({name: c.name, es: c.es, ...(c.secret ? {secret: true} : {})})))};
 export const themes=${JSON.stringify(Object.fromEntries(THEMES.map(t => [t.id, {name: t.name, es: t.es}])))};

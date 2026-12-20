@@ -7,6 +7,7 @@
 import {writeFileSync, existsSync, readFileSync} from 'node:fs';
 import {THEMES, CHAPTERS, pick, spec as themeSpec, fits} from './themes.mjs';
 import {solve, narrowness, record, clever, opensOnCapture, blackMatters, trapped} from './solve.mjs';
+import {moves} from '../../../public/kit/red-queen/engine.js';
 const [, , secs, out, id, ...seedFiles] = process.argv;
 const T = THEMES.find(t => t.id === id); if (!T) throw new Error('no theme ' + id);
 // black defends off the whole game's table, built on the phone as the puzzle opens: a puzzle with black stays small
@@ -20,6 +21,9 @@ const rnd = ([a, b]) => a + (Math.random() * (b - a + 1) | 0);
 // what the theme allows: its pieces and how many, and the ones it always has
 const spec = themeSpec(T);
 const stones = T.stones || [0, 0], F = T.F || CHAPTERS[Math.max(0, T.ch)].F;
+// the shortest win a walk may stand on: a theme with no puzzles yet (the king's) starts from short ones and climbs; what
+// is kept still has to reach the chapter (assemble.mjs reads the forced range)
+const SHORT = +(process.env.SHORT || Math.max(5, F[0] - 3));
 const P0 = {n: 4, rows: 5, hero: 'P', forward: [0, -1], ...(T.king ? {king: true} : {})};
 function setup() {
   const [ledge, , goal] = pick(ledges), b = [...'................'];
@@ -63,7 +67,8 @@ function fit(p) {
     let have = cells(re); while (have.length > hi) {b[pick(have)] = '.'; have = cells(re)}
     while (have.length < lo) {const e = cells(/\./); if (!e.length) return null; b[pick(e)] = pick([...set]); have = cells(re)}
   }
-  for (const [t, n] of Object.entries(spec.must)) {const re = new RegExp('[' + t + ']'); while (cells(re).length < n) {const o = cells(/[RBNQ]/.test(t) ? /[RBNQ]/ : /[nbrq]/).filter(i => b[i] !== t); if (!o.length) return null; b[pick(o)] = t}}
+  // what the theme always has; a king theme's pawns and king go on empty squares, never over a piece
+  for (const [t, n] of Object.entries(spec.must)) {const re = new RegExp('[' + t + ']'); while (cells(re).length < n) {const o = /[*k]/.test(t) ? cells(/\./) : cells(/[RBNQ]/.test(t) ? /[RBNQ]/ : /[nbrq]/).filter(i => b[i] !== t); if (!o.length) return null; b[pick(o)] = t}}
   if (T.rise && !p.rise) return null; if (!T.rise && p.rise) return null;
   return {...p, start: b.join('')};
 }
@@ -78,13 +83,15 @@ const strip = (p, i) => ({...p, start: p.start.slice(0, i) + '.' + p.start.slice
 function look(p, floor = -Infinity) {
   const nb = count(p.start, /[nbrq]/);
   if (!fits(spec, p.start)) return no('pieces');
+  // the crimson king where a piece of yours already takes him is a one-move puzzle: don't solve it
+  if (T.king) {const k = p.start.indexOf('k'); for (let f = 0; f < 16; f++) if (/[RBNQ*]/.test(p.start[f]) && moves(p.start, P0, f).includes(k)) return no('short')}
   const black = nb > 0; let S = solve(p.start, p, black ? CAP_B : CAP_W);
   // too big to prove at the usual cap is not unwinnable: with BIG set, an overflow gets one look at that cap (the rich
   // boards the sacrifice themes need are the ones that overflow; Marcos, 20 Dec: "How come we cannot have the game of
   // the century")
   if (S.overflow && +process.env.BIG) {S = solve(p.start, p, +process.env.BIG); if (S.overflow) return no('overflow big')}
   if (S.overflow) return no('overflow'); if (S.forced == null) return no('unwinnable');
-  if (S.forced < Math.max(5, F[0] - 3)) return no('short'); if (T.intro && S.forced > F[1]) return no('long');
+  if (S.forced < SHORT) return no('short'); if (T.intro && S.forced > F[1]) return no('long');
   const {nar, only} = narrowness(S), x0 = {forced: S.forced, nar, stake: 9};
   if (!T.clever && score(x0) < floor) return no('easier');
   const r = record(p, S, +(process.env.MCAP || 4e5)); if (!r) return no('norecord');
@@ -119,7 +126,7 @@ for (const s of seedBoards.slice(0, +(process.env.NSEED || 14))) {
   p = fit(p); if (!p) continue;
   const x = look(p); if (x) {add({...x, p}); if (!x.off && !seen.has(key(p))) {seen.add(key(p)); kept.push(x)}}
 }
-for (let k = 0; k < 400 && pop.length < 3 && left(); k++) {const p = setup(); if (p) {const x = look(p); if (x) add({...x, p})}}
+for (let k = 0; k < 400 && pop.length < +(process.env.POP0 || 3) && left(); k++) {const p = setup(); if (p) {const x = look(p); if (x) add({...x, p})}}
 let tries = 0, best = pop[0] ? score(pop[0]) : 0, stale = 0;
 while (left() && pop.length) {
   tries++;
@@ -132,7 +139,7 @@ while (left() && pop.length) {
   else if (T.material && x.stake >= 1) (pool[T.id + '~'] ||= []).push(x);
   // stuck on a hill: start a fresh walk from a random board
   if (++stale > 600) {stale = 0; for (let k = 0; k < 200; k++) {const q = setup(); const y = q && look(q); if (y) {pop.splice(pop.length >> 1); add({...y, p: q}); break}}}
-  if (tries % 50 === 0) writeFileSync(out, JSON.stringify(pool));
+  if (tries % 10 === 0) {writeFileSync(out, JSON.stringify(pool)); console.log('tries', tries, 'kept', kept.length, 'best', best.toFixed(1), JSON.stringify(why))}
 }
 writeFileSync(out, JSON.stringify(pool));
 const top = kept.map(score).sort((a, b) => b - a);
