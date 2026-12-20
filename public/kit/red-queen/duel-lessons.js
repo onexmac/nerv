@@ -69,6 +69,18 @@ export const duels = [
     only: [one('a4-d4')], no: {en: 'Take the knight on d4.', es: 'Comete el caballo en d4.'}},
   ],
   won: {en: 'Two against one: white wins.', es: 'Dos contra uno: ganan las blancas.'}},
+ // the three before, asked for (Marcos, 20 Dec: "Let's make them think so they learn to retrieve the lesson we teach"):
+ // two against one needs the red queen on the board (D2), and an eaten red queen comes back by promotion (D1). Either
+ // order wins: take first and crown while black is down to one, or crown first and take.
+ {key: 'D3', name: 'Down to one', es: 'Queda una',
+  start: tray({d7: 'k', b8: 'P', a5: 'n', c2: 'P', a1: 'R'}), eaten: {w: 'Q', b: 'q'},
+  line: mv('a1-a5 d7-d6 b8-b9=Q'),
+  frames: [
+   {say: {en: 'Black is down to its last life and a knight; your red queen is eaten. Win in two moves.',
+     es: 'A las negras les quedan su última vida y un caballo; tu reina roja está comida. Ganá en dos jugadas.'},
+    black: mv('d7-d6 d6-d7')},
+  ],
+  won: {en: 'Two against one, with your red queen back: the order didn’t matter.', es: 'Dos contra uno, con tu reina roja de vuelta: el orden no importaba.'}},
 ];
 // what a frame says to a move: null when it may be played, else the card's words instead
 export function refusal(f, s, from, to) {

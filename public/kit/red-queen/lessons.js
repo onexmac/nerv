@@ -15,7 +15,7 @@
 // and black move against the engine). Squares: 0–15 the 4×4, a5 at 0; the ledge 16–19, a1 at 16.
 // A lesson may name its tray (tray, the pockets open on the ledge, then the red square's: board/light-<tray>.webp) when
 // its ledge holds more than the hero's pocket, and its files (files, 'efgh' for castling on the king's side).
-import {apply,attacked,castleWhy} from './engine.js';
+import {apply,attacked,castleWhy,solved} from './engine.js';
 
 // what is kept for a lesson is keyed by its own name, never its place (game.js): the chess set's C0…, and the Red Queen
 // lessons keep the L keys they had as How to play's ten, so a lesson learnt then is still learnt
@@ -31,12 +31,29 @@ const crowned=b=>b.includes('@');
 const off=(b,t,file)=>![0,1,2,3,4].some(r=>b[r*4+file]===t);
 const homeSay={en:'L by L, take it to the red square.',es:'De L en L, llevalo a la casilla roja.'};
 
-// How to chess, as Fischer's book teaches it (Marcos, 20 Dec: "The how to chess is as Bobby was. The red horse was just
-// for the puzzle where we teach them how the knight moves, the rest use the pawn and the pieces necessary for the player
-// to learn ... combine the lessons so we get 8 boards (a board can teach you two things)"): your hero is the pawn, as in
-// every puzzle, and each board brings the pieces its lesson needs; the knight's board alone has a red knight for hero.
+// Squares by name, as the rulebook writes them (a5 at 0, the ledge a1 to d1 at 16 to 19; e to h for castling's side)
+const ix=s=>(5-+s[1])*4+'abcdefgh'.indexOf(s[0])%4;
+const pos=(men,shut='')=>{const b=Array(20).fill('.');for(const [s,t] of Object.entries(men))b[ix(s)]=t;for(const s of shut.split(' ').filter(Boolean))b[ix(s)]='_';return b.join('')};
+const mv=s=>s.split(' ').map(m=>m.split('-').map(ix));
+const L=(en,es)=>({en,es});
+// a wrong answer's words, by the piece that tried it (Bobby's wrong-answer pages: why it fails, never the answer)
+const by=(m,d)=>(b,f,t)=>{const v=m[b[f]]??d;return typeof v==='function'?v(b,f,t):v};
+const heroAt=b=>Math.max(b.indexOf('*'),b.indexOf('@'));
 const base={n:4,rows:5,hero:'P',forward:[0,-1]};
 const knight={n:4,rows:5,hero:'N',forward:[0,-1]};
+// the move keeps the hero out of every black piece's reach
+const keeps=p=>(b,f,t)=>{const a=apply(b,f,t,p),h=heroAt(a);return h>=0&&!attacked(a,p,h)};
+const unwatched=(p,s)=>(b,f,t)=>!attacked(apply(b,f,t,p),p,ix(s));
+const T01='c1 d1', T02='b1 d1', TK='a1 b1 c1 d1';
+const home=L('Crown and home, never onto a watched square.','Coroná y a casa, sin pisar una casilla vigilada.');
+const first=(s,es)=>L(`The ${s} still watches your pawn’s way. Deal with it first.`,`${es} sigue vigilando el camino de tu peón. Primero ocupate de eso.`);
+
+// How to chess, twenty boards, as Fischer's book teaches (Marcos, 20 Dec: "how to let's make it 20 each only four with
+// the full board. Let's make them think so they learn to retrieve the lesson we teach"): a rule is told once, the first
+// time, and from then on asked for. A frame puts a question to the board and waits for the move that answers it; a wrong
+// move is refused with why it fails, never with the answer (the book's wrong-answer pages); later boards bring an
+// earlier rule back unannounced (retrieval), mixed with the new ones, as the book circles back. The pawn is the hero
+// throughout; the knight's board alone has a red knight for hero.
 const chess=[
  {...base,key:'H0',name:'The pawn',es:'El peón',crown:true,goal:17,start:'................*.__',par:5,worth:0,
   line:[[16,8],[8,4],[4,0],[0,5],[5,17]],also:[[[16,12],[12,8],[8,4],[4,0],[0,5],[5,17]]],
@@ -49,23 +66,30 @@ const chess=[
     want:crowned},
    {say:{en:'Here she is the red queen, and she wins by coming home to the red square. Bring her.',es:'Acá es la reina roja, y gana volviendo a casa, a la casilla roja. Traela.'}},
   ]},
- {...base,key:'H1',name:'The rook',es:'La torre',goal:18,start:'........R..b....*_._',par:6,worth:8,
-  line:[[8,11],[16,8],[8,4],[4,0],[0,2],[2,18]],
+ {...base,key:'H1',name:'The rook',es:'La torre',goal:ix('c1'),start:pos({a3:'R',d3:'b',a1:'*'},T02),par:6,worth:8,
+  line:mv('a3-d3 a1-a3 a3-a4 a4-a5 a5-c5 c5-c1'),
   frames:[
-   {say:{en:'Your rook stands in the pawn’s way. A rook moves straight, any distance, while the way is clear.',es:'Tu torre le estorba al peón. La torre va derecho, tan lejos como quiera mientras el camino esté libre.'},
-    want:(b,c)=>c.selected===8,only:[],no:{en:'Tap the rook first.',es:'Primero tocá la torre.'}},
-   {say:{en:'It takes by landing on a black piece, which leaves the board. Every piece takes that way. Take the bishop.',es:'Come cayendo en una pieza negra, que sale del tablero. Todas las piezas comen así. Comete el alfil.'},
-    want:b=>!b.includes('b'),only:[[8,11]],no:{en:'Take the bishop with the rook.',es:'Comete el alfil con la torre.'}},
-   {say:{en:'The lane is clear. Crown and bring her home to c1.',es:'El camino quedó libre. Coroná y traela a casa, a c1.'}},
+   {say:L('A rook moves straight, any distance, while the way is clear, and takes by landing on a black piece. Yours blocks your pawn’s file. Clear it, and win something as you go.','La torre va derecho, tan lejos como quiera mientras el camino esté libre, y come cayendo en una pieza negra. La tuya le tapa la columna a tu peón. Despejala, y ganá algo de paso.'),
+    want:b=>!b.includes('b'),only:mv('a3-d3'),
+    no:by({R:(b,f,t)=>t%4===0?L('Still on the a-file: your pawn is blocked yet.','Sigue en la columna a: tu peón sigue tapado.'):L('Clear, but a rook goes as far as the way is clear. Look along its row.','Despejado, pero la torre llega tan lejos como el camino esté libre. Mirá su fila.')},L('The rook still stands on your pawn’s file.','La torre sigue en la columna de tu peón.'))},
+   {say:L('The lane is clear. Crown and bring her home to c1.','El camino quedó libre. Coroná y traela a casa, a c1.')},
   ]},
  {...base,key:'H2',name:'The bishop',es:'El alfil',goal:17,start:'.......r.....B..*.__',par:6,worth:8,
   line:[[13,7],[16,8],[8,4],[4,0],[0,5],[5,17]],also:[[[13,7],[16,8],[8,4],[4,0],[0,1],[1,17]]],
   frames:[
-   {say:{en:'A black piece watches the squares it could take on. Tap the black rook to see them.',es:'Una pieza negra vigila las casillas donde podría comer. Tocá la torre negra para verlas.'},
-    want:(b,c)=>c.looked.has(7),only:[],no:{en:'Tap the black rook first.',es:'Primero tocá la torre negra.'}},
-   {say:{en:'It watches a4, on your pawn’s way. A bishop moves on the diagonals: take the rook with it.',es:'Vigila a4, en el camino de tu peón. El alfil va por las diagonales: comete la torre con él.'},
-    want:b=>!b.includes('r'),only:[[13,7]],no:{en:'Take the rook with the bishop, on the diagonal.',es:'Comete la torre con el alfil, en diagonal.'}},
-   {say:{en:'Never step onto a watched square. Nothing watches now: crown and home.',es:'Nunca pises una casilla vigilada. Ya nada vigila: coroná y a casa.'},safe:true},
+   {say:L('A black piece watches every square it could take on. Tap the black rook to see them.','Una pieza negra vigila cada casilla donde podría comer. Tocá la torre negra para verlas.'),
+    want:(b,c)=>c.looked.has(7),only:[],no:L('Tap the black rook first.','Primero tocá la torre negra.')},
+   {say:L('It watches a4, on your pawn’s way. Which of your pieces can take it?','Vigila a4, en el camino de tu peón. ¿Cuál de tus piezas puede comerla?'),
+    want:b=>!b.includes('r'),only:[[13,7]],
+    no:by({B:L('A bishop moves on its diagonals. One of them reaches d4.','El alfil va por sus diagonales. Una de ellas llega a d4.'),'*':L('Walk on and the rook takes your pawn on a4.','Si seguís, la torre se come a tu peón en a4.')})},
+   {say:L('Never step onto a watched square. Nothing watches now: crown and home.','Nunca pises una casilla vigilada. Ya nada vigila: coroná y a casa.'),safe:true},
+  ]},
+ {...base,key:'H10',name:'One or two',es:'Una o dos',goal:ix('b1'),start:pos({d5:'b',a1:'*'},T01),par:5,worth:0,
+  line:mv('a1-a3 a3-a4 a4-a5 a5-b5 b5-b1'),
+  frames:[
+   {say:L('One square or two? The black bishop watches a square on your pawn’s way.','¿Una casilla o dos? El alfil negro vigila una casilla en el camino de tu peón.'),
+    want:b=>b[16]!=='*',safe:true},
+   {say:home,safe:true},
   ]},
  // the one red knight (Marcos: "The red horse it's an exception"): the knight's move is learnt by being him
  {...knight,key:'H3',name:'The knight',es:'El caballo',goal:17,start:'............##..*.__',par:3,worth:0,
@@ -80,29 +104,97 @@ const chess=[
  {...base,key:'H4',name:'The queen',es:'La reina',goal:17,start:'...Q..r.....#n..*.__',par:6,worth:17,
   line:[[16,13],[3,6],[13,9],[9,5],[5,1],[1,17]],
   frames:[
-   {say:{en:'A stone blocks your pawn. A pawn moves straight but takes one square diagonally forward. Take the knight.',es:'Una piedra tapa a tu peón. El peón avanza derecho pero come una casilla en diagonal hacia adelante. Comete el caballo.'},
-    want:b=>!b.includes('n'),only:[[16,13]],no:{en:'Take the knight, on the diagonal.',es:'Comete el caballo, en diagonal.'}},
-   {say:{en:'The queen moves as a rook and a bishop together. The black rook watches b4: take it with her.',es:'La reina se mueve como torre y alfil juntos. La torre negra vigila b4: cometela con ella.'},
-    want:b=>!b.includes('r'),only:[[3,6]],no:{en:'Take the rook with the queen.',es:'Comete la torre con la reina.'}},
-   {say:{en:'Now up the b-file, and home.',es:'Ahora subí por la columna b, y a casa.'},safe:true},
+   {say:L('A stone blocks your pawn: nothing stands on a stone. Yet your pawn has a move. Find it.','Una piedra tapa a tu peón: en una piedra no se para nada. Pero tu peón tiene una jugada. Encontrala.'),
+    want:b=>!b.includes('n'),only:[[16,13]],no:by({Q:L('The queen can wait. Your pawn has a move of its own.','La reina puede esperar. Tu peón tiene una jugada propia.')})},
+   {say:L('The queen moves as a rook and a bishop together. One black piece watches your pawn’s way: take it with her.','La reina se mueve como torre y alfil juntos. Una pieza negra vigila el camino de tu peón: cometela con ella.'),
+    want:b=>!b.includes('r'),only:[[3,6]],
+    no:by({Q:L('Tap the black rook: it watches b4, on your pawn’s way.','Tocá la torre negra: vigila b4, en el camino de tu peón.')},first('rook','La torre'))},
+   {say:L('Up the b-file, and home.','Subí por la columna b, y a casa.'),safe:true},
+  ]},
+ {...base,key:'H9',name:'Stuck',es:'Trabado',goal:ix('b1'),start:pos({a2:'#',b2:'b',d2:'R',a1:'*'},T01),par:5,worth:8,
+  line:mv('a1-b2 b2-b3 b3-b4 b4-b5 b5-b1'),
+  frames:[
+   {say:L('A stone again. Get your pawn moving.','Otra vez una piedra. Poné en marcha a tu peón.'),
+    want:b=>!b.includes('b'),only:mv('a1-b2'),
+    no:by({R:(b,f,t)=>t===ix('b2')?L('Take it with the rook and your pawn is stuck: a stone ahead and nothing left to take.','Si lo comés con la torre, tu peón queda trabado: piedra adelante y nada para comer.'):L('Your pawn still has nowhere to go.','Tu peón sigue sin adónde ir.')})},
+   {say:L('Up the b-file, crown, and home.','Subí por la columna b, coroná, y a casa.')},
+  ]},
+ {...base,key:'H8',name:'Which piece',es:'Qué pieza',goal:ix('b1'),start:pos({b5:'B',d3:'R',c4:'n',a1:'*'},T01),par:6,worth:11,
+  line:mv('b5-c4 a1-a3 a3-a4 a4-a5 a5-b5 b5-b1'),
+  frames:[
+   {say:L('Tap the black knight. How many squares on your pawn’s way does it watch?','Tocá el caballo negro. ¿Cuántas casillas del camino de tu peón vigila?'),
+    want:(b,c)=>c.looked.has(ix('c4')),only:[],no:L('Tap the black knight first.','Primero tocá el caballo negro.')},
+   {say:L('Two: a3 and a5. Take it.','Dos: a3 y a5. Comételo.'),
+    want:b=>!b.includes('n'),only:mv('b5-c4'),
+    no:by({R:L('A rook moves straight; c4 is on neither its row nor its file.','La torre va derecho; c4 no está ni en su fila ni en su columna.'),B:L('A bishop moves on its diagonals. Which one reaches c4?','El alfil va por sus diagonales. ¿Cuál llega a c4?')},first('knight','El caballo'))},
+   {say:home,safe:true},
   ]},
  {...base,key:'H5',name:'The king',es:'El rey',goal:18,start:'.......bK.......*_._',par:6,worth:0,
   line:[[8,9],[16,8],[8,4],[4,0],[0,2],[2,18]],also:[[[8,5],[16,8],[8,4],[4,0],[0,2],[2,18]]],
   frames:[
-   {say:{en:'This is your king, the piece chess is played for. He steps one square, any way. Tap him.',es:'Este es tu rey, la pieza por la que se juega al ajedrez. Da un paso, para cualquier lado. Tocalo.'},
-    want:(b,c)=>c.selected===8,only:[],no:{en:'Tap the king first.',es:'Primero tocá el rey.'}},
-   {say:{en:'He never steps onto a watched square, and the black bishop watches b2. Step him off the a-file.',es:'Nunca pisa una casilla vigilada, y el alfil negro vigila b2. Sacalo de la columna a.'},
-    want:b=>b[8]!=='K',only:[[8,5],[8,9]],no:{en:'Off the a-file, onto a square nothing watches.',es:'Fuera de la columna a, a una casilla que nada vigile.'}},
-   {say:{en:'Now crown and bring her home to c1.',es:'Ahora coroná y traela a casa, a c1.'}},
+   {say:L('This is your king, the piece chess is played for. He steps one square, any way. Tap him.','Este es tu rey, la pieza por la que se juega al ajedrez. Da un paso, para cualquier lado. Tocalo.'),
+    want:(b,c)=>c.selected===8,only:[],no:L('Tap the king first.','Primero tocá el rey.')},
+   {say:L('He never steps onto a watched square. He stands in your pawn’s way: where can he go?','Nunca pisa una casilla vigilada. Está en el camino de tu peón: ¿adónde puede ir?'),
+    want:b=>b[8]!=='K',only:[[8,5],[8,9]],no:L('Off the a-file, or he still blocks your pawn.','Fuera de la columna a, o sigue tapando a tu peón.')},
+   {say:L('Now crown and bring her home to c1.','Ahora coroná y traela a casa, a c1.')},
+  ]},
+ {...base,key:'H11',name:'The jump',es:'El salto',goal:ix('b1'),start:pos({b5:'b',c3:'N',d4:'R',a1:'*'},T01),par:6,worth:11,
+  line:mv('c3-b5 a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),
+  frames:[
+   {say:L('Tap the black bishop. What does it watch?','Tocá el alfil negro. ¿Qué vigila?'),
+    want:(b,c)=>c.looked.has(ix('b5')),only:[],no:L('Tap the black bishop first.','Primero tocá el alfil negro.')},
+   {say:L('a4, on your pawn’s way. Take it.','a4, en el camino de tu peón. Comételo.'),
+    want:b=>!b.includes('b'),only:mv('c3-b5'),
+    no:by({R:L('A rook moves straight; b5 is on neither its row nor its file.','La torre va derecho; b5 no está ni en su fila ni en su columna.'),N:L('Count the L: two squares one way, one to the side.','Contá la L: dos casillas para un lado, una de costado.')},first('bishop','El alfil'))},
+   {say:home,safe:true},
   ]},
  {...base,key:'H6',name:'Black answers',es:'Las negras responden',goal:17,start:'...............b*.__',par:4,worth:3,
   line:[[16,8],[8,5],[5,1],[1,17]],
   frames:[
-   {say:{en:'Chess is played in turns: you move, then black. Push your pawn two squares and watch black answer.',es:'El ajedrez se juega por turnos: movés vos, después las negras. Subí tu peón dos casillas y mirá cómo responden.'},
-    want:b=>b[5]==='b',only:[[16,8]],no:{en:'Two squares, straight up.',es:'Dos casillas, derecho.'},black:[15,5]},
-   {say:{en:'The bishop came to attack your pawn. Take it first, diagonally forward.',es:'El alfil vino a atacar a tu peón. Comételo primero, en diagonal hacia adelante.'},
-    want:b=>!b.includes('b'),only:[[8,5]],no:{en:'Take the bishop, on the diagonal.',es:'Comete el alfil, en diagonal.'}},
-   {say:{en:'Now crown on b5 and come home.',es:'Ahora coroná en b5 y volvé a casa.'}},
+   {say:L('Chess is played in turns: you move, then black. Push your pawn two squares and watch black answer.','El ajedrez se juega por turnos: movés vos, después las negras. Subí tu peón dos casillas y mirá cómo responden.'),
+    want:b=>b[5]==='b',only:[[16,8]],no:L('Two squares, straight up.','Dos casillas, derecho.'),black:[15,5]},
+   {say:L('The bishop came to b4: it watches a5, where your pawn crowns. What do you do?','El alfil vino a b4: vigila a5, donde corona tu peón. ¿Qué hacés?'),
+    want:b=>!b.includes('b'),only:[[8,5]],no:L('The bishop stays, watching a5. Your pawn can do something about it.','El alfil se queda, vigilando a5. Tu peón puede hacer algo.')},
+   {say:L('Crown and come home.','Coroná y volvé a casa.')},
+  ]},
+ {...base,key:'H17',name:'Colours',es:'Colores',goal:ix('b1'),start:pos({d4:'B',d5:'B',c3:'r',a1:'*'},T01),par:6,worth:11,
+  line:mv('d4-c3 a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),
+  frames:[
+   {say:L('A black rook watches your pawn’s way. Take it.','Una torre negra vigila el camino de tu peón. Cometela.'),
+    want:b=>!b.includes('r'),only:mv('d4-c3'),
+    no:by({B:(b,f)=>f===ix('d5')?L('A bishop keeps to its colour. This one walks the light squares; the rook stands on a dark one.','El alfil no cambia de color. Este anda por las casillas claras; la torre está en una oscura.'):L('That bishop is one step from the rook.','Ese alfil está a un paso de la torre.')},first('rook','La torre'))},
+   {say:home,safe:true},
+  ]},
+ {...base,key:'H12',name:'Read the board',es:'Leé el tablero',goal:ix('b1'),start:pos({b5:'Q',d3:'r',d5:'n',a1:'*'},T01),par:6,worth:14,
+  line:mv('b5-d3 a1-a3 a3-a4 a4-a5 a5-b5 b5-b1'),also:[mv('b5-b3 a1-a3 a3-a4 a4-a5 a5-a2 a2-b1')],
+  frames:[
+   {say:L('Two black pieces. One watches your pawn’s way, the other doesn’t. Your queen moves.','Dos piezas negras. Una vigila el camino de tu peón, la otra no. Mueve tu reina.'),
+    want:b=>!attacked(b,base,ix('a3')),only:(b,f,t)=>b[f]==='Q'&&unwatched(base,'a3')(b,f,t),
+    no:by({Q:(b,f,t)=>t===ix('d5')?L('The knight watches b4 and c3, off your pawn’s way. Tap a black piece to see what it watches.','El caballo vigila b4 y c3, fuera del camino de tu peón. Tocá una pieza negra para ver qué vigila.'):L('Something still watches a3. Tap the black pieces.','Algo sigue vigilando a3. Tocá las piezas negras.')},L('Something watches a3. Tap the black pieces.','Algo vigila a3. Tocá las piezas negras.'))},
+   {say:home,safe:true},
+  ]},
+ {...base,key:'H13',name:'The king again',es:'Otra vez el rey',goal:ix('b1'),start:pos({a3:'K',b4:'n',d2:'b',a1:'*'},T01),par:6,worth:0,
+  line:mv('a3-b3 a1-a3 a3-a4 a4-a5 a5-a1 a1-b1'),also:[mv('a3-b2 a1-a3 a3-a4 a4-a5 a5-a1 a1-b1')],
+  frames:[
+   {say:L('Your king blocks your pawn again. Get him off the a-file.','Tu rey vuelve a tapar a tu peón. Sacalo de la columna a.'),
+    want:b=>b.indexOf('K')%4!==0,only:(b,f,t)=>b[f]==='K'&&t%4!==0,no:L('Off the a-file, or he still blocks your pawn.','Fuera de la columna a, o sigue tapando a tu peón.')},
+   {say:home,safe:true},
+  ]},
+ {...base,key:'H16',name:'Save it',es:'Salvalo',goal:ix('b1'),start:pos({d2:'b',d4:'R',a1:'*'},T01),par:6,worth:8,
+  line:mv('a1-a3 d4-b4 a3-a4 a4-a5 a5-a2 a2-b1'),also:[mv('a1-a3 a3-a4 d4-b4 a4-a5 a5-a2 a2-b1'),mv('a1-a3 a3-b4 b4-b5 b5-b1')],
+  frames:[
+   {say:L('Push your pawn two squares, and watch black answer.','Subí tu peón dos casillas, y mirá cómo responden las negras.'),
+    want:b=>b[ix('b4')]==='b',only:mv('a1-a3'),no:L('Two squares, straight up.','Dos casillas, derecho.'),black:mv('d2-b4')[0]},
+   {say:L('Your pawn is attacked. Save it: there is more than one way.','Tu peón está atacado. Salvalo: hay más de una manera.'),
+    want:b=>heroAt(b)>=0&&!attacked(b,base,heroAt(b)),only:keeps(base),no:L('Then the bishop takes your pawn.','Entonces el alfil se come a tu peón.')},
+   {say:home,safe:true},
+  ]},
+ {...base,key:'H14',name:'Where to crown',es:'Dónde coronar',goal:ix('c1'),tray:'02',start:pos({b4:'*',c5:'r'},T02),par:2,worth:5,
+  line:mv('b4-c5 c5-c1'),
+  frames:[
+   {say:L('Your pawn can crown two ways. Crown where the red queen gets home in one move.','Tu peón puede coronar de dos maneras. Coroná donde la reina roja llegue a casa en una jugada.'),
+    want:crowned,only:(b,f,t)=>t===ix('c5'),no:L('From b5 she needs two moves home. Look down the files.','Desde b5 necesita dos jugadas para volver. Mirá las columnas.')},
+   {say:L('Home.','A casa.')},
   ]},
  // castling on the king's side, and only castling (Marcos, 20 Dec: "Castling lesson is confusing. Let's just make it
  // about castling"): the files are e to h, the king on e1, the rook on h1 and the red square on f1, where the rook lands
@@ -118,11 +210,33 @@ const chess=[
    {say:{en:'Now crown your pawn and bring the red queen home.',es:'Ahora coroná tu peón y traé a casa a la reina roja.'},
     only:(b,f)=>b[f]==='*'||b[f]==='@',no:{en:'Your pawn now.',es:'Ahora tu peón.'}},
   ]},
+ // castling, asked for: the king can't, and why is for the player to find (the rook on f5 watches f1, which he crosses)
+ {...base,key:'H15',name:'Why not',es:'Por qué no',goal:ix('f1'),tray:'0231',files:'efgh',castle:[[16,18,19,17]],start:pos({f5:'r',e4:'*',h3:'B',e1:'K',h1:'R'}),par:4,worth:13,
+  line:mv('e4-f5 e1-g1 f1-e1 f5-f1'),also:[mv('h3-f5 e1-g1 f1-e1 e4-e5 e5-f4 f4-f1')],
+  frames:[
+   {say:L('Castle, if he may. Tap your king.','Enrocá, si puede. Tocá tu rey.'),
+    want:(b,c)=>c.selected===ix('e1'),only:[],no:L('Tap the king first.','Primero tocá el rey.')},
+   {say:L('g1 stays dark: something forbids castling. Find it, and take it.','g1 sigue apagado: algo impide el enroque. Encontralo, y comételo.'),
+    want:b=>!b.includes('r'),only:(b,f,t)=>t===ix('f5'),no:L('Not yet. What stops the king? Tap the black pieces.','Todavía no. ¿Qué frena al rey? Tocá las piezas negras.')},
+   {say:L('Now castle.','Ahora enrocá.'),
+    want:b=>b[ix('g1')]==='K',only:mv('e1-g1'),no:L('Castle: the king two squares, to g1.','Enrocá: el rey dos casillas, a g1.')},
+   {say:L('Clear the red square and bring her home.','Despejá la casilla roja y traela a casa.')},
+  ]},
+ {...base,key:'H18',name:'Her way home',es:'Su camino a casa',goal:ix('c1'),tray:'02',start:pos({a5:'@',c4:'#',d4:'b'},T02),par:2,worth:0,
+  line:mv('a5-a3 a3-c1'),
+  frames:[
+   {say:L('Your red queen is crowned. Bring her home in two moves, never onto a watched square.','Tu reina roja ya coronó. Traela a casa en dos jugadas, sin pisar una casilla vigilada.'),safe:true},
+  ]},
+ {...base,key:'H19',name:'No hints',es:'Sin pistas',goal:ix('b1'),start:pos({c4:'n',d3:'b',d5:'R',b5:'B',a1:'*'},T01),par:7,worth:14,
+  line:mv('b5-c4 d5-d3 a1-a3 a3-a4 a4-a5 a5-b5 b5-b1'),
+  frames:[
+   {say:L('No hints. Crown and bring her home, never onto a watched square.','Sin pistas. Coroná y traela a casa, sin pisar una casilla vigilada.'),safe:true},
+  ]},
 ];
 
-// How to Red Queen: what only this game has, compressed into five boards (Marcos, 20 Dec: "compress some lessons into
-// one board so we make room for red chess lessons as well, 8 in all including red chess"); the three Red Chess lessons
-// on the tall tray follow (duel-lessons.js). The L keys are the ones these lessons have had since How to play's ten
+// How to Red Queen, sixteen boards on this tray (the four of Red Chess follow on the tall one, duel-lessons.js): what
+// only this game has, told once and then asked for, mixed with the chess just learnt. The L keys are the ones these
+// lessons have had since How to play's ten, so a lesson learnt then is still learnt.
 const redQueen=[
  {...base,key:'L0',name:'The red queen',es:'La reina roja',goal:17,start:'.....#...#...#..*.__',par:5,worth:0,
   line:[[16,8],[8,4],[4,0],[0,12],[12,17]],
@@ -131,14 +245,27 @@ const redQueen=[
     want:crowned},
    {say:{en:'The b-file is shut. Find another way home.',es:'La columna b está cerrada. Buscá otro camino a casa.'}},
   ]},
- {...base,key:'L7',name:'Black thinks',es:'Las negras piensan',goal:17,start:'n......R........*.__',par:6,worth:8,
-  line:[[16,8],[7,6],[8,4],[4,0],[0,5],[5,17]],
+ {...base,key:'R0',name:'Over the stones',es:'Sobre las piedras',goal:ix('b1'),start:pos({c3:'#',d4:'r',b2:'B',c2:'N',a1:'*'},T01),par:6,worth:11,
+  line:mv('c2-d4 a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),also:[mv('c2-b4 a1-a3 a3-a4 a4-a5 a5-a2 a2-b1')],
   frames:[
-   {say:{en:'In the puzzles black answers every move by itself, as a chess player would, and goes after your pawn. Push it two squares and watch.',es:'En los problemas las negras responden cada jugada solas, como un jugador de ajedrez, y van por tu peón. Subilo dos casillas y mirá.'},
-    want:b=>b[6]==='n',only:[[16,8]],no:{en:'Two squares, straight up.',es:'Dos casillas, derecho.'},black:[0,6]},
-   {say:{en:'The knight jumped in to attack your pawn. Take it with the rook.',es:'El caballo saltó a atacar a tu peón. Comételo con la torre.'},
-    want:b=>!b.includes('n'),only:[[7,6]],no:{en:'Take the knight with the rook.',es:'Comete el caballo con la torre.'}},
-   {say:{en:'Safe. Now win.',es:'A salvo. Ahora ganá.'}},
+   {say:L('The black rook watches a4. Stones stand in every piece’s way but one. Deal with the rook.','La torre negra vigila a4. Las piedras le cierran el paso a todas las piezas menos a una. Ocupate de la torre.'),
+    want:b=>!attacked(b,base,ix('a4')),only:(b,f,t)=>b[f]==='N'&&unwatched(base,'a4')(b,f,t),
+    no:by({B:L('The stone on c3 stands in the bishop’s way.','La piedra de c3 le cierra el paso al alfil.'),N:L('The rook still watches a4.','La torre sigue vigilando a4.')},first('rook','La torre'))},
+   {say:home,safe:true},
+  ]},
+ {...base,key:'L7',name:'Black thinks',es:'Las negras piensan',goal:17,start:'n......R........*.__',par:6,worth:8,
+  line:[[16,8],[7,6],[8,4],[4,0],[0,5],[5,17]],also:[mv('a1-a3 a3-a4 d4-c4 a4-a5 a5-b4 b4-b1')],
+  frames:[
+   {say:L('In the puzzles black answers every move by itself, as a chess player would, and goes after your pawn. Push it two squares and watch.','En los problemas las negras responden cada jugada solas, como un ajedrecista, y van por tu peón. Subilo dos casillas y mirá.'),
+    want:b=>b[6]==='n',only:[[16,8]],no:L('Two squares, straight up.','Dos casillas, derecho.'),black:[0,6]},
+   {say:L('The knight jumped in to attack your pawn. What now?','El caballo saltó a atacar a tu peón. ¿Y ahora?'),
+    want:b=>heroAt(b)>=0&&!attacked(b,base,heroAt(b)),only:keeps(base),no:L('Then the knight takes your pawn.','Entonces el caballo se come a tu peón.')},
+   {say:L('Safe. Now win.','A salvo. Ahora ganá.'),safe:true},
+  ]},
+ {...base,key:'R1',name:'Taken square',es:'Casilla tomada',goal:ix('b1'),start:pos({b1:'r',a1:'*'},T01),par:5,worth:5,
+  line:mv('a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),
+  frames:[
+   {say:L('A black rook sits on the red square. Win it back, never onto a watched square.','Una torre negra ocupa la casilla roja. Recuperala, sin pisar una casilla vigilada.'),safe:true},
   ]},
  {...base,key:'L8',name:'Rising stones',es:'Piedras que suben',goal:17,start:'................*.__',rise:[[8,3]],par:5,worth:0,
   line:[[16,8],[8,4],[4,0],[0,5],[5,17]],
@@ -147,12 +274,45 @@ const redQueen=[
     want:crowned},
    {say:{en:'The stone shut the a-file. Go home by b4 and the b-file.',es:'La piedra cerró la columna a. Volvé por b4 y la columna b.'}},
   ]},
+ {...base,key:'R4',name:'Past the crack',es:'Pasá la rajadura',goal:ix('b1'),start:pos({a1:'*'},T01),rise:[[ix('a2'),1]],par:5,worth:0,
+  line:mv('a1-a3 a3-a4 a4-a5 a5-b4 b4-b1'),
+  frames:[
+   {say:L('The crack on a2 rises as your first move lands. Get past it.','La rajadura de a2 sube al caer tu primera jugada. Pasala.'),want:b=>b[16]!=='*'},
+   {say:L('Past. Crown and home.','Pasaste. Coroná y a casa.')},
+  ]},
+ {...base,key:'R2',name:'Crushed',es:'Aplastada',goal:ix('b1'),start:pos({b4:'r',d2:'N',a1:'*'},T01),rise:[[ix('b4'),2]],par:6,worth:8,
+  line:mv('a1-a3 d2-c4 a3-a4 a4-a5 a5-a2 a2-b1'),also:[mv('a1-a2 a2-a3 a3-a4 a4-a5 a5-a2 a2-b1')],
+  frames:[
+   {say:L('A black rook watches a4. The crack under it rises as your second move lands, and a rising stone throws off whatever stands on it, black too.','Una torre negra vigila a4. La rajadura debajo sube al caer tu segunda jugada, y la piedra que sube tira lo que haya encima, también las negras.'),
+    want:b=>b[ix('b4')]==='#',safe:true},
+   {say:L('Gone. Crown and home.','Se fue. Coroná y a casa.'),safe:true},
+  ]},
+ {...base,key:'R3',name:'Wait',es:'Esperá',goal:ix('b1'),start:pos({d5:'b',d3:'r',d2:'N',a1:'*'},T01),rise:[[ix('c3'),1]],par:6,worth:3,
+  line:mv('d2-c4 a1-a3 a3-a4 a4-a5 a5-b4 b4-b1'),
+  frames:[
+   {say:L('Your pawn can’t move safely yet. The crack on c3 rises as your first move lands. Make that move count.','Tu peón todavía no puede moverse seguro. La rajadura de c3 sube al caer tu primera jugada. Que esa jugada valga.'),
+    want:b=>b[ix('c3')]==='#',safe:true},
+   {say:L('The stone stands between the rook and a3: stones block black’s sight too. Crown and home.','La piedra quedó entre la torre y a3: las piedras también le tapan la vista a las negras. Coroná y a casa.'),safe:true},
+  ]},
+ {...base,key:'R5',name:'Two pawns',es:'Dos peones',goal:ix('b1'),tray:'021',start:pos({a1:'*',c1:'*',a3:'#'},'d1'),par:5,worth:1,
+  line:mv('c1-c3 c3-c4 c4-c5 c5-c2 c2-b1'),
+  frames:[
+   {say:L('Two pawns, one red square: one red queen home wins.','Dos peones, una casilla roja: con una reina roja en casa ganás.')},
+  ]},
+ {...base,key:'R6',name:'Three pawns',es:'Tres peones',goal:ix('b1'),tray:'0231',start:pos({a1:'*',c1:'*',d1:'*',a2:'#',c3:'#'}),par:5,worth:2,
+  line:mv('d1-d3 d3-d4 d4-d5 d5-b3 b3-b1'),
+  frames:[
+   {say:L('Three pawns. Win in five moves.','Tres peones. Ganá en cinco jugadas.')},
+  ]},
  {...base,key:'L9',name:'Stars',es:'Estrellas',goal:17,start:'.......r.......R*.__',par:6,worth:10,
   line:[[15,7],[16,8],[8,4],[4,0],[0,5],[5,17]],
   frames:[
-   {say:{en:'Stars count what you keep and take, in points (pawn 1, knight and bishop 3, rook 5, queen 9), and your moves. Take the black rook first.',es:'Las estrellas cuentan lo que guardás y comés, en puntos (peón 1, caballo y alfil 3, torre 5, reina 9), y tus jugadas. Primero comete la torre negra.'},
-    want:b=>!b.includes('r')},
-   {say:{en:'Now crown and win, six moves in all, for three stars.',es:'Ahora coroná y ganá, seis jugadas en total, para tres estrellas.'}},
+   {say:L('Stars count what you keep and take (pawn 1, knight and bishop 3, rook 5, queen 9) and how few moves you use. Three stars: take everything, and win in six.','Las estrellas cuentan lo que guardás y comés (peón 1, caballo y alfil 3, torre 5, reina 9) y en cuántas jugadas. Tres estrellas: comé todo, y ganá en seis.')},
+  ]},
+ {...base,key:'R7',name:'Four moves',es:'Cuatro jugadas',goal:ix('b1'),start:pos({a1:'*',c3:'n',b5:'r'},T01),par:4,worth:5,
+  line:mv('a1-a3 a3-a4 a4-b5 b5-b1'),
+  frames:[
+   {say:L('Three stars: win in four moves, and take what you can on the way.','Tres estrellas: ganá en cuatro jugadas, y comé lo que puedas en el camino.')},
   ]},
  // the crimson king of the Grandmaster puzzles and Bobby's set: black's king with the red square under him
  {...base,key:'K0',name:'The crimson king',es:'El rey carmesí',goal:-1,king:true,start:'k.............*R____',par:3,worth:1,
@@ -165,7 +325,25 @@ const redQueen=[
    {say:{en:'Take him and you win: whatever takes him turns red. Bring your rook up and take him.',es:'Comételo y ganás: lo que lo coma se vuelve rojo. Subí tu torre y comételo.'},
     only:(b,f)=>b[f]==='R',no:{en:'Now the rook.',es:'Ahora la torre.'}},
   ]},
+ {...base,key:'R8',name:'Now',es:'Ya',goal:-1,king:true,start:pos({b4:'k',a2:'*',c2:'N',d3:'R'},TK),par:1,worth:6,
+  line:mv('c2-b4'),
+  frames:[
+   {say:L('The crimson king again. Take him now: one of your pieces can.','Otra vez el rey carmesí. Comételo ya: una de tus piezas puede.'),
+    only:(b,f,t)=>t===ix('b4'),
+    no:by({R:L('A rook needs two moves to reach him.','La torre necesita dos jugadas para llegar.'),'*':L('A pawn takes diagonally forward, and he isn’t there.','El peón come en diagonal hacia adelante, y él no está ahí.')},L('Not that one.','Esa no.'))},
+  ]},
+ {...base,key:'R9',name:'Her too',es:'Ella también',goal:-1,king:true,start:pos({a4:'*',d2:'k'},TK),par:2,worth:0,
+  line:mv('a4-a5 a5-d2'),
+  frames:[
+   {say:L('Win in two moves.','Ganá en dos jugadas.')},
+  ]},
+ {...base,key:'R10',name:'All of it',es:'Todo junto',goal:ix('b1'),tray:'021',start:pos({a1:'*',c1:'*',b4:'r',d2:'B'},'d1'),rise:[[ix('a3'),2]],par:4,worth:9,
+  line:mv('a1-a3 a3-b4 b4-b5 b5-b1'),also:[mv('c1-c3 c3-b4 b4-b5 b5-b1')],
+  frames:[
+   {say:L('No hints. Win, never onto a watched square.','Sin pistas. Ganá, sin pisar una casilla vigilada.'),safe:true},
+  ]},
 ];
+
 
 export const lessons=[
  ...chess.map(q=>({...q,set:0})),
@@ -176,8 +354,9 @@ export const lessons=[
 const watched={en:'Not there: a black piece watches that square.',es:'Ahí no: una pieza negra vigila esa casilla.'};
 export function refusal(f,b,p,from,to){
  const ok=!f.only||(typeof f.only==='function'?f.only(b,from,to):f.only.some(([a,c])=>a===from&&c===to));
- if(!ok)return f.no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'};
- if(f.safe&&b[from]==='*'&&attacked(apply(b,from,to,p),p,to))return watched;
+ if(!ok)return (typeof f.no==='function'?f.no(b,from,to):f.no)||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'};
+ // a safe frame keeps the hero, pawn or red queen, off every watched square, but for the move that wins
+ if(f.safe&&(b[from]==='*'||b[from]==='@')){const a=apply(b,from,to,p);if(!solved(a,p)&&attacked(a,p,to))return watched}
  return null;
 }
 // why the king can't go there, for the card: a castle the rules refuse, or a step onto a watched square
