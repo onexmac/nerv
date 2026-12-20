@@ -207,7 +207,10 @@ function pump() {
   const T = ctx.currentTime;
   if (t16 < T) { t16 = T + 0.05; }
   while (t16 < T + 0.12) {
-    if (t16 < quietTill) { t16 = quietTill; step = 0; bar = 0; if (nextSong) { cur = nextSong; nextSong = null; } continue; }
+    // the next song comes in where the jingle ends; shipped() parks the clock right there, so the swap is on reaching
+    // it, not on being short of it (it never was, and every truck kept the first truck's song)
+    if (t16 < quietTill) { t16 = quietTill; continue; }
+    if (nextSong) { cur = nextSong; nextSong = null; step = 0; bar = 0; if (echo) echo.delayTime.setValueAtTime(s16() * 3, t16); }
     const s = step % 16;
     if (s % 4 === 0 && want !== now) { now = want; if (echo) echo.delayTime.setValueAtTime(s16() * 3, t16); }
     if (s === 0 && step > 0) bar = (bar + 1) % 16;

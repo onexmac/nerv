@@ -127,7 +127,7 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     flip: (v) => { flipped = v; if (v && cargoOn) { cargoOn = false; ui.lamp("cargo", false); lit(); } },
     ship, canShip: () => state === "tour" || (state === "play" && why() === ""),
     why: () => (state === "tour" ? "" : state === "play" ? why() : "empty"),
-    refused: () => {},
+    refused: () => { if (state === "play" && why() === "order") wantShake(); },
     // (eva01's bench: straight to a truck, empty, with its song)
     jump: (n) => { if (state !== "play") return; view.leave(); occ = emptyOcc(); placed = 0; shipped = n - 1; setLevel(n); truckChanged(); music.start(n); },
     level: () => lvl,
@@ -596,6 +596,26 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     occ = emptyOcc(); placed = 0;
     clack(0.8, steps); haptic.select();
     truckChanged();
+  }
+  // Ship refused for the slip: the missing packages shake, the shake runs down the warehouse through every square of
+  // their colours, row by row, and comes back to the packages (Marcos, 20 Dec: "when user tries to ship and haven met
+  // the quota that package shakes and it cascaded done to all of the same color the shake and then again the package
+  // next to the truck")
+  let shakeQ: number[] = [];
+  function wantShake() {
+    const miss = order.filter((k) => !got.has(k));
+    if (!miss.length) return;
+    shakeQ.forEach(clearTimeout); shakeQ = [];
+    const nope = (e: Element) => { e.classList.remove("sc-nope"); void (e as HTMLElement).offsetWidth; e.classList.add("sc-nope"); };
+    view.nudge(miss);
+    const ROW = 70, COL = 25, FROM = 320;
+    const mine = live().filter((p) => (miss as string[]).includes(p.kind));
+    let last = FROM;
+    for (const p of mine) {
+      const at = FROM + p.r * ROW + p.c * COL; last = Math.max(last, at);
+      shakeQ.push(window.setTimeout(() => { if (!p.gone) nope(p.el); }, at));
+    }
+    shakeQ.push(window.setTimeout(() => view.nudge(miss), last + 340));
   }
   // a fresh truck, now and then with two crates or four already in it, never where the rest can't be filled
   function newTruck() {

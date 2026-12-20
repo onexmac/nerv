@@ -179,6 +179,13 @@ export function mountTruck(panel: HTMLElement, orderBox: HTMLElement) {
         if (on && !was) { if (fresh) (c as HTMLElement).hidden = true; else rollAway(c as HTMLElement); }
       });
     },
+    /** Ship refused for the slip: the packages of these colours give a shake. */
+    nudge(kinds: string[]) {
+      for (const c of order.children) {
+        if (!kinds.includes((c as HTMLElement).dataset.kind!)) continue;
+        c.classList.remove("sc-nope"); void (c as HTMLElement).offsetWidth; c.classList.add("sc-nope");
+      }
+    },
     /** The stencils drawn in the bed (none to clear them); done ones filled by their cubo. */
     stencils(list: Stencil[]) {
       for (const s of stens) s.el.remove();
