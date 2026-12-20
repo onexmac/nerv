@@ -6,7 +6,7 @@
 // node evolve.mjs <seconds> <out.json> <theme id> [seed pool.json ...]
 import {writeFileSync, existsSync, readFileSync} from 'node:fs';
 import {THEMES, CHAPTERS, pick, spec as themeSpec, fits} from './themes.mjs';
-import {solve, narrowness, record, clever, opensOnCapture, blackMatters} from './solve.mjs';
+import {solve, narrowness, record, clever, opensOnCapture, blackMatters, trapped} from './solve.mjs';
 const [, , secs, out, id, ...seedFiles] = process.argv;
 const T = THEMES.find(t => t.id === id); if (!T) throw new Error('no theme ' + id);
 // black defends off the whole game's table, built on the phone as the puzzle opens: a puzzle with black stays small
@@ -89,7 +89,7 @@ function look(p, floor = -Infinity) {
   if (!T.clever && score(x0) < floor) return no('easier');
   const r = record(p, S, +(process.env.MCAP || 4e5)); if (!r) return no('norecord');
   const x = {theme: T.id, goal: p.goal, ...(T.king ? {king: true} : {}), start: p.start, ...(p.rise ? {rise: p.rise} : {}), forced: S.forced, nar, only, N: S.N, take: r.take, lose: r.lose, worth: r.worth, stake: r.stake, par: r.par, fewest: r.fewest, line: r.line};
-  if (T.clever && !black) {const c = clever(S, p); x.clever = c.score; x.cl = c; if (c.spare) return {...x, off: true}}
+  if (T.clever && !black) {const c = clever(S, p, F); x.clever = c.score; x.cl = c; if (c.spare) return {...x, off: true}}
   if (score(x) < floor) return no('easier');
   if (!T.ok({...r, forced: S.forced, nar, only})) return {...x, off: true};
   // against black as it plays (Marcos, 19 Dec): no opening on a free bite, and every black piece in the game
@@ -98,6 +98,8 @@ function look(p, floor = -Infinity) {
   if (!T.material && !T.clever) for (let i = 0; i < 16; i++) if (/[RBNQ]/.test(p.start[i])) {const q = strip(p, i), S2 = solve(q.start, q, black ? CAP_B : CAP_W); if (!S2.overflow && S2.forced === S.forced) return no('idle piece')}
   if (T.needRise) {const S2 = solve(p.start, {...p, rise: undefined}, CAP_W); if (S2.forced === S.forced) return no('idle block')}
   if (black && !T.food && !blackMatters(p, r)) return no('idle black');
+  // no trapped pieces (solve.mjs trapped): a piece that only stands where a stone would do the same is off
+  if (trapped(p, r, S, black ? CAP_B : CAP_W).length) return no('trapped');
   return x;
 }
 const pool = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : {};
@@ -109,7 +111,7 @@ const add = x => {if (!x || x.off && pop.length > 4) return; pop.push(x); pop.so
 const t0 = Date.now(), left = () => Date.now() - t0 < secs * 1000;
 const seedBoards = [];
 for (const f of seedFiles) for (const [k, v] of Object.entries(JSON.parse(readFileSync(f, 'utf8')))) if (k === T.id || (process.env.SEEDS || '').split(',').includes(k)) seedBoards.push(...v);
-seedBoards.sort((a, b) => D(b) - D(a));
+seedBoards.sort((a, b) => T.clever ? (b.clever ?? 0) - (a.clever ?? 0) : D(b) - D(a));
 for (const s of seedBoards.slice(0, +(process.env.NSEED || 14))) {
   if (!left()) break;
   let p = {...P0, goal: s.goal, start: s.start, ...(s.rise ? {rise: s.rise} : {})};
