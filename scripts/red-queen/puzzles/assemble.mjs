@@ -6,13 +6,38 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {THEMES, CHAPTERS, spec, fits} from './themes.mjs';
 // the nine puzzles made by hand before the 200 (17 Dec), kept as they were
 const hand = JSON.parse(readFileSync(new URL('./hand.json', import.meta.url), 'utf8'));
-import {solve, narrowness, record} from './solve.mjs';
+import {solve, narrowness, record, trapped, isFood, clever} from './solve.mjs';
+import {existsSync} from 'node:fs';
+// no trapped pieces and no food outside Kinder's two (Marcos, 19 Dec: "Remove the trapped pieces ones", "Rethink the food
+// puzzles, just two"; solve.mjs trapped and isFood): a puzzle is checked when it is about to be picked, and one that fails
+// gives its place to the next. CHECKS=<file.json> keeps the answers between runs.
+const CHECKS = process.env.CHECKS, checked = CHECKS && existsSync(CHECKS) ? JSON.parse(readFileSync(CHECKS, 'utf8')) : {};
+const failed = [];
+function clean(x) {
+  const T = THEMES.find(t => t.id === x.theme), k = x.start + JSON.stringify(x.rise || '') + (T?.food ? 'f' : '');
+  if (!(k in checked)) {
+    const p = {n: 4, rows: 5, hero: 'P', forward: [0, -1], goal: x.goal, start: x.start, ...(x.king ? {king: true} : {}), ...(x.rise ? {rise: x.rise} : {})};
+    const S = solve(p.start, p, 2e6), r = !S.overflow && S.forced != null && record(p, S, 2e6);
+    const why = !r ? 'unsolved' : trapped(p, r, S, 2e6).length ? 'trapped' : !T?.food && isFood(p, r) ? 'food' : T?.opens && !/[nbrq]/.test(x.start[x.line[0][1]]) ? 'no opening bite' : '';
+    checked[k] = why; if (CHECKS) writeFileSync(CHECKS, JSON.stringify(checked));
+  }
+  if (checked[k]) failed.push(`${x.theme} ${x.start} ${checked[k]}`);
+  return !checked[k];
+}
+// the first of a list, in order, that passes
+const firstClean = list => list.find(x => clean(x)) || null;
 const pool = {};
 for (const f of process.argv.slice(2)) for (const [k, v] of Object.entries(JSON.parse(readFileSync(f, 'utf8')))) (pool[k] ||= []).push(...v);
 // a puzzle stays in its theme only with the theme's pieces (a pool may hold boards from before a theme's rules changed)
 for (const T of THEMES) if (pool[T.id]) {const s = spec(T), seen = new Set(); pool[T.id] = pool[T.id].filter(x => fits(s, x.start) && !seen.has(x.start + JSON.stringify(x.rise || '')) && seen.add(x.start + JSON.stringify(x.rise || '')))}
 // a move-around theme keeps its cleverest sixteen for its four and the mix
-for (const T of THEMES) if (T.clever && pool[T.id]) pool[T.id] = pool[T.id].filter(x => x.clever != null).sort((a, b) => b.clever - a.clever).slice(0, 16);
+// (the measure was rebuilt on 20 Dec, solve.mjs clever: a board from an older pool is measured again, and one with a
+// piece that never moves is off)
+for (const T of THEMES) if (T.clever && pool[T.id]) {
+  const F = T.F || CHAPTERS[Math.max(0, T.ch)].F;
+  for (const x of pool[T.id]) if (x.cl?.v !== 2) {const p = {n: 4, rows: 5, hero: 'P', forward: [0, -1], goal: x.goal, start: x.start}, S = solve(p.start, p, 3e5); x.cl = S.forced == null ? {spare: 1} : clever(S, p, F); x.clever = x.cl.score}
+  pool[T.id] = pool[T.id].filter(x => x.clever != null && !x.cl?.spare).sort((a, b) => b.clever - a.clever).slice(0, 16);
+}
 // no puzzle opens on a capture and every black piece matters (Marcos, 19 Dec): the pools grown since (evolve.mjs) only
 // keep puzzles that pass both, against black as it plays (black.js), save Kinder's two first bites
 // difficulty: the moves forced and how narrow the way is, and in a material theme what the careless win gives away
@@ -46,12 +71,12 @@ function choose(list, n, ci, top = false) {
   const t = CHAPTERS[ci].D, got = [];
   const wants = top ? Array(n).fill(t + 3) : Array.from({length: n}, (_, k) => t - 3 + 6 * (n === 1 ? .5 : k / (n - 1)));
   for (const want of wants) {
-    let c = null, bd = Infinity;
+    const near = [];
     for (const x of list) {
       if (used.has(x.start) || twin(x)) continue;
-      const d = Math.abs(D(x) - want) + (got.length && ledge(x) === ledge(got.at(-1)) ? .8 : 0);
-      if (d < bd) {bd = d; c = x}
+      near.push([Math.abs(D(x) - want) + (got.length && ledge(x) === ledge(got.at(-1)) ? .8 : 0), x]);
     }
+    const c = firstClean(near.sort((a, b) => a[0] - b[0]).map(e => e[1]));
     if (!c) break; got.push(c); used.add(c.start); picked.push(c.start);
   }
   return got;
@@ -72,7 +97,8 @@ const intro = THEMES.filter(t => t.intro != null).sort((a, b) => a.intro - b.int
     const inFile = x => {const h = x.start.indexOf('*') - 16; return [12, 8, 4, 0].filter(r => /[RBNQ]/.test(x.start[r + h])).length};
     // and the cleverest of those (solve.mjs clever: one right order, moves that look wrong, no spare piece)
     if (T.intro === 3) s.sort((a, b) => Math.min(inFile(b), 2) - Math.min(inFile(a), 2) || (b.clever ?? 0) - (a.clever ?? 0) || b.nar - a.nar);
-    const at = T.intro === 3 ? 0 : .3, x = s[Math.round(at * (s.length - 1))]; if (x) {introRow.push(x); used.add(x.start)}
+    const at = Math.round((T.intro === 3 ? 0 : .3) * (s.length - 1)), x = firstClean(s.map((x, k) => [Math.abs(k - at), k, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(e => e[2]));
+    if (x) {introRow.push(x); used.add(x.start)}
   }
 }
 // the secret chapter chooses before Grandmaster, so it gets the hardest; the box lists them in order all the same
@@ -84,7 +110,8 @@ for (const ci of order) {const C = CHAPTERS[ci];
     let all = (pool[T.id] || []).filter(x => x.forced >= floor && (ci < 1 || x.nar >= 4) && light(x));
     // a move-around theme takes its cleverest dozen, then spreads them over the chapter's band as any theme does
     if (T.clever) all = all.filter(x => x.clever != null).sort((a, b) => b.clever - a.clever).slice(0, 12);
-    const hands = (handBy[T.id] || []); for (const h of hands) used.add(h.start);
+    // the hand-made ones too: Rush hour's three by hand each had pieces that never move (20 Dec)
+    const hands = (handBy[T.id] || []).filter(clean); for (const h of hands) used.add(h.start);
     const picks = choose(all, 4 - hands.length, ci);
     // a thin theme loosens its bar before it comes up short: first the narrowness, then two moves off the floor
     if (picks.length + hands.length < 4) picks.push(...choose((pool[T.id] || []).filter(x => x.forced >= floor && light(x)), 4 - hands.length - picks.length, ci));
@@ -113,8 +140,9 @@ out.sort((a, b) => a.ci - b.ci);
 // the most at stake, against black as it plays
 {
   const gm = THEMES.filter(t => t.ch === 9), H = x => D(x) + .6 * Math.min(x.stake || 0, 9) + 3 * (x.only || 0) / Math.max(1, x.forced);
-  let best = null, bt = null;
-  for (const T of gm) for (const x of pool[T.id] || []) if (!used.has(x.start) && !twin(x) && (!best || H(x) > H(best))) {best = x; bt = T}
+  const cand = []; for (const T of gm) for (const x of pool[T.id] || []) if (!used.has(x.start) && !twin(x)) cand.push([H(x), x, T]);
+  cand.sort((a, b) => b[0] - a[0]);
+  const top = firstClean(cand.map(e => e[1])), best = top, bt = top && cand.find(e => e[1] === top)[2];
   const at = out.map(o => o.ci).lastIndexOf(9);
   if (best && at >= 0 && H(best) > H(out[at].x)) {out[at] = {...out[at], x: best, T: bt}; used.add(best.start)}
   if (at >= 0) report.push(`Grandmaster  last (puzzle ${at + 1}): ${out[at].T.id} forced ${out[at].x.forced} D ${D(out[at].x).toFixed(1)} stake ${out[at].x.stake ?? '-'}`);
@@ -146,3 +174,4 @@ export const themes=${JSON.stringify(Object.fromEntries(THEMES.map(t => [t.id, {
 `;
 writeFileSync(new URL('../../../public/kit/red-queen/levels.js', import.meta.url), head + chap + 'export const puzzles=[\n' + out.map(o => ' ' + fmt(o)).join(',\n') + '\n];\n');
 console.log(report.join('\n')); console.log('puzzles', out.length);
+if (failed.length) console.log('passed over (trapped, food):\n' + [...new Set(failed)].join('\n'));

@@ -38,6 +38,7 @@ const by = (r, f) => r.line.filter(([a, b], k) => f(r.boards[k][a], r.boards[k][
 const isB = t => /^[nbrq]$/.test(t);
 export const has = {
   pawnTakes: r => by(r, (t, v) => t === '*' && isB(v)).length > 0,
+  opens: r => isB(r.boards[0][r.line[0][1]]),   // the first move takes
   dbl: r => by(r, (t, v, a, b) => t === '*' && a - b === 8).length > 0,
   helpers: (r, k = 1) => by(r, t => /[RBNQ]/.test(t)).length >= k,
   takesWith: (r, w) => by(r, (t, v) => t === w && isB(v)).length > 0,
@@ -81,7 +82,12 @@ export const THEMES = [
   {id: 'first-enemy', food: true, bite: true, name: 'First steps', es: 'Primeros pasos', ch: 0, intro: 2, w: () => pick([['N'], ['B'], ['R'], ['N', 'B'], ['R', 'N'], ['R', 'B']]), b: () => [pick(['b', 'r', 'n'])], stones: [0, 2], F: [6, 10], ok: r => has.helpers(r)},
   {id: 'double-step', name: 'Double step', es: 'Doble paso', ch: -1, w: () => pick([[], [], ['R'], ['B'], ['N']]), b: () => [pick(['b', 'r', 'n'])], stones: [0, 2], ok: r => has.dbl(r)},
   {id: 'make-way', name: 'Make way', es: 'Abran paso', ch: -1, w: () => pick([['N'], ['B'], ['R'], ['N', 'B']]), b: none, stones: [0, 3], file: 1, ok: r => has.helpers(r)},
-  {id: 'first-bite', name: 'First bite', es: 'Primer bocado', ch: 0, intro: 4, food: true, bite: true, w: none, b: () => [pick(['b', 'r', 'n'])], stones: [0, 3], ok: r => has.pawnTakes(r)},
+  // the food (Marcos, 19 Dec: "Rethink the food puzzles, just two, one early kinder, a free open capture also at kinder"):
+  // a food puzzle has black there to be eaten (solve.mjs isFood: the best line opens by taking it, or a black piece that
+  // costs white nothing). Only these two may: First enemy, early, the third puzzle, and First bite, the free open capture,
+  // the fifth: an open board and the pawn's first move takes. No other theme is food (checked below), and assembly drops
+  // any food puzzle a pool still holds elsewhere (assemble.mjs); the hunts stay, their prey has to fight back.
+  {id: 'first-bite', name: 'First bite', es: 'Primer bocado', ch: 0, intro: 4, food: true, bite: true, opens: true, w: none, b: () => [pick(['b', 'r', 'n'])], stones: [0, 2], ok: r => has.opens(r) && has.pawnTakes(r)},
   // what School was, now Kinder's
   {id: 'clear-the-lane', name: 'Clear the lane', es: 'Carril libre', ch: 0, w: () => pick([['N', 'B'], ['R', 'N'], ['B', 'R']]), b: () => [pick(['r', 'b', 'n'])], stones: [1, 3], file: 2, ok: r => has.helpers(r, 2)},
   {id: 'knights-errand', name: "Knight's errand", es: 'El mandado del caballo', ch: 0, w: () => pick([['N'], ['N', 'B']]), b: () => [pick(['b', 'r', 'n'])], stones: [0, 3], ok: r => has.takesWith(r, 'N')},
@@ -173,6 +179,8 @@ export const THEMES = [
   {id: 'brilliancy', from: 'crowded-court', name: 'Brilliancy', es: 'Brillantez', ch: 13, material: true, w: () => pick([['R', 'N', 'B'], ['Q', 'N'], ['R', 'N', 'N'], ['Q', 'R']]), b: () => pick([['q', 'n'], ['q', 'b'], ['r', 'b', 'n'], ['q', 'r']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.offer(r) && r.only >= r.forced * .4},   // .6 found none against the new black (20 Dec): one notch down,
   {id: 'candidates', from: 'two-heirs', name: 'Candidates', es: 'Candidatos', ch: 13, material: true, ledges: 2, w: () => pick([['R', 'N'], ['Q'], ['N', 'B'], ['R', 'B'], ['R', 'N', 'B']]), b: () => pick([['q'], ['r', 'n'], ['b', 'n'], ['q', 'n'], ['r', 'b']]), stones: [1, 3], ok: r => has.stake(r, 3) && has.takeAll(r, [...r.boards[0]].filter(t => /[nbrq]/.test(t)).length)},   // the 1971 Candidates, 6–0 and 6–0: every black piece taken (20 Dec; the squeeze went to Magnus)
 ];
+// the food stays in Kinder: two themes, no more
+{const food = THEMES.filter(t => t.food); if (food.length > 2 || food.some(t => t.ch !== 0)) throw new Error('food outside Kinder: ' + food.map(t => t.id))}
 export function pick(a) {return a[Math.random() * a.length | 0]}
 // From the fourth chapter on, black's games get big fast: every puzzle's whole game is solved on the phone as it opens
 // (table-worker.js), so it has to stay small. Stones keep it so, and they make better puzzles than loose pieces do.

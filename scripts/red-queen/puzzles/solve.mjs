@@ -3,7 +3,7 @@
 // best defence (forced), or that it can't force the win, and reads the puzzle's metrics off the solved game.
 // The same rules as the game (public/kit/red-queen/engine.js, forced.js); forced.js has no blocks, so a puzzle with
 // blocks has no black pieces, and the two always agree.
-import {moves, apply, solved, rise as riseAt, lost, isSentry, useTable, turn} from '../../../public/kit/red-queen/engine.js';
+import {moves, apply, solved, rise as riseAt, lost, isSentry, useTable, turn, hold} from '../../../public/kit/red-queen/engine.js';
 import {blackAnswers} from '../../../public/kit/red-queen/forced.js';
 import {material} from '../../../public/kit/red-queen/solve.js';
 
@@ -144,40 +144,90 @@ export function blackMatters(p, r, cap = 4e5) {
   return true;
 }
 // How clever a move-around puzzle is (Marcos, 19 Dec: "How good/clever can we make gridlock move around puzzles?"), read
-// off the solved game (no black: every node has one child per move). What a person feels as cleverness, not length:
-//   one right order: how many shortest solutions there are (one is best);
-//   moves that look wrong: a piece goes back to a square it left, the red queen steps away from the red square;
-//   the loop (Rush hour 161, the bishops turning through a2, b3, a4, b1): squares that two different pieces pass through;
-//   traps: a pawn push on the way that looks like progress but costs two moves or more, or the puzzle;
-//   no spare pieces: every white piece moves in the solution (one that never moves is a stone).
-export function clever(S, p) {
-  const N = S.N, dist = S.dist, ways = new Float64Array(N);
-  // shortest solutions, counted from the end
-  const order = [...Array(N).keys()].filter(i => dist[i] > 0).sort((a, b) => dist[a] - dist[b]);
+// off the solved game (no black: every node has one child per move). The first measure added the moves forced to its
+// signs, so the longest shuffles won it (Rush hour's best were 30 to 36 moves of bishops sliding in a corridor, the first
+// move the only one there was). Cleverness is what a person feels, and a straight march has none of it however long it
+// is (20 Dec). Along the shortest line, with the pawn's way home as the eye reads it (engine.js hold: its steps, one
+// more for each of your pieces in the way):
+//   looks wrong: a move of the line makes the pawn's way longer (a piece steps into the lane, the red queen backs off);
+//   lures: the move that looks best (the one that shortens the way most) is not the one that wins: it costs moves, or the
+//     puzzle (a pawn pushed too soon can't come back);
+//   shuffle: the pieces take turns, a piece goes, others go, it comes back to finish (a march moves one piece, then the
+//     next, each once);
+//   out and back: a piece leaves a square and later returns to it, a retreat that makes room;
+//   the loop (Rush hour 161, the bishops turning through a2, b3, a4, b1): squares two different pieces pass through;
+//   one right order: of the turns with a choice, the share with a single winning move;
+//   corridor: turns with one legal move, no choice at all, count against it;
+//   length within the chapter's band (band, its forced range) adds a little, past it takes away;
+//   no spare pieces: a white piece that never moves is a stone (a trapped piece, below), and the board is off.
+export function clever(S, p, band = [10, 18]) {
+  const dist = S.dist;
+  const ways = new Float64Array(S.N);
+  const order = [...Array(S.N).keys()].filter(i => dist[i] > 0).sort((a, b) => dist[a] - dist[b]);
   for (const i of order) {let w = 0; for (const o of S.succ[i]) {if (o === null) {if (dist[i] === 1) w += 1; continue} const j = o[0]; if (j >= 0 && dist[j] === dist[i] - 1) w += ways[j]} ways[i] = w}
   const sols = ways[0];
-  // one shortest line, followed with the pieces' identities
-  const W0 = whiteMoves(S.nodes[0][0], p);
-  let i = 0, b = S.nodes[0][0], back = 0, away = 0, traps = 0;
-  const at = new Map(), visits = new Map(), moved = new Set(), hist = new Map();
-  for (let k = 0; k < b.length; k++) if (/[RBNQ*]/.test(b[k])) {at.set(k, k); hist.set(k, [k])}
-  for (let step = 0; step < 60 && dist[i] > 0; step++) {
-    const moves = whiteMoves(b, p), opts = S.succ[i], d = dist[i]; let pick = -1;
-    for (let m = 0; m < opts.length; m++) {const o = opts[m]; const v = o === null ? 0 : o[0] >= 0 ? dist[o[0]] : -1;
-      if (pick < 0 && (o === null ? d === 1 : v === d - 1)) pick = m;
-      if (b[moves[m][0]] === '*' && o !== null && (v < 0 || v >= d + 1)) traps++}
+  let i = 0, b = S.nodes[0][0], wrong = 0, lure = 0, back = 0, corridor = 0, choice = 0, unique = 0, away = 0;
+  const at = new Map(), hist = new Map(), visits = new Map(), runs = [];
+  for (let k = 0; k < b.length; k++) if (/[RBNQ*@]/.test(b[k])) {at.set(k, k); hist.set(k, [k])}
+  const g = p.goal, n = p.n, cd = (a, c) => Math.max(Math.abs(a % n - c % n), Math.abs((a / n | 0) - (c / n | 0)));
+  for (let step = 0; step < 80 && dist[i] > 0; step++) {
+    const moves = whiteMoves(b, p), opts = S.succ[i], d = dist[i], h0 = hold(b, p);
+    const val = o => o === null ? 0 : o[0] >= 0 && dist[o[0]] >= 0 ? dist[o[0]] : -1;   // moves left after it, -1 lost
+    let pick = -1, good = 0, hmin = Infinity; const hs = [];
+    // of the winning moves, the one that looks most natural (a wrong-looking move counts only when no other wins)
+    for (let m = 0; m < opts.length; m++) {
+      const v = val(opts[m]), ok = opts[m] === null ? d === 1 : v === d - 1;
+      const h = opts[m] === null ? 0 : hold(apply(b, moves[m][0], moves[m][1], p), p); hs.push(h); if (h < hmin) hmin = h;
+      if (ok) {good++; if (pick < 0 || h < hs[pick]) pick = m}
+    }
+    if (opts.length === 1) corridor++; else {choice++; if (good === 1) unique++}
+    // the lure: some move looks like progress, and none of the moves that look best wins in time
+    if (hmin < h0 && hs[pick] > hmin) {
+      let cost = 0;
+      for (let m = 0; m < opts.length; m++) if (hs[m] === hmin) {const v = val(opts[m]); cost = Math.max(cost, v < 0 ? 4 : Math.min(4, v + 1 - d))}
+      lure += cost >= 4 ? 2 : cost >= 2 ? 1 : 0;
+    }
+    if (hs[pick] > h0) wrong++;
     const [f, t] = moves[pick], id = at.get(f);
-    if (b[f] === '@') {const g = p.goal, n = p.n, cd = (a, c) => Math.max(Math.abs(a % n - c % n), Math.abs((a / n | 0) - (c / n | 0))); if (cd(t, g) > cd(f, g)) away++}
-    if (hist.get(id).includes(t) && b[f] !== '*') back++;
-    hist.get(id).push(t); moved.add(id); at.delete(f); at.set(t, id);
+    if (b[f] === '@' && cd(t, g) > cd(f, g)) away++;
+    if (b[f] !== '*' && hist.get(id).includes(t)) back++;
+    hist.get(id).push(t); at.delete(f); at.set(t, id);
     (visits.get(t) || visits.set(t, new Set()).get(t)).add(id);
+    if (!runs.length || runs.at(-1) !== id) runs.push(id);
     if (opts[pick] === null) break;
     i = opts[pick][0]; b = S.nodes[i][0];
   }
+  const moved = new Set(runs), spare = [...hist.keys()].filter(id => !moved.has(id)).length;
+  const shuffle = runs.length - moved.size;   // a piece taking up its moves again after others moved
   const shared = [...visits.values()].filter(s => s.size >= 2).length;
-  const spare = [...hist.keys()].filter(id => !moved.has(id)).length;
-  // one right order: the share of turns with a single best move (moves that could go in either order count as freedom)
-  const {only} = narrowness(S), oneWay = only / Math.max(1, S.forced);
-  const score = S.forced + 1.5 * back + 1.5 * away + 2 * shared + 1.2 * Math.min(traps, 6) + 8 * oneWay - 6 * spare;
-  return {sols, only, back, away, shared, traps, spare, score: +score.toFixed(1), root: W0.length};
+  const F = S.forced, oneWay = unique / Math.max(1, choice);
+  const length = .5 * Math.min(F, band[1]) - Math.max(0, F - band[1] - 4);
+  const score = 4 * Math.min(wrong + away, 6) + 2.5 * Math.min(lure, 8) + 2 * Math.min(shuffle, 8) + 2 * Math.min(back, 4) +
+    1.5 * Math.min(shared, 6) + 10 * oneWay - 1.5 * corridor + length - 30 * spare;
+  return {v: 2, sols, F, wrong, away, lure, shuffle, back, shared, choice, unique, corridor, spare, score: +score.toFixed(1)};
 }
+// Trapped pieces (Marcos, 19 Dec: "Remove the trapped pieces ones"). A piece, yours or black's (the pawns, the red queen
+// and the crimson king aside), is trapped when it stands on its square through the whole best line (the best material
+// win against black as it plays: it never moves and nothing takes it) and a stone in its place changes nothing: the
+// puzzle is still a forced win in as many moves against any black, and the best material win takes as much, loses as
+// much and is as long. It is a stone dressed as a piece: boxed in, or standing where it neither helps nor hurts. A piece
+// that guards a square, blocks a line black could use, or has to be kept from black is not: a stone does none of that,
+// and the numbers move. Returns the squares of the trapped pieces (none: a clean board).
+export function trapped(p, r, S, cap = 4e5) {
+  const still = i => r.boards.every(b => b[i] === r.boards[0][i]) && r.line.every(([f, t]) => f !== i && t !== i);
+  const out = [];
+  for (let i = 0; i < 16; i++) {
+    if (!/[RBNQnbrq]/.test(p.start[i]) || !still(i)) continue;
+    const q = {...p, start: p.start.slice(0, i) + '#' + p.start.slice(i + 1)};
+    if (q.rise) q.rise = q.rise.filter(([s]) => s !== i);
+    const S2 = solve(q.start, q, cap);
+    if (S2.overflow || S2.forced !== S.forced) continue;
+    const r2 = record(q, S2, cap);
+    if (r2 && r2.take === r.take && r2.lose === r.lose && r2.par === r.par) out.push(i);
+  }
+  return out;
+}
+// Food (Marcos, 19 Dec: "Rethink the food puzzles, just two, one early kinder, a free open capture also at kinder"): a
+// puzzle where black is there to be eaten. Its best line opens by taking a black piece, or a black piece is only food
+// (blackMatters: taken off, white's win is no faster and gives up no less). Only Kinder's two food themes may have one.
+export const isFood = (p, r) => /[nbrq]/.test(p.start.slice(0, 16)) && (opensOnCapture(r) || !blackMatters(p, r));
