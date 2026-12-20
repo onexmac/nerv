@@ -8,6 +8,8 @@
 // arena), one a leaf, its line stepped a move at a time, its variations one tap away.
 import data from './openings-data.js';
 import {figurine} from './figurines.js';
+import {PageCurl, foldAt, foldY, pulled, solveU, rgb, Spring, Tracker, SPRINGS, rubber, grainTile, GRAIN} from './curl.js';
+import {paintLeaf, ready} from './leafpaint.js';
 import {haptic} from './haptic.js';
 import * as snd from './sound.js';
 import {tt, LANG} from './lang.js';
@@ -75,8 +77,8 @@ const LEAVES = [...RULES, ...OPEN, ...DEF];
 function diagram(line, opt = {}) {
   const el = document.createElement('div'); el.className = 'rb-diag';
   el.innerHTML = `<div class="rb-board">${Array.from({length: W * H}, (_, i) => `<i class="${(i % W + ((i / W) | 0)) % 2 ? 'd' : ''}" data-i="${i}"></i>`).join('')}<span class="rb-men"></span><svg class="rb-arrow" viewBox="0 0 4 9" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div>` +
-    // the keys printed as the page's own words: a hand pointing back, the move, a hand pointing on
-    (line.length > 1 ? `<div class="rb-step"><button type="button" class="rb-k" data-d="-1"><span class="rb-hand" aria-hidden="true">☜</span> ${L('back', 'atrás')}</button><b class="rb-n"></b><button type="button" class="rb-k" data-d="1">${L('on', 'sigue')} <span class="rb-hand" aria-hidden="true">☞</span></button></div>` : '');
+    // the keys printed on the page: a hand pointing back in its square, the move, a hand pointing on in its square
+    (line.length > 1 ? `<div class="rb-step"><button type="button" class="rb-k" data-d="-1" aria-label="${L('Back', 'Atrás')}"><span class="rb-hand" aria-hidden="true">☜</span></button><b class="rb-n"></b><button type="button" class="rb-k" data-d="1" aria-label="${L('On', 'Sigue')}"><span class="rb-hand" aria-hidden="true">☞</span></button></div>` : '');
   const men = el.querySelector('.rb-men'), cells = [...el.querySelectorAll('.rb-board i')];
   let k = opt.start ?? 0, ids = new Map(), nid = 0;
   const put = (m, i) => {m.style.left = (i % W) * 25 + '%'; m.style.top = ((i / W) | 0) * 100 / H + '%'};
@@ -144,7 +146,7 @@ function ruleLeaf(page, r, n) {
       <ol class="rb-toc">${LEAVES.map((x, j) => x.h && (x.kind !== 'open') ? `<li><button type="button" data-go="${j}"><span>${x.h}</span><i></i><b>${j + 1}</b></button></li>` : '').join('')}</ol>`;
     return;
   }
-  if (r.kind === 'part') {page.classList.add('rb-part'); page.innerHTML = `<h2>${r.h}</h2>${r.p.map(x => `<p>${x}</p>`).join('')}`; return}
+  if (r.kind === 'part') {page.classList.add('rb-part'); page.innerHTML = `<h2>${r.h}</h2><i class="rb-wave" aria-hidden="true"></i>${r.p.map(x => `<p>${x}</p>`).join('')}`; return}
   page.innerHTML = `<header class="rb-head"><small>${L('Rule', 'Regla')} ${n}</small><h2>${r.h}</h2></header><div class="rb-body col"><div class="rb-text">${r.p.map(x => `<p>${x}</p>`).join('')}</div></div>`;
   const body = page.querySelector('.rb-body');
   if (r.line) body.append(diagram(r.line, {start: 0}));
@@ -188,20 +190,179 @@ LEAVES.forEach((r, j) => {
   leavesEl.append(pg); leaves.push(pg);
 });
 // no footer (Marcos, 20 Dec: "No hunny footer, just a floating button with the four square icon to go back, 3d page
-// flip by default"): the leaves turn by the finger, or from the contents; the key takes the book home
-// a leaf turned is up over the hinge, out of sight above; the open one lies flat; the rest wait under it
+// flip by default"); the leaves turn as Hunny's do (Marcos, 20 Dec: "The rulebook has to behave like a hunny book"):
+// one leaf lies open, the real page; to turn it, it is painted once into a picture (leafpaint.js) and carried on a
+// sheet of WebGL (curl.js, Hunny's own curl.ts) that bends as paper does, peeling from its foot and going over the
+// head, its lines bending with it, the next leaf already the real page underneath. Back, the leaf before comes over
+// the top and down onto this one. The finger holds the paper: forward its edge follows the finger, back the roll does;
+// a flick finishes or takes back, a slow release goes by how far it was carried.
 let page = 0, open = false, busy = false, tile = null;
-const turnOf = new Float32Array(LEAVES.length);   // 0 flat, 1 turned over the top
-function lay() {
-  leaves.forEach((pg, j) => {
-    const f = turnOf[j];
-    pg.style.transform = `rotateX(${-180 * f}deg)`; pg.style.zIndex = f > .5 ? 200 + j : 100 - j;
-    // over the top and gone, or waiting deep under the open one: not drawn
-    pg.style.visibility = f > .995 || j > page + 1 && f < .01 ? 'hidden' : 'visible';
-    pg.style.setProperty('--lit', (1 - Math.abs(f - .5) * 2).toFixed(3));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+function show(n) {leaves.forEach((pg, j) => pg.classList.toggle('on', j === n))}
+let curl = null, flip = null, paper = null, tilt = .14, snapT = 0, grain = null;
+const ver = new Uint16Array(LEAVES.length);   // a leaf's look changed (a step on its board, a variation): its picture is old
+const scratch = document.createElement('canvas'), probe = document.createElement('i');
+probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden'; book.append(probe);
+// the paper's tooth, Hunny's (grain.ts, as its light papers have it): the page's background, the pictures and the back of the sheet are one paper
+const gdpr = Math.min(3, devicePixelRatio || 1);
+grain = grainTile(.03);
+grain.toBlob(b => {if (b) {book.style.setProperty('--grain-img', `url("${URL.createObjectURL(b)}")`); book.style.setProperty('--grain-size', `${GRAIN / gdpr}px`)}});
+function curlOn() {
+  if (reduce.matches) return false;
+  if (!curl) {curl = new PageCurl(); curl.canvas.classList.add('rb-curl'); curl.grain(grain); bk.append(curl.canvas)}
+  return curl.ok;
+}
+const curlR = () => clamp(bk.clientHeight * .2, 110, 180);   // a wide bend: the whole lifted page curves, not its tip
+function paperOf() {
+  const col = v => {probe.style.color = `var(${v})`; return rgb(getComputedStyle(probe).color)};
+  const st = getComputedStyle(book), num = (v, d) => {const n = parseFloat(st.getPropertyValue(v)); return Number.isFinite(n) ? n : d};
+  return {paper: col('--paper'), back: col('--curl-back'), lit: col('--curl-lit'), dim: col('--curl-dim'), rim: col('--curl-rim'), cast: num('--curl-cast', .26), ghost: num('--curl-ghost', .1)};
+}
+const keyOf = j => `${j}|${ver[j]}`;
+// leaf j as a picture on the sheet, now, or null when a drawing it needs is still coming
+function snapOf(j) {
+  if (!curlOn() || j < 0 || j >= LEAVES.length) return null;
+  const key = keyOf(j); if (curl.has(key)) return key;
+  curl.size(bk.clientWidth, bk.clientHeight);
+  if (!paintLeaf(leaves[j].firstChild, scratch, curl.dpr, grain)) return null;
+  return curl.load(key, scratch, 3) ? key : null;
+}
+// once a leaf comes to rest: it and the one before are painted in idle moments, so a turn's first frame costs nothing
+function queueSnap() {
+  clearTimeout(snapT);
+  snapT = setTimeout(() => {
+    if (!open || flip || !curlOn()) return;
+    const idle = window.requestIdleCallback?.bind(window) ?? (f => setTimeout(f, 0));
+    const one = j => {if (j < 0 || flip) return; if (!snapOf(j)) ready(leaves[j].firstChild).then(() => !flip && snapOf(j))};
+    idle(() => {one(page); idle(() => one(page - 1))});
+  }, 160);
+}
+const flipS = new Spring(0, u => {
+  const f = flip; if (!f || !curl || !paper) return;
+  if (f.commit !== undefined) {const flat = f.dir > 0 ? !f.commit : f.commit; if (flat ? u < .004 : u > .98) return landFlip(f)}
+  curl.draw(f.key, foldAt(u, tilt, bk.clientWidth, bk.clientHeight, curlR()), paper);
+});
+function clearSheet() {flip = null; curl?.canvas.classList.remove('on')}
+// no sheet to turn (no WebGL, or less motion asked for): the page simply changes, with a breath of a fade
+function plainChange(dir) {
+  const f = leaves[page].firstChild;
+  f.animate?.(reduce.matches ? [{opacity: .4}, {opacity: 1}] : [{opacity: 0, transform: `translate3d(0,${dir * 22}px,0)`}, {opacity: 1, transform: 'none'}], {duration: 170, easing: 'ease-out'});
+  turned();
+}
+/** Forward, the sheet is this leaf peeling off the next; back, the leaf before coming over this one. */
+function startFlip(to) {
+  finishFlip();
+  if (to < 0 || to >= LEAVES.length || to === page) return '';
+  const from = page, dir = to > page ? 1 : -1, key = curlOn() ? snapOf(dir > 0 ? page : to) : null;
+  if (!key) {page = to; show(to); plainChange(dir); return 'slid'}
+  paper = paperOf(); flip = {dir, from, to, key};
+  curl.canvas.classList.add('on');
+  // the sheet goes down and the leaf beneath it changes in the same frame
+  flipS.jump(dir > 0 ? 0 : 1);
+  if (dir > 0) {page = to; show(to)}
+  return 'flip';
+}
+function landFlip(f) {
+  if (f.dir > 0 && !f.commit) {page = f.from; show(f.from)}
+  if (f.dir < 0 && f.commit) {page = f.to; show(f.to)}
+  clearSheet();
+  if (f.commit) turned(); else queueSnap();
+}
+function endFlip(commit, velocity = 0) {
+  const f = flip; if (!f) return;
+  f.commit = commit;
+  const flat = f.dir > 0 ? !commit : commit;
+  flipS.to(flat ? 0 : 1, {...SPRINGS.flip, velocity, rest: .002}, () => flip === f && landFlip(f));
+}
+function finishFlip() {const f = flip; if (!f) return; flipS.stop(); landFlip(f)}
+function turned() {queueSnap()}
+/** The fold's lean for a finger at x of the page's width: the whole foot lifts, the corner on the finger's side first. */
+const tiltAt = x => {const k = clamp(x * 2 - 1, -1, 1); return (k < 0 ? -1 : 1) * (.02 + .09 * Math.abs(k))};
+function turnBy(dir, x = .78) {
+  if (!open || busy) return;
+  finishFlip(); tilt = tiltAt(x);
+  const how = startFlip(page + dir); if (!how) return;
+  haptic(6); snd.key?.('tap');
+  if (how === 'flip') endFlip(true);
+}
+// to a leaf from the contents, or back to the first as the book shuts: one sheet, as Hunny's chapter list turns
+function flipTo(n) {
+  return new Promise(res => {
+    tilt = tiltAt(.78);
+    const how = startFlip(n);
+    if (how !== 'flip') return res();
+    const f = flip; f.commit = true;
+    const flat = f.dir < 0;
+    flipS.to(flat ? 0 : 1, {...SPRINGS.flip, rest: .002}, () => {if (flip === f) landFlip(f); res()});
   });
 }
-// a spring from where a leaf is to where it goes; both ways the same (Both ways)
+const goTo = n => flipTo(n);
+// a step on a board or a variation picked: the leaf looks different now, so its picture is made again
+book.addEventListener('click', e => {const lf = e.target.closest('.rb-leaf'); if (lf && e.target.closest('button')) {ver[+lf.dataset.j]++; setTimeout(queueSnap, 520)}}, true);
+
+// ---- the finger, as Hunny's: up turns this leaf over, down brings the one before back; across to the right, or a
+// pull down on the first leaf, takes the book home
+{
+  let id = -1, x0 = 0, y0 = 0, lock = '', dir = 1, col = 0, k = 0, t0 = 0;
+  const tr = new Tracker();
+  const uFor = dy => {
+    const w = bk.clientWidth, hh = bk.clientHeight, r = curlR();
+    if (dir > 0) {const want = Math.max(0, -dy); return solveU(u => {const f = foldAt(u, tilt, w, hh, r); return pulled(col * f.nx + hh * f.ny - f.m, f.r) * f.ny >= want})}
+    const want = Math.max(0, dy) * 1.15;
+    return solveU(u => {const f = foldAt(u, tilt, w, hh, r); return foldY(f, col) + 1.3 * f.r <= want});
+  };
+  book.addEventListener('pointerdown', e => {
+    if (!open || busy || e.target.closest('.rb-home')) return;
+    if (id !== -1 && e.isPrimary) up({pointerId: id, clientX: x0, clientY: y0}, true);
+    id = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); lock = ''; tr.reset();
+  });
+  book.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (!lock) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      const sr = bk.getBoundingClientRect();
+      if (Math.abs(dx) > Math.abs(dy)) lock = dx > 0 ? 'away' : 'no';
+      else {
+        dir = dy < 0 ? 1 : -1;
+        if (dir < 0 && page === 0) lock = 'shut';
+        else {
+          col = x0 - sr.left; tilt = tiltAt(col / sr.width);
+          // a turn still on its way lands first, so the leaf this one starts from is the one on screen
+          finishFlip();
+          lock = !curlOn() ? 'plain' : startFlip(page + dir) === 'flip' ? 'y' : 'no';
+        }
+      }
+      try {book.setPointerCapture(id)} catch {}
+    }
+    if (lock === 'y') {const u = uFor(dy); tr.add(u * 1000, dy); flipS.jump(u)}
+    else if (lock === 'shut' || lock === 'away') {k = Math.max(0, lock === 'shut' ? dy : dx); stage.style.translate = lock === 'shut' ? `0 ${rubber(k, 220)}px` : `${rubber(k, 220)}px 0`; tr.add(k, k)}
+  });
+  function up(e, cancel = false) {
+    if (e.pointerId !== id) return;
+    id = -1;
+    if (lock === 'plain' && !cancel && Math.abs(e.clientY - y0) > 36) turnBy(dir);
+    if (lock === 'shut' || lock === 'away') {
+      const v = tr.velocity().x, h = bk.offsetHeight || 500, m = lock;
+      if (!cancel && (k > Math.min(140, h * .22) || v > .7)) shut();
+      else swing(() => parseFloat(stage.style.translate.split(' ')[m === 'shut' ? 1 : 0]) || 0, x => stage.style.translate = m === 'shut' ? `0 ${x}px` : `${x}px 0`, 0, {w: 18, z: .9});
+      return;
+    }
+    if (lock !== 'y') return;
+    const tv = tr.velocity(), pull = -(e.clientY - y0) * dir, speed = -tv.y * dir;
+    const commit = !cancel && (speed > .3 || (speed > -.3 && pull > 84));
+    if (commit) {haptic(6); snd.key?.('tap')}
+    endFlip(commit, tv.x);
+  }
+  book.addEventListener('pointerup', e => up(e)); book.addEventListener('pointercancel', e => up(e, true));
+  let wheelT = 0;
+  book.addEventListener('wheel', e => {e.preventDefault(); const now = performance.now(); if (Math.abs(e.deltaY) < 12 || now - wheelT < 480) return; wheelT = now; turnBy(e.deltaY > 0 ? 1 : -1)}, {passive: false});
+}
+book.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if (go) {goTo(+go.dataset.go); return}
+  if (e.target.closest('.rb-home')) shut();
+});
+// a spring from where a thing is to where it goes; both ways the same (Both ways)
 function swing(get, set, to, {w = 16, z = .8} = {}) {
   return new Promise(res => {
     if (reduce.matches) {set(to); res(); return}
@@ -215,59 +376,6 @@ function swing(get, set, to, {w = 16, z = .8} = {}) {
     requestAnimationFrame(step);
   });
 }
-async function turn(d) {
-  const j = d > 0 ? page : page - 1; if (j < 0 || j >= LEAVES.length - (d > 0 ? 1 : 0)) return;
-  page += d; lay(); haptic(6); snd.key?.('tap');
-  await swing(() => turnOf[j], x => {turnOf[j] = x; lay()}, d > 0 ? 1 : 0, {w: 13, z: .82});
-}
-async function goTo(n) {
-  if (n === page) return;
-  const d = n > page ? 1 : -1;
-  // the leaves between go over together, each a beat after the last
-  const js = d > 0 ? Array.from({length: n - page}, (_, k) => page + k) : Array.from({length: page - n}, (_, k) => page - 1 - k);
-  page = n; lay(); haptic(8);
-  await Promise.all(js.slice(-6).map((j, k) => new Promise(r => setTimeout(r, k * 55)).then(() => swing(() => turnOf[j], x => {turnOf[j] = x; lay()}, d > 0 ? 1 : 0, {w: 13, z: .82}))));
-  for (const j of js) turnOf[j] = d > 0 ? 1 : 0; lay();
-}
-// ---- the finger: up turns the leaf over, down brings the last one back; at the first leaf a pull down shuts the
-// book, and a swipe to the right does from anywhere
-let g = null;
-book.addEventListener('pointerdown', e => {
-  if (!open || busy || e.target.closest('button')) return;
-  g = {x: e.clientX, y: e.clientY, id: e.pointerId, t: performance.now(), j: -1, mode: ''};
-});
-book.addEventListener('pointermove', e => {
-  if (!g || e.pointerId !== g.id) return;
-  const dx = e.clientX - g.x, dy = e.clientY - g.y, h = bk.offsetHeight || 500;
-  if (!g.mode) {
-    if (Math.hypot(dx, dy) < 9) return;
-    g.mode = Math.abs(dx) > Math.abs(dy) * 1.3 ? (dx > 0 ? 'away' : 'none') : dy < 0 ? (page < LEAVES.length - 1 ? 'up' : 'none') : page > 0 ? 'down' : 'shut';
-    g.j = g.mode === 'up' ? page : page - 1;
-    try {book.setPointerCapture(e.pointerId)} catch {}
-  }
-  if (g.mode === 'up') {turnOf[g.j] = Math.min(1, Math.max(0, -dy / (h * .9))); lay()}
-  else if (g.mode === 'down') {turnOf[g.j] = 1 - Math.min(1, Math.max(0, dy / (h * .9))); lay()}
-  else if (g.mode === 'shut' || g.mode === 'away') {const k = Math.max(0, g.mode === 'shut' ? dy : dx); stage.style.translate = g.mode === 'shut' ? `0 ${k * .55}px` : `${k * .55}px 0`; g.k = k}
-});
-function lift(e) {
-  if (!g || e.pointerId !== g.id) return;
-  const s = g; g = null; const dt = (performance.now() - s.t) / 1000, dy = e.clientY - s.y, dx = e.clientX - s.x, h = bk.offsetHeight || 500;
-  if (s.mode === 'up' || s.mode === 'down') {
-    const f = turnOf[s.j], fling = (s.mode === 'up' ? -dy : dy) / Math.max(.08, dt);
-    const go = s.mode === 'up' ? f > .35 || fling > 900 : f < .65 || fling > 900;
-    if (go) page += s.mode === 'up' ? 1 : -1;
-    lay(); if (go) {haptic(6); snd.key?.('tap')}
-    swing(() => turnOf[s.j], x => {turnOf[s.j] = x; lay()}, s.mode === 'up' ? (go ? 1 : 0) : (go ? 0 : 1), {w: 13, z: .82});
-  } else if (s.mode === 'shut' || s.mode === 'away') {
-    if ((s.k || 0) > Math.min(140, h * .22) || (s.k || 0) / Math.max(.08, dt) > 700) shut();
-    else swing(() => parseFloat(stage.style.translate.split(' ')[s.mode === 'shut' ? 1 : 0]) || 0, x => stage.style.translate = s.mode === 'shut' ? `0 ${x}px` : `${x}px 0`, 0, {w: 18, z: .9});
-  }
-}
-book.addEventListener('pointerup', lift); book.addEventListener('pointercancel', lift);
-book.addEventListener('click', e => {
-  const go = e.target.closest('[data-go]'); if (go) {goTo(+go.dataset.go); return}
-  if (e.target.closest('.rb-home')) shut();
-});
 
 // ---- out of its tile and back: the same book, carried; the cover swings up on its hinge once it is in place ----
 let lidAt = 0;
@@ -289,11 +397,12 @@ document.addEventListener('rq-book', async e => {
   unlay();
   snd.key?.('open');
   await swing(() => lidAt, setLid, 1, {w: 9, z: .8});
-  open = true; busy = false; lay();
+  open = true; busy = false; queueSnap();
 });
 async function shut() {
   if (!open || busy) return; busy = true; open = false; haptic(8); snd.key?.('close');
   stage.style.translate = '';
+  finishFlip();
   if (page) await goTo(0);
   await swing(() => lidAt, setLid, 0, {w: 11, z: .9});
   const mini = tile.querySelector('.rq-book'), A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();
@@ -301,5 +410,5 @@ async function shut() {
   await swing(() => 1, p => {carry(p, A, B); book.style.setProperty('--in', Math.max(0, p).toFixed(3))}, 0, {w: 15, z: 1});
   tile.classList.remove('hold'); rs.classList.remove('book-on'); book.hidden = true; unlay(); busy = false;
 }
-lay();
+show(0);
 void LANG;

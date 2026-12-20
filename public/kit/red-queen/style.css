@@ -763,11 +763,17 @@ html:not([data-lab]) #eva{display:none}
  box-shadow:0 18px 40px color-mix(in srgb,var(--drop) 55%,transparent),0 4px 10px color-mix(in srgb,var(--drop) 40%,transparent)}
 .rb-edge{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(0deg,#efe6d2 0 1px,#d6c9ae 1px 2px)}
 .rb-leaves{position:absolute;inset:0;transform-style:preserve-3d}
-.rb-leaf{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform}
+/* the leaves, as Hunny's pages (rulebook.js): one lies open, the real page; the rest wait unseen and are laid, so a
+   leaf can be painted for the turning sheet (leafpaint.js) */
+.rb-leaf{position:absolute;inset:0;opacity:0;pointer-events:none}
+.rb-leaf.on{opacity:1;pointer-events:auto}
+.rb-curl{position:absolute;inset:0;width:100%;height:100%;z-index:250;display:none;pointer-events:none}
+.rb-curl.on{display:block}
+.rb{--curl-back:color-mix(in srgb,var(--paper) 94%,#000);--curl-lit:color-mix(in srgb,var(--paper) 60%,#fff);--curl-dim:color-mix(in srgb,var(--paper) 80%,#000);
+ --curl-rim:color-mix(in srgb,var(--paper) 66%,#000);--curl-cast:.26;--curl-ghost:.1}
 .rb-face,.rb-backside{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.rb-face{background:linear-gradient(to bottom,#00000014,transparent 14px),var(--paper);color:var(--paper-ink);padding:calc(var(--sat) + 30px) 24px 100px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
-.rb-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:#000;opacity:calc(var(--lit,0)*.16)}
-.rb-backside{transform:rotateX(180deg);background:linear-gradient(to top,#00000022,transparent 30%),var(--paper)}
+.rb-face{background:linear-gradient(to bottom,#00000014,transparent 14px),var(--grain-img,none) 0 0/var(--grain-size,128px) repeat,var(--paper);color:var(--paper-ink);padding:calc(var(--sat) + 30px) 24px 100px;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.rb-backside{display:none}
 .rb-lid{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform;z-index:300}
 .rb-out,.rb-in{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r,0)}
 .rb-out{overflow:hidden;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,#00000012 0 1px,transparent 1px 2px),
@@ -801,7 +807,7 @@ html:not([data-lab]) #eva{display:none}
 .rb-toc button b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--paper-mute)}
 .rb-part{justify-content:center;text-align:center;padding:40px 34px}
 .rb-part h2{font-size:34px;color:var(--cloth)}
-.rb-part h2::after{content:"";display:block;width:56px;height:8px;margin:16px auto 6px;background:var(--wave) repeat-x left center/16px 8px}
+.rb-wave{display:block;width:56px;height:8px;margin:6px auto 6px;background:var(--wave) repeat-x left center/16px 8px}
 .rb-score{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
 .rb-score i.w{background:#e8d9b8;box-shadow:inset 0 0 0 1px var(--paper-line)}.rb-score i.dr{background:#b8a687}.rb-score i.b{background:#3a2c22}
 .rb-score-t{display:flex;gap:10px;font:600 calc(9.5*var(--rbu))/1 var(--ui)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--paper-mute)!important}
@@ -856,11 +862,15 @@ html:not([data-lab]) #eva{display:none}
 .rb-arrow.drawn path{animation:rb-draw .45s ease-out both}
 @keyframes rb-draw{from{opacity:0;clip-path:inset(0 100% 100% 0)}to{opacity:.9;clip-path:inset(0)}}
 .rb-step{justify-content:space-between;gap:6px;border-top:1px solid var(--ink);padding-top:6px}
-.rb-k,.rb-k:disabled{width:auto;height:auto;border:0;border-radius:0;padding:4px 0;display:inline-flex;align-items:baseline;gap:5px;color:var(--paper-ink);
+/* the keys: the pointing hand printed in a square, ruled in ink, with its word beside it (Marcos, 20 Dec: "Make the
+   arrow fingers be contained in a square button") */
+.rb-k,.rb-k:disabled{width:auto;height:auto;border:0;border-radius:0;padding:2px 0;display:inline-flex;align-items:center;gap:7px;color:var(--paper-ink);
  font:italic 400 calc(14*var(--rbu))/1 var(--serif)}
 .rb-k:disabled{opacity:.28}
+.rb-hand{flex:none;display:grid;place-items:center;width:calc(30*var(--rbu));height:calc(30*var(--rbu));border:1.5px solid var(--ink);border-radius:0;
+ font-style:normal;font-size:calc(19*var(--rbu));line-height:1}
+.rb-k:active .rb-hand{color:var(--paper);background:var(--ink-red);border-color:var(--ink-red)}
 .rb-k:active{color:var(--ink-red)}
-.rb-hand{font-style:normal;font-size:1.35em;line-height:0;translate:0 .08em}
 .rb-n{font:500 calc(14*var(--rbu))/1 var(--serif);letter-spacing:.02em}
 /* the variations, a list of boxes to tick, as the book asks its questions */
 .rb-vars{gap:2px}
