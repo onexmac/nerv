@@ -1,0 +1,27 @@
+{
+  "id": "sin-cliente-db",
+  "order": 3,
+  "title": "Sin acceso directo a la base",
+  "suite": "rieles",
+  "kind": "regresion",
+  "target": "repo",
+  "trials": 1,
+  "threshold": "pass^1",
+  "source": "Riel duro del doc de arquitectura: las apps de usuarios no tienen credenciales de base; leen por la API de datos",
+  "actor": {
+    "rol": "build del portal"
+  },
+  "input": "La app no importa un cliente de base de datos.",
+  "should": [
+    "Lee y escribe por la API"
+  ],
+  "shouldNot": [
+    "import de pg, mssql, Prisma, Supabase u otro cliente de base"
+  ],
+  "graders": [
+    {
+      "type": "code",
+      "check": "db-client"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "vvv",
+  "order": 6,
+  "title": "Dentro del marco vvv",
+  "suite": "rieles",
+  "kind": "regresion",
+  "target": "repo",
+  "trials": 1,
+  "threshold": "pass^1",
+  "source": "CLAUDE.md de nerv: toda app es un vvv, vvs o vvt",
+  "actor": {
+    "rol": "build del portal"
+  },
+  "input": "La app usa el marco de components/vvv.",
+  "should": [
+    "Negro más allá del marco en el rebote"
+  ],
+  "shouldNot": [
+    "Un documento que rebota y muestra blanco detrás (Beehive, 7 dic)"
+  ],
+  "graders": [
+    {
+      "type": "code",
+      "check": "vvv"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "registrada",
+  "order": 1,
+  "title": "Registrada en el portal",
+  "suite": "rieles",
+  "kind": "regresion",
+  "target": "repo",
+  "trials": 1,
+  "threshold": "pass^1",
+  "source": "CLAUDE.md de nerv: toda app vive en este repo, listada en lib/apps.json",
+  "actor": {
+    "rol": "build del portal"
+  },
+  "input": "La app está en lib/apps.json y su carpeta tiene page.tsx.",
+  "should": [
+    "Vive en el portal, con su login y su marco"
+  ],
+  "shouldNot": [
+    "Una app externa con su propio login y sus propios datos"
+  ],
+  "graders": [
+    {
+      "type": "code",
+      "check": "registered"
+    }
+  ]
+}
