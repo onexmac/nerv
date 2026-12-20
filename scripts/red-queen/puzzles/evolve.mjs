@@ -115,13 +115,17 @@ const t0 = Date.now(), left = () => Date.now() - t0 < secs * 1000;
 const seedBoards = [];
 for (const f of seedFiles) for (const [k, v] of Object.entries(JSON.parse(readFileSync(f, 'utf8')))) if (k === T.id || (process.env.SEEDS || '').split(',').includes(k)) seedBoards.push(...v.filter(x => !T.king || x.king));   // a king hunt grows from king boards
 seedBoards.sort((a, b) => D(b) - D(a));
+// VERIFY=1: no walk, every seed in the chapter's range looked at once (a theme's rule or checks changed, or other
+// themes' boards tried as this one's), what passes written as it comes
+if (process.env.VERIFY) {const C = CHAPTERS[Math.max(0, T.ch)], u = new Set(); for (let i = seedBoards.length - 1; i >= 0; i--) {const s = seedBoards[i], k = s.start.slice(0, 16); if (s.forced < C.F[0] || s.forced > C.F[1] || u.has(k)) seedBoards.splice(i, 1); else u.add(k)}}
 for (const s of seedBoards.slice(0, +(process.env.NSEED || 14))) {
   if (!left()) break;
   let p = {...P0, goal: s.goal, start: s.start, ...(s.rise ? {rise: s.rise} : {})};
   if (!ledges.some(([l]) => l === s.start.slice(16))) {const [l, , g] = pick(ledges); p = {...p, start: s.start.slice(0, 16) + l, goal: g}}
   p = fit(p); if (!p) continue;
-  const x = look(p); if (x) {add({...x, p}); if (!x.off && !seen.has(key(p))) {seen.add(key(p)); kept.push(x)}}
+  const x = look(p); if (x) {add({...x, p}); if (!x.off && !seen.has(key(p))) {seen.add(key(p)); kept.push(x); if (process.env.VERIFY) writeFileSync(out, JSON.stringify(pool))}}
 }
+if (process.env.VERIFY) {writeFileSync(out, JSON.stringify(pool)); console.log(T.id, 'verified', kept.length, 'of', seedBoards.length, JSON.stringify(why)); process.exit(0)}
 for (let k = 0; k < 400 && pop.length < 3 && left(); k++) {const p = setup(); if (p) {const x = look(p); if (x) add({...x, p})}}
 let tries = 0, best = pop[0] ? score(pop[0]) : 0, stale = 0;
 while (left() && pop.length) {
