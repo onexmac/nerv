@@ -39,6 +39,14 @@ The bugs Marcos reported come first in the version that fixed them: his words, t
 
 Open: none.
 
+## 0.9.3 · 2026-12-21 14:30
+
+**Claude:** The engine learns to read past the front door. It finds the actual piece on a page, not the card beside it, and stops serving stories it couldn't read.
+
+- `feeds.mjs`, `textIn`: the richest `<article>`, else the page's paragraphs, else the JSON-LD `articleBody` when it holds more; the site's own lines (subscribe, newsletter, credits) left out; a `max` to read past `TEXT` (Updatr 5.1.5: Marcos, 21 Dec: "When I open to read more it should have plenty of meat").
+- `magz.mjs`: a piece's page is read before the turn when its feed gave too little, and one with under `MEAT` (600 characters of excerpt) isn't taken. The excerpt runs to 2,800 characters from up to 4,000 read. Each page is read once a run.
+- Shipped with Updatr 5.1.5, in one push. ([#612](https://github.com/onexmac/nerv/pull/612))
+
 ## 0.9.1 · 2026-12-19 19:52
 
 **Claude:** The edition stops holding on to yesterday's cover when today brings nothing to cut.

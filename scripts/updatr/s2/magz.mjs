@@ -63,6 +63,18 @@ const crDay = (ms) => new Date(ms - CR).toISOString().slice(0, 10);
 const UA = "Mozilla/5.0 (compatible; updatr-s2)";
 /** A story with fewer words than this has its page read for more (as s2's own, index.mjs). */
 const THIN = 300;
+/**
+ * What a piece must give the open page, read from its own page, or it isn't
+ * taken: its place goes to the next (Marcos, 21 Dec, of Inc.'s "Before Steve
+ * Jobs Was a Tech Icon, He Was a Flop": "When I open to read more it should
+ * have plenty of meat"). Inc., the FT, Fast Company, Vox, the NYT and Reactor
+ * turn every script away (403), so their feeds' one line was all there was.
+ */
+const MEAT = 600;
+/** How much of a page is read: the standfirst is written from it, the excerpt cut from it. */
+const READ = 4000;
+/** The excerpt the open page shows: its first paragraphs, a few minutes of reading, then the link to the rest. */
+const EXCERPT = { paras: 12, chars: 2800 };
 
 /** One of the magazines' articles or videos, not a games story (edition.mjs keeps them apart). */
 export const isMagz = (e) => e.franchise === "magz";
@@ -78,14 +90,23 @@ const slug = (s) =>
     .slice(0, 48)
     .replace(/-+$/, "");
 
-/** Paragraphs of an article's first words: up to three, the first its dek. */
+/** Paragraphs of an article's first words, the excerpt (EXCERPT), the first its dek. */
 function paragraphs(text, title) {
   const paras = text
     .split("\n")
     .map((p) => p.trim())
     .filter((p) => p.length > 40 && p !== title);
-  return paras.slice(0, 3);
+  const out = [];
+  let size = 0;
+  for (const p of paras) {
+    if (out.length >= EXCERPT.paras || (out.length && size + p.length > EXCERPT.chars)) break;
+    out.push(p);
+    size += p.length;
+  }
+  return out;
 }
+/** How much the open page would show of a text: its excerpt's characters (a list of short lines shows little). */
+const meatOf = (text, title) => paragraphs(text, title).join("").length;
 const firstSentence = (p) => {
   const m = p.match(/^(.{40,180}?[.!?])(\s|$)/);
   return (m ? m[1] : p.length > 140 ? `${p.slice(0, p.lastIndexOf(" ", 137))}…` : p).trim();
@@ -551,6 +572,13 @@ export async function magzArticles({ rules, date, days, kept = [], seen = [], ma
   const M = rules.magz;
   if (!M) return kept;
   kept = stillOn(rules, kept);
+  // Each page read once: for its words before the turn, for its photos after it.
+  const pages = new Map();
+  const readOnce = (url) => {
+    if (!pages.has(url)) pages.set(url, Promise.resolve(page(url)).catch(() => ""));
+    return pages.get(url);
+  };
+  const walled = {};
   const end = Date.parse(`${date}T23:59:59-06:00`);
   const start = Date.parse(`${date}T00:00:00-06:00`) - Math.max(days, 2) * 24 * HOUR;
   // Each day's Featured is that day's own pieces (Stored.added): a day's
@@ -613,6 +641,19 @@ export async function magzArticles({ rules, date, days, kept = [], seen = [], ma
           }
           fresh = got;
         }
+        // Meat (MEAT): the few the turn can take, each whose feed gave a line or two read from its
+        // own page now; one whose page still gives too little (turned away, or no text) isn't taken.
+        const meaty = [];
+        for (const a of fresh.slice(0, 2 * (per + 1) + (t.first ?? 0))) {
+          if (meatOf(a.text, a.title) >= MEAT) {
+            meaty.push(a);
+            continue;
+          }
+          const more = textIn((await readOnce(a.url)) || "", READ);
+          if (meatOf(more, a.title) >= MEAT) meaty.push({ ...a, text: more });
+          else walled[t.id] = (walled[t.id] ?? 0) + 1;
+        }
+        fresh = meaty;
         health[t.id] = fresh.length;
         return fresh.map((a) => ({ ...a, home: t }));
       } catch (err) {
@@ -778,20 +819,19 @@ export async function magzArticles({ rules, date, days, kept = [], seen = [], ma
     gamesTaken++;
   }
 
-  // Each piece's own page, read once now: its paragraphs when its feed gave a
-  // line or two, all its photos (galleryOf). A site that
-  // says no keeps its feed's words and its one picture.
+  // Each piece's own page (read once: readOnce): its paragraphs when they run on
+  // past its feed's, all its photos (galleryOf). A site that says no keeps its
+  // feed's words and its one picture (a favourite's, a video game's: MEAT is the turn's).
   let galleries = 0;
   await Promise.all(
     picks
       .filter((p) => p.a)
       .map(async (p) => {
-        const html = await page(p.a.url);
+        const html = await readOnce(p.a.url);
         if (!html) return;
-        if (p.a.text.length < THIN) {
-          const more = textIn(html);
-          if (more.length > p.a.text.length) p.a = { ...p.a, text: more };
-        }
+        // The page's words when they run on past the feed's (a feed's text stops at TEXT): the excerpt's fuller cut.
+        const more = textIn(html, READ);
+        if (more.length > p.a.text.length + (p.a.text.length < THIN ? 0 : 200)) p.a = { ...p.a, text: more };
         // A books piece: every book's cover (`books.photos` at most), each with its Amazon page (bookLinks).
         const books = bookish(p.a) > 0;
         const photos = galleryOf(p.a, html, books ? { ...M.gallery, max: Math.max(M.gallery?.max ?? GALLERY.max, B.photos ?? 30) } : M.gallery);
@@ -872,7 +912,7 @@ export async function magzArticles({ rules, date, days, kept = [], seen = [], ma
   log(
     `magz: ${Object.entries(health)
       .map(([k, n]) => `${k} ${n}`)
-      .join(", ")}; ${out.length} added (${ideasTaken} thinking, ${booksTaken} books, ${gamesTaken} video games, ${out.filter((e) => e.video && !isMagzShort(e)).length} videos, ${out.filter(isMagzShort).length} Shorts, ${galleries} galleries); ${kept.length + out.length} this week`,
+      .join(", ")}${Object.keys(walled).length ? `; too thin to take (page turned away or wordless): ${Object.entries(walled).map(([k, n]) => `${k} ${n}`).join(", ")}` : ""}; ${out.length} added (${ideasTaken} thinking, ${booksTaken} books, ${gamesTaken} video games, ${out.filter((e) => e.video && !isMagzShort(e)).length} videos, ${out.filter(isMagzShort).length} Shorts, ${galleries} galleries); ${kept.length + out.length} this week`,
   );
   // What each of today's long videos says, under it (about.mjs, aboutVideos): from its channel's
   // own description and chapters, read now from the channel's feed; the day's earlier ones too.
