@@ -26,6 +26,33 @@ The second and third numbers are single digits and roll over like an odometer (1
 
 Open: none.
 
+## 0.1.5 · 2026-12-21 08:25
+
+**Claude:** Men | Women has moved out of the tray and onto the pages, and the shop's filters have stopped hiding off the edge. The tray, with nothing left to hold, now folds away until you save something.
+
+Asked by Marcos, 21 Dec: "Men and women go there. On the shop tab all the filters should be visible (so make more lines) instead of scrolling. Men and women go above this sections"
+
+- Men | Women sits at the right, above what it sorts: above Picked on Explore, above the filters on Shop, above the list on Houses. Saved keeps both people's pieces, so it has none. A tap redraws the page and the switch stays under the finger. ([#609](https://github.com/onexmac/nerv/pull/609))
+- Every shelf in Shop is in view: the filters wrap onto as many lines as they need, sharing their borders, instead of a sideways strip.
+- The tray holds only the saved pieces now; with none it folds to nothing and opens on a spring at the first save.
+
+## 0.1.3 · 2026-12-21 08:17
+
+**Claude:** The first tab is Explore. "The edit" named a section that left last version.
+
+Asked by Marcos, 21 Dec: "Call it explore"
+
+- The home tab reads Explore. ([#609](https://github.com/onexmac/nerv/pull/609))
+
+## 0.1.2 · 2026-12-21 08:12
+
+**Claude:** The looks strip is out and the shop window is bigger: 24 pieces on the home page, dealt one house at a time, none of them twice.
+
+Asked by Marcos, 21 Dec: "Remove the edit section show me more products in main. Don't repeat."
+
+- The home page drops The edit (the strip of looks); the hero's look still opens from its tag. ([#609](https://github.com/onexmac/nerv/pull/609))
+- Picked shows 24 pieces for the chosen person, taken from each house in turn so no house crowds the front, each piece once.
+
 ## 0.1.0 · 2026-12-21 07:58
 
 **Claude:** Olde opens its doors: six houses, 235 real pieces with their own photographs, a look book, and a Save key. There is no till. You buy at the house; we just keep the list.
