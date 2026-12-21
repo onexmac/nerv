@@ -234,7 +234,10 @@ function chessAnswer(){
   const [en,es]=r?MEN[by]||['piece','La pieza']:[],from=r&&square(r.from,p),on=r&&square(r.to,p),w=r?.took&&WMEN[r.took];
   if(C.kingLost(state,p)){miss({en:`The ${en} on ${from} takes your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} se come a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`},lz.good);return}
   if(C.won(state,p)){chessWon=state;chessFinish();return}
-  const can=C.forcible(state,p,Math.max(1,p.par-count+2));
+  // a mate in N is N moves, never one more (Marcos, 21 Dec: "Mate in 2 lesson 16 allowed me to mate in 3"): a mate
+  // lesson's win has no slack, and its last move given without mate goes back
+  if(p.mate&&count>=p.par){const n=[,'one','two','three'][p.par]||p.par,ne=[,'una','dos','tres'][p.par]||p.par;miss({en:`Mate in ${n} is ${n} moves, and that was the last one with no mate. ${BACK.en}`,es:`Mate en ${ne} son ${ne} jugadas, y esa fue la última sin mate. ${BACK.es}`},lz.good);return}
+  const can=C.forcible(state,p,p.mate?p.par-count:Math.max(1,p.par-count+2));
   if(can)lz.good=history.length;
   else if(w){miss({en:`The ${en} on ${from} takes your ${w[0]} on ${on}. ${BACK.en}`,es:`${es} de ${from} se come ${w[1]} en ${on}. ${BACK.es}`},lz.good);return}
   else if(count-(history[lz.good]?.count??0)>=3){miss({en:`No way to win from here. ${BACK.en}`,es:`Desde acá no hay forma de ganar. ${BACK.es}`},lz.good);return}
@@ -243,12 +246,21 @@ function chessAnswer(){
   if(w&&can){clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${from} takes your ${w[0]}. The win is still there.`,`${es} de ${from} se come ${w[1]}. Todavía se puede ganar.`),true);lz.noT=setTimeout(say,2600)}
  };
  const wait=C.inCheck(state,p,'b')?checkShow(state)+(reduce.matches?0:200):420;
+ // a king is never taken, he is laid down (Marcos, 21 Dec: "Be it my king or the opponent, king lost is dropped down on
+ // the board like usual checkmates in pro games"): the line onto him runs red, the piece leans at him, he tips over
+ if(r&&r.took==='K'){kingDown(r);return}
  if(r){busy=true;eatTimer=setTimeout(()=>eat({b:r.b,from:r.from,to:r.to,hero:r.took==='K',quiet:!r.took},after),reduce.matches?0:wait)}else after();
 }
+function kingDown(r){
+ busy=true;const b0=state,K=r.to,[en,es]=MEN[state[r.from]]||['piece','La pieza'],from=square(r.from,p);
+ rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(b0,p,'w'))t=runLine(b0,l,t);
+ warned.timers.push(setTimeout(()=>{if(state!==b0)return;lean(r.from,K,'hint');fallen={state:b0,i:K};const c=board.children[K];if(c){c.classList.add(reduce.matches?'fallen':'resign');snd.resign()}},t+(reduce.matches?0:160)));
+ eatTimer=setTimeout(()=>miss({en:`The ${en} on ${from} has your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} tiene a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`},lz.good,true),t+(reduce.matches?0:1500));
+}
 // a move black punishes: the card says why, then the board goes back to just before it, or to history[to]
-function miss(m,to=history.length-1){
+function miss(m,to=history.length-1,quiet=false){
  busy=true;lz.caught=true;
- eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(m.en,m.es),true);haptic([10,50,18]);snd.resign();
+ eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(m.en,m.es),true);haptic([10,50,18]);if(!quiet)snd.resign();
   eatTimer=setTimeout(()=>{lz.caught=false;const i=Math.max(0,Math.min(to,history.length-1)),h=history[i];history=history.slice(0,i);
    if(h){state=h.state;count=h.count;took=h.took;gave=h.gave;if(h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set()}}
    lz.good=Math.min(lz.good,history.length);
