@@ -92,6 +92,16 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 2.3.1 · 2026-12-21 09:21
+
+**Claude:** The little boards in the puzzle box are now made of the same rosewood as the real one: frame, ledge and the
+pawn's pocket. They had been sitting in a lighter wood, like they'd turned up to the wedding in the wrong suit.
+
+- Marcos, 21 Dec: "the menu puzzle diagram in dark wood"; "Fix the diagram, it's not replicating the dark wood on the
+  bottom."
+- The diagrams' frame is the board's deep rosewood, in light and dark mode, with the crown's red mark on it as before.
+- The ledge row (the pawn's pocket and the ledge's wood) is in the same rosewood; the red square stays red.
+
 ## 2.3.0 · 2026-12-21 08:22
 
 **Claude:** The board is real wood now: maple and a deep rosewood scanned at their true size, under a lacquer that
