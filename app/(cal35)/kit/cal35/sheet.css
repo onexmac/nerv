@@ -124,7 +124,7 @@
 .sh-fbar { position: relative; width: 100%; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; box-sizing: border-box; font: 500 16px/1 var(--ui); color: var(--ink); }
 .sh-fbar > * { order: 2; }
 .sh-fname { order: 0; flex: none; min-width: 40px; height: 28px; display: grid; place-items: center; box-sizing: border-box; padding: 0 10px; border-radius: 14px; background: var(--key); font: 600 11px/1 var(--mono); color: var(--slate); text-align: center; }
-.sh-ftext { order: 1; position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; font: 400 16px/1 var(--ui); } /* 16 px: iOS never zooms into it */
+.sh-ftext { order: 1; position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; font: 400 16px/1 var(--ui); color-scheme: dark; } /* 16 px: iOS never zooms into it. Dark: the keyboard it raises is the swipr's colour, one more of its pages */
 .sh-ftext.on { position: static; flex: 1; min-width: 0; width: auto; height: 36px; opacity: 1; pointer-events: auto; padding: 0 10px; border-radius: 10px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--ink); outline: none; user-select: text; -webkit-user-select: text; }
 .sh-fspace { display: none; }
 .sh-fline { flex: 1; min-width: 0; display: flex; align-items: center; height: 36px; overflow: hidden; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: left; }
@@ -229,13 +229,33 @@
    the text, small labels between groups; a switch, a stepper, a check on the right. Black between, as between keys. */
 .inv .cal-bar:not(.sheet) { --sw-sep: rgb(255 255 255 / .08); --sw-fill: rgb(255 255 255 / .1); --sw-press: #35383d; --sw-thumb: #ffffff; --red: #ff6a4d; }
 .cal-keys .cal-key.word { font: 600 12px/1 var(--ui); letter-spacing: 0; padding: 0 4px; overflow: hidden; } /* over .cal-key.fn, which comes later */
-/* the pager runs to the frame's edges, each page back on the 8 px gutter (CLAUDE.md, Strips) */
-.cal-pad.sw { margin: 0 -8px; }
-.cal-pad.sw .cal-page { padding: 0 8px; box-sizing: border-box; }
-.sw-dots { display: flex; justify-content: center; height: 14px; margin: -8px 0 4px; }
-.sw-dots button { display: grid; place-items: center; height: 14px; padding: 0 2.5px; }
+/* The ring runs to the frame's edges, each page back on the 8 px gutter (CLAUDE.md, Strips). Every page is the phone's
+   keyboard's height (--swh, set on .sw-wrap from what the phone showed): the keyboard lands on it and nothing moves.
+   Pages stand on top of one another, each moved to its place in the ring (a transform, from the ring's one value). */
+.sw-car { position: relative; margin: 0 -8px; touch-action: pan-y; }
+.sw-car-pages { position: relative; height: var(--swh, 268px); overflow: hidden; }
+.sw-car .cal-page { position: absolute; inset: 0; width: auto; padding: 0 8px; box-sizing: border-box; }
+/* the keypads stretch to it: the header row stays 44, the rest share what is left */
+.sw-car .cal-keys { height: 100%; grid-template-rows: 44px minmax(0, 1fr); }
+.sw-car .cal-keys-body { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.sw-car .cal-keys-body > .cal-key { height: auto; }
+/* the dots: a row the finger can find over the keyboard, 22 tall, laid as the 10 it always took */
+.sw-dots { position: relative; z-index: 1; display: flex; justify-content: center; height: 22px; margin: -10px 0 -2px; }
+.sw-dots button { display: grid; place-items: center; height: 22px; padding: 0 2.5px; }
 .sw-dots i { display: block; height: 5px; border-radius: 3px; background: var(--ink); }
-/* a menu page takes the keypad's height, never its own: turning to it moves nothing (zero jerks) */
+/* Teclado: the phone's keyboard's place. Under the keyboard it shows nothing; without it, what to do */
+.sw-kbd { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-radius: 11px; border-bottom-left-radius: var(--kc, 11px); border-bottom-right-radius: var(--kc, 11px); background: var(--key); color: var(--ink); font: 400 14px/1.3 var(--ui); transition: opacity .2s; }
+.sw-kbd svg { color: var(--green); }
+.sw-kbd b { font: 600 17px/1 var(--ui); }
+.sw-kbd span { color: var(--mute); }
+.sw-kbd em { font: 600 13px/1 var(--mono); font-style: normal; color: var(--ink); }
+.sw-kbd:disabled { cursor: default; }
+.sw-kbd.up > * { opacity: 0; }
+/* the card's side edges while the keyboard covers the swipr: a slide in from one turns the ring */
+.sw-edge { position: absolute; top: 0; bottom: 68px; z-index: 8; width: 20px; touch-action: none; }
+.sw-edge.l { left: 0; }
+.sw-edge.r { right: 0; }
+/* a menu page takes the swipr's height, never its own: turning to it moves nothing (zero jerks) */
 .sw-page { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .sw-head { flex: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px 2px; box-sizing: border-box; white-space: nowrap; overflow: hidden; touch-action: pan-y; }
 .sw-head b { flex: none; font: 600 15px/1 var(--ui); color: var(--ink); }
@@ -252,9 +272,9 @@
 button.sw-row:active:not(:disabled) { background: var(--sw-press); }
 .sw-row + .sw-row::before { content: ""; position: absolute; top: 0; left: 12px; right: 0; height: 1px; background: var(--sw-sep); }
 /* a group: from a label (or the panel's top, or a strip) to the next label */
-:is(.sw-panel > .sw-row:first-child, .sw-sec + .sw-row, .sw-chips + .sw-row, .sw-tools + .sw-row) { border-top-left-radius: 11px; border-top-right-radius: 11px; }
-:is(.sw-sec + .sw-row, .sw-chips + .sw-row, .sw-tools + .sw-row)::before { display: none; }
-:is(.sw-panel > .sw-row:last-child, .sw-row:has(+ .sw-sec), .sw-row:has(+ .sw-tools)) { border-bottom-left-radius: 11px; border-bottom-right-radius: 11px; }
+:is(.sw-panel > .sw-row:first-child, .sw-sec + .sw-row, .sw-chips + .sw-row, .sw-tools + .sw-row, .sw-fmts + .sw-row, .sw-trio + .sw-row) { border-top-left-radius: 11px; border-top-right-radius: 11px; }
+:is(.sw-sec + .sw-row, .sw-chips + .sw-row, .sw-tools + .sw-row, .sw-fmts + .sw-row, .sw-trio + .sw-row)::before { display: none; }
+:is(.sw-panel > .sw-row:last-child, .sw-row:has(+ .sw-sec), .sw-row:has(+ .sw-tools), .sw-row:has(+ .sw-trio)) { border-bottom-left-radius: 11px; border-bottom-right-radius: 11px; }
 .sw-label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sw-label small { font: 400 12px/1.2 var(--ui); color: var(--mute); overflow: hidden; text-overflow: ellipsis; }
 .sw-value { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 15px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--mute); }
@@ -287,10 +307,34 @@ button.sw-row:active:not(:disabled) { background: var(--sw-press); }
 b.sw-glyph { font-weight: 800; }
 i.sw-glyph { font-style: italic; font-weight: 500; font-family: Georgia, serif; }
 u.sw-glyph { text-underline-offset: 3px; }
-.sw-type { color: var(--ink); }
-.sw-type svg { flex: none; color: var(--green); }
+/* a page's title can carry its one action (Celda's Borrar) */
+.sw-hact { flex: none; margin-left: auto; height: 26px; padding: 0 12px; border-radius: 13px; background: var(--sw-fill); color: var(--ink); font: 600 13px/1 var(--ui); }
+.sw-hact.danger { color: var(--red); }
+.sw-hact:disabled { opacity: .4; }
+/* Celda's formats: six at a glance, three across, the one in use filled */
+.sw-fmts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.sw-fmts button { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 11px; background: var(--key); color: var(--ink); }
+.sw-fmts b { font: 500 13px/1 var(--ui); }
+.sw-fmts small { font: 400 10.5px/1 var(--mono); color: var(--mute); white-space: nowrap; }
+.sw-fmts button.on { background: var(--slate); color: var(--on-slate); }
+.sw-fmts button.on small { color: inherit; opacity: .75; }
+.sw-fmts button:disabled { opacity: .4; }
+/* Tabla's header and footer rows, three across: what each is, then how many, a stepper on its right */
+.sw-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.sw-mini { display: flex; flex-direction: column; gap: 6px; padding: 8px 8px 8px 10px; border-radius: 11px; background: var(--key); }
+.sw-mini-l { display: flex; align-items: center; gap: 5px; font: 500 11.5px/1 var(--ui); color: var(--mute); }
+.sw-mini-c { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.sw-mini-c b { font: 500 17px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--ink); }
+.sw-mini .sw-step { height: 28px; border-radius: 14px; } /* a pill: as round as the tile's 11 drawn in 8 asks, and more */
+.sw-mini .sw-step button { width: 30px; height: 28px; }
+/* Filas y columnas: a row each, its keys side by side (pills: rounder than the group's 11 drawn in 7) */
+.sw-row.sw-acts { gap: 6px; padding-top: 7px; padding-bottom: 7px; }
+.sw-acts .sw-label { flex: none; width: 76px; }
+.sw-acts button { flex: 1 1 0; min-width: 0; height: 30px; padding: 0 6px; border-radius: 15px; background: var(--sw-fill); color: var(--ink); font: 500 13px/1 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sw-acts button:active:not(:disabled) { background: var(--sw-press); }
+.sw-acts button.danger { color: var(--red); }
 /* colour wells */
-.sw-swatches { flex: 1; display: flex; justify-content: space-between; align-items: center; height: 52px; }
+.sw-swatches { flex: none; display: flex; gap: 8px; align-items: center; height: 30px; }
 .sw-sw { flex: none; width: 30px; height: 30px; border-radius: 15px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25); }
 .sw-sw.on { box-shadow: 0 0 0 2px var(--key), 0 0 0 4px var(--ink); }
 .sw-sw:disabled { opacity: .4; }
@@ -300,7 +344,7 @@ u.sw-glyph { text-underline-offset: 3px; }
 .sw-sw.ink-green { background: var(--tone-green); } .sw-sw.ink-amber { background: var(--tone-amber); } .sw-sw.ink-blue { background: var(--tone-blue); } .sw-sw.ink-red { background: var(--tone-red); } .sw-sw.ink-slate { background: var(--tone-slate); }
 /* a name, written in place: 16 px, so iOS never zooms */
 label.sw-row .sw-label { flex: none; }
-.sw-input { flex: 1; min-width: 0; height: 44px; border: 0; outline: none; background: none; text-align: right; font: 400 16px/1 var(--ui); color: var(--ink); caret-color: var(--green); user-select: text; -webkit-user-select: text; touch-action: pan-y; }
+.sw-input { flex: 1; min-width: 0; height: 26px; border: 0; color-scheme: dark; outline: none; background: none; text-align: right; font: 400 16px/1 var(--ui); color: var(--ink); caret-color: var(--green); user-select: text; -webkit-user-select: text; touch-action: pan-y; }
 .sw-input:focus { color: var(--ink); }
 /* AD's groups: a strip to the frame's edges, its first chip on the gutter */
 .sw-chips { display: flex; gap: 6px; margin: 0 -8px 8px; padding: 0 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }
@@ -310,17 +354,17 @@ label.sw-row .sw-label { flex: none; }
 .sw-chips button.on { background: var(--ink); color: var(--panel); }
 
 /* the double stack: the phone's keyboard is up for a page's words. Only the row being written stays, on the keyboard */
-.cal-pad.typing .cal-page:not(.on) > * { display: none; }
-.cal-pad.typing .cal-page.on .sw-page { position: relative; inset: auto; }
-.cal-pad.typing .sw-head { display: none; }
-.cal-pad.typing .sw-panel { flex: none; overflow: visible; padding-top: 0; border-top: 0; }
-.cal-pad.typing .sw-panel::after { display: none; }
-.cal-pad.typing .sw-panel > :not(.sw-keep) { display: none; }
-.cal-pad.typing .sw-row.sw-keep { margin: 0; border-radius: 11px; }
-.cal-pad.typing .sw-row.sw-keep::before { display: none; }
+/* The double stack (a page's own field, Tabla's name, being written): the keyboard covers the pages, so the field's row
+   stands on it, over the swipr's top, and the bar grows by that row; the pages stay where they are, the ring still */
+.sw-car.typing { padding-top: 54px; }
+.sw-car.typing .sw-dots { display: none; }
+.sw-car.typing .sw-car-pages { overflow: visible; }
+.sw-car.typing .cal-page:not(.on) { visibility: hidden; }
+.sw-car.typing .sw-row.sw-keep { position: absolute; z-index: 2; top: -54px; left: 8px; right: 8px; width: auto; border-radius: 11px; }
+.sw-car.typing .sw-row.sw-keep::before { display: none; }
 
 /* editing the pages, the home screen's way: tiles that wobble, dragged into order, a check to show or hide */
-.sw-page.sw-edit { position: relative; inset: auto; height: 278px; } /* the keypad's height and its dots': editing moves nothing */
+.sw-page.sw-edit { position: relative; inset: auto; height: calc(var(--swh, 268px) + 10px); } /* the pages' height and their dots': editing moves nothing */
 .sw-edit .sw-head { padding: 0 4px 2px; }
 .sw-edit .sw-panel { padding: 10px 0 0; }
 .sw-tiles { position: relative; }

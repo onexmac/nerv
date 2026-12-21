@@ -1,28 +1,35 @@
 "use client";
 /* eslint-disable react-hooks/refs -- a dragged tile keeps where it is going in a ref: the finger moves faster than renders. */
-// The swipr: the keyboard under the hoja is a strip of keyboards and menus a sideways swipe apart (Marcos, 19 Dec:
+// The swipr: the keyboard under the hoja is a ring of keyboards and menus a sideways swipe apart (Marcos, 19 Dec:
 // "the magic comes from the swipe keyboard, all the menus are there … like Apple homescreen you can rearrange their
 // order or hide some. The whole Apple numbers sidebar … should exist as a swipe option on the keyboard swiper").
-// Numbers and Fórmulas are keypads (Cal35's keys); Texto, Celda, Tabla, Filas y columnas, Datos de AD and Versiones
-// are Numbers' format sidebar laid as pages, each one panel of rows (a switch, a stepper, a check), the way Apple lays
-// it. A page that needs words (a cell's text, a table's name) raises the phone's keyboard under itself: the swipr
-// stacks on it, folded to the row being written (the double stack), and the card above makes room.
-// Long-press the dots (or a page's title), or ⋮ → Editar teclados: the pages as tiles, dragged into a new order,
-// a check to show or hide each, like the home screen's pages. Números and Texto stay: every cell needs one of them.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent as RPE } from "react";
-import { animate, motion, useIsPresent, useMotionValue } from "motion/react";
+// A carousel (Marcos, 20 Dec: "Swipr is a carousel (last one takes me to first when I swipe), the default is numpad and
+// it's in the center, try to avoid scrolling when you can fit the whole thing in it, never resize, size has to be the
+// same as the os keyboard which sits at the left of the numpad"): past the last page the first, Números in the middle,
+// and on its left the phone's own keyboard, as one more page. Every page is the keyboard's height, so the keyboard
+// lands on the swipr exactly and nothing moves. Numbers and Fórmulas are keypads (Cal35's keys); Texto, Celda, Tabla,
+// Filas y columnas, Datos de AD and Versiones are Numbers' format sidebar laid as pages, each one panel that fits
+// without a scroll (the data lists, AD and Versiones, scroll). Tabla's name is the one field on a page: writing it,
+// its row stands on the keyboard (the double stack). Long-press the dots (or a page's title), or ⋮ → Editar teclados:
+// the pages as tiles, dragged into a new order, a check to show or hide each, like the home screen's pages. Números
+// stays, and the keyboard stays at its left.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type PointerEvent as RPE } from "react";
+import { animate, motion, useIsPresent, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { haptic } from "@/lib/histok/haptic";
 import { springs } from "@/lib/histok/springs";
 import { fmt } from "@/lib/cal35/engine";
 import { WHY_ES } from "@/lib/cal35/chain";
+import { track, type Track } from "@/lib/cal35/track";
 import { adChoices, adValue, key, modelName, show, totalOf, type Cell, type Fmt, type Table, type Tone } from "@/lib/cal35/sheet/book";
 import { colName } from "@/lib/cal35/sheet/formula";
 import { putAd } from "./Phone";
 import { box, type BookState } from "./state";
 
-export type PageId = "num" | "fx" | "txt" | "cel" | "tab" | "fil" | "ad" | "ver";
-export const PAGE_IDS: PageId[] = ["num", "fx", "txt", "cel", "tab", "fil", "ad", "ver"];
+export type PageId = "kbd" | "num" | "fx" | "txt" | "cel" | "tab" | "fil" | "ad" | "ver";
+/** The pages one can move and hide, in their first order: Números in the middle once the keyboard joins it. */
+export const PAGE_IDS: PageId[] = ["tab", "fil", "txt", "num", "fx", "ad", "cel", "ver"];
 export const PAGE_NAMES: Record<PageId, string> = {
+  kbd: "Teclado",
   num: "Números",
   fx: "Fórmulas",
   txt: "Texto",
@@ -32,17 +39,25 @@ export const PAGE_NAMES: Record<PageId, string> = {
   ad: "Datos de AD",
   ver: "Versiones",
 };
-const FIXED: PageId[] = ["num", "txt"];
+const FIXED: PageId[] = ["num"];
 export type SwLayout = { order: PageId[]; hidden: PageId[] };
-// the streamlined hoja starts with the keyboards only; every page is a check away in either
+// the streamlined hoja starts with the keyboards and Texto; every page is a check away in either
 const DEFAULT: Record<"full" | "lite", SwLayout> = {
   full: { order: PAGE_IDS, hidden: [] },
   lite: { order: PAGE_IDS, hidden: ["cel", "tab", "fil", "ver"] },
 };
 
+/** The ring as it shows: the phone's keyboard just left of Números, turned so Números sits in the middle. */
+export function ring(l: SwLayout): PageId[] {
+  const v = l.order.filter((id) => !l.hidden.includes(id) && id !== "kbd");
+  v.splice(Math.max(0, v.indexOf("num")), 0, "kbd");
+  const n = v.length, at = v.indexOf("num"), mid = Math.floor(n / 2);
+  return v.map((_, i) => v[(((i + at - mid) % n) + n) % n]);
+}
+
 /** The pages' order and which are hidden, kept per form (full, lite) on the phone. */
 export function useSwipr(form: "full" | "lite") {
-  const store = `cal35.swipr.${form}`;
+  const store = `cal35.swipr2.${form}`;
   const [layout, setLayout] = useState<SwLayout>(DEFAULT[form]);
   useEffect(() => {
     let next = DEFAULT[form];
@@ -60,8 +75,127 @@ export function useSwipr(form: "full" | "lite") {
     setLayout(l);
     try { localStorage.setItem(store, JSON.stringify(l)); } catch {}
   };
-  const visible = layout.order.filter((id) => !layout.hidden.includes(id));
-  return { layout, set, visible };
+  return { layout, set, visible: ring(layout) };
+}
+
+// ----- the ring: pages a swipe apart, the last one's next the first -----
+
+const mod = (i: number, n: number) => ((i % n) + n) % n;
+/** How far page i stands from where the ring is, the short way round: −n/2 … n/2 pages. */
+const near = (d: number, n: number) => d - n * Math.round(d / n);
+
+/** The swipr's ring. Its place is one number (`pos`, in pages, never wrapped): each page stands at its distance from
+ *  it the short way round, so past the last page comes the first, from either side. A sideways drag moves it with the
+ *  finger, a page a swipe; let go, it lands on a page on a spring that carries the finger's speed, and `go` hears the
+ *  page inside the gesture (a page that raises the phone's keyboard has to ask in it). A page asked for from outside
+ *  (a dot, a cell) is reached the short way. `head` (the dots) turns it too. */
+export function Carousel({ pages, at, go, lock, className, head, pagesRef }: { pages: { id: string; node: ReactNode }[]; at: number; go: (i: number) => void; lock?: boolean; className?: string; head?: ReactNode; pagesRef?: Ref<HTMLDivElement> }) {
+  const n = pages.length;
+  const wrap = useRef<HTMLDivElement>(null);
+  const w = useRef(1);
+  const pos = useMotionValue(at);
+  const aim = useRef(at);
+  const run = useRef<{ stop: () => void } | null>(null);
+  const g = useRef<{ id: number; x: number; y: number; p0: number; from: number; lock?: "h" | "v"; tr: Track } | null>(null);
+  const swallow = useRef(false);
+  useLayoutEffect(() => {
+    const el = wrap.current!;
+    const ro = new ResizeObserver(() => { w.current = el.offsetWidth || 1; });
+    ro.observe(el);
+    w.current = el.offsetWidth || 1;
+    return () => ro.disconnect();
+  }, []);
+  const to = (p: number, v = 0) => {
+    aim.current = p;
+    run.current?.stop();
+    run.current = animate(pos, p, { ...springs.snappy, velocity: v });
+  };
+  // a page shown or hidden: the ring is another, and it stands where it is, no trip round
+  const nWas = useRef(n);
+  useLayoutEffect(() => {
+    if (nWas.current === n) return;
+    nWas.current = n;
+    run.current?.stop();
+    aim.current = at;
+    pos.set(at);
+  }, [n, at, pos]);
+  // a page asked for: the short way round
+  useEffect(() => {
+    if (mod(aim.current, n) === at) return;
+    let d = mod(at - aim.current, n);
+    if (d > n / 2) d -= n;
+    to(aim.current + d);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `to` writes refs only
+  }, [at, n]);
+  useEffect(() => () => run.current?.stop(), []);
+  const land = (v: number) => {
+    const s = g.current;
+    const p = pos.get(), from = s?.from ?? aim.current;
+    let t = Math.round(p);
+    if (Math.abs(v) > 0.35) t = v < 0 ? Math.ceil(p) : Math.floor(p);
+    t = Math.max(from - 1, Math.min(from + 1, t)); // a page a swipe
+    to(t, (-v * 1000) / w.current);
+    const i = mod(t, n);
+    if (i !== at) { haptic.select(); go(i); }
+  };
+  return (
+    <div
+      ref={wrap}
+      className={`sw-car${className ? ` ${className}` : ""}`}
+      onPointerDown={(e) => {
+        if (lock) return; // the double stack: the page being written stays
+        const on = e.target as HTMLElement;
+        if (on.closest(".sw-chips") || (on.matches("input") && on === document.activeElement)) return; // a strip of its own, a field being written: theirs, not a page turn
+        if (g.current) { land(0); g.current = null; return; } // a second finger: settle
+        run.current?.stop();
+        g.current = { id: e.pointerId, x: e.clientX, y: e.clientY, p0: pos.get(), from: aim.current, tr: track() };
+        g.current.tr.add(e);
+      }}
+      onPointerMove={(e) => {
+        const s = g.current;
+        if (!s || s.id !== e.pointerId) return;
+        const dx = e.clientX - s.x, dy = e.clientY - s.y;
+        if (!s.lock && Math.hypot(dx, dy) > 8) {
+          s.lock = Math.abs(dx) > Math.abs(dy) ? "h" : "v";
+          if (s.lock === "h") { wrap.current!.setPointerCapture(e.pointerId); swallow.current = true; }
+          else if (Math.round(s.p0) !== s.p0) to(aim.current); // turned up or down mid-landing: finish the landing
+        }
+        if (s.lock !== "h") return;
+        pos.set(s.p0 - dx / w.current);
+        s.tr.add(e);
+      }}
+      onPointerUp={(e) => {
+        const s = g.current;
+        if (!s || s.id !== e.pointerId) return;
+        if (s.lock === "h") {
+          // velocity from every sample of the last 60 ms; a finger that rested has none
+          land(s.tr.velocity(e.timeStamp).x);
+          window.setTimeout(() => (swallow.current = false), 60);
+        } else if (Math.round(pos.get()) !== pos.get()) to(aim.current);
+        g.current = null;
+      }}
+      onPointerCancel={() => { if (g.current) { if (g.current.lock === "h") land(0); else to(aim.current); g.current = null; } swallow.current = false; }}
+      onClickCapture={(e) => { if (swallow.current) { e.stopPropagation(); e.preventDefault(); swallow.current = false; } }}
+    >
+      {head}
+      <div ref={pagesRef} className="sw-car-pages">
+        {pages.map((p, i) => (
+          <RingPage key={p.id} i={i} n={n} pos={pos} on={i === at}>{p.node}</RingPage>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RingPage({ i, n, pos, on, children }: { i: number; n: number; pos: MotionValue<number>; on: boolean; children: ReactNode }) {
+  const x = useTransform(pos, (p) => `${near(i - p, n) * 100}%`);
+  // only the page in sight and the one coming in are drawn
+  const visibility = useTransform(pos, (p) => (Math.abs(near(i - p, n)) < 1 ? "visible" : "hidden"));
+  return (
+    <motion.div className={`cal-page${on ? " on" : ""}`} inert={!on} style={{ x, visibility }}>
+      {children}
+    </motion.div>
+  );
 }
 
 // ----- the dots: where you are; a long press edits the pages -----
@@ -89,12 +223,14 @@ function useHold(act: () => void) {
   };
 }
 
-export function Dots({ ids, at, go, edit }: { ids: PageId[]; at: number; go: (i: number) => void; edit: () => void }) {
+/** Where you are in the ring; a long press edits the pages. Over the phone's keyboard they are all that shows of the
+ *  swipr: a tap there takes you back to Números (`home`). */
+export function Dots({ ids, at, go, edit, home }: { ids: PageId[]; at: number; go: (i: number) => void; edit: () => void; home?: () => void }) {
   const hold = useHold(edit);
   return (
-    <div className="sw-dots" role="tablist" aria-label="Teclados: mantené para editar" {...hold.on}>
+    <div className={`sw-dots${home ? " home" : ""}`} role="tablist" aria-label="Teclados: mantené para editar" {...hold.on} onClick={home ? () => { haptic.select(); home(); } : undefined}>
       {ids.map((id, i) => (
-        <button key={id} role="tab" aria-selected={i === at} aria-label={PAGE_NAMES[id]} onClick={() => { if (i !== at) { haptic.select(); go(i); } }}>
+        <button key={id} role="tab" aria-selected={i === at} aria-label={PAGE_NAMES[id]} onClick={home ? undefined : () => { if (i !== at) { haptic.select(); go(i); } }}>
           {/* the page you are on is the long one, as on Cal35's keypad */}
           <motion.i initial={false} animate={{ width: i === at ? 16 : 5, opacity: i === at ? 1 : 0.45 }} transition={springs.snappy} />
         </button>
@@ -202,14 +338,28 @@ function picked(st: BookState) {
   return { s, t, b, cell, name: `${colName(b.c1)}${b.r1 + 1}${one ? "" : `:${colName(b.c2)}${b.r2 + 1}`}` };
 }
 
-export function SwPage({ id, st, model, edit, write }: { id: PageId; st: BookState; model: string; edit: () => void; write: () => void }) {
-  if (id === "txt") return <TextPage st={st} edit={edit} write={write} />;
+export function SwPage({ id, st, model, edit }: { id: PageId; st: BookState; model: string; edit: () => void }) {
+  if (id === "txt") return <TextPage st={st} edit={edit} />;
   if (id === "cel") return <CellPage st={st} edit={edit} />;
   if (id === "tab") return <TablePage st={st} edit={edit} />;
   if (id === "fil") return <RowsPage st={st} edit={edit} />;
   if (id === "ad") return <AdPage st={st} model={model} edit={edit} />;
   if (id === "ver") return <VersionsPage st={st} edit={edit} />;
   return null;
+}
+
+/** Teclado: the phone's own keyboard, as a page of the ring. Landing on it writes the cell picked with the keyboard,
+ *  which comes up over this page and covers it exactly. Without a cell, or once the keyboard has gone, the page says
+ *  what to do; a tap on it raises the keyboard. */
+export function KbdPage({ st, up, write }: { st: BookState; up: boolean; write: () => void }) {
+  const x = picked(st);
+  return (
+    <button className={`sw-kbd${up ? " up" : ""}`} disabled={!x} onClick={() => { haptic.select(); write(); }} aria-label={x ? `Escribir en ${x.name} con el teclado` : "Teclado: tocá una celda"}>
+      <IcKeyboard />
+      <b>{PAGE_NAMES.kbd}</b>
+      <span>{x ? <>Tocá para escribir en <em>{x.name}</em></> : "Tocá una celda para escribir"}</span>
+    </button>
+  );
 }
 
 const STYLE: SegItem[] = [
@@ -224,8 +374,8 @@ const ALIGN: SegItem[] = [
   { id: "r", face: <IcAlign a="r" />, label: "A la derecha" },
 ];
 
-/** Texto: the phone's keyboard for the cell, and how its text looks. Written, only the style row stays, over the keyboard. */
-function TextPage({ st, edit, write }: { st: BookState; edit: () => void; write: () => void }) {
+/** Texto: how a cell's text looks. The words themselves are written on Teclado, the page next to Números. */
+function TextPage({ st, edit }: { st: BookState; edit: () => void }) {
   const x = picked(st);
   const c = x?.cell;
   const num = !!x && typeof st.calc.value(x.t.id, x.b.r1, x.b.c1) === "number";
@@ -233,17 +383,12 @@ function TextPage({ st, edit, write }: { st: BookState; edit: () => void; write:
     <div className="sw-page">
       <Head id="txt" extra={x?.name} edit={edit} />
       <div className="sw-panel">
-        <div className="sw-row sw-keep sw-tools">
+        <div className="sw-row sw-tools">
           <Seg label="Estilo" items={STYLE} disabled={!x} on={(k) => !!c?.[k as "b"]} tap={(k) => st.format({ [k]: !c?.[k as "b"] })} />
           <Pick label="Alineación" items={ALIGN} disabled={!x} value={x ? c?.al ?? (num ? "r" : "l") : undefined} set={(a) => st.format({ al: a as Cell["al"] })} />
         </div>
-        <button className="sw-row sw-type" disabled={!x} onClick={write}>
-          <IcKeyboard />
-          <span className="sw-label">Escribir con el teclado</span>
-        </button>
         <Row label="Ajustar el texto a la celda" disabled={!x}><Switch label="Ajustar el texto" disabled={!x} on={!!c?.wrap} set={(on) => st.format({ wrap: on })} /></Row>
-        <h5 className="sw-sec">Color del texto</h5>
-        <div className="sw-row"><Swatches kind="ink" disabled={!x} value={c?.ink} set={(t) => st.format({ ink: t })} /></div>
+        <Row label="Color" disabled={!x}><Swatches kind="ink" disabled={!x} value={c?.ink} set={(t) => st.format({ ink: t })} /></Row>
       </div>
     </div>
   );
@@ -258,7 +403,7 @@ const FORMATS: { f: Fmt; label: string; ex?: number }[] = [
   { f: "text", label: "Texto" },
 ];
 
-/** Celda: how its value shows (Numbers' Format), its decimals and its fill. */
+/** Celda: how its value shows (Numbers' Format, six at a glance), its decimals and its fill; Borrar in its title. */
 function CellPage({ st, edit }: { st: BookState; edit: () => void }) {
   const x = picked(st);
   const now = x ? st.fmtNow() : undefined;
@@ -266,30 +411,40 @@ function CellPage({ st, edit }: { st: BookState; edit: () => void }) {
   const counts = now && now !== "auto" && now !== "text";
   return (
     <div className="sw-page">
-      <Head id="cel" extra={x?.name} edit={edit} />
+      <Head id="cel" extra={x?.name} edit={edit}>
+        <button className="sw-hact danger" disabled={!x} {...keepFocus} onClick={() => { haptic.select(); st.clear(); }}>Borrar</button>
+      </Head>
       <div className="sw-panel">
-        <h5 className="sw-sec">Formato</h5>
-        {FORMATS.map((f) => (
-          <Row key={f.f} label={f.label} value={f.ex !== undefined ? show(f.ex, f.f, f.f === "pct" ? 1 : undefined) : undefined} check={now === f.f} disabled={!x} onClick={() => st.format({ f: f.f })} />
-        ))}
+        <div className="sw-fmts" role="radiogroup" aria-label="Formato">
+          {FORMATS.map((f) => (
+            <button key={f.f} role="radio" aria-checked={now === f.f} className={now === f.f ? "on" : ""} disabled={!x} {...keepFocus} onClick={() => { haptic.select(); st.format({ f: f.f }); }}>
+              <b>{f.label}</b>
+              <small>{f.ex !== undefined ? show(f.ex, f.f, f.f === "pct" ? 1 : undefined) : f.f === "text" ? "Abc" : "Como venga"}</small>
+            </button>
+          ))}
+        </div>
         <Row label="Decimales" value={counts ? dp ?? "Auto" : "—"} disabled={!counts}>
           <Stepper label="decimales" canDec={!!counts && (dp ?? 2) > 0} canInc={!!counts && (dp ?? 0) < 6} dec={() => st.format({ dp: Math.max(0, (dp ?? 2) - 1) })} inc={() => st.format({ dp: Math.min(6, (dp ?? 0) + 1) })} />
         </Row>
-        <h5 className="sw-sec">Relleno</h5>
-        <div className="sw-row"><Swatches kind="fill" disabled={!x} value={x?.cell.fill} set={(t) => st.format({ fill: t })} /></div>
-        <Row label="Borrar el contenido" danger disabled={!x} onClick={() => st.clear()} />
+        <Row label="Relleno" disabled={!x}><Swatches kind="fill" disabled={!x} value={x?.cell.fill} set={(t) => st.format({ fill: t })} /></Row>
       </div>
     </div>
   );
 }
 
-/** Tabla: its name (the phone's keyboard, the double stack), its header and footer rows, how it shows, a column's width. */
+/** Tabla: its name (the phone's keyboard: its row stands on it, the double stack) and whether it shows, its header
+ *  and footer rows three across, its stripes, a column's width. */
 function TablePage({ st, edit }: { st: BookState; edit: () => void }) {
   const x = picked(st);
   const t: Table = x?.t ?? st.tables.find((y) => y.main) ?? st.tables[0];
   const c = x ? x.b.c1 : null;
   const set = (patch: Partial<Table>) => st.tableProps(t.id, patch);
   const name = useRef<HTMLInputElement>(null);
+  const heads: { k: "hr" | "hc" | "fr"; label: string; aria: string; max: number }[] = [
+    { k: "hr", label: "Filas", aria: "filas de encabezado", max: Math.min(5, t.rows - t.fr - 1) },
+    { k: "hc", label: "Columnas", aria: "columnas de encabezado", max: Math.min(3, t.cols.length - 1) },
+    { k: "fr", label: "Pie", aria: "filas de pie", max: Math.min(3, t.rows - t.hr - 1) },
+  ];
   return (
     <div className="sw-page">
       <Head id="tab" extra={t.name} edit={edit} />
@@ -308,21 +463,21 @@ function TablePage({ st, edit }: { st: BookState; edit: () => void }) {
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); name.current?.blur(); } }}
             onBlur={(e) => { if (e.target.value.trim() !== t.name) set({ name: e.target.value }); }}
           />
+          <Switch label="Mostrar el nombre de la tabla" on={t.named !== false} set={(on) => set({ named: on })} />
         </label>
-        <h5 className="sw-sec">Encabezados y pie</h5>
-        <Row label="Filas de encabezado" value={t.hr}>
-          <Stepper label="filas de encabezado" canDec={t.hr > 0} canInc={t.hr < Math.min(5, t.rows - t.fr - 1)} dec={() => set({ hr: t.hr - 1 })} inc={() => set({ hr: t.hr + 1 })} />
-        </Row>
-        <Row label="Columnas de encabezado" value={t.hc}>
-          <Stepper label="columnas de encabezado" canDec={t.hc > 0} canInc={t.hc < Math.min(3, t.cols.length - 1)} dec={() => set({ hc: t.hc - 1 })} inc={() => set({ hc: t.hc + 1 })} />
-        </Row>
-        <Row label="Filas de pie" value={t.fr}>
-          <Stepper label="filas de pie" canDec={t.fr > 0} canInc={t.fr < Math.min(3, t.rows - t.hr - 1)} dec={() => set({ fr: t.fr - 1 })} inc={() => set({ fr: t.fr + 1 })} />
-        </Row>
-        <h5 className="sw-sec">Cómo se ve</h5>
-        <Row label="Nombre de la tabla"><Switch label="Nombre de la tabla" on={t.named !== false} set={(on) => set({ named: on })} /></Row>
+        <div className="sw-trio">
+          {heads.map((h) => (
+            <div key={h.k} className="sw-mini">
+              <span className="sw-mini-l"><IcHeads k={h.k} />{h.label}</span>
+              <span className="sw-mini-c">
+                <b>{t[h.k]}</b>
+                <Stepper label={h.aria} canDec={t[h.k] > 0} canInc={t[h.k] < h.max} dec={() => set({ [h.k]: t[h.k] - 1 })} inc={() => set({ [h.k]: t[h.k] + 1 })} />
+              </span>
+            </div>
+          ))}
+        </div>
         <Row label="Filas alternas"><Switch label="Filas alternas" on={!!t.stripes} set={(on) => set({ stripes: on })} /></Row>
-        <Row label={c === null ? "Ancho de columna" : `Ancho de la columna ${colName(c)}`} value={c === null ? "—" : `${t.cols[c].w} px`} disabled={c === null}>
+        <Row label={c === null ? "Ancho de columna" : `Ancho de ${colName(c)}`} value={c === null ? "—" : `${t.cols[c].w} px`} disabled={c === null}>
           <Stepper
             label="ancho de columna"
             canDec={c !== null && t.cols[c].w > 48}
@@ -336,7 +491,20 @@ function TablePage({ st, edit }: { st: BookState; edit: () => void }) {
   );
 }
 
-/** Filas y columnas: add, remove, sort, and group by a column (Numbers' categories). */
+type Act = { label: string; act: () => void; danger?: boolean };
+/** A row of actions: its name, then its keys side by side (Numbers' Organize). */
+function Acts({ label, acts, disabled }: { label: string; acts: Act[]; disabled?: boolean }) {
+  return (
+    <div className={`sw-row sw-acts${disabled ? " off" : ""}`}>
+      <span className="sw-label">{label}</span>
+      {acts.map((a) => (
+        <button key={a.label} className={a.danger ? "danger" : ""} disabled={disabled} {...keepFocus} onClick={() => { haptic.select(); a.act(); }}>{a.label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** Filas y columnas: add, remove, sort, and group by a column (Numbers' categories), a row each. */
 function RowsPage({ st, edit }: { st: BookState; edit: () => void }) {
   const x = picked(st);
   const grouped = !!x && x.t.cat !== undefined && x.t.cat === x.b.c1;
@@ -344,17 +512,9 @@ function RowsPage({ st, edit }: { st: BookState; edit: () => void }) {
     <div className="sw-page">
       <Head id="fil" extra={x?.name} edit={edit} />
       <div className="sw-panel">
-        <h5 className="sw-sec">Filas</h5>
-        <Row label="Agregar arriba" disabled={!x} onClick={() => st.rows("above")} />
-        <Row label="Agregar abajo" disabled={!x} onClick={() => st.rows("below")} />
-        <Row label="Quitar la fila" danger disabled={!x} onClick={() => st.rows("remove")} />
-        <h5 className="sw-sec">Columnas</h5>
-        <Row label="Agregar a la izquierda" disabled={!x} onClick={() => st.cols("left")} />
-        <Row label="Agregar a la derecha" disabled={!x} onClick={() => st.cols("right")} />
-        <Row label="Quitar la columna" danger disabled={!x} onClick={() => st.cols("remove")} />
-        <h5 className="sw-sec">Orden</h5>
-        <Row label="De menor a mayor" value="A a Z" disabled={!x} onClick={() => st.sort(1)} />
-        <Row label="De mayor a menor" value="Z a A" disabled={!x} onClick={() => st.sort(-1)} />
+        <Acts label="Filas" disabled={!x} acts={[{ label: "Arriba", act: () => st.rows("above") }, { label: "Abajo", act: () => st.rows("below") }, { label: "Quitar", act: () => st.rows("remove"), danger: true }]} />
+        <Acts label="Columnas" disabled={!x} acts={[{ label: "Izquierda", act: () => st.cols("left") }, { label: "Derecha", act: () => st.cols("right") }, { label: "Quitar", act: () => st.cols("remove"), danger: true }]} />
+        <Acts label="Orden" disabled={!x} acts={[{ label: "A a Z", act: () => st.sort(1) }, { label: "Z a A", act: () => st.sort(-1) }]} />
         <Row label="Agrupar por esta columna" disabled={!x}><Switch label="Agrupar por esta columna" disabled={!x} on={grouped} set={(on) => st.group(on)} /></Row>
       </div>
     </div>
@@ -587,8 +747,17 @@ const IcMinus = () => (<svg width="14" height="14" viewBox="0 0 24 24" {...S} st
 const IcPlus = () => (<svg width="14" height="14" viewBox="0 0 24 24" {...S} strokeWidth={2.2} aria-hidden><path d="M5 12h14M12 5v14" /></svg>);
 const IcLock = () => (<svg className="sw-lock" width="12" height="12" viewBox="0 0 24 24" {...S} strokeWidth={2.2} aria-hidden><rect x="5" y="11" width="14" height="10" /><path d="M8 11V7.5a4 4 0 0 1 8 0V11" /></svg>);
 const IcKeyboard = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" {...S} strokeWidth={1.6} aria-hidden><rect x="2.5" y="6" width="19" height="12" /><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M6 13.5h1M17 13.5h1M9 14h6" /></svg>
+  <svg width="30" height="30" viewBox="0 0 24 24" {...S} strokeWidth={1.4} aria-hidden><rect x="2.5" y="6" width="19" height="12" /><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M6 13.5h1M17 13.5h1M9 14h6" /></svg>
 );
+/** A table with its header row, header column or footer row filled. */
+function IcHeads({ k }: { k: "hr" | "hc" | "fr" }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" {...S} strokeWidth={1.3} aria-hidden>
+      <rect x="1.5" y="1.5" width="11" height="11" />
+      {k === "hr" ? <rect x="1.5" y="1.5" width="11" height="3.5" fill="currentColor" /> : k === "hc" ? <rect x="1.5" y="1.5" width="3.5" height="11" fill="currentColor" /> : <rect x="1.5" y="9" width="11" height="3.5" fill="currentColor" />}
+    </svg>
+  );
+}
 function IcAlign({ a }: { a: "l" | "c" | "r" }) {
   const lines = [16, 10, 16, 8];
   return (

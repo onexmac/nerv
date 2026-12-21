@@ -27,7 +27,7 @@
 // flaps in down the links. Edits by someone other than a version's author fork it inside the folder.
 import { memo, Profiler, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Vvt, useVvvCorner } from "@/components/vvv/Vvv";
-import { watchVvvCut } from "@/components/vvv/measure";
+import { typingNow, watchVvvCut } from "@/components/vvv/measure";
 import { Flap, setQuiet } from "./Flap";
 import { currencies, depths, draftValue, fmt, fmtCur, inputsOf, results, TC, uid, wantsValue, type Cur, type Line, type Op, type Tok } from "@/lib/cal35/engine";
 import { append, head, pack, unpack, verify, WHY_ES, type Chain } from "@/lib/cal35/chain";
@@ -38,9 +38,9 @@ import { AnimatePresence, animate, motion, useMotionValue, useSpring, useTransfo
 import * as tm from "@/lib/cal35/telemetry";
 import { track, type Track } from "@/lib/cal35/track";
 import { presupuesto, seal as sealBook, type Book } from "@/lib/cal35/sheet/book";
-import { driftOf, useBook } from "./sheet/state";
+import { driftOf, modeFor, useBook } from "./sheet/state";
 import { FormulaBar, HojaBody, sheetKey } from "./sheet/Phone";
-import { Dots, MoreMenu, PAGE_NAMES, SwEdit, SwPage, useSwipr, type PageId } from "./sheet/Swipr";
+import { Carousel, Dots, KbdPage, MoreMenu, PAGE_NAMES, SwEdit, SwPage, useSwipr, type PageId } from "./sheet/Swipr";
 
 type Caps = Record<string, sys.Capture>;
 type Space = { lines: Line[]; caps: Caps; chains: Record<string, Chain> };
@@ -73,6 +73,18 @@ const STORE = "cal35.doc";
 const CALC_CORNER = "16px";
 /** eva04 b: the keypad's band, what stays in the frame when the keys go down (cal35.css .cal-kgrip). */
 const BAND = 28;
+const KBH = "cal35.kbh";
+/** The phone's own keyboard (iOS, upright, with its suggestions bar, down to the screen's foot), by the phone's size. */
+function kbBase(): number {
+  if (typeof screen === "undefined") return 336;
+  const w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height);
+  return h < 700 ? 260 : w >= 414 ? 346 : 336;
+}
+/** ...or as this phone showed it. */
+function kbGuess(): number {
+  try { const k = Number(localStorage.getItem(KBH)); if (k > 150 && k < 600) return k; } catch {}
+  return kbBase();
+}
 const H = 68; // a line's pitch on the canvas
 const EMPTY: Doc = { lines: [], caps: {}, chains: {}, snaps: [], tape: [] };
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -93,12 +105,33 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
     try { return typeof window !== "undefined" && localStorage.getItem("cal35.hojaform") === "lite" ? "lite" : "full"; } catch { return "full"; }
   });
   const [epoch, setEpoch] = useState(0);
-  const [typing, setTyping] = useState(false); // words being written with the phone's own keyboard (a cell, a name)
+  // words being written with the phone's own keyboard: a cell, on Teclado ("kbd"), or a page's field, Tabla's name
+  // ("page", the double stack)
+  const [typing, setTyping] = useState<"" | "kbd" | "page">("");
   const txt = useRef<HTMLInputElement>(null);
   // the swipr: the keyboards and menus under the hoja, their order and which show (./sheet/Swipr.tsx)
   const sw = useSwipr(hojaForm);
-  const [swAt, setSwAt] = useState(0);
+  const [swPg, setSwPg] = useState<PageId>("num"); // the page in sight: Números to start, in the ring's middle
   const [swEdit, setSwEdit] = useState(false);
+  // Its height is the phone's keyboard's (Marcos, 20 Dec: "never resize, size has to be the same as the os keyboard"):
+  // the keyboard, measured from the screen's foot, less what lies under the swipr (the frame's inset, the bar's
+  // padding), so the keyboard lands on it as one more page. A guess by the phone's size until the page sees the
+  // keyboard, then what it saw, kept on the phone (cal35.kbh).
+  const [kbh, setKbh] = useState(kbGuess);
+  const [swGap, setSwGap] = useState(50);
+  const carRef = useRef<HTMLDivElement>(null);
+  const kbLearn = useRef(0);
+  const learnKb = (k: number) => {
+    clearTimeout(kbLearn.current);
+    // what the keyboard settles on, never a step of its slide
+    kbLearn.current = window.setTimeout(() => {
+      const v = Math.round(Math.min(k, kbBase() + 140));
+      if (v < 150) return;
+      setKbh((was) => (Math.abs(was - v) > 3 ? v : was));
+      try { localStorage.setItem(KBH, String(v)); } catch {}
+    }, 300);
+  };
+  const swh = Math.round(Math.max(200, Math.min(420, kbh - swGap)));
   const [more, setMore] = useState<{ bottom: number; max: number } | null>(null);
   const [spare] = useState(() => presupuesto("burgos")); // the hook needs a book while none is open
   const hojaBook = hojaM ? books[hojaM] : undefined;
@@ -931,26 +964,41 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
     setSheet(null);
     setMore(null);
     setSwEdit(false);
+    setSwPg("num");
   };
-  // a page of the swipr by its name; a hidden one asked for shows again
-  const swId: PageId = sw.visible[Math.min(swAt, sw.visible.length - 1)] ?? "num";
+  // a page of the swipr by its name; a hidden one asked for shows again. Called inside the tap or the swipe that asks
+  // for it: Teclado raises the phone's keyboard there (iOS raises it only inside a gesture), and any other page lets
+  // it go.
+  const swIds = sw.visible;
+  const swI = swIds.includes(swPg) ? swIds.indexOf(swPg) : swIds.indexOf("num");
   const goPage = (id: PageId) => {
-    let vis = sw.visible;
-    if (sw.layout.hidden.includes(id)) {
-      const l = { ...sw.layout, hidden: sw.layout.hidden.filter((x) => x !== id) };
-      sw.set(l);
-      vis = l.order.filter((x) => !l.hidden.includes(x));
-    }
-    const i = vis.indexOf(id);
-    if (i >= 0) setSwAt(i);
+    if (sw.layout.hidden.includes(id)) sw.set({ ...sw.layout, hidden: sw.layout.hidden.filter((x) => x !== id) });
+    setSwPg(id);
     setSwEdit(false);
     setFolded(false);
+    if (id === "kbd") writeKbd();
+    else if (document.activeElement === txt.current) txt.current?.blur();
   };
-  // Texto's key: the cell picked, written with the phone's keyboard (inside the tap, so iOS raises it)
-  const writeText = () => {
-    if (!hoja.sel) return;
-    hoja.begin(undefined, "text", hoja.sel);
+  // Teclado: the cell picked written with the phone's keyboard; what the keypad had begun goes on there. A number
+  // comes up selected, so the first key replaces it, as on the keypad; words and formulas go on from their end.
+  const kbdBegin = (s: NonNullable<typeof hoja.sel>) => {
+    const mode = modeFor(hoja.table(s.t), s.r, s.c);
+    hoja.begin(undefined, mode === "num" ? "num" : mode === "formula" ? "formula" : "text", s, mode === "num");
+  };
+  const writeKbd = () => {
+    const s = hoja.sel;
+    if (!s) return;
+    if (!hoja.edRef.current) kbdBegin(s);
     txt.current?.focus({ preventScroll: true });
+  };
+  // a tap on the cell picked writes it: words on Teclado, a number or a formula on the keypad (Teclado writes those too
+  // while it is up)
+  const writeCell = () => {
+    const s = hoja.sel;
+    if (!s) return;
+    const mode = modeFor(hoja.table(s.t), s.r, s.c);
+    if (mode === "text" || swPg === "kbd") { goPage("kbd"); return; }
+    hoja.begin(undefined, mode, s, mode === "num"); // a number: the first key replaces it
   };
   // ⋮: Apple's menu, growing from the key, over the card; it reaches no higher than the card's top
   const footRef = useRef<HTMLDivElement>(null);
@@ -1082,15 +1130,21 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
   // a: down this far, the foot reaches the frame's foot and the keys are covered. b: the keys go down this far,
   // leaving their band in the frame
   const footMax = () => (handle === "b" ? barH.current + 2 - BAND : barH.current + 2);
-  // The keyboard's height, on a spring: the keys (and the card's foot on them, with the formula bar) rise over it and
-  // come back down with it, never in one jump. holdVvv writes it on the frame's ground (--vvv-kb).
+  // The keyboard's height, on a spring: on the canvas the keys (and the card's foot on them) rise over it and come back
+  // down with it, never in one jump. holdVvv writes it on the frame's ground (--vvv-kb). In the hoja nothing rises: the
+  // swipr is the keyboard's height, so the keyboard lands on it (below).
   const kbm = useMotionValue(0);
   const calRef = useRef<HTMLDivElement>(null);
   const [kbOn, setKbOn] = useState(false);
   const kbTo = useRef<(k: number) => void>(() => {});
+  const inHoja = useRef(false);
+  inHoja.current = !!hojaBook;
+  const kbRaw = useRef(0);
   useEffect(() => {
     let target = 0, run: { stop: () => void } | null = null;
-    const to = (k: number) => {
+    const to = (raw: number) => {
+      kbRaw.current = raw;
+      const k = inHoja.current ? 0 : raw;
       if (k === target) return;
       target = k;
       run?.stop();
@@ -1101,19 +1155,25 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
     if (window.top !== window) return () => run?.stop(); // framed: the keyboard follows the words being written (below)
     const ground = calRef.current?.closest("[data-vvv]")?.parentElement;
     if (!ground) return;
-    const read = () => to(parseFloat(ground.style.getPropertyValue("--vvv-kb")) || 0);
+    const read = () => {
+      const k = parseFloat(ground.style.getPropertyValue("--vvv-kb")) || 0;
+      to(k);
+      // the page knows the keyboard here: the swipr takes its height from it, once and for good
+      if (k > 150 && document.activeElement === txt.current) learnKb(k + (window.innerHeight - ground.offsetHeight));
+    };
     const mo = new MutationObserver(read);
     mo.observe(ground, { attributes: true, attributeFilter: ["style"] });
     read();
     return () => { mo.disconnect(); run?.stop(); };
   }, [kbm]);
-  // words being written (a cell's text, a table's name): the phone's keyboard is theirs
+  useEffect(() => { kbTo.current(kbRaw.current); }, [hojaBook]);
+  // words being written: on Teclado (the cell's field) or in a page's own field (Tabla's name)
   useEffect(() => {
     const el = calRef.current;
     if (!el) return;
-    const words = (n: unknown) => n instanceof HTMLInputElement || n instanceof HTMLTextAreaElement;
-    const on = (e: FocusEvent) => { if (words(e.target)) setTyping(true); };
-    const off = () => window.setTimeout(() => setTyping(words(document.activeElement)), 0);
+    const kind = (n: unknown) => (n === txt.current ? "kbd" : n instanceof HTMLInputElement || n instanceof HTMLTextAreaElement ? "page" : "");
+    const on = (e: FocusEvent) => setTyping(kind(e.target));
+    const off = () => window.setTimeout(() => setTyping(kind(document.activeElement)), 0);
     el.addEventListener("focusin", on);
     el.addEventListener("focusout", off);
     return () => { el.removeEventListener("focusin", on); el.removeEventListener("focusout", off); };
@@ -1124,24 +1184,41 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
     if (!typing) return;
     const id = window.setInterval(() => {
       const a = document.activeElement;
-      if (!(a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement) || !calRef.current?.contains(a)) setTyping(false);
+      if (!(a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement) || !calRef.current?.contains(a)) setTyping("");
     }, 400);
     return () => clearInterval(id);
   }, [typing]);
-  // Framed (the Claude app's artifact) the page is never told the keyboard's height, and holdVvv stays out. The lift
-  // follows the words being written and nothing else, so it can never outlive them: about two fifths of the screen (an
-  // iPhone's keyboard: 336 of 852), less whatever the app has already slid the page up for it (the frame's top out of
-  // sight), never the two at once (Marcos, 19 Dec: the keys lifted over black, the sheet gone: "What is this!?").
+  // Framed (the Claude app's artifact) the page is never told the keyboard's height, and holdVvv stays out. On the
+  // canvas the lift follows the words being written and nothing else, so it can never outlive them: the keyboard's
+  // height (below), less whatever the app has already slid the page up for it (the frame's top out of sight), never
+  // the two at once (Marcos, 19 Dec: the keys lifted over black, the sheet gone: "What is this!?"). In the hoja there is
+  // no lift; what the app slid is what the guess was short, and the swipr learns it, once.
+  const learned = useRef(false);
   useEffect(() => {
     if (window.top === window || !matchMedia("(pointer: coarse)").matches) return;
     if (!typing) { kbTo.current(0); return; }
-    const est = Math.round(Math.min(360, Math.max(260, screen.height * 0.4)));
     const frame = calRef.current?.closest<HTMLElement>("[data-vvv]");
-    let cut = 0;
-    const put = () => kbTo.current(Math.max(0, est - cut));
+    let cut = 0, later = 0;
+    const put = () => kbTo.current(Math.max(0, kbh - cut));
     put();
-    const stop = frame ? watchVvvCut(frame, (c) => { cut = c; put(); }) : undefined;
-    return () => stop?.();
+    const stop = frame
+      ? watchVvvCut(frame, (c) => {
+          cut = c;
+          put();
+          clearTimeout(later);
+          // the app slid the page to show the cell's field above the keyboard: the keyboard stands that much higher
+          // than the swipr's top, plus what lies between the field and the swipr
+          if (typing === "kbd" && !learned.current)
+            later = window.setTimeout(() => {
+              const car = carRef.current?.getBoundingClientRect(), f = txt.current?.getBoundingClientRect();
+              if (cut <= 6 || !car || !f || document.activeElement !== txt.current) return;
+              learned.current = true;
+              learnKb(kbh + cut + Math.max(0, car.top - f.bottom));
+            }, 450);
+        })
+      : undefined;
+    return () => { clearTimeout(later); stop?.(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- kbh read as it stands when the words start
   }, [typing]);
   // A keyboard never moves the frame (vvv): iOS scrolls whatever box holds a focused field to bring it over the
   // keyboard, an overflow: hidden one too, and never scrolls it back. Only the scrollers that are ours (auto, scroll:
@@ -1203,23 +1280,53 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
   // a number or a formula is written with the keys: they come up for it
   const edMode = hoja.ed?.mode;
   // and each kind of cell its keyboard (Marcos, 19 Dec: the keyboard behaved "like numpad not like separate
-  // entities"): a number or a formula the keypads (a page of them stays put), words Texto, over the phone's keyboard
+  // entities"): a number or a formula the keypads (a page of them stays put), words Teclado. Teclado, once up, writes
+  // whatever comes.
   useEffect(() => {
-    if (!hojaBook || !edMode) return;
-    if (edMode === "text") { if (swId !== "txt") goPage("txt"); return; }
+    if (!hojaBook || !edMode || swPg === "kbd") return;
+    if (edMode === "text") { goPage("kbd"); return; }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the keys answer the cell being written
     if (folded) setFolded(false);
-    if (!["num", "fx", "ad"].includes(swId)) goPage("num");
+    if (!["num", "fx", "ad"].includes(swPg)) goPage("num");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edMode]);
-  // the phone's keyboard comes in under the swipr: open it, and a cell's text goes with Texto
+  // The phone's keyboard: up for a cell, Teclado is the page in sight; gone (✓, its own Done, a tap on ⋮), the ring goes
+  // home to Números rather than stay on an empty page.
+  const typWas = useRef<typeof typing>("");
   useEffect(() => {
-    if (!hojaBook || !typing) return;
+    const was = typWas.current;
+    typWas.current = typing;
+    if (!hojaBook) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the swipr answers the keyboard
-    if (folded) setFolded(false);
-    if (document.activeElement === txt.current && swId !== "txt") goPage("txt");
+    if (typing && folded) setFolded(false);
+    if (typing === "kbd" && swPg !== "kbd") setSwPg("kbd");
+    if (was === "kbd" && !typing && swPg === "kbd") goPage("num");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [typing]);
+  // Teclado up: a tap on another cell writes it, the keyboard staying up (the tap keeps the focus, below); Enter does
+  // the same a row down
+  const selKey = hoja.sel ? `${hoja.sel.t}/${hoja.sel.r}/${hoja.sel.c}/${hoja.sel.r2}/${hoja.sel.c2}` : "";
+  useLayoutEffect(() => {
+    if (!hojaBook || swPg !== "kbd" || hoja.ed || !hoja.sel || document.activeElement !== txt.current) return;
+    kbdBegin(hoja.sel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selKey, !!hoja.ed, swPg]);
+  // where the swipr's foot is: the keyboard comes up from the screen's foot, so its height there is the swipr's
+  useLayoutEffect(() => {
+    if (!hojaBook || swEdit) return;
+    const el = carRef.current;
+    if (!el) return;
+    const m = () => {
+      if (typingNow()) return;
+      const g = Math.round(window.innerHeight - el.getBoundingClientRect().bottom);
+      if (g >= 0 && g < 240) setSwGap((was) => (Math.abs(was - g) > 1 ? g : was));
+    };
+    m();
+    const t = window.setTimeout(m, 700);
+    window.addEventListener("resize", m);
+    return () => { clearTimeout(t); window.removeEventListener("resize", m); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hojaM, swEdit, folded]);
   // the books are saved when the hand is still
   useEffect(() => {
     if (!ready) return;
@@ -1642,7 +1749,12 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
         </header>
         )}
 
-        {hojaBook && <HojaBody st={hoja} lite={hojaForm === "lite"} drift={drift} txt={txt} />}
+        {hojaBook && <HojaBody st={hoja} lite={hojaForm === "lite"} drift={drift} write={writeCell} keep={typing === "kbd"} />}
+        {/* Teclado up covers the swipr: a slide in from the card's side edges turns the ring, toward Números from the
+            right, the other way from the left (Marcos, 20 Dec: "Sliding from the borders … takes me to numpad or next") */}
+        {hojaBook && typing === "kbd" && (["l", "r"] as const).map((side) => (
+          <Edge key={side} side={side} turn={() => { haptic.select(); goPage(swIds[(swI + (side === "r" ? 1 : -1) + swIds.length) % swIds.length]); }} />
+        ))}
         <div ref={scroller} className={`cal-scroll${hojaBook ? " away" : ""}`} onScroll={onScroll} aria-hidden={hojaBook ? true : undefined}>
           <div
             ref={board}
@@ -1748,7 +1860,7 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
             onPointerCancel={inverted && handle === "a" ? (e) => softUp(e, true) : undefined}
           >
             {inverted && handle === "a" && <i />}
-            <FormulaBar st={hoja} txt={txt} more={openMore} keys={() => { setSwEdit(false); setFolded((f) => !f); }} keysIcon={<IcCalc />} />
+            <FormulaBar st={hoja} txt={txt} kbd={swPg === "kbd"} write={writeCell} more={openMore} keys={() => { setSwEdit(false); if (swPg === "kbd") goPage("num"); else setFolded((f) => !f); }} keysIcon={<IcCalc />} />
           </div>
         )}
         </motion.div>
@@ -1786,7 +1898,7 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
                 <>
                   <button onClick={postLate}>+ movimiento AD{late ? ` · ${late}` : ""}</button>
                   <button onClick={() => setWho((w) => (w === "Marcos" ? "Daniela" : "Marcos"))}>Quién: {who}</button>
-                  <button onClick={() => { const f = hojaForm === "full" ? "lite" : "full"; setHojaForm(f); try { localStorage.setItem("cal35.hojaform", f); } catch {} hoja.setSel(null); setSwAt(0); }}>Hoja: {hojaForm === "full" ? "completa" : "ligera"}</button>
+                  <button onClick={() => { const f = hojaForm === "full" ? "lite" : "full"; setHojaForm(f); try { localStorage.setItem("cal35.hojaform", f); } catch {} hoja.setSel(null); goPage("num"); }}>Hoja: {hojaForm === "full" ? "completa" : "ligera"}</button>
                   {inverted && <button onClick={swapHandle}>Manija: {handle.toUpperCase()}</button>}
                   <button onClick={reset}>Reiniciar</button>
                 </>
@@ -1829,20 +1941,29 @@ export function Cal35({ bench = true, lab = "eva01", inverted = false, hoja: hoj
               </div>
             )}
             {hojaBook ? (
-              swEdit ? (
+              // --swh: the swipr's height, a variable for its pages and the edit view alike
+              <div className="sw-wrap" style={{ ["--swh" as string]: `${swh}px` }}>
+              {swEdit ? (
                 <SwEdit layout={sw.layout} set={sw.set} done={() => setSwEdit(false)} />
               ) : (
-                <>
-                  {!typing && <Dots ids={sw.visible} at={Math.min(swAt, sw.visible.length - 1)} go={setSwAt} edit={() => { hoja.commit("stay"); setSwEdit(true); }} />}
-                  <Pad page={Math.min(swAt, sw.visible.length - 1)} setPage={setSwAt} lock={typing} className={`sw${typing ? " typing" : ""}`}>
-                    {sw.visible.map((id) =>
-                      id === "num" ? <Keys key="num" rows={MAIN} press={press} />
-                      : id === "fx" ? <Keys key="fx" rows={FX} press={press} />
-                      : <SwPage key={id} id={id} st={hoja} model={hojaBook.model} edit={() => { hoja.commit("stay"); setSwEdit(true); }} write={writeText} />,
-                    )}
-                  </Pad>
-                </>
-              )
+                  <Carousel
+                    pagesRef={carRef}
+                    at={swI}
+                    go={(i) => goPage(swIds[i])}
+                    lock={typing === "page"}
+                    className={typing === "page" ? "typing" : undefined}
+                    head={<Dots ids={swIds} at={swI} go={(i) => goPage(swIds[i])} home={typing === "kbd" ? () => goPage("num") : undefined} edit={() => { hoja.commit("stay"); txt.current?.blur(); setSwEdit(true); }} />}
+                    pages={swIds.map((id) => ({
+                      id,
+                      node:
+                        id === "num" ? <Keys rows={MAIN} press={press} />
+                        : id === "fx" ? <Keys rows={FX} press={press} />
+                        : id === "kbd" ? <KbdPage st={hoja} up={typing === "kbd"} write={writeKbd} />
+                        : <SwPage id={id} st={hoja} model={hojaBook.model} edit={() => { hoja.commit("stay"); setSwEdit(true); }} />,
+                    }))}
+                  />
+              )}
+              </div>
             ) : (
             <Pad page={page} setPage={setPage}>
               <TapeView tape={doc.tape ?? []} lives={(id) => space.lines.some((l) => l.id === id)} pick={fromTape} findBC={(q) => openSearch(undefined, undefined, q)} />
@@ -1936,6 +2057,33 @@ const LineView = memo(function LineView({ line, caps, value, res, curs, active, 
     </motion.div>
   );
 }, sameLine);
+
+/** A side edge of the card while the phone's keyboard covers the swipr: a slide in from it turns the ring. It keeps the
+ *  keyboard up (no focus taken) until it turns; a press that goes up or down is not its. */
+function Edge({ side, turn }: { side: "l" | "r"; turn: () => void }) {
+  const g = useRef<{ id: number; x: number; y: number; done: boolean } | null>(null);
+  return (
+    <div
+      className={`sw-edge ${side}`}
+      aria-hidden
+      onMouseDown={(e) => e.preventDefault()}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        g.current = { id: e.pointerId, x: e.clientX, y: e.clientY, done: false };
+      }}
+      onPointerMove={(e) => {
+        const s = g.current;
+        if (!s || s.id !== e.pointerId || s.done) return;
+        const dx = (e.clientX - s.x) * (side === "r" ? -1 : 1), dy = e.clientY - s.y;
+        if (Math.abs(dy) > 24 && Math.abs(dy) > dx) { s.done = true; return; }
+        if (dx > 28) { s.done = true; turn(); }
+      }}
+      onPointerUp={() => { g.current = null; }}
+      onPointerCancel={() => { g.current = null; }}
+    />
+  );
+}
 
 // ----- the bar: the keypad, and the sheets it turns into (one element: it takes the sheet's shape on a spring) -----
 

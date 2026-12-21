@@ -4,9 +4,9 @@
 // The sheet on the phone, inside Cal35's card: the tables, nothing else (Marcos, 19 Dec: "remove all the chrome it
 // should all be a spreadsheet"), and at the card's foot, right on the swipr, the formula bar (Marcos, 19 Dec:
 // "Fórmula bar lives above the numpad … formula or toolbars need to go with it. Clean. Be snappy."). It is part of
-// the card, so it rides with the card's foot: down when the keys fold, up when they come back, and up with the swipr
-// when the phone's keyboard comes in under it (the double stack, ./Swipr.tsx). Each kind of cell has its keyboard:
-// numbers and formulas the keypads, text the phone's own.
+// the card, so it rides with the card's foot: down when the keys fold, up when they come back. The phone's keyboard
+// moves nothing: it is a page of the swipr, Teclado, and lands on it (./Swipr.tsx). Each kind of cell has its
+// keyboard: numbers and formulas the keypads, text the phone's own.
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { haptic } from "@/lib/histok/haptic";
 import { input as parseInput, key, type Table } from "@/lib/cal35/sheet/book";
@@ -15,17 +15,9 @@ import { FormulaText, Grid, RH, layout } from "./Grid";
 import { Instant } from "./Panels";
 import { box, dropLast, modeFor, wantsRef, type BookState } from "./state";
 
-/** Starts writing the selected cell; a text cell raises the phone's keyboard, inside the tap that asked for it. */
-export function beginOnPhone(st: BookState, txt: RefObject<HTMLInputElement | null>) {
-  const s = st.sel;
-  if (!s) return;
-  const t = st.table(s.t);
-  const mode = modeFor(t, s.r, s.c);
-  st.begin(undefined, mode, s, mode === "num"); // a number: the first key replaces it
-  if (mode === "text") txt.current?.focus({ preventScroll: true });
-}
-
-export function HojaBody({ st, lite, drift, txt }: { st: BookState; lite: boolean; drift: Set<string>; txt: RefObject<HTMLInputElement | null> }) {
+/** The tables. `write` starts writing the cell picked (a tap on it again); `keep`: the phone's keyboard is up on
+ *  Teclado, and a tap on a cell leaves it up (the tap takes no focus), to write that cell next. */
+export function HojaBody({ st, lite, drift, write, keep }: { st: BookState; lite: boolean; drift: Set<string>; write: () => void; keep?: boolean }) {
   const sc = useRef<HTMLDivElement>(null);
   const rh = RH.phone;
   // the cell picked or being written is always in sight: under the header row and right of the header column, above
@@ -62,10 +54,10 @@ export function HojaBody({ st, lite, drift, txt }: { st: BookState; lite: boolea
   const tables = st.tables;
   const main = tables.find((t) => t.main) ?? tables[0];
   return (
-    <div ref={sc} className={`sh-scroll phone${lite ? " lite" : ""}`}>
+    <div ref={sc} className={`sh-scroll phone${lite ? " lite" : ""}`} onMouseDownCapture={keep ? (e) => e.preventDefault() : undefined}>
       <div className="sh-page">
         {(lite ? [main] : tables).map((t: Table) => (
-          <Grid key={t.id} st={st} t={t} form="phone" scroller={sc} name={!lite} editorIn="bar" drift={drift} begin={() => beginOnPhone(st, txt)} stickFoot={lite} />
+          <Grid key={t.id} st={st} t={t} form="phone" scroller={sc} name={!lite} editorIn="bar" drift={drift} begin={write} stickFoot={lite} />
         ))}
         {lite && (
           <button className="sh-addrow" onClick={() => st.addRow(main.id)}>+ Fila</button>
@@ -80,27 +72,34 @@ export function HojaBody({ st, lite, drift, txt }: { st: BookState; lite: boolea
  *  key in its lower right, and between them the formula bar. Writing: the cell's name and what is written (its
  *  references in their colours, a caret at the end), and the keys' key turns into ✓. A range: what it adds up to. One
  *  cell: its name and what it holds (a tap writes it). Nothing: a hint. */
-export function FormulaBar({ st, txt, more, keys, keysIcon }: { st: BookState; txt: RefObject<HTMLInputElement | null>; more: () => void; keys: () => void; keysIcon: ReactNode }) {
+export function FormulaBar({ st, txt, kbd, write, more, keys, keysIcon }: { st: BookState; txt: RefObject<HTMLInputElement | null>; kbd: boolean; write: () => void; more: () => void; keys: () => void; keysIcon: ReactNode }) {
   const ed = st.ed, s = st.sel;
   const t = ed ? st.table(ed.t) : s ? st.table(s.t) : null;
   const name = ed ? `${colName(ed.c)}${ed.r + 1}` : s ? (() => { const b = box(s); return `${colName(b.c1)}${b.r1 + 1}${b.r2 !== b.r1 || b.c2 !== b.c1 ? `:${colName(b.c2)}${b.r2 + 1}` : ""}`; })() : "";
   const multi = !!s && !ed && (s.r !== s.r2 || s.c !== s.c2);
-  const text = ed?.mode === "text";
+  // the field shows for words, and for whatever Teclado writes
+  const text = !!ed && (ed.mode === "text" || kbd);
   const stripRef = useRef<HTMLDivElement>(null);
   // what is written ends in sight: the strip follows the caret
   useLayoutEffect(() => { const el = stripRef.current; if (el) el.scrollLeft = el.scrollWidth; }, [ed?.text]);
+  // Teclado on a number: it comes up selected, so the first key replaces it (the keypad's way)
+  useLayoutEffect(() => {
+    const el = txt.current;
+    if (kbd && ed?.fresh && el && document.activeElement === el) el.setSelectionRange(0, el.value.length);
+  }, [kbd, ed?.t, ed?.r, ed?.c, ed?.fresh, txt]);
   const raw = s && t ? t.cells[key(s.r, s.c)]?.v ?? "" : "";
   return (
     <div className={`sh-fbar${ed ? " editing" : ""}`}>
-      {/* the text cell's field: always here, so a tap can raise the keyboard inside itself */}
+      {/* the field Teclado writes in: always here, so a tap or a swipe can raise the keyboard inside itself */}
       <input
         ref={txt}
         className={`sh-ftext${text ? " on" : ""}`}
         value={text ? ed!.text : ""}
         onChange={(e) => st.type(e.target.value)}
         onBlur={() => { if (st.edRef.current?.mode === "text") st.commit("stay"); }}
-        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); st.commit("down"); txt.current?.blur(); } }}
-        enterKeyHint="done"
+        // Enter puts it in and moves down; on Teclado the keyboard stays, for the next cell
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); st.commit("down"); if (!kbd) txt.current?.blur(); } }}
+        enterKeyHint={kbd ? "next" : "done"}
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
@@ -118,7 +117,7 @@ export function FormulaBar({ st, txt, more, keys, keysIcon }: { st: BookState; t
       ) : multi ? (
         <div className="sh-fline instant"><Instant st={st} /></div>
       ) : s && t ? (
-        <button className="sh-fline peek" onClick={() => beginOnPhone(st, txt)}>
+        <button className="sh-fline peek" onClick={write}>
           {raw ? <FormulaText text={raw} /> : <i>{modeFor(t, s.r, s.c) === "text" ? "Tocá para escribir" : "Escribí con el teclado"}</i>}
         </button>
       ) : (

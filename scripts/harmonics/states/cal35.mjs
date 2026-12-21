@@ -78,6 +78,7 @@ async function sheet(page, check) {
   }
   await cell(3, 0);
   await cell(3, 0);
+  await wait(500); // Teclado turns in on its spring: measured once it has landed
   await check("hoja: a text cell, its field");
   await tryClick(".sh-key.ok");
   const knob = page.locator(".sh-knob").first();
