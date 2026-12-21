@@ -203,8 +203,11 @@ let mats = null;
 // don't like the peachy approach of the photo"): the frame and the dark squares one warm mid-brown rosewood with its dark
 // streaks, the light squares pale cream maple with its figure faint. At night the same woods, the room's light lower and
 // warmer (the night is lit, not stained)
-const BOARD = {light: {frame: [.16, .052, .018], a: [.84, .66, .41], b: [.2, .068, .026], red: [.42, .045, .036]},
-               dark: {frame: [.13, .042, .015], a: [.62, .49, .31], b: [.16, .054, .021], red: [.3, .03, .025]}};
+// Then (Marcos, 21 Dec, two photographs of tournament boards: "Wood grain too strong on the dark wood. Dark wood like this
+// ones"): the dark wood a deeper red-brown, its grain there but quiet, long soft streaks, the frame a shade lighter and
+// redder than the squares, as a sheesham board's is
+const BOARD = {light: {frame: [.22, .056, .022], a: [.84, .66, .41], b: [.15, .042, .018], red: [.42, .045, .036]},
+               dark: {frame: [.17, .044, .017], a: [.62, .49, .31], b: [.12, .033, .014], red: [.3, .03, .025]}};
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
 // lying flat under a piece reaches only what faces down, the collars' undersides, and a lacquered body facing sideways
 // stays dark. What the eye takes from a lamp under a piece is the piece glowing up from its foot: each piece's own colour
@@ -280,7 +283,7 @@ const LIVE = q('live', 1) > 0;
 // the reflection: 2 a half-size picture of the pieces and its blur, 1 a third-size one (a phone's), 0 none (Marcos, 21 Dec: "Look at
 // that blurred reflection, we could have active reflection")
 const coarse = matchMedia('(pointer: coarse)').matches;
-let REFL = q('refl', coarse ? 1 : 2);
+let REFL = q('refl', 2);   // a phone's at half size too: at a third its edges crawled
 const MK = 40, RIM = .13, T = .36, RAIL = .34, CR = .22;
 const BU = {
   field: {value: new THREE.Vector4(4, 5, -FIELD / 2, -DEPTH / 2)},   // columns, rows, the field's far left corner
@@ -418,16 +421,21 @@ function lacquer(m, kind, calm = 0) {
           bool rimP = vLw.y > rimY * .5;
           vec4 tc = (rimP ? rmR : rmF) * vec4(vLw, 1.);
           vec2 uv = tc.xy / tc.w + (normal.xy - nonPerturbedNormal.xy) * .004;
+          // off the mirror's picture there is nothing to show: the reflection fades out at its edge rather than smear it
+          // (an edge smeared flickers as the view moves; Marcos, 21 Dec: "there's a flicker on the reflection")
+          vec2 eg = min(uv, 1. - uv); float inP = smoothstep(0., .025, min(eg.x, eg.y));
           uv = clamp(uv, vec2(.002), vec2(.998));
           uv = vec2(rimP ? 1. - rHalf.x + uv.x * rHalf.x : uv.x * rHalf.x, uv.y);
-          vec4 hh = texture2D(rLH, uv); float h = hh.r / max(hh.g, 1e-3) * rHmax;
+          vec4 hh = texture2D(rLH, uv); float h = hh.r / max(hh.g, .25) * rHmax;   // steady where a piece's edge thins out
           // the blur's width on the wood, in the mirror's pixels
           float rp = (h * rSpread + material.clearcoatRoughness * .05) * rPx / max(length(fwidth(vLw)), 1e-5);
           vec4 c0 = texture2D(rL0, uv), c1 = texture2D(rL1, uv), c2 = texture2D(rL2, uv);
-          vec4 c = rp < 3. ? mix(c0, c1, rp / 3.) : mix(c1, c2, clamp((rp - 3.) / 9., 0., 1.));
+          vec4 c = (rp < 3. ? mix(c0, c1, rp / 3.) : mix(c1, c2, clamp((rp - 3.) / 9., 0., 1.))) * inP;
+          // the picture is premultiplied (pieces drawn over clear): laid on as it is, never divided by its cover, which
+          // at a thin edge is near nothing and sparkles
           if (c.a > .002) {
             vec3 brdf = EnvironmentBRDF(geometryClearcoatNormal, geometryViewDir, material.clearcoatF0, material.clearcoatF90, material.clearcoatRoughness);
-            clearcoatSpecularIndirect = mix(clearcoatSpecularIndirect, c.rgb / c.a * brdf * reflK, clamp(c.a, 0., 1.));
+            clearcoatSpecularIndirect = clearcoatSpecularIndirect * (1. - clamp(c.a, 0., 1.)) + c.rgb * brdf * reflK;
           }
         }
         #endif`);
@@ -453,7 +461,7 @@ function dress() {
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
     frame: lq('frame', 'frame'), sqA: lq('sqA', 'sq'), sqB: lq('sqB', 'sq'),
-    bFrame: bq('dark_wood', 'frame', 'frame', 1), bA: bq('maple_board', 'a', 'sq', .85), bB: bq('dark_wood', 'b', 'sq', 1), red: bq('dark_wood', 'red', 'sq', 1), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
+    bFrame: bq('dark_wood', 'frame', 'frame', .38), bA: bq('maple_board', 'a', 'sq', .85), bB: bq('dark_wood', 'b', 'sq', .38), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
     lifted: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)}))};
@@ -689,8 +697,11 @@ function readMarks(now, dt) {
 // the coat blurs what is further from it as a glossy coat does. Half-float throughout: the room's light in it is real.
 // REFL 2: at half the canvas's size; 1 (phones): a third; 0: none.
 const GAP = 24;
-const mkRT = (depth, type = THREE.HalfFloatType) => new THREE.WebGLRenderTarget(1, 1, {type, depthBuffer: depth, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter});
-const rC0 = mkRT(true), rH0 = mkRT(true), rC1 = mkRT(false), rC2 = mkRT(false), rH2 = mkRT(false), rT1 = mkRT(false), rT2 = mkRT(false);
+// the mirror's sharp picture antialiased (4 samples): drawn small, a piece's thin edges and its highlights would crawl as
+// the view moves (Marcos, 21 Dec: "there's a flicker on the reflection"); half-float where the GPU can draw into it
+const RT_T = rUnder.extensions.has('EXT_color_buffer_float') || rUnder.extensions.has('EXT_color_buffer_half_float') ? THREE.HalfFloatType : THREE.UnsignedByteType;
+const mkRT = (depth, samples = 0) => new THREE.WebGLRenderTarget(1, 1, {type: RT_T, depthBuffer: depth, samples, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter});
+const rC0 = mkRT(true, 4), rH0 = mkRT(true, 4), rC1 = mkRT(false), rC2 = mkRT(false), rH2 = mkRT(false), rT1 = mkRT(false), rT2 = mkRT(false);
 const rBlur = new THREE.ShaderMaterial({uniforms: {src: {value: null}, dir: {value: new THREE.Vector2()}}, depthTest: false, depthWrite: false,
   vertexShader: 'varying vec2 vUv; void main(){vUv = uv; gl_Position = vec4(position.xy, 0., 1.);}',
   fragmentShader: `uniform sampler2D src; uniform vec2 dir; varying vec2 vUv;
@@ -1472,7 +1483,7 @@ const SET = [['black-r', 0, 0], ['black-n', 1, 0], ['black-b', 2, 0], ['black-k'
 const RED = [1, 2], LIT = [2, 2];
 const sP = [];
 const studio = {pieces: true, red: false, lit: false};
-let redA = 0, litA = 0, sDirty = 4;
+let redA = 0, litA = 0, litOn = 0, litGl = 0, sDirty = 4;
 function studioPiece(key, c, r, i, show) {
   const p = make(key), [x, z] = sq(c, r);
   return {p, x, z, i, show, y: show() ? 0 : 2.2, v: 0, t0: 0};
@@ -1486,7 +1497,7 @@ function studioBoot() {
   window.__rqStudio = {
     get: () => ({...studio}),
     view(az, el, d) {orb.az = orb.taz = az; orb.el = orb.tel = el; orb.d = orb.td = d; sDirty = 4},   // for the bench
-    set(k, on) {studio[k] = on ?? !studio[k]; const t = performance.now(); for (const e of sP) e.t0 = t + (k === 'pieces' ? e.i * 28 : 0); sDirty = 4; return studio[k]},
+    set(k, on) {studio[k] = on ?? !studio[k]; const t = performance.now(); if (k === 'lit' && studio.lit) litOn = t; for (const e of sP) e.t0 = t + (k === 'pieces' ? e.i * 28 : 0); sDirty = 4; return studio[k]},
   };
   const c = under; c.style.touchAction = 'none'; c.style.pointerEvents = 'auto';
   const ps = new Map(); let pinch = 0;
@@ -1533,7 +1544,16 @@ function studioTick(now, dt) {
   const beat = studio.red ? pulse(now / 1000, 1.8, .14, .3, .72) : 0;
   BU.mk2.value[RED[1] * 4 + RED[0]].set(0, beat * redA, redA, 0);
   BU.mk.value[LIT[1] * 4 + LIT[0]].set(litA, 0, 0, 0);
-  if (Math.abs(redA - (studio.red ? 1 : 0)) > .003 || Math.abs(litA - (studio.lit ? 1 : 0)) > .003 || studio.red) moving = true;
+  // and the lit square is the won puzzle's (Marcos, 21 Dec: "Lit square is missing the flair of the original finished
+  // puzzle effect"): the game's own light, as celebrate lights it (style.css, @keyframes glow): its strength rising to
+  // 1.5 and settling at 1 over 1.8 s; a panel of light on the square lighting the queen from below, every piece near it
+  // glowing up from its foot, and the glare spilling past the square's edges over what stands in front of it
+  const lt = (now - litOn) / 1800, eo = x => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+  const glT = studio.lit ? (lt < .3 ? 1.5 * eo(lt / .3) : 1.5 - .5 * eo((lt - .3) / .7)) : 0;
+  litGl = studio.lit ? glT : litGl * Math.exp(-dt / .12); if (litGl < .002) litGl = 0;
+  {const [x, z] = sq(...LIT); glowU.gg.value = litGl; glowU.gc.value.set(x, 0, z); winLamp.intensity = litGl * q('lampA', 14);
+   winLamp.position.set(x, .012, z); winLamp.lookAt(x, 1, z); BU.goal.value.set(LIT[0], LIT[1])}
+  if (Math.abs(redA - (studio.red ? 1 : 0)) > .003 || Math.abs(litA - (studio.lit ? 1 : 0)) > .003 || studio.red || (studio.lit && lt < 1.05) || (!studio.lit && litGl > 0)) moving = true;
   // the frame after the last move is drawn too: a piece that has just gone leaves no shadow or reflection behind
   if (moving) sDirty = 2;
   if (sDirty <= 0) return;
@@ -1548,6 +1568,7 @@ function studioDraw() {
   reflect(rUnder, scene, sCam, tray, sP.map(e => e.p.shadow).filter(Boolean), pw);
   for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
   rUnder.autoClear = true; rUnder.render(scene, sCam);
+  if (glowU.gg.value > .002) glare(rUnder, sCam);
   // ?mdbg=1 the mirror's picture itself, 2 its height (for the bench)
   if (q('mdbg', 0)) {rBlur.uniforms.src.value = (q('mdbg', 0) > 1 ? rH0 : rC0).texture; rBlur.uniforms.dir.value.set(0, 0); rUnder.setRenderTarget(null); rUnder.render(rScene, rCam)}
 }
