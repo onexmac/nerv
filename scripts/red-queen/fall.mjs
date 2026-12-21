@@ -60,7 +60,7 @@ export function rot(q, v) {   // q = [x, y, z, w]
   const [x, y, z, w] = q, t = [2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])];
   return [v[0] + w * t[0] + y * t[2] - z * t[1], v[1] + w * t[1] + z * t[0] - x * t[2], v[2] + w * t[2] + x * t[1] - y * t[0]];
 }
-const inv = q => [-q[0], -q[1], -q[2], q[3]];
+const inv = q => [-q[0], -q[1], -q[2], q[3]], dot4 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
 
 // ---- the world: the wood as boxes (axis-aligned), the pieces standing as their outlines, the pieces down as bodies
 export function world({g, boxes = [], wood = {e: .28, mu: .32, roll: .001}, piece = {e: .45, mu: .14, roll: .001}}) {
@@ -183,11 +183,18 @@ function step(W, dt) {
     const l = len(b.w); if (l < 1e-9) continue;
     const dw = iw(b, mul(b.w, -c.m.roll * W.g * dt / l)), dl = len(dw);
     b.w = dl >= l ? [0, 0, 0] : add(b.w, dw);
+    // and the give of the lacquer and the felt, more the faster it rolls: what calms a piece rocking on its side
+    // (the turn and the travel together: rolling, one is the other, and friction would hand back what one alone lost)
+    // only once it lies: going over on its foot it falls free
+    if (c.m.damp && Math.abs(b.P.u[1]) < .6) {const k = Math.exp(-c.m.damp * dt); b.w = mul(b.w, k); b.v = [b.v[0] * k, b.v[1], b.v[2] * k]}
   }
   // on: the bodies move, turn (with what a spinning body does by itself), and are put back out of what they sank into
   for (const b of live) {
-    const L = iwInv(b, b.w), gy = iw(b, cross(b.w, L));
+    // the gyroscopic turn does no work: stepped forward it would feed a piece rocking on its side a little each step until
+    // it rocked for ever, so the turning energy it had is kept
+    const L = iwInv(b, b.w), gy = iw(b, cross(b.w, L)), e0 = dot(b.w, L);
     b.w = sub(b.w, mul(gy, dt));
+    const e1 = dot(b.w, iwInv(b, b.w)); if (e1 > 1e-12) b.w = mul(b.w, Math.sqrt(e0 / e1));
     b.x = add(b.x, mul(b.v, dt));
     const [wx, wy, wz] = b.w, [x, y, z, w] = b.q, h = dt / 2;
     b.q = [x + h * (wx * w + wy * z - wz * y), y + h * (wy * w + wz * x - wx * z), z + h * (wz * w + wx * y - wy * x), w + h * (-wx * x - wy * y - wz * z)];
@@ -201,8 +208,9 @@ function step(W, dt) {
     for (const c of cs) if ((c.a === b || c.b === b) && c.pen > .001) {const n = c.a === b ? c.n : mul(c.n, -1), d = (c.pen - .001) * .5 * (c.b ? .5 : 1), cur = dot(push, n); if (d > cur) push = add(push, mul(n, d - cur))}
     b.x = add(b.x, push);
     // at rest once it has barely moved for a while
-    const slow = len(b.v) < .03 * Math.sqrt(W.g) && len(b.w) < .25;
-    b.sleep = slow ? b.sleep + dt : 0;
+    // (by where it is, not how fast: a piece lying along a line of wood trembles on it a hair each step and goes nowhere)
+    const moved = !b.at || len(sub(b.x, b.at.x)) > .004 || Math.abs(dot4(b.q, b.at.q)) < .99998;
+    if (moved) {b.at = {x: [...b.x], q: [...b.q]}; b.sleep = 0} else b.sleep += dt;
     if (b.sleep > .3) {b.still = true; b.v = [0, 0, 0]; b.w = [0, 0, 0]}
   }
   return true;

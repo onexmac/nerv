@@ -1090,7 +1090,7 @@ function puzzleBoxes() {
 }
 // a body's place to its piece: the body turns about its weight's centre, the piece about its foot
 function fromBody(p, b) {
-  const c = Fall.rot(b.q, shapeOf(p.k).com);
+  const c = Fall.rot(b.q, b.B.com);
   p.obj.quaternion.set(b.q[0], b.q[1], b.q[2], b.q[3]); p.obj.position.set(b.x[0] - c[0], b.x[1] - c[1], b.x[2] - c[2]); p.obj.scale.setScalar(1);
 }
 const quatOf = p => [p.obj.quaternion.x, p.obj.quaternion.y, p.obj.quaternion.z, p.obj.quaternion.w];
@@ -1099,7 +1099,7 @@ const quatOf = p => [p.obj.quaternion.x, p.obj.quaternion.y, p.obj.quaternion.z,
 function physRun(H, all, boxes, dt) {
   const falling = all.filter(p => p.fall && p.obj.visible && p.k !== 'block');
   if (!falling.length) {H.P = null; return falling}
-  if (!H.P) {const bs = boxes(); H.P = {W: Fall.world({g: gravity(), boxes: bs, wood: {e: .28, mu: .32, roll: .0015}, piece: {e: .35, mu: .14, roll: .0015}}), fixed: bs.length, bodies: new Map(), t: 0}}
+  if (!H.P) {const bs = boxes(); H.P = {W: Fall.world({g: gravity(), boxes: bs, wood: {e: .28, mu: .32, roll: .0006, damp: 3.2}, piece: {e: .35, mu: .14, roll: .0006, damp: 3.2}}), fixed: bs.length, bodies: new Map(), t: 0}}
   const P = H.P, W = P.W;
   // what stands, this frame: the blocks as boxes, the pieces as their outlines
   W.boxes.length = P.fixed; W.statics.length = 0;
@@ -1115,10 +1115,13 @@ function physRun(H, all, boxes, dt) {
     if (P.bodies.has(p)) continue;
     const sh = shapeOf(p.k), at = p.obj.position, q = quatOf(p);
     if (p.fall.rest) {const c = Fall.rot(q, sh.com), b = {B: sh.B, x: [at.x + c[0], at.y + c[1], at.z + c[2]], q, v: [0, 0, 0], w: [0, 0, 0], sleep: 0, still: true}; W.bodies.push(b); P.bodies.set(p, b); continue}
-    // no hand pushes square: a little twist about its own height, one way or the other by its square, so it lands and
-    // rolls on round its head
-    const i = p.fall.i ?? 0, tw = (i * 7 % 5 - 2 || 1) * .17;
-    const b = W.drop(sh.B, [at.x, at.y, at.z], q, [p.fall.d.x, 0, p.fall.d.z], tw); P.bodies.set(p, b);
+    // no hand pushes square: a twist about its own height, more or less and either way, so it lands and rolls on round
+    // its head; and no turned piece is weighted dead on its axis (the lead in its foot sits a hair off), so lying it has
+    // a heavy side, rolls back toward it and sways, some falls more than others (Marcos, 21 Dec: "Usually when a real
+    // player makes his king fall it rolls a little, sometimes it sways in its roll")
+    const tw = (Math.random() < .5 ? -1 : 1) * (.35 + Math.random() * .45), oa = Math.random() * 2 * Math.PI, off = .027 * sh.B.rings[0][1];
+    const B = {...sh.B, com: [sh.B.com[0] + off * Math.cos(oa), sh.B.com[1], sh.B.com[2] + off * Math.sin(oa)]};
+    const b = W.drop(B, [at.x, at.y, at.z], q, [p.fall.d.x, 0, p.fall.d.z], tw); P.bodies.set(p, b);
     if (p.fall.now) for (let t = 0; t < 4 && !b.still; t += 1 / 240) W.step(1 / 240);
   }
   for (const [p, b] of P.bodies) if (!falling.includes(p)) {W.bodies.splice(W.bodies.indexOf(b), 1); P.bodies.delete(p)}

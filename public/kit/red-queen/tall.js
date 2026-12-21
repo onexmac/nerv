@@ -375,11 +375,15 @@ function fallDir(i, away = -1) {
   let best = 0, top = -1e9;
   for (let k = 0; k < 16; k++) {
     const a = k * Math.PI / 8, dx = Math.cos(a), dy = Math.sin(a); let room = 1.7;
+    let edge = false;
     for (let t = .5; t <= 1.7; t += .1) {
       const x = c + .5 + dx * t, y = r + .5 + dy * t, q = Math.floor(y) * W + Math.floor(x);
-      if (x < 0 || y < 0 || x >= W || y >= H || q !== i && S.b[q] !== '.') {room = t; break}
+      if (x < 0 || y < 0 || x >= W || y >= H) {room = t; edge = true; break}
+      if (q !== i && S.b[q] !== '.') {room = t; break}
     }
-    const sc = room + (away >= 0 ? .45 * (dx * ax + dy * ay) / al : 0) + .12 * Math.sin(i * 7.3 + k * 2.1);
+    // onto the board, not over its edge onto the raised frame (Marcos, 21 Dec: "favor drops into the board not into the
+    // frame"); away from the checker only leans it
+    const sc = room - (edge ? .9 : 0) + (away >= 0 ? .3 * (dx * ax + dy * ay) / al : 0) + .12 * Math.sin(i * 7.3 + k * 2.1);
     if (sc > top) {top = sc; best = k * 22.5}
   }
   return best;

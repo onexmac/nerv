@@ -426,9 +426,13 @@ function fallDir(i,away=-1){
  const n=p.n,R=rows(),c=i%n,r=Math.floor(i/n),ax=away>=0?c-away%n:0,ay=away>=0?r-Math.floor(away/n):0,al=Math.hypot(ax,ay)||1;
  let best=0,top=-1e9;
  for(let k=0;k<16;k++){const a=k*Math.PI/8,dx=Math.cos(a),dy=Math.sin(a);let room=1.7;
+  let edge=false;
   for(let t=.5;t<=1.7;t+=.1){const x=c+.5+dx*t,y=r+.5+dy*t,cx=Math.floor(x),cy=Math.floor(y),q=state[cy*n+cx];
-   if(x<0||y<0||x>=n||y>=R||q==='_'||q==='#'||cy*n+cx!==i&&q&&q!=='.'){room=t;break}}
-  const sc=room+(away>=0?.45*(dx*ax+dy*ay)/al:0)+.12*Math.sin(i*7.3+k*2.1);if(sc>top){top=sc;best=k*22.5}}
+   if(x<0||y<0||x>=n||y>=R||q==='_'){room=t;edge=true;break}
+   if(q==='#'||cy*n+cx!==i&&q&&q!=='.'){room=t;break}}
+  // it goes down onto the board, not over its edge onto the raised frame (Marcos, 21 Dec: "favor drops into the board not
+  // into the frame"): the frame costs more than a piece in the way, which it only taps; away from who beat it is a lean
+  const sc=room-(edge?.9:0)+(away>=0?.3*(dx*ax+dy*ay)/al:0)+.12*Math.sin(i*7.3+k*2.1);if(sc>top){top=sc;best=k*22.5}}
  return best;
 }
 function topple(i,away=-1){const c=board.children[i];if(!c)return 0;const d=fallDir(i,away);c.style.setProperty('--fall',`${d}deg`);c.classList.add(reduce.matches?'fallen':'resign');return d}
