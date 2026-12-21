@@ -1,0 +1,112 @@
+// Puts the puzzles in order of how hard they play (Marcos, 20 Dec: "Arrange inside the sets the puzzles based on how
+// hard. And move and swap the ones from kinder to university. The other sets are themed so arrange them within."), from a
+// rank.json (rank.mjs or rerate.mjs) of the same puzzles. Rewrites levels.js with the same head and exports, the puzzle
+// lines reordered; only the order and the first three chapters' chapter numbers change.
+//   Kinder, School and University are one pool: easiest first by score (D breaks a tie), cut back into chapters of the
+//     sizes they had, so a puzzle can move from one to another. Pinned: Kinder opens on its three first steps, in their
+//     order (Marcos, 20 Dec: "The first puzzle is perfect"; first moves, then white pieces and a jumping block, then white
+//     pieces and an enemy), and the food puzzles (themes.mjs, food: true) stay in Kinder, placed by score there.
+//   The themed sets (chapter 3 on, the secret ones too) keep their puzzles. Each theme's four stay together, so the box's
+//     theme rows stay whole (game.js newRow): the themes go by their mean score, each easiest first, the mix last, easiest
+//     first.
+//   Pure order breaks the first three chapters' theme rows into a header almost every puzzle (game.js newRow starts a row
+//   wherever the theme changes); --group lays each of the three out theme by theme after the cut, as the themed sets are.
+// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group]   (no --out: in place)
+import {readFileSync, writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {THEMES} from './themes.mjs';
+
+const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out').map(f => resolve(f));
+const OUT = process.argv.includes('--out') ? resolve(process.argv[process.argv.indexOf('--out') + 1]) : LEVELS;
+if (!LEVELS || !RANK) {console.error('usage: arrange.mjs <levels.js> <rank.json> [--out levels.js]'); process.exit(1)}
+const GROUP = process.argv.includes('--group'), EARLY = [0, 1, 2], FIRST = ['first-steps', 'first-block', 'first-enemy'], FOOD = new Set(THEMES.filter(t => t.food).map(t => t.id));
+
+// the file as lines: everything up to the puzzles' opening, one puzzle a line, the close
+const text = readFileSync(LEVELS, 'utf8'), lines = text.split('\n');
+const open = lines.findIndex(l => l.startsWith('export const puzzles=[')), close = lines.findIndex((l, k) => k > open && l.startsWith('];'));
+const items = lines.slice(open + 1, close).map((l, k) => ({k, line: l.replace(/,$/, ''), p: JSON.parse(l.replace(/,$/, ''))}));
+const {chapters, puzzles} = await import(pathToFileURL(LEVELS).href + '?' + Date.now());
+if (items.length !== puzzles.length) throw new Error(`read ${items.length} puzzle lines, the module has ${puzzles.length}`);
+if (items.some(x => x.p.lesson != null || x.p.chapter == null)) throw new Error('a lesson or a puzzle without a chapter: arrange does not place those');
+
+// each puzzle's score, matched on its board, goal and blocks (rank.mjs's key), not its place
+const pkey = p => [p.start, p.goal, JSON.stringify(p.rise || []), p.king ? 'k' : '', p.n, p.rows].join('|');
+const rank = JSON.parse(readFileSync(RANK, 'utf8')), byKey = new Map(rank.puzzles.map(r => [r.key, r]));
+const miss = items.filter(x => !byKey.has(pkey(x.p)));
+if (miss.length) throw new Error(`${miss.length} puzzles not in ${RANK} (rate them first): ${miss.slice(0, 5).map(x => '#' + (x.k + 1) + ' ' + x.p.name).join(', ')}`);
+for (const x of items) {const r = byKey.get(pkey(x.p)); x.score = r.score; x.D = r.D}
+const easy = (a, b) => a.score - b.score || a.D - b.D || a.k - b.k;
+
+// chapters in the order the file has them
+const chOrder = [...new Set(items.map(x => x.p.chapter))], of = c => items.filter(x => x.p.chapter === c);
+for (const c of chOrder) {const ks = of(c).map(x => x.k); if (ks[ks.length - 1] - ks[0] !== ks.length - 1) throw new Error(`chapter ${c} is not in one run`)}
+const before = new Map(chOrder.map(c => [c, of(c)]));
+const after = new Map(), chapterOf = new Map();
+
+// Kinder, School, University: one pool
+{
+  const early = EARLY.filter(c => before.has(c)), sizes = early.map(c => before.get(c).length);
+  const kinder = before.get(0) || [];
+  const pinned = FIRST.flatMap(t => kinder.filter(x => x.p.theme === t)).slice(0, 3).sort((a, b) => FIRST.indexOf(a.p.theme) - FIRST.indexOf(b.p.theme) || a.k - b.k);
+  const pool = early.flatMap(c => before.get(c)).filter(x => !pinned.includes(x)).sort(easy);
+  const food = pool.filter(x => FOOD.has(x.p.theme));
+  const rest = pool.filter(x => !food.includes(x));
+  const kRoom = sizes[0] - pinned.length - food.length;
+  if (kRoom < 0) throw new Error('Kinder cannot hold its first steps and its food puzzles');
+  const cut = [[...pinned, ...[...food, ...rest.slice(0, kRoom)].sort(easy)]];
+  let at = kRoom; for (let j = 1; j < early.length; j++) {cut.push(rest.slice(at, at + sizes[j])); at += sizes[j]}
+  // --group: after the cut, each of the three laid out theme by theme as the themed sets are (the first steps still first)
+  if (GROUP) for (let j = 0; j < cut.length; j++) {const keep = j ? [] : pinned; cut[j] = [...keep, ...byTheme(cut[j].filter(x => !keep.includes(x)))]}
+  early.forEach((c, j) => {after.set(c, cut[j]); for (const x of cut[j]) chapterOf.set(x, c)});
+}
+// the themed sets: within, theme by theme
+for (const c of chOrder) {
+  if (EARLY.includes(c)) continue;
+  const out = byTheme(before.get(c));
+  after.set(c, out); for (const x of out) chapterOf.set(x, c);
+}
+function byTheme(g) {
+  const groups = new Map();
+  for (const x of g) if (!x.p.mix) (groups.get(x.p.theme) || groups.set(x.p.theme, []).get(x.p.theme)).push(x);
+  const mean = a => a.reduce((s, x) => s + x.score, 0) / a.length;
+  const rows = [...groups.values()].map(a => a.sort(easy)).sort((a, b) => mean(a) - mean(b) || a[0].k - b[0].k);
+  return [...rows.flat(), ...g.filter(x => x.p.mix).sort(easy)];
+}
+
+// write: a puzzle whose chapter stays keeps its line as it was
+const newItems = chOrder.flatMap(c => after.get(c));
+if (newItems.length !== items.length || new Set(newItems).size !== items.length) throw new Error('lost or doubled a puzzle');
+const lineOf = x => chapterOf.get(x) === x.p.chapter ? x.line : JSON.stringify({...x.p, chapter: chapterOf.get(x)});
+const outText = [...lines.slice(0, open + 1), newItems.map(x => lineOf(x)).join(',\n'), ...lines.slice(close)].join('\n');
+writeFileSync(OUT, outText);
+
+// ---- the summary ----
+const avgRanks = v => {const o = v.map((x, k) => [x, k]).sort((a, b) => a[0] - b[0]), r = []; for (let a = 0; a < o.length;) {let z = a; while (z + 1 < o.length && o[z + 1][0] === o[a][0]) z++; for (let j = a; j <= z; j++) r[o[j][1]] = (a + z) / 2; a = z + 1} return r};
+const pearson = (x, y) => {const n = x.length, mx = x.reduce((s, v) => s + v, 0) / n, my = y.reduce((s, v) => s + v, 0) / n; let a = 0, b = 0, c = 0; for (let k = 0; k < n; k++) {a += (x[k] - mx) * (y[k] - my); b += (x[k] - mx) ** 2; c += (y[k] - my) ** 2} return b && c ? a / Math.sqrt(b * c) : 0};
+const spear = g => g.length < 3 ? null : +pearson(g.map((x, k) => k), avgRanks(g.map(x => x.score))).toFixed(2);
+const median = g => {const s = g.map(x => x.score).sort((a, b) => a - b); return s.length ? +(s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2).toFixed(2) : null};
+// the box's theme rows a chapter shows (game.js newRow, a header wherever the theme changes)
+const rowsIn = (seq, c) => {let n = 0, was = null; for (const q of seq) {if (q.chapter === c && (!was || was.chapter !== q.chapter || (q.mix ? !was.mix : was.theme !== q.theme || was.mix))) n++; was = q} return n};
+const seqBefore = items.map(x => x.p), seqAfter = newItems.map(x => ({...x.p, chapter: chapterOf.get(x)}));
+const name = c => chapters[c]?.name + (chapters[c]?.secret ? ' (secret)' : '');
+const say = [];
+say.push(`arrange: ${items.length} puzzles, ${chOrder.length} chapters; scores from ${RANK}`, '',
+  'chapter              n  spearman before → after  median before → after  theme rows before → after');
+for (const c of chOrder) say.push(`${String(c).padStart(2)} ${name(c).padEnd(17)} ${String(after.get(c).length).padStart(2)}  ${String(spear(before.get(c))).padStart(5)} → ${String(spear(after.get(c))).padEnd(12)} ${String(median(before.get(c))).padStart(6)} → ${String(median(after.get(c))).padEnd(14)} ${String(rowsIn(seqBefore, c)).padStart(2)} → ${rowsIn(seqAfter, c)}`);
+// moves across the first three
+const early = EARLY.filter(c => before.has(c)), moved = items.filter(x => early.includes(x.p.chapter) && chapterOf.get(x) !== x.p.chapter);
+say.push('', `Kinder–School–University: ${moved.length} puzzles change chapter`);
+for (const a of early) say.push('  from ' + name(a).padEnd(11) + early.map(b => `${name(b)} ${items.filter(x => x.p.chapter === a && chapterOf.get(x) === b).length}`).join(', '));
+for (const x of moved.sort((a, b) => a.score - b.score)) say.push(`  #${x.k + 1} ${x.p.name} (${x.p.theme}${x.p.mix ? ', mix' : ''}) score ${x.score}: ${name(x.p.chapter)} → ${name(chapterOf.get(x))}`);
+// the ramp: each chapter's median above the one before
+const meds = chOrder.map(c => [c, median(after.get(c))]), dips = meds.filter(([c, m], k) => k && m < meds[k - 1][1]);
+say.push('', 'medians in order: ' + meds.map(([c, m]) => `${name(c)} ${m}`).join(' · '));
+say.push(dips.length ? 'below the chapter before: ' + dips.map(([c, m]) => `${name(c)} ${m} < ${name(meds[meds.findIndex(([d]) => d === c) - 1][0])} ${meds[meds.findIndex(([d]) => d === c) - 1][1]}`).join('; ') : 'every chapter\'s median is above the one before');
+// the game reads it as before: it loads, the same puzzles, each chapter in one run (game.js newChap opens it once)
+const back = (await import(pathToFileURL(OUT).href + '?' + Date.now())).puzzles;
+const runs = back.filter((q, k) => !k || back[k - 1].chapter !== q.chapter).length, sameSet = JSON.stringify(back.map(pkey).sort()) === JSON.stringify(puzzles.map(pkey).sort());
+const fieldsKept = back.every(q => {const x = items.find(y => pkey(y.p) === pkey(q) && y.p.name === q.name); return x && JSON.stringify({...x.p, chapter: 0}) === JSON.stringify({...q, chapter: 0})});
+say.push('', `game check: loads ${back.length} puzzles, same set ${sameSet}, every field but chapter kept ${fieldsKept}, chapters in one run each ${runs === chOrder.length}, first puzzle ${back[0].name} ${back[0].start === puzzles[0].start ? '(the same)' : '(CHANGED)'}`);
+say.push(`wrote ${OUT}`);
+console.log(say.join('\n'));

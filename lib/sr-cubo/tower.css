@@ -2,6 +2,9 @@
    .sc-b, and the rules below read only those. Beyond the vvt frame it is always black (html, body); the frame's
    surface is the ground. --u is the pixel, set by the tower once it knows its size. */
 html, body { margin: 0; background: #000; }
+/* nothing in the app selects, so iOS never brings up its loupe or a callout on a long press, and no double tap zooms
+   (Marcos, 19 Dec: "the zoom lens of iOS was triggered while playing") */
+html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .sc { --held: #6ff3ff; }
 
 /* B: black for play and the title; pop-ups in Hunny's light colours (its paper and hunny themes: paper, hunny, line,
@@ -9,7 +12,17 @@ html, body { margin: 0; background: #000; }
 .sc-b { --ground: #000000; --well: #15161c; --rim: #3a3d4e; --white: #ffffff; --white-sh: #3a3d4e; --mute: #8a8ea0; --mute-sh: #22232b;
   --hp-paper: #fbf8f1; --hp-grey: #9a8f7c; --hp-hunny: #f4e8ca; --hp-line: #e0cfa4; --hp-rule: #e7e0d3; --hp-ink: #2a2015; --hp-accent: #b9621d; --hp-card: #ffffff;
   --belt: #22232b; --belt-hi: #3d3f4c; --belt-lo: #121318; --belt-rim: #34364a;
-  --honey: #f6c453; --honey-hi: #fde6a6; --honey-lo: #d08a1c; --honey-sh: #7a4b0c; --dim: rgba(0, 0, 0, 0.62); }
+  --honey: #f6c453; --honey-hi: #fde6a6; --honey-lo: #d08a1c; --honey-sh: #7a4b0c; --dim: rgba(0, 0, 0, 0.62);
+  --theirs: #47a6ff; --theirs-hi: #93caff;
+  /* the pop-ups (Marcos, 19 Dec: "add some love to our ui … all the tiny details, section breaks with style color not
+     white ui, radius on the black frames. Volumes, different textures"): a honey plate with volume, a darker head
+     dithering into it, dark wells for what's inside, dotted leaders on the labels */
+  --pp-ink: #2a1a08; --pp-body: #f6c453; --pp-dot: #eab546; --pp-hi: #fde6a6; --pp-lo: #c98a1f;
+  --pp-head: #d08a1c; --pp-head-hi: #e9a73a; --pp-title: #fff3d1; --pp-title-sh: #6b3f08;
+  --pp-label: #5a3608; --pp-rule: #b37a1c;
+  --pp-well: #1d1b22; --pp-well-sh: #0e0d12; --pp-well-hi: #34303c; --pp-text: #fff3d1; --pp-text-sh: #0e0d12; --pp-grey: #a59c8a;
+  /* the boards' steel frame: its band, lit and shaded, the vents and the chain cut in it, the double line round the well */
+  --fr: #282a36; --fr-hi: #444859; --fr-lo: #1a1b23; --fr-cut: #0c0d11; --fr-link: #5d6175; --fr-edge: #08080b; }
 
 .sc { background: var(--ground); color: var(--ink); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .sc-page { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
@@ -51,6 +64,7 @@ html, body { margin: 0; background: #000; }
 .sc-t-white { --tf: var(--white); --ts: var(--white-sh); }
 .sc-t-mute { --tf: var(--mute); --ts: var(--mute-sh); }
 .sc-t-honey { --tf: var(--honey); --ts: var(--honey-sh); }
+.sc-t-onred { --tf: var(--white); --ts: var(--red-lo); }
 .sc-t-key { --tf: var(--hp-ink); --ts: transparent; }
 .sc-t-head { --tf: var(--hp-ink); --ts: var(--hp-line); }
 .sc-t-accent { --tf: var(--hp-accent); --ts: var(--hp-hunny); }
@@ -60,47 +74,136 @@ html, body { margin: 0; background: #000; }
 /* play: the menu key, the time and the score on top; the warehouse's well, and the truck's under it; Cargo, Flip and
    Ship below */
 .sc-b { --key-shadow: var(--honey-sh);
-  --glow: rgba(246, 196, 83, 0.75); --red: #ff3b4e; --red-glow: rgba(255, 59, 78, 0.85); --seg: #e0e7f4; --seg-off: #3a3d4e; }
+  --glow: rgba(246, 196, 83, 0.75); --red: #ff3b4e; --red-lo: #a3172b; --red-glow: rgba(255, 59, 78, 0.85); --seg: #e0e7f4; --seg-off: #3a3d4e; }
 .sc-b .sc-hud { flex: none; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); padding: calc(var(--u) * 3) calc(var(--u) * 4) 0; }
-.sc-time { display: flex; }
-.sc-time.sc-low { animation: sc-blink 0.5s steps(1, end) infinite; }
+/* the clock: in a box that shows only for the last ten seconds, red with the figures white (no blink: the box says it) */
+.sc-time { display: flex; padding: calc(var(--u) * 2) calc(var(--u) * 3); --box-line: transparent; --box-fill: transparent; }
+.sc-time.sc-low { --box-line: var(--red-lo); --box-fill: var(--red); }
+.sc-clockcol { display: flex; flex-direction: column; align-items: center; gap: var(--u); }
 .sc-score { display: flex; flex-direction: column; align-items: flex-end; gap: var(--u); }
-@keyframes sc-blink { 50% { opacity: 0.35; } }
-.sc-b .sc-panel { --box-line: var(--rim); --box-fill: var(--well); padding: var(--u); }
-.sc-b .sc-bar { position: relative; height: calc(var(--u) * 20); padding: 0 calc(var(--u) * 4); }
-/* the two panels: the warehouse in front, the truck behind it, smaller and dimmed, standing whole above it (Marcos, 18
-   Dec: "The whole cargo should be visible from above"); Flip swaps them. Their places are set by menu.ts (--fy in
-   front, --by and --bs behind); the one going back fades out on its way and comes back behind the other, which grows
-   forward over it */
+.sc-b .sc-panel { --box-line: var(--rim); --box-fill: var(--well); padding: calc(var(--u) * 5); }
+/* the boards' frame (Marcos, 19 Dec: "Frames could have a little bit of detail like this, also from the game board"):
+   inside the rim a steel band two pixels wide, lit along its top and left, shaded on its right; vents cut in the top
+   rail, a chain running along the foot; inside the band a double line, lit then dark, round the well (.sc-well); a
+   honey clamp bolted over each side at mid-height (.sc-clamp). The corners round in stairs, each drawn from the one
+   outside it (menu.ts: --l1, --l2, --l3) */
+.sc-b .sc-panel::before { z-index: -3; box-shadow: inset 0 var(--u) 0 var(--fr-hi), inset var(--u) 0 0 var(--fr-hi), inset calc(var(--u) * -1) 0 0 var(--fr-lo);
+  background:
+    repeating-linear-gradient(90deg, var(--fr-cut) 0 calc(var(--u) * 2), transparent 0 calc(var(--u) * 4)) left calc(var(--u) * 10) top var(--u) / calc(var(--u) * 14) var(--u) no-repeat,
+    repeating-linear-gradient(90deg, var(--fr-cut) 0 calc(var(--u) * 2), transparent 0 calc(var(--u) * 4)) right calc(var(--u) * 8) top var(--u) / calc(var(--u) * 14) var(--u) no-repeat,
+    repeating-linear-gradient(90deg, var(--fr-link) 0 calc(var(--u) * 3), var(--fr-cut) 0 calc(var(--u) * 4)) left calc(var(--u) * 8) bottom var(--u) / calc(100% - var(--u) * 16) var(--u) no-repeat,
+    repeating-linear-gradient(90deg, var(--fr-lo) 0 calc(var(--u) * 3), var(--fr-cut) 0 calc(var(--u) * 4)) left calc(var(--u) * 8) bottom 0 / calc(100% - var(--u) * 16) var(--u) no-repeat,
+    var(--fr); }
+.sc-b .sc-panel::after { content: ""; position: absolute; inset: calc(var(--u) * 3); z-index: -2; background: var(--fr-hi); clip-path: var(--l1); pointer-events: none; }
+.sc-well { position: absolute; inset: calc(var(--u) * 4); z-index: -1; background: var(--fr-edge); clip-path: var(--l2); pointer-events: none; }
+.sc-well::before { content: ""; position: absolute; inset: var(--u); background: var(--well); clip-path: var(--l3); }
+.sc-clamp { position: absolute; top: calc(50% - var(--u) * 6); width: calc(var(--u) * 5); height: calc(var(--u) * 12); pointer-events: none;
+  background:
+    linear-gradient(var(--pp-ink), var(--pp-ink)) calc(var(--u) * 2) calc(var(--u) * 5) / var(--u) calc(var(--u) * 2) no-repeat,
+    linear-gradient(var(--honey-hi) 0 var(--u), var(--honey) 0 calc(100% - var(--u)), var(--honey-lo) 0) var(--u) var(--u) / calc(100% - var(--u) * 2) calc(100% - var(--u) * 2) no-repeat,
+    var(--honey-sh); }
+.sc-clamp-l { left: 0; }
+.sc-clamp-r { right: 0; transform: scaleX(-1); }
+.sc-b .sc-bar { position: relative; height: calc(var(--u) * 22); padding: 0 calc(var(--u) * 4); }
+/* the two panels: the warehouse, and the truck over it, smaller, standing whole above it (Marcos, 18 Dec: "The whole
+   cargo should be visible from above"), both in the middle. Flip swaps their places and sizes neither (Marcos, 19 Dec:
+   "on flip the boards keep their size"; then "flip flips the truck with the warehouse, what happened here?"): the
+   truck comes down to the front, the warehouse goes up behind, in steps, still in play; unflipped, the truck dims. Their
+   places are set by menu.ts (--fy, --by, --bs; flipped, --fy2, --by2) */
 .sc-stage { position: relative; }
-.sc-stage > .sc-panel { position: absolute; left: 50%; top: 0; transform-origin: 50% 0;
-  transition: transform 0.32s steps(8, end), filter 0.32s steps(4, end); }
-.sc-wh, .sc-flipped .sc-truck { z-index: 2; transform: translate(-50%, var(--fy, 0)); filter: none; pointer-events: auto; }
-.sc-truck, .sc-flipped .sc-wh { z-index: 1; transform: translate(-50%, var(--by, 0)) scale(var(--bs, 0.8)); filter: brightness(0.7); pointer-events: none; }
-.sc-recede { animation: sc-recede 0.32s steps(8, end); }
-@keyframes sc-recede { 0% { opacity: 1; } 40% { opacity: 0; } 60% { opacity: 0; } 100% { opacity: 1; } }
-.sc-b .sc-truck { display: flex; gap: calc(var(--u) * 3); padding: var(--u) calc(var(--u) * 3) var(--u) var(--u); }
+.sc-stage > .sc-panel { position: absolute; left: 50%; top: 0; width: max-content; transform-origin: 50% 0; transition: filter 0.24s steps(4, end), transform 0.36s steps(9, end); }
+.sc-wh { z-index: 2; transform: translate(-50%, var(--fy, 0)); filter: none; pointer-events: auto; }
+/* (the truck placed by left and top, scaled about its top middle, so a shrink in Flip draws in on its middle: Marcos,
+   19 Dec, "Why the trucks shrinks into one side? Center dude") */
+.sc-stage > .sc-truck { z-index: 1; left: calc(50% + var(--bl, 0px)); top: var(--by, 0); transform: scale(var(--bs, 0.75)); filter: brightness(0.7); pointer-events: none;
+  transition: filter 0.24s steps(4, end), transform 0.36s steps(9, end), left 0.36s steps(9, end); }
+.sc-stage.sc-flipped > .sc-truck { z-index: 2; filter: none; pointer-events: auto; top: var(--by2, var(--by, 0)); }
+/* flipped, the warehouse stays in play, so lit and taking touches (Marcos, 20 Dec: "Flipping should still allow me to
+   play on the warehouse"); only the truck, out of hand, dims */
+.sc-flipped .sc-wh { z-index: 1; filter: none; pointer-events: auto; transform: translate(-50%, var(--fy2, var(--fy, 0))); }
+/* the truck's gauge is part of its frame (Marcos, 19 Dec: "the loading bar on the right doesn't feel like part of the
+   same gizmo truck"): the well and its double line hold only the bed; the gauge is a channel cut in the steel beside
+   it, as wide a band of steel round it as the clamp's */
+.sc-b .sc-truck { display: flex; gap: calc(var(--u) * 4); }
+.sc-b .sc-truck::after { right: calc(var(--u) * 13); }
+.sc-truck .sc-well { right: calc(var(--u) * 14); }
 /* the truck's bed: an empty socket at every free place, its loads over them */
 .sc-bed { position: relative; }
 .sc-sock { position: absolute; background: var(--belt-lo); box-shadow: inset 0 0 0 var(--u) var(--belt); }
-.sc-load { position: absolute; transform-origin: 50% 100%; }
+.sc-load { position: absolute; z-index: 2; transform-origin: 50% 100%; }
+/* a cubo in the finger (./truck.ts): over the rest, a white frame where it would land; let go, it slides there in steps */
+.sc-flipped .sc-bed { touch-action: none; }
+.sc-load.sc-lift { z-index: 4; filter: brightness(1.15); }
+.sc-load.sc-settle { transition: transform 0.2s steps(5, end); }
+.sc-aim { position: absolute; z-index: 3; box-sizing: border-box; box-shadow: inset 0 0 0 var(--u) var(--white); pointer-events: none; }
+/* a stencil: a box of a colour drawn in the bed, a cubo of that colour and size to go in it; its edge in the colour,
+   its inside a wash of it; filled, it hides under its cubo */
+.sc-sten { position: absolute; z-index: 1; box-sizing: border-box; background: color-mix(in srgb, var(--sten) 28%, transparent);
+  box-shadow: inset 0 0 0 var(--u) var(--sten); animation: sc-sten 1.2s steps(1, end) infinite; }
+@keyframes sc-sten { 50% { background: color-mix(in srgb, var(--sten) 40%, transparent); } }
+.sc-sten.sc-done { visibility: hidden; animation: none; }
+.sc-level { display: flex; align-items: center; gap: calc(var(--u) * 2); }
+/* the order slip: a tray of the truck's own steel bolted to its left side on two posts, honey clamps top and foot; in
+   it a belt three places tall, rolling down, and on it the very packages the truck wants, one of each colour (one from
+   truck 6, two from 11, three from 16). A colour in, the belt rolls down till its package drops out of the foot; the
+   others ride along, and one that passes the foot comes round from the top (a loop of four places, the fourth out of
+   sight). With all in, the tray folds back into the truck's side. The gauge on the right, the slip on the left
+   (Marcos, 19 Dec: "When it is needed make ui gear grow here", "The dot has to be the real package color, and then it
+   goes away after the color gets put in. I don't like the design it feels like and afterthougth", "Do the checklist
+   package but on the left side, vertical", "the quota let's make it the size where it holds three, and have the
+   conveyor belt behind it, once the color gets added the conveyor rolls down to make it go away from there (if there
+   are more they all go down and from above appear again the ones that haven't been fulfilled"). menu.ts sets its right
+   edge at the truck's side and its middle at the truck's, and scales it as the truck is. Its steel and belt dim with
+   the truck (--dim), its packages never. */
+.sc-slip { position: absolute; left: var(--sx, 0); top: var(--sy, 0); z-index: 0; translate: -100% -50%; scale: var(--ss, 1); transform-origin: 100% 50%;
+  --dim: 0.7; pointer-events: none; transition: top 0.36s steps(9, end), left 0.36s steps(9, end), opacity 0.12s steps(2, end); }
+.sc-stage.sc-flipped > .sc-slip { top: var(--sy2, var(--sy, 0)); z-index: 1; --dim: 1; }
+.sc-stage.sc-swapping > .sc-slip { opacity: 0; transition: none; }
+.sc-gear { position: relative; padding-right: calc(var(--u) * 5); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.2s steps(5, end); }
+.sc-asks > .sc-slip > .sc-gear { transform: none; transition: transform 0.3s steps(7, end) 0.15s; }
+.sc-matching .sc-slip, .sc-asyncing .sc-slip, .sc-touring .sc-slip { display: none; }
+.sc-post { position: absolute; right: 0; width: calc(var(--u) * 6); height: calc(var(--u) * 4); background: var(--fr); filter: brightness(var(--dim));
+  box-shadow: inset 0 var(--u) 0 var(--fr-hi), inset 0 calc(var(--u) * -1) 0 var(--fr-lo); }
+.sc-post::after { content: ""; position: absolute; left: calc(var(--u) * 2); top: var(--u); width: var(--u); height: calc(var(--u) * 2); background: var(--honey); box-shadow: var(--u) 0 0 var(--honey-lo); }
+.sc-post-t { top: calc(var(--u) * 7); }
+.sc-post-b { bottom: calc(var(--u) * 7); }
+.sc-gclamp { position: absolute; left: calc((100% - var(--u) * 5) / 2 - var(--u) * 5); width: calc(var(--u) * 10); height: calc(var(--u) * 3); filter: brightness(var(--dim));
+  background: linear-gradient(90deg, var(--honey-hi) 0 var(--u), var(--honey) 0 calc(100% - var(--u)), var(--honey-lo) 0); box-shadow: 0 0 0 var(--u) var(--honey-sh); }
+.sc-gclamp-t { top: calc(var(--u) * -2); }
+.sc-gclamp-b { bottom: calc(var(--u) * -2); }
+.sc-tray { position: relative; isolation: isolate; padding: calc(var(--u) * 4); clip-path: polygon(0 calc(var(--u) * 2), var(--u) calc(var(--u) * 2), var(--u) var(--u), calc(var(--u) * 2) var(--u), calc(var(--u) * 2) 0, calc(100% - calc(var(--u) * 2)) 0, calc(100% - calc(var(--u) * 2)) var(--u), calc(100% - var(--u)) var(--u), calc(100% - var(--u)) calc(var(--u) * 2), 100% calc(var(--u) * 2), 100% calc(100% - calc(var(--u) * 2)), calc(100% - var(--u)) calc(100% - calc(var(--u) * 2)), calc(100% - var(--u)) calc(100% - var(--u)), calc(100% - calc(var(--u) * 2)) calc(100% - var(--u)), calc(100% - calc(var(--u) * 2)) 100%, calc(var(--u) * 2) 100%, calc(var(--u) * 2) calc(100% - var(--u)), var(--u) calc(100% - var(--u)), var(--u) calc(100% - calc(var(--u) * 2)), 0 calc(100% - calc(var(--u) * 2))); }
+.sc-tray::before { content: ""; position: absolute; inset: 0; z-index: -1; filter: brightness(var(--dim));
+  box-shadow: inset 0 var(--u) 0 var(--fr-hi), inset var(--u) 0 0 var(--fr-hi), inset calc(var(--u) * -1) 0 0 var(--fr-lo), inset 0 calc(var(--u) * -1) 0 var(--fr-lo);
+  background: linear-gradient(var(--fr-edge), var(--fr-edge)) calc(var(--u) * 3) calc(var(--u) * 3) / calc(100% - var(--u) * 6) calc(100% - var(--u) * 6) no-repeat, var(--fr); }
+/* the belt the packages ride, three places tall, rolling down (its arrows the warehouse belts', turned down) */
+.sc-order { position: relative; display: block; width: calc(var(--u) * 20); height: calc(var(--u) * 60); overflow: hidden; background-color: var(--belt);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2020%209'%20shape-rendering='crispEdges'%3E%3Crect%20x='4'%20y='2'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='13'%20y='2'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='4'%20y='3'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='12'%20y='3'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='5'%20y='4'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='11'%20y='4'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='6'%20y='5'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='10'%20y='5'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='7'%20y='6'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='8'%20y='7'%20width='1'%20height='1'%20fill='%236a6f86'/%3E%3Crect%20x='6'%20y='2'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='15'%20y='2'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='7'%20y='3'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='15'%20y='3'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='8'%20y='4'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='14'%20y='4'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='9'%20y='5'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='13'%20y='5'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='12'%20y='6'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='11'%20y='7'%20width='1'%20height='1'%20fill='%23121318'/%3E%3Crect%20x='5'%20y='2'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='14'%20y='2'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='5'%20y='3'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='6'%20y='3'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='13'%20y='3'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='14'%20y='3'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='6'%20y='4'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='7'%20y='4'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='12'%20y='4'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='13'%20y='4'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='7'%20y='5'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='8'%20y='5'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='11'%20y='5'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='12'%20y='5'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='8'%20y='6'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='9'%20y='6'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='10'%20y='6'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='11'%20y='6'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='9'%20y='7'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3Crect%20x='10'%20y='7'%20width='1'%20height='1'%20fill='%234a4e62'/%3E%3C/svg%3E");
+  background-size: calc(var(--u) * 20) calc(var(--u) * 9); background-position: 0 var(--roll, 0px);
+  box-shadow: inset var(--u) 0 0 var(--belt-rim), inset calc(var(--u) * -1) 0 0 var(--belt-lo); }
+.sc-order::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: #000; opacity: calc(1 - var(--dim)); }
+.sc-chip { position: absolute; left: calc(var(--u) * 2); top: var(--u); width: calc(var(--u) * 16); height: calc(var(--u) * 18); z-index: 1; transform: translateY(calc(var(--slot, 0) * var(--u) * 20)); }
+.sc-chip svg { display: block; width: calc(var(--u) * 16); height: calc(var(--u) * 18); }
 .sc-load svg { display: block; width: 100%; height: 100%; }
 .sc-pop-in { animation: sc-pop-in 0.36s steps(6, end); }
 .sc-drop { animation: sc-drop 0.42s steps(7, end); }
 .sc-away { transition: transform 0.4s steps(8, end), opacity 0.4s steps(4, end); transform: translateX(calc(var(--u) * 60)); opacity: 0; }
 @keyframes sc-pop-in { 0% { transform: scale(0.3); } 70% { transform: scale(1.08); } 100% { transform: none; } }
 @keyframes sc-drop { 0% { transform: translateY(calc(var(--u) * -30)); opacity: 0; } 60% { transform: translateY(calc(var(--u) * 2)); opacity: 1; } 100% { transform: none; } }
-/* the gauge: ten segments in an outline, lit from the foot up, the empty ones dotted; full, it shines */
-.sc-gauge { flex: none; width: calc(var(--u) * 8); display: flex; flex-direction: column; gap: var(--u); padding: var(--u); box-sizing: border-box;
-  box-shadow: inset 0 0 0 var(--u) var(--seg); }
-.sc-seg { flex: 1; display: block; margin: 0 var(--u);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3Crect width='1' height='1' fill='%235a5e72'/%3E%3C/svg%3E") 0 0 / calc(var(--u) * 2) calc(var(--u) * 2); }
+/* the gauge: a channel sunk in the truck's steel (shaded along its top and left, lit along its foot and right), ten
+   segments in it lit from the foot up, the empty ones dark slots; full, it shines */
+.sc-gauge { flex: none; width: calc(var(--u) * 6); display: flex; flex-direction: column; gap: var(--u); padding: var(--u); box-sizing: border-box;
+  background: var(--fr-cut); box-shadow: inset var(--u) var(--u) 0 var(--fr-edge), inset calc(var(--u) * -1) calc(var(--u) * -1) 0 var(--fr-hi); }
+.sc-seg { flex: 1; display: block; background: var(--fr-lo); }
 .sc-seg.sc-on { background: var(--seg); }
 .sc-gauge.sc-full { animation: sc-shine 0.8s steps(2, end) infinite; }
 .sc-gauge.sc-full .sc-seg.sc-on { background: var(--honey); }
 @keyframes sc-shine { 50% { filter: drop-shadow(0 0 calc(var(--u) * 2) var(--glow)); } }
-/* the foot's keys: lamps, dark when off and lit, glowing, when on; Ship shines when the truck is full */
-.sc-b .sc-bar .sc-keyw .sc-key { padding: calc(var(--u) * 4) calc(var(--u) * 5) calc(var(--u) * 5); }
+/* the foot's keys: lamps, dark when off and lit, glowing, when on; Ship's glow comes and goes when the truck is full */
+.sc-b .sc-bar .sc-keyw .sc-key { padding: calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 6); }
+/* (a tad bigger, the word clear of the corner the frame rounds: Marcos, 19 Dec, "cargo and ship buttons a tad bigger so
+   the words can breath") */
+.sc-b .sc-bar .sc-key-l .sc-key { padding-left: calc(var(--u) * 9); }
+.sc-b .sc-bar .sc-key-r .sc-key { padding-right: calc(var(--u) * 9); }
 /* off, a lamp is a plain honey key; on, and Ship ready, it glows as a lit cubo does (Marcos, 18 Dec: "the current
    highlight style it the standard style (minus the glow), and the pressed state should copy what we develop for the
    cubos"): its outline honey, its fill a rounded block of light dithered out to a honey tint at the rim, three rings
@@ -110,15 +213,28 @@ html, body { margin: 0; background: #000; }
 .sc-lamp.sc-on .sc-key::before, .sc-bar.sc-ready .sc-ship.sc-lamp .sc-key::before { background: var(--glow-fill) 0 0 / 100% 100%; }
 .sc-lamp.sc-on::after, .sc-bar.sc-ready .sc-ship.sc-lamp::after { content: ""; position: absolute; z-index: -1; pointer-events: none;
   inset: calc(var(--u) * -3); background: var(--glow-rings) 0 0 / 100% 100%; animation: sc-glow 1.2s steps(1, end) infinite; }
-.sc-lamp.sc-shine { animation: sc-shine 0.8s steps(2, end) infinite; }
 /* Ship's slide: the key stretches left along a track laid over the other keys; ready from half way */
 .sc-slot { position: relative; display: block; height: 100%; }
 .sc-slot .sc-ship { position: absolute; right: 0; top: 50%; translate: 0 -50%; z-index: 2; }
+/* the slider's finger always lands on the key itself, never on its words: SKIP's words are swapped for the key's under
+   a finger, and iOS cancels a touch whose target leaves (Marcos, 19 Dec: "Skip is getting pressed … not allowing me to
+   slide"); and the key takes every touch, so no pan claims the slide */
+.sc-slot .sc-ship .sc-key { touch-action: none; }
+.sc-slot .sc-ship .sc-key * { pointer-events: none; }
 .sc-b .sc-slot .sc-ship .sc-key { width: 100%; box-sizing: border-box; justify-content: flex-end; }
-.sc-track { position: absolute; z-index: 1; left: calc(var(--u) * 4); right: calc(var(--u) * 4); top: 50%; translate: 0 -50%;
+.sc-track { position: absolute; z-index: 1; left: calc(var(--u) * 4); /* menu.ts sets it at Flip */ right: calc(var(--u) * 4); top: 50%; translate: 0 -50%;
   height: calc(var(--u) * 17); --box-line: var(--rim); --box-fill: var(--well); display: flex; align-items: center; padding-left: calc(var(--u) * 5);
   opacity: 0; pointer-events: none; transition: opacity 0.12s steps(3, end); }
 .sc-armed .sc-track { opacity: 1; }
+/* Flip with the truck empty: its frame blinks honey and a note says why, over it, then goes */
+.sc-truck.sc-want { animation: sc-want 0.9s steps(1, end); }
+@keyframes sc-want { 0%, 34%, 68% { --box-line: var(--honey); } 17%, 51%, 85% { --box-line: var(--rim); } }
+/* (four pixels between the lines: a Spanish capital's accent rises three over its line, and keeps one of air: font.ts) */
+.sc-say { position: absolute; z-index: 6; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 4) calc(var(--u) * 5); --box-line: var(--honey); --box-fill: var(--well); pointer-events: none;
+  animation: sc-say-in 0.2s steps(3, end); }
+.sc-say.sc-out { opacity: 0; transition: opacity 0.2s steps(3, end); }
+@keyframes sc-say-in { 0% { scale: 0.6; } 66% { scale: 1.08; } 100% { scale: 1; } }
 /* Cargo on: the cubos that fit glowing (./skins.ts draws the glow; it breathes here), the ones that don't flashing red; one tapped that won't go shakes */
 .sc-lit .sc-glow { animation: sc-glow 1.2s steps(1, end) infinite; }
 @keyframes sc-glow { 50% { opacity: 0.65; } }
@@ -147,6 +263,9 @@ html, body { margin: 0; background: #000; }
 .sc-hk .sc-key::before { background: linear-gradient(var(--honey-hi) 0 var(--u), var(--honey) var(--u) calc(100% - var(--u) * 2), var(--honey-lo) calc(100% - var(--u) * 2)); }
 .sc-hk.sc-dim .sc-key::before { background: linear-gradient(var(--hp-card) 0 var(--u), var(--hp-paper) var(--u) calc(100% - var(--u) * 2), var(--hp-line) calc(100% - var(--u) * 2)); }
 .sc-hk.sc-dim .sc-key .sc-tx { opacity: 0.45; }
+/* (in a dark well, a key that's off is a dark one, not a white one) */
+.sc-card .sc-hk.sc-dim .sc-key::before { background: linear-gradient(var(--pp-grey) 0 var(--u), var(--pp-well-hi) var(--u) calc(100% - var(--u) * 2), var(--pp-well-sh) calc(100% - var(--u) * 2)); }
+.sc-card .sc-hk.sc-dim .sc-key .sc-tx { --tf: var(--pp-grey); opacity: 1; }
 .sc-b .sc-keyw .sc-key { padding: calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * 4); }
 
 /* the title screen: on black, over the play */
@@ -167,12 +286,23 @@ html, body { margin: 0; background: #000; }
 .sc-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .sc-layer.sc-up { pointer-events: auto; }
 .sc-back { position: absolute; inset: 0; background: var(--dim); }
-.sc-pop { position: absolute; left: 0; top: 0; --box-line: var(--hp-ink); --box-fill: var(--hp-paper); touch-action: none; }
-.sc-pop-in { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: var(--u); clip-path: var(--in); }
-.sc-pop-head { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 4);
-  background: var(--hp-hunny); border-bottom: var(--u) solid var(--hp-line); }
+.sc-pop { position: absolute; left: 0; top: 0; --box-line: var(--pp-ink); --box-fill: var(--pp-body); touch-action: none; }
+/* the plate: honey, a sparse pixel grain on it, lit along its top and left, shaded along its right and its foot */
+.sc-pop-in { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: var(--u); clip-path: var(--in);
+  background:
+    conic-gradient(at var(--u) var(--u), transparent 75%, var(--pp-dot) 0) 0 0 / calc(var(--u) * 4) calc(var(--u) * 4),
+    conic-gradient(at var(--u) var(--u), transparent 75%, var(--pp-dot) 0) calc(var(--u) * 2) calc(var(--u) * 2) / calc(var(--u) * 4) calc(var(--u) * 4),
+    var(--pp-body);
+  box-shadow: inset var(--u) 0 0 var(--pp-hi), inset calc(var(--u) * -1) 0 0 var(--pp-lo), inset 0 calc(var(--u) * -2) 0 var(--pp-lo); }
+/* its head: a darker band, lit along its top, its foot dithering down into the plate a pixel at a time */
+.sc-pop-head { position: relative; display: flex; align-items: center; justify-content: space-between;
+  padding: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 4); margin-bottom: calc(var(--u) * 2);
+  background: var(--pp-head); box-shadow: inset 0 var(--u) 0 var(--pp-head-hi); }
+.sc-pop-head::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(var(--u) * 2);
+  background: repeating-conic-gradient(var(--pp-head) 0 25%, transparent 0 50%) 0 0 / calc(var(--u) * 2) calc(var(--u) * 2); }
+.sc-pop .sc-pop-head .sc-t-head { --tf: var(--pp-title); --ts: var(--pp-title-sh); }
 .sc-pop-head .sc-keyw .sc-key { padding: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3); }
-.sc-pop-body { display: flex; flex-direction: column; gap: calc(var(--u) * 3); padding: calc(var(--u) * 4); }
+.sc-pop-body { display: flex; flex-direction: column; gap: calc(var(--u) * 4); padding: calc(var(--u) * 5); }
 /* a pop-up longer than the screen (the list of changes) scrolls inside its body */
 .sc-pop-body.sc-pop-scroll { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; box-sizing: border-box; }
 .sc-pop-scroll > * { flex: none; }
@@ -180,8 +310,196 @@ html, body { margin: 0; background: #000; }
 /* the version, quiet at the title's foot */
 .sc-ver { position: absolute; right: calc(var(--u) * 8); bottom: calc(var(--u) * 8 + env(safe-area-inset-bottom)); border: 0; padding: calc(var(--u) * 2);
   background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.sc-card { --box-line: var(--hp-ink); --box-fill: var(--hp-card); display: flex; flex-direction: column; gap: calc(var(--u) * 3); padding: calc(var(--u) * 4); }
+/* a card: a dark well sunk in the plate, its corners round in stairs (menu.ts, harmonics), shaded along its top and
+   left inside, a glint along its foot; what's written in it is light */
+.sc-card { --box-line: var(--pp-ink); --box-fill: var(--pp-well); display: flex; flex-direction: column; gap: calc(var(--u) * 5); padding: calc(var(--u) * 5); }
+.sc-card::before { box-shadow: inset var(--u) var(--u) 0 var(--pp-well-sh), inset 0 calc(var(--u) * -1) 0 var(--pp-well-hi); }
+/* and a fine line drawn round inside it, two pixels in, its corners from the card's (Marcos, 19 Dec: "the details for
+   the frames on the ui are for inner frames not for the borders … I don't want the ui to feel that mechanical") */
+.sc-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--pp-well-hi); clip-path: var(--ring); pointer-events: none; }
+.sc-pop .sc-card .sc-t-ink, .sc-pop .sc-card .sc-t-head { --tf: var(--pp-text); --ts: var(--pp-text-sh); }
+.sc-pop .sc-card .sc-t-grey { --tf: var(--pp-grey); --ts: transparent; }
+.sc-pop .sc-card .sc-t-accent { --tf: var(--honey); --ts: var(--pp-text-sh); }
+/* a label: dark brown on the plate, a dotted leader running from it to what it names, or to the edge */
+.sc-pop .sc-t-accent { --tf: var(--pp-label); --ts: var(--pp-hi); }
+.sc-pop .sc-t-ink, .sc-pop .sc-t-head { --tf: var(--pp-ink); --ts: var(--pp-hi); }
+.sc-sec { flex: 1; display: flex; align-items: center; gap: calc(var(--u) * 2); min-width: 0; }
+.sc-sec > i { flex: 1; height: var(--u); min-width: calc(var(--u) * 4);
+  background: repeating-linear-gradient(90deg, var(--pp-rule) 0 var(--u), transparent var(--u) calc(var(--u) * 2)); }
+.sc-card .sc-sec > i { background: repeating-linear-gradient(90deg, var(--pp-well-hi) 0 var(--u), transparent var(--u) calc(var(--u) * 2)); }
 .sc-row { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); }
 .sc-toggle { display: flex; flex: none; gap: calc(var(--u) * 2); }
+.sc-card > .sc-toggle { justify-content: flex-end; }
 .sc-b .sc-tog .sc-key { padding: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3); }
+/* On/Off: one key, one of the game's blocks, its word on its front; pressed, it sinks a pixel as a key does */
+.sc-blk { flex: none; }
+.sc-blk::before { display: none; }
+.sc-b .sc-blk .sc-key { position: relative; padding: 0; background: none; }
+.sc-blk-art { display: block; width: calc(var(--u) * 28); height: calc(var(--u) * 18); }
+.sc-blk-art svg { display: block; width: 100%; height: 100%; }
+.sc-blk-word { position: absolute; left: 0; right: 0; top: calc(var(--u) * 5); bottom: calc(var(--u) * 2); display: flex; align-items: center; justify-content: center; }
+.sc-pop .sc-blk .sc-tx { --tf: var(--pp-ink); --ts: transparent; }
+.sc-pop .sc-blk:not(.sc-on) .sc-tx { --tf: var(--pp-grey); }
 .sc-wide, .sc-wide .sc-key { display: flex; width: 100%; }
+/* the menus' keys blown up (Marcos, 18 Dec: "the height bigger buttons … same design but a bit more margin, and blown up
+   the buttons"): tall, their words in the big letters */
+.sc-b .sc-wide .sc-key { padding: calc(var(--u) * 8) calc(var(--u) * 6) calc(var(--u) * 9); justify-content: center; }
+
+/* ---- the tutorial (tower.ts, menu.ts): its words over the bar's middle, the bar's own pieces hidden under them; a key
+   that isn't the step's dimmed; the key that calls the finger glowing, coming and going */
+.sc-b .sc-hud { position: relative; }
+.sc-coach { position: absolute; z-index: 3; left: 0; right: 0; transform: translateY(-100%); display: none; justify-content: center; pointer-events: none; }
+.sc-touring .sc-coach { display: flex; }
+.sc-touring .sc-hud > :not(.sc-coach) { visibility: hidden; }
+.sc-touring .sc-truck, .sc-touring .sc-cubok, .sc-touring .sc-gone { visibility: hidden; }
+/* the tutorial's foot: SKIP in words, no key round them; a key arriving pops in */
+.sc-ship.sc-plain::before, .sc-ship.sc-plain::after, .sc-ship.sc-plain .sc-key::before { display: none; }
+.sc-b .sc-slot .sc-ship.sc-plain .sc-key { background: none; clip-path: none; justify-content: flex-end; }
+.sc-popin { animation: sc-popin 0.3s steps(5, end); }
+@keyframes sc-popin { 0% { scale: 0.4; } 60% { scale: 1.12; } 100% { scale: 1; } }
+.sc-touring .sc-wh { transform: translate(-50%, var(--ty, var(--fy, 0))); }
+.sc-coach-in { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); animation: sc-say-in 0.2s steps(3, end); }
+.sc-coach.sc-nudge { animation: sc-nope 0.12s steps(2, end) 3; }
+.sc-bar .sc-keyw.sc-off { opacity: 0.4; }
+/* (and Ship with the truck full, the same light, till the slide lights it for good: Marcos, 20 Dec) */
+.sc-lamp.sc-beckon .sc-key::after, .sc-bar:not(.sc-ready) .sc-ship.sc-full .sc-key::after { content: ""; position: absolute; inset: var(--u); z-index: -1; clip-path: var(--in); pointer-events: none;
+  background: var(--glow-fill) 0 0 / 100% 100%; animation: sc-come 1.6s steps(8, end) infinite; }
+.sc-lamp.sc-beckon::after, .sc-bar:not(.sc-ready) .sc-ship.sc-full::after { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: calc(var(--u) * -3);
+  background: var(--glow-rings) 0 0 / 100% 100%; animation: sc-come 1.6s steps(8, end) infinite; }
+@keyframes sc-come { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* (and its outline turns honey while the light is past half, so at its height it is the lamp lit, the same key, not a
+   lighter one with a dark line: Marcos, 20 Dec, "This glows are different") */
+.sc-lamp.sc-beckon .sc-key, .sc-bar:not(.sc-ready) .sc-ship.sc-full .sc-key { animation: sc-come-line 1.6s linear infinite; }
+@keyframes sc-come-line { 0%, 24.9% { --box-line: var(--hp-ink); } 25%, 74.9% { --box-line: var(--honey); } 75%, 100% { --box-line: var(--hp-ink); } }
+/* how it ends: the page folds down to a line about its middle, brightening; a white line runs in to nothing; on the
+   black, GOOD LUCK */
+.sc-luck { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; animation: sc-say-in 0.2s steps(3, end); }
+
+/* ---- Flip, a cubo (menu.ts, cuboKey): the game's 1 x 2 cubo at the game's pixel, no key round it; with the truck in
+   front it is upside down, turning there and back on the panels' own steps; pressed, it sinks a pixel as a key does */
+.sc-cubok::before { display: none; }
+.sc-b .sc-bar .sc-cubok .sc-key { padding: var(--u); background: none; }
+.sc-cubok-art { display: block; width: calc(var(--u) * 34); height: calc(var(--u) * 18); transition: transform 0.32s steps(8, end); }
+.sc-cubok-art svg { display: block; width: 100%; height: 100%; }
+.sc-cubok.sc-on .sc-cubok-art { transform: rotate(180deg); }
+/* the title coming on after GOOD LUCK: the tutorial's going off, backwards */
+.sc-tvline, .sc-tvedge { position: absolute; z-index: 8; height: var(--u); background: var(--white); pointer-events: none; }
+.sc-tvedge { left: 0; right: 0; opacity: 0.85; }
+
+/* ---- two players (menu.ts, tower.ts). A Match: no truck, no driver, no clock or score; the warehouse in the middle;
+   Merge and Ship at the foot; the bar of how full each side is under the warehouse. Async: no truck; the clock and the
+   score; Done at the foot. */
+.sc-mkey, .sc-akey { display: none !important; }
+.sc-matching .sc-truck, .sc-asyncing .sc-truck { visibility: hidden; }
+.sc-matching .sc-wh, .sc-asyncing .sc-wh { transform: translate(-50%, var(--ty, var(--fy, 0))); }
+.sc-matching .sc-bar > :not(.sc-mkey), .sc-asyncing .sc-bar > :not(.sc-akey) { display: none !important; }
+.sc-matching .sc-bar > .sc-mkey, .sc-asyncing .sc-bar > .sc-akey { display: inline-flex !important; }
+.sc-asyncing .sc-bar { justify-content: flex-end; }
+.sc-matching .sc-score { visibility: hidden; }
+.sc-tug { display: none; position: absolute; z-index: 3; left: calc(var(--u) * 8); right: calc(var(--u) * 8); bottom: calc(var(--u) * 3); height: calc(var(--u) * 7); --box-line: var(--rim); --box-fill: var(--well); }
+.sc-matching .sc-tug { display: block; }
+.sc-tug-mine, .sc-tug-theirs { position: absolute; top: var(--u); bottom: var(--u); width: 0; transition: width 0.3s steps(6, end); }
+.sc-tug-mine { left: var(--u); background: linear-gradient(var(--honey-hi) 0 var(--u), var(--honey) var(--u)); }
+.sc-tug-theirs { right: var(--u); background: linear-gradient(var(--theirs-hi) 0 var(--u), var(--theirs) var(--u)); }
+.sc-tug-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* about to lose: my side blips lit, two beats on, two off, as a cubo glows */
+.sc-tug.sc-danger .sc-tug-mine { animation: sc-blip 0.8s steps(1, end) infinite; }
+@keyframes sc-blip { 0%, 49% { filter: brightness(1.45) saturate(1.2); box-shadow: 0 0 0 var(--u) rgba(253, 230, 166, 0.7); } 50%, 100% { filter: none; box-shadow: none; } }
+/* a merge: the cubo it crashes into braces; a white flash its size, a ring running out, pixels flying; the well jolts
+   as cubos land */
+.sc-brace { animation: sc-nope 0.3s steps(6, end); }
+.sc-flash, .sc-ring, .sc-shard { position: absolute; z-index: 6; pointer-events: none; }
+.sc-flash { background: #fff; animation: sc-flash 0.3s steps(4, end) forwards; }
+@keyframes sc-flash { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.35; } }
+.sc-ring { box-sizing: border-box; border: var(--u) solid #fff; animation: sc-ring 0.45s steps(6, end) forwards; }
+@keyframes sc-ring { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 2.2; } }
+.sc-shard { animation: sc-shard 0.58s steps(7, end) forwards; }
+@keyframes sc-shard { from { opacity: 1; } 70% { opacity: 1; } to { translate: var(--dx) var(--dy); scale: 0.3; opacity: 0; } }
+.sc-quake { animation: sc-quake 0.24s steps(4, end); }
+@keyframes sc-quake { 25% { translate: 0 calc(var(--u) * 2); } 50% { translate: 0 calc(var(--u) * -1); } 75% { translate: 0 var(--u); } }
+
+/* the pairing pop-up: the code (or the camera, the code turned over), a line of words, Flip's cubo and the photos cube */
+.sc-cubok .sc-key { background: none; padding: var(--u); }
+.sc-qrc { position: relative; margin: 0 auto; padding: calc(var(--u) * 2); background: var(--well); clip-path: var(--out); touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.sc-qrc.sc-qturn { animation: sc-qturn 0.32s steps(8, end); }
+@keyframes sc-qturn { 50% { transform: scaleY(0); } }
+.sc-qart, .sc-qart svg { display: block; width: 100%; height: 100%; }
+.sc-qcam { position: absolute; inset: 0; background: #000; overflow: hidden; }
+.sc-qcam[hidden], .sc-qart[hidden] { display: none; }
+.sc-qcam video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sc-qfinder { position: absolute; inset: 12%; border: var(--u) solid rgba(255, 255, 255, 0.85); pointer-events: none; }
+.sc-qsay { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 3); }
+/* the pairing's cubo beckons until it first flips: it tips toward its turn and springs back, in pixel steps */
+.sc-cubok-art.sc-tease { animation: sc-tease 0.7s steps(12, end); }
+@keyframes sc-tease { 0% { rotate: 0deg; } 30% { rotate: 50deg; } 52% { rotate: -14deg; } 72% { rotate: 6deg; } 100% { rotate: 0deg; } }
+.sc-qfoot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; margin-top: calc(var(--u) * 3); }
+.sc-photo { visibility: hidden; width: calc(var(--u) * 16); height: calc(var(--u) * 18); padding: 0; background: none; border: 0; cursor: pointer; }
+.sc-photo.sc-shown, .sc-photo.sc-going { visibility: visible; animation: sc-spin-up 0.62s linear both; }
+.sc-photo.sc-going { animation-name: sc-spin-down; animation-duration: 0.42s; pointer-events: none; }
+/* a spring: up from nothing turning a half turn, past its size and a hair past square, settling back */
+@keyframes sc-spin-up {
+  0% { scale: 0; rotate: -180deg; } 35% { scale: 1.18; rotate: 14deg; } 55% { scale: 0.94; rotate: -6deg; }
+  75% { scale: 1.03; rotate: 2deg; } 100% { scale: 1; rotate: 0deg; } }
+@keyframes sc-spin-down { 0% { scale: 1; rotate: 0deg; } 30% { scale: 1.12; rotate: -10deg; } 100% { scale: 0; rotate: 180deg; } }
+.sc-photo svg { display: block; width: 100%; height: 100%; }
+.sc-qlist { display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
+.sc-qstat, .sc-qkey { display: inline-flex; align-items: center; }
+
+/* ---- the loading screen (lib/sr-cubo/loader.ts), in pixels, four of the screen's to one of its own: on black, below
+   the middle, a warehouse belt across the whole screen, the packages riding it left to right a step at a time (Marcos,
+   19 Dec: "Lower the elements. Can we go a bit more interesting. But new idea, No loading just the packages moving from
+   left to right, no sr. Cubo"). It wears .sc-b, so the game's own tokens; everything moves in steps. */
+.sc-ld { position: fixed; inset: 0; z-index: 2147483000; background: var(--ground); overflow: hidden; --u: 3px; --dim: 1; }
+/* the name over the order slip's tray on its side, a little below the middle */
+.sc-ld-stage { position: absolute; left: 50%; top: 58%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 10);
+  transform: translate(-50%, -50%); animation: sc-ld-in 0.32s linear 0.14s both; }
+/* SEÑOR CUBO in the title's letters, two of the screen's pixels to theirs, a word gap apart, on one line */
+.sc-ld-name { display: flex; gap: calc(var(--u) * 5); }
+.sc-ld-name { align-items: flex-end; }
+.sc-ld-name .sc-px { width: calc(2px * var(--pw)); height: calc(2px * var(--ph)); }
+/* the tray, as the truck's, its honey clamps on its ends; the belt five places long, its arrows the warehouse's,
+   pointing right */
+.sc-ld-gear { position: relative; display: flex; align-items: center; }
+.sc-ld-clamp { position: relative; z-index: 1; width: calc(var(--u) * 3); height: calc(var(--u) * 10); margin: 0 calc(var(--u) * -1);
+  background: linear-gradient(var(--honey-hi) 0 var(--u), var(--honey) 0 calc(100% - var(--u)), var(--honey-lo) 0); box-shadow: 0 0 0 var(--u) var(--honey-sh); }
+.sc-ld-belt { position: relative; display: block; width: calc(var(--u) * 100); height: calc(var(--u) * 20); overflow: hidden; background-color: var(--belt); }
+/* its rims over what rides it */
+.sc-ld-belt::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  box-shadow: inset 0 var(--u) 0 var(--belt-rim), inset 0 calc(var(--u) * -1) 0 var(--belt-lo); }
+/* the track: the belt's arrows and the packages on them, one piece the loop long and the belt again, run by loader.ts's
+   animation (its left, width and keyframes are written there, from the loop's length) */
+.sc-ld-track { position: absolute; top: 0; bottom: 0; will-change: transform; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 20' shape-rendering='crispEdges'%3E%3Crect x='2' y='4' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='2' y='13' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='3' y='12' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='4' y='11' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='5' y='10' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='6' y='7' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='7' y='8' width='1' height='1' fill='%236a6f86'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23121318'/%3E%3Crect x='2' y='15' width='1' height='1' fill='%23121318'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23121318'/%3E%3Crect x='3' y='15' width='1' height='1' fill='%23121318'/%3E%3Crect x='4' y='8' width='1' height='1' fill='%23121318'/%3E%3Crect x='4' y='14' width='1' height='1' fill='%23121318'/%3E%3Crect x='5' y='9' width='1' height='1' fill='%23121318'/%3E%3Crect x='5' y='13' width='1' height='1' fill='%23121318'/%3E%3Crect x='6' y='12' width='1' height='1' fill='%23121318'/%3E%3Crect x='7' y='11' width='1' height='1' fill='%23121318'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='2' y='14' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='3' y='13' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='3' y='14' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='4' y='12' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='4' y='13' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='5' y='8' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='5' y='11' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='5' y='12' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='6' y='8' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='6' y='10' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='6' y='11' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='7' y='9' width='1' height='1' fill='%234a4e62'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%234a4e62'/%3E%3C/svg%3E");
+  background-size: calc(var(--u) * 9) calc(var(--u) * 20); }
+.sc-ld-track .sc-chip { transform: none; }
+.sc-ld-track .sc-chip.sc-ld-cubo { width: calc(var(--u) * 33); margin-left: calc(var(--u) * 2); }
+.sc-ld-track .sc-chip.sc-ld-cubo svg { width: 100%; }
+.sc-ld.sc-ld-out .sc-ld-stage { animation: sc-ld-gone 0.3s linear both; }
+.sc-ld.sc-ld-skip .sc-ld-stage { display: none; }
+/* (it comes on and goes as the TV's line does: opening from a line across, folding back into one, in four jumps
+   written out, linear, so WebKit plays them off the page's thread: loader.ts, run) */
+@keyframes sc-ld-in { 0% { transform: translate(-50%, -50%) scaleY(0.050); opacity: 0.00; } 24.5% { transform: translate(-50%, -50%) scaleY(0.050); opacity: 0.00; } 25% { transform: translate(-50%, -50%) scaleY(0.287); opacity: 0.25; } 49.5% { transform: translate(-50%, -50%) scaleY(0.287); opacity: 0.25; } 50% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 74.5% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 75% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 99.5% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 100% { transform: translate(-50%, -50%) scaleY(1.000); opacity: 1.00; } }
+@keyframes sc-ld-gone { 0% { transform: translate(-50%, -50%) scaleY(1.000); opacity: 1.00; } 24.5% { transform: translate(-50%, -50%) scaleY(1.000); opacity: 1.00; } 25% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 49.5% { transform: translate(-50%, -50%) scaleY(0.762); opacity: 0.75; } 50% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 74.5% { transform: translate(-50%, -50%) scaleY(0.525); opacity: 0.50; } 75% { transform: translate(-50%, -50%) scaleY(0.288); opacity: 0.25; } 99.5% { transform: translate(-50%, -50%) scaleY(0.288); opacity: 0.25; } 100% { transform: translate(-50%, -50%) scaleY(0.050); opacity: 0.00; } }
+@media (prefers-reduced-motion: reduce) { .sc-ld-stage, .sc-ld.sc-ld-out .sc-ld-stage { animation-duration: 1ms; } }
+
+/* the install screen (menu.ts, install): his icon over his name and a line, centred; the steps numbered, a little sign
+   at the end of a line where the phone shows one */
+.sc-inst { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 3) 0; }
+.sc-inst-cubo { width: calc(var(--u) * 66); height: calc(var(--u) * 36); }
+.sc-inst-cubo svg { display: block; width: 100%; height: 100%; }
+.sc-inst-step { display: flex; align-items: center; gap: calc(var(--u) * 4); min-height: calc(var(--u) * 14); }
+.sc-inst-step + .sc-inst-step { border-top: var(--u) dotted var(--pp-well-hi); }
+.sc-inst-n { flex: none; width: calc(var(--u) * 8); display: flex; justify-content: center; }
+.sc-inst-glyph { margin-left: auto; flex: none; display: flex; }
+.sc-inst-glyph svg { display: block; fill: var(--pp-text); }
+/* a key on the plate (the install screen's PLAY HERE FOR NOW): the plate's yellow, an ink line, lit a pixel along the
+   top and shaded two along the foot, as the honey keys are, its words in the small letters */
+.sc-hk.sc-plate .sc-key { --box-line: var(--pp-ink); }
+.sc-hk.sc-plate .sc-key::before { background: linear-gradient(var(--pp-hi) 0 var(--u), var(--pp-body) var(--u) calc(100% - var(--u) * 2), var(--pp-lo) calc(100% - var(--u) * 2)); }
+.sc-b .sc-wide.sc-plate .sc-key { padding: calc(var(--u) * 5) calc(var(--u) * 10) calc(var(--u) * 6); }
+/* (narrower than the wells, its words and some air either side, and room above and below it: Marcos, 20 Dec, "More
+   margins between that button and narrower, height is ok") */
+.sc-wide.sc-plate, .sc-wide.sc-plate .sc-key { width: auto; }
+.sc-wide.sc-plate { align-self: center; margin: calc(var(--u) * 5) 0; }
+/* (as wide as Sr. Cubo's well above it, its edges in line with his: Marcos, 20 Dec, "Extend the install container to be
+   aligned with the one where sr. Cubo is"; the key fills it, the well's padding the same on every side) */
+.sc-card.sc-inst-well { padding: calc(var(--u) * 7); }

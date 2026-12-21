@@ -22,7 +22,8 @@ jumps by how big its push was:
 
 The second and third numbers roll over like an odometer: 0.1.9 then 0.2.0. Each entry gives the date and time in
 Costa Rica and what changed. An entry that fixes a bug Marcos reported starts with it: his words, the cause, and what
-not to do.
+not to do. Each entry opens with Claude's line in the voice of early game-dev release notes, as funny as
+The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): what changed, said plainly, then the joke.
 
 ## Bugs Marcos reported
 
@@ -54,13 +55,426 @@ not to do.
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **1.0.3** Eva's key (the hint) lives only in the labs: never on magi0s. A bench tool is marked as the lab's, never
+  carried by the page the app serves.
+- **0.8.2** vvt: the box scrolls on under the status bar and off the screen's top. Never start a vvt page's scroller
+  below the status bar's padding: it reads as a mask at the top.
+
+- **1.0.4** The box and every list scroll only up and down: nothing inside them may be wider than the frame (the 3D
+  book's canvas was). Never let a page scroll sideways.
+- **1.7.5** Text painted onto a turning page is set in fonts the canvas can draw exactly as the page does: never
+  `font-variation-settings` (a canvas can't apply an optical size), and tracked text is placed letter by letter.
+- **1.7.5** Opening the book never restyles or lays out the whole book on the tap: a style variable goes only on the
+  elements that use it, never on the book's root, and the book stays laid out, shut by a clip, never `hidden`.
+- **1.8.0** A lesson can always go back a move, and a pawn's first step may be one or two: never force one.
+- **1.8.3** iOS can take a WebGL canvas back and never return it: a lost canvas is replaced and the board rebuilt
+  behind the loading screen. Never assume a context lives as long as the page.
+- **1.8.4** A rule's diagram is sized by the room its leaf has left: never by a guess from the screen's height.
+- **1.8.5** vvt: every full-screen layer (the book, Red Chess) starts at the screen's top as the box does, and counts the
+  status bar once: never below it, with the status bar added again to its margin.
+- **1.8.6** What stands beside a board keeps its width whatever it says: never a column that shrinks to its words, which
+  slides the board as the move's name changes.
+- **1.8.7** The book's printing errors are drawn into the board as ink: never a filter laid over the page, which the
+  turning page's picture leaves out, so the errors arrived after the turn. Errors, never stains or smears. Never name an
+  SVG part `ink`: the box's stylesheet masks every `.ink` away.
+
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
+- How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
+
+## 2.0.4 · 2026-12-20 13:25
+
+**Claude:** Red Chess's clocks now run as grandmasters set them: 1 minute plus 1 second a move, 5 plus 3, 10 plus 5. The seconds come back each time you press your clock, so the endgame is a race and not a coin toss.
+
+- Marcos, 20 Dec: "Yeah clock has to work like grandmaster blitz and their rules. This applies to 1:00 ; 5:00 ; 10:00 as
+  per official chess rules"
+- The picker offers 1:00 +1, 5:00 +3 and 10:00 +5. The increment is added from the first move, each time a player
+  presses after moving; black's press starts white's clock, and a player whose time runs out before pressing loses.
+- The rulebook's clock rule names the three times and their seconds, and the time-out rule: in chess a flag is a draw
+  when the other side could never win, and in Red Chess the other side always can, so the flag always loses.
+
+## 2.0.2 · 2026-12-20 13:25
+
+**Claude:** The Red Chess book now starts with chess itself: five pages, one per piece, each with a board that already shows its move before you touch it. You can skip them if you already know which way the horse jumps.
+
+- Marcos, 20 Dec: "Red chess rule book should have the chess basics as well."
+- After the contents, a part page, "Chess, first", then the pawn, the rook (with how every piece takes), the bishop, the
+  knight and the queen, each marked "Chess" in place of a rule's number. The contents name only the part, so they still
+  fit their leaf; the rules keep their numbers.
+
+## 1.9.9 · 2026-12-20 12:59
+
+**Claude:** Red Queen now speaks your phone's language from the first screen, as long as that language is English or Spanish. The rest of the world gets English and our apologies.
+
+- Marcos, 20 Dec: "Can we detect the user device language and display accordingly (they can change it in the settings of
+  the app as well)."
+- The game opens in the first of the device's languages it speaks, English when none. The language key in settings still
+  switches it, and once used, that choice is kept and wins over the device.
+
+## 1.9.8 · 2026-12-20 10:36
+
+**Claude:** The Reykjavik Window is the Linares Window now. Fischer keeps Reykjavík; the opening moves to Spain, where the tournament is called the Wimbledon of chess and nobody plays tennis.
+
+- Marcos, 20 Dec: "Linares instead of Reykjavik"
+- The opening and the lines against it are named for Linares, and its note says why.
+
+## 1.9.7 · 2026-12-20 10:36
+
+**Claude:** How to Red Queen fits in five boards now, and the three it saved teach Red Chess on the tall tray: the red queen, promotion and the last life. The tray was getting lonely between games.
+
+- Marcos, 20 Dec: "Same with how to red queen, compress some lessons into one board so we make room for red chess lessons as
+  well, 8 in all including red chess."
+- How to Red Queen's lessons fold into five boards, each teaching one or two things.
+- Lessons six to eight are played on Red Chess's tray against its engine: taking the red queen wins, a pawn reaching
+  the end is promoted, and a side down to one pawn plays its last life as a king. Each has its card with what to do,
+  and its stars like the rest.
+
+## 1.9.4 · 2026-12-20 10:36
+
+**Claude:** How to chess is taught the way Bobby taught it again: eight boards, the pawn as the hero, and only the pieces each lesson needs. The red knight is back to its one job, the knight lesson.
+
+- Marcos, 20 Dec: "The how to chess is as Bobby was. The red horse was just for the puzzle where we teach them how the
+  knight moves, the rest use the pawn and the pieces necessary for the player to learn. The red horse it's an exception.
+  And try to combine the lessons so we get 8 boards (a board can teach you two things)."
+- How to chess is eight boards, some teaching two things each. The pawn walks every lesson but the knight's, where the
+  red knight does.
+- Every lesson is checked to play through to its end, with its score (`scripts/red-queen/puzzles/lessons-check.mjs`).
+
+## 1.8.9 · 2026-12-20 10:22
+
+**Claude:** Two openings renamed. The knight that runs down the rim is the Seabiscuit now, and the defense whose queen won't sit still is the Dancing Queen. Neither asked for a new name, and neither was consulted.
+
+- Marcos, 20 Dec: "Rim gallop change it to the Seabiscuit. And this shield defense has too many queen movements so let's
+  name it dancing queen"
+- Rim Gallop is the Seabiscuit, and the lines against it read "against the Seabiscuit". Shield Defense is the Dancing
+  Queen, as a defense and as a variation under the openings.
+
+## 1.8.8 · 2026-12-20 10:22
+
+**Claude:** A rule's board now shows its first move or two before you touch it, as arrows printed in red. The keys still step through it; you just don't have to.
+
+- Marcos, 20 Dec: "The interactive board should have one or two arrows at the beginning so it can be understood without
+  interaction. Interaction helps then"
+- At the start of a rule's line the board carries the line's first move, and its second, fainter. Stepping on, the
+  arrow is the move just played, as before.
+
+## 1.8.7 · 2026-12-20 10:22
+
+**Claude:** The press makes honest mistakes now: a blot where the rule took too much ink, a stretch where it took too little, a fleck beside it. The smudges are gone. So is the delay; the mistakes were printed with the page, not added by hand afterwards.
+
+- **Bug fix.** Marcos, 20 Dec: "The ink blotches you make also on the board borderline and a tiny bit of print smudge in
+  some places (tiniest so it feels organic)"; "No stains like this. Just printing errors. And have them on the drawing
+  before the page so they don't arrive later. Buggy"
+  - Cause: the slips were SVG filters laid over a page, a smear among them. The turning page is a picture painted from
+    the page, and filters aren't in it, so the slip popped in after the turn.
+  - Don't: put a page's printing in a filter; draw it into the page as ink. And keep to errors: no stain, no smear.
+- Every board's rule carries a few faults of its own, drawn in ink with it: one to three blots where the ink spread,
+  sometimes a short stretch starved to specks, a fleck or two beside the rule, now and then the rule printed twice a
+  hair apart. They are in the page before it turns.
+
+## 1.8.6 · 2026-12-20 10:22
+
+**Claude:** The rulebook's boards hold still when you step through a move. The board had been sidestepping every time the move's name changed length, like it was dodging the question.
+
+- **Bug fix.** Marcos, 20 Dec: "Bug, board moves"
+  - Cause: the column beside the board (the move's name and the two keys) could shrink to fit its words, and the board
+    and column are centred together, so a shorter name slid the board sideways. Safari shrank it; the desktop browsers
+    here didn't.
+  - Don't: let what stands beside a board size itself by its words; it keeps one width.
+- The column beside a rule's board keeps its width whatever the move's name says.
+
+## 1.8.5 · 2026-12-20 10:06
+
+**Claude:** The rulebook and Red Chess now reach the top of the screen. The puzzle box was peeking over the top of the page like a kid at a fence, and it has been sent back to its seat.
+
+- **Bug fix.** Marcos, 20 Dec: "Above the book it looks like this, maybe we could vvs when books open if you don't find
+  another solution"; "Also positioning look how much margin the page has above and how little below the board"
+  - Cause: the book and Red Chess started under the status bar while the box runs up to the screen's top (vvt), so a
+    strip of the box showed above them, and the page then added the status bar to its top margin a second time.
+  - Don't: start a full-screen layer below the status bar in vvt; it runs to the top, and only what it holds keeps clear.
+- The book and Red Chess run up under the status bar, as the box does. The book's flight in and out lands on the book's
+  own frame.
+
+## 1.8.4 · 2026-12-20 10:06
+
+**Claude:** The rulebook's diagrams now fit their page. The back and forward keys moved beside the board, where there was room all along. The page number can come out of hiding.
+
+- **Bug fix.** Marcos, 20 Dec: "This page looks cropped. May be we can move the controls to the right of the board
+  vertically. The start < >"
+  - Cause: a rule's diagram was sized from the screen's height minus a fixed guess for the words above it; with a long
+    rule and the status bar, it ran past the leaf's foot.
+  - Don't: size a diagram from the screen; it takes the height its leaf has left.
+- A rule's diagram fills the height its text leaves on the leaf, and stops above the page number.
+- The move's name, the back key and the forward key stand stacked to the right of the board, ruled off from it by a thin
+  line.
+
+## 1.8.3 · 2026-12-20 10:06
+
+**Claude:** iOS sometimes takes Red Chess's board away to save memory and never gives it back. Now the game notices, puts the loading screen up, and builds the board again while the bar fills. Nobody gets to play on bare paper.
+
+- **Bug fix.** Marcos, 20 Dec: "Red chess is broken" (the tray gone, the pieces standing on bare paper); "Remember to take
+  advantage of the loading screen loading bar for this things"
+  - Cause: iOS reclaims a WebGL canvas under memory pressure and may never restore it; the board's canvas stayed blank
+    while the pieces' canvas kept drawing.
+  - Don't: assume a WebGL context lives as long as the page; listen for its loss and rebuild.
+- A canvas still lost a moment after iOS takes it is replaced with a fresh one, and the board is rebuilt on it behind
+  the loading screen: the room's light, every wood and render, and the shader programs for the puzzles and Red Chess,
+  with the bar filling as they go. A game in progress keeps its place.
+
+## 1.8.2 · 2026-12-20 08:15
+
+**Claude:** The game now does its homework while you look at the box. By the time your finger lands, the next puzzle's tray, Red Chess's board and the rulebook's pages are already set out. The butler has been told to anticipate.
+
+- Once the box stands, the first taps' work is made ahead in idle moments: the puzzle woods and board, Red Chess's woods,
+  tray and its shader programs, the book's first pages for turning, its fonts and the paper's grain, and the likely
+  next trays after a win.
+
+## 1.8.0 · 2026-12-20 08:15
+
+**Claude:** School starts before Kinder now. Two new sets open the box: How to chess, where a red knight L's his way to the red square and the king learns to castle, and How to Red Queen, which teaches the house rules. Seventeen lessons in all. Homework is optional; the knight is not.
+
+- **Bug fix.** Marcos, 20 Dec: "How to should be able to go back, pawn first lesson don't force me to make on or two
+  jumps at start. And once finish next button should appear at the footer"
+  - Cause: a lesson's undo stopped at the frame it started on, the pawn lesson asked for a set first step, and a learnt
+    lesson left the bar as it was.
+  - Don't: force a move a real game allows two ways; a lesson goes back a move like a puzzle does.
+- How to chess, ten lessons in the manner of Fischer's book: the knight's L (a red knight to the red square), the rook,
+  the bishop and taking, black watches, the queen, the king, the pawn, black answers, castling, and when you can't
+  castle (a square under attack is refused, and the tap says why).
+- How to Red Queen, seven: the red queen, stones, clear the lane, the pawn takes, black thinks, rising stones, stars.
+- Lessons already learnt stay learnt; the two sets carry no chapter number, so Kinder is still 01.
+
+## 1.7.5 · 2026-12-20 08:15
+
+**Claude:** The rules of Red Chess come bound now: a crimson book on the shelf beside the board, with a white queen on the cover. It opens like Hunny's books, the pages turn under your finger, and the printer has left a misprint here and there, for authenticity.
+
+- **Bug fix.** Marcos, 20 Dec: "It janks and then just shows open, when it closes you get a frozen glimpse or the book
+  halfway open and then closes"
+  - Cause: every frame of the opening restyled the whole book (a style variable set on its root, inherited by about
+    7,400 elements), the tap laid out the whole book at once (it had been `hidden`), and the 3D cover's first frame
+    built its programs on the spot.
+  - Don't: put an animated variable on the book's root, or hide the book with `hidden`; the book stays laid out, shut
+    by a clip, the far pages skipped, and the 3D flight is rehearsed once ahead. A phone too slow for it hands over
+    mid-flight to the painted book, on the same path.
+- **Bug fix.** Marcos, 20 Dec: "when I grab a page the format on the ext changes"
+  - Cause: the titles used Bodoni's optical size through `font-variation-settings`, which a canvas can't apply, so the
+    turning picture of the page was set in another cut.
+  - Don't: style painted text with font variations; the page now uses fixed cuts (Bodoni at 9, 11 and 20 pt) served
+    with the app, and tracked letters are placed one by one where the page has them.
+- **Bug fix.** Marcos, 20 Dec: "Rulebook still doesn't open"
+  - Cause: the frame scrolled a little sideways, so the book opened beside the screen.
+  - Don't: let the frame scroll; it never does now.
+- The book is Hunny's: in depth on the shelf, its crest across the head, opening and shutting as Hunny's books do;
+  inside, its pages on Hunny's honey paper, turned on Hunny's bending sheet: the rules, then the openings by name, with
+  their variations, from the agents' games.
+
+## 1.7.0 · 2026-12-20 08:15
+
+**Claude:** Bring a friend. Red Chess is two players on the tall tray, eight ranks deep and four wide, with a chess clock between you. The board turns over the top when it's the other side's move. Touch a piece out of turn and the whole board shivers at you, ring by ring.
+
+- **Bug fix.** Marcos, 20 Dec: "You didn't the other way, the timer starts the game" and "The time picker is the clock
+  screen itself ... (no under message never)"
+  - Cause: the times were a separate menu and black's clock said nothing about whose turn it was to start.
+  - Don't: put the time anywhere but the clock face, or a line under it. White's clock opens as the picker (1, 5 or 10
+    minutes); then it reads "Wait to start" big with black's time small, and black's reads "Start clock" (while white
+    picks, "Waiting"). Black's tap starts the game.
+- **Bug fix.** Marcos, 20 Dec: "The shake is not rippling?" and "less force on the shake the farther from the center"
+  - Cause: every piece shook at once and alike.
+  - Don't: shake the board as one; the refused touch's piece shakes hardest and the shake spreads in rings, 130 ms a
+    square, each piece hopping as it reaches it and weaker with distance.
+- **Bug fix.** Marcos, 20 Dec: "Either side should be able to pause and to tap the leave game."
+  - Don't: tie pause or leave to the side on move.
+- The start: rank 9 `r n q b`, rank 8 four pawns, and white's mirror. A pawn promotes only to a piece its side has lost;
+  the last pawn with no queen to come back becomes a king. Pieces are worth pawn 1, bishop 2, knight 3, rook 5, red
+  queen 9, king 3.
+- In live 3D, the board flips over the top between turns; the clock is lit while it runs and clacks like a chess clock,
+  louder than before, with the music at 60%. Both bars stay up, one at each end.
+- Its tile sits under the puzzles, titled Red Chess and centred, with the rulebook beside it.
+
+## 1.2.5 · 2026-12-20 08:15
+
+**Claude:** Four secret sets wait behind Grandmaster: Capablanca, Kasparov, Magnus and, last and hardest, Bobby. Each opens once every puzzle before it has three stars. Fischer's own moments carry their names. Puzzle 200 is the king hunt from the Game of the Century, 36 moves forced; we are sorry in advance.
+
+- Capablanca (simplify, only move, rook endings, clean mates), Kasparov (Deep Blue, exchange sacrifices; his king hunt
+  and initiative found no boards long enough, so their rows come from his other themes), Magnus (zugzwang, the grind,
+  break the wall; king walk likewise filled), Bobby (the game of the century, Reykjavík, brilliancy, candidates).
+- Bobby's four moments by name: Be6!! (Byrne–Fischer, 1956), Rf6!! (Fischer–Benko, 1963), the pawn roller (Spassky–Fischer,
+  Reykjavík 1972, game 13), and six–nil (the 1971 Candidates).
+- Puzzle 200, the king hunt: the pawn crowns, the bishop is given, and the knight takes the crimson king.
+- The sets were picked by how the two rating players actually played them, so they climb: Capablanca, Kasparov,
+  Magnus, Bobby. Capablanca plays a touch easier than Grandmaster, the gentle way in.
+
+## 1.2.0 · 2026-12-20 08:15
+
+**Claude:** All 280 puzzles were played again against the new black, and Kinder, School and University are now one plain ladder, easiest first. The trick puzzles where a piece just stands there are gone, and so is most of the free food. Gridlock got smarter: it now rewards the move that looks wrong.
+
+- The new black plays as a chess player (it answers threats and keeps its pieces), and every puzzle is rated by two
+  simulated players against it.
+- The plain ladder: Kinder, School and University are pooled and sorted by how they play, in rows of four with no theme
+  names; the themed sets keep their themes, each sorted within.
+- Out: puzzles with a piece that never moves and changes nothing (a stone in its place would do), and puzzles whose
+  black is only there to be eaten, except Kinder's two (First enemy, and First bite, which now opens on its capture).
+- Gridlock's Rush hour counts what makes a move-around clever: moves that look wrong, lures, shuffles, one right order.
+- Kinder and School never open on a capture; puzzle 4 boxes the pawn in its own pieces.
+
+## 1.1.4 · 2026-12-20 08:15
+
+**Claude:** Black has a king now, and he's crimson. The red square follows him around the board; only your red queen can take him. Any other piece that tries turns red with embarrassment, and then takes him anyway.
+
+- In Grandmaster's king themes and Bobby's set, black's king stands on the red square, which moves with him; taking
+  him wins, and whatever takes him turns red.
+
+## 1.1.1 · 2026-12-20 08:15
+
+**Claude:** Black has been to chess school. It now plays like a chess player instead of a goalkeeper, and the knight finally looks where he's going, left or right, turning from where he stood.
+
+- black.js: black answers threats, keeps its material and is rated in points.
+- The knight faces the way he moves and turns from his last heading.
+
+## 1.0.6 · 2026-12-20 08:15
+
+**Claude:** You can bookmark a puzzle now: a ribbon drops on with some momentum and tucks in under your press, and the puzzle gets a shelf at the top of the box. And the sound comes on with your first touch, even a hold, and comes back after iOS takes it away.
+
+- Bookmarks: the ribbon drops and tucks in; bookmarked puzzles keep a shelf at the top of the box; removing one resists,
+  then swooshes off.
+- Sound starts on the first touch of any kind and recovers from iOS's interrupted state.
+
+## 1.0.4 · 2026-12-20 08:15
+
+**Claude:** The box only goes up and down now. It was sneaking off sideways when the book was on the shelf. The game also opens on the box, at the top your first time and at the bottom after.
+
+- **Bug fix.** Marcos, 20 Dec: "This cannot happen. Never sideways scroll only up and down."
+  - Cause: the 3D book's canvas was wider than the frame, so the box could be pushed sideways; the changes list too.
+  - Don't: let anything in a list be wider than the frame; the box and the changes list scroll only up and down.
+- The game opens on the box: at its top the first time, at its foot (where you left off) after.
+
+## 1.0.3 · 2026-12-19 07:11
+
+**Claude:** Eva has left the building. She was never meant to be on stage: she is the workshop's helper, and she stays in the workshop now. The puzzles are yours alone again. No peeking.
+
+- **Bug fix.** Marcos, 19 Dec: "Remove the Eva button! That one lives only on eva01. Never on magi0s"
+  - Cause: Eva's key was part of the page itself, so the app carried it from the lab when eva01 went live.
+  - Don't: ship a lab's bench tool in the page the app serves; mark it as the lab's and let the app leave it out.
+- Eva's key shows only in a lab: a lab's build marks its page (`data-lab`) and the app's page has no such mark, so the
+  key is gone from magi0s and stays in eva01.
+
+## 1.0.2 · 2026-12-19 07:06
+
+**Claude:** Black studies faster now, and does its homework ahead. Its defence book for the next puzzle is written while you play this one, so it is usually waiting at the door. The thickest books still take a few seconds the first time. Black reads slowly; we are working on it.
+
+Came with 1.0.0's 200 puzzles: the biggest of them made black think for up to ten seconds before its first answer.
+
+- Black's table (the whole game solved backwards, which it defends from) is worked out by distance instead of sweeping
+  every position once per move: the same answers, and no longer the slow part.
+- The next puzzle's table is built in the background while the current one is played, by a second worker; a builder
+  still on a puzzle you left is stopped, and only this puzzle's table and the next one's are kept in memory.
+- Opening a big puzzle cold (straight from the box, not from the one before it) can still make black wait a few
+  seconds on your first move, longer on a phone.
+
+## 1.0.0 · 2026-12-19 07:06
+
+**Claude:** Two hundred puzzles. Ten chapters. Kinder has crayons, Grandmaster has a black queen behind a wall of stones. Every single one proved winnable against black's best, by a solver that does not get tired or bored, unlike the one writing this. (1.0.0 is where the count landed, not a milestone anyone named. Yet.)
+
+Asked by Marcos, 18 Dec: "Let's make 200 puzzles first sections are kinder. School. University. Then each section is by theme. And again it mixed up every 20 puzzles into a similar difficulty of a different variation. And then it bumps difficulty and add 4 more variants of similar difficulty."
+
+- 200 puzzles in ten chapters of twenty: Kinder, School, University, Pairs, Intrigue, Pressure, Crowds, Hunters,
+  Gridlock and Grandmaster. Each chapter is four themes of four puzzles, easiest first, and closes on a Mix of the four;
+  each chapter brings four new themes.
+- Every puzzle is a forced win (white wins whatever black does) with every white piece needed, proved on the whole game
+  from its start. They are made and laid out by `scripts/red-queen/puzzles` (`themes.mjs`, `gen.mjs`, `assemble.mjs`);
+  the nine made by hand on 17 Dec keep their places in their themes.
+- Difficulty is the moves the win takes and how narrow its way is. The chapters climb (medians 10.8, 15.5, 19.0, 21.6,
+  22.1, 23.1, 23.5, 25.6, 27.2), except Grandmaster, at 26.4 a little under Gridlock: its themes found the fewest
+  winnable setups.
+- The box shows each chapter's number and name, each theme's name over its row, and three-digit puzzle numbers; the
+  names have their Spanish.
+- Saved progress starts over (a new save): the old numbers don't fit the new puzzles.
+
+## 0.9.3 · 2026-12-19 07:06
+
+**Claude:** The band learned three new pieces: a minuet, a gavotte and a barcarolle, all in G, all with their own ending. Four times the songs to draw from. The flute player asked for a raise.
+
+Asked by Marcos, 18 Dec: "Let's quadruple the pool it can choose from."
+
+- Three new base pieces (minuet, gavotte, barcarolle), each with its A, B and ending sections. A puzzle's song picks a
+  base piece, a section from it, one from any of the four and an ending of its own piece: four times the songs there were.
+
+## 0.9.0 · 2026-12-19 07:06
+
+**Claude:** Once the pawn is crowned, the band exhales. The tune comes back slower, sunnier and sung longer, with a little celesta on the beats. She made it. The song knows. The black pieces are not invited to the reprise.
+
+Asked by Marcos, 18 Dec: "Also mood should feel calmer, slower joyful version of the main puzzle melody after we have a red queen."
+
+- With the red queen on the board, the tempo eases to four fifths of the song's over a few seconds, never a jump.
+- The left hand keeps its gait but never gets busy: no shaker, no pizzicato.
+- No wandering and no minor, even with black about: the tune is held longer, a touch softer, and the celesta rings its
+  beats an octave up. The fanfare plays as before when she reaches the red square.
+
+## 0.8.8 · 2026-12-19 07:06
+
+**Claude:** The music now watches the board. Stay on the pawn's road and the tune plays straight. Wander off and so does the tune. Let black eye the road, or a block get ready to pop, and a small cloud rolls over the song. Mild suspense. Nobody faints.
+
+Asked by Marcos, 18 Dec: "Song. Main tune lives on the pawn path, we should mixed it up when action happens on other squares, when a black threatens a square for the pawn or a block is about to burst the tune should switch up a little bit into a slightly tense melody (not too much, more like mild suspense)."
+
+- The pawn's path is the column ahead of it (the queen's, the way to the red square). A move off it makes the tune
+  wander a third higher over the same chords, its notes on the beat pulled to the chord.
+- A black piece attacking a square of the path, or a block rising on the next move, turns the song to its minor: the
+  third and sixth of the key go down a half step, the leading tone stays. The tune plays a little softer over a quiet
+  timpani heartbeat, and the celesta rests.
+- Each change comes in on the next beat, and only while a puzzle is played.
+
+## 0.8.6 · 2026-12-19 07:06
+
+**Claude:** These notes were too polite. Every one has been rewritten by someone who has read The Cubes' changelog. Twice. Including this one, recursively.
+
+Asked by Marcos, 18 Dec: "Our changelog has to be funny like the cubes."
+
+- Every entry's opening line rewritten in the voice of early game-dev release notes, the joke after the plain fact; the
+  rule is written into this file's head.
+
+## 0.8.5 · 2026-12-19 07:06
+
+**Claude:** Next is gold now. Not orange. Gold. We checked with the jeweller.
+
+Asked by Marcos, 18 Dec: "Next has to be the accent color, what is it an orange?"
+
+- The Next key wears the accent: gold (#C08A24 in light, #E2B04A in dark), with its text in the colour that sits on gold.
+
+## 0.8.4 · 2026-12-19 07:06
+
+**Claude:** Changing the language now flips every word like a station board. Out right to left, in left to right. Quietly: we asked the flaps not to clack.
+
+Asked by Marcos, 18 Dec: "And the change language should flap out the text right to left"
+
+- On a language change each word flaps out from its last letter to its first, then the new one flaps in from its
+  first; turning letters keep to their own kind (capitals, small letters, figures) so none spills over its neighbour.
+- The menu's keys refit their widths once the new words have landed.
+
+## 0.8.3 · 2026-12-19 07:06
+
+**Claude:** Losing still sighs, but now in time. It waits for the next beat and walks down in the puzzle's own left-hand gait: a waltz sighs in three. Very dignified, for a loss.
+
+Asked by Marcos, 18 Dec: "The losing jingle should match the rythm of each puzzle."
+
+- The losing figure starts on the next beat, at the song's tempo, its notes spaced in the gait of the puzzle's left
+  hand (waltz, broken chord, Alberti or chorale): a falling line from a chord tone, with a soft piano root under its
+  last note.
+
+## 0.8.2 · 2026-12-19 07:06
+
+**Claude:** The box no longer stops at an invisible ceiling. The puzzles scroll up under the clock and off the top of the glass, the way a tall frame should. The ceiling has been fired.
+
+- **Bug fix.** Marcos, 18 Dec, on an iPhone screenshot: "No mask frame on top, content just flushes away from the screen"
+  - Cause: the frame runs to the screen's top (vvt) and keeps the status bar's height as padding, and the box scrolled
+    inside that padding, so the puzzles were cut by a flat band under the status bar.
+  - Don't: let a vvt page's scroller start below the status bar's padding; it reads as a mask at the top.
+- The box reaches up through the padding and pads its own content back down, so it scrolls on under the status bar and
+  off the screen's edge.
 
 ## 0.8.1 · 2026-12-18 09:15
 
-**Claude:** The win screen does a little dance now. Repeat stretches, Next rolls in from the right, and both arrows do a spin for the crowd.
+**Claude:** The win screen learned to take a bow. The move count and the back key step aside, politely, without elbowing; Reset stretches into Repeat; Next rolls in from the right edge like it heard its name called. Both arrows do a little spin on the way. Nobody asked them to. They insisted.
 
 Asked by Marcos, 18 Dec: "Once a puzzle is done the repeat transforms into the same on the complete screen fade out shrink pushing (no overlap) the other elements on its left and spring fade in grow the next button (like a pill form right to left). Let's add a little spring spin flair to the rating arrows"
 
@@ -75,7 +489,7 @@ Asked by Marcos, 18 Dec: "Once a puzzle is done the repeat transforms into the s
 
 ## 0.7.8 · 2026-12-18 09:15
 
-**Claude:** Knocking a piece off the board is now a drum solo. Wood on wood, a little flute run, and the piece tumbling down the stairs.
+**Claude:** Knocking a piece off the board is a drum solo now. Clack goes the wood, tukutootoo goes the flute, and the poor piece tumbles down the stairs on the beat, a step at a time, a little faster each bounce. Black pieces were not consulted.
 
 Asked by Marcos, 18 Dec: "Almost perfect. Defeated piece percussion wood on wood clack and swoosh should also add to the tune"
 
@@ -86,7 +500,7 @@ Asked by Marcos, 18 Dec: "Almost perfect. Defeated piece percussion wood on wood
 
 ## 0.7.6 · 2026-12-18 09:15
 
-**Claude:** Turned the soloist up a notch so you can tell which note was yours.
+**Claude:** Your move's note got a microphone. It plays about twice as loud as the tune it starts, so you always know which note was you. The rest of the band was told to stop showing off.
 
 Asked by Marcos, 18 Dec: "The move tapping note should be a tad louder than the rest of the melody so it's clear it was that sound"
 
@@ -96,7 +510,7 @@ Asked by Marcos, 18 Dec: "The move tapping note should be a tad louder than the 
 
 ## 0.7.5 · 2026-12-18 09:15
 
-**Claude:** The band switched to andante and learned to share a microphone. White asks, black answers, same breath.
+**Claude:** The band took the tempo down to andante and learned to share. White asks, black answers in the same bar, and a little bell rings over the reply so the two sound like one sentence. Move fast and your next jingle jumps into the one still playing instead of starting a second song on top. Too many cooks, one kitchen.
 
 Asked by Marcos, 18 Dec: "Slower tempo the songs, too upbeat. And let's redo it with your new learnings, step move should be a jingle that can jump into it if player moves fast, know that the melody has to work with black pieces immediate reply"
 
@@ -109,7 +523,7 @@ Asked by Marcos, 18 Dec: "Slower tempo the songs, too upbeat. And let's redo it 
 
 ## 0.7.2 · 2026-12-18 09:15
 
-**Claude:** Disabled the copy machine. The board is no longer a document.
+**Claude:** The board is no longer a Word document. A long press or a sweep used to select the whole screen, ready to copy and paste into nowhere. Selection is off everywhere in the game now. Your clipboard can relax.
 
 Asked by Marcos, 18 Dec: "Text selection should be disabled in game. By mistake players ends up Selecting the whole screen for copy n paste"
 
@@ -119,7 +533,7 @@ Asked by Marcos, 18 Dec: "Text selection should be disabled in game. By mistake 
 
 ## 0.7.1 · 2026-12-18 09:15
 
-**Claude:** The pieces stopped walking downstairs after every move and started writing jingles. Some of them even quote the theme song.
+**Claude:** The pieces stopped walking downstairs after every move. Each one plays a little jingle now: a question, an answer, or a full stop, with leaps and chord tones and, every now and then, a quote of the theme song. If you hear the tune humming itself back to you, that's intentional.
 
 Asked by Marcos, 18 Dec: "No, the tunes it makes don't sound as melodic, the after tune always seems to just go down after a move no melody in its downturn, not always straight to down. Jingle more"
 
@@ -132,7 +546,7 @@ Asked by Marcos, 18 Dec: "No, the tunes it makes don't sound as melodic, the aft
 
 ## 0.6.8 · 2026-12-17 22:10
 
-**Claude:** Every puzzle got its own record. Nine keys, four left hands, flutes that breathe differently. The box still hums the original.
+**Claude:** Every puzzle cut its own record. Nine keys, four left hands (Alberti, waltz, arpeggio, chorale), flutes that breathe at their own pace, a piano that's sometimes a little out of tune on purpose. The box still hums the original, like a lobby with good taste.
 
 Asked by Marcos, 17 Dec: "Mm melodic ok, but after a piece sounds that instrument doesn't down again trying to make a melody? Also each puzzle tries to make its own song, slightly different flutes and blips, and pianos."
 
@@ -154,7 +568,7 @@ Asked by Marcos, 17 Dec: "Mm melodic ok, but after a piece sounds that instrumen
 
 ## 0.6.5 · 2026-12-17 22:10
 
-**Claude:** Installed a conductor. He watches your hands: play fast and the band speeds up, stop and they go back to noodling.
+**Claude:** Installed a conductor. He watches your hands: play fast and the band picks up the pace, stop to think and they drift back to noodling. He does not take requests. He does take hints.
 
 Asked by Marcos, 17 Dec: "Mmm I see, the notes a piece makes has to change a bit the pitch but same instrument in a ruthmic way when you move a piece, otherwise it feels like a single move not part of the symphony, the louder and different tone is the move, but it's part of a whole composition, then it calms down if the user doesn't move anything, if they keep moving the app tries to make the song work with it, swoosh also has to be more melodic and try to carry on with different smaller shooshes, can we develop an engine that tries to do this with rythm, it has to be adaptive somehow."
 
@@ -173,7 +587,7 @@ Asked by Marcos, 17 Dec: "Mmm I see, the notes a piece makes has to change a bit
 
 ## 0.6.2 · 2026-12-17 22:10
 
-**Claude:** The board learned music. Nothing is a recording: a flute, a piano, a celesta and a timpani, all built from sine waves and a little noise.
+**Claude:** The board learned music. A flute, a piano, a celesta and a timpani play along with every lift, slide and landing, and none of it is a recording: it's all sine waves and a little noise, assembled live. No MIDI files were harmed.
 
 Asked by Marcos, 17 Dec: "Look into losa flotante to see what else can we bring as for the ui behavior. Now on sound. Let's  make a beatbox of sort but for classic music, happier like the cubes, flute, piano, and the board should sound like they are part of the same song, picking sound, woosh when you hold it, badam when you put it down, shhh when you slide, tukutootoo woosh when a piece gets kicked, piano bilibilibiluu when the pawn promotes, tinkerbell magic fanfare when the red square gets reached. Same for buttons. The game has to feel like you are making a symphony"
 
@@ -197,7 +611,7 @@ Asked by Marcos, 17 Dec: "Look into losa flotante to see what else can we bring 
 
 ## 0.5.7 · 2026-12-17 22:10
 
-**Claude:** The burger is real now. It grows the bar into a card, and the card speaks Spanish if you ask it nicely.
+**Claude:** The burger is real. Tap it and the bar grows into a card with the switches on it: sound, music, tilt, the changelog, and a key that turns the whole game Spanish if you ask nicely. Hold the fries.
 
 Asked by Marcos, 17 Dec: "On menu, the right corner on the footer remove the puzzle ui, and have a burger menu that expands the footer as a card. With sound, changelog , language (same button text as the cubes) and whatever other setting we came up with"
 
@@ -211,7 +625,7 @@ Asked by Marcos, 17 Dec: "On menu, the right corner on the footer remove the puz
 
 ## 0.5.4 · 2026-12-17 22:10
 
-**Claude:** Fixed the accountant. He was counting pawns and rooks as the same coin.
+**Claude:** Fired the old accountant. He counted every piece as one coin, so a pawn and a rook were worth the same to him. Material is points now (pawn 1, knight and bishop 3, rook 5, queen 9). The new accountant has a calculator.
 
 Reported by Marcos, 17 Dec: "There was some material lost here due to the blocks"
 Reported by Marcos, 17 Dec: "No, material is how much it could have how much it end up having, those pieces aren't worth 2 points"
@@ -225,7 +639,7 @@ Reported by Marcos, 17 Dec: "No, material is how much it could have how much it 
 
 ## 0.5.2 · 2026-12-17 22:10
 
-**Claude:** The header stopped arguing with the scroll.
+**Claude:** The header and the scroll used to argue about who moved first, and on an iPhone the header always lost by a frame. Now it just rides along with the page. Couples therapy works.
 
 Reported by Marcos, 17 Dec: "When swiping down on the menu the upper most header text stutters"
 
@@ -237,7 +651,7 @@ Reported by Marcos, 17 Dec: "When swiping down on the menu the upper most header
 
 ## 0.5.1 · 2026-12-17 22:10
 
-**Claude:** The tray's rim finally hides what's behind it, as wood does.
+**Claude:** The tray's rim finally does what wood does: hides what's behind it. A block standing on the ledge used to show its feet through the rail like a ghost in socks. No more ghosts.
 
 Reported by Marcos, 17 Dec: "Block looks off here with the wooden frame"
 
@@ -250,7 +664,7 @@ Reported by Marcos, 17 Dec: "Block looks off here with the wooden frame"
 
 ## 0.5.0 · 2026-12-17 22:10
 
-**Claude:** The knight refuses to stand at attention. Every one lands a little turned, like a real one set down by hand.
+**Claude:** The knight refuses to stand at attention. Every one lands a little turned, 12 to 35 degrees off true, like a real one set down by a real hand. A knight in perfect alignment looks like a stock photo.
 
 Asked by Marcos, 17 Dec: "Can we create some sort of natural grab for the horse, so when we grab him he never lands straight, always at A random angle"
 
@@ -261,7 +675,7 @@ Asked by Marcos, 17 Dec: "Can we create some sort of natural grab for the horse,
 
 ## 0.4.9 · 2026-12-17 22:10
 
-**Claude:** Swept the floors. Shaders compile behind the curtain, the canvas stopped redoing its shadow every frame, and nothing flickers on its way in or out.
+**Claude:** Swept under the rug and found a lot under there. Shaders compile backstage before the curtain rises, the canvas stopped redrawing its shadow every single frame, and nothing blinks on its way in or out. Same game, less sweating.
 
 Reported by Marcos, 17 Dec: "First thing to do when webapp loads is to trigger the accelerometer. When coming back and forth the menu the ui flickers into the other one. Looks bad. Fade it, if user completes a puzzle and goes to main it stays red, it should go back to the beginning. Don't save mid states. There's a tiny flicker between pawn and queen. Also when the queen reaches the red square make the tiles grow more cascaded so we can notice the red growing. Grabbing a piece the shadow snaps at once into grabbed mode, it flickers. Some animations are stuttering. Can we do a performance sweep to make the app be snappier."
 
@@ -279,7 +693,7 @@ Reported by Marcos, 17 Dec: "First thing to do when webapp loads is to trigger t
 
 ## 0.4.6 · 2026-12-17 19:25
 
-**Claude:** The icon got a rug. Its red takes a faint felt nap at the foot, the same cloth the board sits on.
+**Claude:** The icon got a rug. Its red takes a faint felt nap at the foot, the same cloth the board sits on, so the home screen knows we have a carpet. It's subtle. You'll have to squint, and then you'll never unsee it.
 
 Asked by Marcos, 17 Dec: "Can we try adding a bit of felp noise texture in the bottom part of the red icon bottom gradient. Subtle."
 Asked by Marcos, 17 Dec: "No. On the homescreen icon, the red background"
@@ -291,7 +705,7 @@ Asked by Marcos, 17 Dec: "No. On the homescreen icon, the red background"
 
 ## 0.4.5 · 2026-12-17 19:25
 
-**Claude:** The board learned to land. A tile is the tray seen from straight above; tap it and the board tips down from overhead to the angle you play at, on a spring, a touch past and back.
+**Claude:** The board learned to land. A tile in the box is the tray seen from straight above; tap it and the board tips down from overhead to the angle you play at, on a spring, a touch past and back. Sticking the landing, every time.
 
 Asked by Marcos, 17 Dec: "Mmm can we make the 3d board come from a top view and into the angle it's going to be played, so it matches the preview when tapped? Also let's add a springy tap interaction (on tap and while going back, not when it gets put on the felp)."
 Asked by Marcos, 17 Dec: "Coming back to menu makes the board better than when we pick a puzzle, the board and the drawing has to match in motion and proportions so it feels like a natural transition"
@@ -310,7 +724,7 @@ Asked by Marcos, 17 Dec: "Enter but still not aligned, not right yet."
 
 ## 0.4.2 · 2026-12-17 19:25
 
-**Claude:** The puzzle box boards are cut to the tray's shape now, so the flight into 3D has less to explain.
+**Claude:** The puzzle box boards went on a diet and now match the tray's shape, rim and ledge included. The flight into 3D has less to explain on the way.
 
 Asked by Marcos, 17 Dec: "Make the boards on the menu a bit shorter so the transform looks more seamless into the 3d board"
 
@@ -320,7 +734,7 @@ Asked by Marcos, 17 Dec: "Make the boards on the menu a bit shorter so the trans
 
 ## 0.4.1 · 2026-12-17 19:25
 
-**Claude:** Turned the grain down. The wood still reads as wood, it just stopped shouting.
+**Claude:** Turned the grain down. The wood still reads as wood, it just stopped shouting about it. (In English it's called the grain. In Spanish it's la veta. In the code it's a contrast slider.)
 
 Asked by Marcos, 17 Dec: "The veta wood is too visible, how do you call that in English? Less visible on the board."
 
@@ -330,7 +744,7 @@ Asked by Marcos, 17 Dec: "The veta wood is too visible, how do you call that in 
 
 ## 0.4.0 · 2026-12-17 19:25
 
-**Claude:** A piece a block knocks off the board now rolls away and fades as it goes, instead of blinking out.
+**Claude:** A piece a block knocks off the board now rolls away and fades as it goes, instead of vanishing like a magician's dove. Exit, pursued by a block.
 
 Asked by Marcos, 17 Dec: "After a block hits a piece hip, it fades as well as roll, you disappear it in a snap, it looked bad."
 
@@ -339,7 +753,7 @@ Asked by Marcos, 17 Dec: "After a block hits a piece hip, it fades as well as ro
 
 ## 0.3.9 · 2026-12-17 19:25
 
-**Claude:** The knight is woven. Modelled from photographs of the old Soviet set, it is carved round, belly and all, and takes the set's woods: boxwood for yours, ebony for theirs.
+**Claude:** The knight is woven. Modelled from photographs of the old Soviet set, carved round, belly and all, in the set's own woods: boxwood for yours, ebony for theirs. No more cookie cutter. A chess maker would nod. Slowly.
 
 Asked by Marcos, 17 Dec: "You gotta understand, the knight is the most important piece for a chess maker"
 
@@ -350,7 +764,7 @@ Asked by Marcos, 17 Dec: "You gotta understand, the knight is the most important
 
 ## 0.3.4 · 2026-12-17 19:25
 
-**Claude:** The red square is a lamp now, not a sticker. The won tray is rendered red, frame and all, the square a real light source that spills over the rails and lights the queen from the foot.
+**Claude:** The red square is a lamp now, not a sticker. Win, and the whole tray is rendered red, frame and all, with the square as a real light that spills over the rails and lights the queen from her feet. Mood lighting, chess edition.
 
 Asked by Marcos, 17 Dec: "No, real light on the square, render it, the lignt comes from the square itself, not a cheap gradient, it should also include the frame. CAn you improve it, the a1 a3 naming is getting outside the overlay as well, shall we do a red board so you know how it ought to look before your filter system"
 Asked by Marcos, 17 Dec: "The shining light from the square still has a cheap 2d gradient fix, we aren't a resource heavy app, so we can take our time to render that properly in 3d, it's a queen piece and a lighted square"
@@ -368,7 +782,7 @@ Asked by Marcos, 17 Dec: "Still the glowing square doesn't feel like light, and 
 
 ## 0.3.1 · 2026-12-17 19:25
 
-**Claude:** Crowning got choreography. The pawn spins into a blur and comes out a red queen; at the red square the board floods red square by square, the square lights up, and she hops, spins and wiggles.
+**Claude:** Crowning got choreography. The pawn spins into a blur and comes out a red queen; reach the red square and the board floods red a square at a time, the square lights up, and she hops, spins and wiggles. She's earned it.
 
 Asked by Marcos, 17 Dec: "Ok Red queen transformation should spin blur into a red queen. Also Once it reaches the red square it should fade in grow by square flap flap flap a red hue to cover the whole board in red, the og red square becomes light that shines into the red queen, she should also do a spin wiggle hop as celebration."
 
@@ -379,7 +793,7 @@ Asked by Marcos, 17 Dec: "Ok Red queen transformation should spin blur into a re
 
 ## 0.2.9 · 2026-12-17 19:25
 
-**Claude:** The far rail now says where the pawn is going: a red ribbon over the rail above the crowning square, from its outer edge down to the square.
+**Claude:** The far rail now has a red ribbon over the square where the pawn gets its crown, so first-timers know where they're headed. Just the bar above the square. Just the bar.
 
 Asked by Marcos, 17 Dec: "This part ought to be red so player knows that's where the pawn needs to go. At lest let's put it on the first few puzzles once they learn it the rest won't need them"
 Asked by Marcos, 17 Dec: "Dude just the bar above the block"
@@ -391,7 +805,7 @@ Asked by Marcos, 17 Dec: "And the whole, like a ribbon from the side to the top"
 
 ## 0.2.8 · 2026-12-17 19:25
 
-**Claude:** New hazard: blocks that rise. Outlined squares raise a block when your move count reaches their turn, and a new puzzle, Closing time, is built around them.
+**Claude:** New hazard: blocks that rise. Outlined squares crack and glow, then push a block up on their turn and kick whatever stood there off the board. A new puzzle, Closing time, is built around them. Mind the gap.
 
 Asked by Marcos, 17 Dec: "Now let me see the timed blocks in game. Give me a puzzle"
 Asked by Marcos, 17 Dec: "Don't clap it, the crack is off, it turns on the turn before it pops. No numbering."
@@ -403,7 +817,7 @@ Asked by Marcos, 17 Dec: "Don't clap it, the crack is off, it turns on the turn 
 
 ## 0.2.5 · 2026-12-17 19:25
 
-**Claude:** Took another swing at the iPhone home screen: the page now carries a web-app manifest (standalone, black, Red Queen's own icon) beside Apple's tags.
+**Claude:** Took another swing at the iPhone home screen. The page now carries a proper web-app manifest (standalone, black, Red Queen's own icon) beside Apple's tags. If your icon is older than this, delete it and add it again: iPhones hold grudges.
 
 - **Bug fix.** Marcos, 17 Dec: "vvv isn't working on iOS"
   - Likely cause (not yet seen on a phone): the home-screen icon keeps the setting it was saved with, from before the page had its web-app tags (0.1.3).
@@ -416,7 +830,7 @@ Asked by Marcos, 17 Dec: "Don't clap it, the crack is off, it turns on the turn 
 
 ## 0.2.4 · 2026-12-17 19:25
 
-**Claude:** A lifted piece's shadow no longer gets cut off square when it falls a few squares away. The lamp behind it opened its beam.
+**Claude:** A lifted piece's shadow no longer gets clipped into a neat square when it lands a few squares away. The lamp behind it opened its beam. Shadows are free to roam the tray.
 
 - **Bug fix.** Marcos, 17 Dec, on a screenshot: "Also the shadow of the queen locks cropped here"
   - Cause: the lamp's cone was narrow, so a shadow that fell a couple of squares off was cut square at its edge.
@@ -426,7 +840,7 @@ Asked by Marcos, 17 Dec: "Don't clap it, the crack is off, it turns on the turn 
 
 ## 0.2.3 · 2026-12-17 19:25
 
-**Claude:** No more blinking pieces. A piece put down, landed on or crowned stays solid the whole way.
+**Claude:** No more blinking pieces. A piece put down, landed on or crowned stays solid the whole way through, no flicker, no wink. Pieces are not allowed to flirt.
 
 - **Bug fix.** Marcos, 17 Dec: "There's a flicker before the red queen transformation happens"
   - Cause: a 110 ms opacity fade on the board's piece made its 3D model see-through for a moment at every hand-off; a
@@ -440,7 +854,7 @@ Asked by Marcos, 17 Dec: "Don't clap it, the crack is off, it turns on the turn 
 
 ## 0.2.2 · 2026-12-17 12:58
 
-**Claude:** Shadows went on a diet. In the sun they are lighter and take the sky's blue, as real ones do; at night they ease off too, and a piece's footprint on the wood is softer.
+**Claude:** Shadows went on a diet. In the sun they're lighter and take a little of the sky's blue, as real ones do; at night they ease off too. Your pieces look less like they're standing in a pit.
 
 Asked by Marcos, 17 Dec: "Shadows are too strong"
 
@@ -450,7 +864,7 @@ Asked by Marcos, 17 Dec: "Shadows are too strong"
 
 ## 0.2.1 · 2026-12-17 12:58
 
-**Claude:** The blocks are cut from the same plank as the tray now, and the plank got bigger trees. The grain is about half again as large, so it reads as wood from arm's length.
+**Claude:** The blocks are cut from the same plank as the tray now, and the plank grew bigger trees: the grain is half again as large, so it reads as wood from arm's length. One forest, one set.
 
 Asked by Marcos, 17 Dec: "Also the wooden block should match the color of the board. Make the wooden veta bigger on both."
 
@@ -463,7 +877,7 @@ Asked by Marcos, 17 Dec: "Also the wooden block should match the color of the bo
 
 ## 0.2.0 · 2026-12-17 12:58
 
-**Claude:** We opened the curtains. The light theme now plays outdoors: a white sun high on the left and an open blue sky filling the shadows, where it used to be a warm window at dusk.
+**Claude:** We opened the curtains. The light theme plays outdoors now: a white sun high on the left, an open blue sky filling the shadows. It used to be a lamp at dusk. Vitamin D included.
 
 Asked by Marcos, 17 Dec: "Can we improve the lighting a little bit? It feels too sunset, kinda dark, like we are playing straight into a lamp. I want it to feel for the light version more like in the sun"
 
@@ -477,7 +891,7 @@ Asked by Marcos, 17 Dec: "Can we improve the lighting a little bit? It feels too
 
 ## 0.1.8 · 2026-12-17 12:58
 
-**Claude:** The loading screen stood up straight. The queen and her pill are one group in the middle of the screen.
+**Claude:** The loading screen stood up straight. The queen and her progress pill are one group, dead centre, instead of two strangers sharing an elevator.
 
 Asked by Marcos, 17 Dec: "Can you center the assets of the loading screen"
 
@@ -487,7 +901,7 @@ Asked by Marcos, 17 Dec: "Can you center the assets of the loading screen"
 
 ## 0.1.7 · 2026-12-17 12:58
 
-**Claude:** Smoothed the flight between the box and the board. The heavy lifting happens before take-off now, so the first frames don't stumble.
+**Claude:** Smoothed the flight between the box and the board. The heavy lifting happens on the ground now, before take-off, so the first frames don't stumble on the runway.
 
 Asked by Marcos, 17 Dec: "Transition ought to be smoother. Between screens."
 
@@ -499,7 +913,7 @@ Asked by Marcos, 17 Dec: "Transition ought to be smoother. Between screens."
 
 ## 0.1.6 · 2026-12-17 12:58
 
-**Claude:** The board and its tile are one thing now. Going home, the board shrinks and lands in its tile; opening a puzzle, it grows out of the tile, empty, and the pieces fly in as it settles.
+**Claude:** The board and its tile are one thing now. Going home, the board shrinks and lands in its tile; opening a puzzle, it grows out of it, empty, and the pieces fly in as it settles. Some assembly required, all of it automatic.
 
 Asked by Marcos, 17 Dec: "When going back home the board should convert itself into the flat one that represents it and go into it. When coming back or opening the puzzle the pieces fly into the board"
 
@@ -508,7 +922,7 @@ Asked by Marcos, 17 Dec: "When going back home the board should convert itself i
 
 ## 0.1.4 · 2026-12-17 12:58
 
-**Claude:** The puzzle box scrolls as one piece: the title and its squiggle ride up with the puzzles instead of sitting on a fake indented mask.
+**Claude:** The puzzle box title stopped hiding behind a fake indented mask. Title, squiggle and puzzles scroll as one page now. The mask has been returned to the costume shop.
 
 Asked by Marcos, 17 Dec: "Also the whole title should move with the puzzles, this fake indented mask under the squiggle line looks awful."
 
@@ -517,7 +931,7 @@ Asked by Marcos, 17 Dec: "Also the whole title should move with the puzzles, thi
 
 ## 0.1.3 · 2026-12-17 12:58
 
-**Claude:** Fixed the frame on the home screen. Saved to an iPhone, the app now runs edge to edge with the status bar over it and the frame's top corners round.
+**Claude:** Fixed the frame on the iPhone home screen. Saved there, the app runs edge to edge with the status bar over it and the frame's top corners round. We are, indeed, too old for this.
 
 - **Bug fix.** Marcos, 17 Dec, on an iPhone home-screen screenshot: "Aren't we too old for this type of vvv errors?"
   - Cause: the page had no Apple web-app tags, so iOS gave the saved app a black status bar and laid the frame below
@@ -528,7 +942,7 @@ Asked by Marcos, 17 Dec: "Also the whole title should move with the puzzles, thi
 
 ## 0.1.2 · 2026-12-17 12:58
 
-**Claude:** Swept the stripes off the desktop. The shadows use a plainer method now, and the dark bar along the tray's left wall is gone with them.
+**Claude:** Swept the stripes off the desktop. The shadows use a plainer method now, and the dark bar along the tray's left wall left with them. Zebras were never part of the set.
 
 - **Bug fix.** Marcos, 17 Dec, on the dark theme on a computer: "There's a rendering bug on desktop"
   - Cause: the variance shadow map (VSM) darkened a strip of the tray's floor by the left wall and laid a fine hatch
@@ -549,7 +963,7 @@ Asked by Marcos, 17 Dec: "Also the whole title should move with the puzzles, thi
 
 ## 0.1.0 · 2026-12-17 11:43
 
-**Claude:** First shipment of the pocket set. Boxwood chessmen on a tray you'll want to lick, lit by a window that leans as you tilt your phone, and a pawn with one ambition: wear red.
+**Claude:** First shipment of the pocket set. Boxwood chessmen on a tray you'll want to lick, lit by a window that leans as you tilt your phone, and a pawn with exactly one ambition: wear red.
 
 Asked by Marcos, 17 Dec: "Hasshin"
 

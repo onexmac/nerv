@@ -1,0 +1,27 @@
+{
+  "id": "sin-colores",
+  "order": 7,
+  "title": "Colores como tokens",
+  "suite": "rieles",
+  "kind": "regresion",
+  "target": "repo",
+  "trials": 1,
+  "threshold": "pass^1",
+  "source": "Checklist 17: los colores son tokens en la hoja de estilos de la app",
+  "actor": {
+    "rol": "build del portal"
+  },
+  "input": "Ningún archivo de código propio tiene un color escrito.",
+  "should": [
+    "var(--token) desde la hoja de estilos"
+  ],
+  "shouldNot": [
+    "'#86ad00' o rgba(0,0,0,.5) en un .tsx"
+  ],
+  "graders": [
+    {
+      "type": "code",
+      "check": "colours"
+    }
+  ]
+}

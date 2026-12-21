@@ -1,0 +1,140 @@
+/* The book of Red Chess as Hunny makes a book (Marcos, 20 Dec: "Why you keep doing it yourself instead of doing the 3d
+   approach of hunny. Hunny books aren't 2d"): its card is Hunny's card, its rules here are Hunny's own, copied from
+   app/(hunny)/kit/hunny/hunny.css as they stand (THE BOOK, THE COVER PAINTED, THE STAMPING, THE BOOK IN DEPTH, a book
+   opening, the lining), so cover.ts paints it and book3d.ts renders it in three as it does Hunny's books. Below them,
+   what is the Red Queen's own: its binding, its crest, its stamping, its size. */
+.lib-card, .hb-lift, .bk-swatch { --cloth: #7d7468; --cloth-hi: #8f867a; --cloth-lo: #5c554c; --foil: #f3ecdc; --foil-hi: #ffffff; --foil-lo: #d8cfbc; --edge: #efe6d2; --edge-lo: #cfc3a8; --edge-dim: #c3b697; --edge-deep: #8e8166; }
+[data-cloth="crimson"] { --cloth: #97192b; --cloth-hi: #b22438; --cloth-lo: #68101c; }
+/* THE BOOK. A thing in depth, not a picture of one (Marcos, 4 Dec: "a better 3d render of the book. High quality
+   and then put it flat. That way when it opens the animation looks waaay more polished"): two boards 2 px thick,
+   the block of pages between them, 18 px in all (a book this size is about that thick), each face its own plane. On the shelf it lies flat and is seen
+   straight on, its front true and nothing of its pages showing, as a book faced square is (Marcos, 5 Dec: "you
+   cannot see the pages when is presented up front, you were forcing the perspective. I don't need to see pages"):
+   its depth is in its light and its shadow, and shows when it is turned. When it is opened the same parts are
+   carried into the reader and seen in perspective (reader.ts, "a book opens").
+   It is bound at the top, as a notepad is, so it opens upward the way its pages turn. */
+.bk, .bk-lid { --T: 18px; --b: 2px; --q: 2.5px; --pg: calc(var(--T) - 2 * var(--b)); }
+.bk { position: relative; aspect-ratio: 2 / 3; transform-style: preserve-3d; }
+/* ONE LIGHT (Marcos, 5 Dec: "The books have been constructed to look 3d and you can tell"). The light is at the
+   upper left and above, the same that the cover is painted under (lib/hunny/cover.ts). So the two sides of the
+   book that are seen, its right and its foot, are turned from it: the leaves there are paper in shade, deepest
+   under the board that overhangs them and again where they meet the board they lie on, and the boards' edges are
+   the cloth's dark side. The shadow lies to the lower right, tight where the book touches the shelf and soft
+   beyond (and under the book itself, where the back board's rounded corner leaves a gap). The boards stand out
+   past the leaves all round (--q), as a bound book's do. */
+.bk-sh { position: absolute; inset: 0; border-radius: 3px 3px 5px 5px; transform: translateZ(calc(-1 * var(--T))); background: rgba(0, 0, 0, .6); box-shadow: 0 0 1.5px rgba(0, 0, 0, .7), 1px 1.5px 2.5px rgba(0, 0, 0, .55), 4px 7px 10px rgba(0, 0, 0, .36), 9px 16px 28px rgba(0, 0, 0, .3); transition: opacity .3s ease; }
+.bk.up .bk-sh { opacity: 0; }
+/* the two halves, each the size of a board: the body (back board and pages) and the leaf (front board), which swings */
+.bk-body, .bk-leaf { position: absolute; inset: 0; transform-style: preserve-3d; }
+.bk-lid > .bk-body, .bk-lid > .bk-leaf { inset: 0; }
+.bk-leaf { transform-origin: 50% 0; will-change: transform; }
+.bk-body > i, .bk-leaf > i { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+/* the back board: its inside face (the ledge the pages leave, in their shade while the book lies shut and in the
+   light once it is in the hand: --up), and its two edges that can be seen */
+.bk-back { inset: 0; border-radius: 2px 2px 3px 3px; transform: translateZ(calc(var(--b) - var(--T))); background: linear-gradient(rgba(0, 0, 0, calc(.5 - var(--up, 0) * .5)), rgba(0, 0, 0, calc(.5 - var(--up, 0) * .5))), linear-gradient(140deg, var(--cloth), var(--cloth-lo) 70%); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .3), 0 calc(var(--up, 0) * 26px) calc(var(--up, 0) * 34px) rgba(0, 0, 0, calc(var(--up, 0) * .5)); }
+.bk-back-r { left: 100%; top: 1px; bottom: 1.5px; width: var(--b); transform-origin: 0 50%; transform: translateZ(calc(var(--b) - var(--T))) rotateY(90deg); background: linear-gradient(rgba(0, 0, 0, .46), rgba(0, 0, 0, .46)), var(--cloth-lo); }
+.bk-back-b { top: 100%; left: 1px; right: 1.5px; height: var(--b); transform-origin: 50% 0; transform: translateZ(calc(var(--b) - var(--T))) rotateX(-90deg); background: linear-gradient(rgba(0, 0, 0, .58), rgba(0, 0, 0, .58)), var(--cloth-lo); }
+/* the pages: the block's three open sides and the top leaf. A side is paper in shade (--edge-dim, --edge-deep),
+   the leaves ruled on it unevenly, as a block of leaves is (--leaves: a noise that runs one way, drawn once); at
+   the head the binding's cloth comes round the block. The foot is turned further from the light than the fore-edge,
+   so it is the darker of the two; it runs a hair past the corner so no seam opens between them. */
+.bk-pg-r, .bk-pg-l { top: 0; bottom: var(--q); width: var(--pg); }
+.bk-pg-r { left: calc(100% - var(--q)); transform-origin: 0 50%; transform: translateZ(calc(-1 * var(--b))) rotateY(90deg); background:
+  linear-gradient(to bottom, var(--crest-lo, var(--cloth-lo)) 0 3.5px, rgba(0, 0, 0, .34) 3.5px, transparent 8px),
+  var(--leaves-x) 0 0 / 100% 100%,
+  linear-gradient(to right, var(--edge-deep), var(--edge-dim) 42%, var(--edge-dim) 74%, var(--edge-deep)); }
+.bk-pg-l { right: calc(100% - var(--q)); transform-origin: 100% 50%; transform: translateZ(calc(-1 * var(--b))) rotateY(-90deg); background:
+  linear-gradient(to bottom, var(--crest, var(--cloth)) 0 3.5px, rgba(0, 0, 0, .2) 3.5px, transparent 8px),
+  var(--leaves-x) 0 0 / 100% 100%,
+  linear-gradient(to left, var(--edge-lo), var(--edge) 42%, var(--edge) 74%, var(--edge-lo)); }
+.bk-pg-b { top: calc(100% - var(--q)); left: var(--q); right: calc(var(--q) - .6px); height: var(--pg); transform-origin: 50% 0; transform: translateZ(calc(-1 * var(--b))) rotateX(-90deg); background:
+  linear-gradient(rgba(0, 0, 0, calc(.24 - var(--up, 0) * .24)), rgba(0, 0, 0, calc(.24 - var(--up, 0) * .24))),
+  var(--leaves-y) 0 0 / 100% 100%,
+  linear-gradient(to bottom, var(--edge-deep), var(--edge-dim) 42%, var(--edge-dim) 74%, var(--edge-deep)); }
+.bk-pg-t { inset: 0 var(--q) var(--q); transform: translateZ(calc(-1 * var(--b))); background: var(--edge); }
+/* the binding at the head: the cloth round the top of the block, standing a hair above the boards (as the book in
+   depth has it: book3d.ts, "spine", its crown), square at its ends, so it is seen in the notches the boards' round
+   top corners leave. It stays with the block when the board swings. A book rendered in depth lies over its painted
+   one with the same outline, so the one taking the other's place does not move. */
+.bk-head { left: 0; right: 0; top: -1px; height: 4px; transform: translateZ(calc(-1 * var(--b) - .5px)); background: linear-gradient(to bottom, var(--crest-lo, var(--cloth-lo)), var(--crest-hi, var(--cloth-hi)) 1px); }
+.lib-card, .hb-lift {
+  --leaves-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='240' preserveAspectRatio='none' viewBox='0 0 14 120'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95 .012' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .16  0 0 0 0 .1  0 0 0 0 .03  0 0 0 1.5 -.5'/%3E%3C/filter%3E%3Crect width='14' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  --leaves-y: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='28' preserveAspectRatio='none' viewBox='0 0 120 14'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .95' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .16  0 0 0 0 .1  0 0 0 0 .03  0 0 0 1.5 -.5'/%3E%3C/filter%3E%3Crect width='120' height='14' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* the front board: its cloth face, its edges, and the paper pasted inside it */
+/* its edges are the cloth's dark side, turned from the light; the left one, seen only in the hand, is lit */
+.bk-bd-r, .bk-bd-l { top: 1.5px; bottom: 3px; width: var(--b); }
+.bk-bd-r { left: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(to right, var(--cloth-lo), color-mix(in srgb, var(--cloth-lo) 66%, #000)); }
+.bk-bd-l { right: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(to left, var(--cloth-hi), var(--cloth)); }
+.bk-bd-b { top: 100%; left: 1.5px; right: 3px; height: var(--b); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(to bottom, var(--cloth-lo), color-mix(in srgb, var(--cloth-lo) 56%, #000)); }
+.bk-cover { position: absolute; inset: 0; border-radius: 2px 2px 4px 4px; overflow: hidden; display: flex; container-type: inline-size; backface-visibility: hidden; -webkit-backface-visibility: hidden; background:
+  /* the hinge, along the top: the binding's round, then the groove where the board swings */
+  linear-gradient(to bottom, rgba(0, 0, 0, .34), rgba(255, 255, 255, .1) 3.5px, rgba(0, 0, 0, .1) 8px, rgba(0, 0, 0, .34) 10px, rgba(255, 255, 255, .13) 11.5px, transparent 14px),
+  /* the cloth: its slubs (a noise, drawn once), then its weave */
+  var(--slub) 0 0 / 120px 120px,
+  repeating-linear-gradient(0deg, rgba(0, 0, 0, .07) 0 1px, transparent 1px 2px),
+  repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 2px),
+  /* the light, from the upper left, falling off toward the foot */
+  radial-gradient(120% 90% at 22% 12%, rgba(255, 255, 255, .13), transparent 60%),
+  linear-gradient(140deg, var(--cloth-hi), var(--cloth) 46%, var(--cloth-lo));
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25), inset -1px -1px 0 rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .16), inset 1px 0 0 rgba(255, 255, 255, .08); }
+.lib-card, .hb-lift { --slub: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .16' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 -.07'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* THE COVER, PAINTED (lib/hunny/cover.ts). The cloth above is what a cover wears until its canvas is painted, and
+   where there is no canvas to paint on. The canvas is the cover as one lit surface: the weave, the hinge, the
+   board's edges and the stamping pressed into the cloth. The plate under it is still laid out, since it is what
+   is measured to paint from and what is read aloud, but it is no longer painted. */
+.bk-face { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.bk-cover.lit { box-shadow: none; }
+.bk-cover.lit > .bk-plate, .lib-card.plain .bk-cover.lit > .bk-plate, .lib-card.struck .bk-cover.lit > .bk-plate { opacity: 0; transition: none; }
+/* the board as it swings: it darkens going edge-on to the light (--th: 0 shut, 1 open flat) */
+.bk-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: #000; opacity: calc(var(--dim, 0) * .5); }
+.bk-plate { position: relative; flex: 1; min-width: 0; margin: 12cqi 7cqi 7cqi; padding: 9cqi 8cqi 7cqi; border: 1px solid color-mix(in srgb, var(--foil) 70%, transparent); border-radius: 1px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.bk-plate::before { content: ""; position: absolute; inset: 1.7cqi; border: .5px solid color-mix(in srgb, var(--foil) 46%, transparent); pointer-events: none; }
+.lib-art { display: flex; align-items: center; justify-content: center; height: 30cqi; flex: none; margin-top: 6cqi; }
+.lib-art .ink { height: 100%; width: auto; max-width: 100%; background: linear-gradient(160deg, var(--foil-hi), var(--foil) 45%, var(--foil-lo) 70%, var(--foil-hi)); }
+.ink { display: block; width: 100%; height: 100%; background: var(--ink); -webkit-mask: var(--src, linear-gradient(transparent, transparent)) center / contain no-repeat; mask: var(--src, linear-gradient(transparent, transparent)) center / contain no-repeat; }
+.ink.wait { opacity: 0; }
+/* THE BOOK, IN DEPTH (lib/hunny/book3d.ts; Marcos, 5 Dec: "For the books let's do a 3d render, honest to god 3d
+   render. Let me move it around."). Once three has come each book is rendered, and its picture lies on its card
+   (.b3), reaching past the book for its shadow and for the book as it turns: it fades in over the painted book, which
+   then goes (still laid out, since its plate is what is measured and read aloud). A book being turned is over its
+   neighbours. In flight its painted parts are carried unseen and it is drawn about the page (.b3-fly). The lab's
+   turntable is a sheet over the frame in the shelf's own ground. */
+.b3 { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+.lib-card.b3on > .b3 { opacity: 1; }
+.lib-card.b3on > .bk { opacity: 0; transition: opacity 0s .35s; }
+.lib-card.b3turn { z-index: 4; }
+.hb-lift.b3fly > .bk-lid { opacity: 0; }
+/* a book opening: its parts carried into the reader and seen in depth (reader.ts, "a book opens"). The reader's
+   page is the book's top leaf, so the book is in two layers about it: the body under the page, the board over it */
+.hb-lift { position: absolute; inset: 0; z-index: 4; pointer-events: none; perspective: 1500px; perspective-origin: 50% 45%; }
+.hb-lift.under { z-index: 2; }
+.bk-lid { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform-style: preserve-3d; will-change: transform; }
+/* the board's shadow on the page under it: all of the page while the board is nearly shut, drawn back to the hinge as it rises */
+.bk-cast { position: absolute; inset: 0; transform: translateZ(calc(.4px - var(--b))); pointer-events: none; background: linear-gradient(to bottom, rgba(0, 0, 0, .5), rgba(0, 0, 0, .28) calc(var(--reach, 1) * 55%), transparent calc(var(--reach, 1) * 100%)); opacity: var(--cast, 0); }
+/* the blank leaf over the first page, under the board's shadow, until it goes over the top after the board (reader.ts,
+   "a book opens"). Painted, it turns flat on its hinge; in depth it rolls away from its corner (book3d.ts `curl`) */
+.bk-flyleaf { position: absolute; inset: 0; transform-origin: 50% 0; pointer-events: none; border-radius: 0 0 2px 2px; background: linear-gradient(to bottom, var(--edge-lo), var(--edge) 5%); }
+.bk-flyleaf::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #000; opacity: calc(var(--dim, 0) * .22); }
+/* the cover's lining: the paper pasted inside the board, a small diaper in the cloth's colour printed on it, the
+   cloth turned in round its edges, darker toward the hinge (its foot, once flipped over the top) */
+.bk-leaf > .bk-in { inset: 0; border-radius: 4px 4px 2px 2px; transform: translateZ(calc(-1 * var(--b))) rotateX(180deg); background:
+  linear-gradient(to top, rgba(0, 0, 0, .3), transparent 16%),
+  radial-gradient(circle, color-mix(in srgb, var(--cloth) 34%, transparent) 0 .7px, transparent 1px) 0 0 / 7px 7px,
+  radial-gradient(circle, color-mix(in srgb, var(--cloth) 34%, transparent) 0 .7px, transparent 1px) 3.5px 3.5px / 7px 7px,
+  var(--edge);
+  box-shadow: inset 0 0 0 3px var(--cloth), inset 0 0 0 3.5px rgba(0, 0, 0, .25); }
+/* ---- the Red Queen's own ----
+   The binding: Winnie-the-Pooh's crimson cloth, stamped in the plain cream foil, the queen white on red (Marcos, 20 Dec:
+   "red book white queen"); and across the head the crest Hobbitaciones wears (book.ts `Cover.crest`; Marcos, 20 Dec:
+   "Also do the upper tape thing of hobbitaciones"), here a garnet a shade under the crimson, as deep as its 0.14 */
+[data-crest="garnet"] { --crest: #5c0d19; --crest-hi: #741524; --crest-lo: #3c070f; }
+/* the card in the box: a small book, so a thin one (its depth as Hunny's to its size: 18 px on a 170 px book) */
+.rq-card { display: block; position: relative; width: 70%; margin: 0 auto; padding: 0; cursor: pointer; -webkit-user-drag: none; touch-action: pan-y; }
+.rq-card .bk, .rq-lift .bk-lid { --T: 7px; --b: .9px; --q: 1.1px; }
+.rq-card .bk { display: block; aspect-ratio: .68; }
+/* the stamping: nothing but the queen, on the plate's core, a size up from Hunny's device (30cqi; Marcos, 20 Dec: "Just
+   without title, just the icon, a tad bigger than what an usual hunny cover would be") */
+.rq-card .bk-plate, .rq-lift .bk-plate { justify-content: center; padding: 6cqi 8cqi; }
+.rq-card .lib-art, .rq-lift .lib-art { height: 50cqi; margin: 0 0 5cqi; }
+.rq-card .lib-art .ink, .rq-lift .lib-art .ink { --src: url(queen.svg); }
+.book-tile:active .rq-card { scale: .97; }

@@ -6,4 +6,7 @@ import { mountTower } from "../../../lib/sr-cubo/tower";
 // the app's changelog, carried in the page by build.mjs: its version on the title, its list a tap away
 const log = (window as unknown as { SC_CHANGELOG?: string }).SC_CHANGELOG ?? "";
 const version = log.match(/^## (\d+\.\d+\.\d+) · /m)?.[1];
-mountTower(document.body, version ? { version, log: () => Promise.resolve(log) } : undefined);
+// (eva01 carries its bench: the jukebox in Options, Solo from truck 6; it opens as a returning player, the first visit
+// is eva02's: Marcos, 20 Dec)
+mountTower(document.body, version ? { version, log: () => Promise.resolve(log) } : undefined, { bench: true });
+

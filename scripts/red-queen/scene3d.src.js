@@ -16,6 +16,7 @@ import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import {RectAreaLightUniformsLib} from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 // ---- loading: every asset is counted, and the loading screen lifts only on a board that is all there (Marcos, 17
 // Dec: "Assets must be in place after loading"): the models, every scan of wood, the room, each tray's renders
@@ -31,7 +32,8 @@ const bytes = async path => {const b = atob((await assets).files[path]), u = new
 const E = 52 * Math.PI / 180, sinE = Math.sin(E), cosE = Math.cos(E);
 const S = .9, FIELD = 4 * S, DEPTH = 5 * S, FY = .7185;      // FY: where a sprite's foot sits down its frame (sprites.js)
 const $ = id => document.getElementById(id);
-const board = $('board'), kicks = $('kicks'), under = $('glUnder'), over = $('glOver'), shell = board.parentElement;
+const board = $('board'), kicks = $('kicks'), shell = board.parentElement;
+let under = $('glUnder'), over = $('glOver');   // let: a canvas iOS takes back is replaced (rebuild, at the end)
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -142,10 +144,11 @@ function renderer(canvas) {
   const pm = new THREE.PMREMGenerator(r); r.env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
   return r;
 }
-const rUnder = renderer(under), rOver = renderer(over);
+let rUnder = renderer(under), rOver = renderer(over);
 // the room the tray was rendered in, seen from just above the squares: the window, the fill and the rim in it, so a
 // piece's coat shines where the render's would. The light theme's room is the open sky and the sun (room-sun.hdr);
 // the other theme's is fetched only when it is first worn
+let rebuilt = false;
 const envs = {}, roomOf = () => dark.matches ? 'room' : 'room-sun';
 function roomEnv() {
   const k = roomOf();
@@ -156,7 +159,7 @@ function roomEnv() {
       const out = [rUnder, rOver].map(r => {const pm = new THREE.PMREMGenerator(r), e = pm.fromEquirectangular(t).texture; pm.dispose(); return e});
       t.dispose(); return out;
     });
-    envs[k] = Object.keys(envs).length ? load : track('room', load, 2);   // the first room counts toward the loading pill
+    envs[k] = Object.keys(envs).length || rebuilt ? load : track('room', load, 2);   // the first room counts toward the loading pill
   }
   envs[k].then(([a, b]) => {if (k === roomOf()) {rUnder.env = a; rOver.env = b; dirty = 6}});
 }
@@ -179,12 +182,15 @@ function wood(n, tint, o = {}) {
 const THEMES = {
   light: {frame: ['teak_veneer', [1.21, 1.28, 1.84]],   // the block in the tray's own colour (Marcos, 17 Dec: "the wooden block should match the color of the board")
           red: ['sapele_veneer_02', [.95, .2, .14]], box: ['white_maple_veneer', [.93, .76, .5]], ebony: ['flamed_black_veneer', [.2, .19, .21]],
-          crimson: ['sapele_veneer_02', [.85, .12, .1]], sun: 3.4, sky: .45, shade: [.05, .08, .16], shadeA: .32,   // a shadow in the sun is the sky's blue, and light (Marcos, 17 Dec: "Shadows are too strong")
+          crimson: ['sapele_veneer_02', [.85, .12, .1]], garnet: ['sapele_veneer_02', [.36, .035, .045]],
+          // Red Chess's tray (tall.js): its squares the render's, cherry stained to birch gold and figured rosewood
+          sqA: ['cherry_veneer', [1.04, .78, .52]], sqB: ['rosewood_veneer1', [.95, .55, .42]], sun: 3.4, sky: .45, shade: [.05, .08, .16], shadeA: .32,   // a shadow in the sun is the sky's blue, and light (Marcos, 17 Dec: "Shadows are too strong")
           // in the sun (Marcos, 17 Dec: "It feels too sunset ... I want it to feel for the light version more like in the sun")
           sunC: 0xfffaf2, skyC: 0xcfe0ff, groundC: 0x9a7650},
   dark: {frame: ['teak_veneer:dye', [.169, .218, .333]],
          red: ['sapele_veneer_02', [.85, .2, .16]], box: ['white_maple_veneer', [1.0, .84, .58]], ebony: ['flamed_black_veneer', [.4, .4, .46]],
-         crimson: ['sapele_veneer_02', [1.0, .2, .16]], sun: 2.8, sky: .1, shade: [.01, .02, .05], shadeA: .42,
+         crimson: ['sapele_veneer_02', [1.0, .2, .16]], garnet: ['sapele_veneer_02', [.5, .06, .07]],
+         sqA: ['cherry_veneer:dye', [.36, .5, .8]], sqB: ['rosewood_veneer1:dye', [.17, .24, .42]], sun: 2.8, sky: .1, shade: [.01, .02, .05], shadeA: .42,
          sunC: 0xfff1e0, skyC: 0xfff4e6, groundC: 0x3a2a1c},
 };
 let mats = null;
@@ -224,8 +230,10 @@ function facing(m) {
 }
 function dress() {
   const t = THEMES[dark.matches ? 'dark' : 'light'];
-  const m = k => wood(t[k][0], t[k][1], k === 'box' || k === 'ebony' || k === 'crimson' ? {rough: .48, coat: .7, coatRough: .22, relief: .3, env: .4} : {relief: .3});   // the block's grain quieter (Marcos, 17 Dec: "The veta wood is too visible")
-  mats = {block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: underlit(m('crimson')),
+  const m = k => wood(t[k][0], t[k][1], k === 'box' || k === 'ebony' || k === 'crimson' || k === 'garnet' ? {rough: .48, coat: .7, coatRough: .22, relief: .3, env: .4} : {relief: .3});   // the block's grain quieter (Marcos, 17 Dec: "The veta wood is too visible")
+  mats = {block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: underlit(m('crimson')), garnet: underlit(m('garnet')),
+    frame: m('frame'), sqA: m('sqA'), sqB: m('sqB'),
+    floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
     lifted: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)}))};
   sun.color.set(t.sunC); sky.color.set(t.skyC); sky.groundColor.set(t.groundC);
@@ -319,11 +327,16 @@ function projTray(key, g) {
 }
 let relitKey = '', relit = false;
 // each tray's renders, fetched once and kept: the trays the puzzles use (a pawn's pocket and the red square's)
-const TRAYS = ['01', '02', '10'], relits = {};
-const relitOf = key => relits[key] ??= track(`relit/${key}`, Promise.all(LAYERS.map(n => new Promise((ok, no) =>
+// Two and three pawns (Grandmaster, Bobby Fischer: Marcos, 19 Dec) have trays of their own: their models come with the
+// rest, their renders once the board stands, as they are needed only far into the box
+const TRAYS = ['01', '02', '10', '021', '0231'], FIRST = 3, relits = {};
+const relitOf = (key, tracked = true) => relits[key] ??= (tracked ? track : (n, p) => p)(`relit/${key}`, Promise.all(LAYERS.map(n => new Promise((ok, no) =>
   tl.load(`relit/${key}-${n}.webp`, t => {t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; rUnder.initTexture(t); ok([n, t])}, undefined, no)))), 5);
+// and the won tray's, once it is wanted
+const winOf = (key, up = t => rUnder.initTexture(t)) => relits[key + 'w'] ??= Promise.all(LAYERS.map(n => new Promise((ok, no) =>
+  tl.load(`relit/${key}w-${n}.webp`, t => {t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; up(t); ok([n, t])}, undefined, no))));
 const theme = () => dark.matches ? 'dark' : 'light';
-for (const k of TRAYS) relitOf(`${theme()}-${k}`);
+for (const k of TRAYS.slice(0, FIRST)) relitOf(`${theme()}-${k}`);
 function relight() {
   const key = `${theme()}-${trayKey}`;
   if (!trayKey || key === relitKey) return relits[key]; relitKey = key;
@@ -334,9 +347,7 @@ function relight() {
     for (const [n, t] of ts) trayMat.uniforms[n].value = t;
     if (!relit) {relit = true; document.documentElement.classList.add('relit')}
     dirty = 6;
-    relits[key + 'w'] ??= Promise.all(LAYERS.map(n => new Promise((ok, no) =>
-      tl.load(`relit/${key}w-${n}.webp`, t => {t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; rUnder.initTexture(t); ok([n, t])}, undefined, no))));
-    return relits[key + 'w'].then(ws => {
+    return winOf(key).then(ws => {
       if (key !== relitKey) return;
       for (const [n, t] of ws) trayMat.uniforms[n + 'W'].value = t;
       document.documentElement.classList.add('relit-win');
@@ -366,7 +377,7 @@ function paint() {
   for (const p of live.values()) p.obj.traverse(o => {if (o.isMesh) o.material = o.userData.body ? mats[p.body] : mats[p.accent]});
 }
 const kinds = {}; let blockModel = null;
-const ready = Promise.all([...'prbnq'].map(k => load(`models/piece-${k}.glb`).then(s => {
+const ready = Promise.all([...'prbnqk'].map(k => load(`models/piece-${k}.glb`).then(s => {
   s.traverse(o => {if (o.isMesh) {turnedUV(o.geometry); o.userData.body = o.material.name === 'Body'}}); kinds[k] = s;
 })).concat(load('models/block.glb').then(s => {s.traverse(o => {if (o.isMesh) {o.userData.body = true; boxUV(o.geometry, q('bk', .4), [o.scale.x, o.scale.y, o.scale.z])}}); blockModel = s})));
 
@@ -482,6 +493,11 @@ let dirty = 6, last = performance.now(), sig = '';
 // toward a new one, so he comes down already turned and keeps it; a knight that shows up anywhere else gets one of its own
 const yawAt = new Map(), knights = new Set(), isKnight = k => k === 'n';
 const askew = () => (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 23) * Math.PI / 180;
+// where each knight looks, by piece: every set-down turns him that same subtle amount from where he was, not from square,
+// and a knight first seen looks left or right, a coin each (Marcos, 19 Dec: "not the amount, subtle I like it, but the
+// direction, I never get to see him looking in other direction than to the right mostly")
+const head = new Map(), lookOut = () => (Math.random() < .5 ? 0 : Math.PI) + askew();
+const turnOn = key => {const was = head.get(key); return was == null ? lookOut() : was + askew()};
 function place(fig, p, dt, mode) {
   const ft = fig.querySelector('.ft')?.getBoundingClientRect(), tp = fig.querySelector('.tp')?.getBoundingClientRect();
   if (!ft || !tp) return;
@@ -500,10 +516,10 @@ function place(fig, p, dt, mode) {
     p.sw = (p.sw ?? 0) + (sw - (p.sw ?? 0)) * (1 - Math.exp(-dt / (down ? .04 : .08)));
     yaw = p.sw; roll = 0; sc = 1;
     if (isKnight(p.k)) {
-      if (p.land == null) {const from = board.querySelector('.cell.selected'); p.turn = yawAt.get(+from?.dataset.i)?.yaw ?? 0; p.land = askew()}
+      if (p.land == null) {const from = board.querySelector('.cell.selected'); p.turn = yawAt.get(+from?.dataset.i)?.yaw ?? head.get(p.key) ?? lookOut(); head.set(p.key, p.turn); p.land = turnOn(p.key)}
       p.turn += (p.land - p.turn) * (1 - Math.exp(-dt / (down ? .05 : .22))); yaw += p.turn;
       // where he is coming down (back home too) takes the turn he lands with
-      const at = board.querySelector('.cell.landing-piece'); if (at) yawAt.set(+at.dataset.i, {k: p.key, yaw: p.land});
+      const at = board.querySelector('.cell.landing-piece'); if (at) {yawAt.set(+at.dataset.i, {k: p.key, yaw: p.land}); head.set(p.key, p.land)}
     }
   } else if (cell?.classList.contains('promoting') || cell?.classList.contains('celebrate')) {
     const r = cell.getBoundingClientRect(); h = Math.max(0, (r.top + r.height / 2 - fy)) / (scale * cosE);
@@ -514,7 +530,7 @@ function place(fig, p, dt, mode) {
     h = Math.min(1.1, d / scale * .55);
   }
   if (mode !== 'hand' && isKnight(p.k) && cell?.dataset.i != null) {
-    const i = +cell.dataset.i; let y = yawAt.get(i); if (!y || y.k !== p.key) yawAt.set(i, y = {k: p.key, yaw: askew()});
+    const i = +cell.dataset.i; let y = yawAt.get(i); if (!y || y.k !== p.key) {yawAt.set(i, y = {k: p.key, yaw: turnOn(p.key)}); head.set(p.key, y.yaw)}
     yaw += y.yaw; knights.add(i);
   }
   const [x, z] = ground(fx, fy, h), op = +getComputedStyle(fig).opacity * (mode === 'flying' ? +getComputedStyle(fig.parentElement).opacity : 1);
@@ -529,10 +545,11 @@ function place(fig, p, dt, mode) {
   sig += `${p.key}${x.toFixed(3)},${h.toFixed(3)},${z.toFixed(3)},${roll.toFixed(3)},${yaw.toFixed(3)},${sc.toFixed(3)},${p.obj.scale.y.toFixed(3)},${op > .02},${blur.toFixed(2)};`;
 }
 
-let booted = false;
+let booted = false, drawn = false, dDrawn = false;   // drawn: each board has been drawn for real (ahead, below)
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (booted && duelOn()) {lean(dt); duelTick(now, dt); return}
   if (!booted || !tray || !frameCamera(now)) return;
   lean(dt);
   sig = `${scale.toFixed(3)},${origin[0].toFixed(1)},${origin[1].toFixed(1)},${Math.round(tilt.x * 160)},${Math.round(tilt.y * 160)},${tip.toFixed(4)};`;   // a sensor's tremor below a step redraws nothing
@@ -579,7 +596,7 @@ function tick(now) {
   const core = sig.slice(sig.indexOf(';') + 1);
   if (core === lastCore && dirty <= 0 && now - lastDraw < 32) return;
   if (sig !== lastSig) dirty = 2; lastSig = sig; lastCore = core; lastDraw = now; dirty--;
-  draw();
+  drawn = true; draw();
 }
 let lastSig = '', lastCore = '', lastDraw = 0;
 // ---- the glare (Marcos, 17 Dec: "Still the glowing square doesn't feel like light"): a light reads as light by what it
@@ -675,7 +692,7 @@ function draw() {
   for (const m of [...tw, mats.lifted]) m.colorWrite = true;
 }
 
-dark.addEventListener('change', () => {dress(); roomEnv(); paint(); relight(); dirty = 6});
+dark.addEventListener('change', () => {dress(); roomEnv(); paint(); relight(); duelPaint(); dirty = 6});
 document.addEventListener('tray', e => setTray(e.detail));
 track('fonts', document.fonts?.ready ?? Promise.resolve());
 for (const k of TRAYS) track(`tray-${k}`, load(`models/tray-${k}.glb`).then(s => (s.traverse(o => {if (o.isMesh) {o.castShadow = false; o.receiveShadow = true}}), trays[k] = s)));
@@ -701,12 +718,284 @@ function warm() {
     for (const m of p.faded || []) {fades.delete(m); warmKeep.push(m)}
   }
 }
+
+// ---- Red Chess in 3D (tall.js; Marcos, 20 Dec: "the flip has to be in 3d, the board will be 3d at all times, so we can
+// do the real 3d flip, no size change"). The tall tray is made here, in the scene's own woods, not a render, so it can be
+// seen from anywhere: a frame of teak round thirty-six squares of cherry and rosewood, lying on the felt and throwing
+// its shadow on it. The game lays its pieces out unseen in the page (tall.js), as the puzzles do; each frame they are
+// read and stood on the wood. The hand-off is the camera going over the top: up from white's side to straight above
+// the tray and down the far side to black's, the room and its window staying where they are, so the light on the
+// pieces turns as the view does. Nothing is scaled: the tray is as long as it is all the way round, only seen from
+// higher. Going to and from its tile in the box the camera tips the same way, from overhead down to the play angle.
+// The puzzles' two canvases are lent to it while it is up: the tray drawn under the page's marks, the pieces over them.
+const DW = 4, DH = 9, DF = DW * S, DD = DH * S, DRAIL = .34, DRIM = .13, DT = .36, DCR = .22;
+const duelEl = $('duel'), dShell = $('dShell'), dBoard = $('dBoard'), dMen = $('dMen');
+const duelOn = () => !!duelEl && !duelEl.hidden && !!dShell;
+const dScene = new THREE.Scene(), dCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 80);
+dCam.up.set(0, 0, -1);   // the tray's far end, black's, is always up the screen: the view turns over it, never round it
+const dSun = new THREE.DirectionalLight(0xfff1e0, 2.6); dSun.castShadow = true;
+Object.assign(dSun.shadow.camera, {left: -6.2, right: 6.2, top: 6.2, bottom: -6.2, near: 1, far: 40});
+dSun.shadow.mapSize.set(2048, 2048); dSun.shadow.radius = 4; dSun.shadow.blurSamples = 16; dSun.shadow.bias = -.0004; dSun.shadow.normalBias = .015;
+const dSky = new THREE.HemisphereLight(0xfff4e6, 0x3a2a1c, .05), dFill = new THREE.DirectionalLight(0xe8efff, .45), dRim = new THREE.DirectionalLight(0xfff4e6, .7);
+dFill.position.copy(fill.position); dRim.position.copy(rim.position);
+dScene.add(dSun, dSun.target, dSky, dFill, dRim);
+const rrect = (w, d, r, path = new THREE.Shape()) => {
+  const x = w / 2, y = d / 2; path.moveTo(-x + r, -y); path.lineTo(x - r, -y); path.quadraticCurveTo(x, -y, x, -y + r); path.lineTo(x, y - r);
+  path.quadraticCurveTo(x, y, x - r, y); path.lineTo(-x + r, y); path.quadraticCurveTo(-x, y, -x, y - r); path.lineTo(-x, -y + r); path.quadraticCurveTo(-x, -y, -x + r, -y); return path;
+};
+let dTray = null; const dSquares = [];
+function tallTray() {
+  const g = new THREE.Group(), bv = .035, W = DF + 2 * DRAIL, D = DD + 2 * DRAIL;
+  // the frame: its outline and the well cut through it, the edges softened all round
+  const sh = rrect(W - 2 * bv, D - 2 * bv, DCR - bv); sh.holes.push(rrect(DF + 2 * bv, DD + 2 * bv, .02 + bv, new THREE.Path()));
+  const fg = new THREE.ExtrudeGeometry(sh, {depth: DT + DRIM - 2 * bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 4, curveSegments: 12});
+  fg.rotateX(-Math.PI / 2); fg.translate(0, -DT + bv, 0); fg.computeVertexNormals();
+  // the grain along each rail: the long ones down the tray, the short ones across it
+  boxUV(fg, q('dk', .32), [1, 1, 1], (x, z) => Math.abs(x) > DF / 2 - .01 && Math.abs(z) < DD / 2 + .01 ? 'z' : 'x');
+  const frame = new THREE.Mesh(fg, mats.frame); frame.receiveShadow = true; frame.castShadow = true; frame.userData.w = 'frame'; g.add(frame);
+  // the squares, each cut from its own part of the sheet; the dark ones' figure runs the other way
+  const sq = new RoundedBoxGeometry(S - .008, .14, S - .008, 2, .012);
+  for (let r = 0; r < DH; r++) for (let c = 0; c < DW; c++) {
+    const dark = (r + c) % 2 === 1, geo = sq.clone();
+    boxUV(geo, .36, [1, 1, 1], () => dark ? 'z' : 'x', [((r * 7 + c * 13) % 11) * .137, ((r * 5 + c * 3) % 7) * .191]);
+    const m = new THREE.Mesh(geo, dark ? mats.sqB : mats.sqA); m.userData.w = dark ? 'sqB' : 'sqA';
+    m.position.set(-DF / 2 + (c + .5) * S, -.07, -DD / 2 + (r + .5) * S); m.receiveShadow = true; g.add(m); dSquares.push(m);
+  }
+  // the felt it lies on takes its shadow, and a soft dark where it rests
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), mats.floor); floor.position.y = -DT - .001; floor.receiveShadow = true; floor.userData.w = 'floor'; g.add(floor);
+  const rest = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
+    x.filter = 'blur(9px)'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(14, 14, 36, 100);
+    const t = new THREE.CanvasTexture(c); return new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, toneMapped: false});
+  })();
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.6, D * 1.28).rotateX(-Math.PI / 2), rest); pad.position.y = -DT; pad.renderOrder = -1; pad.userData.w = 'pad'; g.add(pad);
+  return g;
+}
+function duelPaint() {
+  if (!dTray) return;
+  dTray.traverse(o => {if (o.isMesh && mats[o.userData.w]) o.material = mats[o.userData.w]});
+  for (const p of dLive.values()) p.obj.traverse(o => {if (o.isMesh) o.material = o.userData.body ? mats[p.body] : mats[p.accent]});
+}
+// a piece of Red Chess by its letter: white's in maple, black's in ebony, the red queens scarlet and garnet
+const dLive = new Map();
+const dLook = p => ({k: p.toLowerCase(), body: p === 'Q' ? 'crimson' : p === 'q' ? 'garnet' : p === p.toUpperCase() ? 'box' : 'ebony', accent: p === 'q' ? 'ebony' : 'box'});
+function dMake(letter) {
+  const {k, body, accent} = dLook(letter), obj = kinds[k].clone(true);
+  obj.traverse(o => {if (o.isMesh) {o.castShadow = o.receiveShadow = true; o.material = o.userData.body ? mats[body] : mats[accent]}});
+  const shadow = new THREE.Mesh(blobGeo, blob); shadow.renderOrder = 1; shadow.position.y = .003;
+  dScene.add(obj, shadow);
+  // a knight looks across the board, toward the other side, never square to it
+  const yaw = k === 'n' ? (letter === 'N' ? 0 : Math.PI) + (Math.random() < .5 ? -1 : 1) * (Math.PI / 2 - (12 + Math.random() * 20) * Math.PI / 180) : 0;
+  return {obj, shadow, letter, body, accent, yaw, h: 0, mats: null};
+}
+function dFade(p, op) {
+  if (op >= .999) {if (p.mats) {p.obj.traverse(o => {if (o.isMesh) {o.material = o.userData.body ? mats[p.body] : mats[p.accent]; o.castShadow = true}}); for (const m of p.mats) m.dispose(); p.mats = null} return}
+  if (!p.mats) {p.mats = []; p.obj.traverse(o => {if (o.isMesh) {const m = cloneMat(o.material); m.transparent = true; p.mats.push(m); o.material = m}})}
+  for (const m of p.mats) m.opacity = op;
+  p.obj.traverse(o => {if (o.isMesh) o.castShadow = op > .45});
+}
+const dDrop = p => {dScene.remove(p.obj, p.shadow); for (const m of p.mats || []) m.dispose()};
+// the canvases, lent while the game is up
+const home = {};
+function lend(on) {
+  for (const c of [under, over]) {
+    if (on) {home[c.id] ??= [c.parentElement, c.nextSibling]; c.classList.add('d-gl')} else c.classList.remove('d-gl');
+  }
+  if (on) {dShell.insertBefore(under, dBoard); dShell.append(over)}
+  else for (const c of [under, over]) {const [par, next] = home[c.id]; par.insertBefore(c, next && next.parentElement === par ? next : null)}
+  dirty = 8;
+}
+let lent = false, dSig = '';
+const sv = new THREE.Vector3();
+function duelTick(now, dt) {
+  if (!dTray) {dTray = tallTray(); dScene.add(dTray)}
+  if (!lent) {lent = true; dDrawn = true; lend(true); document.documentElement.classList.add('duel3d')}
+  // the camera: the board's middle on the page's, its squares on the page's squares, seen from as high as the game says
+  const sw = dShell.offsetWidth, shh = dShell.offsetHeight, cw = under.offsetWidth, ch = under.offsetHeight;
+  if (!sw || !cw) return;
+  const bx = dBoard.offsetLeft + dBoard.offsetWidth / 2 - under.offsetLeft, by = dBoard.offsetTop + dBoard.offsetHeight / 2 - under.offsetTop;
+  const sc = dBoard.offsetWidth / DF, R = window.__rqDuel || {};
+  // view: 0 white's side, 1 black's (tall.js turns it on a spring); tip: 1 straight down, as the tile in the box shows it
+  const v = window.__rqV ?? R.view ?? 0, tp = R.tip ?? 0, a = E + v * (Math.PI - 2 * E), el = a + tp * (Math.PI / 2 - a);
+  dCam.left = -bx / sc; dCam.right = (cw - bx) / sc; dCam.top = by / sc; dCam.bottom = -(ch - by) / sc;
+  dCam.position.set(0, 30 * Math.sin(el), 30 * Math.cos(el)); dCam.lookAt(0, 0, 0); dCam.updateProjectionMatrix(); dCam.updateMatrixWorld();
+  for (const r of [rUnder, rOver]) if (r.domElement.width !== Math.round(cw * r.getPixelRatio()) || r.domElement.height !== Math.round(ch * r.getPixelRatio())) {r.setSize(cw, ch, false); dirty = 4}
+  // the room's light, leaning with the hand as on the puzzles
+  const w = weights(tilt.x, tilt.y); dSun.position.copy(windowAt(w)); dSun.target.position.set(0, 0, 0);
+  for (const [a2, b2] of [[dSun, sun], [dSky, sky], [dFill, fill], [dRim, rim]]) {a2.color.copy(b2.color); a2.intensity = b2.intensity; if (b2.groundColor) a2.groundColor.copy(b2.groundColor)}
+  dScene.environmentRotation.set(18 * (w.f - w.b) * Math.PI / 180, q('envRot', 0) * Math.PI / 180, -24 * (w.r - w.l) * Math.PI / 180);
+  dScene.environmentIntensity = scene.environmentIntensity;
+  let sig = `${el.toFixed(4)},${cw},${ch},${bx.toFixed(1)},${by.toFixed(1)},${Math.round(tilt.x * 160)},${Math.round(tilt.y * 160)};`;
+  // the pieces, from where the game has laid them: each one's box in the page, its middle the middle of its square
+  const seen = new Set(), sinE2 = sc * sinE, ox = dMen.offsetLeft, oy = dMen.offsetTop;
+  for (const el2 of dMen.children) {
+    const letter = el2.dataset.p; if (!letter) continue;
+    let p = dLive.get(el2); if (p && p.letter !== letter) {dDrop(p); p = null}
+    if (!p) {p = dMake(letter); dLive.set(el2, p)}
+    seen.add(el2);
+    const cs = getComputedStyle(el2), tr = (cs.translate || '0px 0px').split(' ').map(parseFloat);
+    const px = ox + el2.offsetLeft + el2.offsetWidth / 2 + (tr[0] || 0), py = oy + el2.offsetTop + el2.offsetHeight / 2 + (tr[1] || 0);
+    const x = (px - (dBoard.offsetLeft + dBoard.offsetWidth / 2)) / sc, z = (py - (dBoard.offsetTop + dBoard.offsetHeight / 2)) / sinE2;
+    const held = el2.classList.contains('held'), fig = el2.firstElementChild?.nextElementSibling;
+    const fcs = fig ? getComputedStyle(fig) : null, spin = fcs ? parseFloat(fcs.getPropertyValue('--spin')) || 0 : 0;
+    // carried, it rises off the wood; crowning, it rises and spins as the puzzles' pawn does
+    const want = held ? .32 : el2.classList.contains('promoting') ? .45 * Math.min(1, spin / .4, (4 - spin) / .6 + .0) : 0;
+    p.h += (want - p.h) * (1 - Math.exp(-dt / .07));
+    // a shake: tall.js sets a start and a strength; the piece rocks on its foot, a few quick turns dying away
+    let rock = 0, jig = 0; const sh0 = +el2.dataset.shake || 0;
+    // (Marcos, 20 Dec: "The shake is not rippling? Or is happening too fast so it doesn't look like a wave"): slower
+    // rocks that last long enough to overlap the next ring's, and a small hop as the wave reaches each piece, so the eye
+    // follows it across the board
+    let hop = 0;
+    if (sh0) {const t2 = (now - sh0) / 1000; if (t2 > 0 && t2 < .8) {const a2 = +el2.dataset.amp || 1, e2 = Math.exp(-t2 / .2) * a2; rock = Math.sin(t2 * 2 * Math.PI * 5.5) * .2 * e2; jig = Math.sin(t2 * 2 * Math.PI * 5.5 + 1.2) * .04 * e2; if (t2 < .22) hop = Math.sin(t2 / .22 * Math.PI) * .09 * a2}}
+    const op = +cs.opacity, scl = parseFloat(cs.scale) || 1;
+    p.obj.position.set(x + jig, p.h + hop, z); p.obj.rotation.set(0, p.yaw + spin * 2 * Math.PI, rock); p.obj.scale.setScalar(scl);
+    dFade(p, op); p.obj.visible = op > .02;
+    p.shadow.visible = op > .02; p.shadow.position.set(x + jig, .003, z);
+    const bs = {p: .62, r: .7, b: .68, n: .7, q: .74, k: .74}[letter.toLowerCase()] || .7; p.shadow.scale.setScalar(bs * scl * Math.max(0, 1 - p.h / .3));
+    sig += `${letter}${x.toFixed(3)},${z.toFixed(3)},${p.h.toFixed(3)},${spin.toFixed(2)},${rock.toFixed(3)},${op.toFixed(2)},${scl.toFixed(2)};`;
+  }
+  for (const [e2, p] of dLive) if (!seen.has(e2)) {dDrop(p); dLive.delete(e2)}
+  if (sig === dSig && dirty <= 0) return;
+  if (sig !== dSig) dirty = 2; dSig = sig; dirty--;
+  duelDraw();
+}
+function duelDraw() {
+  const pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, ...[...dLive.values()].flatMap(p => p.mats || [])];
+  const tw = [mats.frame, mats.sqA, mats.sqB, mats.floor];
+  // under the page: the tray, the felt's shadows and the pieces' shadows on the wood; the pieces themselves unseen
+  for (const m of pw) {m.colorWrite = false; m.depthWrite = false}
+  dScene.environment = rUnder.env; rUnder.autoClear = true; rUnder.render(dScene, dCam);
+  // over it: the tray in depth only, so the rail hides what stands behind it, then the pieces
+  for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
+  dTray.traverse(o => {if (o.isMesh) o.material = o.userData.w === 'floor' || o.userData.w === 'pad' ? o.material : rimDepth});
+  for (const p of dLive.values()) p.shadow.visible = false;
+  dScene.environment = rOver.env; rOver.render(dScene, dCam);
+  for (const p of dLive.values()) p.shadow.visible = p.obj.visible;
+  dTray.traverse(o => {if (o.isMesh && mats[o.userData.w]) o.material = mats[o.userData.w]});
+  void tw;
+}
+// back in the box: the canvases home, the puzzles' board drawn again
+function duelOff() {
+  if (!lent) return; lent = false; lend(false); document.documentElement.classList.remove('duel3d');
+  for (const p of dLive.values()) dDrop(p); dLive.clear(); dSig = '';
+}
+if (duelEl) new MutationObserver(() => {if (duelEl.hidden) duelOff()}).observe(duelEl, {attributes: true, attributeFilter: ['hidden']});
+
+// ---- ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
+// puzzle"). The game opens on the box, so neither board has been drawn when the first tap comes: every scan of wood went
+// up to the GPU on the tap's first frame, the puzzle's board made four programs there and Red Chess twenty (its room has
+// its own lights, so each wood is a program of its own there). Once the box stands, in the moments nothing moves, the
+// woods go up one at a time, the puzzles' board is drawn once, unseen, into the canvases it is drawn in, then Red
+// Chess's tray is cut and drawn the same way: the tap only lays out what is already there. The renders of the trays the
+// likeliest puzzles stand on, the won ones too, come down the same way, sent up only while nothing moves (game.js says
+// which: rq-likely). window.__rqAhead: a test's sign that all of it is done.
+const idle = f => window.requestIdleCallback ? requestIdleCallback(f, {timeout: 1200}) : setTimeout(f, 60);
+const rsEl = document.getElementById('rs');
+const calm = () => !duelOn() && !rsEl?.classList.contains('flying') && !rsEl?.classList.contains('book-on');
+const still = () => calm() && !board.getBoundingClientRect().width;   // and the puzzles' board not up: its canvases are free
+// a piece of the work in an idle moment with room for it, when nothing moves (and `need`, when it asks more)
+const when = (f, need = calm) => new Promise(r => {
+  const go = () => idle(d => {if (!need() || d && !d.didTimeout && d.timeRemaining() < 8) return setTimeout(go, 120); try {f()} catch (e) {console.warn('ahead', e)} r()});
+  go();
+});
+const lazy = t => {when(() => {rUnder.initTexture(t); dirty = Math.max(dirty, 1)})};
+async function ahead() {
+  // the puzzles' woods first (the next puzzle is the likeliest tap), each up to both canvases on its own moment
+  const up = async ms => {const ts = new Set(); for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m?.[k]) ts.add(m[k]);
+    for (const t of ts) for (const r of [rUnder, rOver]) await when(() => r.initTexture(t))};
+  await up([mats.block, mats.box, mats.ebony, mats.crimson, blob]);
+  await when(() => {
+    if (drawn) return;
+    const ps = ['p', 'r', 'b', 'n', 'q', 'black-p', 'black-r', 'black-b', 'black-n', 'black-q', 'red-q', 'block'].map(make);
+    ps.forEach((p, i) => {p.obj.position.set(-1.6 + (i % 4) * 1.05, 0, -2 + (i >> 2) * 1.3); p.shadow.position.set(p.obj.position.x, .003, p.obj.position.z)});
+    Object.assign(camera, {left: -FIELD, right: FIELD, top: DEPTH, bottom: -DEPTH}); camera.position.set(0, 20 * sinE, 20 * cosE); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    try {draw()} finally {for (const p of ps) drop(p); lastSig = ''; dirty = 6}
+  }, () => calm() && (drawn || still()));
+  // Red Chess: its own woods, its tray cut, its room's programs made off the page's thread where the browser can, then
+  // drawn once, a piece of each colour standing and one fading as a taken piece does (its see-through copies kept)
+  await up([mats.frame, mats.sqA, mats.sqB, mats.garnet, mats.floor]);
+  if (!dTray) await when(() => {dTray ??= tallTray(); if (!dTray.parent) dScene.add(dTray)});
+  if (dDrawn) {window.__rqAhead = true; return}
+  // the pieces stand in a scene of their own while their programs are made for Red Chess's (its lights), and go on its
+  // tray only for the one unseen draw: a game opened meanwhile never shows them
+  const dps = ['P', 'p', 'Q', 'q'].map(dMake), held = new THREE.Scene(), sc = 12;
+  for (const p of dps) held.add(p.obj, p.shadow);
+  dps.forEach((p, i) => p.obj.position.set(-1.5 + i, 0, i === 1 ? 1 : 0)); dFade(dps[1], .5); dFade(dps[3], .5);
+  Object.assign(dCam, {left: -sc / 2, right: sc / 2, top: sc, bottom: -sc}); dCam.position.set(0, 30 * sinE, 30 * cosE); dCam.lookAt(0, 0, 0); dCam.updateProjectionMatrix(); dCam.updateMatrixWorld();
+  // (off the thread only where the browser has it: elsewhere three says so in a warning, which a lab shows on screen,
+  // so there each canvas's are made on an idle moment of their own)
+  for (const r of [rUnder, rOver]) {
+    if (r.extensions.has('KHR_parallel_shader_compile')) {dScene.environment = r.env; await r.compileAsync(held, dCam, dScene).catch(() => {})}
+    else await when(() => {dScene.environment = r.env; r.compile(held, dCam, dScene)});
+  }
+  await when(() => {
+    if (dDrawn) return;
+    for (const p of dps) {dScene.add(p.obj, p.shadow); dLive.set(p, p)}
+    try {duelDraw()} finally {for (const p of dps) {dScene.remove(p.obj, p.shadow); dLive.delete(p)} dSig = ''; lastSig = ''; dirty = 6}
+  }, () => dDrawn || still());
+  for (const p of dps) warmKeep.push(...(p.mats || []));
+  window.__rqAhead = true;
+}
+// the trays the likeliest puzzles stand on: their renders and their won renders, fetched now and sent up to the GPU
+// only while nothing moves (fetched on the tap they cost the flight its frames, and the won ones came a second later,
+// in the middle of play)
+document.addEventListener('rq-likely', e => {
+  for (const k of e.detail?.trays || []) {
+    const key = `${theme()}-${k}`;
+    idle(() => relitOf(key, false).then(() => idle(() => winOf(key, lazy).catch(() => {}))).catch(() => {}));
+  }
+});
+
 const settled = async () => {let n; do {n = pending.length; await Promise.allSettled(pending)} while (n !== pending.length)};
 track('pieces', ready).then(async () => {
   await settled(); await setTray(document.documentElement.dataset.tray);
   warm(); booted = true; dirty = 8;
+  {const go = () => setTimeout(() => ahead().catch(e => console.warn('ahead', e)), 900); if (window.__rqIn) go(); else document.addEventListener('rq-reveal', go, {once: true})}
+  setTimeout(() => {for (const k of TRAYS.slice(FIRST)) relitOf(`${theme()}-${k}`, false)}, 4000);
   // the page's own pictures step aside once the board stands in 3D, drawn once already
   await frame(); await frame(); document.documentElement.classList.add('three'); await frame();
 }).catch(e => console.error('3D board did not load', e))
   .finally(() => document.dispatchEvent(new CustomEvent('rq-ready')));
 requestAnimationFrame(tick);
+
+// ---- a canvas taken back (Marcos, 20 Dec, on the phone: Red Chess's tray gone, its pieces standing on bare paper). iOS
+// reclaims a WebGL context under memory pressure and may never hand it back: three rebuilds itself on a restore, but a
+// context that stays lost leaves its canvas blank for good. A canvas still lost a moment later is replaced by a fresh
+// one and the board is built again on it behind the loading screen, its bar filling as the room, the woods and the
+// programs go up (Marcos: "Remember to take advantage of the loading screen loading bar for this things")
+const isLost = r => {try {return r.getContext().isContextLost()} catch {return true}};
+let rebuilding = null;
+function watchLoss(c) {
+  c.addEventListener('webglcontextlost', () => setTimeout(() => {if (isLost(rUnder) || isLost(rOver)) rebuild()}, 1200));
+  c.addEventListener('webglcontextrestored', () => {dirty = 8; lastSig = ''; dSig = ''});
+}
+watchLoss(under); watchLoss(over);
+function rebuild() {
+  return rebuilding ??= (async () => {
+    const bar = window.__rqLoad; bar?.show(); bar?.progress(.04); await frame();
+    for (const k of ['under', 'over']) {
+      const r = k === 'under' ? rUnder : rOver; if (!isLost(r)) continue;
+      const old = r.domElement, c = old.cloneNode(false); old.replaceWith(c);
+      try {r.dispose()} catch {}
+      const nr = renderer(c); watchLoss(c); if (c.offsetWidth) nr.setSize(c.offsetWidth, c.offsetHeight, false);
+      if (k === 'under') {rUnder = nr; under = c} else {rOver = nr; over = c}
+    }
+    // the room's light is each canvas's own: made again for the new ones
+    rebuilt = true; for (const k of Object.keys(envs)) delete envs[k]; roomEnv();
+    await envs[roomOf()].catch(() => {}); bar?.progress(.3);
+    // every wood and render, up to both canvases a few at a time, the bar moving with them
+    const ts = new Set(), keys = ['map', 'normalMap', 'roughnessMap', 'alphaMap', 'emissiveMap'];
+    const take = m => {for (const x of [].concat(m || [])) for (const k of keys) if (x?.[k]?.isTexture) ts.add(x[k])};
+    for (const m of Object.values(mats)) take(m);
+    for (const sc of [scene, trayScene, projScene, dScene]) sc.traverse(o => take(o.material));
+    let i = 0;
+    for (const t of ts) {for (const r of [rUnder, rOver]) try {r.initTexture(t)} catch {} if (++i % 3 === 0) {bar?.progress(.3 + .45 * i / ts.size); await frame()}}
+    // the programs, the puzzles' and Red Chess's, made now and not on the first frame that needs them
+    warm(); bar?.progress(.85); await frame();
+    try {for (const r of [rUnder, rOver]) {dScene.environment = r.env; r.compile(dScene, dCam)}} catch (e) {console.warn('rebuild', e)}
+    dirty = 8; lastSig = ''; dSig = ''; sig = '';
+    await frame(); await frame(); bar?.done(); rebuilding = null;
+  })();
+}
+window.__rqRebuild = rebuild;   // for the bench

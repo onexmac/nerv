@@ -6,7 +6,8 @@ import { feel } from "./prefs";
 let ctx: AudioContext | null = null;
 let noise: AudioBuffer | null = null;
 
-function audio(): AudioContext | null {
+/** The one audio context, the clacks' and the music's (./music.ts). */
+export function audio(): AudioContext | null {
   if (ctx) return ctx;
   try {
     const A = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -22,7 +23,10 @@ function audio(): AudioContext | null {
 /** Wake the audio on a touch (iOS needs one before it plays anything). */
 export function wake() {
   const a = audio();
-  if (a && a.state === "suspended") a.resume();
+  if (!a || a.state === "running") return;
+  void a.resume();
+  // (and a silent sample played inside the touch: some iOS builds open the audio only once something plays in one)
+  try { const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, a.sampleRate); s.connect(a.destination); s.start(0); } catch { /* no sound here */ }
 }
 
 /** A clack. pitch 1 for a slide, about 1.5 for the pop back on; chip for the pixel skin. */
@@ -62,3 +66,4 @@ export function clack(pitch = 1, chip = false) {
   o.connect(g).connect(out);
   o.start(t); o.stop(t + 0.07);
 }
+

@@ -1,0 +1,27 @@
+{
+  "id": "haptica",
+  "order": 8,
+  "title": "Háptica que funciona en iPhone",
+  "suite": "rieles",
+  "kind": "regresion",
+  "target": "repo",
+  "trials": 1,
+  "threshold": "pass^1",
+  "source": "Checklist 6: háptica por lib/histok/haptic.ts",
+  "actor": {
+    "rol": "build del portal"
+  },
+  "input": "Nadie llama navigator.vibrate.",
+  "should": [
+    "haptic() de lib/histok/haptic.ts"
+  ],
+  "shouldNot": [
+    "navigator.vibrate, que en iPhone no hace nada"
+  ],
+  "graders": [
+    {
+      "type": "code",
+      "check": "haptics"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+/* AD evals: a dark head that says the score in a sentence, then a warm light sheet of roomy cards; Adelante's green,
+   #add010, the one accent (Marcos, 20 Dec: "Roomy ui, and colors like the one that has a dark upper part but with
+   #add010 as accent"). A vvs, black beyond the frame. Plain DOM (components/evals/mount.ts), so the artifact runs this
+   same file. Every colour is a token here. */
+:root {
+  --void: #000;                 /* beyond the frame: vvv is always black */
+  --deck: #262523;              /* the frame's surface and the head: warm charcoal */
+  --deck-2: #33312e;            /* a key on the dark */
+  --on-deck: #f3f1ec;
+  --on-deck-soft: #a9a59d;
+  --on-deck-hair: #45423e;
+  --sheet: #e9e6e0;             /* the sheet under the head */
+  --card: #f5f3ef;
+  --sunk: #dedad3;              /* a square or a tag sunk into a card */
+  --hair: #d6d2ca;
+  --ink: #1f1e1c;
+  --ink-soft: #66625b;
+  --ink-faint: #99948b;
+  --accent: #add010;            /* Adelante's green: passed, and what matters */
+  --accent-ink: #1f1e1c;        /* ink on the green */
+  --accent-deep: #546600;       /* green words on the light sheet */
+  --accent-tint: rgba(173, 208, 16, 0.24);
+  --fault: #c8432b;             /* missed */
+  --fault-tint: rgba(200, 67, 43, 0.12);
+  --dim: rgba(0, 0, 0, 0.56);
+  --cell: 22px;                 /* a card */
+  --sheet-r: 32px;              /* the sheet's top corners: mid-page, its own radius */
+  --sq-r: 11px;                 /* a square 16 px into a card: harmonics(22, 16) = 11 (never below half) */
+  --side: 32px;                 /* the sheet's side margin: room on both sides (Marcos, 20 Dec: "More margins on the sides") */
+  /* the faces: next/font sets these on <html> (lib/tech-fonts.ts); the artifact loads the same three by name */
+  --font-inter: "Inter"; --font-mono-face: "JetBrains Mono"; --font-tech: "Chakra Petch"; --font-display-face: "Instrument Serif";
+  --font-label: var(--font-mono-face), "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-body: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-num: var(--font-tech), "Chakra Petch", var(--font-label);
+  --font-display: var(--font-display-face), "Instrument Serif", Georgia, serif;  /* the title and the headlines */
+  /* a spring for CSS transitions: a touch past and back */
+  --spring: linear(0, 0.031, 0.112, 0.226, 0.357, 0.493, 0.626, 0.747, 0.853, 0.942, 1.011, 1.063, 1.097, 1.118, 1.126, 1.124, 1.116, 1.103, 1.087, 1.07, 1.053, 1.037, 1.023, 1.011, 1.001, 0.994, 0.989, 0.986, 0.984, 0.984, 0.985, 0.986, 1);
+  /* the list of changes (components/babychain/log.ts) reads these */
+  --panel: var(--card);
+  --pad: var(--side);
+}
+@supports not (transition-timing-function: linear(0, 1)) { :root { --spring: cubic-bezier(.34, 1.3, .64, 1); } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: var(--void); overflow: hidden; overscroll-behavior: none; }
+body { color: var(--ink); font: 16px/1.55 var(--font-body); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+a { color: inherit; text-decoration: none; }
+code { font: 400 12px/1.55 var(--font-label); color: var(--ink); overflow-wrap: anywhere; }
+/* the focus ring drawn inside its element (an outside ring would be cut by the card) */
+:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.ev-ic { width: 16px; height: 16px; flex: none; }
+
+/* ---------- the frame and the page ---------- */
+.ev-frame { background: var(--deck); scrollbar-width: none; }
+.ev-frame::-webkit-scrollbar { display: none; }
+.ev { max-width: 640px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+
+/* ---------- the head, on the dark ---------- */
+.ev-hero { color: var(--on-deck); padding: 30px var(--side) 52px; }
+.ev-top { display: flex; justify-content: space-between; align-items: center; }
+.ev-mark { font: 500 11px/1 var(--font-label); letter-spacing: .12em; text-transform: uppercase; color: var(--on-deck-soft); display: flex; align-items: center; gap: 8px; }
+.ev-mark i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.ev-build { font: 500 11px/1 var(--font-label); color: var(--on-deck-soft); padding: 8px 12px; border: 1px solid var(--on-deck-hair); border-radius: 999px; }
+.ev-title { font: 400 76px/.92 var(--font-display); letter-spacing: -.02em; margin-top: 64px; }
+.ev-title i { font-style: italic; }
+.ev-say { font: 400 18px/1.55 var(--font-body); color: var(--on-deck-soft); margin-top: 22px; max-width: 26em; padding-top: 22px; border-top: 1px solid var(--on-deck-hair); }
+.ev-say em { font-style: normal; white-space: nowrap; color: var(--accent); text-decoration: underline dotted var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.ev-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 28px; font: 500 11.5px/1.4 var(--font-label); letter-spacing: .02em; color: var(--on-deck-soft); }
+.ev-meta span { display: inline-flex; align-items: center; gap: 7px; }
+.ev-meta .ev-ic { width: 15px; height: 15px; }
+.ev-meta .up { color: var(--accent); }
+
+/* ---------- the sheet ---------- */
+.ev-sheet { flex: 1; background: var(--sheet); border-radius: var(--sheet-r) var(--sheet-r) 0 0; padding: 44px var(--side) max(28px, env(safe-area-inset-bottom)); }
+.ev-sec + .ev-sec { margin-top: 64px; }
+.ev-kick { font: 500 10.5px/1.4 var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
+.ev-sec-h h2 { font: 400 40px/1.02 var(--font-display); letter-spacing: -.015em; margin-top: 16px; }
+.ev-p { margin-top: 14px; color: var(--ink-soft); font-size: 16px; line-height: 1.6; max-width: 32em; }
+.ev-p code { font-size: 11.5px; }
+.ev-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
+
+/* ---------- a card ---------- */
+.ev-card { background: var(--card); border-radius: var(--cell); }
+.ev-head, .ev-gh { width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) 18px; align-items: center; column-gap: 16px; padding: 16px 18px 16px 16px; }
+.ev-sq { width: 52px; height: 52px; border-radius: var(--sq-r); display: grid; place-items: center; font: 700 17px/1 var(--font-num); }
+.ev-sq small { font-size: 11px; opacity: .6; }
+.ev-sq.ok { background: var(--accent); color: var(--accent-ink); }
+.ev-sq.miss { background: var(--fault-tint); color: var(--fault); }
+.ev-sq.wait { background: var(--sunk); color: var(--ink-soft); }
+.ev-sq .ev-ic { width: 20px; height: 20px; }
+.ev-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ev-name { font: 500 16px/1.3 var(--font-body); }
+.ev-sub { font-size: 13.5px; line-height: 1.35; color: var(--ink-soft); }
+.ev-card.has-miss .ev-sub { color: var(--fault); }
+.ev-tag { display: inline-block; vertical-align: 2px; margin-left: 6px; padding: 3px 9px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-deep); font: 500 11px/1.2 var(--font-body); }
+.ev-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.ev-dots i { width: 8px; height: 8px; border-radius: 2px; }
+.ev-dots i.ok { background: var(--accent); }
+.ev-dots i.miss { box-shadow: inset 0 0 0 1.25px var(--fault); }
+.ev-plus { width: 18px; height: 18px; color: var(--ink-faint); transition: transform .45s var(--spring); }
+.ev-card.on .ev-plus { transform: rotate(45deg); color: var(--ink); }
+
+.ev-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s var(--spring), opacity .3s ease; }
+.ev-more > div { overflow: hidden; }
+.ev-card.on .ev-more { grid-template-rows: 1fr; opacity: 1; }
+.ev-detail { margin: 0 18px; padding: 18px 0 20px; border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 14px; font-size: 15px; }
+.ev-q { font-weight: 500; }
+.ev-k { font-size: 12px; font-weight: 500; color: var(--ink-faint); }
+.ev-kv ul { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+.ev-kv li::before { content: "—"; color: var(--ink-faint); margin-right: 8px; }
+.ev-kv > p:not(.ev-k) { margin-top: 5px; }
+.ev-miss + .ev-miss { margin-top: 10px; }
+.ev-kv .ev-miss:first-of-type { margin-top: 6px; }
+.ev-miss p { font-weight: 500; color: var(--fault); }
+.ev-miss code { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 3px; }
+.ev-src { font: 400 11px/1.5 var(--font-label); color: var(--ink-faint); overflow-wrap: anywhere; }
+
+/* ---------- method ---------- */
+.ev-defs { margin-top: 22px; }
+.ev-defs > div { padding: 18px 0; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+.ev-defs > div + div { border-top: 1px solid var(--hair); }
+.ev-defs .ev-k { font: italic 400 26px/1.1 var(--font-display); color: var(--ink); margin-bottom: 6px; }
+
+/* ---------- the way out to GitHub, and the foot ---------- */
+.ev-gh { margin-top: 56px; background: var(--deck); color: var(--on-deck); border-radius: var(--cell); }
+.ev-gh .ev-sq.gh { background: var(--accent); color: var(--accent-ink); }
+.ev-gh .ev-name { font: 400 24px/1.1 var(--font-display); }
+.ev-gh .ev-sub { color: var(--on-deck-soft); font: 400 11.5px/1.45 var(--font-label); overflow-wrap: anywhere; }
+.ev-gh .ev-out { width: 18px; height: 18px; color: var(--accent); }
+.ev-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; font: 500 11px/1 var(--font-label); color: var(--ink-faint); }
+.ev-ver { font: 500 11px/1 var(--font-label); color: var(--ink-faint); letter-spacing: .04em; padding: 10px 0 10px 14px; margin: -10px 0 -10px -14px; }
+.ev-ver:empty { display: none; }
+.ev-label { font: 500 10px/1.3 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }
+.ev-label b { color: var(--ink); font-weight: 600; }
+
+/* ---------- the list of changes (components/babychain/log.ts, with this page's prefix) ---------- */
+.ev-log { position: fixed; inset: 0; z-index: 60; }
+.ev-log[hidden] { display: none; }
+.ev-log-dim { position: absolute; inset: 0; background: var(--dim); opacity: 0; transition: opacity .34s ease; }
+.ev-log.on .ev-log-dim { opacity: 1; }
+.ev-log-sheet { position: absolute; left: 6px; right: 6px; bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px)); top: max(64px, calc(env(safe-area-inset-top) + 40px)); margin: 0 auto; max-width: 560px; background: var(--panel); border-radius: var(--cell); display: flex; flex-direction: column; overflow: hidden; transform: translateY(105%); transition: transform .5s var(--spring); }
+.ev-log.on .ev-log-sheet { transform: none; }
+.ev-log-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px var(--pad) 16px; -webkit-overflow-scrolling: touch; border-bottom: 1px solid var(--hair); }
+.ev-log-h { margin-bottom: 14px; }
+.ev-log-it { padding: 18px 0; border-top: 1px solid var(--hair); }
+.ev-log-v { font: 700 14px/1 var(--font-num); display: flex; gap: 12px; align-items: baseline; }
+.ev-log-v span { font: 400 10px/1 var(--font-label); color: var(--ink-faint); }
+.ev-log-in { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s var(--spring), opacity .3s ease; }
+.ev-log-in > * { overflow: hidden; }
+.ev-log-it.on .ev-log-in { grid-template-rows: 1fr; opacity: 1; }
+.ev-log-in p { font-size: 14px; color: var(--ink-soft); margin-top: 12px; }
+.ev-log-in b, .ev-log-out b { display: block; font: 500 9px/1 var(--font-label); letter-spacing: .08em; margin-bottom: 5px; color: var(--ink-faint); }
+.ev-log-out { display: block; margin-top: 12px; font-size: 15px; }
+.ev-log-out b { height: 0; overflow: hidden; margin: 0; transition: height .3s ease; }
+.ev-log-it.on .ev-log-out b { height: 9px; margin-bottom: 5px; }
+.ev-log-none { font: 400 12px/1.4 var(--font-label); color: var(--ink-faint); }
+.ev-log-x { flex: none; align-self: center; margin: 10px 0 12px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--ink); display: grid; place-items: center; }
+.ev-log-x svg { width: 18px; height: 18px; }

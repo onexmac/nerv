@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Sr. Cubo's app icon (lib/sr-cubo/skins.ts, iconSvg): writes icon.svg and, rendered by Playwright's Chromium,
- * icon-1024.png and apple-icon.png (180), plus a preview page, preview.html, showing it as the home screen would; and
- * the route's own icon.png (512) and apple-icon.png (180), which Next.js serves as the app's icons.
+ * icon-1020.png and apple-icon.png (180; whole multiples of the icon's 60 pixels, so every pixel is the same size), plus a preview page, preview.html, showing it as the home screen would; and
+ * the route's own icon.png (480) and apple-icon.png (1020, with the hairline iOS 26 needs), which Next.js serves as the app's icons.
  *
  *   npm i --no-save esbuild@0.24.2 && node scripts/sr-cubo/icon.mjs <outDir>
  */
@@ -16,33 +16,46 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const OUT = path.resolve(process.argv[2] ?? ".labs/sr-cubo");
 const require = createRequire(import.meta.url);
 const bundled = await build({ entryPoints: [path.join(ROOT, "lib/sr-cubo/skins.ts")], bundle: true, format: "esm", write: false, platform: "node" });
-const { iconSvg } = await import("data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].text).toString("base64"));
-const svg = iconSvg();
+const { iconSvg, ICON, iosRect, IOS_R } = await import("data:text/javascript;base64," + Buffer.from(bundled.outputFiles[0].text).toString("base64"));
+// (apple-icon goes to iOS square, to its own mask; icon.png, which no one masks, has the curve drawn in, in vector)
+const svg = iconSvg(false, ICON.drop, 0, ICON.look), round = iconSvg(true, ICON.drop, 0, ICON.look);
+// (the one iOS puts on a home screen: 1020, seventeen to each of the icon's pixels. His border is one colour all round
+// the very edge, which is all iOS 26's glass needs to find nothing to lift off it; see iconSvg's rim)
+const home = svg;
 await fs.mkdir(OUT, { recursive: true });
 await fs.writeFile(path.join(OUT, "icon.svg"), svg);
+await fs.writeFile(path.join(OUT, "icon-round.svg"), round);
 
 const { chromium } = require("playwright");
 const b = await chromium.launch();
 const p = await b.newPage();
 const ROUTE = path.join(ROOT, "app/(sr-cubo)/kit/sr-cubo");
-for (const [file, size] of [[path.join(OUT, "icon-1024.png"), 1024], [path.join(OUT, "apple-icon.png"), 180],
-  [path.join(ROUTE, "icon.png"), 512], [path.join(ROUTE, "apple-icon.png"), 180]]) {
+const PUB = path.join(ROOT, "public/kit/sr-cubo");
+await fs.mkdir(PUB, { recursive: true });
+for (const [file, size, art] of [[path.join(OUT, "icon-1020.png"), 1020, svg], [path.join(OUT, "apple-icon.png"), 180, svg],
+  [path.join(ROUTE, "icon.png"), 480, round], [path.join(ROUTE, "apple-icon.png"), 1020, home],
+  // (Android, by the manifest, public/kit/sr-cubo/manifest.webmanifest: the curve drawn in for "any", and the square,
+  // run to its edges, for "maskable", which Android cuts to its own shape; 480 and 240, whole multiples of the 60)
+  [path.join(PUB, "icon-480.png"), 480, round], [path.join(PUB, "icon-240.png"), 240, round],
+  [path.join(PUB, "icon-maskable-480.png"), 480, svg]]) {
   await p.setViewportSize({ width: size, height: size });
-  await p.setContent(`<style>html,body{margin:0}svg{display:block;width:${size}px;height:${size}px;image-rendering:pixelated}</style>${svg}`);
-  await p.screenshot({ path: file });
+  await p.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${art}`);
+  await p.screenshot({ path: file, omitBackground: true });
 }
 await b.close();
 
 // the preview: the icon as iOS masks it, large, and on a home screen row at its real size; the raw square beside
 const uri = "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64");
+// (the previews cut the icon as iOS does, with its continuous corners, never a CSS radius, which is a circle)
+const MASK = `url("data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><path d="${iosRect(0, 0, 60, 60, 60 * IOS_R)}"/></svg>`).toString("base64")}") 0 0/100% 100%`;
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sr. Cubo icon</title><style>
 html,body{margin:0;background:#000;color:#e0e7f4;font:600 13px/1.3 -apple-system,system-ui,sans-serif}
 .page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:48px 16px;box-sizing:border-box}
-.big{width:min(72vw,320px);aspect-ratio:1;border-radius:22.37%;background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated;box-shadow:0 0 0 1px #22232b}
+.big{width:min(72vw,320px);aspect-ratio:1;-webkit-mask:${MASK};mask:${MASK};background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated}
 .row{display:flex;gap:22px;align-items:flex-start}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;width:64px}
-.app i{width:60px;height:60px;border-radius:22.37%;background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated}
+.app i{width:60px;height:60px;-webkit-mask:${MASK};mask:${MASK};background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated}
 .raw{width:128px;aspect-ratio:1;background:url(${uri}) 0 0/100% 100%;image-rendering:pixelated;opacity:.9}
 .lab{color:#8a8ea0;font-weight:500}
 </style></head><body><div class="page">

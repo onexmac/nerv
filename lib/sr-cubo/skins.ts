@@ -17,9 +17,9 @@ export type Skin = {
   py?: number;                                           // a place's height, when it isn't square
   belt?: boolean;                                        // each row on a belt that rolls with it
   square(kind: Square): string;
-  cubo(m: Mood): string;
+  cubo(m: Mood, glow?: boolean): string;
   // a cubo Sr. Cubo made: w × h places of one colour, his face on it
-  block(kind: Square, w: number, h: number, m: Mood, glow?: boolean): string;
+  block(kind: Square | "cubo", w: number, h: number, m: Mood, glow?: boolean): string;
   // a crate the truck comes with: a place nothing fills
   crate(): string;
   // what stands behind the tower, reaching `over` pixels above it and `under` below it
@@ -118,10 +118,14 @@ const CUBO_FACE = { ink: SHADES.cubo.D, mouth: SHADES.cubo.D, tongue: SHADES.cub
 // like to sit at 2/3 always lower from it's container cube"); the middle is the smile's (its ink on rows 3 to 7 of
 // its block), so a blink or a grin doesn't move it
 const FACE_MID = 5.5;
-const lowFace = (m: Mood, w: number, h = 18, k = 1): R[] => {
-  const dy = Math.round((h * 2) / 3 - FACE_MID * k);
-  return pixFace(m).filter(([, , , , c]) => c !== "face")
-    .map(([x, y, fw, fh, c]) => [x * k + (w - 21 * k) / 2, y * k + dy, fw * k, fh * k, c] as R);
+// (on a cube one place across, standing, 21 is wider than its 16: the eyes come in three each side, over the mouth's
+// ends, and the blush goes)
+const lowFace = (m: Mood, w: number, h = 18, k = 1): R[] => placeFace(pixFace(m), w, h, k);
+const placeFace = (face: R[], w: number, h = 18, k = 1): R[] => {
+  const dy = Math.round((h * 2) / 3 - FACE_MID * k), narrow = w < 21;
+  return face.filter(([, , , , c]) => c !== "face" && !(narrow && c === "blush"))
+    .map(([x, y, fw, fh, c]) => [narrow && y < 6 ? (x + fw / 2 < 10.5 ? x + 3 : x - 3) : x, y, fw, fh, c] as R)
+    .map(([x, y, fw, fh, c]) => [x * k + Math.floor((w - 21 * k) / 2), y * k + dy, fw * k, fh * k, c] as R);
 };
 // a cubo glowing (Cargo on, it fits; Marcos, 18 Dec, on an electric blue cube: "a bit of pixel glow outside to make it
 // glow, colors become brighter pixel gradient inside from almost white to the og color but brighter, it gotta feel like
@@ -236,8 +240,9 @@ const span = (n: number, px: number) => n * px + (n - 1) * 2;
 const cubes: Skin = {
   px: 16, py: 18, gap: 2, pad: 2, belt: true,      // (two apart, so the belts show between them)
   square(kind) { return svg(16, 18, cube(16, SHADES[kind], true), true); },
-  cubo(m) {
-    return svg(33, 18, cube(33, SHADES.cubo) + rects(lowFace(m, 33), CUBO_FACE), true);
+  cubo(m, glow = false) {
+    // (glowing, Cargo on: he is a cubo too, the smallest, one by two, and loads as one)
+    return svg(33, 18, (glow ? glowCube(33, 18, SHADES.cubo) : cube(33, SHADES.cubo)) + rects(lowFace(m, 33), CUBO_FACE), true);
   },
   block(kind, w, h, m, glow = false) {
     // his face on the colour, in its own dark and light; twice the size on a cubo three across and two down or more
@@ -256,60 +261,169 @@ const cubes: Skin = {
 export const LOOK = cubes;
 
 /**
- * Sr. Cubo's app icon (Marcos, 18 Dec: "a sr. Cubo with the 😆 face and the blocks as iOS icon (mind the corners
- * radius that ought to be reflected on the pixels of the corner blocks)"): 64 pixels square, each a sixteenth of the
- * 1024 icon. Three rows of three places on their belts, Sr. Cubo across two of the middle row and a cube beside him, the two stretched out to a narrower margin,
- * with the face he makes when he's dragged ("I'm talking about the expression it makes when you drag it": happy, ^ ▽
- * ^, blushing), all whole, in the middle of the icon. iOS rounds the icon at about 22.37 % of its side; any block the
- * rounding cuts is drawn whole up to it: its pixels past the curve gone, and its outline running along the curve in
- * stairs, so the corner blocks wear the icon's own corner.
+ * Sr. Cubo's app icon: one whole cubo in the keys' honey, laughing (Marcos, 19 Dec: "Let's change the iOS icon let's
+ * have it be a whole cubo"), filling the icon to its edges, its outline the icon's own corner drawn in pixels (Marcos,
+ * 19 Dec: "iOS icon has to follow in pixel form the apple radius"). 60 pixels square, three of the phone's to each
+ * at its 180. iOS rounds the icon at about 22.37 % of its side; the cubo stands P pixels in from the edges (Marcos, 19 Dec:
+ * "a little more padding between cubo and the borders of the iOS icon, keep the curves tho"), its corner the icon's
+ * drawn in by that gap (harmonics: the same centre, R − P), its rows running out to that curve, its stairs the
+ * outline, its bevels following them in.
  */
-export function iconSvg() {
-  const N = 64, R = N * 0.2237 + 0.6;                   // (a touch inside iOS's own curve, so it never cuts the outline)
-  const inMask = (x: number, y: number) => {
-    if (x < 0 || y < 0 || x >= N || y >= N) return false;
-    const cx = Math.min(Math.max(x + 0.5, R), N - R), cy = Math.min(Math.max(y + 0.5, R), N - R);
-    return Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= R - 0.5;
-  };
-  // three places by three, whole (Marcos, 18 Dec: "as whole as possible, not cropped like your first try. Sr. Cubo
-  // can be to one side and one block to the other so like a 3x3"), in the middle of the icon
-  const COLS = [6, 24, 42], ROWS_Y = [3, 23, 43];
-  type B = { x: number; y: number; w: number; k: Shades; fold: boolean };
-  const S = SHADES, blocks: B[] = [];
-  const kinds: (Square | null)[][] = [["pink", "yellow", "blue"], [null, null, null], ["orange", "blue", "green"]];
-  ROWS_Y.forEach((y, r) => COLS.forEach((x, c) => { const k = kinds[r][c]; if (k) blocks.push({ x, y, w: 16, k: S[k], fold: true }); }));
-  // the middle row cheats out to the sides (Marcos: "push cubo to the left and make the red box longer so it stretches
-  // and extends itself to the same outer margin as cubo"): Sr. Cubo pushed left to the top and bottom rows' margin, the
-  // red cube stretched right to the same margin
-  const M = 3;
-  blocks.push({ x: M, y: 23, w: 34, k: S.cubo, fold: false });
-  blocks.push({ x: M + 34 + 2, y: 23, w: N - 2 * M - 34 - 2, k: S.red, fold: true });
-  // the ground: the well, a belt under each row
-  let body = `<rect width="${N}" height="${N}" fill="#15161c"/>`;
-  for (const y of ROWS_Y) body += `<rect x="0" y="${y - 1}" width="${N}" height="20" fill="#22232b"/><rect x="0" y="${y - 1}" width="${N}" height="1" fill="#34364a"/><rect x="0" y="${y + 18}" width="${N}" height="1" fill="#121318"/>`;
-  for (const b of blocks) {
-    const rows = cubeChars(b.w, 18, b.fold), tone = tones(b.k) as Record<string, string>;
-    const own = (x: number, y: number) => y >= 0 && y < 18 && x >= 0 && x < b.w && rows[y][x] !== "." && inMask(b.x + x, b.y + y);
-    rows.forEach((row, y) => {
-      let line = "";
-      for (let x = 0; x < b.w; x++) {
-        if (!own(x, y)) { line += "."; continue; }
-        // a pixel on the cut (one of its sides gone to the curve or the icon's edge) is the outline
-        const cut = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
-          const nx = x + dx, ny = y + dy;
-          return ny >= 0 && ny < 18 && nx >= 0 && nx < b.w && rows[ny][nx] !== "." && !inMask(b.x + nx, b.y + ny);
-        });
-        line += cut ? "D" : row[x];
-      }
-      for (let x = 0; x < b.w;) {
-        const ch = line[x]; let n = 1;
-        while (line[x + n] === ch) n++;
-        if (ch !== ".") body += `<rect x="${b.x + x}" y="${b.y + y}" width="${n}" height="1" fill="${tone[ch]}"/>`;
-        x += n;
-      }
-    });
+/** iOS's corner, Apple's own: the app icon mask of the iOS 26 and 27 icon templates (Apple Design Resources, "iOS 27 -
+ * Icon Templates", App Icon Template.ai, its 1024 mask path), not a quarter circle and not UIKit's continuous corner
+ * (Marcos, 20 Dec: "Why you can't nail the apple radius?", "Figma has the value, google it m, apple radius is a known
+ * value"). iOS 26 made the icon rounder: on a 1024 icon the curve starts 373 from the corner, where UIKit's corner at
+ * the old 22.37 % started 350, so a border drawn to the old curve showed thicker on the turn. The radius stays
+ * 22.37 % of the side and the curve is Apple's, in radii, from a corner's vertical edge to its horizontal one: ten
+ * cubics, its two halves mirrored about the diagonal. */
+const IOS_K: [number, number][] = [[0, 1.628332], [0, 1.566157], [-3.4e-05, 1.503983], [0.000358, 1.441809], [0.000665, 1.38944],
+  [0.001262, 1.337088], [0.002694, 1.284719], [0.005781, 1.170636], [0.0125, 1.055564], [0.032775, 0.942744], [0.053358, 0.828286],
+  [0.086935, 0.721774], [0.139849, 0.617787], [0.191877, 0.51559], [0.259867, 0.422055], [0.340952, 0.340952], [0.422055, 0.259867],
+  [0.51559, 0.191877], [0.617787, 0.139849], [0.721774, 0.086935], [0.828286, 0.053358], [0.942744, 0.032775], [1.055564, 0.0125],
+  [1.170636, 0.005781], [1.284719, 0.002694], [1.337088, 0.001262], [1.38944, 0.000665], [1.441809, 0.000358], [1.503983, -3.4e-05],
+  [1.566157, 0], [1.628332, 0]];
+export const IOS_SPAN = IOS_K[0][1];
+/** The icon's corner, as a fraction of its side (22.37 %). */
+export const IOS_R = 0.2237;
+const fx = (n: number) => +n.toFixed(3);
+/** Points along a corner of radius r, from its vertical edge to its horizontal one, as [a, b]: a in from the vertical
+ * edge, b in from the horizontal one. inset: the corner of radius r drawn in by that much, its true offset (every point
+ * moved in along the curve's normal), given from the inset box's own corner, so a border cut by it is the same width
+ * all the way round; a smaller copy of the curve is thinner on the turn (Marcos, 20 Dec, the apple radius). */
+function iosPts(r: number, inset: number) {
+  const out: [number, number][] = [];
+  for (let k = 0; k + 3 < IOS_K.length; k += 3) {
+    const [p0, p1, p2, p3] = IOS_K.slice(k, k + 4);
+    for (let j = k ? 1 : 0; j <= 16; j++) {
+      const t = j / 16, u = 1 - t;
+      const pt = [0, 1].map((i) => (u * u * u * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t * t * t * p3[i]) * r);
+      const d = [0, 1].map((i) => 3 * u * u * (p1[i] - p0[i]) + 6 * u * t * (p2[i] - p1[i]) + 3 * t * t * (p3[i] - p2[i]));
+      const l = Math.hypot(d[0], d[1]) || 1;
+      out.push([pt[0] - (d[1] / l) * inset - inset, pt[1] + (d[0] / l) * inset - inset]);
+    }
   }
-  // his face where the game puts it (lowFace, on his 33 across: half a pixel left, as 21 can't centre on 34)
-  body += rects(lowFace("happy", 33), CUBO_FACE, M, 23);
-  return svg(N, N, body, true).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" `);
+  out[0] = [0, IOS_SPAN * r - inset];
+  out[out.length - 1] = [IOS_SPAN * r - inset, 0];
+  return out;
+}
+/** One corner, as path commands from the point the path stands on, which must be the corner's first: `at(x, y)` places
+ * the point x in from the corner's vertical edge and y in from its horizontal one; `fromSide` runs from the vertical
+ * edge to the horizontal one, else the other way round. r and inset as in iosPts. */
+export function iosCorner(at: (x: number, y: number) => [number, number], fromSide: boolean, r: number, inset = 0) {
+  const q = iosPts(r, inset);
+  return (fromSide ? q : q.map(([a, b]) => [b, a] as [number, number])).slice(1)
+    .map(([a, b]) => "L" + at(a, b).map(fx).join(" ")).join("");
+}
+/** A rectangle with iOS's corners of radius r, as a path, clockwise from the top edge; inset: the corner of radius r
+ * drawn in by that much (iosPts), for a box set that far inside the icon's own. */
+export function iosRect(x: number, y: number, w: number, h: number, r: number, inset = 0) {
+  r = Math.min(r, (Math.min(w, h) / 2 + inset) / IOS_SPAN);
+  const s = IOS_SPAN * r - inset, R = x + w, B = y + h;
+  return `M${fx(x + s)} ${fx(y)}H${fx(R - s)}` + iosCorner((a, b) => [R - a, y + b], false, r, inset)
+    + `V${fx(B - s)}` + iosCorner((a, b) => [R - a, B - b], true, r, inset)
+    + `H${fx(x + s)}` + iosCorner((a, b) => [x + a, B - b], false, r, inset)
+    + `V${fx(y + s)}` + iosCorner((a, b) => [x + a, y + b], true, r, inset) + "Z";
+}
+/** How far the icon's highlight line drops at its ends, in the icon's pixels. */
+export const ICON_DROP = 3;
+/** The app's icon as it ships (0.9.9): his own white, flat, his border round him, a deeper top, the light at his top
+ * corners; scripts/sr-cubo/icon.mjs draws it with these. */
+export const ICON = { drop: 3.5, look: { k: SHADES.cubo, border: 2, shine: true, top: 7 } };
+export function iconSvg(round = false, drop = ICON_DROP, rim = 0, look: { k?: Shades; lit?: boolean; border?: number; shine?: boolean; top?: number } = {}) {
+  // (60 across: iOS shows the icon at 180, three of its pixels to one of ours, every one the same size; 64 made them
+  // 2.8 wide, some two and some three, and the stairs ragged: Marcos, 19 Dec, "The cube icon looks ragged")
+  // The cubo runs to the icon's edges, with no outline and no stairs: its outer curve is vector, iOS's own mask
+  // (Marcos, 19 Dec: "remove the outer pixel border of the iOS icon. Let's do that part vector"). The line where the
+  // top meets the front is vector too, edge to edge, flat across and bending down a little into each corner, the top in
+  // light above it ("curve a little bit the highlight line of the face border so it feels right"; "In vector and all
+  // the way"). Only his face is pixels. round: the icon's curve drawn here, for the icons no one masks (icon.png).
+  // look: k his colour (the keys' honey by default); lit: his front lit from inside, as a cubo glows
+  // with Cargo on, the top flat and lit (Marcos, 19 Dec: "For the icon can we use sr. Cubo standard color?", "Let's try
+  // him lighted")
+  // border first, then him: his outline is laid down and he is drawn inside it, his box the icon's drawn in by the
+  // border's width and his corners its curve less that width (harmonics), so his top, its line and its light are his
+  // own shapes and none of them runs under the outline (Marcos, 19 Dec: "take into account the stroke, don't draw the
+  // cubo and then stroke it, stroke goes before and then draw")
+  const N = 60, P = 4, k = look.k ?? SHADES.gold, C = +(N * IOS_R).toFixed(3);
+  const o = look.border ?? 0, M = N - 2 * o, R = +(C - o).toFixed(3), Y = o + (look.top ?? 4.5);
+  const glow = look.lit ? lightOf(k) : null, at = glow ? lightAt(glow.LV, [o, o + 6, N - 1 - o, N - 1 - o], 16, 8) : null;
+  // (the line's middle on the old pixel row; each end a quarter of an ellipse, the corner's width across, drop down)
+  const line = `M${o} ${Y + drop}A${R} ${drop} 0 0 1 ${o + R} ${Y}H${N - o - R}A${R} ${drop} 0 0 1 ${N - o} ${Y + drop}`;
+  let front = `<rect width="${N}" height="${N}" fill="${k.M}"/>`;
+  if (at) { front = '<g shape-rendering="crispEdges">'; for (let y = 0; y < N; y++) front += runs(N, y, (x) => at(x, y)); front += "</g>"; }
+  // shine: the light on his edges, as his pixel cube catches it. In its rows 1 to 6 the pixel just inside his outline is
+  // white at each top corner and stays white down the side through the line where top meets front, while the top's own
+  // edge stays light: the corners are where the slab's rounded edge turns toward the light, so he reads as a tablet
+  // (Marcos, 19 Dec: "it has to look like a tablet, also the pixel version has like some growing white highlight at the
+  // corners"). As Marcos drew it ("All within my sketch, white", "Smooth radius", "Not exactly try to infer what I'm
+  // trying to draw"): each top corner white, from his top down the side to the front's corner; the top's light laid
+  // over it ending in a smaller corner of its own; the line over both. Every corner is iOS's: the front's has his
+  // radius, flush with his sides ("Does these two radiuses match?"); the top light's is set in half his radius from his
+  // side, so by harmonics half his radius, the least it may be, and the line cuts its foot.
+  const topLight = glow ? glow.top : k.L, sh = glow ? "#ffffff" : k.H;
+  let pix = front, light = `<path d="${line}V0H${o}Z" fill="${topLight}"/>`;
+  if (look.shine) {
+    const f = (n: number) => +n.toFixed(2), lb = Y + 0.5, r2 = R / 2, jx = o + R - r2;
+    const wedge = (m: number) => {
+      const P2 = (x: number, y: number): [number, number] => [m < 0 ? N - x : x, y];
+      const [x0] = P2(o, 0), [x1] = P2(o + IOS_SPAN * C - o, 0);
+      return `M${f(x0)} ${o}H${f(x1)}V${f(lb)}` + iosCorner((a, b) => P2(o + a, lb + b), false, C, o) + "Z";
+    };
+    pix += `<path d="${wedge(1)}${wedge(-1)}" fill="${sh}"/>`;
+    light = `<clipPath id="sc-icon-t"><path d="${iosRect(jx, o, N - 2 * jx, N, r2)}"/></clipPath><g clip-path="url(#sc-icon-t)">${light}</g>`;
+  }
+  pix += light + `<path d="${line}" fill="none" stroke="${sh}" stroke-width="1"/>`;
+  // (his face flat: the ink alone, no light cheeks under his eyes that read as shading: Marcos, 19 Dec, "Still has the
+  // app icon with the face with shadows")
+  pix += '<g shape-rendering="crispEdges">'
+    + rects(lowFace("happy", N - 2 * P, N - 2 * P, 2).filter(([, , , , c]) => c !== "blush" && c !== "tear"), { ink: k.D, mouth: k.D, tongue: k.D }, P, P) + "</g>";
+  // rim: a hairline of his honey at the very edge, all round, for the icon iOS puts on a home screen. iOS 26 takes the
+  // colour at a web icon's edge for its background and lifts every other shape off it as glass, with a bevel and a
+  // shadow; with one colour all round the edge it finds nothing to lift and draws the icon as it is. Its own mask hides
+  // most of the line. (Marcos, 19 Dec: "Why did you put a shadow on the icon face?", "Don't change the face. I just need
+  // the shadow to be gone")
+  if (rim) pix += `<rect x="${rim / 2}" y="${rim / 2}" width="${N - rim}" height="${N - rim}" fill="none" stroke="${glow ? glow.top : k.M}" stroke-width="${rim}"/>`;
+  // border: his outline round him, as the title screen draws him, in his dark: the whole icon his dark,
+  // then him on it in his own box (above). One colour all round the edge, as iOS 26 needs (rim, above). (Marcos, 19
+  // Dec: "Also can we have the border?", "Vector border")
+  if (o) {
+    pix = `<rect width="${N}" height="${N}" fill="${k.D}"/><clipPath id="sc-icon-b"><path d="${iosRect(o, o, M, M, C, o)}"/></clipPath>`
+      + `<g clip-path="url(#sc-icon-b)">${pix}</g>`;
+  }
+  const body = round ? `<clipPath id="sc-icon-r"><path d="${iosRect(0, 0, N, N, C)}"/></clipPath><g clip-path="url(#sc-icon-r)">${pix}</g>` : pix;
+  return svg(N, N, body, false).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" `);
+}
+
+/** Flip, as a cubo (Marcos, 19 Dec: "instead of the flip button a cubo, on tap the boards flip and the cubo gets upside
+ * down"): a standard cubo, one place tall and two across, in the keys' honey, drawn as the game draws one, its face in
+ * its dark. Turned upside down by the page, not redrawn. */
+export function flipCuboSvg(m: Mood = "smile") {
+  const W = span(2, 16), k = SHADES.gold;
+  return svg(W, 18, cube(W, k) + rects(lowFace(m, W), { ink: k.D, mouth: k.D, tongue: k.L, blush: k.L, tear: k.H }), true);
+}
+
+/** A key drawn as one of the game's blocks (Marcos, 19 Dec: "On/off is a single button in the ui, use our block visual
+ * approach but for the buttons, on lighter, off dark"): the cube w pixels wide, in honey when on, in the wells' dark
+ * when off; menu.ts writes the word on its front. */
+export const KEY_OFF: Shades = { D: "#0e0d12", M: "#2c2a33", L: "#3d3a46", H: "#57535f" };
+export function blockKeySvg(w: number, on: boolean) {
+  return svg(w, 18, cube(w, on ? SHADES.gold : KEY_OFF), true);
+}
+
+/** The photos cube (Marcos, 19 Dec: "a single cube (like the ones that are packages, but with a mountain and a sun
+ * small as icon so it looks like the photo gallery icon"): a package cube in blue, sky, its front a little picture:
+ * the sun up right in honey, a white-capped mountain in green rising from the foot. */
+export function photoCubeSvg() {
+  // the picture in the cube's own blues (Marcos, 19 Dec: "the mountain and the sun on blueish tones, to match the cube")
+  const k = SHADES.blue;
+  const art: R[] = [
+    // traced from the photos icon Marcos sent (19 Dec, after cones and snow that weren't it: "No, why is it so hard for
+    // you?"): a round sun high on the right, a wide rounded hill on the left and a lower one on the right, a notch
+    // between them, on one flat foot
+    // (Marcos, 19 Dec: the square sun one pixel lower, one pixel off the mountain's right)
+    [11, 7, 2, 2, "sun"],
+    [5, 9, 2, 1, "hill"], [4, 10, 4, 1, "hill"], [4, 11, 5, 1, "hill"], [10, 11, 2, 1, "hill"],
+    [3, 12, 10, 1, "hill"], [3, 13, 10, 2, "hill"],
+  ];
+  return svg(16, 18, cube(16, k) + rects(art.filter(([, , w, h]) => w && h), { sun: k.H, hill: k.D }), true);
 }

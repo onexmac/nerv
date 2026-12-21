@@ -1,0 +1,27 @@
+{
+  "id": "iconos",
+  "order": 9,
+  "title": "Íconos de línea fina",
+  "suite": "rieles",
+  "kind": "regresion",
+  "target": "repo",
+  "trials": 1,
+  "threshold": "pass^1",
+  "source": "Checklist 16: líneas finas, puntas cuadradas, uniones en inglete",
+  "actor": {
+    "rol": "build del portal"
+  },
+  "input": "Ningún ícono propio usa puntas o uniones redondas.",
+  "should": [
+    "stroke-linecap square, stroke-linejoin miter"
+  ],
+  "shouldNot": [
+    "stroke-linecap round"
+  ],
+  "graders": [
+    {
+      "type": "code",
+      "check": "icons"
+    }
+  ]
+}
