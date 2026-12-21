@@ -956,6 +956,11 @@ const askew = () => (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 23) * 
 // direction, I never get to see him looking in other direction than to the right mostly")
 const head = new Map(), lookOut = () => (Math.random() < .5 ? 0 : Math.PI) + askew();
 const turnOn = key => {const was = head.get(key); return was == null ? lookOut() : was + askew()};
+// the throw of a piece knocked off (place): .7 s in the air, as game.js's kick fades it, up at 5 a second under a
+// gravity of 12.5, so its middle tops out a square up at .4 s, high enough that turned over its head clears the pieces
+// it passes, and it is still coming down, all but gone, as it fades
+const KICK = {T: .7, up: 5, g: 12.5};
+const KV = {c: new THREE.Vector3(), m: new THREE.Vector3(), f: new THREE.Vector3(), ax: new THREE.Vector3(), y: new THREE.Vector3(0, 1, 0), qy: new THREE.Quaternion(), qt: new THREE.Quaternion()};
 function place(fig, p, dt, mode) {
   const ft = fig.querySelector('.ft')?.getBoundingClientRect(), tp = fig.querySelector('.tp')?.getBoundingClientRect();
   if (!ft || !tp) return;
@@ -983,10 +988,22 @@ function place(fig, p, dt, mode) {
     const r = cell.getBoundingClientRect(); h = Math.max(0, (r.top + r.height / 2 - fy)) / (scale * cosE);
     // the crowning spin and the winner's hop turn her about her own axis (--spin, in turns); fast, she leaves a trail
     const cs = getComputedStyle(fig); yaw = (parseFloat(cs.getPropertyValue('--spin')) || 0) * 2 * Math.PI; blur = parseFloat(cs.getPropertyValue('--blur')) || 0;
+  } else if (mode === 'flying' && cell?.classList.contains('kicked')) {
+    // a piece knocked off is thrown in the board's own space, not read back off the page (Marcos, 21 Dec: "This hit still
+    // is a two jerked motion"; the page's arc braked at its middle keyframe and its height was capped, so it stopped and
+    // went again): struck, it leaves at once on a steady arc under gravity, tumbling head first about the line it was
+    // hit along at an even rate, and fades out on the way down (game.js kick: --kx/--ky, --kr, --kd)
+    if (!p.kick) {
+      const kx = parseFloat(cell.style.getPropertyValue('--kx')) || 0, ky = parseFloat(cell.style.getPropertyValue('--ky')) || 0;
+      const dx = kx / scale, dz = ky / (scale * sinE), D = Math.hypot(dx, dz) || 1, [x0, z0] = ground(fx, fy, 0);
+      p.kick = {t0: performance.now() / 1000 + (parseFloat(cell.style.getPropertyValue('--kd')) || 0), x0, z0, d: [dx / D, dz / D], V: D / KICK.T,
+        spin: Math.abs(parseFloat(cell.style.getPropertyValue('--kr')) || 240) * Math.PI / 180};
+    }
   } else if (mode === 'flying' || cell?.classList.contains('arrive')) {
     const r = cell.getBoundingClientRect(), d = Math.hypot(fx - (r.left + r.width / 2), fy - (r.top + r.height / 2));
     h = Math.min(1.1, d / scale * .55);
   }
+  if (!(mode === 'flying' && cell?.classList.contains('kicked'))) p.kick = null;
   // a knight knocked off his square keeps the turn he stood with as he flies (Marcos, 21 Dec: "Knight takes animation
   // jerks"): the ghost's cell is not a square, so it is read once from the square he was taken on
   if (mode !== 'hand' && isKnight(p.k) && cell?.dataset.i == null && cell?.dataset.from != null) {
@@ -1019,6 +1036,16 @@ function place(fig, p, dt, mode) {
   const down = mode === 'board' && (cell?.classList.contains('resign') || cell?.classList.contains('fallen'));
   if (!down) p.fall = null;
   if (!down || !p.fall) {p.obj.position.set(x, h, z); p.obj.rotation.set(0, yaw, -roll); p.obj.scale.setScalar(sc)}
+  let kt = -1;
+  if (p.kick) {
+    const k = p.kick, t = kt = Math.max(0, Math.min(KICK.T, performance.now() / 1000 - k.t0)), go = k.V * t;
+    const hh = Math.max(0, KICK.up * t - KICK.g / 2 * t * t), c = KV.c.fromArray(shapeOf(p.k).com || [0, shapeOf(p.k).h / 2, 0]);
+    KV.qy.setFromAxisAngle(KV.y, yaw); KV.qt.setFromAxisAngle(KV.ax.set(k.d[1], 0, -k.d[0]), k.spin * t / KICK.T).multiply(KV.qy);
+    // turned about its middle, not its foot: the foot goes where the middle's arc puts it
+    const m = KV.m.copy(c).applyQuaternion(KV.qy), f = KV.f.copy(c).applyQuaternion(KV.qt);
+    p.obj.position.set(k.x0 + k.d[0] * go + m.x - f.x, hh + m.y - f.y, k.z0 + k.d[1] * go + m.z - f.z);
+    p.obj.quaternion.copy(KV.qt); p.obj.scale.setScalar(1);
+  }
   if (down && !p.fall) {
     // where it goes down (game.js fallDir), and, drawn again lying there, where it came to rest
     const i = +cell.dataset.i, was = restAt.get(i);
@@ -1031,8 +1058,10 @@ function place(fig, p, dt, mode) {
   fade(p, op * (1 - .4 * blur)); trail(p, blur, op);   // in the blur the piece itself thins, its trail carrying the rest
   p.hand = mode === 'hand'; if (p.hand && op > .02 && h / .9 > lift) {lift = Math.min(1, h / .9); handAt.set(x, 0, z)}
   p.obj.visible = op > .02; p.shadow.visible = op > .02 && h < 1.5 && p.k !== 'block';
-  if (!down) {p.shadow.position.set(x, .003, z); p.shadow.rotation.y = 0; p.shadow.scale.setScalar(Math.max(0, 1 - h / .3) * (p.k === 'block' ? 1.05 : .7))}   // the dark of a foot on wood: gone once it leaves it
+  if (!down) {p.shadow.position.set(x, .003, z); p.shadow.rotation.y = 0; p.shadow.scale.setScalar(Math.max(0, 1 - h / .3) * (p.k === 'block' ? 1.05 : .7))}
+  if (p.kick) {const o = p.obj.position; p.shadow.position.set(o.x, .003, o.z); p.shadow.scale.setScalar(Math.max(0, 1 - Math.max(0, o.y) / .3) * .7)}   // the dark of a foot on wood: gone once it leaves it
   p.shadow.material = blob;
+  if (kt >= 0) sig += `K${kt.toFixed(3)};`;
   sig += `${p.key}${x.toFixed(3)},${h.toFixed(3)},${z.toFixed(3)},${roll.toFixed(3)},${yaw.toFixed(3)},${sc.toFixed(3)},${p.obj.scale.y.toFixed(3)},${op > .02},${blur.toFixed(2)};`;
 }
 

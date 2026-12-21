@@ -229,10 +229,17 @@ const BACK={en:'Back undoes it, Retry starts over.',es:'Atrás lo deshace, Reint
 function chessAnswer(){
  if(C.status(state,p,'b')==='stalemate'){miss({en:`Stalemate: black has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: las negras no tienen jugada y no están en jaque. Tablas. ${BACK.es}`},lz.good);return}
  const r=C.answer(state,p),by=r&&state[r.from];
+ // the piece you just moved, set where black takes it for nothing, is a miss even with a win left on the board
+ // (Marcos, 21 Dec, lesson 04: the rook takes the knight you put on a3 and the pawn takes the rook; "the fail doesn't
+ // add the red button with the retry"): your move took nothing and black takes on the square it went to. An exchange
+ // (What it's worth: the knight takes the rook, the bishop takes the knight) is not one, nor a piece of yours black
+ // could already take. Every lesson keeps a par win that never does it.
+ const was=history[history.length-1]?.state,moved=was?[...state].findIndex((q,i)=>movable(q)&&q!==was[i]):-1,quiet=moved>=0&&!isBlack(was[moved]);
  const after=()=>{
   const [en,es]=r?MEN[by]||['piece','La pieza']:[],from=r&&square(r.from,p),on=r&&square(r.to,p),w=r?.took&&WMEN[r.took];
   if(C.kingLost(state,p)){miss({en:`The ${en} on ${from} takes your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} se come a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`},lz.good);return}
   if(C.won(state,p)){chessWon=state;chessFinish();return}
+  if(w&&quiet&&r.to===moved){miss({en:`The ${en} on ${from} takes your ${w[0]} on ${on}: a piece left where black can take it is lost. ${BACK.en}`,es:`${es} de ${from} se come ${w[1]} en ${on}: una pieza que dejás donde la pueden comer se pierde. ${BACK.es}`},history.length-1);return}
   // a mate in N is N moves, never one more (Marcos, 21 Dec: "Mate in 2 lesson 16 allowed me to mate in 3"): a mate
   // lesson's win has no slack, and its last move given without mate goes back
   if(p.mate&&count>=p.par){const n=[,'one','two','three'][p.par]||p.par,ne=[,'una','dos','tres'][p.par]||p.par;miss({en:`Mate in ${n} is ${n} moves, and that was the last one with no mate. ${BACK.en}`,es:`Mate en ${ne} son ${ne} jugadas, y esa fue la última sin mate. ${BACK.es}`},lz.good);return}

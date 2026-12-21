@@ -197,11 +197,16 @@ html:not([data-lab]) #eva{display:none}
 .figure.going{z-index:6}
 .kicks{position:absolute;left:var(--fl);top:var(--ft);width:var(--fw);height:var(--fh);pointer-events:none;z-index:9}
 .cell.ghost{position:absolute}
-.cell.kicked .figure{z-index:8;animation:kicked .7s var(--kd,.2s) cubic-bezier(.25,.6,.4,1) both,kickfade .7s var(--kd,.2s) linear both}
+.cell.kicked .figure{z-index:8;animation:kicked .7s var(--kd,.2s) linear both,kickfade .7s var(--kd,.2s) linear both}
 .cell.kicked .shade{transition:opacity .12s var(--kd,.2s);opacity:0}
 .cell.kicked .hero-dot{display:none}
+/* one even throw, never braking at a keyframe (Marcos, 21 Dec: "This hit still is a two jerked motion"): the arc is
+   sampled and run linear, so the easing does not start over at each step; the 3D board throws it itself (scene3d) */
 @keyframes kicked{0%{translate:0 0;rotate:0deg}
- 35%{translate:calc(var(--kx)*.4) calc(var(--ky)*.4 - 30%);rotate:calc(var(--kr)*.35)}
+ 20%{translate:calc(var(--kx)*.2) calc(var(--ky)*.2 - 21.6%);rotate:calc(var(--kr)*.2)}
+ 40%{translate:calc(var(--kx)*.4) calc(var(--ky)*.4 - 31.3%);rotate:calc(var(--kr)*.4)}
+ 60%{translate:calc(var(--kx)*.6) calc(var(--ky)*.6 - 29.3%);rotate:calc(var(--kr)*.6)}
+ 80%{translate:calc(var(--kx)*.8) calc(var(--ky)*.8 - 15.6%);rotate:calc(var(--kr)*.8)}
  100%{translate:var(--kx) calc(var(--ky) + 10%);rotate:var(--kr)}}
 /* it fades as it tumbles, evenly from the top of its arc to the end (Marcos, 17 Dec: "it fades as well as roll, you
    disappear it in a snap"); scene3d fades the 3D piece by this */
