@@ -1,22 +1,22 @@
-// Olde: an old-money menswear house under one roof, as a shop (Marcos, 21 Dec: "behave like a Nordstrom that
-// gathers different brands under one roof"; "Old fashion luxury fashion app design. Editorial minimalist"). Plain
-// DOM, so the portal and the Claude artifact run this same code. A vvt: the hero runs up under the island.
+// Olde: old-money houses under one roof (Marcos, 21 Dec: "behave like a Nordstrom that gathers different brands under
+// one roof"; "Old fashion luxury fashion app design. Editorial minimalist"), for Marcos and his wife. It sells nothing:
+// a piece is saved here and bought at its house ("Is just to bookmark and then go to the respective sites to actually
+// buy"). Plain DOM, so the portal and the Claude artifact run this same code. A vvt: the hero runs up under the island.
 //
-// Four places on the bar (the edit, the shop, the houses, the bag). A piece opens as a sheet laid over the frame:
-// its picture is the tile's own element, carried there on a spring and home again (one thing, one element). The
-// sheet leaves by a right swipe, a pull down at its top, a push on past its end, its close key or Escape. The fabric
-// is behind the (i), as Marcos asked: the research stays one tap away, not in the way.
+// Four places on the bar (the edit, the shop, the houses, saved). A piece opens as a sheet laid over the frame: its
+// picture is the tile's own element, carried there on a spring and home again (one thing, one element). The sheet
+// leaves by a right swipe, a pull down at its top, a push on past its end, its close key or Escape. The fabric is
+// behind the (i), as Marcos asked: the research stays one tap away, not in the way.
 //
-// Round two (21 Dec): sharp and flat, the facts in hairline cells, and a bench on top to compare type (A B C) and
-// motion (1, Olde's own; 2, Updatr's: blocks that grow in from the bottom as they scroll up, a rubber band at the
-// page's edges, and a picture pressed and held lifts up, slide up to open).
+// Round two (21 Dec): sharp and flat, the facts in hairline cells. Type and motion were tried on a bench and settled:
+// Jost, and Olde's own motion, the lighter one (Marcos: "I see no difference in the motions ... use the most
+// lightweight"; Updatr's grow, edge squish and press and hold left the tree).
 import { animate } from "motion";
 import { haptic } from "@/lib/histok/haptic";
 import { mountVvv } from "@/components/vvv/plain";
-import { CLOTH } from "./palette";
-import { CATS, GRADES, HOUSES, LOOKS, PRODUCTS, house, money, product, sizesOf, type Cat, type Look, type Product } from "./data";
+import { GRADES, HOUSES, LOOKS, PRODUCTS, SEEN, SHELVES, house, priceOf, product, type Gender, type Look, type Product } from "./data";
 
-type View = "edit" | "shop" | "houses" | "bag";
+type View = "edit" | "shop" | "houses" | "saved";
 type Spring = { type: "spring"; stiffness: number; damping: number; mass?: number };
 
 const TILE: Spring = { type: "spring", stiffness: 360, damping: 21, mass: 0.9 };
@@ -35,39 +35,56 @@ const ICON = {
   close: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" ${IC}/></svg>`,
   arrow: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M5 3H13V11" ${IC}/></svg>`,
   plus: `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2V12M2 7H12" ${IC}/></svg>`,
-  minus: `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7H12" ${IC}/></svg>`,
+  save: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2H12V14L8 10.6L4 14Z" ${IC}/></svg>`,
+  saved: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2H12V14L8 10.6L4 14Z" ${IC} fill="currentColor"/></svg>`,
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const nn = (i: number) => `0—${i + 1}`;
 
-/** Until the photographs come every picture is the same placeholder (Marcos, 21 Dec: "a light gray bg and a very
- * small olde logo in the center"). A piece's picture: the box keeps the place, the picture inside is what gets carried. */
+/** A picture: the house's photograph over the grey placeholder (a light grey with a small Olde at its centre, Marcos,
+ * 21 Dec), which shows only where a photograph is missing or fails. A square packshot is shown whole on white; a
+ * portrait fills its box. The box keeps the place; the picture inside it is what gets carried. */
+let PHOTOS = "/kit/olde/photos/";
 const PH = `<span class="od-ph">Olde</span>`;
-const picture = (id = "") => `<div class="od-art"${id ? ` data-art="${id}"` : ""}>${PH}</div>`;
-const art = (p: Product, cls = "") => `<div class="od-artbox ${cls}">${picture(p.id)}</div>`;
+const picture = (src: string, r = 1.33, id = "") =>
+  `<div class="od-art${src && r < 1.15 ? " od-art-whole" : ""}"${id ? ` data-art="${id}"` : ""}>${PH}${src ? `<img src="${PHOTOS}${src}" alt="" loading="lazy" decoding="async" draggable="false">` : ""}</div>`;
+const art = (p: Product, cls = "") => `<div class="od-artbox ${cls}">${picture(p.photo, p.r, p.id)}</div>`;
 
 const card = (p: Product) => `
-  <button class="od-card up grow" type="button" data-product="${p.id}">
+  <button class="od-card up" type="button" data-product="${p.id}">
     ${art(p)}
-    <span class="od-card-house">${esc(house(p.house).name)}</span>
+    <span class="od-card-house">${esc(house(p.h).name)}</span>
     <span class="od-card-name">${esc(p.name)}</span>
-    <span class="od-card-price">${money(p.price)}</span>
+    <span class="od-card-price">${priceOf(p)}</span>
   </button>`;
 
-/** A look's picture: one photograph of the pieces together, a placeholder until it comes. */
-const flatLay = (_l: Look) => `<div class="od-lay">${picture()}</div>`;
-const lookTotal = (l: Look) => l.pieces.reduce((s, id) => s + product(id).price, 0);
+/** A look's picture: the house's own photograph of it where there is one, else its pieces side by side. */
+const lookPic = (l: Look) =>
+  l.photo
+    ? `<div class="od-lay">${picture(l.photo, l.r)}</div>`
+    : `<div class="od-lay"><div class="od-art od-mosaic">${l.pieces
+        .slice(0, 4)
+        .map((id) => { const p = product(id); return `<img src="${PHOTOS}${p.photo}" alt="" loading="lazy" decoding="async" draggable="false"${p.r < 1.15 ? ' class="whole"' : ""}>`; })
+        .join("")}</div></div>`;
 
-// ---------- the bag, kept on this device ----------
-type Line = { id: string; size: string; qty: number };
-const BAG_KEY = "olde-bag";
-const loadBag = (): Line[] => {
-  try { const v = JSON.parse(localStorage.getItem(BAG_KEY) || "[]"); return Array.isArray(v) ? v.filter((l) => PRODUCTS.some((p) => p.id === l.id)) : []; } catch { return []; }
+const WORD = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const seen = new Date(SEEN + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+// ---------- what's kept on this device: the saved pieces (Marcos's and his wife's, one list), and who it's for ----------
+const SAVE_KEY = "olde-saved";
+const FOR_KEY = "olde-for";
+const loadSaved = (): string[] => {
+  try { const v = JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); return Array.isArray(v) ? v.filter((id) => PRODUCTS.some((p) => p.id === id)) : []; } catch { return []; }
 };
-const saveBag = (b: Line[]) => { try { localStorage.setItem(BAG_KEY, JSON.stringify(b)); } catch { /* private mode: the bag lasts the visit */ } };
+const keep = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: it lasts the visit */ } };
+const loadFor = (): Gender => { try { return JSON.parse(localStorage.getItem(FOR_KEY) || '"m"') === "w" ? "w" : "m"; } catch { return "m"; } };
 
-export interface Options { version?: string; /** the 1 2 motion switch, for the artifact */ bench?: boolean }
+export interface Options {
+  version?: string;
+  /** where the photographs are served: the portal's public folder, or the artifact's own files */
+  photos?: string;
+}
 
 export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   const { frame, stop: stopVvv } = mountVvv(host, { fit: "tall", radius: 28, gutter: 6, className: "od-frame" });
@@ -76,9 +93,11 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   page.className = "od";
   frame.appendChild(page);
 
+  if (opts.photos) PHOTOS = opts.photos;
   let view: View = "edit";
-  let filter: { cat: Cat | null; house: string | null; sort: "rank" | "low" | "high" } = { cat: null, house: null, sort: "rank" };
-  let bag = loadBag();
+  let filter: { shelf: string | null; house: string | null; sort: "house" | "low" | "high" } = { shelf: null, house: null, sort: "house" };
+  let saved = loadSaved();
+  let gender = loadFor();
   const stops: (() => void)[] = [];
 
   // ---------- layers that sit on the frame: the bar, sheets, flights ----------
@@ -102,23 +121,24 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   };
 
   // the tray: the home bar's own white ground, cut square across the frame, its foot the frame's corners. It holds
-  // what the bar needs beside it: the bag's pieces now (drag one out to take it from the bag), search when it comes.
+  // what the bar needs beside it: who it's for (Men | Women), then the saved pieces (drag one out to let it go); search
+  // can come here too.
   const barWrap = layer("od-barwrap");
   barWrap.innerHTML = `<div class="od-tray">
-  <div class="od-tray-row"><div class="od-strip" data-strip><div class="od-track"><button type="button" class="od-tray-total" data-tab="bag"><span>Bag</span><b></b></button></div></div></div>
+  <div class="od-tray-row"><div class="od-strip" data-strip><div class="od-track"><div class="od-for" role="group" aria-label="For"><button type="button" data-for="m">Men</button><button type="button" data-for="w">Women</button></div></div></div></div>
   <nav class="od-bar" aria-label="Olde">
     <span class="od-bar-lit" aria-hidden="true"></span>
     <button type="button" data-tab="edit">The edit</button>
     <button type="button" data-tab="shop">Shop</button>
     <button type="button" data-tab="houses">Houses</button>
-    <button type="button" data-tab="bag">Bag<span class="od-count" hidden></span></button>
+    <button type="button" data-tab="saved">Saved<span class="od-count" hidden></span></button>
   </nav>
 </div>`;
   const tray = barWrap.firstElementChild as HTMLElement;
   const trayRow = tray.querySelector(".od-tray-row") as HTMLElement;
   const trayStrip = trayRow.firstElementChild as HTMLElement;
   const trayTrack = trayStrip.firstElementChild as HTMLElement;
-  const trayTotal = trayTrack.firstElementChild as HTMLElement;
+  const forSwitch = trayTrack.firstElementChild as HTMLElement;
   const bar = tray.querySelector(".od-bar") as HTMLElement;
   // the page keeps clear of the tray, however tall it is
   const trayRO = new ResizeObserver(() => ground.style.setProperty("--tray", `${tray.offsetHeight}px`));
@@ -126,7 +146,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   const lit = bar.querySelector(".od-bar-lit") as HTMLElement;
   const flightLayer = layer("od-flight");
 
-  const count = () => bag.reduce((s, l) => s + l.qty, 0);
+  const count = () => saved.length;
   const paintCount = (pop = false) => {
     const el = bar.querySelector(".od-count") as HTMLElement;
     const n = count();
@@ -136,46 +156,33 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     paintTray(pop);
   };
 
-  // ---------- the tray's row: one small picture per piece in the bag, the total first ----------
-  const ROW_H = 50;
-  let rowH = 0, rowAnim: { stop(): void } | null = null;
-  const lineKey = (l: Line) => `${l.id}|${l.size}`;
+  // ---------- the tray's row: who it's for, then one small picture per saved piece ----------
   function paintTray(grown = false) {
-    const units = bag.flatMap((l) => Array.from({ length: l.qty }, (_, k) => ({ l, key: `${lineKey(l)}|${k}` })));
-    (trayTotal.lastElementChild as HTMLElement).textContent = money(bag.reduce((t, l) => t + product(l.id).price * l.qty, 0));
+    forSwitch.querySelectorAll<HTMLElement>("[data-for]").forEach((b) => {
+      b.classList.toggle("on", b.dataset.for === gender);
+      b.setAttribute("aria-pressed", String(b.dataset.for === gender));
+    });
     const have = new Map([...trayTrack.querySelectorAll<HTMLElement>(".od-thumb")].map((el) => [el.dataset.key!, el]));
-    let prev: Element = trayTotal;
-    for (const u of units) {
-      let el = have.get(u.key);
-      if (el) have.delete(u.key);
+    let prev: Element = forSwitch;
+    for (const id of saved) {
+      let el = have.get(id);
+      if (el) have.delete(id);
       else {
-        const p = product(u.l.id);
+        const p = product(id);
         const b = document.createElement("button");
         b.type = "button";
         b.className = "od-thumb";
-        b.dataset.key = u.key;
-        b.dataset.line = lineKey(u.l);
-        b.dataset.product = p.id;
-        b.setAttribute("aria-label", `${p.name}, size ${u.l.size}`);
+        b.dataset.key = id;
+        b.dataset.product = id;
+        b.setAttribute("aria-label", `${p.name}, ${house(p.h).name}`);
         b.innerHTML = art(p);
         el = b;
-        if (grown && rowH > 0 && !reduced()) animate(b, { scale: [0.4, 1], opacity: [0, 1] }, TILE);
+        if (grown && !reduced()) animate(b, { scale: [0.4, 1], opacity: [0, 1] }, TILE);
       }
       if (prev.nextElementSibling !== el) prev.after(el);
       prev = el;
     }
     have.forEach((el) => el.remove());
-    const want = units.length ? ROW_H : 0;
-    if (want === rowH && rowAnim === null) { trayRow.style.height = `${rowH}px`; return; }
-    rowAnim?.stop();
-    const from = rowH;
-    rowH = want;
-    if (reduced()) { trayRow.style.height = `${want}px`; rowAnim = null; return; }
-    rowAnim = animate(from, want, {
-      type: "spring", stiffness: 300, damping: want ? 22 : 30,
-      onUpdate: (v) => (trayRow.style.height = `${Math.max(0, v)}px`),
-      onComplete: () => (rowAnim = null),
-    });
   }
   let litAnim: { stop(): void } | null = null;
   const paintBar = (moveLit = true) => {
@@ -198,115 +205,117 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     });
   };
 
-  // ---------- views ----------
-  const hero = PRODUCTS.find((p) => p.id === "gs1")!;
-  const tags: [string, string][] = [["gs1", "left:52%;top:47%"]];
+  // ---------- views: every one shows what's for the person chosen in the tray ----------
+  const mine = () => PRODUCTS.filter((p) => p.g === gender);
+  const myLooks = () => LOOKS.filter((l) => l.g === gender);
+  const myHouses = () => HOUSES.filter((h) => mine().some((p) => p.h === h.id));
+  const houseRank = (id: string) => HOUSES.findIndex((h) => h.id === id);
+  const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
+
   function editView() {
-    const newIn = ["lf1", "zg1", "dk1", "ai2"].map(product);
+    const looks = myLooks();
+    const hero = looks.find((l) => l.photo) ?? looks[0];
+    const hs = myHouses();
+    const picked = hs.slice(0, 4).map((h) => mine().find((p) => p.h === h.id)!);
     return `
       <section class="od-hero">
-        <div class="od-hero-art">${picture(hero.id)}</div>
+        ${hero ? `<div class="od-hero-art">${lookPic(hero)}</div>` : ""}
         <h1 class="od-mark up">Olde</h1>
-        <p class="od-hero-line up">Winter 26 · Eleven houses, one roof</p>
-        ${tags
-          .map(([id, pos]) => {
-            const p = product(id);
-            return `<button class="od-tag up" type="button" style="${pos}" data-product="${p.id}"><span>${esc(house(p.house).name)}</span><b>${money(p.price)}</b></button>`;
-          })
-          .join("")}
+        <p class="od-hero-line up">Winter 26 · ${WORD[hs.length][0].toUpperCase() + WORD[hs.length].slice(1)} houses, one roof</p>
+        ${hero ? `<button class="od-tag up" type="button" data-look="${hero.id}"><span>${esc(house(hero.h).name)}</span><b>${esc(hero.title)}</b></button>` : ""}
       </section>
       <section class="od-sec">
-        <header class="od-head up grow"><h2>The edit</h2><span>${LOOKS.length} looks</span></header>
+        <header class="od-head up"><h2>The edit</h2><span>${looks.length} looks</span></header>
         <div class="od-strip" data-strip><div class="od-track">
-          ${LOOKS.map(
-            (l, i) => `<button class="od-look up grow" type="button" data-look="${l.id}">
-              ${flatLay(l)}
+          ${looks.map(
+            (l, i) => `<button class="od-look up" type="button" data-look="${l.id}">
+              ${lookPic(l)}
               <span class="od-look-n">${nn(i)}</span>
               <span class="od-look-title">${esc(l.title)}</span>
-              <span class="od-look-meta">${l.pieces.length} pieces · ${money(lookTotal(l))}</span>
+              <span class="od-look-meta">${esc(house(l.h).name)} · ${esc(l.occasion)}</span>
             </button>`,
           ).join("")}
         </div></div>
       </section>
       <section class="od-sec">
-        <header class="od-head up grow"><h2>New in</h2><button type="button" class="od-link" data-tab="shop">Shop all ${ICON.arrow}</button></header>
-        <div class="od-grid">${newIn.map(card).join("")}</div>
+        <header class="od-head up"><h2>Picked</h2><button type="button" class="od-link" data-tab="shop">Shop all ${ICON.arrow}</button></header>
+        <div class="od-grid">${picked.map(card).join("")}</div>
       </section>
       <section class="od-sec">
-        <header class="od-head up grow"><h2>The houses</h2><button type="button" class="od-link" data-tab="houses">All eleven ${ICON.arrow}</button></header>
-        <ol class="od-index">${HOUSES.slice(0, 5)
-          .map((h, i) => `<li class="up grow"><button type="button" data-house="${h.id}"><span class="od-n">${nn(i)}</span><span class="od-index-name">${esc(h.name)}</span><span class="od-index-meta">${esc(h.place)}</span></button></li>`)
+        <header class="od-head up"><h2>The houses</h2><button type="button" class="od-link" data-tab="houses">All ${WORD[hs.length]} ${ICON.arrow}</button></header>
+        <ol class="od-index">${hs.slice(0, 5)
+          .map((h, i) => `<li class="up"><button type="button" data-house="${h.id}"><span class="od-n">${nn(i)}</span><span class="od-index-name">${esc(h.name)}</span><span class="od-index-meta">${esc(h.place)}</span></button></li>`)
           .join("")}</ol>
       </section>
       ${foot()}`;
   }
 
   function shopView() {
-    let list = PRODUCTS.filter((p) => (!filter.cat || p.cat === filter.cat) && (!filter.house || p.house === filter.house));
-    if (filter.sort === "low") list = [...list].sort((a, b) => a.price - b.price);
-    if (filter.sort === "high") list = [...list].sort((a, b) => b.price - a.price);
+    const all = mine();
+    let list = all.filter((p) => (!filter.shelf || p.shelf === filter.shelf) && (!filter.house || p.h === filter.house));
+    // by price in pounds, roughly converted where a house priced in dollars or euros; pieces without a price go last
+    const cmp = (x: number | null, y: number | null, dir: 1 | -1) => (x === y ? 0 : x === null ? 1 : y === null ? -1 : (x - y) * dir);
+    if (filter.sort === "house") list = [...list].sort((a, b) => houseRank(a.h) - houseRank(b.h));
+    if (filter.sort === "low") list = [...list].sort((a, b) => cmp(a.gbp, b.gbp, 1));
+    if (filter.sort === "high") list = [...list].sort((a, b) => cmp(a.gbp, b.gbp, -1));
     const h = filter.house ? house(filter.house) : null;
-    const sortLabel = { rank: "By house", low: "Price, low first", high: "Price, high first" }[filter.sort];
+    const shelves = SHELVES.filter((sh) => all.some((p) => p.shelf === sh && (!filter.house || p.h === filter.house)));
+    const sortLabel = { house: "By house", low: "Price, low first", high: "Price, high first" }[filter.sort];
     return `
-      <header class="od-title up"><h1>${h ? esc(h.name) : "Shop"}</h1><p>${h ? esc(h.line) : "Every piece, from every house."}</p></header>
+      <header class="od-title up"><h1>${h ? esc(h.name) : "Shop"}</h1><p>${h ? esc(h.line) : `Every piece, from every house, for ${gender === "m" ? "him" : "her"}.`}</p></header>
       <div class="od-strip od-chips" data-strip><div class="od-track">
         ${h ? `<button type="button" class="od-chip on" data-clear-house>${esc(h.name)} ${ICON.close}</button>` : ""}
-        <button type="button" class="od-chip${filter.cat ? "" : " on"}" data-cat="">All</button>
-        ${CATS.map((c) => `<button type="button" class="od-chip${filter.cat === c ? " on" : ""}" data-cat="${c}">${c}</button>`).join("")}
+        <button type="button" class="od-chip${filter.shelf ? "" : " on"}" data-shelf="">All</button>
+        ${shelves.map((c) => `<button type="button" class="od-chip${filter.shelf === c ? " on" : ""}" data-shelf="${esc(c)}">${esc(c)}</button>`).join("")}
       </div></div>
-      <div class="od-bar2 up"><span>${list.length} ${list.length === 1 ? "piece" : "pieces"}</span><button type="button" data-sort>${sortLabel}</button></div>
-      <div class="od-grid">${list.length ? list.map(card).join("") : `<p class="od-empty">Nothing here in ${esc(filter.cat ?? "")} yet. <button type="button" data-cat="">See everything</button></p>`}</div>
+      <div class="od-bar2 up"><span>${pieces(list.length)}</span><button type="button" data-sort>${sortLabel}</button></div>
+      <div class="od-grid">${list.length ? list.map(card).join("") : `<p class="od-empty">Nothing here yet. <button type="button" data-shelf="">See everything</button></p>`}</div>
       ${foot()}`;
   }
 
   function housesView() {
+    const hs = myHouses();
     return `
-      <header class="od-title up"><h1>Houses</h1><p>Eleven makers, ranked by how well they build. The grade is ours.</p></header>
-      <ol class="od-index od-index-all">${HOUSES.map((h, i) => {
-        const n = PRODUCTS.filter((p) => p.house === h.id);
-        const from = Math.min(...n.map((p) => p.price));
-        return `<li class="up grow"><button type="button" data-house="${h.id}">
+      <header class="od-title up"><h1>Houses</h1><p>${WORD[hs.length][0].toUpperCase() + WORD[hs.length].slice(1)} makers, ranked by how well they build. The grade is ours.</p></header>
+      <ol class="od-index od-index-all">${hs.map((h, i) => {
+        const n = mine().filter((p) => p.h === h.id).length;
+        return `<li class="up"><button type="button" data-house="${h.id}">
           <span class="od-n">${nn(i)}</span>
           <span class="od-index-name">${esc(h.name)}</span>
           <span class="od-index-line">${esc(h.line)}</span>
-          <span class="od-index-meta">${esc(h.place)} · Grade ${h.grade} · ${n.length} ${n.length === 1 ? "piece" : "pieces"} from ${money(from)}</span>
+          <span class="od-index-meta">${esc(h.place)}${h.grade ? ` · Grade ${h.grade}` : ""} · ${pieces(n)}</span>
         </button></li>`;
       }).join("")}</ol>
       ${foot()}`;
   }
 
-  function bagView() {
-    if (!bag.length)
+  function savedView() {
+    if (!saved.length)
       return `
-        <header class="od-title up"><h1>Bag</h1><p>Nothing in it yet.</p></header>
-        <div class="od-empty-bag up"><p>Start with the edit: four looks, each a mix of houses.</p><button type="button" class="od-btn" data-tab="edit">See the edit</button></div>
+        <header class="od-title up"><h1>Saved</h1><p>Nothing saved yet.</p></header>
+        <div class="od-empty-bag up"><p>Save a piece and it waits here, and in the tray. Buy it at its house when you're ready.</p><button type="button" class="od-btn" data-tab="edit">See the edit</button></div>
         ${foot()}`;
-    const sub = bag.reduce((s, l) => s + product(l.id).price * l.qty, 0);
+    const ps = saved.map(product);
+    const nh = new Set(ps.map((p) => p.h)).size;
     return `
-      <header class="od-title up"><h1>Bag</h1><p>${count()} ${count() === 1 ? "piece" : "pieces"} from ${((n) => `${n} ${n === 1 ? "house" : "houses"}`)(new Set(bag.map((l) => product(l.id).house)).size)}.</p></header>
-      <ul class="od-lines">${bag
-        .map((l, i) => {
-          const p = product(l.id);
-          return `<li class="up"><button type="button" class="od-line-art" data-product="${p.id}" aria-label="${esc(p.name)}">${art(p)}</button>
-            <div class="od-line-text"><span class="od-card-house">${esc(house(p.house).name)}</span><span class="od-card-name">${esc(p.name)}</span><span class="od-line-size">Size ${esc(l.size)}</span>
-              <div class="od-qty"><button type="button" data-qty="${i}:-1" aria-label="One fewer">${ICON.minus}</button><span>${l.qty}</span><button type="button" data-qty="${i}:1" aria-label="One more">${ICON.plus}</button></div></div>
-            <span class="od-line-price">${money(p.price * l.qty)}</span></li>`;
-        })
+      <header class="od-title up"><h1>Saved</h1><p>${pieces(ps.length)} from ${nh} ${nh === 1 ? "house" : "houses"}. Each one is bought at its house.</p></header>
+      <ul class="od-lines">${ps
+        .map((p) => `<li class="up"><button type="button" class="od-line-art" data-product="${p.id}" aria-label="${esc(p.name)}">${art(p)}</button>
+            <div class="od-line-text"><span class="od-card-house">${esc(house(p.h).name)}</span><span class="od-card-name">${esc(p.name)}</span><span class="od-line-size">${esc(p.colour || p.kind)}</span>
+              <div class="od-line-acts"><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Visit ${esc(house(p.h).name)} ${ICON.arrow}</a><button type="button" data-unsave="${p.id}">Remove</button></div></div>
+            <span class="od-line-price">${priceOf(p)}</span></li>`)
         .join("")}</ul>
-      <dl class="od-sum up"><div><dt>Subtotal</dt><dd>${money(sub)}</dd></div><div><dt>Delivery</dt><dd>Complimentary</dd></div><div class="od-sum-total"><dt>Total</dt><dd>${money(sub)}</dd></div></dl>
-      <div class="od-checkout up"><button type="button" class="od-btn" data-checkout>Checkout</button><p class="od-note" hidden>This is a prototype: checkout isn't connected, and nothing is charged.</p></div>
       ${foot()}`;
   }
 
-  const foot = () => `<footer class="od-foot up grow"><span class="od-foot-mark">Olde</span><span>Fewer, better things.</span><span class="od-small">Prototype · sample pieces and indicative UK prices</span></footer>`;
+  const foot = () => `<footer class="od-foot up"><span class="od-foot-mark">Olde</span><span>Fewer, better things.</span><span class="od-small">Olde sells nothing: every piece is bought at its house. Prices and fabrics as the houses listed them, ${seen}.</span></footer>`;
 
   // ---------- render, with the page building itself as it comes (upr) ----------
   function render(animateIn = true) {
-    page.innerHTML = { edit: editView, shop: shopView, houses: housesView, bag: bagView }[view]();
+    page.innerHTML = { edit: editView, shop: shopView, houses: housesView, saved: savedView }[view]();
     page.dataset.view = view;
     page.querySelectorAll<HTMLElement>("[data-strip]").forEach((s) => stops.push(strip(s)));
     if (animateIn) upr(page);
-    grow.collect();
   }
 
   function upr(root: HTMLElement) {
@@ -421,7 +430,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     if (home) barWrap.style.zIndex = "65";
     const w = t0.width;
     flightLayer.appendChild(el);
-    el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${(w * 6) / 5}px;transform-origin:0 0`;
+    el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${t0.height}px;transform-origin:0 0`;
     const place = (p: number) => {
       const t = to() ?? t0;
       const g = flightLayer.getBoundingClientRect();
@@ -560,35 +569,32 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   // ---------- a piece ----------
   function openProduct(id: string, from?: HTMLElement, held?: HTMLElement) {
     const p = product(id);
-    const h = house(p.house);
-    const sizes = sizesOf(p);
-    let size = sizes.length === 1 ? sizes[0] : "";
-    const near = PRODUCTS.filter((q) => q.id !== p.id && (LOOKS.some((l) => l.pieces.includes(p.id) && l.pieces.includes(q.id)) || q.house === p.house)).slice(0, 6);
+    const h = house(p.h);
+    const near = PRODUCTS.filter((q) => q.id !== p.id && q.g === p.g && LOOKS.some((l) => l.pieces.includes(p.id) && l.pieces.includes(q.id)))
+      .concat(PRODUCTS.filter((q) => q.id !== p.id && q.g === p.g && q.h === p.h && q.shelf !== p.shelf))
+      .filter((q, i, a) => a.indexOf(q) === i)
+      .slice(0, 8);
     const own = from && (held || from.closest(".od-artbox")) ? from : undefined;
-    const cloth = CLOTH[p.cloth];
+    const isSaved = () => saved.includes(p.id);
+    const saveKey = () => `${isSaved() ? ICON.saved : ICON.save}<span>${isSaved() ? "Saved" : "Save"}</span>`;
     const html = `
-      <div class="od-p-hero"><div class="od-artbox od-p-slot">${own ? "" : picture(p.id)}</div></div>
+      <div class="od-p-hero"><div class="od-artbox od-p-slot">${own ? "" : picture(p.photo, p.r, p.id)}</div></div>
       <div class="od-cells">
-        <div class="od-row"><div class="od-cell"><button type="button" class="od-p-house" data-house="${h.id}">${esc(h.name)}</button><h1 class="od-p-name">${esc(p.name)}</h1></div><div class="od-cell od-cell-price">${money(p.price)}</div></div>
-        <div class="od-row od-row-colour"><div class="od-cell od-label">Colour</div><div class="od-cell od-swatch"><i style="--chip:${cloth.base}"></i>${esc(cloth.name)}</div><button type="button" class="od-info" aria-expanded="false" aria-label="Fabric and make">${ICON.info}</button></div>
+        <div class="od-row"><div class="od-cell"><button type="button" class="od-p-house" data-house="${h.id}">${esc(h.name)}</button><h1 class="od-p-name">${esc(p.name)}</h1></div><div class="od-cell od-cell-price">${priceOf(p)}${p.list ? `<s>${priceOf({ ...p, price: p.list })}</s>` : ""}</div></div>
+        <div class="od-row od-row-colour"><div class="od-cell od-label">${p.colour ? "Colour" : "Kind"}</div><div class="od-cell od-swatch">${esc(p.colour || p.kind)}</div><button type="button" class="od-info" aria-expanded="false" aria-label="Fabric and more">${ICON.info}</button></div>
         <div class="od-fabric" hidden><div class="od-fabric-in">
           <dl>
-            <div><dt>Fabric</dt><dd>${esc(p.fabric)}</dd></div>
-            <div><dt>Made in</dt><dd>${esc(p.made)}</dd></div>
-            <div><dt>Branding</dt><dd>${esc(p.branding)}</dd></div>
-            <div><dt>Grade</dt><dd>${h.grade} · ${esc(GRADES[h.grade])}</dd></div>
+            <div><dt>Fabric</dt><dd>${esc(p.fabric || "Not given by the house")}</dd></div>
+            ${p.about ? `<div><dt>The piece</dt><dd>${esc(p.about)}</dd></div>` : ""}
+            ${h.grade ? `<div><dt>Grade</dt><dd>${h.grade} · ${esc(GRADES[h.grade])}</dd></div>` : ""}
           </dl>
-          <p>${esc(p.note)}</p>
-          <p class="od-small">Indicative, from the house's own description.</p>
+          <p class="od-small">${p.exact ? "Photograph from the house's page." : "The photograph shows the same family; the exact piece or colour may differ."} Price and fabric as listed, ${seen}; the house's page has the latest.</p>
         </div></div>
-        <div class="od-strip od-sizes" data-strip><div class="od-track"><span class="od-label">Size</span>${sizes
-          .map((s) => `<button type="button" class="od-size${s === size ? " on" : ""}" data-size="${esc(s)}">${esc(s)}</button>`)
-          .join("")}</div></div>
       </div>
       ${near.length ? `<section class="od-p-near"><header class="od-head"><h2>Wear it with</h2></header><div class="od-strip" data-strip><div class="od-track">${near
-        .map((q) => `<button type="button" class="od-mini" data-product="${q.id}">${art(q)}<span class="od-card-house">${esc(house(q.house).name)}</span><span class="od-card-name">${esc(q.name)}</span><span class="od-card-price">${money(q.price)}</span></button>`)
+        .map((q) => `<button type="button" class="od-mini" data-product="${q.id}">${art(q)}<span class="od-card-house">${esc(house(q.h).name)}</span><span class="od-card-name">${esc(q.name)}</span><span class="od-card-price">${priceOf(q)}</span></button>`)
         .join("")}</div></div></section>` : ""}
-      <div class="od-p-foot"><button type="button" class="od-btn od-add"><span>Add to bag</span>${ICON.plus}</button></div>`;
+      <div class="od-p-foot od-p-foot2"><button type="button" class="od-save" aria-pressed="${isSaved()}">${saveKey()}</button><a class="od-btn od-visit" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><span>View at ${esc(h.name)}</span>${ICON.arrow}</a></div>`;
 
     openSheet(html, {
       from: own,
@@ -615,60 +621,48 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
             onComplete: () => { fab.style.height = ""; if (!open) fab.hidden = true; },
           });
         });
-        s.el.querySelectorAll<HTMLElement>("[data-size]").forEach((b) =>
-          b.addEventListener("click", () => {
-            size = b.dataset.size!;
-            s.el.querySelectorAll("[data-size]").forEach((o) => o.classList.toggle("on", o === b));
-            haptic.select();
-          }),
-        );
-        const add = s.el.querySelector(".od-add") as HTMLElement;
-        const label = add.firstElementChild as HTMLElement;
-        let t = 0;
-        add.addEventListener("click", () => {
-          if (!size) {
-            haptic.error();
-            label.textContent = "Choose a size";
-            const row = s.el.querySelector(".od-sizes .od-track") as HTMLElement;
-            if (!reduced()) animate(row, { x: [0, -8, 7, -5, 3, 0] }, { duration: 0.4 });
-            return;
-          }
-          const line = bag.find((l) => l.id === p.id && l.size === size);
-          if (line) line.qty++;
-          else bag.push({ id: p.id, size, qty: 1 });
-          saveBag(bag);
-          haptic.complete();
+        const save = s.el.querySelector(".od-save") as HTMLElement;
+        save.addEventListener("click", () => {
+          saved = isSaved() ? saved.filter((x) => x !== p.id) : [...saved, p.id];
+          keep(SAVE_KEY, saved);
+          isSaved() ? haptic.complete() : haptic.select();
+          save.innerHTML = saveKey();
+          save.setAttribute("aria-pressed", String(isSaved()));
+          if (!reduced()) animate(save.firstElementChild as Element, { scale: [0.6, 1] }, TILE);
           paintCount(true);
-          label.textContent = `Added · size ${size}`;
-          add.classList.add("done");
-          clearTimeout(t);
-          t = window.setTimeout(() => { label.textContent = "Add to bag"; add.classList.remove("done"); }, 1800);
-          if (view === "bag") render(false);
+          if (view === "saved") render(false);
         });
       },
     });
   }
-  const clothName = (p: Product) => ({ camel: "Camel", navy: "Navy", ecru: "Ecru", charcoal: "Charcoal", grey: "Grey melange", olive: "Olive", bottle: "Bottle green", oxford: "Oxford blue", white: "White", chocolate: "Chocolate", sand: "Sand", burgundy: "Burgundy", black: "Black", taupe: "Taupe" })[p.cloth];
 
   // ---------- a look ----------
   function openLook(id: string) {
     const l = LOOKS.find((x) => x.id === id)!;
     const ps = l.pieces.map(product);
+    const all = () => ps.every((p) => saved.includes(p.id));
+    const saveKey = () => `<span>${all() ? "The look is saved" : "Save the look"}</span>${all() ? ICON.saved : ICON.save}`;
     const html = `
-      <div class="od-l-hero">${flatLay(l)}</div>
-      <div class="od-cells"><div class="od-row"><div class="od-cell"><p class="od-p-house">The edit · ${nn(LOOKS.indexOf(l))}</p><h1 class="od-p-name">${esc(l.title)}</h1><p class="od-l-line">${esc(l.line)}</p></div><div class="od-cell od-cell-price">${money(lookTotal(l))}</div></div></div>
-      <header class="od-head od-l-head"><h2>Shop the look</h2><span>${ps.length} pieces</span></header>
+      <div class="od-l-hero">${lookPic(l)}</div>
+      <div class="od-cells"><div class="od-row"><div class="od-cell"><p class="od-p-house">${esc(house(l.h).name)} · ${esc(l.occasion)}</p><h1 class="od-p-name">${esc(l.title)}</h1><p class="od-l-line">${esc(l.line)}</p></div><div class="od-cell od-cell-price">${pieces(ps.length)}</div></div></div>
+      <header class="od-head od-l-head"><h2>The pieces</h2><span>Bought at each house</span></header>
       <ul class="od-lines od-l-lines">${ps
         .map((p) => `<li><button type="button" class="od-line-art" data-product="${p.id}" aria-label="${esc(p.name)}">${art(p)}</button>
-          <button type="button" class="od-line-text" data-product="${p.id}"><span class="od-card-house">${esc(house(p.house).name)}</span><span class="od-card-name">${esc(p.name)}</span><span class="od-line-size">${esc(clothName(p))}</span></button>
-          <span class="od-line-price">${money(p.price)}</span></li>`)
+          <button type="button" class="od-line-text" data-product="${p.id}"><span class="od-card-house">${esc(house(p.h).name)}</span><span class="od-card-name">${esc(p.name)}</span><span class="od-line-size">${esc(p.colour || p.kind)}</span></button>
+          <span class="od-line-price">${priceOf(p)}</span></li>`)
         .join("")}</ul>
-      <div class="od-p-foot"><button type="button" class="od-btn od-tab-shop"><span>See the houses in it</span>${ICON.arrow}</button></div>`;
+      <div class="od-p-foot"><button type="button" class="od-btn od-save-look">${saveKey()}</button></div>`;
     openSheet(html, {
       onOpen: (s) => {
-        s.el.querySelector(".od-tab-shop")!.addEventListener("click", () => {
-          s.close("down");
-          go("houses");
+        const b = s.el.querySelector(".od-save-look") as HTMLElement;
+        b.addEventListener("click", () => {
+          const ids = ps.map((p) => p.id);
+          saved = all() ? saved.filter((x) => !ids.includes(x)) : [...saved, ...ids.filter((x) => !saved.includes(x))];
+          keep(SAVE_KEY, saved);
+          all() ? haptic.complete() : haptic.select();
+          b.innerHTML = saveKey();
+          paintCount(true);
+          if (view === "saved") render(false);
         });
       },
     });
@@ -676,7 +670,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
 
   // ---------- taps: one listener, on the native click ----------
   const onClick = (e: MouseEvent) => {
-    // the click that ends a long press acts on nothing
+    // the click that ends a drag in the tray acts on nothing
     if (performance.now() < quietUntil) { e.preventDefault(); e.stopPropagation(); return; }
     const t = e.target as HTMLElement;
     const inSheet = t.closest(".od-sheet");
@@ -694,16 +688,38 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     if (hs) {
       haptic.select();
       if (inSheet) [...sheets].reverse().forEach((s) => s.close("down"));
-      filter = { ...filter, house: hs.dataset.house!, cat: null };
+      filter = { ...filter, house: hs.dataset.house!, shelf: null };
       return go("shop", { keepScroll: view === "shop" ? false : undefined }), (view === "shop" ? (render(), (frame.scrollTop = 0)) : null);
     }
     if (t.closest("[data-clear-house]")) { haptic.select(); filter = { ...filter, house: null }; return render(); }
-    const cat = t.closest<HTMLElement>("[data-cat]");
+    const fr = t.closest<HTMLElement>("[data-for]");
+    if (fr) {
+      if (fr.dataset.for === gender) return;
+      haptic.select();
+      gender = fr.dataset.for as Gender;
+      keep(FOR_KEY, gender);
+      filter = { shelf: null, house: null, sort: filter.sort };
+      paintTray();
+      if (view !== "saved") { frame.scrollTop = 0; render(); }
+      return;
+    }
+    const un = t.closest<HTMLElement>("[data-unsave]");
+    if (un) {
+      haptic.select();
+      saved = saved.filter((x) => x !== un.dataset.unsave);
+      keep(SAVE_KEY, saved);
+      paintCount();
+      const top = frame.scrollTop;
+      render(false);
+      frame.scrollTop = top;
+      return;
+    }
+    const cat = t.closest<HTMLElement>("[data-shelf]");
     if (cat) {
       haptic.select();
       const keep = frame.scrollTop;
       const stripX = page.querySelector<HTMLElement>(".od-chips .od-track")?.style.transform ?? "";
-      filter = { ...filter, cat: (cat.dataset.cat || null) as Cat | null };
+      filter = { ...filter, shelf: cat.dataset.shelf || null };
       render(false);
       frame.scrollTop = keep;
       const tr = page.querySelector<HTMLElement>(".od-chips .od-track");
@@ -713,208 +729,27 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     }
     if (t.closest("[data-sort]")) {
       haptic.select();
-      filter = { ...filter, sort: filter.sort === "rank" ? "low" : filter.sort === "low" ? "high" : "rank" };
+      filter = { ...filter, sort: filter.sort === "house" ? "low" : filter.sort === "low" ? "high" : "house" };
       const keep = frame.scrollTop;
       render(false);
       frame.scrollTop = keep;
       upr(page.querySelector(".od-grid") as HTMLElement);
       return;
     }
-    const q = t.closest<HTMLElement>("[data-qty]");
-    if (q) {
-      const [i, d] = q.dataset.qty!.split(":").map(Number);
-      bag[i].qty += d;
-      if (bag[i].qty <= 0) bag.splice(i, 1);
-      saveBag(bag);
-      haptic.select();
-      paintCount();
-      const keep = frame.scrollTop;
-      render(false);
-      frame.scrollTop = keep;
-      return;
-    }
-    if (t.closest("[data-checkout]")) {
-      haptic.select();
-      const n = page.querySelector<HTMLElement>(".od-note");
-      if (n) n.hidden = false;
-    }
   };
   ground.addEventListener("click", onClick);
+  const onImgError = (e: Event) => { if (e.target instanceof HTMLImageElement && e.target.closest(".od-art")) e.target.remove(); };
+  ground.addEventListener("error", onImgError, true);
   const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && sheets.length) sheets[sheets.length - 1].close("key"); };
   window.addEventListener("keydown", onKey);
   const onResize = () => paintBar(false);
   window.addEventListener("resize", onResize);
 
 
-  // ---------- motion 2, Updatr's: grow from the bottom, the edge squish, press and hold ----------
-  let motion: "1" | "2" = "1";
+  // the click that ends a drag in the tray acts on nothing
   let quietUntil = 0;
-  const GROW = { k: 240, c: 19, m: 0.6 };
-  const grow = (() => {
-    let items: { el: HTMLElement; p: number; v: number }[] = [];
-    let raf = 0, last = 0;
-    const target = (el: HTMLElement, f: DOMRect) => {
-      const r = el.getBoundingClientRect();
-      // whole once its top has come up a fifth of the screen
-      return Math.max(0, Math.min(1, (f.bottom - r.top) / (f.height * 0.2)));
-    };
-    const write = (it: { el: HTMLElement; p: number }) => {
-      const q = it.p;
-      it.el.style.transformOrigin = "50% 100%";
-      it.el.style.transform = `translateY(${18 * (1 - q)}px) scale(${0.94 + 0.06 * q})`;
-      it.el.style.opacity = String(Math.min(1, 0.35 + 0.65 * Math.max(0, q)));
-    };
-    const tick = (now: number) => {
-      const dt = Math.min(0.032, (now - (last || now)) / 1000) || 0.016;
-      last = now;
-      const f = frame.getBoundingClientRect();
-      let moving = false;
-      for (const it of items) {
-        const t = target(it.el, f);
-        if (it.p === 1 && t === 1 && it.v === 0) continue;
-        const a = (-GROW.k * (it.p - t) - GROW.c * it.v) / GROW.m;
-        it.v += a * dt;
-        it.p += it.v * dt;
-        if (Math.abs(it.p - t) < 0.001 && Math.abs(it.v) < 0.01) { it.p = t; it.v = 0; }
-        else moving = true;
-        write(it);
-      }
-      raf = moving ? requestAnimationFrame(tick) : 0;
-      if (!moving) last = 0;
-    };
-    const kick = () => { if (motion === "2" && !raf && items.length) raf = requestAnimationFrame(tick); };
-    frame.addEventListener("scroll", kick, { passive: true });
-    return {
-      collect() {
-        items = [];
-        if (motion !== "2" || reduced()) return;
-        const f = frame.getBoundingClientRect();
-        for (const el of page.querySelectorAll<HTMLElement>(".grow")) {
-          const p = target(el, f);
-          const it = { el, p, v: 0 };
-          items.push(it);
-          if (p < 1) write(it);
-        }
-      },
-      off() {
-        cancelAnimationFrame(raf); raf = 0;
-        for (const it of items) { it.el.style.transform = ""; it.el.style.opacity = ""; it.el.style.transformOrigin = ""; }
-        items = [];
-      },
-    };
-  })();
 
-  // the rubber band at the very top and bottom: the native bounce keeps its momentum, the page squishes a touch
-  let pinned: number | null = null, edge: "top" | "bottom" = "top", squish = 1, squishAnim: { stop(): void } | null = null;
-  const paintSquish = () => {
-    page.style.transformOrigin = edge === "top" ? "50% 0%" : "50% 100%";
-    page.style.transform = squish === 1 ? "" : `scaleY(${squish})`;
-  };
-  const onSquishMove = (e: TouchEvent) => {
-    if (motion !== "2" || e.touches.length !== 1 || held || sheets.length) return;
-    const y = e.touches[0].clientY;
-    const atTop = frame.scrollTop <= 0;
-    const atBottom = frame.scrollTop >= frame.scrollHeight - frame.clientHeight - 1;
-    if (atTop || atBottom) {
-      if (pinned === null) { pinned = y; edge = atTop ? "top" : "bottom"; squishAnim?.stop(); }
-      const d = y - pinned;
-      const over = edge === "top" ? Math.max(0, d) : Math.max(0, -d);
-      squish = 1 - (Math.min(over, 300) / 300) * 0.05;
-      paintSquish();
-    } else if (pinned !== null) { pinned = null; squish = 1; paintSquish(); }
-  };
-  const onSquishEnd = () => {
-    pinned = null;
-    if (squish === 1) return;
-    squishAnim = animate(squish, 1, { type: "spring", stiffness: 210, damping: 26, onUpdate: (v) => { squish = v; paintSquish(); } });
-  };
-  frame.addEventListener("touchmove", onSquishMove, { passive: true });
-  frame.addEventListener("touchend", onSquishEnd);
-  frame.addEventListener("touchcancel", onSquishEnd);
-
-  // press and hold a picture: after 260 ms it lifts to the middle at its own proportions, the page blurred behind;
-  // slide up and let go to open it, let go anywhere else and it goes home
-  const scrim = layer("od-scrim");
-  scrim.innerHTML = `<p>Slide up to open</p>`;
-  scrim.style.display = "none";
-  let held: { art: HTMLElement; home: HTMLElement; id: string; base: DOMRect; dy: number; y0: number } | null = null;
-  let holdT = 0, hx = 0, hy = 0, hp = -1;
-  const centre = (home: DOMRect) => {
-    const f = frame.getBoundingClientRect();
-    const w = Math.min(f.width * 0.72, 420);
-    const h = (w * 6) / 5;
-    return new DOMRect(f.left + (f.width - w) / 2, f.top + (f.height - h) / 2 - 30, w, h);
-  };
-  const placeHeld = () => {
-    if (!held) return;
-    const g = scrim.getBoundingClientRect();
-    held.art.style.transform = `translate(${held.base.left - g.left}px,${held.base.top - g.top + held.dy}px)`;
-  };
-  const onHoldDown = (e: PointerEvent) => {
-    if (motion !== "2" || reduced() || sheets.length || e.button > 0) return;
-    const box = (e.target as HTMLElement).closest<HTMLElement>(".od-card .od-artbox");
-    const art = box?.querySelector<HTMLElement>(".od-art");
-    if (!box || !art) return;
-    hx = e.clientX; hy = e.clientY; hp = e.pointerId;
-    clearTimeout(holdT);
-    holdT = window.setTimeout(() => {
-      const id = (box.closest("[data-product]") as HTMLElement).dataset.product!;
-      const from = art.getBoundingClientRect();
-      const to = centre(from);
-      haptic.select();
-      held = { art, home: box, id, base: to, dy: 0, y0: hy };
-      scrim.style.display = "";
-      animate(scrim, { opacity: [0, 1] }, { duration: 0.22 });
-      flightLayer.appendChild(art);
-      art.style.cssText = `position:absolute;left:0;top:0;width:${to.width}px;height:${to.height}px;transform-origin:0 0`;
-      const g = flightLayer.getBoundingClientRect();
-      animate(0, 1, {
-        type: "spring", stiffness: 260, damping: 24,
-        onUpdate: (t) => {
-          if (!held) return;
-          const x = from.left + (to.left - from.left) * t - g.left;
-          const y = from.top + (to.top - from.top) * t - g.top + held.dy;
-          const s = (from.width + (to.width - from.width) * t) / to.width;
-          art.style.transform = `translate(${x}px,${y}px) scale(${s})`;
-        },
-      });
-    }, 260);
-  };
-  const onHoldMove = (e: PointerEvent) => {
-    if (e.pointerId !== hp) return;
-    if (!held) { if (Math.hypot(e.clientX - hx, e.clientY - hy) > 10) clearTimeout(holdT); return; }
-    const d = e.clientY - held.y0;
-    held.dy = d < 0 ? d * 0.8 : d * 0.35;
-    placeHeld();
-  };
-  const onHoldUp = (e: PointerEvent) => {
-    if (e.pointerId !== hp) return;
-    clearTimeout(holdT);
-    hp = -1;
-    if (!held) return;
-    const h = held;
-    held = null;
-    quietUntil = performance.now() + 400;
-    animate(scrim, { opacity: 0 }, { duration: 0.2, onComplete: () => (scrim.style.display = "none") });
-    if (h.dy < -70 && e.type === "pointerup") {
-      haptic.select();
-      openProduct(h.id, h.art, h.home);
-    } else {
-      fly(h.art, h.art.getBoundingClientRect(), () => inner(h.home), FLY_CLOSE, () => h.home.appendChild(h.art), true);
-    }
-  };
-  // while a picture is held up the page doesn't scroll
-  const onHoldTouch = (e: TouchEvent) => { if (held && e.cancelable) e.preventDefault(); };
-  ground.addEventListener("pointerdown", onHoldDown);
-  window.addEventListener("pointermove", onHoldMove);
-  window.addEventListener("pointerup", onHoldUp);
-  window.addEventListener("pointercancel", onHoldUp);
-  ground.addEventListener("touchmove", onHoldTouch, { passive: false });
-  frame.addEventListener("scroll", () => { if (!held) clearTimeout(holdT); }, { passive: true });
-  const onMenu = (e: Event) => { if ((e.target as HTMLElement).closest(".od-artbox")) e.preventDefault(); };
-  ground.addEventListener("contextmenu", onMenu);
-
-  // ---------- the tray's pictures: drag one out of the tray and it leaves the bag ----------
+  // ---------- the tray's pictures: drag one out of the tray and it's no longer saved ----------
   let drag: { el: HTMLElement; gap: HTMLElement; id: number; x0: number; y0: number; home: DOMRect; up: boolean; dx: number; dy: number } | null = null;
   let press: { el: HTMLElement; id: number; x0: number; y0: number } | null = null;
   const onThumbDown = (e: PointerEvent) => {
@@ -963,10 +798,9 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     const g = flightLayer.getBoundingClientRect();
     const x0 = d.home.left + d.dx - g.left, y0 = d.home.top + d.dy - g.top;
     if (d.up && e.type === "pointerup") {
-      // out of the tray: one fewer in the bag; the picture goes, its place closes on a spring
-      const line = bag.find((l) => lineKey(l) === d.el.dataset.line);
-      if (line) { line.qty--; if (line.qty <= 0) bag.splice(bag.indexOf(line), 1); }
-      saveBag(bag);
+      // out of the tray: no longer saved; the picture goes, its place closes on a spring
+      saved = saved.filter((x) => x !== d.el.dataset.key);
+      keep(SAVE_KEY, saved);
       haptic.delete();
       animate(0, 1, {
         type: "spring", stiffness: 260, damping: 26,
@@ -979,11 +813,9 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
       const w = d.home.width + 6; // its width and the gap after it
       d.gap.style.marginRight = "-6px";
       animate(w, 0, { ...TILE, damping: 26, onUpdate: (v) => (d.gap.style.width = `${Math.max(0, v - 6)}px`, (d.gap.style.marginRight = `${Math.min(0, v - w)}px`)), onComplete: () => d.gap.remove() });
-      // the line's other pictures keep their place; their keys follow the count
-      trayTrack.querySelectorAll<HTMLElement>(`.od-thumb[data-line="${d.el.dataset.line}"]`).forEach((el, k) => (el.dataset.key = `${d.el.dataset.line}|${k}`));
       d.el.dataset.key = "";
       paintCount();
-      if (view === "bag") { const keep = frame.scrollTop; render(false); frame.scrollTop = keep; }
+      if (view === "saved") { const top = frame.scrollTop; render(false); frame.scrollTop = top; }
       return;
     }
     // back to its place
@@ -1004,32 +836,6 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   window.addEventListener("pointercancel", onThumbUp);
   stops.push(strip(trayStrip));
 
-  // ---------- the bench: 1 2 for motion (type is settled: Jost, Marcos, 21 Dec: "Option c ... Remove the others") ----------
-  const BENCH_KEY = "olde-bench";
-  if (opts.bench) {
-    let saved: { motion?: "1" | "2" } = {};
-    try { saved = JSON.parse(localStorage.getItem(BENCH_KEY) || "{}"); } catch { /* none kept */ }
-    motion = saved.motion === "2" ? "2" : "1";
-    const bench = document.createElement("div");
-    bench.className = "od-bench";
-    tray.appendChild(bench);
-    const paintBench = () => {
-      bench.innerHTML = `<div><span>Motion</span>${["1", "2"].map((m) => `<button type="button" data-motion="${m}" class="${motion === m ? "on" : ""}">${m}</button>`).join("")}</div>`;
-    };
-    paintBench();
-    bench.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const b = (e.target as HTMLElement).closest<HTMLElement>("button");
-      if (!b?.dataset.motion) return;
-      haptic.select();
-      motion = b.dataset.motion as "1" | "2";
-      grow.off();
-      grow.collect();
-      try { localStorage.setItem(BENCH_KEY, JSON.stringify({ motion })); } catch { /* the visit only */ }
-      paintBench();
-    });
-  }
-
   render();
   paintCount();
   requestAnimationFrame(() => paintBar(false));
@@ -1041,14 +847,10 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     ground.removeEventListener("click", onClick);
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("resize", onResize);
-    window.removeEventListener("pointermove", onHoldMove);
-    window.removeEventListener("pointerup", onHoldUp);
-    window.removeEventListener("pointercancel", onHoldUp);
     window.removeEventListener("pointermove", onThumbMove);
     window.removeEventListener("pointerup", onThumbUp);
     window.removeEventListener("pointercancel", onThumbUp);
     trayRO.disconnect();
-    grow.off();
     layers.forEach((l) => l.remove());
     stopVvv();
   };

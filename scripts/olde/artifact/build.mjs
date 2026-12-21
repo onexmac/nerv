@@ -1,7 +1,8 @@
 // Olde as one self-contained page for a Claude artifact: the app's own stylesheet and script (motion bundled in).
 //   npm i --no-save esbuild@0.24.2      (once per session)
 //   node scripts/olde/artifact/build.mjs <outDir>
-// Then preflight and publish <outDir>/olde.html.
+// Then preflight and publish <outDir>/olde.html as index.html, with every file in <outDir>/photos/ beside it (the
+// houses' photographs, copied from public/kit/olde/photos).
 import fs from "node:fs";
 import path from "node:path";
 import * as esbuild from "esbuild";
@@ -15,7 +16,7 @@ const css = fs.readFileSync(path.join(APP, "globals.css"), "utf8");
 const js = (
   await esbuild.build({
     stdin: {
-      contents: `import { mountOlde } from "./components/olde/mount"; mountOlde(document.getElementById("olde"), { bench: true });`,
+      contents: `import { mountOlde } from "./components/olde/mount"; mountOlde(document.getElementById("olde"), { photos: "photos/" });`,
       resolveDir: ROOT,
       loader: "ts",
     },
@@ -33,7 +34,7 @@ const html = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Olde</title>
-<meta name="claude:search" content="Olde, an editorial menswear shop that gathers old-money houses under one roof, like a department store. Browse looks laid flat, a shop grid by category and house, an index of eleven makers, and a bag. Each piece opens as a sheet with sizes, and an info key shows its fabric, origin and branding. Racing green, paper and ink, Jost type; light grey placeholders stand in for the photographs.">
+<meta name="claude:search" content="Olde, an editorial catalogue of old-money houses under one roof, for men and women: looks, a shop by shelf and house, an index of the makers, and a saved list. It sells nothing; each piece links to its house to buy. An info key shows its fabric. Racing green, paper and ink, Jost type, the houses’ own photographs.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -43,4 +44,7 @@ const html = `<!DOCTYPE html>
 </body></html>
 `;
 fs.writeFileSync(path.join(OUT, "olde.html"), html);
+const PHOTOS = path.join(ROOT, "public/kit/olde/photos");
+fs.rmSync(path.join(OUT, "photos"), { recursive: true, force: true });
+fs.cpSync(PHOTOS, path.join(OUT, "photos"), { recursive: true });
 console.log(path.join(OUT, "olde.html"), (html.length / 1024).toFixed(0) + " KB");
