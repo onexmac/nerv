@@ -677,16 +677,17 @@ html:not([data-lab]) #eva{display:none}
 .sect.shut .sect-in>*{opacity:0;scale:.9;transition:opacity .18s,scale .3s cubic-bezier(.4,0,.2,1)}
 /* the key: the paper book's pawn while the set is shut, its red queen while open (figurines.js), one turning into the
    other in the same spot */
-.chap .fold{flex:0 0 auto;width:32px;height:32px;margin:-4px 0 -4px 2px;padding:0;border:0;border-radius:50%;background:var(--key);display:grid;place-items:center;
- color:var(--ink);--paper:var(--key);--ink-red:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .2s}
-/* (Marcos, 21 Dec: "A tad smaller same color as the title monochrome, and contained in a button"): a round key in the
-   bar's key colour, the piece in the title's ink, white on the key, the queen inked as the pawn is */
+.chap .fold{flex:0 0 auto;width:32px;height:32px;margin:-4px 0 -4px 2px;padding:0;border:1.5px solid var(--ink);border-radius:8px;background:none;display:grid;place-items:center;
+ color:var(--ink);--paper:var(--bg);--ink-red:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .2s}
+/* (Marcos, 21 Dec: "A tad smaller same color as the title monochrome, and contained in a button"; "No bg. Stroke button,
+   squared, filled piece"): a square key drawn in the title's ink, nothing behind it, the piece solid in that ink with its
+   lines cut in the page's colour, as the book's black pieces are */
 .fold>span{grid-area:1/1;width:20px;height:20px;display:block;transition:opacity .16s,scale .45s cubic-bezier(.3,1.6,.5,1),rotate .45s cubic-bezier(.3,1.6,.5,1)}
 .fold .fig{width:100%;height:100%;display:block}
 .fold .fp{opacity:0;scale:.4;rotate:-30deg}
 .chap.shut .fold .fp{opacity:1;scale:1;rotate:0deg}
 .chap.shut .fold .fq{opacity:0;scale:.4;rotate:30deg}
-.fold:active{background:var(--line)}.fold:active>span{scale:.86}
+.fold:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}.fold:active>span{scale:.86}
 @media(prefers-reduced-motion:reduce){.sect,.sect-in>*,.fold>span{transition:none!important}}
 .th{grid-column:1/-1;margin:8px 2px -2px;font:600 10px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
 .box .tile{gap:6px}
