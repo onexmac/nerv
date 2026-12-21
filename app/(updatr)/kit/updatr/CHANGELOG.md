@@ -88,7 +88,7 @@ Still open: 2.5.9's clock on Vercel still waits for its GitHub token in the Verc
 - The reader takes the richest `<article>` on the page, the whole page's paragraphs when no article holds a real piece, and the page's JSON-LD `articleBody` when that holds more. Lines the site says about itself (subscribe, newsletter, "your support helps", image credits) are left out.
 - Each page is read once a run, for its words and its photos alike.
 - Pieces already in this week's issues keep their excerpts. The change starts with the next run.
-- s2 Engine 0.9.3 shows the change. Shipped in one push with it.
+- s2 Engine 0.9.3 shows the change. Shipped in one push with it. ([#612](https://github.com/onexmac/nerv/pull/612))
 
 ## 5.1.3 · 2026-12-19 19:52
 
