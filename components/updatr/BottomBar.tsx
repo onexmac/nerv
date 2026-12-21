@@ -414,7 +414,7 @@ export function BottomBar({
   );
   const shadow = useTransform(
     open,
-    (v) => `0 18px 40px -18px rgba(11,11,11,${(0.55 * clamp01(v)).toFixed(3)})`,
+    (v) => `0 18px 40px -18px color-mix(in srgb, var(--lift) ${(55 * clamp01(v)).toFixed(1)}%, transparent)`,
   );
 
   const clearFoldTimer = () => {

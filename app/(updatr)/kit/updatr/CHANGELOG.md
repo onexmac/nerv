@@ -76,6 +76,13 @@ The bugs Marcos reported come first in the version that fixed them: his words, t
 
 Still open: 2.5.9's clock on Vercel still waits for its GitHub token in the Vercel project (`UPDATR_GITHUB_TOKEN`: a fine-grained token for onexmac/nerv, Actions read and write, then a redeploy; only Marcos can add it). Since 5.1.2 the clock inside GitHub starts the runs without it; until that clock has run a few days, watch that each edition lands on its hour. 4.1.2: what threw inside the frame loop on the iPhone is not found yet; the guard keeps the app moving past it, and the lab's bench lists what it catches. 4.2.7: what leaves the snap off on the iPhone is not found yet; the guard carries the page back, and the lab's bench lists every mend.
 
+## 5.1.6 · 2026-12-21 14:39
+
+**Claude:** Two shadows were mixing their own paint on the job. They now take it from the stylesheet like everyone else. Nothing on screen moves a pixel.
+
+- The bottom bar's shadow as it opens (`components/updatr/BottomBar.tsx`) and a carried picture's (`lib/updatr/carrier.ts`) were inline colours; they are now `--lift` in Updatr's stylesheet, mixed to the same strength (55% and 45%). The checklist's preflight held the artifact back on them.
+- Shipped in its own push, after 5.1.5. ([#613](https://github.com/onexmac/nerv/pull/613))
+
 ## 5.1.5 · 2026-12-21 14:30
 
 **Claude:** The magazine used to hand you a headline and one polite sentence, then wave toward the door. Now it reads the whole page first and cuts you a proper slice: about three times the words, and stories that won't let it read them stay out.
