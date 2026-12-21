@@ -80,7 +80,9 @@ export function world({g, boxes = [], wood = {e: .28, mu: .32, roll: .001}, piec
     const r0 = B.rings[0][1], pv = add(foot, [d[0] * r0, 0, d[2] * r0]), c = sub(x, pv), a = [d[2], 0, -d[0]];
     const al = rot(inv(q), a), Ia = al[0] * al[0] * B.I[0] + al[1] * al[1] * B.I[1] + al[2] * al[2] * B.I[2];
     const cs = dot(c, d), cy = c[1], K = Ia + cs * cs + cy * cy;
-    const w = Math.sqrt(2 * g * Math.max(0, Math.hypot(cs, cy) - cy) / K) * 1.06;
+    // a fifth more than just over: the twist rubs the foot on the wood as it tips, and at a touch more a short pawn and the
+    // knight rocked back up (Marcos, 21 Dec: "the pieces stay there hanging, nothing stops to indicate fails")
+    const w = Math.sqrt(2 * g * Math.max(0, Math.hypot(cs, cy) - cy) / K) * 1.2;
     b.w = add(mul(a, w), mul(rot(q, [0, 1, 0]), twist * w)); b.v = cross(b.w, c);
     W.bodies.push(b); return b;
   };

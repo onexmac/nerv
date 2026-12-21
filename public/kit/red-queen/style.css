@@ -627,6 +627,18 @@ html:not([data-lab]) #eva{display:none}
 #next svg{rotate:-180deg;scale:.4;transition:rotate .3s cubic-bezier(.4,0,.2,1),scale .3s cubic-bezier(.4,0,.2,1)}
 .bar.open #next svg{rotate:0deg;scale:1;transition:rotate .75s cubic-bezier(.3,1.45,.5,1) .3s,scale .6s cubic-bezier(.3,1.6,.5,1) .3s}
 @media(prefers-reduced-motion:reduce){.row>*,.row>#next,.bar.open .row>#next,.slide #reset,#reset .kl,#next .kl,#reset .g-rs,#next svg{transition:none!important}}
+/* a failed board (Marcos, 21 Dec: "bring up a red retry button, next to the back"): the reset key grows out to a red
+   Retry, its word before the turn arrow as Next has it, beside the back key, which stays; the win card's 11 px corners */
+#reset .kr{order:-1;display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;margin-right:0;
+ font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;transition:max-width .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),opacity 0s}
+#reset .kr{grid-area:1/1}#reset svg{grid-area:1/2}
+.bar.fail .row>.slide{flex:0 0 112px}
+.bar.fail .slide .track{opacity:0}
+.bar.fail .slide #reset{right:0;top:0;width:100%;height:54px;border-radius:11px;box-shadow:none;background:var(--crimson);color:var(--on-crimson)}
+.bar.fail #reset .kr{max-width:7em;opacity:1;margin-right:8px;transition:max-width .55s cubic-bezier(.3,1.2,.5,1) .15s,margin .55s cubic-bezier(.3,1.2,.5,1) .15s,opacity .3s .25s}
+.bar.fail #reset .g-rs{rotate:-360deg;transition:opacity .2s,scale .3s cubic-bezier(.3,1.6,.5,1),rotate .8s cubic-bezier(.3,1.35,.5,1) .2s}
+.bar.fail .row>#undo{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#reset .kr{transition:none!important}}
 .slide #reset{overflow:hidden}
 .tally b,.tally small{white-space:nowrap}
 #next .kl{transition:max-width .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),opacity .08s}

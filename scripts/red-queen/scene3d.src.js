@@ -987,6 +987,12 @@ function place(fig, p, dt, mode) {
     const r = cell.getBoundingClientRect(), d = Math.hypot(fx - (r.left + r.width / 2), fy - (r.top + r.height / 2));
     h = Math.min(1.1, d / scale * .55);
   }
+  // a knight knocked off his square keeps the turn he stood with as he flies (Marcos, 21 Dec: "Knight takes animation
+  // jerks"): the ghost's cell is not a square, so it is read once from the square he was taken on
+  if (mode !== 'hand' && isKnight(p.k) && cell?.dataset.i == null && cell?.dataset.from != null) {
+    if (p.turn == null) {const y = yawAt.get(+cell.dataset.from); p.turn = y && y.k === p.key ? y.yaw : head.get(p.key) ?? 0}
+    yaw += p.turn;
+  }
   if (mode !== 'hand' && isKnight(p.k) && cell?.dataset.i != null) {
     const i = +cell.dataset.i; let y = yawAt.get(i); if (!y || y.k !== p.key) {yawAt.set(i, y = {k: p.key, yaw: carry.get(i)?.k === p.key ? carry.get(i).to : turnOn(p.key)}); head.set(p.key, y.yaw)}
     knights.add(i);
