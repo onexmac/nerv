@@ -18,14 +18,17 @@
 //   --sets: then the sets themselves go in order of how hard they play (Marcos, 21 Dec: "Ok so order them in ranking,
 //     aggregate on sets for those rankings"): each set's median score, easiest first, the open sets among themselves and
 //     the secret ones after them among themselves (they open one after another, so the chain runs easiest first too).
-// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--pool A,B] [--sets]   (no --out: in place)
+//   --head A,B: with --sets, these sets go first in the order named, the rest after them by median (Marcos, 21 Dec:
+//     "After school move university, then Pairs"; Pairs plays easier than the University cut but comes after it).
+// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--pool A,B] [--sets] [--head A,B]   (no --out: in place)
 import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {THEMES} from './themes.mjs';
 
-const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out' && all[k - 1] !== '--pool').map(f => resolve(f));
+const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out' && all[k - 1] !== '--pool' && all[k - 1] !== '--head').map(f => resolve(f));
 const POOL = process.argv.includes('--pool') ? process.argv[process.argv.indexOf('--pool') + 1].split(',').map(x => x.trim()) : [];
+const HEADN = process.argv.includes('--head') ? process.argv[process.argv.indexOf('--head') + 1].split(',').map(x => x.trim()) : [];
 const OUT = process.argv.includes('--out') ? resolve(process.argv[process.argv.indexOf('--out') + 1]) : LEVELS;
 if (!LEVELS || !RANK) {console.error('usage: arrange.mjs <levels.js> <rank.json> [--out levels.js]'); process.exit(1)}
 const SETS = process.argv.includes('--sets'), GROUP = process.argv.includes('--group'), PLAIN = ['Kinder', 'School', 'University'], FIRST = ['first-steps', 'first-block', 'first-enemy'], FOOD = new Set(THEMES.filter(t => t.food).map(t => t.id));
@@ -37,6 +40,7 @@ const items = lines.slice(open + 1, close).map((l, k) => ({k, line: l.replace(/,
 const {chapters, puzzles} = await import(pathToFileURL(LEVELS).href + '?' + Date.now());
 // the sets by name, not number: --sets moves them (the plain three were 0, 1, 2 until 21 Dec)
 const chNum = n => {const c = chapters.findIndex(x => x.name === n); if (c < 0) throw new Error(`no set named ${n}`); return c};
+const HEAD = HEADN.map(chNum);
 const EARLY = PLAIN.filter(n => !POOL.includes(n)).map(chNum), POOLED = POOL.map(chNum);
 if (items.length !== puzzles.length) throw new Error(`read ${items.length} puzzle lines, the module has ${puzzles.length}`);
 if (items.some(x => x.p.lesson != null || x.p.chapter == null)) throw new Error('a lesson or a puzzle without a chapter: arrange does not place those');
@@ -99,7 +103,8 @@ function byTheme(g) {
 // only its number changes (renum: old chapter number → new)
 const med = g => {const v = g.map(x => x.score).sort((a, b) => a - b); return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2};
 const setOrder = !SETS ? chOrder : [...chOrder.filter(c => !chapters[c]?.secret), ...chOrder.filter(c => chapters[c]?.secret)]
-  .map((c, k) => ({c, k, m: med(after.get(c)), secret: !!chapters[c]?.secret})).sort((a, b) => a.secret - b.secret || a.m - b.m || a.k - b.k).map(o => o.c);
+  .map((c, k) => ({c, k, m: med(after.get(c)), secret: !!chapters[c]?.secret})).sort((a, b) => a.secret - b.secret || a.m - b.m || a.k - b.k).map(o => o.c)
+  .sort((a, b) => (HEAD.includes(a) ? HEAD.indexOf(a) : HEAD.length) - (HEAD.includes(b) ? HEAD.indexOf(b) : HEAD.length));   // --head first, as named; the sort is stable
 const renum = new Map(setOrder.map((c, k) => [c, k]));
 // write: a puzzle whose chapter stays keeps its line as it was
 const newItems = setOrder.flatMap(c => after.get(c));
