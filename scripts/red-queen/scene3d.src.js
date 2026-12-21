@@ -1113,6 +1113,11 @@ function physRun(H, all, boxes, dt) {
   // and one down with no motion wanted falls to rest at once, out of sight
   for (const p of falling) {
     if (P.bodies.has(p)) continue;
+    // the board drawn again while a piece is still going down (a card, a lesson's step): the piece drawn anew on that
+    // square takes over the fall under way, never starts it again nor lands it at once (Marcos, 21 Dec: "After the first
+    // fail the king plops in one frame")
+    const on = [...P.bodies].find(([o, b]) => o !== p && !falling.includes(o) && o.k === p.k && o.key === p.key && o.fall?.i === p.fall.i);
+    if (on) {P.bodies.delete(on[0]); P.bodies.set(p, on[1]); p.fall.now = false; continue}
     const sh = shapeOf(p.k), at = p.obj.position, q = quatOf(p);
     if (p.fall.rest) {const c = Fall.rot(q, sh.com), b = {B: sh.B, x: [at.x + c[0], at.y + c[1], at.z + c[2]], q, v: [0, 0, 0], w: [0, 0, 0], sleep: 0, still: true}; W.bodies.push(b); P.bodies.set(p, b); continue}
     // no hand pushes square: a twist about its own height, more or less and either way, so it lands and rolls on round
