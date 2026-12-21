@@ -56,7 +56,10 @@ const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
 // a puzzle opens once the one before it is solved (Marcos, 19 Dec: "Puzzles remain locked until the previous one gets
 // unlocked"). The labs show the locks and open them all the same, so any puzzle can be tried there
 // The lessons are never shut, and puzzle 001 always opens
-const locked=i=>i>L&&!saved.best[sk(i-1)];
+// eva01's bench (Marcos, 21 Dec: "Unlock grandmaster in eva01"): every set up to the one it names (RQ_OPEN, set only by
+// the lab's build) is open and shown, to be played in any order; the app never sets it
+const openTo=(()=>{const c=window.RQ_OPEN&&chapters?.findIndex(c=>c.name===window.RQ_OPEN);return c>=0?puzzles.findLastIndex(q=>q.chapter===c):-1})();
+const locked=i=>i>L&&i>openTo&&!saved.best[sk(i-1)];
 const lab=()=>document.documentElement.hasAttribute('data-lab');
 // the masters' sets after it open one after another (Marcos, 20 Dec: "Capablanca, Kasparov, Magnus, Bobby. In this
 // order, Bobby is last"): each secret chapter shows once every puzzle before it has three stars
