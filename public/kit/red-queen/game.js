@@ -623,7 +623,7 @@ function kick(g,dx,dy,delay){
  const len=Math.hypot(dx,dy)||1,far=board.offsetWidth*.9;
  g.style.setProperty('--kx',dx/len*far+'px');g.style.setProperty('--ky',dy/len*far*.7+'px');
  g.style.setProperty('--kr',(dx>=0?1:-1)*(200+Math.random()*80|0)+'deg');g.style.setProperty('--kd',delay+'s');
- g.classList.add('kicked');setTimeout(()=>g.remove(),(delay+.75)*1000);
+ g.classList.add('kicked');setTimeout(()=>g.remove(),(delay+(document.documentElement.classList.contains('three')?1.05:.75))*1000);
 }
 // a block comes up out of its slot (scene3d grows it from the floor by --up) and tosses whatever stood there up and off
 // the board, past the far rail

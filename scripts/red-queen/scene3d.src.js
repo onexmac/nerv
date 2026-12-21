@@ -959,7 +959,16 @@ const turnOn = key => {const was = head.get(key); return was == null ? lookOut()
 // the throw of a piece knocked off (place): .7 s in the air, as game.js's kick fades it, up at 5 a second under a
 // gravity of 12.5, so its middle tops out a square up at .4 s, high enough that turned over its head clears the pieces
 // it passes, and it is still coming down, all but gone, as it fades
-const KICK = {T: .7, up: 5, g: 12.5};
+const KICK = {T: .7, up: 5, g: 12.5, tau: .12};
+// the pieces going to take this frame (place), and each kind's reach round its axis and its height, from its body
+const turnBy = (d, a) => [d[0] * Math.cos(a) - d[1] * Math.sin(a), d[0] * Math.sin(a) + d[1] * Math.cos(a)];
+const goers = [], standers = []; let goersWere = [], frameDt = 1 / 60;
+// a brushed piece's rock: its tilt (radians) from a graze to a full knock, how fast it dies away, how often it rocks
+// gravity in board units (a piece about 7 cm tall stands about 1 unit), and the share of the most its foot can take
+// back that a graze and a full knock tip it to
+const WOB = {g: 120, min: .06, k: .3};
+const reachOf = k => {const sh = shapeOf(k); return sh.B ? Math.max(...sh.B.rings.map(r => r[1])) * .92 : .4};
+const heightOf = k => shapeOf(k).h || 1;
 const KV = {c: new THREE.Vector3(), m: new THREE.Vector3(), f: new THREE.Vector3(), ax: new THREE.Vector3(), y: new THREE.Vector3(0, 1, 0), qy: new THREE.Quaternion(), qt: new THREE.Quaternion()};
 function place(fig, p, dt, mode) {
   const ft = fig.querySelector('.ft')?.getBoundingClientRect(), tp = fig.querySelector('.tp')?.getBoundingClientRect();
@@ -996,8 +1005,34 @@ function place(fig, p, dt, mode) {
     if (!p.kick) {
       const kx = parseFloat(cell.style.getPropertyValue('--kx')) || 0, ky = parseFloat(cell.style.getPropertyValue('--ky')) || 0;
       const dx = kx / scale, dz = ky / (scale * sinE), D = Math.hypot(dx, dz) || 1, [x0, z0] = ground(fx, fy, 0);
-      p.kick = {t0: performance.now() / 1000 + (parseFloat(cell.style.getPropertyValue('--kd')) || 0), x0, z0, d: [dx / D, dz / D], V: D / KICK.T,
+      const now = performance.now() / 1000, kd = parseFloat(cell.style.getPropertyValue('--kd')) || 0;
+      const jit = (Math.random() * 2 - 1) * .3;
+      p.kick = {t0: null, at: now + kd, wait: now + kd + .25, x0, z0, jit, d: turnBy([dx / D, dz / D], jit), V: D / KICK.T, v0: D / KICK.T,
         spin: Math.abs(parseFloat(cell.style.getPropertyValue('--kr')) || 240) * Math.PI / 180};
+    }
+    // two pieces never pass into each other (Marcos, 21 Dec: "When one piece takes the other this one cannot overlay the
+    // 3d boundary, both pieces have volume and surface"): the taken piece stands until the taker's body touches its own,
+    // and is struck then, along the line between them, at least as fast as the taker comes, so the taker never catches
+    // it. A taker sliding in (game.js eat) or coming down from the hand onto it (commit) is a goer; with none (a block
+    // tossing pieces off), it goes when game.js says
+    const k = p.kick, now = performance.now() / 1000;
+    if (k.t0 == null) {
+      // the moment of touch is worked out from the taker's place and speed, not waited for: a frame later it would
+      // already be inside. Struck then, even a touch before this frame or just after it, so on no frame they cross. The
+      // board's pieces are placed before the thrown ones, so a sliding taker is this frame's; one in the hand, last frame's
+      for (const g of [...goers, ...goersWere.filter(g => g.p.hand)]) {
+        if (g.h > heightOf(p.k) * p.obj.scale.x * .92) continue;
+        const touch = reachOf(p.k) * p.obj.scale.x + reachOf(g.p.k) * g.p.obj.scale.x, rx = k.x0 - g.x, rz = k.z0 - g.z;
+        const a = g.v[0] ** 2 + g.v[1] ** 2, b = -2 * (rx * g.v[0] + rz * g.v[1]), c = rx * rx + rz * rz - touch * touch;
+        let sc = c <= 0 ? 0 : a > 1e-6 && b * b - 4 * a * c >= 0 ? (-b - Math.sqrt(b * b - 4 * a * c)) / (2 * a) : Infinity;
+        if (!(sc >= 0) || g.t + sc > now + frameDt * 1.5) continue;
+        const cx = k.x0 - (g.x + g.v[0] * sc), cz = k.z0 - (g.z + g.v[1] * sc), cd = Math.hypot(cx, cz);
+        // it jumps out the way the taker comes, away from it, a little to one side or the other each time (Marcos,
+        // 21 Dec: "vary angles a little but overall direction the same (oppose from the direction of the upcoming piece)")
+        k.t0 = g.t + sc; const va = Math.sqrt(a); if (va > 1e-3) k.d = turnBy([g.v[0] / va, g.v[1] / va], k.jit); else if (cd > touch * .3) k.d = turnBy([cx / cd, cz / cd], k.jit);
+        k.v0 = Math.max(k.V, 1.5 * Math.sqrt(a)); break;
+      }
+      if (k.t0 == null && (now >= k.wait || !goers.length && !goersWere.length && now >= k.at)) k.t0 = now;
     }
   } else if (mode === 'flying' || cell?.classList.contains('arrive')) {
     const r = cell.getBoundingClientRect(), d = Math.hypot(fx - (r.left + r.width / 2), fy - (r.top + r.height / 2));
@@ -1032,18 +1067,82 @@ function place(fig, p, dt, mode) {
     if (fig.classList.contains('going')) {for (const [j, cc] of carry) if (cc.k === p.key && j !== i) cc.at = p.turn}
     else if (c && c.k === p.key && Math.abs(goal - p.turn) < .002) carry.delete(i);
   }
-  const [x, z] = ground(fx, fy, h), op = +getComputedStyle(fig).opacity * (mode === 'flying' ? +getComputedStyle(fig.parentElement).opacity : 1);
+  const [x, z] = ground(fx, fy, h); let op = +getComputedStyle(fig).opacity * (mode === 'flying' ? +getComputedStyle(fig.parentElement).opacity : 1);
   const down = mode === 'board' && (cell?.classList.contains('resign') || cell?.classList.contains('fallen'));
   if (!down) p.fall = null;
   if (!down || !p.fall) {p.obj.position.set(x, h, z); p.obj.rotation.set(0, yaw, -roll); p.obj.scale.setScalar(sc)}
+  // a piece standing on its square that a thrown one brushed rocks on the rim of its foot, away from the brush, and
+  // settles back, a little or more by how hard it was brushed, never over (Marcos, 21 Dec: "if a taken piece brushes
+  // another one this one wobbles a little (depending on how big the brush, but always wobble never to fall)")
+  let wob = 0;
+  if (mode === 'board' && !down && !fig.classList.contains('going') && h < .01) {
+    standers.push({p, x, z});
+    const w = p.wob;
+    if (w) {
+      // never the same (Marcos, 21 Dec: "Physics wobble never the same"): it is a body rocking on the rim of its foot,
+      // its weight's centre at its own height and the rim at its own reach, so a tall narrow piece rocks slower and a
+      // squat one quicker; it lands back on its foot losing a part of its swing that differs each time, and the side
+      // it rocks to drifts round the rim a little, as a piece settling does
+      const rim = reachOf(p.k) * sc, L = Math.hypot(rim, w.c), al = Math.atan2(rim, w.c);
+      for (let n = Math.max(1, Math.ceil(dt / .004)), h2 = dt / n; n--;) {
+        w.om += -WOB.g * (rim * Math.cos(w.th) - w.c * Math.sin(w.th)) / (1.33 * L * L) * h2; w.th += w.om * h2;
+        if (w.th <= 0 && w.om < 0) {w.th = 0; w.om = -w.om * w.e; w.e = Math.max(.15, w.e - .05); if (w.om < .25) {w.om = 0; w.rest = true}}
+        if (w.th > al * .7) {w.th = al * .7; w.om = Math.min(0, w.om)}
+        const turn = w.spin * h2; w.d = [w.d[0] * Math.cos(turn) - w.d[1] * Math.sin(turn), w.d[0] * Math.sin(turn) + w.d[1] * Math.cos(turn)];
+      }
+      if (w.rest) p.wob = null;
+      wob = w.th;
+      KV.qt.setFromAxisAngle(KV.ax.set(w.d[1], 0, -w.d[0]), wob); p.obj.quaternion.premultiply(KV.qt);
+      // the turn is about the rim on the far side, so the foot lifts off the wood on the near side and the rim stays put
+      const pv = KV.m.set(w.d[0] * rim, 0, w.d[1] * rim), q = KV.f.copy(pv).negate().applyQuaternion(KV.qt).add(pv);
+      p.obj.position.add(q);
+      if (window.__rqTrace) (window.__rqWob ??= []).push([p.key, +(wob * 180 / Math.PI).toFixed(1)]);
+    }
+  } else p.wob = null;
+  // a piece on its way to take (sliding, or in the hand): where it is and how fast it goes, for the one it takes (above)
+  if (fig.classList.contains('going') || mode === 'hand') {
+    const o = p.obj.position, v = p.goAt && dt > 0 ? [(o.x - p.goAt[0]) / dt, (o.z - p.goAt[1]) / dt] : [0, 0];
+    p.goAt = [o.x, o.z]; goers.push({p, x: o.x, z: o.z, h: o.y, v, t: performance.now() / 1000}); frameDt = dt || frameDt;
+  } else p.goAt = null;
   let kt = -1;
   if (p.kick) {
-    const k = p.kick, t = kt = Math.max(0, Math.min(KICK.T, performance.now() / 1000 - k.t0)), go = k.V * t;
+    // it leaves at the speed it was struck with and slows to its drift, as a piece knocked across wood does
+    const k = p.kick, t = kt = k.t0 == null ? 0 : Math.max(0, Math.min(KICK.T, performance.now() / 1000 - k.t0)), go = k.V * t + (k.v0 - k.V) * KICK.tau * (1 - Math.exp(-t / KICK.tau));
     const hh = Math.max(0, KICK.up * t - KICK.g / 2 * t * t), c = KV.c.fromArray(shapeOf(p.k).com || [0, shapeOf(p.k).h / 2, 0]);
     KV.qy.setFromAxisAngle(KV.y, yaw); KV.qt.setFromAxisAngle(KV.ax.set(k.d[1], 0, -k.d[0]), k.spin * t / KICK.T).multiply(KV.qy);
     // turned about its middle, not its foot: the foot goes where the middle's arc puts it
     const m = KV.m.copy(c).applyQuaternion(KV.qy), f = KV.f.copy(c).applyQuaternion(KV.qt);
-    p.obj.position.set(k.x0 + k.d[0] * go + m.x - f.x, hh + m.y - f.y, k.z0 + k.d[1] * go + m.z - f.z);
+    // and on no frame inside the taker: should the taker catch it (it speeds up mid-slide), it is pushed on to touch
+    // and keeps that push; once it is up off the wood it flies over whatever is below
+    k.off ??= [0, 0];
+    if (hh < heightOf(p.k) * .5) for (const g of [...goers, ...goersWere.filter(g => g.p.hand)]) {
+      const touch = reachOf(p.k) + reachOf(g.p.k) * g.p.obj.scale.x, bx = k.x0 + k.d[0] * go + k.off[0], bz = k.z0 + k.d[1] * go + k.off[1];
+      const rx = bx - g.x, rz = bz - g.z, dd = Math.hypot(rx, rz);
+      if (dd < touch) {const e = dd > 1e-4 ? [rx / dd, rz / dd] : k.d; k.off[0] += e[0] * (touch - dd); k.off[1] += e[1] * (touch - dd); if (k.t0 == null) k.t0 = performance.now() / 1000}
+    }
+    // a piece standing in its way is brushed, never gone through: the thrown one slides off it, and it rocks (above)
+    // by how deep the brush was; a thrown piece already up over its head flies on over it
+    if (k.t0 != null) for (const st of standers) {
+      if (hh > heightOf(st.p.k) * st.p.obj.scale.x * .8) continue;
+      const touch = reachOf(p.k) * 1.05 + reachOf(st.p.k) * st.p.obj.scale.x, bx = k.x0 + k.d[0] * go + k.off[0], bz = k.z0 + k.d[1] * go + k.off[1];
+      const rx = bx - st.x, rz = bz - st.z, dd = Math.hypot(rx, rz);
+      if (dd >= touch || dd < 1e-4) continue;
+      // how hard: how deep the brush and how fast the thrown piece goes, to a tilt it would reach, a little more or less
+      // each time, and never past the most its foot can take back; from it, the swing it is given, by its own weight
+      const was = st.p.wob;
+      if (!was || was.th < .01 && was.om <= 0) {
+        const sc2 = st.p.obj.scale.x, sh = shapeOf(st.p.k), c = ((sh.com ? sh.com[1] : sh.h / 2) - (sh.y0 || 0)) * sc2;
+        const rim = reachOf(st.p.k) * sc2, L = Math.hypot(rim, c), al = Math.atan2(rim, c);
+        const deep = (touch - dd) / touch, fast = Math.min(1.4, Math.max(.6, (k.V + (k.v0 - k.V) * Math.exp(-kt / KICK.tau)) / k.V * .8));
+        const thm = Math.min(al * .4, al * (WOB.min + WOB.k * deep) * fast * (.75 + Math.random() * .5));
+        const om = Math.sqrt(2 * WOB.g * L * (Math.cos(al - thm) - Math.cos(al)) / (1.33 * L * L)), j = (Math.random() * 2 - 1) * .2;
+        const dx0 = -rx / dd, dz0 = -rz / dd;
+        st.p.wob = {th: 0, om, c, e: .35 + Math.random() * .25, spin: (Math.random() * 2 - 1) * 1.2,
+          d: [dx0 * Math.cos(j) - dz0 * Math.sin(j), dx0 * Math.sin(j) + dz0 * Math.cos(j)]};
+      }
+      k.off[0] += rx / dd * (touch - dd) * .7; k.off[1] += rz / dd * (touch - dd) * .7;
+    }
+    p.obj.position.set(k.x0 + k.d[0] * go + k.off[0] + m.x - f.x, hh + m.y - f.y, k.z0 + k.d[1] * go + k.off[1] + m.z - f.z);
     p.obj.quaternion.copy(KV.qt); p.obj.scale.setScalar(1);
   }
   if (down && !p.fall) {
@@ -1055,6 +1154,9 @@ function place(fig, p, dt, mode) {
   // a rising block grows up out of its slot (game.js raise): its height follows the square's --up, past full and back
   const up = cell?.classList.contains('rising') ? parseFloat(cell.style.getPropertyValue('--up')) : NaN;
   if (up >= 0) p.obj.scale.y = sc * Math.max(.001, up);
+  if (p.kick && window.__rqTrace) {const k = p.kick, go = k.V * kt + (k.v0 - k.V) * KICK.tau * (1 - Math.exp(-Math.max(0, kt) / KICK.tau)), o = {x: k.x0 + k.d[0] * go + (k.off?.[0] || 0), z: k.z0 + k.d[1] * go + (k.off?.[1] || 0)}; (window.__rqHit ??= []).push([+(performance.now()).toFixed(0), p.kick.t0 == null ? 0 : +kt.toFixed(3), ...[...goers, ...goersWere.filter(g => g.p.hand)].map(g => +(Math.hypot(o.x - g.x, o.z - g.z) / (reachOf(p.k) * p.obj.scale.x + reachOf(g.p.k) * g.p.obj.scale.x)).toFixed(2))])}
+  // a thrown piece fades by its own throw, which starts when it is touched, not by the page's clock
+  if (p.kick) op = kt < KICK.T * .3 ? 1 : Math.max(0, 1 - (kt - KICK.T * .3) / (KICK.T * .7));
   fade(p, op * (1 - .4 * blur)); trail(p, blur, op);   // in the blur the piece itself thins, its trail carrying the rest
   p.hand = mode === 'hand'; if (p.hand && op > .02 && h / .9 > lift) {lift = Math.min(1, h / .9); handAt.set(x, 0, z)}
   p.obj.visible = op > .02; p.shadow.visible = op > .02 && h < 1.5 && p.k !== 'block';
@@ -1062,7 +1164,7 @@ function place(fig, p, dt, mode) {
   if (p.kick) {const o = p.obj.position; p.shadow.position.set(o.x, .003, o.z); p.shadow.scale.setScalar(Math.max(0, 1 - Math.max(0, o.y) / .3) * .7)}   // the dark of a foot on wood: gone once it leaves it
   p.shadow.material = blob;
   if (kt >= 0) sig += `K${kt.toFixed(3)};`;
-  sig += `${p.key}${x.toFixed(3)},${h.toFixed(3)},${z.toFixed(3)},${roll.toFixed(3)},${yaw.toFixed(3)},${sc.toFixed(3)},${p.obj.scale.y.toFixed(3)},${op > .02},${blur.toFixed(2)};`;
+  sig += `${p.key}${wob.toFixed(4)}${x.toFixed(3)},${h.toFixed(3)},${z.toFixed(3)},${roll.toFixed(3)},${yaw.toFixed(3)},${sc.toFixed(3)},${p.obj.scale.y.toFixed(3)},${op > .02},${blur.toFixed(2)};`;
 }
 
 // ---- a piece laid down (game.js topple; Marcos, 21 Dec: "King is not falling as it should be, put it with physics the
@@ -1235,7 +1337,7 @@ function tick(now) {
     // marks alone redraw at most 30 times a second, as the light following the hand does (below)
     sig = readMarks(now, dt).replace(/;/g, '|') + sig;
   }
-  const seen = new Set(); lift = -1; knights.clear();
+  const seen = new Set(); lift = -1; knights.clear(); goersWere = goers.splice(0); standers.length = 0;
   const take = (fig, mode) => {
     const key = keyOf(fig); if (!key) return;
     let p = live.get(fig); if (p && p.key !== key) {drop(p); p = null}
