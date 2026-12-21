@@ -11,11 +11,11 @@ const bg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width=
 <rect width="512" height="512" fill="url(#g)" id="bg"/><g mask="url(#m)" opacity="${process.argv[2] || .3}"><use href="#bg" filter="url(#f)"/></g></svg>`;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1024, height: 1024 }, deviceScaleFactor: 1 });
-  await p.setContent(`<!doctype html><link href="https://fonts.googleapis.com/css2?family=Jost:wght@400&display=block" rel="stylesheet">
+  await p.setContent(`<!doctype html><link href="https://fonts.googleapis.com/css2?family=Jost:wght@600&display=block" rel="stylesheet">
   <style>html,body{margin:0;width:1024px;height:1024px;background:#000;display:grid;place-items:center;position:relative}
   svg{position:absolute;inset:0}
-  span{position:relative;font:400 120px/1 Jost;letter-spacing:.32em;padding-left:.32em;color:#fff;text-transform:uppercase}</style>${bg}<span>Olde</span>`);
+  span{position:relative;font:600 120px/1 Jost;letter-spacing:.32em;padding-left:.32em;color:#fff;text-transform:uppercase}</style>${bg}<span>Olde</span>`);
   await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
-  console.log(await p.evaluate(() => document.fonts.check('400 120px Jost')));
+  console.log(await p.evaluate(() => document.fonts.check("600 120px Jost")));
   await p.screenshot({ path: process.argv[3] || 'olde-icon-1024.png' }); await b.close();
 })();
