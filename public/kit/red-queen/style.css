@@ -343,7 +343,8 @@ html:not([data-lab]) #eva{display:none}
 .mini-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;border-radius:1px;overflow:hidden} /* harmonics: the tray's corner (~5.6 px) drawn in by its rail (~8.7 px) asks no more than its own 1 px */
 .mini-grid i{display:grid;place-items:center;background:var(--sq-a1)}
 .mini-grid i:nth-child(8n+2),.mini-grid i:nth-child(8n+4),.mini-grid i:nth-child(8n+5),.mini-grid i:nth-child(8n+7){background:var(--sq-b2)}
-.mini-grid i.x{background:var(--rail)}.mini-grid i.g{background:#b4472b}.mini-grid i.w{background:var(--rail-lo);box-shadow:inset 0 0 0 2px var(--rail-hi)}
+/* the ledge and its pockets in the board's rosewood, as the 3D board has them (Marcos, 21 Dec: "it's not replicating the dark wood on the bottom") */
+.mini-grid i.x,.mini-grid i.l{background:var(--tray)}.mini-grid i.g{background:#b4472b}.mini-grid i.w{background:var(--rail-lo);box-shadow:inset 0 0 0 2px var(--rail-hi)}
 .mini-grid i::after{content:"";width:38%;aspect-ratio:1;border-radius:50%}
 .mini-grid i.p::after{background:#f3dfae;box-shadow:0 1px #6d4b28}.mini-grid i.s::after{background:#2b2420}.mini-grid i.h::after{background:#f3dfae;outline:2px solid var(--gold)}
 .tile.current .mini{outline:2px solid var(--gold);outline-offset:3px;transition:outline-color .3s}
