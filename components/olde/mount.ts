@@ -6,10 +6,15 @@
 // its picture is the tile's own element, carried there on a spring and home again (one thing, one element). The
 // sheet leaves by a right swipe, a pull down at its top, a push on past its end, its close key or Escape. The fabric
 // is behind the (i), as Marcos asked: the research stays one tap away, not in the way.
+//
+// Round two (21 Dec): sharp and flat, the facts in hairline cells, and a bench on top to compare type (A B C) and
+// motion (1, Olde's own; 2, Updatr's: blocks that grow in from the bottom as they scroll up, a rubber band at the
+// page's edges, and a picture pressed and held lifts up, slide up to open).
 import { animate } from "motion";
 import { haptic } from "@/lib/histok/haptic";
 import { mountVvv } from "@/components/vvv/plain";
 import { garment } from "./garments";
+import { CLOTH } from "./palette";
 import { CATS, GRADES, HOUSES, LOOKS, PRODUCTS, house, money, product, sizesOf, type Cat, type Look, type Product } from "./data";
 
 type View = "edit" | "shop" | "houses" | "bag";
@@ -27,7 +32,7 @@ const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-
 // ---------- hairline icons: square caps, mitred joins ----------
 const IC = `fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter"`;
 const ICON = {
-  info: `<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" ${IC}/><path d="M11 9.5V16" ${IC}/><rect x="10.2" y="5.6" width="1.6" height="1.6" fill="currentColor"/></svg>`,
+  info: `<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2H20V20H2Z" ${IC}/><path d="M11 9.5V16" ${IC}/><rect x="10.2" y="5.6" width="1.6" height="1.6" fill="currentColor"/></svg>`,
   close: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" ${IC}/></svg>`,
   arrow: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3M5 3H13V11" ${IC}/></svg>`,
   plus: `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2V12M2 7H12" ${IC}/></svg>`,
@@ -42,7 +47,7 @@ const art = (p: Product, cls = "") =>
   `<div class="od-artbox ${cls}"><div class="od-art" data-art="${p.id}">${garment(p.kind, p.cloth)}</div></div>`;
 
 const card = (p: Product) => `
-  <button class="od-card up" type="button" data-product="${p.id}">
+  <button class="od-card up grow" type="button" data-product="${p.id}">
     ${art(p)}
     <span class="od-card-house">${esc(house(p.house).name)}</span>
     <span class="od-card-name">${esc(p.name)}</span>
@@ -83,9 +88,9 @@ const loadBag = (): Line[] => {
 };
 const saveBag = (b: Line[]) => { try { localStorage.setItem(BAG_KEY, JSON.stringify(b)); } catch { /* private mode: the bag lasts the visit */ } };
 
-export interface Options { version?: string }
+export interface Options { version?: string; /** the A B C and 1 2 switches, for the artifact */ bench?: boolean }
 
-export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
+export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   const { frame, stop: stopVvv } = mountVvv(host, { fit: "tall", radius: 28, gutter: 6, className: "od-frame" });
   const ground = frame.parentElement as HTMLElement;
   const page = document.createElement("main");
@@ -167,19 +172,19 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
       <section class="od-hero">
         <div class="od-hero-art">${garment(hero.kind, hero.cloth)}</div>
         <h1 class="od-mark up">Olde</h1>
-        <p class="od-hero-line up">Winter 26 · Eleven houses, one quiet wardrobe</p>
+        <p class="od-hero-line up">Winter 26 · Eleven houses, one roof</p>
         ${tags
           .map(([id, pos]) => {
             const p = product(id);
-            return `<button class="od-tag up" type="button" style="${pos}" data-product="${p.id}"><i></i><span>${esc(house(p.house).name)}</span><b>${money(p.price)}</b></button>`;
+            return `<button class="od-tag up" type="button" style="${pos}" data-product="${p.id}"><span>${esc(house(p.house).name)}</span><b>${money(p.price)}</b></button>`;
           })
           .join("")}
       </section>
       <section class="od-sec">
-        <header class="od-head up"><h2>The edit</h2><span>${LOOKS.length} looks</span></header>
+        <header class="od-head up grow"><h2>The edit</h2><span>${LOOKS.length} looks</span></header>
         <div class="od-strip" data-strip><div class="od-track">
           ${LOOKS.map(
-            (l, i) => `<button class="od-look up" type="button" data-look="${l.id}">
+            (l, i) => `<button class="od-look up grow" type="button" data-look="${l.id}">
               ${flatLay(l)}
               <span class="od-look-n">${nn(i)}</span>
               <span class="od-look-title">${esc(l.title)}</span>
@@ -189,13 +194,13 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
         </div></div>
       </section>
       <section class="od-sec">
-        <header class="od-head up"><h2>New in</h2><button type="button" class="od-link" data-tab="shop">Shop all ${ICON.arrow}</button></header>
+        <header class="od-head up grow"><h2>New in</h2><button type="button" class="od-link" data-tab="shop">Shop all ${ICON.arrow}</button></header>
         <div class="od-grid">${newIn.map(card).join("")}</div>
       </section>
       <section class="od-sec">
-        <header class="od-head up"><h2>The houses</h2><button type="button" class="od-link" data-tab="houses">All eleven ${ICON.arrow}</button></header>
+        <header class="od-head up grow"><h2>The houses</h2><button type="button" class="od-link" data-tab="houses">All eleven ${ICON.arrow}</button></header>
         <ol class="od-index">${HOUSES.slice(0, 5)
-          .map((h, i) => `<li class="up"><button type="button" data-house="${h.id}"><span class="od-n">${nn(i)}</span><span class="od-index-name">${esc(h.name)}</span><span class="od-index-meta">${esc(h.place)}</span></button></li>`)
+          .map((h, i) => `<li class="up grow"><button type="button" data-house="${h.id}"><span class="od-n">${nn(i)}</span><span class="od-index-name">${esc(h.name)}</span><span class="od-index-meta">${esc(h.place)}</span></button></li>`)
           .join("")}</ol>
       </section>
       ${foot()}`;
@@ -225,7 +230,7 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
       <ol class="od-index od-index-all">${HOUSES.map((h, i) => {
         const n = PRODUCTS.filter((p) => p.house === h.id);
         const from = Math.min(...n.map((p) => p.price));
-        return `<li class="up"><button type="button" data-house="${h.id}">
+        return `<li class="up grow"><button type="button" data-house="${h.id}">
           <span class="od-n">${nn(i)}</span>
           <span class="od-index-name">${esc(h.name)}</span>
           <span class="od-index-line">${esc(h.line)}</span>
@@ -258,7 +263,7 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
       ${foot()}`;
   }
 
-  const foot = () => `<footer class="od-foot up"><span class="od-foot-mark">Olde</span><span>Fewer, better things.</span><span class="od-small">Prototype · sample pieces and indicative UK prices</span></footer>`;
+  const foot = () => `<footer class="od-foot up grow"><span class="od-foot-mark">Olde</span><span>Fewer, better things.</span><span class="od-small">Prototype · sample pieces and indicative UK prices</span></footer>`;
 
   // ---------- render, with the page building itself as it comes (upr) ----------
   function render(animateIn = true) {
@@ -266,6 +271,7 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
     page.dataset.view = view;
     page.querySelectorAll<HTMLElement>("[data-strip]").forEach((s) => stops.push(strip(s)));
     if (animateIn) upr(page);
+    grow.collect();
   }
 
   function upr(root: HTMLElement) {
@@ -366,6 +372,9 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
   function fly(el: HTMLElement, from: DOMRect, to: () => DOMRect | null, spring: Spring, done: () => void) {
     const t0 = to();
     if (!t0 || reduced()) { done(); return; }
+    // a picture going home lands under the home bar, never over it
+    const home = spring === FLY_CLOSE;
+    if (home) barWrap.style.zIndex = "65";
     const w = t0.width;
     flightLayer.appendChild(el);
     el.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${(w * 6) / 5}px;transform-origin:0 0`;
@@ -379,7 +388,7 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
     };
     place(0);
     requestAnimationFrame(() =>
-      animate(0, 1, { ...spring, onUpdate: place, onComplete: () => { el.style.cssText = ""; done(); } }),
+      animate(0, 1, { ...spring, onUpdate: place, onComplete: () => { el.style.cssText = ""; if (home) barWrap.style.zIndex = ""; done(); } }),
     );
   }
 
@@ -387,7 +396,7 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
   type Sheet = { el: HTMLElement; scroll: HTMLElement; close: (how?: "down" | "right" | "up" | "key") => void };
   const sheets: Sheet[] = [];
 
-  function openSheet(html: string, opts: { from?: HTMLElement; slot?: string; onOpen?: (s: Sheet) => void } = {}) {
+  function openSheet(html: string, opts: { from?: HTMLElement; home?: HTMLElement; slot?: string; onOpen?: (s: Sheet) => void } = {}) {
     const el = layer("od-sheet");
     el.style.zIndex = String(20 + sheets.length);
     el.innerHTML = `<div class="od-sheet-scroll">${html}</div><button type="button" class="od-close" aria-label="Close">${ICON.close}</button>`;
@@ -397,7 +406,7 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
 
     // the picture, carried from where it was
     const src = opts.from;
-    const home = src?.parentElement ?? null;
+    const home = opts.home ?? src?.parentElement ?? null;
     const slot = opts.slot ? (scroll.querySelector(opts.slot) as HTMLElement | null) : null;
     const carried = !!(src && home && slot && !reduced());
 
@@ -505,19 +514,19 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
   };
 
   // ---------- a piece ----------
-  function openProduct(id: string, from?: HTMLElement) {
+  function openProduct(id: string, from?: HTMLElement, held?: HTMLElement) {
     const p = product(id);
     const h = house(p.house);
     const sizes = sizesOf(p);
     let size = sizes.length === 1 ? sizes[0] : "";
     const near = PRODUCTS.filter((q) => q.id !== p.id && (LOOKS.some((l) => l.pieces.includes(p.id) && l.pieces.includes(q.id)) || q.house === p.house)).slice(0, 6);
-    const own = from?.closest(".od-artbox") ? from : undefined;
+    const own = from && (held || from.closest(".od-artbox")) ? from : undefined;
+    const cloth = CLOTH[p.cloth];
     const html = `
       <div class="od-p-hero"><div class="od-artbox od-p-slot">${own ? "" : `<div class="od-art">${garment(p.kind, p.cloth)}</div>`}</div></div>
-      <div class="od-p-body">
-        <div class="od-p-top"><button type="button" class="od-p-house" data-house="${h.id}">${esc(h.name)}</button><button type="button" class="od-info" aria-expanded="false" aria-label="Fabric and make">${ICON.info}</button></div>
-        <h1 class="od-p-name">${esc(p.name)}</h1>
-        <p class="od-p-price">${money(p.price)}</p>
+      <div class="od-cells">
+        <div class="od-row"><div class="od-cell"><button type="button" class="od-p-house" data-house="${h.id}">${esc(h.name)}</button><h1 class="od-p-name">${esc(p.name)}</h1></div><div class="od-cell od-cell-price">${money(p.price)}</div></div>
+        <div class="od-row od-row-colour"><div class="od-cell od-label">Colour</div><div class="od-cell od-swatch"><i style="--chip:${cloth.base}"></i>${esc(cloth.name)}</div><button type="button" class="od-info" aria-expanded="false" aria-label="Fabric and make">${ICON.info}</button></div>
         <div class="od-fabric" hidden><div class="od-fabric-in">
           <dl>
             <div><dt>Fabric</dt><dd>${esc(p.fabric)}</dd></div>
@@ -528,18 +537,18 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
           <p>${esc(p.note)}</p>
           <p class="od-small">Indicative, from the house's own description.</p>
         </div></div>
-        <p class="od-p-colour">Colour <span>${esc(clothName(p))}</span></p>
+        <div class="od-strip od-sizes" data-strip><div class="od-track"><span class="od-label">Size</span>${sizes
+          .map((s) => `<button type="button" class="od-size${s === size ? " on" : ""}" data-size="${esc(s)}">${esc(s)}</button>`)
+          .join("")}</div></div>
       </div>
-      <div class="od-strip od-sizes" data-strip><div class="od-track">${sizes
-        .map((s) => `<button type="button" class="od-size${s === size ? " on" : ""}" data-size="${esc(s)}">${esc(s)}</button>`)
-        .join("")}</div></div>
       ${near.length ? `<section class="od-p-near"><header class="od-head"><h2>Wear it with</h2></header><div class="od-strip" data-strip><div class="od-track">${near
         .map((q) => `<button type="button" class="od-mini" data-product="${q.id}">${art(q)}<span class="od-card-house">${esc(house(q.house).name)}</span><span class="od-card-name">${esc(q.name)}</span><span class="od-card-price">${money(q.price)}</span></button>`)
         .join("")}</div></div></section>` : ""}
-      <div class="od-p-foot"><button type="button" class="od-btn od-add"><span>Add to bag</span></button></div>`;
+      <div class="od-p-foot"><button type="button" class="od-btn od-add"><span>Add to bag</span>${ICON.plus}</button></div>`;
 
     openSheet(html, {
       from: own,
+      home: held,
       slot: ".od-p-slot",
       onOpen: (s) => {
         s.el.querySelectorAll<HTMLElement>("[data-strip]").forEach((el) => stops.push(strip(el)));
@@ -603,18 +612,14 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
     const ps = l.pieces.map(product);
     const html = `
       <div class="od-l-hero">${flatLay(l)}</div>
-      <div class="od-p-body">
-        <p class="od-p-house">The edit · ${nn(LOOKS.indexOf(l))}</p>
-        <h1 class="od-p-name">${esc(l.title)}</h1>
-        <p class="od-l-line">${esc(l.line)}</p>
-      </div>
-      <header class="od-head od-l-head"><h2>Shop the look</h2><span>${ps.length} pieces · ${money(lookTotal(l))}</span></header>
+      <div class="od-cells"><div class="od-row"><div class="od-cell"><p class="od-p-house">The edit · ${nn(LOOKS.indexOf(l))}</p><h1 class="od-p-name">${esc(l.title)}</h1><p class="od-l-line">${esc(l.line)}</p></div><div class="od-cell od-cell-price">${money(lookTotal(l))}</div></div></div>
+      <header class="od-head od-l-head"><h2>Shop the look</h2><span>${ps.length} pieces</span></header>
       <ul class="od-lines od-l-lines">${ps
         .map((p) => `<li><button type="button" class="od-line-art" data-product="${p.id}" aria-label="${esc(p.name)}">${art(p)}</button>
           <button type="button" class="od-line-text" data-product="${p.id}"><span class="od-card-house">${esc(house(p.house).name)}</span><span class="od-card-name">${esc(p.name)}</span><span class="od-line-size">${esc(clothName(p))}</span></button>
           <span class="od-line-price">${money(p.price)}</span></li>`)
         .join("")}</ul>
-      <div class="od-p-foot"><button type="button" class="od-btn od-tab-shop">See the houses in it</button></div>`;
+      <div class="od-p-foot"><button type="button" class="od-btn od-tab-shop"><span>See the houses in it</span>${ICON.arrow}</button></div>`;
     openSheet(html, {
       onOpen: (s) => {
         s.el.querySelector(".od-tab-shop")!.addEventListener("click", () => {
@@ -627,6 +632,8 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
 
   // ---------- taps: one listener, on the native click ----------
   const onClick = (e: MouseEvent) => {
+    // the click that ends a long press acts on nothing
+    if (performance.now() < quietUntil) { e.preventDefault(); e.stopPropagation(); return; }
     const t = e.target as HTMLElement;
     const inSheet = t.closest(".od-sheet");
     const pr = t.closest<HTMLElement>("[data-product]");
@@ -694,6 +701,214 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
   const onResize = () => paintBar(false);
   window.addEventListener("resize", onResize);
 
+
+  // ---------- motion 2, Updatr's: grow from the bottom, the edge squish, press and hold ----------
+  let motion: "1" | "2" = "1";
+  let quietUntil = 0;
+  const GROW = { k: 240, c: 19, m: 0.6 };
+  const grow = (() => {
+    let items: { el: HTMLElement; p: number; v: number }[] = [];
+    let raf = 0, last = 0;
+    const target = (el: HTMLElement, f: DOMRect) => {
+      const r = el.getBoundingClientRect();
+      // whole once its top has come up a fifth of the screen
+      return Math.max(0, Math.min(1, (f.bottom - r.top) / (f.height * 0.2)));
+    };
+    const write = (it: { el: HTMLElement; p: number }) => {
+      const q = it.p;
+      it.el.style.transformOrigin = "50% 100%";
+      it.el.style.transform = `translateY(${18 * (1 - q)}px) scale(${0.94 + 0.06 * q})`;
+      it.el.style.opacity = String(Math.min(1, 0.35 + 0.65 * Math.max(0, q)));
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.032, (now - (last || now)) / 1000) || 0.016;
+      last = now;
+      const f = frame.getBoundingClientRect();
+      let moving = false;
+      for (const it of items) {
+        const t = target(it.el, f);
+        if (it.p === 1 && t === 1 && it.v === 0) continue;
+        const a = (-GROW.k * (it.p - t) - GROW.c * it.v) / GROW.m;
+        it.v += a * dt;
+        it.p += it.v * dt;
+        if (Math.abs(it.p - t) < 0.001 && Math.abs(it.v) < 0.01) { it.p = t; it.v = 0; }
+        else moving = true;
+        write(it);
+      }
+      raf = moving ? requestAnimationFrame(tick) : 0;
+      if (!moving) last = 0;
+    };
+    const kick = () => { if (motion === "2" && !raf && items.length) raf = requestAnimationFrame(tick); };
+    frame.addEventListener("scroll", kick, { passive: true });
+    return {
+      collect() {
+        items = [];
+        if (motion !== "2" || reduced()) return;
+        const f = frame.getBoundingClientRect();
+        for (const el of page.querySelectorAll<HTMLElement>(".grow")) {
+          const p = target(el, f);
+          const it = { el, p, v: 0 };
+          items.push(it);
+          if (p < 1) write(it);
+        }
+      },
+      off() {
+        cancelAnimationFrame(raf); raf = 0;
+        for (const it of items) { it.el.style.transform = ""; it.el.style.opacity = ""; it.el.style.transformOrigin = ""; }
+        items = [];
+      },
+    };
+  })();
+
+  // the rubber band at the very top and bottom: the native bounce keeps its momentum, the page squishes a touch
+  let pinned: number | null = null, edge: "top" | "bottom" = "top", squish = 1, squishAnim: { stop(): void } | null = null;
+  const paintSquish = () => {
+    page.style.transformOrigin = edge === "top" ? "50% 0%" : "50% 100%";
+    page.style.transform = squish === 1 ? "" : `scaleY(${squish})`;
+  };
+  const onSquishMove = (e: TouchEvent) => {
+    if (motion !== "2" || e.touches.length !== 1 || held || sheets.length) return;
+    const y = e.touches[0].clientY;
+    const atTop = frame.scrollTop <= 0;
+    const atBottom = frame.scrollTop >= frame.scrollHeight - frame.clientHeight - 1;
+    if (atTop || atBottom) {
+      if (pinned === null) { pinned = y; edge = atTop ? "top" : "bottom"; squishAnim?.stop(); }
+      const d = y - pinned;
+      const over = edge === "top" ? Math.max(0, d) : Math.max(0, -d);
+      squish = 1 - (Math.min(over, 300) / 300) * 0.05;
+      paintSquish();
+    } else if (pinned !== null) { pinned = null; squish = 1; paintSquish(); }
+  };
+  const onSquishEnd = () => {
+    pinned = null;
+    if (squish === 1) return;
+    squishAnim = animate(squish, 1, { type: "spring", stiffness: 210, damping: 26, onUpdate: (v) => { squish = v; paintSquish(); } });
+  };
+  frame.addEventListener("touchmove", onSquishMove, { passive: true });
+  frame.addEventListener("touchend", onSquishEnd);
+  frame.addEventListener("touchcancel", onSquishEnd);
+
+  // press and hold a picture: after 260 ms it lifts to the middle at its own proportions, the page blurred behind;
+  // slide up and let go to open it, let go anywhere else and it goes home
+  const scrim = layer("od-scrim");
+  scrim.innerHTML = `<p>Slide up to open</p>`;
+  scrim.style.display = "none";
+  let held: { art: HTMLElement; home: HTMLElement; id: string; base: DOMRect; dy: number; y0: number } | null = null;
+  let holdT = 0, hx = 0, hy = 0, hp = -1;
+  const centre = (home: DOMRect) => {
+    const f = frame.getBoundingClientRect();
+    const w = Math.min(f.width * 0.72, 420);
+    const h = (w * 6) / 5;
+    return new DOMRect(f.left + (f.width - w) / 2, f.top + (f.height - h) / 2 - 30, w, h);
+  };
+  const placeHeld = () => {
+    if (!held) return;
+    const g = scrim.getBoundingClientRect();
+    held.art.style.transform = `translate(${held.base.left - g.left}px,${held.base.top - g.top + held.dy}px)`;
+  };
+  const onHoldDown = (e: PointerEvent) => {
+    if (motion !== "2" || reduced() || sheets.length || e.button > 0) return;
+    const box = (e.target as HTMLElement).closest<HTMLElement>(".od-card .od-artbox");
+    const art = box?.querySelector<HTMLElement>(".od-art");
+    if (!box || !art) return;
+    hx = e.clientX; hy = e.clientY; hp = e.pointerId;
+    clearTimeout(holdT);
+    holdT = window.setTimeout(() => {
+      const id = (box.closest("[data-product]") as HTMLElement).dataset.product!;
+      const from = art.getBoundingClientRect();
+      const to = centre(from);
+      haptic.select();
+      held = { art, home: box, id, base: to, dy: 0, y0: hy };
+      scrim.style.display = "";
+      animate(scrim, { opacity: [0, 1] }, { duration: 0.22 });
+      flightLayer.appendChild(art);
+      art.style.cssText = `position:absolute;left:0;top:0;width:${to.width}px;height:${to.height}px;transform-origin:0 0`;
+      const g = flightLayer.getBoundingClientRect();
+      animate(0, 1, {
+        type: "spring", stiffness: 260, damping: 24,
+        onUpdate: (t) => {
+          if (!held) return;
+          const x = from.left + (to.left - from.left) * t - g.left;
+          const y = from.top + (to.top - from.top) * t - g.top + held.dy;
+          const s = (from.width + (to.width - from.width) * t) / to.width;
+          art.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+        },
+      });
+    }, 260);
+  };
+  const onHoldMove = (e: PointerEvent) => {
+    if (e.pointerId !== hp) return;
+    if (!held) { if (Math.hypot(e.clientX - hx, e.clientY - hy) > 10) clearTimeout(holdT); return; }
+    const d = e.clientY - held.y0;
+    held.dy = d < 0 ? d * 0.8 : d * 0.35;
+    placeHeld();
+  };
+  const onHoldUp = (e: PointerEvent) => {
+    if (e.pointerId !== hp) return;
+    clearTimeout(holdT);
+    hp = -1;
+    if (!held) return;
+    const h = held;
+    held = null;
+    quietUntil = performance.now() + 400;
+    animate(scrim, { opacity: 0 }, { duration: 0.2, onComplete: () => (scrim.style.display = "none") });
+    if (h.dy < -70 && e.type === "pointerup") {
+      haptic.select();
+      openProduct(h.id, h.art, h.home);
+    } else {
+      fly(h.art, h.art.getBoundingClientRect(), () => h.home.getBoundingClientRect(), FLY_CLOSE, () => h.home.appendChild(h.art));
+    }
+  };
+  // while a picture is held up the page doesn't scroll
+  const onHoldTouch = (e: TouchEvent) => { if (held && e.cancelable) e.preventDefault(); };
+  ground.addEventListener("pointerdown", onHoldDown);
+  window.addEventListener("pointermove", onHoldMove);
+  window.addEventListener("pointerup", onHoldUp);
+  window.addEventListener("pointercancel", onHoldUp);
+  ground.addEventListener("touchmove", onHoldTouch, { passive: false });
+  frame.addEventListener("scroll", () => { if (!held) clearTimeout(holdT); }, { passive: true });
+  const onMenu = (e: Event) => { if ((e.target as HTMLElement).closest(".od-artbox")) e.preventDefault(); };
+  ground.addEventListener("contextmenu", onMenu);
+
+  // ---------- the bench: A B C for type, 1 2 for motion ----------
+  const BENCH_KEY = "olde-bench";
+  const setType = (t: string) => {
+    document.documentElement.dataset.type = t;
+    requestAnimationFrame(() => paintBar(false));
+    if (document.fonts?.ready) document.fonts.ready.then(() => paintBar(false));
+  };
+  if (opts.bench) {
+    let saved: { type?: string; motion?: "1" | "2" } = {};
+    try { saved = JSON.parse(localStorage.getItem(BENCH_KEY) || "{}"); } catch { /* none kept */ }
+    motion = saved.motion === "2" ? "2" : "1";
+    setType(saved.type === "b" || saved.type === "c" ? saved.type : "a");
+    const bench = document.createElement("div");
+    bench.className = "od-bench";
+    ground.appendChild(bench);
+    const paintBench = () => {
+      bench.innerHTML = `<div><span>Type</span>${["a", "b", "c"].map((t) => `<button type="button" data-type="${t}" class="${document.documentElement.dataset.type === t ? "on" : ""}">${t.toUpperCase()}</button>`).join("")}</div>
+        <div><span>Motion</span>${["1", "2"].map((m) => `<button type="button" data-motion="${m}" class="${motion === m ? "on" : ""}">${m}</button>`).join("")}</div>`;
+    };
+    paintBench();
+    const keep = () => { try { localStorage.setItem(BENCH_KEY, JSON.stringify({ type: document.documentElement.dataset.type, motion })); } catch { /* the visit only */ } };
+    bench.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const b = (e.target as HTMLElement).closest<HTMLElement>("button");
+      if (!b) return;
+      haptic.select();
+      if (b.dataset.type) setType(b.dataset.type);
+      if (b.dataset.motion) {
+        motion = b.dataset.motion as "1" | "2";
+        grow.off();
+        grow.collect();
+      }
+      keep();
+      paintBench();
+    });
+  } else {
+    setType("a");
+  }
+
   render();
   paintCount();
   requestAnimationFrame(() => paintBar(false));
@@ -705,6 +920,10 @@ export function mountOlde(host: HTMLElement, _opts: Options = {}): () => void {
     ground.removeEventListener("click", onClick);
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("resize", onResize);
+    window.removeEventListener("pointermove", onHoldMove);
+    window.removeEventListener("pointerup", onHoldUp);
+    window.removeEventListener("pointercancel", onHoldUp);
+    grow.off();
     layers.forEach((l) => l.remove());
     stopVvv();
   };

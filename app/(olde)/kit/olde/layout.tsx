@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 };
 
 const FONTS =
-  "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Inter:wght@400;500&display=swap";
+  "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Inter:wght@400;500&family=Inter+Tight:wght@300;400;500&family=Jost:wght@300;400;500&display=swap";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
