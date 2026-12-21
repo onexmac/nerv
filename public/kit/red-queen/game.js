@@ -259,6 +259,9 @@ function kingDown(r){
 // a move black punishes: the card says why, then the board goes back to just before it, or to history[to]
 function miss(m,to=history.length-1,quiet=false){
  busy=true;lz.caught=true;
+ // a lesson failed lays yours down as a puzzle does, and with none of yours left black's go down (Marcos, 21 Dec: "On How
+ // to, I'm failing on the first one and the black knight didn't fall"); a king already laid down (kingDown) is the fall
+ if(!quiet)downT.push(setTimeout(()=>layDown(),reduce.matches?0:300));
  eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(m.en,m.es),true);haptic([10,50,18]);if(!quiet)snd.resign();
   eatTimer=setTimeout(()=>{lz.caught=false;const i=Math.max(0,Math.min(to,history.length-1)),h=history[i];history=history.slice(0,i);
    if(h){state=h.state;count=h.count;took=h.took;gave=h.gave;if(h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set()}}

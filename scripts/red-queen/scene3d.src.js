@@ -949,7 +949,7 @@ let dirty = 6, last = performance.now(), sig = '';
 // when we grab him he never lands straight, always at a random angle"): each square holding a knight keeps its turn
 // (yawAt, by square, since the board's figures are rebuilt every move); in the hand he turns, eased, from the turn he had
 // toward a new one, so he comes down already turned and keeps it; a knight that shows up anywhere else gets one of its own
-const yawAt = new Map(), knights = new Set(), isKnight = k => k === 'n';
+const yawAt = new Map(), knights = new Set(), isKnight = k => k === 'n', carry = new Map();
 const askew = () => (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 23) * Math.PI / 180;
 // where each knight looks, by piece: every set-down turns him that same subtle amount from where he was, not from square,
 // and a knight first seen looks left or right, a coin each (Marcos, 19 Dec: "not the amount, subtle I like it, but the
@@ -988,8 +988,26 @@ function place(fig, p, dt, mode) {
     h = Math.min(1.1, d / scale * .55);
   }
   if (mode !== 'hand' && isKnight(p.k) && cell?.dataset.i != null) {
-    const i = +cell.dataset.i; let y = yawAt.get(i); if (!y || y.k !== p.key) {yawAt.set(i, y = {k: p.key, yaw: turnOn(p.key)}); head.set(p.key, y.yaw)}
-    yaw += y.yaw; knights.add(i);
+    const i = +cell.dataset.i; let y = yawAt.get(i); if (!y || y.k !== p.key) {yawAt.set(i, y = {k: p.key, yaw: carry.get(i)?.k === p.key ? carry.get(i).to : turnOn(p.key)}); head.set(p.key, y.yaw)}
+    knights.add(i);
+    // a knight black moves is set down turned too, but the turn is taken on the way, over the slide, never snapped on
+    // landing (Marcos, 21 Dec: "there was a small rotation jerk that happen when it lands on taken"): the square he is
+    // going to gets his new turn as he sets off, and the figure drawn there next picks up where the slide left him
+    let goal = y.yaw;
+    if (fig.classList.contains('going')) {
+      const mx = parseFloat(fig.style.getPropertyValue('--mx')) || 0, my = parseFloat(fig.style.getPropertyValue('--my')) || 0;
+      const to = [...board.children].find(c => c.dataset.i != null && Math.abs(c.offsetLeft - cell.offsetLeft - mx) < 2 && Math.abs(c.offsetTop - cell.offsetTop - my) < 2);
+      if (to && to !== cell) {
+        const j = +to.dataset.i; let c = carry.get(j); if (!c || c.k !== p.key) carry.set(j, c = {k: p.key, to: turnOn(p.key), at: y.yaw});
+        goal = c.to; knights.add(j);
+      }
+    }
+    const c = carry.get(i);
+    if (p.turn == null) p.turn = c && c.k === p.key && !fig.classList.contains('going') ? c.at : y.yaw;
+    p.turn += (goal - p.turn) * (1 - Math.exp(-dt / .08)); yaw += p.turn;
+    if (window.__rqTrace) (window.__rqKy ??= []).push([performance.now() | 0, i, +p.turn.toFixed(3), fig.classList.contains('going') ? 1 : 0]);
+    if (fig.classList.contains('going')) {for (const [j, cc] of carry) if (cc.k === p.key && j !== i) cc.at = p.turn}
+    else if (c && c.k === p.key && Math.abs(goal - p.turn) < .002) carry.delete(i);
   }
   const [x, z] = ground(fx, fy, h), op = +getComputedStyle(fig).opacity * (mode === 'flying' ? +getComputedStyle(fig.parentElement).opacity : 1);
   const down = mode === 'board' && (cell?.classList.contains('resign') || cell?.classList.contains('fallen'));
@@ -1185,6 +1203,7 @@ function tick(now) {
   if (window.__rqTrace) window.__rqUp = [...live.values()].filter(p => p.fall).map(p => {fw.set(0, 1, 0).applyQuaternion(p.obj.quaternion); return `${p.key} ${p.obj.position.x.toFixed(2)},${p.obj.position.y.toFixed(2)},${p.obj.position.z.toFixed(2)} up ${fw.x.toFixed(2)},${fw.y.toFixed(2)},${fw.z.toFixed(2)}`}).join(' | ');
   for (const p of live.values()) if (p.fall) {fallShadow(p); sig += `F${p.obj.position.x.toFixed(4)},${p.obj.position.y.toFixed(4)},${p.obj.position.z.toFixed(4)},${p.obj.quaternion.x.toFixed(4)},${p.obj.quaternion.y.toFixed(4)},${p.obj.quaternion.z.toFixed(4)};`}
   for (const i of yawAt.keys()) if (!knights.has(i) && !board.children[i]?.classList.contains('landing-piece')) yawAt.delete(i);
+  for (const i of carry.keys()) if (!knights.has(i)) carry.delete(i);
   // the hand's shadow eases into its lifted look, and back out quicker, so it is home by the time the piece is down
   sLift = lift < 0 ? 0 : sLift + (lift - sLift) * (1 - Math.exp(-dt / (lift > sLift ? .14 : .06)));
   sig += `${sLift.toFixed(3)};`;
