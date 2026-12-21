@@ -272,6 +272,8 @@ html:not([data-lab]) #eva{display:none}
    opacity on the layer: its squares blend with the tray under them (the far rail's ribbon does the same) */
 .flood{position:absolute;left:var(--fl);top:var(--ft);width:var(--fw);height:var(--fh);display:grid;pointer-events:none}
 .flood.on{animation:glow 1.8s ease-out both}
+/* How to chess: the red cascades and nothing lights (game.js celebrate); --glow stays 0, so the 3D lamp stays off */
+.flood.on.plain{animation:none;--glow:0}
 /* the 3D tray's red renders replace the page's stain once they are in (Marcos, 17 Dec: "real light on the square ...
    not a cheap gradient"): the flood keeps only its clock, the --glow that lights the queen */
 .relit-win .flood i{display:none}

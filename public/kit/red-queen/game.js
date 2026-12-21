@@ -417,16 +417,19 @@ function celebrate(){
  fl.innerHTML=Array.from({length:n*R},(_,i)=>{const d=Math.max(Math.abs(Math.floor(i/n)-gr),Math.abs(i%n-gc));
   const dr=Math.floor(i/n)-gr,dc=i%n-gc,sw=((Math.atan2(dr,dc)/(2*Math.PI))%1+1)%1;
   const fd=i===g?0:Math.round(180+(d-1)*240+160*sw);   // scene3d's shader: a ring every 240 ms, its squares around it in 160board.children[i]?.style.setProperty('--fd',`${fd}ms`);
-  return `<i class="${i===g?'g':''}" style="--fd:${fd}ms"></i>`}).join('');
+  return `<i class="${i===g&&!p.chess?'g':''}" style="--fd:${fd}ms"></i>`}).join('');
  // the 3D tray's own red renders flap in from this moment, ring by ring out from the red square
  Object.assign(fl.dataset,{t0:performance.now()-(reduce.matches?5e3:0),gc,gr});
+ // How to chess has no red square: the red only cascades out from the last move, no square lights up and nothing hops
+ // (Marcos, 21 Dec: "No shining square on how to chess, red just cascades")
+ fl.classList.toggle('plain',!!p.chess);
  fl.classList.add('on');board.parentElement.classList.add('flooded');
- if(reduce.matches)return;
+ if(reduce.matches||p.chess)return;
  const go=()=>{const c=board.children[g];if(!c||c.classList.contains('landing-piece')){requestAnimationFrame(go);return}
   c.classList.add('celebrate');setTimeout(()=>c.classList.remove('celebrate'),CELEBRATE)};
  setTimeout(go,220);
 }
-function unflood(){const fl=$('flood');fl.classList.remove('on','leave');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
+function unflood(){const fl=$('flood');fl.classList.remove('on','leave','plain');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
 function attempt(from,to){
  // a king refused in a lesson says why: a castle the rules don't allow, or a step onto a watched square
  if(busy||solved(state,p)||!moves(state,p,from).includes(to)){const why=lz&&!busy&&(p.chess?chessNo(state,p,from,to):kingNo(state,p,from,to));selected=-1;render();if(why)refuse(why);return false}
