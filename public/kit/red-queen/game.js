@@ -30,6 +30,7 @@ words({'Knight under attack':'Caballo amenazado'});
 words({'Lesson':'Lección'});
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
+import {figurine} from './figurines.js';
 
 const $=id=>document.getElementById(id), board=$('board'), rs=$('rs');
 // the render's numbers (sprites.js, written by setprep.py): where the squares sit on the tray picture, and how a sprite hangs from its foot
@@ -973,11 +974,34 @@ function shelf(){
  // bookmarked puzzles keep a shelf of their own at the top of the box (Marcos, 19 Dec: "bookmarked puzzles go into the
  // puzzle box"), the same tiles, carried there by their own copies
  const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
- $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,reach()).map((q,i)=>{
-  const was=puzzles[i-1],c=chapters[q.chapter],ch=newChap(q,was)?`<div class="chap${c.lessons?' how':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i></div>`:'';
+ const upTo=reach();
+ $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,upTo).map((q,i)=>{
+  const was=puzzles[i-1],c=chapters[q.chapter],shut=newChap(q,was)&&shutOf(q.chapter);
+  // each set is its header and, under it, a section that folds away (sect), its tiles inside
+  const ch=newChap(q,was)?(i?'</div></div>':'')+`<div class="chap${c.lessons?' how':''}${shut?' shut':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i>`
+   +`<button class="fold" type="button" data-fold="${q.chapter}" aria-expanded="${!shut}" aria-label="${t(c.name)}"><span class="fp">${figurine('P')}</span><span class="fq">${figurine('Q')}</span></button></div>`
+   +`<div class="sect${shut?' shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
   const th=newRow(q,was,i)&&!plain(q)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
-  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+duelTile();
+  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+duelTile();
 }
+// the sets above the one being worked through sit folded under their headers (Marcos, 21 Dec: "By default unless the
+// player opens it let's have the sets above the current one minimized ... a dropdown button, but instead of arrow it has
+// a pawn when closed and a queen (paper book pieces) when open"), all but the set of the puzzle last played (Marcos: "Only
+// exception is if I'm currently played an puzzle from an specific set, then app starts with that one line focused and
+// trying to be at the bottom most row visually"). The set worked through is the one holding the first puzzle not yet
+// solved. Each set takes its state the first time the box shows it and keeps it, or the player's, for the session, so
+// the box never folds under a flight home
+const folds=new Map();
+const frontier=()=>{const n=reach();for(let i=0;i<n;i++)if(!saved.best[sk(i)])return puzzles[i].chapter;return puzzles[n-1]?.chapter??0};
+function shutOf(ch){if(!folds.has(ch))folds.set(ch,ch<frontier()&&ch!==puzzles[index]?.chapter);return folds.get(ch)}
+// a tap on the pawn opens the set, on the queen folds it: the section grows or shrinks on a spring, its tiles rising
+// into place or falling away, the piece turning into the other
+$('box').addEventListener('click',e=>{
+ const b=e.target.closest('.fold');if(!b)return;const ch=+b.dataset.fold,s=$('box').querySelector(`.sect[data-ch="${ch}"]`);if(!s)return;
+ const shut=!s.classList.contains('shut');folds.set(ch,shut);
+ s.classList.add('moving');s.classList.toggle('shut',shut);b.closest('.chap').classList.toggle('shut',shut);b.setAttribute('aria-expanded',String(!shut));
+ snd.key(shut?'close':'open');haptic(8);clearTimeout(s._t);s._t=setTimeout(()=>s.classList.remove('moving'),reduce.matches?0:650);
+});
 // under the cut, the tall tray for two players (Marcos, 19 Dec: "then a line cut and then an 8x4 board as puzzle icon
 // (that means horizontal)"): its tile is the tray seen from above lying on its side, white's ranks on the left, the
 // same dots as a puzzle's tile; a tap flies it out into the game (tall.js)
@@ -1338,7 +1362,12 @@ open(index);
 if(window.RQ_START==null){
  const home=$('home'),n=saved.visits|0;saved.visits=n+1;keep();
  shelf();$('play').hidden=true;home.hidden=false;view='home';tally();snd.setScene('home');snd.setSong(-1);
- requestAnimationFrame(()=>{home.scrollTop=n?home.scrollHeight:0;document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`});
+ requestAnimationFrame(()=>{home.scrollTop=n?home.scrollHeight:0;
+  // a set above the one being worked through, open because its puzzle was the last played: that puzzle's row is brought
+  // to the foot of the screen, the last row seen over the bar
+  const tile=n&&puzzles[index]?.chapter<frontier()?$('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`):null;
+  if(tile){const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect();home.scrollTop+=r.bottom-(h.bottom-120)}
+  document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`});
 }
 // ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
 // puzzle"): once the box stands, and again after each puzzle opens, the puzzles likeliest to be tapped next (the one
