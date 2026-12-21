@@ -26,6 +26,16 @@ The second and third numbers are single digits and roll over like an odometer (1
 
 Open: none.
 
+## 0.1.9 · 2026-12-21 16:57
+
+**Claude:** The front door changes every time you walk in. Explore opens on a different cover each visit, always someone wearing the clothes, never a jacket floating on its own. We checked all 235 photos for faces. By hand. Well, by eye.
+
+Asked by Marcos, 21 Dec: "Randomly pick a different cover every time a user gets in. Man, woman, always a model in the photo, never just clothes."
+
+- The cover is drawn at random each time Olde opens, one for him and one for her, from 129 piece photos with a model in them, face and all (56 men's, 73 women's, chosen by eye in `components/olde/covers.ts`), and the six editorial look photos. Garment-only shots, back views and bodies cut at the neck stay out. It never opens on the cover it showed last time. ([#615](https://github.com/onexmac/nerv/pull/615))
+- A piece on the cover carries its name on the tag; a tap flies the photo into the piece's sheet. The cover's piece isn't repeated in Picked.
+- Photos crop from near the top instead of the middle, so a model keeps the head wherever the crop takes the height.
+
 ## 0.1.7 · 2026-12-21 16:13
 
 **Claude:** OLDE on the icon put on some weight. Semi-bold now, so it reads from across the home screen instead of whispering.
