@@ -113,7 +113,7 @@ export function turn(b,from,to,p,n){let nb=apply(b,from,to,p);if(solved(nb,p))re
 // With explain, it also says why, and lists what it weighed (the move log, Marcos 17 Dec: "so we can review").
 const WV={Q:9,R:5,B:3,N:3,'*':1,'@':1},SV={q:9,r:5,b:3,n:3},NAME={k:'crimson king',q:'queen',r:'rook',b:'bishop',n:'knight',Q:'queen',R:'rook',B:'bishop',N:'knight','*':'pawn','@':'red queen'};
 export const lost=b=>!b.includes('*')&&!b.includes('@');
-export const square=(i,p)=>(p.files||'abcd')[i%W(p)]+(H(p)-Math.floor(i/W(p)));
+export const square=(i,p)=>(p.files||'abcd')[i%W(p)]+((p.ranks||H(p))-Math.floor(i/W(p)));
 // the solved table black once read its defence from; kept as a no-op for the callers that still hand it one
 export function useTable(){}
 export function reply(b,p,explain=false){

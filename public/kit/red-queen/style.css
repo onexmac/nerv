@@ -13,10 +13,10 @@
 :root{
  --felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .62' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%2351657b' stroke-width='1.4'/%3E%3C/svg%3E");
- --bg:#1d2731;--panel:#27333f;--ink:#e4e9ee;--mute:#8794a2;--line:#364452;--key:#33414f;--gold:#e2b04a;--on-gold:#1d2731;--crimson:#d9482b;--on-crimson:#fff4ee;--drop:#0a0f14;--well:#0c1116;--on-well:#9aa7b4;
+ --bg:#1d2731;--panel:#27333f;--ink:#e4e9ee;--mute:#8794a2;--line:#364452;--key:#33414f;--gold:#e2b04a;--on-gold:#1d2731;--crimson:#d9482b;--on-crimson:#fff4ee;--red-square:#a4493d;--drop:#0a0f14;--well:#0c1116;--on-well:#9aa7b4;
  /* the tray in wood stained blue-black (Marcos, 16 Dec: "dark should have darker blueish wood") */
 --block:url(blocks/dark.webp);--block-shade:url(shadows/block-dark.webp);
- --crown-stain:#a4493d;--crown-blend:color;   /* the red square's own red, read off the render, over the rail's light and dark */
+ --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#ff3418;   /* the red square's own red, read off the render, over the rail's light and dark */
  --rail-hi:#3c4a5c;--rail:#232c38;--rail-lo:#121820;--edge-b:#0b0f14;--sq-a1:#5d6876;--sq-b2:#252d38;--coord:#4b5969;--coord-dark:#414a57;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
  --frame-r:28px;--gap:8px;
@@ -25,9 +25,9 @@
 /* light: the felt and the bar in creams and beiges, the tray in maple and walnut (Marcos, 16 Dec) */
 @media(prefers-color-scheme:light){:root{
  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%23b9a17f' stroke-width='1.4'/%3E%3C/svg%3E");
- --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
+ --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
 --block:url(blocks/light.webp);--block-shade:url(shadows/block-light.webp);
- --crown-stain:#f392b0;--crown-blend:multiply;   /* the rail × this is the red square's red */
+ --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#c8101c;   /* the rail × this is the red square's red */
  --rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
  color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
@@ -76,9 +76,10 @@ html:not([data-lab]) #eva{display:none}
    ones (sprites.js gives their corners); they carry no picture of their own, only marks. */
 .board-shell{--s:min(calc(100vw - 24px),calc((100svh - 300px)*var(--tray-ar)),460px);position:relative;width:var(--s);aspect-ratio:var(--tray-ar)}
 /* How to play: a lesson's words sit under its label as a page of a book is printed, ink on the felt, no box; three
-   lines held open so a frame's new words never move the board. The tray steps down a little to give them room. One
+   lines, fixed, so a frame's new words never move the board (Marcos, 20 Dec: "02 text is making board glitch up": a
+   five-line frame grew the box and pushed the tray; every card is kept to three lines at a phone's width). The tray steps down a little to give them room. One
    element: a frame's words fade out and the next fade in, in place; a move turned down reads in italic crimson. */
-.say{display:none;margin:12px 6px 0;min-height:calc(3em * 1.36);font:400 17px/1.36 var(--serif);color:var(--ink);text-wrap:pretty;transition:opacity .17s ease}
+.say{display:none;margin:12px 6px 0;height:calc(3em * 1.36);font:400 17px/1.36 var(--serif);color:var(--ink);text-wrap:pretty;transition:opacity .17s ease}
 .rs.lesson .say{display:block}
 .say.swap{opacity:0}
 .say.no{font-style:italic;color:var(--crimson)}
@@ -98,10 +99,32 @@ html:not([data-lab]) #eva{display:none}
 .crown-edge{position:absolute;z-index:1;left:calc(var(--fl) + var(--fw)*(var(--cc,0) + .06)/4);width:calc(var(--fw)*.88/4);top:.2%;height:calc(var(--ft) - .2%);border-radius:0;pointer-events:none;
  background:var(--crown-stain);mix-blend-mode:var(--crown-blend);opacity:0;transition:opacity .5s ease}
 .crown-hint .crown-edge{opacity:1}
+/* the way flashes (game.js render, to-crown / to-goal): while the hero is a pawn the rail's red beats redder, a quick
+   rise and a slow fall; once she is the red queen the rail rests and the red square beats instead, under the pieces */
+.to-crown .crown-edge{animation:way-edge 1.8s ease-out infinite}
+/* the rail's own red beats, not a layer over it: Safari drops a blended layer nested in a blended one (Marcos, 20 Dec:
+   "the end line doesn't flash at the start") */
+@keyframes way-edge{0%,60%,100%{background-color:var(--crown-stain)}16%{background-color:var(--crown-flash)}}
+.to-goal .cell.goal::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--red-flash);
+ opacity:0;animation:way-sq 1.8s ease-out infinite}
+/* red on red: the square's beat is a full-strength, deeper red, held a moment before it fades, so it reads as clearly
+   as the rail's (Marcos, 20 Dec: "Flash of the red square isn't as obvious as end line") */
+.to-goal .cell.goal .coord{z-index:1}
+@keyframes way-sq{0%{opacity:0}14%,30%{opacity:1}72%,100%{opacity:0}}
+/* on the ledge the square's cell runs past the pocket into the rail: the flash stops at the pocket's lip */
+.to-goal .cell.ledge.goal::before{bottom:12.8%}
+@media(prefers-reduced-motion:reduce){.to-crown .crown-edge{animation:none;background-color:var(--crown-flash)}.to-goal .cell.goal::before{animation:none;opacity:.6}}
 /* the hint's work is done once the board turns red */
 .crown-hint.flooded .crown-edge{opacity:0}
 /* once the tray's renders are in, the lower canvas draws the tray itself, relit by the tilt, and takes its drop */
 .relit .tray{visibility:hidden}
+/* eva00: the board live (scene3d.js liveTray). Every mark the game puts on a square is drawn in the wood itself, under its
+   lacquer (lacquer()), so the page's own paint steps aside: the squares' rings, glows and dots, the names (carved now),
+   the slots, the red square's flash, the crowning rail and the drop under the tray. The page still sets the classes the
+   scene reads. */
+.live #board .cell{box-shadow:none!important;background:none!important;animation-name:none!important}
+.live #board .cell::before,.live #board .cell::after{display:none!important}
+.live #board .coord,.live #dBoard .coord,.live #board .slot,.live .crown-edge,.live .tray-drop{visibility:hidden!important}
 /* its drop is a layer of its own under it, the tray's shape blurred once, never a filter on the canvas: a filter there is
    worked out again every frame the scene draws, the whole canvas wide (Marcos, 17 Dec: "Some animations are
    stuttering"). Two layers, the shadow and the win's gold, each the tray picture's shape (game.js open sets --tray-l and
@@ -139,7 +162,14 @@ html:not([data-lab]) #eva{display:none}
 .figure.pushed,.shade.pushed{transition:none}
 .cell.drop-target{box-shadow:inset 0 0 0 2px #fff2b1,inset 0 0 19px 3px #ffd67b88}
 .cell.drop-blocked{box-shadow:inset 0 0 0 2px #922c22c0,inset 0 0 18px #a928263c}
-.cell.threatened{box-shadow:inset 0 0 0 2px #ad3728b0,inset 0 0 17px #dc492474}
+.cell.threatened{box-shadow:inset 0 0 0 2px #ad3728b0,inset 0 0 17px #dc492474;background:#dc49241f}
+/* the piece a watch line comes from pulses as its line starts (game.js settled) */
+.cell.watcher{animation:watcher .7s ease-out}
+@keyframes watcher{0%{box-shadow:inset 0 0 0 0 #ad372800}30%{box-shadow:inset 0 0 0 3px #ad3728e0,inset 0 0 24px #dc4924a0}100%{box-shadow:inset 0 0 0 0 #ad372800}}
+/* a watch line growing out of its piece (game.js settled): each square lights in on a spring of its glow */
+.cell.threatened.grow{animation:watch-in .34s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes watch-in{from{box-shadow:inset 0 0 0 0 #ad372800,inset 0 0 0 #dc492400}55%{box-shadow:inset 0 0 0 3px #ad3728d0,inset 0 0 22px #dc492490}}
+@media(prefers-reduced-motion:reduce){.cell.threatened.grow,.cell.watcher{animation:none}}
 /* marks lie on the squares, so they are drawn foreshortened like them (k is the camera's sine) */
 .cell.legal::after{content:"";position:absolute;left:50%;top:50%;width:15cqw;height:calc(15cqw*var(--k));translate:-50% -50%;border-radius:50%;
  background:#fae4ad;box-shadow:0 1px 1px #3a1f0e88;z-index:2;pointer-events:none}
@@ -153,6 +183,10 @@ html:not([data-lab]) #eva{display:none}
  text-shadow:0 -.6px 0 var(--coord-wall),0 .7px 0 var(--coord-lip)}
 .coord.on-dark{color:var(--coord-dark)}
 .goal .coord{color:var(--coord-goal)}
+/* the crimson king's red square, under him wherever he stands: the tray's red wood as a flat stain, landing with him */
+.cell.kgoal::before{content:"";position:absolute;inset:0;background:var(--red-square);animation:kgoal .32s ease-out}
+@keyframes kgoal{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cell.kgoal::before{animation:none}}
 /* the ledge's pockets show less floor than a square (their front wall hides the rest): the name sits higher in them */
 .ledge .coord{bottom:17cqh}
 .hero-dot{position:absolute;left:7%;bottom:9%;width:8cqw;height:calc(8cqw*var(--k));border-radius:50%;background:#f0bf70;border:1px solid #443226;z-index:4;pointer-events:none}
@@ -173,6 +207,15 @@ html:not([data-lab]) #eva{display:none}
 .cell.resign .shade{transition:opacity .5s .3s;opacity:.25}
 .cell.resign .hero-dot{display:none}
 /* laid down like a resigned king: it leans, holds, falls on its foot and settles with a knock */
+/* How to chess's mate (game.js mateShow): the king leans toward a square and comes back (try), the piece that watches it
+   leans toward it a little (hint), and once mated he stays down (fallen) */
+.cell.try .figure,.cell.try .shade{animation:try .6s cubic-bezier(.3,.7,.4,1) both}
+@keyframes try{0%,100%{translate:0 0}42%{translate:calc(var(--tx)*.34) calc(var(--ty)*.34)}}
+.cell.try .figure{z-index:6}
+.cell.hint .figure,.cell.hint .shade{animation:hint .5s cubic-bezier(.4,0,.3,1) both}
+@keyframes hint{0%,100%{translate:0 0}50%{translate:calc(var(--tx)*.14) calc(var(--ty)*.14)}}
+.cell.fallen .figure{rotate:80deg;filter:brightness(.92);z-index:6}
+.cell.fallen .shade{opacity:.25}
 @keyframes resign{0%{rotate:0deg}22%{rotate:-6deg}34%{rotate:-4deg}80%{rotate:84deg}88%{rotate:76deg}94%{rotate:82deg}100%{rotate:80deg;filter:brightness(.92)}}
 .cell.arrive .figure{animation:arrive .95s var(--ad) cubic-bezier(.25,.7,.3,1) both}
 .cell.arrive .shade,.cell.arrive .hero-dot{animation:arrive-shade .95s var(--ad) ease-out both}
@@ -184,6 +227,14 @@ html:not([data-lab]) #eva{display:none}
  90%{translate:0 -2%;rotate:calc(var(--as)*-.15)}
  100%{translate:0 0;rotate:0deg;opacity:1}}
 @keyframes arrive-shade{0%,40%{opacity:0;scale:.6}100%{opacity:1;scale:1}}
+.board-shell.bare .cell:not(.wall) :is(.figure,.shade,.hero-dot){opacity:0}
+.cell.pop .figure{animation:pop .5s var(--pd) cubic-bezier(.3,1.55,.5,1) both}
+.cell.pop .shade,.cell.pop .hero-dot{animation:pop-shade .42s var(--pd) ease-out both}
+@keyframes pop{from{scale:.25;opacity:0}40%{opacity:1}to{scale:1;opacity:1}}
+@keyframes pop-shade{from{opacity:0;scale:.5}}
+#lesson{transition:opacity .28s ease}
+#lesson.out{opacity:0}
+@media(prefers-reduced-motion:reduce){.cell.pop .figure,.cell.pop .shade,.cell.pop .hero-dot{animation:none}#lesson{transition:none}}
 .cell.eaten .figure,.cell.eaten .shade{opacity:0;scale:.55;transition:opacity .16s .14s,scale .24s .08s cubic-bezier(.5,0,.8,.4)}
 
 /* a sprite: its foot (sprites.js: fx, fy) on the square's centre, sw squares wide, sr its height over its width */
@@ -237,6 +288,8 @@ html:not([data-lab]) #eva{display:none}
    opacity on the layer: its squares blend with the tray under them (the far rail's ribbon does the same) */
 .flood{position:absolute;left:var(--fl);top:var(--ft);width:var(--fw);height:var(--fh);display:grid;pointer-events:none}
 .flood.on{animation:glow 1.8s ease-out both}
+/* How to chess: the red cascades and nothing lights (game.js celebrate); --glow stays 0, so the 3D lamp stays off */
+.flood.on.plain{animation:none;--glow:0}
 /* the 3D tray's red renders replace the page's stain once they are in (Marcos, 17 Dec: "real light on the square ...
    not a cheap gradient"): the flood keeps only its clock, the --glow that lights the queen */
 .relit-win .flood i{display:none}
@@ -980,3 +1033,10 @@ html:not([data-lab]) #eva{display:none}
    bar, their own --sat keeping what they hold below it (Marcos, 20 Dec, the rulebook: "Above the book it looks like this"; "look how much margin the page has above":
    the box showed in a strip over the page, and the page's top margin counted the status bar twice) */
 html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
+
+/* Next answers the tap with a light that runs across inside it, as over glazed enamel (Marcos, 20 Dec: "When user tap
+   next have an inside light glare animation so it feels like it was tapped"): a soft band sweeps from the leading edge
+   to the far one while the key's inside lifts a touch; it runs on release, as the pressed key springs back (game.js glare) */
+#next{position:relative;isolation:isolate}
+#next .glint{position:absolute;inset:-2px;pointer-events:none;z-index:1;opacity:0;transform:translateX(-120%);
+ background:linear-gradient(105deg,transparent 22%,rgba(255,255,255,.08) 34%,rgba(255,255,255,.5) 47%,rgba(255,255,255,.16) 55%,transparent 68%)}

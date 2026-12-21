@@ -1,7 +1,8 @@
-import {moves,apply,solved,reply,stuck,lost,attacked,attackLines,square,turn,rise} from './engine.js';
+import {moves as rqMoves,apply as rqApply,solved as rqSolved,reply,stuck as rqStuck,lost as rqLost,attacked,attackLines as rqLines,square,turn,rise} from './engine.js';
+import * as C from './chess.js';
 import * as log from './log.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
-import {lessons,sets,refusal,kingNo} from './lessons.js';
+import {lessons,sets,kingNo,CASTLE,eats} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
 import {blackAnswers} from './forced.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
@@ -39,6 +40,7 @@ const FOOT=.5;   // a foot stands on its square's centre
 const asset=(t,red)=>red?'red-'+t.toLowerCase():t.toLowerCase()===t?'black-'+t:t.toLowerCase();
 const redHero=t=>t==='@'||t==='*'&&p.hero!=='P';
 const art=(key,angle='front')=>'pieces/'+key+'-'+angle+'.webp';
+const SIDES=/^(red-)?[bknpr]$|^red-q$/;   // the pieces drawn turned left and right too (no white queen's yet)
 for(const k of ['p','r','n','b','red-q','red-n'])for(const f of ['front','left','right'])new Image().src=art(k,f);
 new Image().src=art('k');
 for(const k of ['black-r','black-n','black-b','black-q'])new Image().src=art(k);
@@ -63,7 +65,29 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
 // a new player starts on the first lesson; a lab's own start (RQ_START) counts puzzles, as it always has
 let index=Math.min(window.RQ_START!=null?L+window.RQ_START:saved.at==null?0:ix(saved.at),shown()-1),p,state,count=0,selected=-1,gest=null,crowned=false,crownAt=-1,view='play',busy=false,eatTimer,taken='',ending=false,took=0,gave=0,history=[];
-const isBlack=t=>/^[nbrq]$/.test(t), movable=t=>t&&t!=='.'&&t!=='#'&&t!=='_'&&!isBlack(t);
+// black's pieces, the crimson king among them (engine.js isSentry): a tap on him is a look, never a pick (Marcos, 20 Dec:
+// "Red queen lesson 5 is broken. Nobody knows what to do": he was taken for one of yours, so the lesson never moved on)
+const isBlack=t=>/^[nbrqkp]$/.test(t), movable=t=>t&&t!=='.'&&t!=='#'&&t!=='_'&&!isBlack(t);
+// How to chess plays by chess's own rules (chess.js; Marcos, 21 Dec: "Yes new code for how to chess. No red square");
+// everything else by Red Queen's (engine.js). chessWon is the board a chess lesson was won on, once black has answered.
+let chessWon='';
+const moves=(b,q,f)=>q.chess?chessMoves(b,q,f):rqMoves(b,q,f);
+const apply=(b,f,t,q)=>q.chess?C.play(b,q,f,t):rqApply(b,f,t,q);
+const solved=(b,q)=>q.chess?C.mated(b,q)||b===chessWon:rqSolved(b,q);
+const stuck=(b,q)=>q.chess?false:rqStuck(b,q);
+const lost=b=>p?.chess?false:rqLost(b);
+const attackLines=(b,q)=>q.chess?C.lines(b,q):rqLines(b,q);
+// a piece's moves as it can make them, your king's safety aside (a king stepped into check is taken: chessAnswer);
+// castling only while neither the king nor his rook has moved in the lesson
+function chessMoves(b,q,f){
+ const out=C.pseudo(b,q,f);if(b[f]!=='K'||!q.castle)return out;
+ const moved=history.some(h=>q.castle.some(c=>h.state[c[0]]!=='K'||h.state[c[2]]!=='R'));
+ return moved?out.filter(t=>!q.castle.some(c=>c[0]===f&&c[1]===t)):out;
+}
+function chessNo(b,q,from,to){
+ if(b[from]!=='K')return null;const c=(q.castle||[]).find(c=>c[0]===from&&c[1]===to);if(!c)return null;
+ const why=C.castleWhy(b,q,from,to)||(history.some(h=>h.state[c[0]]!=='K'||h.state[c[2]]!=='R')?'moved':null);return why&&CASTLE[why];
+}
 const rows=()=>p.rows||p.n;
 // the files' letters: a to d, or e to h on castling's king's side (lessons.js)
 const files=()=>p.files||'abcd';
@@ -74,7 +98,7 @@ const files=()=>p.files||'abcd';
 // the same at the end of the puzzle's best line (levels.js worth, or played out here with black's answers and the blocks).
 const VAL={P:1,N:3,B:3,R:5,Q:9,'*':1,'@':1};
 // every pawn and red queen is a point, less the one you crown (a puzzle may start with up to three pawns)
-const haul=b=>{let v=-1;for(const t of b)if(VAL[t])v+=VAL[t];for(const t of p.start)if(isBlack(t))v+=VAL[t.toUpperCase()];for(const t of b)if(isBlack(t))v-=VAL[t.toUpperCase()];return v};
+const haul=b=>{let v=-1;for(const t of b)if(VAL[t])v+=VAL[t];for(const t of p.start)if(isBlack(t))v+=VAL[t.toUpperCase()]||0;for(const t of b)if(isBlack(t))v-=VAL[t.toUpperCase()]||0;return v};
 const could=()=>{if(p.worth!=null)return Math.max(p.worth,haul(state));let b=p.start;(p.line||[]).forEach(([f,t],k)=>{b=turn(b,f,t,p,k+1)});return Math.max(haul(b),haul(state))};
 // a puzzle with nothing to keep or win scores its material in full (it read 0 of 0 and capped a perfect run at 30%)
 const score=m=>{const c=could(),mat=c>0?haul(state)/c:1,quick=p.par/Math.max(m,p.par);return Math.max(1,Math.round(100*(.7*Math.min(1,mat)+.3*quick)))};
@@ -110,7 +134,9 @@ const CROWN_HINT=4;   // how many puzzles show the red mark on the far rail
 // the column the pawn is crowned in, on the puzzle's own line: the rail above that square is the one marked
 // (Marcos, 17 Dec: "just the bar above the block")
 // the tray a puzzle stands in: its pawns' pockets then the red square's (01, 021, 0231)
-const trayKey=q=>q.tray||[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').join('')+q.goal%q.n;
+// the crimson king's puzzles have no red square on the tray, it stands under him (board/*-k.webp: the ledge closed, its
+// plank bookmatched from 01's, the red pocket gone; Marcos, 20 Dec: "Red queen lesson 5 is broken. Nobody knows what to do")
+const trayKey=q=>q.tray||(q.king?'k':[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').join('')+q.goal%q.n);
 function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){if(f===h)h=t;if(h<q.n)return h%q.n}return -1}
 // How to play: the lesson's card (#lesson) under its label, one element whose words change in place as its frames go by
 // (lessons.js). lz is the lesson on the board: its frame (k), the black pieces looked at in it, where the frame began
@@ -139,9 +165,112 @@ function enter(k){
  lz.snap={state,count,took,gave,h:history.length};
 }
 function advance(){
- if(!lz||lz.done)return;
- while(lz.k<p.frames.length-1&&frame().want?.(state,{selected,looked:lz.looked}))enter(lz.k+1);
+ if(!lz||lz.done||lz.caught)return;
+ // a frame that only asks for a tap or a look is passed by a move made instead
+ const tapOnly=f=>Array.isArray(f.only)&&!f.only.length;
+ while(lz.k<p.frames.length-1&&(frame().want?.(state,{selected,looked:lz.looked})||tapOnly(frame())&&count>lz.snap.count))enter(lz.k+1);
  say();
+}
+// the mistake is punished by the board, not refused (Marcos, 20 Dec: "Review the learning lessons, they have to allow the
+// user to mess it up. There's the lesson."): a hero left where a black piece watches is taken by that piece, the card
+// says who watched which square, and the frame sets up again from where it began
+const MEN={b:['bishop','El alfil'],r:['rook','La torre'],n:['knight','El caballo'],q:['queen','La reina'],k:['king','El rey'],p:['pawn','El peón']};
+function punish(){
+ const lines=attackLines(state,p);
+ for(let h=0;h<state.length;h++){
+  const t=state[h];if(t!=='*'&&t!=='@'||!attacked(state,p,h))continue;
+  const line=lines.find(l=>l.squares.includes(h));if(!line)continue;
+  const f=line.from,b=state.slice(0,h)+state[f]+state.slice(h+1),nb=b.slice(0,f)+'.'+b.slice(f+1);
+  return {go:{b:nb,from:f,to:h,hero:true,quiet:false},by:state[f],at:f,on:h,hero:t};
+ }
+ return null;
+}
+// a lesson that can no longer be won ends there too (Marcos, 20 Dec, lesson 06, now 07: "What's stopping the Queen from eating
+// both pieces, if player does there's no fail, game feels stuck"): after each move the board is searched, your moves
+// only, black standing still as it does in a lesson and a hero never left watched; a move that leaves no way is played on,
+// and the board goes back to the last position that still had one (lz.good) once black punishes it or three moves on
+function winnable(b0,n0){
+ if(solved(b0,p))return true;
+ const seen=new Set([b0+'|'+(p.rise?n0:'')]);let level=[[b0,n0]];
+ for(let depth=0;depth<14&&level.length;depth++){
+  const next=[];
+  for(const [b,n] of level)for(let f=0;f<b.length;f++){
+   const t=b[f];if(t==='.'||isBlack(t)||t==='#'||t==='_')continue;
+   for(const to of moves(b,p,f)){
+    let nb=apply(b,f,to,p);if(solved(nb,p))return true;
+    if(p.rise)nb=rise(nb,p,n+1).b;if(lost(nb))continue;
+    let watched=false;for(let h=0;h<nb.length&&!watched;h++)if((nb[h]==='*'||nb[h]==='@')&&attacked(nb,p,h))watched=true;
+    if(watched)continue;
+    const key=nb+'|'+(p.rise?n+1:'');if(seen.has(key))continue;seen.add(key);
+    if(seen.size>40000)return true;   // too wide to judge: let it play on
+    next.push([nb,n+1]);
+   }
+  }
+  level=next;
+ }
+ return false;
+}
+// How to chess: black answers as the lesson has it (chess.js: 'eat' takes only what is worth taking, 'play' plays), then
+// the board is judged. Your king taken, a stalemate, or no way left to the win: the card says why, and the board goes
+// back to just before your move (Marcos, 20 Dec: "The board and the enemy pieces has to punish the mistake, not by
+// blocking usability"). The lesson's own win is judged here, once black has answered.
+const WMEN={K:['king','tu rey'],Q:['queen','tu reina'],R:['rook','tu torre'],B:['bishop','tu alfil'],N:['knight','tu caballo'],P:['pawn','tu peón']};
+// The board judges, never a rule (Marcos, 21 Dec: "05 has a hardware stop, let me keep going, bishop will eat me anyway"):
+// a move that loses the win is played on, and black punishes it when it can. lz.good is the last position the win could
+// still be forced from (an index into history). A miss goes back there: your king taken, a stalemate, a piece taken
+// that leaves no win, or three moves on from it with nothing to show.
+const BACK={en:'Back to before it went wrong.',es:'Volvemos a antes del error.'};
+function chessAnswer(){
+ if(C.status(state,p,'b')==='stalemate'){miss({en:`Stalemate: black has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: las negras no tienen jugada y no están en jaque. Tablas. ${BACK.es}`},lz.good);return}
+ const r=C.answer(state,p),by=r&&state[r.from];
+ const after=()=>{
+  const [en,es]=r?MEN[by]||['piece','La pieza']:[],from=r&&square(r.from,p),on=r&&square(r.to,p),w=r?.took&&WMEN[r.took];
+  if(C.kingLost(state,p)){miss({en:`The ${en} on ${from} takes your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} se come a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`},lz.good);return}
+  if(C.won(state,p)){chessWon=state;chessFinish();return}
+  // a mate in N is N moves, never one more (Marcos, 21 Dec: "Mate in 2 lesson 16 allowed me to mate in 3"): a mate
+  // lesson's win has no slack, and its last move given without mate goes back
+  if(p.mate&&count>=p.par){const n=[,'one','two','three'][p.par]||p.par,ne=[,'una','dos','tres'][p.par]||p.par;miss({en:`Mate in ${n} is ${n} moves, and that was the last one with no mate. ${BACK.en}`,es:`Mate en ${ne} son ${ne} jugadas, y esa fue la última sin mate. ${BACK.es}`},lz.good);return}
+  const can=C.forcible(state,p,p.mate?p.par-count:Math.max(1,p.par-count+2));
+  if(can)lz.good=history.length;
+  else if(w){miss({en:`The ${en} on ${from} takes your ${w[0]} on ${on}. ${BACK.en}`,es:`${es} de ${from} se come ${w[1]} en ${on}. ${BACK.es}`},lz.good);return}
+  else if(count-(history[lz.good]?.count??0)>=3){miss({en:`No way to win from here. ${BACK.en}`,es:`Desde acá no hay forma de ganar. ${BACK.es}`},lz.good);return}
+  busy=false;advance();
+  // black took something and the win is still there: the card says what was lost, then goes back to the lesson's words
+  if(w&&can){clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${from} takes your ${w[0]}. The win is still there.`,`${es} de ${from} se come ${w[1]}. Todavía se puede ganar.`),true);lz.noT=setTimeout(say,2600)}
+ };
+ const wait=C.inCheck(state,p,'b')?checkShow(state)+(reduce.matches?0:200):420;
+ // a king is never taken, he is laid down (Marcos, 21 Dec: "Be it my king or the opponent, king lost is dropped down on
+ // the board like usual checkmates in pro games"): the line onto him runs red, the piece leans at him, he tips over
+ if(r&&r.took==='K'){kingDown(r);return}
+ if(r){busy=true;eatTimer=setTimeout(()=>eat({b:r.b,from:r.from,to:r.to,hero:r.took==='K',quiet:!r.took},after),reduce.matches?0:wait)}else after();
+}
+function kingDown(r){
+ busy=true;const b0=state,K=r.to,[en,es]=MEN[state[r.from]]||['piece','La pieza'],from=square(r.from,p);
+ rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(b0,p,'w'))t=runLine(b0,l,t);
+ warned.timers.push(setTimeout(()=>{if(state!==b0)return;lean(r.from,K,'hint');fallen={state:b0,i:K};const c=board.children[K];if(c){c.classList.add(reduce.matches?'fallen':'resign');snd.resign()}},t+(reduce.matches?0:160)));
+ eatTimer=setTimeout(()=>miss({en:`The ${en} on ${from} has your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} tiene a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`},lz.good,true),t+(reduce.matches?0:1500));
+}
+// a move black punishes: the card says why, then the board goes back to just before it, or to history[to]
+function miss(m,to=history.length-1,quiet=false){
+ busy=true;lz.caught=true;
+ eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(m.en,m.es),true);haptic([10,50,18]);if(!quiet)snd.resign();
+  eatTimer=setTimeout(()=>{lz.caught=false;const i=Math.max(0,Math.min(to,history.length-1)),h=history[i];history=history.slice(0,i);
+   if(h){state=h.state;count=h.count;took=h.took;gave=h.gave;if(h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set()}}
+   lz.good=Math.min(lz.good,history.length);
+   selected=-1;taken='';crowned=false;chessWon='';busy=false;render();say();gather()},reduce.matches?1600:3000)},reduce.matches?0:300);
+}
+// a chess lesson won once black has answered (a mate is won as it is given, in attempt)
+function chessFinish(){
+ saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;lz.done=true;say();keep();
+ if(log.active())log.end('won',{stars:3,moves:count,taken:took,lost:gave,par:p.par});
+ render();celebrate();resultTimer=setTimeout(showResult,reduce.matches?0:1900);
+}
+function caught(pun){
+ const [en,es]=MEN[pun.by]||['piece','La pieza'],sq=square(pun.at,p),on=square(pun.on,p);
+ const who=pun.hero==='@'?['red queen','tu reina roja']:p.hero==='N'?['knight','tu caballo']:['pawn','tu peón'];
+ clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${sq} watched ${on}: it takes your ${who[0]}.`,`${es} de ${sq} vigilaba ${on}: se come ${who[1]}.`),true);
+ haptic([10,50,18]);snd.resign();
+ eatTimer=setTimeout(()=>{lz.caught=false;reload(true)},reduce.matches?1400:2400);
 }
 // a frame's scripted answer, as black would play it: only if it is still a move black has
 function scripted([f,to]){
@@ -151,7 +280,7 @@ function scripted([f,to]){
 }
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
+ clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1};taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -163,7 +292,11 @@ function open(i){
  defend(i);
  $('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
  render();
- if(holdGather)busy=true;else if(window.__rqIn)gather();else{busy=true;document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
+ // a board whose pieces gather later is laid out bare until they do: the 3D canvas draws each piece where the page has
+ // it, and the board's fade during the flight hides the page's copy but not the canvas's, so a piece at rest for the
+ // frame or two before its gathering showed there and then vanished to fly in (Marcos, 20 Dec: "There's a small glitch
+ // in the pawn when it starts puzzle 01"). gather lifts it as the pieces set off.
+ if(holdGather){busy=true;board.parentElement.classList.add('bare')}else if(window.__rqIn)gather();else{busy=true;board.parentElement.classList.add('bare');document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
 }
 function tally(){
  const done=solved(state,p);
@@ -204,20 +337,25 @@ function feel(){
 function render(){
  feel();
  const done=solved(state,p), options=selected<0||done?[]:moves(state,p,selected);
+ // where to go next, on the boards that show the way (crown-hint): the red on the far rail flashes while the hero is a pawn,
+ // and once she is the red queen the red square flashes instead (Marcos, 20 Dec: "The first pawn puzzle end of the line
+ // flashes redder, once we have a red queen the red square flashes so it becomes clear that's the way to go")
+ {const sh=board.parentElement,hint=sh.classList.contains('crown-hint')&&!p.king&&!done,q=state.includes('@');
+  sh.classList.toggle('to-crown',hint&&!q&&state.includes('*'));sh.classList.toggle('to-goal',hint&&q)}
  board.innerHTML=[...state].map((t,i)=>{
   if(t==='_')return '<span class="cell off" aria-hidden="true"></span>';
-  const goal=i===p.goal, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
+  const goal=p.king?t==='k':i===p.goal, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
   // each square wears its name small in the lower-right corner, as a chess board does (Marcos, 17 Dec: "a small A1 in
   // the lower right corner like a chess board"); under the pieces, in the other square colour, drawn into the tray's tilt
   const cls=['cell'];
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
-  if(wall)cls.push('wall');if(goal)cls.push('goal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
+  if(wall)cls.push('wall');if(goal)cls.push('goal');if(fallen.state===state&&fallen.i===i)cls.push('fallen');if(goal&&p.king)cls.push('kgoal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
   if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');if(!lz){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
   const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
   const label=t==='.'?'empty':wall?'block':(t==='*'?(p.hero==='P'?'your pawn':'your red knight'):t==='@'?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen',K:'king'})[kind.toUpperCase()]);
-  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}" aria-label="${files().toUpperCase()[i%p.n]}${rows()-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
-   +(wall?'':`<span class="coord${(i%p.n+Math.floor(i/p.n))%2?' on-dark':''}" aria-hidden="true">${files()[i%p.n]}${rows()-Math.floor(i/p.n)}</span>`)
+  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}" aria-label="${files().toUpperCase()[i%p.n]}${(p.ranks||rows())-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
+   +(wall?'':`<span class="coord${(i%p.n+Math.floor(i/p.n))%2?' on-dark':''}" aria-hidden="true">${files()[i%p.n]}${(p.ranks||rows())-Math.floor(i/p.n)}</span>`)
    +(up?'<span class="slot" aria-hidden="true"></span>':'')
    +(wall?'<span class="shade block"></span><span class="figure block"><i class="ft"></i><i class="tp"></i></span>':'')
    +(key?`<span class="shade"><img src="shadows/${key}.webp" alt="" draggable="false" onerror="this.parentNode.remove()"></span><span class="figure"><img src="${art(key)}" alt="" draggable="false"><i class="ft"></i><i class="tp"></i></span>`:'')
@@ -225,8 +363,67 @@ function render(){
  }).join('');
  const at=crowned?crownAt:-1;crowned=false;
  for(const r of [...rides]){bind(r);if(!r.els.length)rides.delete(r)}
+ if(warned.state===state)for(const q of warned.lit)board.children[q]?.classList.add('threatened');
  tally();
  if(at>=0)promote(at);
+}
+// a lesson that warns shows black's watch by itself once its board has settled, never asking for a tap on the black
+// piece (Marcos, 20 Dec: "03 don't make me press the opposing rook, is not intuitive; have it marking the red threats at
+// the beginning ... but once the puzzle settles fire one growing threat line after the other not at the same time"):
+// one line at a time, piece by piece, each growing out of its piece a square at a time. The marks stay on the board
+// until it changes: a tap that only picks a piece keeps them.
+const warned={state:null,lit:new Set(),timers:[]};
+// a fresh set of marks for the board b0; the old ones go
+function rewarn(b0){for(const t of warned.timers)clearTimeout(t);warned.timers=[];warned.lit=new Set();warned.state=b0}
+// a mark at t ms, kept while the board is still b0: the watcher's square pulses, or a square turns red, growing in
+function mark(b0,q,cls,t){
+ warned.timers.push(setTimeout(()=>{if(state!==b0)return;const c=board.children[q];if(!c)return;
+  if(cls==='watcher'){c.classList.remove('watcher');void c.offsetWidth;c.classList.add('watcher');setTimeout(()=>c.classList.remove('watcher'),700)}
+  else{warned.lit.add(q);c.classList.add('threatened','grow')}},t));
+}
+// one line from its piece, from t: the piece's square pulses, then the line runs out of it a square at a time; the time
+// it is down by
+function runLine(b0,line,t){
+ const step=reduce.matches?0:130,src=reduce.matches?0:260;
+ mark(b0,line.from,'watcher',t);line.squares.forEach((q,k)=>mark(b0,q,'grow',t+src+k*step));
+ return t+(reduce.matches?0:src+line.squares.length*step+380);
+}
+function settled(){
+ rewarn(null);
+ if(!lz||history.length||lz.k)return;
+ // How to chess: a king of yours in check as the lesson starts shows the check, its line growing out to him
+ if(p.chess){const ls=C.checkLines(state,p,'w');if(ls.length){warned.state=state;let at=reduce.matches?0:260;for(const l of ls)at=runLine(state,l,at)}return}
+ if(!p.warn)return;
+ // each line on its own, so it reads where it comes from (Marcos, 20 Dec: "the diagonal lines specially the one in
+ // black a square is not clear where is coming from, cascade more independently"): its piece's square pulses first,
+ // then the line runs out of it a square at a time, and only once it is down does the next one start
+ warned.state=state;let at=reduce.matches?0:260;
+ for(const line of attackLines(state,p))at=runLine(state,line,at);
+}
+// Check and checkmate, shown (Marcos, 21 Dec: "when rook goes to back rank it draws the cascade red square line of threat,
+// black king tries to go to the squares guarded by our king and they become red threat as our king hints to go forward,
+// black king retreats and then falls down as when kings get mated"). A check runs the checking piece's line out to the
+// king before black answers; a mate then has the king try each square round him: he leans toward it, it turns red and
+// the piece that watches it leans toward it too; back on his square he tips over, as a king laid down. checkShow returns
+// the ms its line takes.
+function checkShow(b0){rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(b0,p,'b'))t=runLine(b0,l,t);return t}
+let fallen={state:null,i:-1};
+function lean(i,to,cls){
+ const c=board.children[i],v=board.children[to];if(!c||!v||reduce.matches)return;
+ c.style.setProperty('--tx',v.offsetLeft-c.offsetLeft+'px');c.style.setProperty('--ty',v.offsetTop-c.offsetTop+'px');
+ c.classList.remove(cls);void c.offsetWidth;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),cls==='try'?620:520);
+}
+function mateShow(done){
+ const b0=state,K=b0.indexOf('k');if(K<0){done();return}
+ let t=checkShow(b0);
+ const at=(ms,f)=>warned.timers.push(setTimeout(()=>{if(state===b0)f()},ms));
+ if(!reduce.matches)for(const e of C.escapes(b0,p,'b')){
+  at(t,()=>lean(K,e.to,'try'));
+  at(t+200,()=>{mark(b0,e.to,'grow',0);for(const g of e.by)lean(g,e.to,'hint')});
+  t+=640;
+ }
+ at(t+(reduce.matches?0:120),()=>{fallen={state:b0,i:K};const c=board.children[K];if(c){c.classList.add(reduce.matches?'fallen':'resign');snd.resign()}});
+ at(t+(reduce.matches?0:1250),done);
 }
 // the pawn that reaches the far edge floats up, spins faster and faster, tilted like a top, into a blur, and comes out of
 // it the red queen: one piece, its picture swapped at the height of the spin (Marcos, 16 Dec: "float shake him into a red
@@ -263,27 +460,30 @@ function promote(i){
 const CELEBRATE=1400;
 function celebrate(){
  snd.fanfare();
- const fl=$('flood'),g=p.goal,n=p.n,R=rows(),gr=Math.floor(g/n),gc=g%n;
+ const fl=$('flood'),g=p.chess?(lastAct?lastAct[1]:0):p.goal,n=p.n,R=rows(),gr=Math.floor(g/n),gc=g%n;
  fl.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;fl.style.gridTemplateRows=`repeat(${R},minmax(0,1fr))`;
  fl.innerHTML=Array.from({length:n*R},(_,i)=>{const d=Math.max(Math.abs(Math.floor(i/n)-gr),Math.abs(i%n-gc));
   const dr=Math.floor(i/n)-gr,dc=i%n-gc,sw=((Math.atan2(dr,dc)/(2*Math.PI))%1+1)%1;
   const fd=i===g?0:Math.round(180+(d-1)*240+160*sw);   // scene3d's shader: a ring every 240 ms, its squares around it in 160board.children[i]?.style.setProperty('--fd',`${fd}ms`);
-  return `<i class="${i===g?'g':''}" style="--fd:${fd}ms"></i>`}).join('');
+  return `<i class="${i===g&&!p.chess?'g':''}" style="--fd:${fd}ms"></i>`}).join('');
  // the 3D tray's own red renders flap in from this moment, ring by ring out from the red square
  Object.assign(fl.dataset,{t0:performance.now()-(reduce.matches?5e3:0),gc,gr});
+ // How to chess has no red square: the red only cascades out from the last move, no square lights up and nothing hops
+ // (Marcos, 21 Dec: "No shining square on how to chess, red just cascades")
+ fl.classList.toggle('plain',!!p.chess);
  fl.classList.add('on');board.parentElement.classList.add('flooded');
- if(reduce.matches)return;
+ if(reduce.matches||p.chess)return;
  const go=()=>{const c=board.children[g];if(!c||c.classList.contains('landing-piece')){requestAnimationFrame(go);return}
   c.classList.add('celebrate');setTimeout(()=>c.classList.remove('celebrate'),CELEBRATE)};
  setTimeout(go,220);
 }
-function unflood(){const fl=$('flood');fl.classList.remove('on','leave');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
+function unflood(){const fl=$('flood');fl.classList.remove('on','leave','plain');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
 function attempt(from,to){
  // a king refused in a lesson says why: a castle the rules don't allow, or a step onto a watched square
- if(busy||solved(state,p)||!moves(state,p,from).includes(to)){const why=lz&&!busy&&kingNo(state,p,from,to);selected=-1;render();if(why)refuse(why);return false}
- // a lesson's frame may allow only some moves, or keep your hero off watched squares: any other is turned down in the
- // card's words
- if(lz){const no=refusal(frame(),state,p,from,to);if(no){selected=-1;render();refuse(no);return false}}
+ if(busy||solved(state,p)||!moves(state,p,from).includes(to)){const why=lz&&!busy&&(p.chess?chessNo(state,p,from,to):kingNo(state,p,from,to));selected=-1;render();if(why)refuse(why);return false}
+ // a lesson turns no legal move down (Marcos, 20 Dec: "allow the user to fail by trying to move the pawn if they
+ // decide ... The board and the enemy pieces has to punish the mistake, not by blocking usability"): whatever you play
+ // is played, and a hero left on a watched square is taken (punish, below)
  clearTimeout(evaTimer);evaText='';
  if(!log.active())log.begin(index+1,state);
  history.push({state,count,took,gave,lz:lz&&{k:lz.k,snap:lz.snap}});
@@ -300,12 +500,37 @@ function attempt(from,to){
   else{if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
   log.turn({n:count,you:yours,board:state});
   log.end('won',{stars:st,moves:count,taken:took,lost:gave,par:p.par,best:{take:p.take,lose:p.lose}});
+  // a mate in How to chess is shown first (mateShow), the card saying what it is; then the red
+  if(p.chess){busy=true;clearTimeout(lz.noT);sayIt(tt('Check, and every square round the king is watched: checkmate.','Jaque, y todas las casillas alrededor del rey están vigiladas: jaque mate.'));
+   setTimeout(()=>mateShow(()=>{busy=false;say();render();celebrate();resultTimer=setTimeout(showResult,reduce.matches?0:1900)}),0)}
+  else{
   // the card rises once the queen has settled on the red square
   celebrate();
-  resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);
+  resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);}
  }else{
   // in a lesson black stays still, unless the frame scripts its answer
-  const answer=lz?()=>{const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
+  const answer=lz?()=>{if(p.chess){chessAnswer();return}const pun=punish();if(pun){busy=true;lz.caught=true;eatTimer=setTimeout(()=>eat(pun.go,()=>caught(pun)),reduce.matches?0:crowned?PROMOTE+320:420);return}
+   // a move that loses the win is played on, as in How to chess (Marcos, 21 Dec: "2. Yea", to How to Red Queen playing on
+   // after a losing move instead of stopping dead): the board goes back to lz.good, the last position the win could still
+   // be forced from, once black has punished it (took) or three moves on show nothing
+   const dead=took=>{if(winnable(state,count)){lz.good=history.length;return false}
+    if(!took&&count-(history[lz.good]?.count??0)<3)return false;
+    const why=(typeof p.dead==='function'?p.dead(state):p.dead)||{en:`No way to win from here. ${BACK.en}`,es:`Desde acá no hay forma de ganar. ${BACK.es}`};
+    miss(why,lz.good);return true};
+   // a reacting lesson (07, the queen): black answers every move as it does in a puzzle, and the board is judged after
+   if(p.react){const r=reply(state,p),go=r&&!r.none?r:null,after=()=>{if(!dead(go&&!go.quiet)){busy=false;advance()}};
+    if(go){busy=true;eatTimer=setTimeout(()=>eat(go,after),reduce.matches?0:crowned?PROMOTE+320:420)}else after();return}
+   // on a board where black stands, it still takes a piece of yours left where it wins something (lessons.js eats), and
+   // the board judges what is left (Marcos, 21 Dec: "passive blacks that react only if they can eat")
+   const ate=!frame().black&&eats(state,p);
+   if(ate){const [en,es]=MEN[state[ate.from]]||['piece','La pieza'],w=WMEN[ate.took],from=square(ate.from,p),on=square(ate.to,p);busy=true;lz.caught=true;
+    // black takes it and the board judges: the win still there, play on; gone, back to before it went wrong
+    eatTimer=setTimeout(()=>eat({b:ate.b,from:ate.from,to:ate.to,hero:false,quiet:false},()=>{
+     if(winnable(state,count)){lz.good=history.length;lz.caught=false;busy=false;advance();clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${from} takes your ${w[0]}. The win is still there.`,`${es} de ${from} se come ${w[1]}. Todavía se puede ganar.`),true);lz.noT=setTimeout(say,2600);return}
+     miss({en:`The ${en} on ${from} takes your ${w[0]} on ${on}: a piece left where black can take it is lost. ${BACK.en}`,es:`${es} de ${from} se come ${w[1]} en ${on}: una pieza que dejás donde la pueden comer se pierde. ${BACK.es}`},lz.good)}),reduce.matches?0:crowned?PROMOTE+320:420);return}
+   // a frame still to answer with black's scripted move is judged only once it has been played: the search keeps black still
+   if(!p.frames.slice(lz.k).some(f=>f.black)&&dead(false))return;
+   const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
    log.turn({n:count,you:yours,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:wait?120:crowned?PROMOTE+320:330)}else if(wait){busy=false;render();deadEnd()}};
   const wait=!ready();
@@ -326,7 +551,7 @@ function eat(r,then){
  if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25)}
  snd.brush(ms/1000);snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1);
  // a quiet move is a threat: once it lands, its line to your piece lights up
- eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
+ eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz&&!then)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
 }
 // the taken piece leaves its square as a copy in a layer of its own over the board, so the board can redraw under it
 function lift(i){
@@ -368,13 +593,14 @@ function deadEnd(){
  if(c)c.classList.add('resign');
  eatTimer=setTimeout(reload,reduce.matches?400:c?1500:taken[1]==='k'?1400:500);
 }
-function reload(){
- if(gest)cancelDrag(false);unflood();
+function reload(frame=false){
+ if(gest)cancelDrag(false);unflood();chessWon='';
  clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');
- // a lesson resets only the frame it is on; a lesson learnt starts over from its first
- const s=lz&&!lz.done&&lz.snap;
- if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set()}
- else{state=p.start;count=0;took=gave=0;history=[];if(lz){lz.done=false;enter(0)}}
+ // your reset takes a lesson back to its first step (Marcos, 20 Dec: "Resetting the lesson 08 doesn't go back to the
+ // first step, it leaves the knight out"); only a piece black took sets up again the frame it was taken on
+ const s=frame&&lz&&!lz.done&&lz.snap;
+ if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set();lz.good=Math.min(lz.good,s.h)}
+ else{state=p.start;count=0;took=gave=0;history=[];if(lz){lz.done=false;lz.good=0;enter(0)}}
  selected=-1;crowned=false;taken='';ending=false;
  render();say();
  gather();
@@ -383,7 +609,7 @@ function reload(){
 // once the loading screen lifts (Marcos, 17 Dec: "pieces come from outside to form the puzzle once it starts")
 function gather(after=0){
  snd.gather();
- if(reduce.matches){busy=false;return}
+ if(reduce.matches){board.parentElement.classList.remove('bare');busy=false;settled();return}
  busy=true;
  const bw=board.offsetWidth,bh=board.offsetHeight;let k=0;
  for(const c of board.children){
@@ -394,7 +620,8 @@ function gather(after=0){
   c.style.setProperty('--ad',after+k++*55+'ms');c.style.setProperty('--as',(k%2?1:-1)*7+'deg');
   c.classList.add('arrive');
  }
- eatTimer=setTimeout(()=>{for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');busy=false;tally()},after+1100+k*55);
+ board.parentElement.classList.remove('bare');
+ eatTimer=setTimeout(()=>{for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');busy=false;tally();settled()},after+1100+k*55);
 }
 function tap(i){
  if(busy||solved(state,p))return;
@@ -422,7 +649,7 @@ function drag(g,x,y){
  const v=Math.max(-14,Math.min(14,(x-(g.lastX??x))*1.2));g.bank=(g.bank||0)*.62+v*.38;g.lastX=x;
  place(g,x,fy,g.bank);{const n=performance.now();if(g.lt)snd.slide(Math.hypot(x-(g.lx??x),y-(g.ly??y))/Math.max(8,n-g.lt),Math.sign((g.ly??y)-y));g.lt=n}g.lx=x;g.ly=y;g.lift=lift;
  const face=g.bank>3.7?'right':g.bank<-3.7?'left':'front';
- if(g.face!==face&&!g.key.startsWith('black')){g.face=face;g.el.querySelector('img').src=art(g.key,face)}
+ if(g.face!==face&&SIDES.test(g.key)){g.face=face;g.el.querySelector('img').src=art(g.key,face)}
  marks();board.children[g.from]?.classList.add('lift-origin');
  // a push that has given rides the finger: back along it and the crew comes back with you; far enough back, off to the
  // side or on to another square, it lets go. One still straining lets go as soon as the finger leaves its square.
@@ -787,7 +1014,10 @@ function fly(toHome,i){
  clearTimeout(eatTimer);for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');
  if(toHome)shelf();
  home.hidden=false;play.hidden=false;home.classList.remove('out');play.classList.remove('out');
- const tile=(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile.querySelector('.mini');
+ const tile=(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile?.querySelector('.mini');
+ // no tile to fly from or to (the box drawn again under a flight already on its way, a tap on it mid-flight): the page
+ // just changes, as with reduced motion
+ if(!tile){if(toHome)show('home');else{if(i!==index)open(i);show('play')}return}
  if(toHome){const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
   if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top}
  // out of its tile a puzzle always starts from its beginning: nothing of a game left half way, or won, is kept (Marcos,
@@ -882,7 +1112,10 @@ $('homeKey').onclick=()=>{if(rs.classList.contains('flying'))return;if(view==='h
 // reset (Marcos, 17 Dec): always a slide to confirm ("Reset requires slide always, even when going back to the menu");
 // at the start, where there is nothing to reset, the slide goes back a puzzle (the menu from the first). A keyboard press, or Repeat on the win card, acts straight away.
 function atStart(){return !history.length&&!count&&!ending}
-function back(){if(index>0)open(index-1);else fly(true,index)}
+// back to the previous puzzle is Next turned round (Marcos, 20 Dec: "slide to reset into the previous puzzle it should do the
+// same thing but inverted"): the board is pushed off to the right, the one before comes in from the left, and its pieces
+// pop up from the bottom row, left to right
+function back(){if(index>0){if(!leaving){const to=index-1;leave(()=>open(to),true,-1,0)}}else fly(true,index)}
 $('reset').onclick=e=>{if(view!=='play'||ending)return;if($('bar').classList.contains('open')){snd.key('close');return reload()}if(e.detail===0)atStart()?back():reload()};
 {
  // Adelante's SolicitarSlider, in plain DOM: the key stretches (width = 48 + pull) and never past the well: pulled on,
@@ -969,14 +1202,55 @@ $('eva').onclick=async()=>{
  render();board.children[f]?.classList.add('hint-from');board.children[to]?.classList.add('hint-to');busy=true;
  evaTimer=setTimeout(()=>{busy=false;board.querySelectorAll('.hint-from,.hint-to').forEach(c=>c.classList.remove('hint-from','hint-to'));if(state===at&&index===puzzle)attempt(f,to);evaText='';tally()},reduce.matches?0:420);
 };
-$('next').onclick=()=>{snd.key('open');if(lz&&index===lastDS){toDuel();return}open((index+1)%shown())};
+// Next answers the finger (Marcos, 20 Dec: "I like the glare but it doesn't happen on touch, let's spring shrink and back
+// to its size on release with the glare"): pressed, the key shrinks on a spring; let go, it springs back past its size
+// and a light runs across inside it, on a real element of its own (the glint) driven by the Web Animations API, so no
+// class or pseudo-element has to restart on a touch. A key pressed from the keyboard gets the release on its click.
+const nextKey=$('next'),glint=document.createElement('i');glint.className='glint';glint.setAttribute('aria-hidden','true');nextKey.append(glint);
+let pressAnim=null;
+const press=()=>{pressAnim?.cancel();pressAnim=nextKey.animate([{transform:'scale(1)'},{transform:'scale(.9)'}],{duration:140,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'})};
+const release=()=>{if(!pressAnim)return;pressAnim.cancel();pressAnim=null;
+ nextKey.animate([{transform:'scale(.9)'},{transform:'scale(1.045)',offset:.45},{transform:'scale(.992)',offset:.75},{transform:'scale(1)'}],{duration:480,easing:'ease-out'})};
+const glare=()=>{
+ nextKey.animate([{boxShadow:'inset 0 0 0 0 rgba(255,255,255,0)'},{boxShadow:'inset 0 0 14px 2px rgba(255,255,255,.28)',offset:.25},{boxShadow:'inset 0 0 0 0 rgba(255,255,255,0)'}],{duration:600,easing:'ease-out'});
+ if(!reduce.matches)glint.animate([{transform:'translateX(-120%)',opacity:1},{transform:'translateX(120%)',opacity:1,offset:.85},{transform:'translateX(120%)',opacity:0}],{duration:600,easing:'cubic-bezier(.25,.6,.35,1)'})};
+nextKey.addEventListener('pointerdown',press);
+for(const ev of ['pointerup','pointercancel','pointerleave'])nextKey.addEventListener(ev,release);
+// the next lesson comes in as the next page of a strip (Marcos, 20 Dec: "push the board to the left and bring from the
+// right the new board soon after we pop the pieces in"): the glare is seen, the board is pushed off to the left, the new
+// one comes in from the right on a spring with its squares bare, and as it lands its pieces pop up into place, row by
+// row from the top, right to left in a row (upr). One board, carried round: it leaves by one edge and comes back by the
+// other holding the next lesson. A press while it moves does nothing.
+const shell=board.parentElement;
+let leaving=false;
+function leave(then,next=true,dir=1,wait=140){
+ leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
+ const land=()=>{leaving=false;$('lesson').classList.remove('out')};
+ if(reduce.matches){setTimeout(()=>{land();then()},260);return}
+ const W=innerWidth*dir;
+ const out=shell.animate([{transform:'translateX(0)'},{transform:`translateX(${-W}px)`}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
+ out.onfinish=()=>{
+  if(!next){then();out.cancel();land();return}
+  shell.classList.add('bare');holdGather=true;then();holdGather=false;
+  shell.animate([{transform:`translateX(${W}px)`},{transform:'translateX(0)'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});out.cancel();
+  setTimeout(()=>{land();pop(dir)},340);
+ };
+}
+function pop(dir=1){
+ shell.classList.remove('bare');snd.gather();
+ const cs=[...board.children].map((c,i)=>[c,i]).filter(([c])=>c.querySelector('.figure')&&!c.classList.contains('wall'))
+  .sort((x,y)=>(Math.floor(x[1]/p.n)-Math.floor(y[1]/p.n)||y[1]-x[1])*dir).map(([c])=>c);
+ cs.forEach((c,k)=>{c.style.setProperty('--pd',Math.min(k,6)*55+'ms');c.classList.add('pop')});
+ setTimeout(()=>{for(const c of cs)c.classList.remove('pop');busy=false;tally();settled()},Math.min(cs.length,7)*55+520);
+}
+$('next').onclick=()=>{if(leaving)return;glare();snd.key('open');if(lz&&index===lastDS){leave(toDuel,false);return}const to=(index+1)%shown();leave(()=>open(to))};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
 // back one move: yours and black's answer to it (Marcos, 17 Dec). In a lesson too (Marcos, 20 Dec: "How to should be
 // able to go back"): the frame the move was played in comes back with it, its words and where its reset goes, and a
 // scripted answer goes back with the move that called it; at a lesson's start, back is the slide's, as in the puzzles
 $('undo').onclick=()=>{
  if(view!=='play'||busy||ending||!history.length||solved(state,p))return;snd.undo();
- const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;
+ const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;if(lz)lz.good=Math.min(lz.good,history.length);
  if(lz&&h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set();lz.done=false;say()}
  log.turn({n:count+1,undo:true,board:state});render();
 };

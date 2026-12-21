@@ -44,6 +44,8 @@ const tl = new THREE.TextureLoader(), tex = (n, srgb) => {const t = tl.load(`tex
 const box = new THREE.MeshPhysicalMaterial({map: tex('white_maple_veneer-diff', true), normalMap: tex('white_maple_veneer-nor_gl'), roughnessMap: tex('white_maple_veneer-rough'),
   color: new THREE.Color(.93, .76, .5), roughness: .48, normalScale: new THREE.Vector2(.3, .3), clearcoat: .7, clearcoatRoughness: .22,
   sheen: .15, sheenRoughness: .6, sheenColor: new THREE.Color(1, .92, .8), envMapIntensity: .4, specularIntensity: .6});
+// the game's baize under a fitted piece's foot
+const felt = new THREE.MeshPhysicalMaterial({color: new THREE.Color(.03, .085, .025), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)});
 function turnedUV(geo, k = .9) {
   const p = geo.attributes.position, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) {const x = p.getX(i), y = p.getY(i), z = p.getZ(i); uv[i * 2] = y * k; uv[i * 2 + 1] = (Math.atan2(x, z) / (2 * Math.PI) + .5) * 1.4}
@@ -61,13 +63,23 @@ async function stand(buf, turn = 0) {
   const g = new THREE.Group(), meshes = []; s.traverse(o => {if (o.isMesh) meshes.push(o)});
   for (const o of meshes) {
     const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); if (!geo.attributes.normal) geo.computeVertexNormals(); turnedUV(geo);
-    const m = new THREE.Mesh(geo, box); m.castShadow = m.receiveShadow = true; g.add(m);
+    const m = new THREE.Mesh(geo, o.material?.name === 'Felt' ? felt : box); m.castShadow = m.receiveShadow = true; g.add(m);
   }
   return g;
 }
 const models = {carved: stand(b64(assets.files['models/piece-n.glb']))};
 if (extra.woven) models.woven = stand(b64(extra.woven), (extra.turn || 0) * Math.PI / 180);
 else document.querySelector('[data-view="woven"]').disabled = true;
+// knights fitted on their turned foot, given by name (21 Dec): a key each in place of Carved and Woven, the first shown first
+const given = extra.pieces || [];
+if (given.length) {
+  const bar = document.querySelector('.bar'), at = bar.querySelector('[data-view="photos"]');
+  bar.querySelectorAll('[data-view="carved"], [data-view="woven"]').forEach(b => b.remove());
+  for (const [name, glb] of given) {
+    const key = 'p:' + name; models[key] = stand(b64(glb));
+    at.insertAdjacentHTML('beforebegin', `<button data-view="${key}" aria-pressed="false">${name}</button>`);
+  }
+}
 
 // the photographs: the one the knight was traced from and the sides woven from it
 const strip = frame.querySelector('.photos');
@@ -85,7 +97,7 @@ frame.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', (
 const spin = frame.querySelector('[data-spin]');
 spin.addEventListener('click', () => {orbit.autoRotate = !orbit.autoRotate; spin.setAttribute('aria-pressed', orbit.autoRotate)});
 canvas.addEventListener('pointerdown', () => {orbit.autoRotate = false; spin.setAttribute('aria-pressed', false)});
-show(extra.woven ? 'woven' : 'carved');   // the lab opens on what it was built to show
+show(given.length ? 'p:' + given[0][0] : extra.woven ? 'woven' : 'carved');   // the lab opens on what it was built to show
 
 function size() {const w = stage.clientWidth, h = stage.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(stage); size();
