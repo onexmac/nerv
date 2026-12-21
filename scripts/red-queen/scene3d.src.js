@@ -1413,8 +1413,10 @@ function studioTick(now, dt) {
   BU.mk2.value[RED[1] * 4 + RED[0]].set(0, beat * redA, redA, 0);
   BU.mk.value[LIT[1] * 4 + LIT[0]].set(litA, 0, 0, 0);
   if (Math.abs(redA - (studio.red ? 1 : 0)) > .003 || Math.abs(litA - (studio.lit ? 1 : 0)) > .003 || studio.red) moving = true;
-  if (!moving && sDirty <= 0) return;
-  sDirty = Math.max(0, sDirty - 1);
+  // the frame after the last move is drawn too: a piece that has just gone leaves no shadow or reflection behind
+  if (moving) sDirty = 2;
+  if (sDirty <= 0) return;
+  sDirty--;
   studioDraw();
 }
 function studioDraw() {
