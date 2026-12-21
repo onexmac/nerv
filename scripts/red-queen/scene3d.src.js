@@ -1159,7 +1159,12 @@ function physRun(H, all, boxes, dt) {
     // its head; and no turned piece is weighted dead on its axis (the lead in its foot sits a hair off), so lying it has
     // a heavy side, rolls back toward it and sways, some falls more than others (Marcos, 21 Dec: "Usually when a real
     // player makes his king fall it rolls a little, sometimes it sways in its roll")
-    const tw = (Math.random() < .5 ? -1 : 1) * (.35 + Math.random() * .45), oa = Math.random() * 2 * Math.PI, off = .027 * sh.B.rings[0][1];
+    // most falls a short roll, some a longer one, now and then a long one (Marcos, 21 Dec: "Sometimes when it rolls the
+    // king could roll a bit more it always is too little, it's ok, but not always"): six in ten twist .35 to .8, three
+    // in ten .8 to 1.2, one in ten 1.2 to 1.5 (the king, in fall.mjs: about 110°, 140° and 290° round at the middle,
+    // the longest some 390°, still inside 4 s and within about three squares)
+    const tr = Math.random(), tb = tr < .6 ? [.35, .45] : tr < .9 ? [.8, .4] : [1.2, .3];
+    const tw = (Math.random() < .5 ? -1 : 1) * (tb[0] + Math.random() * tb[1]), oa = Math.random() * 2 * Math.PI, off = .027 * sh.B.rings[0][1];
     const B = {...sh.B, com: [sh.B.com[0] + off * Math.cos(oa), sh.B.com[1], sh.B.com[2] + off * Math.sin(oa)]};
     const b = W.drop(B, [at.x, at.y, at.z], q, [p.fall.d.x, 0, p.fall.d.z], tw); P.bodies.set(p, b);
     if (p.fall.now) for (let t = 0; t < 4 && !b.still; t += 1 / 240) W.step(1 / 240);
