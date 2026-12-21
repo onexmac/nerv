@@ -352,7 +352,9 @@ def knight(path, m):
     foot_ = [v.co for v in b.verts if v.co.z < z0 + 12 * k]
     y0 = (min(c.y for c in foot_) + max(c.y for c in foot_)) / 2
     x0 = (min(c.x for c in foot_) + max(c.x for c in foot_)) / 2
-    for v in b.verts: v.co = Vector(((v.co.x - x0) / k, (v.co.y - y0) / k, (v.co.z - z0) / k))
+    # muzzle toward -y as the turn below expects; a weave that drew it toward +y (RS_KNIGHT_MUZZLE) turned half round
+    t = -1 if os.environ.get('RS_KNIGHT_MUZZLE', '-y') == '+y' else 1
+    for v in b.verts: v.co = Vector((t * (v.co.x - x0) / k, t * (v.co.y - y0) / k, (v.co.z - z0) / k))
     # a weave comes split along its texture's seams: welded whole first, or the decimation pulls the seams open and
     # the normals turn whole patches inside out (21 Dec, eva04: holes through the chest)
     bm_.ops.remove_doubles(b, verts=b.verts[:], dist=.01)
