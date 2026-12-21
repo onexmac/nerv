@@ -185,8 +185,9 @@ svg { display: block; }
 .od-flight { position: absolute; left: 0; right: 0; z-index: 60; pointer-events: none; overflow: hidden; }
 .od-flight:empty { display: none; }
 .od-sheet { position: absolute; left: 0; right: 0; background: var(--paper); overflow: hidden; }
-.od-sheet-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; display: flex; flex-direction: column; }
+.od-sheet-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; display: flex; flex-direction: column; }
 .od-sheet-scroll > * { width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; flex: none; }
+.od-sheet-scroll > .od-head, .od-sheet-scroll > .od-lines { width: auto; max-width: none; margin-left: max(var(--gutter), calc((100% - 620px) / 2 + var(--gutter))); margin-right: max(var(--gutter), calc((100% - 620px) / 2 + var(--gutter))); }
 .od-close { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: calc(var(--gutter) - 14px); width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); z-index: 2; }
 .od-close svg { width: 16px; height: 16px; }
 
@@ -232,4 +233,16 @@ svg { display: block; }
 a.od-btn { text-decoration: none; }
 .od-p-foot .od-btn { min-height: 76px; padding: 0 var(--gutter) env(safe-area-inset-bottom); }
 
+/* the version in the foot, and the changes it opens: Claude's line in ink, what Marcos asked above it in grey */
+.od-version { margin-top: var(--s2); min-height: 32px; font-size: 11px; color: var(--ink-faint); letter-spacing: 0.04em; }
+.od-log-title { padding-top: calc(env(safe-area-inset-top) + 72px); }
+.od-log { padding: 0 var(--gutter) var(--s5); }
+.od-log li { border-bottom: 1px solid var(--line); }
+.od-log li:first-child { border-top: 1px solid var(--rule); }
+.od-log-entry { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 20px 0; }
+.od-log-v { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.od-log-in { font-size: 14px; line-height: 1.5; color: var(--ink-faint); }
+.od-log-in[hidden] { display: none; }
+.od-log-out { font-size: 16px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .od-btn, .od-bar button, .od-info { transition: none; } }
+.od-head + .od-lines { border-top: 0; }

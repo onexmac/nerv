@@ -308,7 +308,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
       ${foot()}`;
   }
 
-  const foot = () => `<footer class="od-foot up"><span class="od-foot-mark">Olde</span><span>Fewer, better things.</span><span class="od-small">Olde sells nothing: every piece is bought at its house. Prices and fabrics as the houses listed them, ${seen}.</span></footer>`;
+  const foot = () => `<footer class="od-foot up"><span class="od-foot-mark">Olde</span><span>Fewer, better things.</span><span class="od-small">Olde sells nothing: every piece is bought at its house. Prices and fabrics as the houses listed them, ${seen}.</span>${opts.version ? `<button type="button" class="od-version" data-log>Olde ${esc(opts.version)}</button>` : ""}</footer>`;
 
   // ---------- render, with the page building itself as it comes (upr) ----------
   function render(animateIn = true) {
@@ -636,6 +636,47 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     });
   }
 
+  // ---------- the changes: the version in the foot opens them, newest first (docs/changelog.md) ----------
+  type Entry = { v: string; date: string; out: string; ins: string[] };
+  const parseLog = (text: string): Entry[] =>
+    text.split(/^## /m).slice(1).flatMap((part) => {
+      const head = /^(\d+\.\d+\.\d+) · (\S+)/.exec(part);
+      if (!head) return [];
+      const out = /\*\*Claude:\*\*\s*(.+)/.exec(part)?.[1] ?? "";
+      const ins = [...part.matchAll(/^(?:Asked by Marcos[^:]*:|- \*\*Bug fix\.\*\* Marcos[^:]*:)\s*(.+)$/gm)].map((m) => m[1]);
+      return [{ v: head[1], date: head[2], out, ins }];
+    });
+  async function openLog() {
+    const own = (window as unknown as { OLDE_CHANGELOG?: string }).OLDE_CHANGELOG;
+    const text = own ?? (await fetch("/kit/olde/changelog").then((r) => r.text()).catch(() => ""));
+    const entries = parseLog(text);
+    const day = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const html = `
+      <header class="od-title od-log-title"><h1>Changes</h1><p>Olde ${esc(opts.version ?? "")}. Tap a line for what Marcos asked.</p></header>
+      <ol class="od-log">${entries
+        .map((e, i) => `<li><button type="button" class="od-log-entry" aria-expanded="false">
+          <span class="od-log-v">${e.v}${i === 0 ? ` · ${day(e.date)}` : ""}</span>
+          ${e.ins.length ? `<span class="od-log-in" hidden>${e.ins.map(esc).join("<br>")}</span>` : ""}
+          <span class="od-log-out">${esc(e.out)}</span>
+        </button></li>`)
+        .join("")}</ol>`;
+    openSheet(html, {
+      onOpen: (s) => {
+        s.el.querySelectorAll<HTMLElement>(".od-log-entry").forEach((b) =>
+          b.addEventListener("click", () => {
+            const inn = b.querySelector<HTMLElement>(".od-log-in");
+            if (!inn) return;
+            const open = b.getAttribute("aria-expanded") !== "true";
+            b.setAttribute("aria-expanded", String(open));
+            haptic.select();
+            inn.hidden = !open;
+            if (open && !reduced()) animate(inn, { opacity: [0, 1] }, { duration: 0.25 });
+          }),
+        );
+      },
+    });
+  }
+
   // ---------- a look ----------
   function openLook(id: string) {
     const l = LOOKS.find((x) => x.id === id)!;
@@ -680,6 +721,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
       openProduct(pr.dataset.product!, pic);
       return;
     }
+    if (t.closest("[data-log]")) { haptic.select(); void openLog(); return; }
     const lk = t.closest<HTMLElement>("[data-look]");
     if (lk) return openLook(lk.dataset.look!);
     const tab = t.closest<HTMLElement>("[data-tab]");

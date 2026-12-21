@@ -13,10 +13,14 @@ const APP = path.join(ROOT, "app/(olde)/kit/olde");
 fs.mkdirSync(OUT, { recursive: true });
 
 const css = fs.readFileSync(path.join(APP, "globals.css"), "utf8");
+// the changelog rides in the page, escaped to plain ASCII, with the version it is at (docs/changelog.md, Artifacts)
+const log = fs.readFileSync(path.join(APP, "CHANGELOG.md"), "utf8");
+const version = (/^## (\d+\.\d+\.\d+) ·/m.exec(log) ?? [])[1] ?? "";
+const ascii = (t) => JSON.stringify(t).replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")).replace(/</g, "\\u003c");
 const js = (
   await esbuild.build({
     stdin: {
-      contents: `import { mountOlde } from "./components/olde/mount"; mountOlde(document.getElementById("olde"), { photos: "photos/" });`,
+      contents: `import { mountOlde } from "./components/olde/mount"; mountOlde(document.getElementById("olde"), { photos: "photos/", version: ${JSON.stringify(version)} });`,
       resolveDir: ROOT,
       loader: "ts",
     },
@@ -40,6 +44,7 @@ const html = `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>${css}</style></head>
 <body><div id="olde"></div>
+<script>window.OLDE_CHANGELOG=${ascii(log)};</script>
 <script>${js.replace(/<\/script/gi, "<\\/script")}</script>
 </body></html>
 `;
