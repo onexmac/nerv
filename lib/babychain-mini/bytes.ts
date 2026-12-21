@@ -11,12 +11,14 @@
 // - A value tree (an event's body) is tagged: null, false, true, int, string, bytes, list, map, sealed. Map keys
 //   are written sorted by their UTF-8 bytes, so two maps with the same entries always encode alike.
 
+import { FP } from "./blake3";
+
 export type Value = null | boolean | number | string | Uint8Array | Value[] | { [key: string]: Value } | Sealed;
 
 /** A commitment to a value kept elsewhere, so the value can be erased without breaking the chain. */
 export class Sealed {
   constructor(readonly commitment: Uint8Array) {
-    if (commitment.length !== 16) throw new Error("babychain: a sealed value commits with 16 bytes");
+    if (commitment.length !== FP) throw new Error(`babychain: a sealed value commits with ${FP} bytes`);
   }
 }
 
@@ -194,7 +196,7 @@ export class Reader {
       case TAG.bytes:
         return this.bytes();
       case TAG.sealed:
-        return new Sealed(this.raw(16));
+        return new Sealed(this.raw(FP));
       case TAG.list: {
         const n = this.uvar();
         const out: Value[] = [];
