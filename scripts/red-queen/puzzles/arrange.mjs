@@ -11,25 +11,33 @@
 //     first.
 //   Pure order breaks the first three chapters' theme rows into a header almost every puzzle (game.js newRow starts a row
 //   wherever the theme changes); --group lays each of the three out theme by theme after the cut, as the themed sets are.
+//   --pool A,B: those sets as one pool too (Marcos, 21 Dec: "Combined university and grandmaster, use their rank and the
+//     first 20 go to university, the hardest 20 to grandmaster"): easiest first, cut back into sets of the sizes they had,
+//     in the order named; a plain set (Kinder, School, University: rows of four, no theme names) laid out easiest first,
+//     a themed one theme by theme. A set named here leaves the Kinder–School–University pool.
 //   --sets: then the sets themselves go in order of how hard they play (Marcos, 21 Dec: "Ok so order them in ranking,
 //     aggregate on sets for those rankings"): each set's median score, easiest first, the open sets among themselves and
 //     the secret ones after them among themselves (they open one after another, so the chain runs easiest first too).
-// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--sets]   (no --out: in place)
+// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--pool A,B] [--sets]   (no --out: in place)
 import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {THEMES} from './themes.mjs';
 
-const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out').map(f => resolve(f));
+const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out' && all[k - 1] !== '--pool').map(f => resolve(f));
+const POOL = process.argv.includes('--pool') ? process.argv[process.argv.indexOf('--pool') + 1].split(',').map(x => x.trim()) : [];
 const OUT = process.argv.includes('--out') ? resolve(process.argv[process.argv.indexOf('--out') + 1]) : LEVELS;
 if (!LEVELS || !RANK) {console.error('usage: arrange.mjs <levels.js> <rank.json> [--out levels.js]'); process.exit(1)}
-const SETS = process.argv.includes('--sets'), GROUP = process.argv.includes('--group'), EARLY = [0, 1, 2], FIRST = ['first-steps', 'first-block', 'first-enemy'], FOOD = new Set(THEMES.filter(t => t.food).map(t => t.id));
+const SETS = process.argv.includes('--sets'), GROUP = process.argv.includes('--group'), PLAIN = ['Kinder', 'School', 'University'], FIRST = ['first-steps', 'first-block', 'first-enemy'], FOOD = new Set(THEMES.filter(t => t.food).map(t => t.id));
 
 // the file as lines: everything up to the puzzles' opening, one puzzle a line, the close
 const text = readFileSync(LEVELS, 'utf8'), lines = text.split('\n');
 const open = lines.findIndex(l => l.startsWith('export const puzzles=[')), close = lines.findIndex((l, k) => k > open && l.startsWith('];'));
 const items = lines.slice(open + 1, close).map((l, k) => ({k, line: l.replace(/,$/, ''), p: JSON.parse(l.replace(/,$/, ''))}));
 const {chapters, puzzles} = await import(pathToFileURL(LEVELS).href + '?' + Date.now());
+// the sets by name, not number: --sets moves them (the plain three were 0, 1, 2 until 21 Dec)
+const chNum = n => {const c = chapters.findIndex(x => x.name === n); if (c < 0) throw new Error(`no set named ${n}`); return c};
+const EARLY = PLAIN.filter(n => !POOL.includes(n)).map(chNum), POOLED = POOL.map(chNum);
 if (items.length !== puzzles.length) throw new Error(`read ${items.length} puzzle lines, the module has ${puzzles.length}`);
 if (items.some(x => x.p.lesson != null || x.p.chapter == null)) throw new Error('a lesson or a puzzle without a chapter: arrange does not place those');
 
@@ -63,9 +71,19 @@ const after = new Map(), chapterOf = new Map();
   if (GROUP) for (let j = 0; j < cut.length; j++) {const keep = j ? [] : pinned; cut[j] = [...keep, ...byTheme(cut[j].filter(x => !keep.includes(x)))]}
   early.forEach((c, j) => {after.set(c, cut[j]); for (const x of cut[j]) chapterOf.set(x, c)});
 }
+// --pool: those sets as one pool, easiest first, cut in the order named
+if (POOLED.length) {
+  const sizes = POOLED.map(c => before.get(c).length), pool = POOLED.flatMap(c => before.get(c)).sort(easy);
+  let at = 0;
+  POOLED.forEach((c, j) => {
+    const cut = pool.slice(at, at + sizes[j]); at += sizes[j];
+    const out = PLAIN.includes(chapters[c].name) ? (GROUP ? byTheme(cut) : cut) : byTheme(cut);
+    after.set(c, out); for (const x of out) chapterOf.set(x, c);
+  });
+}
 // the themed sets: within, theme by theme
 for (const c of chOrder) {
-  if (EARLY.includes(c)) continue;
+  if (EARLY.includes(c) || POOLED.includes(c)) continue;
   const out = byTheme(before.get(c));
   after.set(c, out); for (const x of out) chapterOf.set(x, c);
 }
@@ -112,6 +130,11 @@ const early = EARLY.filter(c => before.has(c)), moved = items.filter(x => early.
 say.push('', `Kinder–School–University: ${moved.length} puzzles change chapter`);
 for (const a of early) say.push('  from ' + name(a).padEnd(11) + early.map(b => `${name(b)} ${items.filter(x => x.p.chapter === a && chapterOf.get(x) === b).length}`).join(', '));
 for (const x of moved.sort((a, b) => a.score - b.score)) say.push(`  #${x.k + 1} ${x.p.name} (${x.p.theme}${x.p.mix ? ', mix' : ''}) score ${x.score}: ${name(x.p.chapter)} → ${name(chapterOf.get(x))}`);
+if (POOLED.length) {
+  say.push('', `${POOLED.map(name).join('–')}: ${items.filter(x => POOLED.includes(x.p.chapter) && chapterOf.get(x) !== x.p.chapter).length} puzzles change set`);
+  for (const a of POOLED) say.push('  from ' + name(a).padEnd(12) + POOLED.map(b => `${name(b)} ${items.filter(x => x.p.chapter === a && chapterOf.get(x) === b).length}`).join(', '));
+  for (const c of POOLED) {const g = after.get(c).map(x => x.score); say.push(`  ${name(c)}: scores ${Math.min(...g).toFixed(1)} to ${Math.max(...g).toFixed(1)}`)}
+}
 // the ramp: each chapter's median above the one before
 if (SETS) say.push('', 'sets by median score: ' + setOrder.map((c, k) => `${String(k + 1).padStart(2, '0')} ${name(c)} ${median(after.get(c))}`).join(' · '));
 const meds = setOrder.map(c => [c, median(after.get(c))]), dips = meds.filter(([c, m], k) => k && m < meds[k - 1][1]);
