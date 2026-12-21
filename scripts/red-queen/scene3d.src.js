@@ -1421,9 +1421,22 @@ document.addEventListener('rq-likely', e => {
   }
 });
 
+// the whole board behind the loading screen (Marcos, 21 Dec: "the board has to preload in the loading screen so it never
+// fails to load"): every puzzle's tray cut and Red Chess's, and every scan of the puzzles' woods sent up to the canvas the
+// tray is drawn on, so a tap never waits on the wood, nor finds it missing (Red Chess's woods go up after, in ahead())
+function preload(keys) {
+  for (const k of keys) liveTrays[k] ??= liveTray(k);
+  try {dTray ??= tallTray(); if (!dTray.parent) dScene.add(dTray)} catch (e) {console.warn('preload tall', e)}
+  const ts = new Set();
+  for (const m of liveMats()) for (const k of ['map', 'normalMap', 'roughnessMap', 'bumpMap', 'clearcoatNormalMap']) if (m?.[k]) ts.add(m[k]);
+  for (const t of ts) try {rUnder.initTexture(t)} catch (e) {console.warn('preload', e)}
+}
 const settled = async () => {let n; do {n = pending.length; await Promise.allSettled(pending)} while (n !== pending.length)};
 track('pieces', ready).then(async () => {
-  await settled(); await setTray(STUDIO ? 'k' : document.documentElement.dataset.tray);
+  await settled();
+  const keys = (document.documentElement.dataset.trays || '').split(' ').filter(Boolean);
+  await setTray(STUDIO ? 'k' : document.documentElement.dataset.tray || keys[0]);
+  if (LIVE && !STUDIO) preload(keys);
   warm(); booted = true; dirty = 8;
   if (STUDIO) {studioBoot(); return}
   {const go = () => setTimeout(() => ahead().catch(e => console.warn('ahead', e)), 900); if (window.__rqIn) go(); else document.addEventListener('rq-reveal', go, {once: true})}

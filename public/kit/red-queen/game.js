@@ -137,6 +137,9 @@ const CROWN_HINT=4;   // how many puzzles show the red mark on the far rail
 // the crimson king's puzzles have no red square on the tray, it stands under him (board/*-k.webp: the ledge closed, its
 // plank bookmatched from 01's, the red pocket gone; Marcos, 20 Dec: "Red queen lesson 5 is broken. Nobody knows what to do")
 const trayKey=q=>q.tray||(q.king?'k':[...q.start.slice(q.n*(q.rows-1))].map((t,k)=>t==='*'?k:'').join('')+q.goal%q.n);
+// every tray a puzzle stands on, for scene3d.js to cut and send up behind the loading screen (Marcos, 21 Dec: "the board has
+// to preload in the loading screen so it never fails to load")
+document.documentElement.dataset.trays=[...new Set(puzzles.map(trayKey))].join(' ');
 function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){if(f===h)h=t;if(h<q.n)return h%q.n}return -1}
 // How to play: the lesson's card (#lesson) under its label, one element whose words change in place as its frames go by
 // (lessons.js). lz is the lesson on the board: its frame (k), the black pieces looked at in it, where the frame began
@@ -953,8 +956,7 @@ function duelTile(){
  return `<div class="chap duel-h"><b>Red Chess</b><i></i></div><button class="tile duel-tile" type="button" data-duel aria-label="Red Chess"><span class="mini wide"><span class="mini-grid">${cells.join('')}</span></span></button><button class="tile book-tile" type="button" data-book aria-label="${t('Rules and openings')}"><div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div></button>`;
 }
 function tileFor(q,i,bm=false){{
-  const ledge=q.start.includes('_')?q.n*(q.rows-1):1e9;   // the ledge's row, its pockets in the tray's wood as the board has them
-  const cells=[...q.start].map((t,j)=>`<i class="${j>=ledge?'l ':''}${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
+  const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
   const b=saved.best[sk(i)],st=saved.stars3[sk(i)]||0;
   const lk=locked(i)&&!b;
   return `<button class="tile${i===index?' current':''}${lk?' locked':''}${saved.marks[sk(i)]?' marked':''}${bm?' bm':''}" type="button" data-l="${i}"><span class="mini${(i<L?q.crown:i-L<CROWN_HINT)&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${lk?'locked':st?st+' stars':'not solved'}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
@@ -1044,13 +1046,21 @@ function fly(toHome,i){
  // the drawing and the board are one thing in flight (Marcos, 17 Dec: "the board and the drawing has to match in motion
  // and proportions so it feels like a natural transition"): the tile's drawing rides on the board, the same width, and
  // it is the tray's top seen from the angle the board is at: in an orthographic view its depth shortens by the sine of
- // the angle, and it sits above the tray's middle (the point the board turns about, halfway down its thickness) by
- // that height times the cosine. So wherever one hands over to the other, square lies on square. Its size is taken
+ // the angle, and it sits above the point the board turns about by
+ // its height times the cosine. So wherever one hands over to the other, square lies on square. Its size is taken
  // unscaled, so a tile still pressed goes on from where it was
- const Bw=mini.offsetWidth||B.width,E=52*Math.PI/180,TW=4.28,UP=.04+.115;   // the tray 4.28 wide; its top .155 above its middle
- const put=t=>{const f=at(t),s=(1+(sc-1)*f.p)*f.k,m=A.width*s/Bw,a=E+(tips?f.tip:0)*(Math.PI/2-E),u=A.width*s*.9953/TW;
+ // The tray is a block, not a card (Marcos, 21 Dec: "Outer shape specially it has to match at all times"): as it tips, its
+ // front face shows under its top, the rim's .13 above the squares and its foot .36 below them, so the drawing grows the
+ // same face under it (--face) and its squares sink into the well by the rim's height (--well), the far rail's inside
+ // showing over them and the near rail hiding their foot, as the wood does
+ const Bw=mini.offsetWidth||B.width,E=52*Math.PI/180,TW=4.28,UP=.13,FOOT=.36;   // the tray 4.28 wide; its rim .13 above the squares (the point it turns about), its foot .36 below, rounded in by .035
+ // the shell is cut round the tray as played, so the point it turns about sits above the shell's middle by half the
+ // foot less the rim, seen at the played angle (OFF); the tray is .9953 of the shell's width, and so is the drawing
+ const OFF=(FOOT-UP)/2*Math.cos(E);
+ const put=t=>{const f=at(t),s=(1+(sc-1)*f.p)*f.k,a=E+(tips?f.tip:0)*(Math.PI/2-E),u=A.width*s*.9953/TW,m=u*TW/Bw;
   shell.style.translate=`${dx*f.p}px ${dy*f.p}px`;shell.style.scale=s;
-  mini.style.translate=`${-dx*(1-f.p)}px ${-dy*(1-f.p)-UP*Math.cos(a)*u}px`;mini.style.scale=`${m} ${m*Math.sin(a)}`;
+  mini.style.translate=`${-dx*(1-f.p)}px ${-dy*(1-f.p)-(OFF+UP*Math.cos(a))*u}px`;mini.style.scale=`${m} ${m*Math.sin(a)}`;
+  {const k=Math.cos(a)*u/(m*Math.sin(a));mini.style.setProperty('--face',`${((UP+FOOT-.035)*k).toFixed(2)}px`);mini.style.setProperty('--well',`${(UP*k).toFixed(2)}px`)}
   const o=window.__rqFlyOp;shell.style.opacity=o?o[0]:f.op;mini.style.opacity=o?o[1]:f.mop;shell.style.setProperty('--tip',tips?f.tip:0)};   // __rqFlyOp: a test's fixed share
  let t0=null;
  const clock=now=>window.__rqFlyT??(t0===null?0:Math.max(0,(now-t0)/1000));   // __rqFlyT: a test's clock
@@ -1068,7 +1078,7 @@ function fly(toHome,i){
   const done=()=>{
    window.__rqTip=null;clearTimeout(swapAt);rs.classList.remove('swap');
    (toHome?play:home).hidden=true;rs.classList.remove('flying','to-home','to-play');tile.classList.remove('hold');
-   for(const e of [shell,mini]){e.style.transition='';e.style.translate='';e.style.scale='';e.style.opacity=''}shell.style.removeProperty('--tip');
+   for(const e of [shell,mini]){e.style.transition='';e.style.translate='';e.style.scale='';e.style.opacity=''}mini.style.removeProperty('--face');mini.style.removeProperty('--well');shell.style.removeProperty('--tip');
    view=toHome?'home':'play';if(toHome)busy=false;tally();
   };
  }));
