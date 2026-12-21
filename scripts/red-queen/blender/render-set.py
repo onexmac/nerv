@@ -353,6 +353,9 @@ def knight(path, m):
     y0 = (min(c.y for c in foot_) + max(c.y for c in foot_)) / 2
     x0 = (min(c.x for c in foot_) + max(c.x for c in foot_)) / 2
     for v in b.verts: v.co = Vector(((v.co.x - x0) / k, (v.co.y - y0) / k, (v.co.z - z0) / k))
+    # a weave comes split along its texture's seams: welded whole first, or the decimation pulls the seams open and
+    # the normals turn whole patches inside out (21 Dec, eva04: holes through the chest)
+    bm_.ops.remove_doubles(b, verts=b.verts[:], dist=.01)
     # the head cut off its woven foot
     bm_.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(0, 0, float(os.environ.get('RS_KNIGHT_CUT', 65))), plane_no=(0, 0, -1), clear_outer=True)
     me = bpy.data.meshes.new('Knight half'); b.to_mesh(me); b.free()
@@ -369,6 +372,11 @@ def knight(path, m):
     s = -1 if os.environ.get('RS_KNIGHT_SIDE', '+x') == '+x' else 1
     for v in b.verts: v.co = Vector((-v.co.y * U, s * v.co.x * U, (v.co.z + F) * U))
     bm_.ops.recalc_face_normals(b, faces=b.faces)
+    # and outward for certain: a closed shell's signed volume is positive when its faces look out (the guess above can
+    # land inside out, the far side then seen through the near one)
+    vol = sum(f.verts[0].co.dot(f.verts[i].co.cross(f.verts[i + 1].co)) for f in b.faces for i in range(1, len(f.verts) - 1))
+    if vol < 0: bm_.ops.reverse_faces(b, faces=b.faces[:])
+    print('knight head volume', round(vol, 6))
     b.to_mesh(o.data); b.free()
     for f in o.data.polygons: f.use_smooth = True
     link(o, m)
