@@ -74,6 +74,13 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   status bar once: never below it, with the status bar added again to its margin.
 - **1.8.6** What stands beside a board keeps its width whatever it says: never a column that shrinks to its words, which
   slides the board as the move's name changes.
+- **2.1.0** A lesson's reset takes it back to its first step, every piece where it started: never only the last
+  frame, which left the knight out.
+- **2.1.0** The lessons run from easier to harder: check the order against how they play, never by the order they were
+  written in.
+- **2.1.4** Mate in N is N of white's moves against black's best defence: never accept a longer mate as the win.
+- **2.3.0** The board's dark wood is matched to Marcos's reference photographs at their own camera angle, rendered and
+  laid side by side: never judged from a default view, and never called off by the angle before trying it.
 - **1.8.7** The book's printing errors are drawn into the board as ink: never a filter laid over the page, which the
   turning page's picture leaves out, so the errors arrived after the turn. Errors, never stains or smears. Never name an
   SVG part `ink`: the box's stylesheet masks every `.ink` away.
@@ -82,6 +89,97 @@ Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
 - How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
+- The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
+  look on the phone.
+
+## 2.3.0 · 2026-12-21 08:22
+
+**Claude:** The board is real wood now: maple and a deep rosewood scanned at their true size, under a lacquer that
+mirrors the pieces standing on it, live, in 3D. The red pieces are dyed maple under a hard gloss. We polished it so
+much the knights started checking their manes in it.
+
+- Marcos, 21 Dec: "Can we add a little bit of that extra texture flair to the chess board? I think it ought to be a 3d
+  render board, I see you faking it at some places"; "Look at that blurred reflection, we could have active
+  reflection."; "A tad lighter the dark wood closer to this one but still darker"
+- Light squares maple, dark squares and frame a deep rosewood, between ebony and sheesham, its grain long and quiet.
+  The wood is sealed under the coat, with no sheen of its own, so the coat does all the shining.
+- The lacquer is a true planar mirror: the scene drawn again from below the board, blurred a little more the higher a
+  thing stands off it. The pieces show upside down on the dark wood and fade out on the maple, as on a real board.
+  The mirror fades at its edges and is steadier from frame to frame.
+- The coordinates (a1, b2…) sit in the wood under the lacquer; the red square is a stained square with its
+  coordinate still showing through.
+- The lit square is the won puzzle's light: a lamp under the square, the piece on it lit from its foot, and a soft glare
+  that swells and settles.
+- The red queen, king and knight are dyed maple, the grain showing under the dye, live in 3D and in their pictures.
+
+## 2.2.3 · 2026-12-21 08:22
+
+**Claude:** The 3D board and the book now share one copy of Three.js. That's 330 KB less to download, and the
+console stops warning that Three.js was loaded twice.
+
+- One Three.js module serves the scene and the book's turning pages.
+
+## 2.2.2 · 2026-12-21 08:22
+
+**Claude:** The puzzles are reshuffled by how hard they play: University and Grandmaster were pooled and ranked, the
+easiest twenty went to University and the hardest twenty to Grandmaster. If Grandmaster used to feel easy, it won't any more.
+
+- Marcos, 21 Dec: "Combined university and grandmaster, use their rank and the first 20 go to university, the hardest
+  20 to grandmster"; "After school move university, then Paris"
+- University comes right after School, then Pairs. The sets go in order of how hard they play.
+- A tap on the box while a puzzle is still flying in no longer throws: the page just changes.
+
+## 2.1.9 · 2026-12-21 08:22
+
+**Claude:** The Soviet tournament set, retraced: the inverted crowns, the notches, the long elegant curves, felt under
+every foot, and a knight carved with its mane cut in V's. It took more rerolls than a tournament has rounds.
+
+- Marcos, 21 Dec: "Your piece designs don't follow Soviet era ones"; "Look at the inverted crown. And pieces don't have
+  the same elegant curves."; "Oh and you don't have felp at the bottom"
+- King, queen, bishop, rook and pawn retraced from the photograph; ebony and boxwood; green felt under each.
+- The carved knight replaces the old one in the game and in its pictures.
+
+## 2.1.4 · 2026-12-21 08:22
+
+**Claude:** Mate in two now means two. A king that loses lies down on the board, the way grandmasters resign.
+
+- Marcos, 21 Dec: "Mate in 2 lesson 16 allowed me to mate in 3"; "Be it my king or the opponent, king lost is dropped
+  down on the board like usual checkmates in pro games"
+- The cause: a mate was taken as the win whenever it came. Now a lesson that asks for mate in N wants it in N moves,
+  and a longer one rewinds with what went wrong.
+- A mated king, yours or black's, is laid down on its square.
+
+## 2.1.2 · 2026-12-21 08:22
+
+**Claude:** The red square beats a deeper red, at full strength and held, as clear as the rail. Boards stay bare until
+their pieces arrive, so no pawn is left standing around waiting for the others.
+
+- The rail's red beats while the hero is a pawn, then the red square once she is the red queen, on the boards that
+  show the way.
+
+## 2.1.0 · 2026-12-21 08:22
+
+**Claude:** How to chess and How to Red Queen are twenty lessons each, asked as questions. Black answers every move,
+punishes a piece left hanging, and says which one and where. Our lessons have gotten mean, and we think that makes them better.
+
+- Marcos, 20 Dec: "Lesson 07 is easier than lesson 6, invert them"; "Resetting the lesson 08 doesn't go back to the
+  first step, it leaves the knight out"; "No shining square on how to chess, red just cascades"; "See where it makes
+  sense to have similar behavior so checks and checkmate becomes clearer"
+- How to chess is taught on chess's own rules; How to Red Queen grows to twenty.
+- A lesson refuses nothing: a move that leaves no way to win says so and rewinds to just before it; a losing move is
+  played on until black punishes it.
+- The causes: 06 and 07 were in the order they were written, not how hard they play, so they are swapped; the reset
+  went back one frame, not to the lesson's start, so it now goes to the first step.
+- 08 shows the knight's watch instead of asking for a tap, and punishes the wrong piece: take the knight with the rook
+  and the pawn is lost.
+- Wins in How to chess cascade red and nothing lights; check and checkmate are shown on the board.
+
+## 2.0.6 · 2026-12-21 08:22
+
+**Claude:** Next springs when you press it and glows when you let go. The next lesson pushes in from the right, the
+previous one from the left, with a beat in between so you can tell they're different lessons.
+
+- The words fade, the pieces leave, then the next board gathers.
 
 ## 2.0.4 · 2026-12-20 13:25
 
