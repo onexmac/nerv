@@ -128,7 +128,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   <div class="od-tray-row"><div class="od-strip" data-strip><div class="od-track"><div class="od-for" role="group" aria-label="For"><button type="button" data-for="m">Men</button><button type="button" data-for="w">Women</button></div></div></div></div>
   <nav class="od-bar" aria-label="Olde">
     <span class="od-bar-lit" aria-hidden="true"></span>
-    <button type="button" data-tab="edit">The edit</button>
+    <button type="button" data-tab="edit">Explore</button>
     <button type="button" data-tab="shop">Shop</button>
     <button type="button" data-tab="houses">Houses</button>
     <button type="button" data-tab="saved">Saved<span class="od-count" hidden></span></button>
