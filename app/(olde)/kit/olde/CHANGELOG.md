@@ -26,6 +26,14 @@ The second and third numbers are single digits and roll over like an odometer (1
 
 Open: none.
 
+## 0.1.6 · 2026-12-21 11:47
+
+**Claude:** The icon stopped being a black hole. It's a dark grey now, lit a little from above, with a fine grain settling at its foot, the same trick Red Queen's felt plays. You'll only notice it if you look. That's the point.
+
+Asked by Marcos, 21 Dec: "Add a slight dark gray gradient noisy, like the approach we made for the red queen icon"
+
+- The home-screen icon (`apple-icon.png`, `icon.png`) is a dark grey radial gradient, lightest just above the middle, with a fine grain fading in over its lower part at about a third of its strength; OLDE is where it was. `scripts/olde/icon.cjs` renders it. An icon already on the home screen shows it once deleted and added again from Safari. ([#611](https://github.com/onexmac/nerv/pull/611))
+
 ## 0.1.5 · 2026-12-21 08:25
 
 **Claude:** Men | Women has moved out of the tray and onto the pages, and the shop's filters have stopped hiding off the edge. The tray, with nothing left to hold, now folds away until you save something.
