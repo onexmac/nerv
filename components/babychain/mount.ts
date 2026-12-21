@@ -26,6 +26,51 @@ const FEATURES: [string, string][] = [
   ["One record, its own proof: a few hundred bytes, checked offline", "Show a bank or a buyer one record without opening the database"],
   ["The mesh: records name what they were built from", "Trace any number to its sources; old records get harder to change over time"],
   ["Missing records show: gaps in a stream's numbering", "A deleted event can't hide"],
+  ["Errors recorded, not deleted: a refused row is kept as found, with the chain's own note of why", "The mistakes are part of the history too: what went wrong, when, and how it was settled"],
+  ["A family under one Mommychain: one keyring, one anchor, revocations that never rewrite the past", "Many chains, one answer to who could sign, from when until when"],
+];
+/** The Mommychain: [who, what they can do] */
+const ROLES: [string, string][] = [
+  ["Root · a quorum of the directors' keys, e.g. 2 of 3", "Opens chains and names their doors, appoints registrars, revokes keys, replaces itself. A few times a year"],
+  ["Registrar", "Enrols people's phones and laptops, and revokes them, saying since when. Daily"],
+  ["Device", "Signs key moments in any chain of the family. Enrolled once, for all of them"],
+  ["Door", "Seals its own chain's blocks, and writes its head up into the Mommychain"],
+  ["Recovery · held apart, e.g. 2 of 3", "Replaces a root that lost its keys, after a week in which any root key left can stop it. Never, with luck"],
+];
+/** [one Babychain on its own, a family under a Mommychain] */
+const FAMILY: [string, string][] = [
+  ["The door seals blocks and enrols phones", "The door only seals; a registrar enrols, under a root the door isn't part of"],
+  ["An enrolled key stays accepted", "A lost phone is revoked, saying since when; what it signed before still holds"],
+  ["The door is fixed for good", "The root names a new door; the old one's blocks still verify"],
+  ["Each chain keeps its own keys and anchor", "One phone for every chain; one anchor for the family"],
+];
+/** The rehearsal: three runs of the same simulated month, [run, what it found] */
+const RUNS: [string, string][] = [
+  ["First", "Four gaps. A stolen door left the real chain broken for good; a stolen phone's routine write still proved; one bad row stopped the whole chain; losing two of three root keys ended the family"],
+  ["Second", "Three closed. After a stolen door the root vouches for the real chain, and its 9 signed events prove again; proofs show who wrote; a bad row holds only its own stream. Two root keys lost: still the end"],
+  ["Third", "Every drill holds. A recovery set replaces a root that lost its keys, and a stolen one is vetoed; errors are recorded in the chain, not deleted; fingerprints doubled to 32 bytes"],
+];
+/** [drill, its verdict in the third run] */
+const DRILLS: [string, string][] = [
+  ["Phones lost and replaced at the assumed rates", "Measured"],
+  ["A lost phone, cut off by the person's other device", "Held"],
+  ["A stolen phone: writes before the report, and one backdated", "Held"],
+  ["A planned change of door", "Held"],
+  ["A stolen door that forks the chain and records first", "Held"],
+  ["Two bad rows at month's end: one repaired, one lost", "Held"],
+  ["Checkpoints stop for three days", "Held"],
+  ["The store tampered with, three ways", "Held"],
+  ["What reaches a person to review", "Measured"],
+  ["A root key replaced", "Held"],
+  ["Two of three root keys lost; then a stolen recovery", "Held"],
+  ["Size and speed after the month", "Measured"],
+];
+/** [value, unit, what] measured in the rehearsal */
+const REHEARSED: [string, string, string][] = [
+  ["1", "block", "of the Mommychain, for a revocation to take effect in both chains"],
+  ["0.8", "s", "to verify a payroll chain of 11,962 events: 300 people over eight weeks"],
+  ["16–21", "KiB", "for one record's proof, checked offline in 3.6 to 3.9 ms"],
+  ["12", "alarms", "in the month, from a monitor that reads every chain each evening"],
 ];
 /** [where, what it gets from Babychain at its core] */
 const STACK: [string, string][] = [
@@ -41,6 +86,11 @@ const THREATS: [string, string, boolean?][] = [
   ["A row edited by hand in the database", "Fingerprints: verify() breaks at that block"],
   ["The chain rebuilt after an edit", "The key moments after it, the door's seals, the anchor"],
   ["An event deleted from the database", "Sequence gaps; its block's root; the anchor"],
+  ["A row refused or damaged", "Recorded in the chain: only its stream waits, and nothing is deleted"],
+  ["A lost or stolen phone", "Revoked, saying since when: its later writes stop proving; what it signed before still holds"],
+  ["The door's key stolen", "The root revokes it, saying since when: what it sealed after is set aside, and the root vouches for the real blocks"],
+  ["A copy passed off as the original", "Block 0's fingerprint, published at the genesis where no operator can edit it"],
+  ["Two of three root keys lost", "A recovery set held apart replaces the root after a week; any root key left can stop it"],
   ["A real person signing something false", "Not caught: the signature makes them accountable, not right", true],
   ["A dishonest operator signing false events from now on", "Not stopped: narrowed by key-use logs read outside the team", true],
 ];
@@ -114,6 +164,23 @@ export function mountBabychain(host: HTMLElement, opts: Options = {}): () => voi
     </section>
 
     <section class="bc-panel">
+      <p class="bc-label"><b>The Mommychain</b> · one root for many chains</p>
+      <h2 class="bc-h2">Who could sign, from when until when</h2>
+      <p class="bc-p">A Babychain proves what was written. Its <b>Mommychain</b> says who could sign it, and from when until when. It's a Babychain too, on a stricter rule book: same events, same blocks, one engine. It holds no business data, only keys and their standing, each active since one block and revoked, if ever, at another. People appear in it as handles, never by name.</p>
+      <p class="bc-p">The gain is a <b>different signer</b>, not a different chain. On its own, a Babychain's door both seals blocks and enrols phones, so whoever steals the door's key could enrol a fake phone and sign as anyone. In a family the door only seals: phones are enrolled by a registrar, under a root the door isn't part of.</p>
+      <div class="bc-rows">
+        <div class="bc-row head"><span>Who</span><span>Can</span></div>
+        ${ROLES.map(([a, b]) => `<div class="bc-row"><span>${a}</span><span>${b}</span></div>`).join("")}
+      </div>
+      <div class="bc-rows">
+        <div class="bc-row head"><span>One Babychain</span><span>A family</span></div>
+        ${FAMILY.map(([a, b]) => `<div class="bc-row"><span>${a}</span><span>${b}</span></div>`).join("")}
+      </div>
+      <p class="bc-p">Two ceremonies keep the root honest. At the <b>genesis</b>, every root and recovery key signs block 0, and block 0's fingerprint is published where no operator can edit it: two independent timestamp services, a notary's record, and a printed copy signed by the directors. A copy that doesn't match is a different family. And if the root loses its keys, a <b>recovery set</b> held apart can replace it, slowly and in the open: it waits a week, the alarm goes off the moment it starts, and any one root key left can stop it.</p>
+      <p class="bc-p">Where it stands: built and rehearsed in memory, not yet on a database, and not in use. The live chain above is one Babychain on its own.</p>
+    </section>
+
+    <section class="bc-panel">
       <p class="bc-label"><b>The stack</b> · Postgres and Redis</p>
       <h2 class="bc-h2">Two ordinary databases, one rule at the core</h2>
       <p class="bc-p">Babychain isn't a third database. It's the rule the two stores follow: Redis holds what's moving, Postgres holds what's settled, and Babychain decides what counts as written. Each gets something it can't give itself:</p>
@@ -141,6 +208,24 @@ export function mountBabychain(host: HTMLElement, opts: Options = {}): () => voi
         <div class="bc-row head"><span>Threat</span><span>Caught by</span></div>
         ${THREATS.map(([a, b, no]) => `<div class="bc-row"><span>${a}</span><span${no ? ' class="no"' : ""}>${b}</span></div>`).join("")}
       </div>
+    </section>
+
+    <section class="bc-panel">
+      <p class="bc-label"><b>Rehearsed</b> · a month that hasn't happened</p>
+      <h2 class="bc-h2">Twelve things went wrong on purpose</h2>
+      <p class="bc-p">Before anyone relies on it, the family ran through a simulated month: two Babychains (inventory and payroll) and their Mommychain, 60 made-up people, four weeks of receipts, dispatches, hours, approvals and pay runs. Everything in it is synthetic. Twelve drills broke things on purpose. The same month, on the same seed, ran three times: each run's gaps were closed, then rehearsed again.</p>
+      <div class="bc-rows bc-runs">
+        <div class="bc-row head"><span>Run</span><span>What it found</span></div>
+        ${RUNS.map(([a, b]) => `<div class="bc-row"><span>${a}</span><span>${b}</span></div>`).join("")}
+      </div>
+      <div class="bc-rows bc-drills">
+        <div class="bc-row head"><span>Drill</span><span>Third run</span></div>
+        ${DRILLS.map(([a, b]) => `<div class="bc-row"><span>${a}</span><span${b === "Held" ? ' class="ok"' : ""}>${b}</span></div>`).join("")}
+      </div>
+      <div class="bc-reads bc-nums">
+        ${REHEARSED.map(([v, u, what]) => `<div class="bc-read"><p class="bc-big"><b>${v}</b><span>${u}</span></p><p class="bc-note">${what}</p></div>`).join("")}
+      </div>
+      <p class="bc-p">What a rehearsal can't show: how often real phones go missing, what each tap costs a person, whether two root holders answer the evening a door is stolen, and real volumes. That takes people, in staging. And every review so far has been by AI agents reading the code cold, among them a code audit, an architecture review and a red team. What they found is fixed, each with a test, or written down as a known limit. A review from outside comes before it guards money.</p>
     </section>
 
     <section class="bc-panel">
