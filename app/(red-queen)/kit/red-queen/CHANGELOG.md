@@ -81,6 +81,12 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **2.1.4** Mate in N is N of white's moves against black's best defence: never accept a longer mate as the win.
 - **2.3.0** The board's dark wood is matched to Marcos's reference photographs at their own camera angle, rendered and
   laid side by side: never judged from a default view, and never called off by the angle before trying it.
+- **2.3.9** A fallen piece is a body on the wood: it tips on its weight and rolls round its foot. Never a keyframed
+  tip.
+- **2.4.5** A turn or a fall never lands in one frame: a piece drawn again mid-way carries on from where it was.
+- **2.4.8** A failed board stops and waits for Back or Retry: never put back on a timer.
+- **2.5.3** Two pieces never overlap and nothing snaps: a capture is a push from the touch, the taken piece never faster
+  than the taker, and an overlap is never fixed by moving a piece in one frame. A hidden piece is never in the way.
 - **1.8.7** The book's printing errors are drawn into the board as ink: never a filter laid over the page, which the
   turning page's picture leaves out, so the errors arrived after the turn. Errors, never stains or smears. Never name an
   SVG part `ink`: the box's stylesheet masks every `.ink` away.
@@ -91,6 +97,110 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 2.5.8 · 2026-12-21 16:59
+
+**Claude:** The puzzle box folds. The sets above the one you're playing start folded; a square key with a pawn opens
+one and a queen folds it back, the rows cascading in behind one another as they fade and shrink. Two hundred puzzles
+finally fit in a box you can see the bottom of.
+
+- Marcos, 21 Dec: "By default unless the player opens it let's have the sets above the current one minimized. It works
+  like this the square I drew it's a dropdown button, but instead of arrow it has a pawn when closed and a queen (paper
+  book pieces) when open."; "Only exception is if I'm currently played an puzzle from an specific set, then app starts
+  with that one line focused and trying to be at the bottom most row visualky"; "No bg. Stroke button, squared, filled
+  piece"; "Cascade fold the puzzles and fade the one behind with a bit of shrinking as it happens. Inverse the opening of
+  a set"; "The first row has to fade in shrink and fade in grow as well."
+- Sets before the one you're on start folded; reopening a puzzle from a folded set opens that set and scrolls its row
+  near the foot of the screen. What you open or fold holds for the visit.
+- The key is a square drawn in ink, no fill, the pawn and queen solid in the title's colour.
+- Folding, the rows go top down, each sliding up behind the one above as it fades and shrinks, the first row last,
+  shrinking into the header before its room closes; opening is the same played backwards. The set below rides the
+  rows, never ahead of them or behind.
+- Bookmarks sit between the latest set and Red Chess.
+
+## 2.5.3 · 2026-12-21 16:59
+
+**Claude:** Captures have bodies. The taker pushes the taken piece from the moment they touch and it flies off the way
+the taker came, a little to one side each time; a piece it grazes rocks on its foot and settles. No two pieces share a
+square of air any more, and the a2 pawn has filed a complaint about the wobble.
+
+- Marcos, 21 Dec: "Knight takes animation jerks"; "This hit still is a two jerked motion."; "When one piece takes the
+  other this one cannot overlay the 3d boundary, both pieces have volume and surface"; "There's like a weird snap when
+  a piece takes"; "The snap is in the attacking and defending pieces not the brushed ones"
+  - Cause: the throw was a 2D animation stepped by keyframes, braking at each one; then, in 3D, the taken piece leapt off
+    faster than the taker, slowed, was caught, and was shoved aside in a frame; and it brushed its own hidden copy
+    left on the square.
+  - Don't: strike the taken piece off faster than the taker comes, nor correct an overlap by moving a piece in one
+    frame. From the touch it is carried at the taker's speed and keeps that speed in the air; a brush gives a sideways
+    velocity once, which dies away. A hidden piece is never in anyone's way.
+- The throw is a real 3D arc, a tumble about the piece's middle, its shadow under it.
+- Marcos, 21 Dec: "It'll be could that sometimes if a taken piece brushes another one this one wobbles a little
+  (depending on how big the brush, but always wobble never to fall)."; "Physics wobble never the same. Also the taken
+  piece could jump out in the opposite direction the attacking piece comes in, vary angles a little but overall
+  direction the same"
+- A brushed piece rocks on the rim of its foot by its own shape (a tall one slower), lands back losing a different part
+  of its swing each time, its tilt drifting round the rim; never far enough to fall.
+
+## 2.4.8 · 2026-12-21 16:59
+
+**Claude:** A failed board stops and says so. Back takes back your last move; a big red Retry starts the puzzle over.
+Previously the board just quietly put itself back, like a cat pushing a glass off a table and then pushing it back on.
+
+- Marcos, 21 Dec: "the pieces stay there hanging, nothing stops to indicate fails. Also let's fix the retry, don't
+  restart the puzzle, bring up a red retry button, next to the back. Back sends me to the last step, retry retired the
+  whole puzzle."; "the fail doesn't add the red button with the retry (it's a big button)"
+  - Cause: a miss restored the board by itself after three seconds, and in How to chess lesson 04 a piece left where
+    black could take it wasn't a miss at all.
+  - Don't: undo a failed board on a timer. It waits on Back or Retry.
+- The bar shows "Missed" and the move count; the Retry pill is crimson and wide, beside Back.
+- In How to chess, a piece of yours you move where black takes it is a miss.
+
+## 2.4.5 · 2026-12-21 16:59
+
+**Claude:** How to chess, mended. Black takes whatever you leave in its reach, a knight black moves turns on its way
+rather than on landing, and a piece drawn again mid-fall carries on falling instead of teleporting to the floor.
+
+- Marcos, 21 Dec: "On How to, I'm failing on the first one and the black knight didn't fall. Also there was a small
+  rotation jerk that happen when it lands on taken."; "Rook ought to take my knight here"; "After the first fail the king
+  plops in one frame."; "On this one he fell to the left and then frame skip into the right like this"; "Same frame skip
+  after a normal drop"
+  - Cause: the knight's turn was set on landing; black only took what the lesson scripted; a board redrawn while a piece
+    was falling drew it lying already, somewhere else.
+  - Don't: snap a turn or a fall in one frame. A piece redrawn mid-fall picks up its fall where it was.
+- Lesson 08 is now two moves.
+
+## 2.4.2 · 2026-12-21 16:59
+
+**Claude:** In Red Chess the king is never eaten: checkmate stains the squares that cover him red, cascading out from the
+pieces that cover them, and he falls. A puzzle lost with none of yours left lays black's pieces down, so you know.
+
+- Marcos, 21 Dec: "Even on red chess the king is never eaten. If the player loses by check mate you mark red the covered
+  spaces by cascading them from the pieces that cover them and make him fall."; "Fail puzzle if there aren't any white
+  pieces, then drop the black ones, so player knows that it failed."
+
+## 2.3.9 · 2026-12-21 16:59
+
+**Claude:** Pieces fall like pieces. A lost king tips over on his weight, rolls round the wide ring of his foot, sways,
+steps down off the frame, taps what he meets. Losing lays yours down; winning, the piece that won dances. He used to
+fall like a cartoon; now he falls like he's been practising.
+
+- Marcos, 21 Dec: "King is not falling as it should be, put it with physics"; "Is that real physics? He just plucks
+  like a cartoon! Real physics will even make him roll a little"; "Careful with the roll, he isn't a cilinder it's a
+  cone"; "Usually when a real player makes his king fall it rolls a little, sometimes it sways in its roll."; "Take into
+  account the frame is raised a little bit"; "Sometimes when it rolls the king could roll a bit more"
+  - Don't: animate a fall as a keyframed tip. A fallen piece is a rigid body on the wood.
+- A rigid-body solver: each piece's real outline, its weight a hair off its axis, a twist on the drop that rolls it short
+  most times, longer some, long now and then. Pieces favour the board over the frame.
+- Each piece's push is firm enough that none rocks back up.
+
+## 2.3.4 · 2026-12-21 16:59
+
+**Claude:** The box's diagram flies into the 3D board: the tray turns from the diagram's angle into play, its outline
+matching all the way, and the board is built behind the loading screen so it never fails to arrive.
+
+- Marcos, 21 Dec: "The board after touch is not starting like the diagram. Try to match the 3d rotation so it starts
+  matching the diagram and as in fades the diagram follow the 3d board"; "Outer shape specially it has to match at all
+  times. Be careful that the board has to preload in the loading screen so it never fails tonload"
 
 ## 2.3.1 · 2026-12-21 09:21
 
