@@ -975,14 +975,17 @@ function shelf(){
  // puzzle box"), the same tiles, carried there by their own copies
  const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
  const upTo=reach();
- $('box').innerHTML=(marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'')+puzzles.slice(0,upTo).map((q,i)=>{
+ // the foot of the box, where it opens (Marcos, 21 Dec: "The bottom most is red chess, then puzzle box, and above that one
+ // the latest unlocked set"): the sets, the latest last, then the bookmarks' shelf, then Red Chess
+ const shelfOf=marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'';
+ $('box').innerHTML=puzzles.slice(0,upTo).map((q,i)=>{
   const was=puzzles[i-1],c=chapters[q.chapter],shut=newChap(q,was)&&shutOf(q.chapter);
   // each set is its header and, under it, a section that folds away (sect), its tiles inside
   const ch=newChap(q,was)?(i?'</div></div>':'')+`<div class="chap${c.lessons?' how':''}${shut?' shut':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i>`
    +`<button class="fold" type="button" data-fold="${q.chapter}" aria-expanded="${!shut}" aria-label="${t(c.name)}"><span class="fp">${figurine('P')}</span><span class="fq">${figurine('Q')}</span></button></div>`
    +`<div class="sect${shut?' shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
   const th=newRow(q,was,i)&&!plain(q)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
-  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+duelTile();
+  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+shelfOf+duelTile();
 }
 // the sets above the one being worked through sit folded under their headers (Marcos, 21 Dec: "By default unless the
 // player opens it let's have the sets above the current one minimized ... a dropdown button, but instead of arrow it has
