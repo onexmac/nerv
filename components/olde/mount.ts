@@ -14,6 +14,7 @@
 import { animate } from "motion";
 import { haptic } from "@/lib/histok/haptic";
 import { mountVvv } from "@/components/vvv/plain";
+import { COVER_PIECES } from "./covers";
 import { GRADES, HOUSES, LOOKS, PRODUCTS, SEEN, SHELVES, house, priceOf, product, type Gender, type Look, type Product } from "./data";
 
 type View = "edit" | "shop" | "houses" | "saved";
@@ -75,6 +76,27 @@ const seen = new Date(SEEN + "T12:00:00").toLocaleDateString("en-GB", { day: "nu
 // ---------- what's kept on this device: the saved pieces (Marcos's and his wife's, one list), and who it's for ----------
 const SAVE_KEY = "olde-saved";
 const FOR_KEY = "olde-for";
+const COVER_KEY = "olde-cover";
+type Cover = { kind: "look"; look: Look } | { kind: "piece"; piece: Product };
+const coverKey = (c: Cover) => (c.kind === "look" ? `look:${c.look.id}` : `piece:${c.piece.id}`);
+// one cover per person, drawn when Olde opens; never the one it opened on last time
+function drawCovers(): Record<Gender, Cover | undefined> {
+  let last: string[] = [];
+  try { const v = JSON.parse(localStorage.getItem(COVER_KEY) || "[]"); if (Array.isArray(v)) last = v; } catch { /* first visit */ }
+  const pool = (g: Gender): Cover[] => [
+    ...LOOKS.filter((l) => l.g === g && l.photo).map((look) => ({ kind: "look" as const, look })),
+    ...COVER_PIECES.map((id) => PRODUCTS.find((p) => p.id === id)).filter((p): p is Product => !!p && p.g === g).map((piece) => ({ kind: "piece" as const, piece })),
+  ];
+  const draw = (g: Gender) => {
+    const all = pool(g);
+    const fresh = all.filter((c) => !last.includes(coverKey(c)));
+    const from = fresh.length ? fresh : all;
+    return from[Math.floor(Math.random() * from.length)];
+  };
+  const covers = { m: draw("m"), w: draw("w") };
+  keep(COVER_KEY, [covers.m, covers.w].filter(Boolean).map((c) => coverKey(c!)));
+  return covers;
+}
 const loadSaved = (): string[] => {
   try { const v = JSON.parse(localStorage.getItem(SAVE_KEY) || "[]"); return Array.isArray(v) ? v.filter((id) => PRODUCTS.some((p) => p.id === id)) : []; } catch { return []; }
 };
@@ -99,6 +121,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   let filter: { shelf: string | null; house: string | null; sort: "house" | "low" | "high" } = { shelf: null, house: null, sort: "house" };
   let saved = loadSaved();
   let gender = loadFor();
+  const covers = drawCovers();
   const stops: (() => void)[] = [];
 
   // ---------- layers that sit on the frame: the bar, sheets, flights ----------
@@ -213,7 +236,6 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
 
   // ---------- views: every one shows what's for the person chosen in the tray ----------
   const mine = () => PRODUCTS.filter((p) => p.g === gender);
-  const myLooks = () => LOOKS.filter((l) => l.g === gender);
   const myHouses = () => HOUSES.filter((h) => mine().some((p) => p.h === h.id));
   const houseRank = (id: string) => HOUSES.findIndex((h) => h.id === id);
   const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
@@ -225,20 +247,20 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
 
   const PICKED = 24; // two or three to a row, so the grid ends square
   function editView() {
-    const looks = myLooks();
-    const hero = looks.find((l) => l.photo) ?? looks[0];
+    const cover = covers[gender];
     const hs = myHouses();
-    // the front of the shop: a piece from each house in turn, each piece once, until PICKED are out
-    const queues = hs.map((h) => mine().filter((p) => p.h === h.id));
+    // the front of the shop: a piece from each house in turn, each piece once (the cover's piece not again), until PICKED are out
+    const queues = hs.map((h) => mine().filter((p) => p.h === h.id && !(cover?.kind === "piece" && cover.piece.id === p.id)));
     const picked: Product[] = [];
     for (let i = 0; picked.length < PICKED && queues.some((q) => q.length > i); i++)
       for (const q of queues) if (q[i] && picked.length < PICKED) picked.push(q[i]);
     return `
       <section class="od-hero">
-        ${hero ? `<div class="od-hero-art">${lookPic(hero)}</div>` : ""}
+        ${cover ? `<div class="od-hero-art">${cover.kind === "look" ? lookPic(cover.look) : `<div class="od-lay od-cover">${picture(cover.piece.photo, cover.piece.r, cover.piece.id)}</div>`}</div>` : ""}
         <h1 class="od-mark up">Olde</h1>
         <p class="od-hero-line up">Winter 26 · ${WORD[hs.length][0].toUpperCase() + WORD[hs.length].slice(1)} houses, one roof</p>
-        ${hero ? `<button class="od-tag up" type="button" data-look="${hero.id}"><span>${esc(house(hero.h).name)}</span><b>${esc(hero.title)}</b></button>` : ""}
+        ${cover?.kind === "look" ? `<button class="od-tag up" type="button" data-look="${cover.look.id}"><span>${esc(house(cover.look.h).name)}</span><b>${esc(cover.look.title)}</b></button>` : ""}
+        ${cover?.kind === "piece" ? `<button class="od-tag up" type="button" data-product="${cover.piece.id}"><span>${esc(house(cover.piece.h).name)}</span><b>${esc(cover.piece.name)}</b></button>` : ""}
       </section>
       ${forRow()}
       <section class="od-sec">
@@ -580,7 +602,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
       .concat(PRODUCTS.filter((q) => q.id !== p.id && q.g === p.g && q.h === p.h && q.shelf !== p.shelf))
       .filter((q, i, a) => a.indexOf(q) === i)
       .slice(0, 8);
-    const own = from && (held || from.closest(".od-artbox")) ? from : undefined;
+    const own = from && (held || from.closest(".od-artbox, .od-cover")) ? from : undefined;
     const isSaved = () => saved.includes(p.id);
     const saveKey = () => `${isSaved() ? ICON.saved : ICON.save}<span>${isSaved() ? "Saved" : "Save"}</span>`;
     const html = `
@@ -723,7 +745,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     const inSheet = t.closest(".od-sheet");
     const pr = t.closest<HTMLElement>("[data-product]");
     if (pr) {
-      const pic = pr.querySelector<HTMLElement>(".od-art") ?? pr.parentElement?.querySelector<HTMLElement>(`.od-line-art .od-art[data-art="${pr.dataset.product}"]`) ?? undefined;
+      const pic = pr.querySelector<HTMLElement>(".od-art") ?? pr.parentElement?.querySelector<HTMLElement>(`.od-line-art .od-art[data-art="${pr.dataset.product}"], .od-cover .od-art[data-art="${pr.dataset.product}"]`) ?? undefined;
       openProduct(pr.dataset.product!, pic);
       return;
     }
