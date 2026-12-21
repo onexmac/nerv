@@ -212,30 +212,22 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   const houseRank = (id: string) => HOUSES.findIndex((h) => h.id === id);
   const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
 
+  const PICKED = 24; // two or three to a row, so the grid ends square
   function editView() {
     const looks = myLooks();
     const hero = looks.find((l) => l.photo) ?? looks[0];
     const hs = myHouses();
-    const picked = hs.slice(0, 4).map((h) => mine().find((p) => p.h === h.id)!);
+    // the front of the shop: a piece from each house in turn, each piece once, until PICKED are out
+    const queues = hs.map((h) => mine().filter((p) => p.h === h.id));
+    const picked: Product[] = [];
+    for (let i = 0; picked.length < PICKED && queues.some((q) => q.length > i); i++)
+      for (const q of queues) if (q[i] && picked.length < PICKED) picked.push(q[i]);
     return `
       <section class="od-hero">
         ${hero ? `<div class="od-hero-art">${lookPic(hero)}</div>` : ""}
         <h1 class="od-mark up">Olde</h1>
         <p class="od-hero-line up">Winter 26 · ${WORD[hs.length][0].toUpperCase() + WORD[hs.length].slice(1)} houses, one roof</p>
         ${hero ? `<button class="od-tag up" type="button" data-look="${hero.id}"><span>${esc(house(hero.h).name)}</span><b>${esc(hero.title)}</b></button>` : ""}
-      </section>
-      <section class="od-sec">
-        <header class="od-head up"><h2>The edit</h2><span>${looks.length} looks</span></header>
-        <div class="od-strip" data-strip><div class="od-track">
-          ${looks.map(
-            (l, i) => `<button class="od-look up" type="button" data-look="${l.id}">
-              ${lookPic(l)}
-              <span class="od-look-n">${nn(i)}</span>
-              <span class="od-look-title">${esc(l.title)}</span>
-              <span class="od-look-meta">${esc(house(l.h).name)} · ${esc(l.occasion)}</span>
-            </button>`,
-          ).join("")}
-        </div></div>
       </section>
       <section class="od-sec">
         <header class="od-head up"><h2>Picked</h2><button type="button" class="od-link" data-tab="shop">Shop all ${ICON.arrow}</button></header>
