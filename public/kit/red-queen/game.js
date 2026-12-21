@@ -1012,23 +1012,29 @@ function foldSet(s,shut){
  const rows=[];for(const el of s.querySelector('.sect-in').children){const y=el.offsetTop,r=rows.find(r=>Math.abs(r.y-y)<4);if(r){r.els.push(el);r.h=Math.max(r.h,el.offsetHeight)}else rows.push({y,h:el.offsetHeight,els:[el]})}
  rows.sort((a,b)=>a.y-b.y);
  const n=rows.length,y0=rows[0]?.y??0,{D,G}=FOLD,cb=a=>`cubic-bezier(${a.join(',')})`;
- // each row's own timing: folding, the rows under the first go first, top down, the first last; opening, top down
- const time=k=>shut?(k?{delay:(k-1)*G,duration:D}:{delay:Math.max(0,(n-1)*G-40),duration:D*.8}):{delay:k*G,duration:k?D+80:D};
- const T=reduce.matches||!n?0:Math.max(...rows.map((_,k)=>time(k).delay+time(k).duration));
+ // each row's own timing: folding, the rows under the first go first, top down, the first last; opening, top down.
+ // The first row fades as it shrinks into the header, and fades in as it grows out of it (Marcos, 21 Dec: "The first
+ // row has to fade in shrink and fade in grow as well"), so the space it holds is never cut across it: folding, it
+ // closes once the row is half gone; opening, it opens first and the row grows into it
+ const R0=shut?{delay:Math.max(0,(n-1)*G-40),duration:D*.8}:{delay:D*.22,duration:D};
+ const time=k=>k?(shut?{delay:(k-1)*G,duration:D}:{delay:R0.delay+k*G,duration:D+80}):R0;
+ const room=shut?{delay:R0.delay+R0.duration*.45,duration:D*.6}:{delay:0,duration:D*.55};
+ const T=reduce.matches||!n?0:Math.max(room.delay+room.duration,...rows.map((_,k)=>time(k).delay+time(k).duration));
  s.classList.add('moving');s._an=[];
  if(T){
   rows.forEach((r,k)=>{const far={translate:`0 ${y0-r.y}px`,opacity:0,scale:.86},near={translate:'0 0',opacity:1,scale:1};
-   for(const el of r.els){el.style.zIndex=n-k;
+   for(const el of r.els){el.style.zIndex=n-k;if(!k)el.style.transformOrigin='50% 0';
     s._an.push(el.animate(shut?[near,far]:[far,near],{...time(k),easing:cb(shut?FOLD.go:FOLD.come),fill:shut?'forwards':'backwards'}))}});
   // the section's height is wherever its lowest row's foot is, frame by frame, so the set under it moves with the rows,
   // never ahead of them nor after
   const E=shut?goE:comeE,at=(k,t)=>{const {delay,duration}=time(k);return E(Math.min(1,Math.max(0,(t-delay)/duration)))};
-  const H=t=>Math.max(0,...rows.map((r,k)=>{const e=at(k,t),off=r.y-y0;return k?(shut?off*(1-e):off*e)+r.h:r.h*(shut?1-e:e)}));
+  const held=t=>goE(Math.min(1,Math.max(0,(t-room.delay)/room.duration)));
+  const H=t=>Math.max(0,...rows.map((r,k)=>{const e=at(k,t),off=r.y-y0;return k?(shut?off*(1-e):off*e)+r.h*(shut?1-held(t):held(t)):r.h*(shut?1-held(t):held(t))}));
   const fr=[];for(let i=0;i<=40;i++){const t=T*i/40;fr.push({height:Math.max(0,shut&&i===40?0:H(t))+'px',offset:i/40})}
   s.classList.remove('closed','shut');s._an.push(s.animate(fr,{duration:T,easing:'linear',fill:'forwards'}));
  }else if(!shut)s.classList.remove('closed','shut');
  s._t=setTimeout(()=>{if(shut)s.classList.add('closed','shut');for(const a of s._an)a.cancel();s._an=[];s.classList.remove('moving');
-  for(const el of s.querySelector('.sect-in').children)el.style.zIndex=''},T?T+20:0);
+  for(const el of s.querySelector('.sect-in').children){el.style.zIndex='';el.style.transformOrigin=''}},T?T+20:0);
 }
 $('box').addEventListener('click',e=>{
  const b=e.target.closest('.fold');if(!b)return;const ch=+b.dataset.fold,s=$('box').querySelector(`.sect[data-ch="${ch}"]`);if(!s)return;
