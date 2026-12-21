@@ -983,7 +983,7 @@ function shelf(){
   // each set is its header and, under it, a section that folds away (sect), its tiles inside
   const ch=newChap(q,was)?(i?'</div></div>':'')+`<div class="chap${c.lessons?' how':''}${shut?' shut':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i>`
    +`<button class="fold" type="button" data-fold="${q.chapter}" aria-expanded="${!shut}" aria-label="${t(c.name)}"><span class="fp">${figurine('p')}</span><span class="fq">${figurine('q')}</span></button></div>`
-   +`<div class="sect${shut?' shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
+   +`<div class="sect${shut?' closed shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
   const th=newRow(q,was,i)&&!plain(q)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
   return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+shelfOf+duelTile();
 }
@@ -997,13 +997,44 @@ function shelf(){
 const folds=new Map();
 const frontier=()=>{const n=reach();for(let i=0;i<n;i++)if(!saved.best[sk(i)])return puzzles[i].chapter;return puzzles[n-1]?.chapter??0};
 function shutOf(ch){if(!folds.has(ch))folds.set(ch,ch<frontier()&&ch!==puzzles[index]?.chapter);return folds.get(ch)}
-// a tap on the pawn opens the set, on the queen folds it: the section grows or shrinks on a spring, its tiles rising
-// into place or falling away, the piece turning into the other
+// a tap on the pawn opens the set, on the queen folds it, the piece turning into the other (Marcos, 21 Dec: "Cascade fold
+// the puzzles and fade the one behind with a bit of shrinking as it happens. Inverse the opening of a set"). Folding, the
+// rows go up one after another, from the top down, each sliding behind the row over it as it fades and shrinks a little,
+// the first row last into the header, while the section closes under them, slow then fast, so its cut follows them up.
+// Opening is the same backwards: the section opens fast then slows, and the rows come out from behind the first, from
+// the top down, each growing into its place out of the fade, a touch past and back
+// a cubic-bezier as CSS has it, for the section's height to follow its rows exactly
+const bez=(x1,y1,x2,y2)=>t=>{if(t<=0)return 0;if(t>=1)return 1;let lo=0,hi=1,u=t;
+ for(let i=0;i<22;i++){u=(lo+hi)/2;if(3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u<t)lo=u;else hi=u}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u};
+const FOLD={D:360,G:55,go:[.4,0,.2,1],come:[.3,1.25,.5,1]},goE=bez(...FOLD.go),comeE=bez(...FOLD.come);
+function foldSet(s,shut){
+ for(const a of s._an||[])a.cancel();clearTimeout(s._t);
+ const rows=[];for(const el of s.querySelector('.sect-in').children){const y=el.offsetTop,r=rows.find(r=>Math.abs(r.y-y)<4);if(r){r.els.push(el);r.h=Math.max(r.h,el.offsetHeight)}else rows.push({y,h:el.offsetHeight,els:[el]})}
+ rows.sort((a,b)=>a.y-b.y);
+ const n=rows.length,y0=rows[0]?.y??0,{D,G}=FOLD,cb=a=>`cubic-bezier(${a.join(',')})`;
+ // each row's own timing: folding, the rows under the first go first, top down, the first last; opening, top down
+ const time=k=>shut?(k?{delay:(k-1)*G,duration:D}:{delay:Math.max(0,(n-1)*G-40),duration:D*.8}):{delay:k*G,duration:k?D+80:D};
+ const T=reduce.matches||!n?0:Math.max(...rows.map((_,k)=>time(k).delay+time(k).duration));
+ s.classList.add('moving');s._an=[];
+ if(T){
+  rows.forEach((r,k)=>{const far={translate:`0 ${y0-r.y}px`,opacity:0,scale:.86},near={translate:'0 0',opacity:1,scale:1};
+   for(const el of r.els){el.style.zIndex=n-k;
+    s._an.push(el.animate(shut?[near,far]:[far,near],{...time(k),easing:cb(shut?FOLD.go:FOLD.come),fill:shut?'forwards':'backwards'}))}});
+  // the section's height is wherever its lowest row's foot is, frame by frame, so the set under it moves with the rows,
+  // never ahead of them nor after
+  const E=shut?goE:comeE,at=(k,t)=>{const {delay,duration}=time(k);return E(Math.min(1,Math.max(0,(t-delay)/duration)))};
+  const H=t=>Math.max(0,...rows.map((r,k)=>{const e=at(k,t),off=r.y-y0;return k?(shut?off*(1-e):off*e)+r.h:r.h*(shut?1-e:e)}));
+  const fr=[];for(let i=0;i<=40;i++){const t=T*i/40;fr.push({height:Math.max(0,shut&&i===40?0:H(t))+'px',offset:i/40})}
+  s.classList.remove('closed','shut');s._an.push(s.animate(fr,{duration:T,easing:'linear',fill:'forwards'}));
+ }else if(!shut)s.classList.remove('closed','shut');
+ s._t=setTimeout(()=>{if(shut)s.classList.add('closed','shut');for(const a of s._an)a.cancel();s._an=[];s.classList.remove('moving');
+  for(const el of s.querySelector('.sect-in').children)el.style.zIndex=''},T?T+20:0);
+}
 $('box').addEventListener('click',e=>{
  const b=e.target.closest('.fold');if(!b)return;const ch=+b.dataset.fold,s=$('box').querySelector(`.sect[data-ch="${ch}"]`);if(!s)return;
- const shut=!s.classList.contains('shut');folds.set(ch,shut);
- s.classList.add('moving');s.classList.toggle('shut',shut);b.closest('.chap').classList.toggle('shut',shut);b.setAttribute('aria-expanded',String(!shut));
- snd.key(shut?'close':'open');haptic(8);clearTimeout(s._t);s._t=setTimeout(()=>s.classList.remove('moving'),reduce.matches?0:650);
+ const shut=!s.classList.contains('closed');folds.set(ch,shut);
+ b.closest('.chap').classList.toggle('shut',shut);b.setAttribute('aria-expanded',String(!shut));
+ snd.key(shut?'close':'open');haptic(8);foldSet(s,shut);
 });
 // under the cut, the tall tray for two players (Marcos, 19 Dec: "then a line cut and then an 8x4 board as puzzle icon
 // (that means horizontal)"): its tile is the tray seen from above lying on its side, white's ranks on the left, the
