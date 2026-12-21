@@ -72,8 +72,23 @@ The bugs Marcos reported come first in the version that fixed them: his words, t
 - **5.0.7** Answer "why don't I see it" from the page, never from the file: the app shows each day its own pieces, so check what the page showed on the day.
 - **5.1.2** A schedule GitHub runs when it can is no clock, and a fix that waits on a key only Marcos can make is no fix until he makes it: a run started by another run starts at once, so the clock lives inside GitHub.
 - **5.1.3** A day without news has no cover: the cover is only ever one of the day's own stories, never an earlier day's again, and never the clip the day before kept.
+- **5.1.5** An open story has meat: a piece whose own page can't be read (turned away, or wordless) is not taken, and the page is read from its richest part, never from its first `<article>`, which is often a card beside the piece.
 
 Still open: 2.5.9's clock on Vercel still waits for its GitHub token in the Vercel project (`UPDATR_GITHUB_TOKEN`: a fine-grained token for onexmac/nerv, Actions read and write, then a redeploy; only Marcos can add it). Since 5.1.2 the clock inside GitHub starts the runs without it; until that clock has run a few days, watch that each edition lands on its hour. 4.1.2: what threw inside the frame loop on the iPhone is not found yet; the guard keeps the app moving past it, and the lab's bench lists what it catches. 4.2.7: what leaves the snap off on the iPhone is not found yet; the guard carries the page back, and the lab's bench lists every mend.
+
+## 5.1.5 · 2026-12-21 14:30
+
+**Claude:** The magazine used to hand you a headline and one polite sentence, then wave toward the door. Now it reads the whole page first and cuts you a proper slice: about three times the words, and stories that won't let it read them stay out.
+
+- **Bug fix.** Marcos, 21 Dec, on Inc.'s "Before Steve Jobs Was a Tech Icon, He Was a Flop. Bill Gates Says This Book Explains What Changed": "I really like this sort of news. But why the excerpt is this short!?", then "When I open to read more it should have plenty of meat"
+  - Cause: three. Inc.'s feed gives one line per story and its pages turn every script away (403), so that line was the whole story. The FT, Fast Company, Vox, the NYT's books desk and Reactor do the same: 22 of the last three weeks' pieces went out as a line or two. On pages that do open, the reader (`textIn`, `scripts/updatr/s2/feeds.mjs`) took the first `<article>` on the page, which on Variety and NPR is a card beside the piece (278 and 86 characters of pages of 4,117 and 8,567). And every excerpt stopped at three paragraphs and 1,400 characters, so even a good page gave about 880 characters (the median).
+  - Don't: never take a story the run couldn't read, and never read a page from the first block that matches. Measure what the open page would show, not the text the feed sent.
+- A piece's own page is read before the magazines' turn when its feed gave too little (`MEAT`, 600 characters of excerpt, in `scripts/updatr/s2/magz.mjs`). One that still gives too little, turned away or with no text, isn't taken, and its place goes to the next piece. The run's log names them (`too thin to take`). Inc. drops out while its pages stay shut.
+- The excerpt is the page's first paragraphs up to 2,800 characters (12 paragraphs at most), read from up to 4,000, then the link to the rest. Every piece taken has its page read for this, not only the thin ones. Today's sources, run dry: a median of about 2,240 characters, and none below 880.
+- The reader takes the richest `<article>` on the page, the whole page's paragraphs when no article holds a real piece, and the page's JSON-LD `articleBody` when that holds more. Lines the site says about itself (subscribe, newsletter, "your support helps", image credits) are left out.
+- Each page is read once a run, for its words and its photos alike.
+- Pieces already in this week's issues keep their excerpts. The change starts with the next run.
+- s2 Engine 0.9.3 shows the change. Shipped in one push with it.
 
 ## 5.1.3 · 2026-12-19 19:52
 

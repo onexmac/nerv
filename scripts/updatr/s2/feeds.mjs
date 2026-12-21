@@ -232,9 +232,41 @@ export async function pageText(url) {
   }
 }
 
-/** The paragraphs of a page already read: its article's, else the page's. */
-export function textIn(html) {
-  const body = html.match(/<article\b[\s\S]*?<\/article>/i)?.[0] ?? html;
-  const paras = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => plain(m[1]).replace(/\n/g, " ")).filter((p) => p.length > 60);
-  return clip(paras.join("\n"));
+/** A page's paragraphs of real sentences (a caption or a button's line is shorter). */
+/** The site talking about itself, not the piece: NPR's "Your support helps make our show possible…". */
+const HOUSE = /\b(subscribe|subscription|newsletter|sign up|sign in|log in|your support|support (us|our)|sponsor|donat(e|ion)|cookies?|advertis(e|ing|ement)|all rights reserved|terms of (use|service)|privacy policy|follow us|download (the|our) app|image credit|photo credit|photograph(ed)? by)\b|©/i;
+const parasOf = (html) => [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => plain(m[1]).replace(/\n/g, " ")).filter((p) => p.length > 60 && !HOUSE.test(p));
+const sizeOf = (paras) => paras.reduce((n, p) => n + p.length, 0);
+/** The words a page gives search engines in its JSON-LD, `articleBody`: the whole piece on many sites. */
+function ldBody(html) {
+  let best = "";
+  for (const m of html.matchAll(/"articleBody"\s*:\s*"((?:[^"\\]|\\.)*)"/g)) {
+    let s;
+    try {
+      s = JSON.parse(`"${m[1]}"`);
+    } catch {
+      continue;
+    }
+    if (s.length > best.length) best = s;
+  }
+  return plain(best.replace(/\n+/g, "\n"));
+}
+
+/**
+ * The paragraphs of a page already read, up to `max`: the richest of its
+ * <article>s (the first is often a card beside the piece: Variety's, NPR's
+ * gave 278 and 86 characters of pages of 4,117 and 8,567), the page's when no
+ * article holds a real piece, and its JSON-LD `articleBody` when that has more.
+ */
+export function textIn(html, max = TEXT) {
+  const arts = [...html.matchAll(/<article\b[\s\S]*?<\/article>/gi)].map((m) => parasOf(m[0]));
+  let paras = arts.sort((a, b) => sizeOf(b) - sizeOf(a))[0] ?? [];
+  if (sizeOf(paras) < 600) {
+    const page = parasOf(html);
+    if (sizeOf(page) > sizeOf(paras)) paras = page;
+  }
+  let text = paras.join("\n");
+  const ld = ldBody(html);
+  if (ld.length > text.length) text = ld;
+  return clip(text, max);
 }

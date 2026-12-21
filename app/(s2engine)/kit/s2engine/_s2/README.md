@@ -6,7 +6,7 @@ imports it, nothing runs it, and a change made here does nothing. The real files
 can't all live in one folder (Next.js serves routes only from `app/`, GitHub reads workflows only from
 `.github/workflows`, Vercel reads its crons only from `vercel.json`).
 
-Copied from commit `34992e6` on 2026-12-19. After a change to s2, refresh it with
+Copied from commit `7537b9b` on 2026-12-21. After a change to s2, refresh it with
 `node scripts/s2engine/mirror.mjs`; `--check` says whether it is stale.
 
 The route a story takes (the drawing's SHT 01): A feeds → B collect → C gate → D store → E pick → F write →
@@ -27,7 +27,7 @@ The engine itself (scripts/updatr/s2/): no network but the feeds, no model but t
 
 | File | Lines | Real place | What it does | Drawing |
 | :--- | ---: | :--- | :--- | :--- |
-| [`feeds.mjs`](engine/feeds.mjs) | 240 | [`scripts/updatr/s2/feeds.mjs`](../../../../../scripts/updatr/s2/feeds.mjs) | Reads RSS, Atom and Steam news into one shape | A FEEDS |
+| [`feeds.mjs`](engine/feeds.mjs) | 272 | [`scripts/updatr/s2/feeds.mjs`](../../../../../scripts/updatr/s2/feeds.mjs) | Reads RSS, Atom and Steam news into one shape | A FEEDS |
 | [`collect.mjs`](engine/collect.mjs) | 58 | [`scripts/updatr/s2/collect.mjs`](../../../../../scripts/updatr/s2/collect.mjs) | The collector run: read, gates 01–04, keep in the store | B COLLECT |
 | [`store.mjs`](engine/store.mjs) | 152 | [`scripts/updatr/s2/store.mjs`](../../../../../scripts/updatr/s2/store.mjs) | The store from a run: the route, a folder or none; prices; the cap | D STORE, SHT 04 |
 | [`rules.mjs`](engine/rules.mjs) | 677 | [`scripts/updatr/s2/rules.mjs`](../../../../../scripts/updatr/s2/rules.mjs) | Classify, drop, dedupe, rank, room by the mix, fill: the picks | E PICK, SHT 03 |
@@ -37,7 +37,7 @@ The engine itself (scripts/updatr/s2/): no network but the feeds, no model but t
 | [`about.mjs`](engine/about.mjs) | 248 | [`scripts/updatr/s2/about.mjs`](../../../../../scripts/updatr/s2/about.mjs) | A trailer gets its about (a game, movie or TV show about what, and what is different); a magazine's video, a summary of what it says | F WRITE |
 | [`fill.mjs`](engine/fill.mjs) | 141 | [`scripts/updatr/s2/fill.mjs`](../../../../../scripts/updatr/s2/fill.mjs) | A game's Steam post filled from the press: what outlets add, their pages, their photos after Steam's | not drawn yet |
 | [`screen.mjs`](engine/screen.mjs) | 153 | [`scripts/updatr/s2/screen.mjs`](../../../../../scripts/updatr/s2/screen.mjs) | Film and TV trailers from the studios' channels, by the same rules | SHT 03, SCREEN |
-| [`magz.mjs`](engine/magz.mjs) | 921 | [`scripts/updatr/s2/magz.mjs`](../../../../../scripts/updatr/s2/magz.mjs) | The magazines' pieces for Featured, in turn, in their own words; the explainers in places of their own; every story's page photos | SHT 03, MAGAZINES |
+| [`magz.mjs`](engine/magz.mjs) | 961 | [`scripts/updatr/s2/magz.mjs`](../../../../../scripts/updatr/s2/magz.mjs) | The magazines' pieces for Featured, in turn, in their own words; the explainers in places of their own; every story's page photos | SHT 03, MAGAZINES |
 | [`shoots.mjs`](engine/shoots.mjs) | 298 | [`scripts/updatr/s2/shoots.mjs`](../../../../../scripts/updatr/s2/shoots.mjs) | The magazines' photoshoots, told by their pages' photos | SHT 03, PHOTOSHOOTS |
 | [`nodes.mjs`](engine/nodes.mjs) | 425 | [`scripts/updatr/s2/nodes.mjs`](../../../../../scripts/updatr/s2/nodes.mjs) | The nodes: a story's hidden topics, the graph's growth, your lift on each | SHT 03, NODES; E PICK |
 | [`tag.mjs`](engine/tag.mjs) | 189 | [`scripts/updatr/s2/tag.mjs`](../../../../../scripts/updatr/s2/tag.mjs) | The tagger: up to 20 nodes for each new entry, in one small call a run | F TAG, SHT 03, NODES |
