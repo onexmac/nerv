@@ -91,7 +91,7 @@ svg { display: block; }
 /* too small to read (a tray thumbnail): plain grey, never a smudge */
 @container (max-width: 72px) { .od-ph { visibility: hidden; } }
 /* the photograph over it: a portrait fills the box, a square packshot sits whole on white */
-.od-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+.od-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; /* a model keeps the head when the crop takes the height */ -webkit-user-drag: none; user-select: none; }
 .od-art-whole { background: var(--photo-ground); }
 .od-art-whole img, .od-mosaic img.whole { object-fit: contain; background: var(--photo-ground); }
 /* a look without its own photograph: its pieces side by side, two by two */
@@ -245,3 +245,4 @@ a.od-btn { text-decoration: none; }
 .od-head + .od-lines { border-top: 0; }
 .od-title + .od-for-row { padding-top: 0; }
 .od-for-row + .od-sec { padding-top: 0; }
+.od-tag b { overflow: hidden; text-overflow: ellipsis; }
