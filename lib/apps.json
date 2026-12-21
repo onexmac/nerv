@@ -76,6 +76,12 @@
           "name": "Hello World",
           "description": "Prueba del pipeline NERV",
           "code": "app/(hello-world)/kit/hello-world"
+        },
+        {
+          "slug": "olde",
+          "name": "Olde",
+          "description": "Las casas de siempre bajo un mismo techo, para mi esposa y para mí: piezas de hombre y de mujer para guardar y comprar en la casa de cada una",
+          "code": "app/(olde)/kit/olde"
         }
       ]
     },
