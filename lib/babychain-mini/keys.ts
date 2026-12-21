@@ -35,14 +35,17 @@ function subtle(): SubtleCrypto {
 
 export const idOf = (publicKey: Uint8Array) => hex(keyId(publicKey, 8));
 
-// P-256's group order, and half of it
-const N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
-const HALF = N >> 1n;
+// P-256's group order, and half of it. BigInt(…), not literals: the portal compiles to ES2017.
+const ZERO = BigInt(0);
+const EIGHT = BigInt(8);
+const BYTE = BigInt(0xff);
+const N = BigInt("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551");
+const HALF = N >> BigInt(1);
 
-const toBig = (b: Uint8Array) => b.reduce((n, x) => (n << 8n) | BigInt(x), 0n);
+const toBig = (b: Uint8Array) => b.reduce((n, x) => (n << EIGHT) | BigInt(x), ZERO);
 function toBytes(n: bigint, len: number): Uint8Array {
   const out = new Uint8Array(len);
-  for (let i = len - 1; i >= 0; i--, n >>= 8n) out[i] = Number(n & 0xffn);
+  for (let i = len - 1; i >= 0; i--, n >>= EIGHT) out[i] = Number(n & BYTE);
   return out;
 }
 

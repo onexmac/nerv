@@ -288,18 +288,20 @@ test("verify: a pinned door; devices can't write the chain's own streams; one sp
 });
 
 test("signatures: one form only: the high twin of a signature is refused, and what a signer returns is brought low", async () => {
-  const N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
-  const big = (b: Uint8Array) => b.reduce((n, x) => (n << 8n) | BigInt(x), 0n);
+  // BigInt(…), not literals: the portal compiles to ES2017
+  const [n0, n1, n8, nff] = [BigInt(0), BigInt(1), BigInt(8), BigInt(255)];
+  const N = BigInt("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551");
+  const big = (b: Uint8Array) => b.reduce((n, x) => (n << n8) | BigInt(x), n0);
   const twin = (sig: Uint8Array) => {
     const out = sig.slice();
     let t = N - big(sig.subarray(32));
-    for (let i = 63; i >= 32; i--, t >>= 8n) out[i] = Number(t & 0xffn);
+    for (let i = 63; i >= 32; i--, t >>= n8) out[i] = Number(t & nff);
     return out;
   };
   const dev = await createSigner();
   const msg = new TextEncoder().encode("one spelling");
   const sig = await dev.sign(msg);
-  assert.ok(big(sig.subarray(32)) <= N >> 1n);
+  assert.ok(big(sig.subarray(32)) <= N >> n1);
   assert.equal(await verifySignature(dev.publicKey, msg, sig), true);
   assert.equal(await verifySignature(dev.publicKey, msg, twin(sig)), false);
   assert.deepEqual(lowS(twin(sig)), sig);
@@ -307,6 +309,6 @@ test("signatures: one form only: the high twin of a signature is refused, and wh
   const highDoor = { ...door, sign: async (m: Uint8Array) => twin(await door.sign(m)) };
   const chain = await Babychain.create("x", highDoor);
   await chain.seal();
-  assert.ok(big(chain.blocks[0].seal.subarray(32)) <= N >> 1n);
+  assert.ok(big(chain.blocks[0].seal.subarray(32)) <= N >> n1);
   assert.ok((await chain.verify(new Map(), door.publicKey)).ok);
 });
