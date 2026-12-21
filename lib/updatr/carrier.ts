@@ -159,7 +159,7 @@ export class Carrier {
   }
 
   shadow(on: boolean) {
-    if (this.box) this.box.style.boxShadow = on ? "0 30px 80px -20px rgba(11,11,11,0.45)" : "none";
+    if (this.box) this.box.style.boxShadow = on ? "0 30px 80px -20px color-mix(in srgb, var(--lift) 45%, transparent)" : "none";
   }
 
   private paint() {

@@ -22,6 +22,8 @@
   --slot: #0b0b0b;
   /* Over a photograph, whatever the look. */
   --scrim: #0b0b0b;
+  /* The shadow under what is lifted (the bottom bar open, a picture carried): mixed to its strength where it is used. */
+  --lift: #0b0b0b;
   --on-scrim: #f5f3ef;
   /* The dark blue-greys: a raised surface, and a deeper one. */
   --steel: #2b333d;
