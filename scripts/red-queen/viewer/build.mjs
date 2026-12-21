@@ -1,4 +1,7 @@
-// eva04 (eva02 until 18 Dec, Marcos: "Dame un eva04 con el knight in 3d"), the knight's turntable, as a Claude artifact: node scripts/red-queen/viewer/build.mjs <out> [woven.glb] [photos dir] [turn°]
+// eva04 (eva02 until 18 Dec, Marcos: "Dame un eva04 con el knight in 3d"), the knight's turntable, as a Claude artifact:
+// node scripts/red-queen/viewer/build.mjs <out> [woven.glb | Name=piece.glb,Name=piece.glb] [photos dir] [turn°]
+// A bare glb is a raw weave, stood as it came; named ones are pieces already fitted on their turned foot (render-set's
+// export), one key each, the first shown first (21 Dec, Marcos: "Eva04 the knight in 3d").
 // A bench tool: it never leaves the lab. The game's own models, room and boxwood come from public/kit/red-queen; a woven
 // model and the photographs are given from outside the repo (the reference photographs are a retailer's: never
 // committed), carried in knights.js as base64 and data URLs.
@@ -16,7 +19,8 @@ fs.copyFileSync(path.join(here, "index.html"), path.join(out, "index.html"));
 const shots = photos ? fs.readdirSync(photos).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort() : [];
 const mime = (f) => (/\.png$/i.test(f) ? "image/png" : /\.webp$/i.test(f) ? "image/webp" : "image/jpeg");
 fs.writeFileSync(path.join(out, "knights.js"),
-  `export const woven = ${woven ? JSON.stringify(fs.readFileSync(woven).toString("base64")) : "null"};\n` +
+  `export const woven = ${woven && !woven.includes("=") ? JSON.stringify(fs.readFileSync(woven).toString("base64")) : "null"};\n` +
+  `export const pieces = ${JSON.stringify(woven && woven.includes("=") ? woven.split(",").map((x) => x.split("=")).map(([n, f]) => [n, fs.readFileSync(f).toString("base64")]) : [])};\n` +
   `export const turn = ${+turn || 0};\n` +
   `export const photos = ${JSON.stringify(shots.map((f) => [f.replace(/^\d+[-_ ]*/, "").replace(/\.\w+$/, ""), `data:${mime(f)};base64,${fs.readFileSync(path.join(photos, f)).toString("base64")}`]))};\n`);
 await esbuild.build({ entryPoints: [path.join(here, "viewer.src.js")], bundle: true, format: "esm", minify: true,

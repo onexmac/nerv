@@ -181,14 +181,14 @@ function wood(n, tint, o = {}) {
 }
 const THEMES = {
   light: {frame: ['teak_veneer', [1.21, 1.28, 1.84]],   // the block in the tray's own colour (Marcos, 17 Dec: "the wooden block should match the color of the board")
-          red: ['sapele_veneer_02', [.95, .2, .14]], box: ['white_maple_veneer', [.93, .76, .5]], ebony: ['flamed_black_veneer', [.2, .19, .21]],
+          red: ['sapele_veneer_02', [.95, .2, .14]], box: ['white_maple_veneer', [1.0, .79, .47]], ebony: ['flamed_black_veneer', [.075, .07, .075]], felt: [.03, .085, .025],
           crimson: ['sapele_veneer_02', [.85, .12, .1]], garnet: ['sapele_veneer_02', [.36, .035, .045]],
           // Red Chess's tray (tall.js): its squares the render's, cherry stained to birch gold and figured rosewood
           sqA: ['cherry_veneer', [1.04, .78, .52]], sqB: ['rosewood_veneer1', [.95, .55, .42]], sun: 3.4, sky: .45, shade: [.05, .08, .16], shadeA: .32,   // a shadow in the sun is the sky's blue, and light (Marcos, 17 Dec: "Shadows are too strong")
           // in the sun (Marcos, 17 Dec: "It feels too sunset ... I want it to feel for the light version more like in the sun")
           sunC: 0xfffaf2, skyC: 0xcfe0ff, groundC: 0x9a7650},
   dark: {frame: ['teak_veneer:dye', [.169, .218, .333]],
-         red: ['sapele_veneer_02', [.85, .2, .16]], box: ['white_maple_veneer', [1.0, .84, .58]], ebony: ['flamed_black_veneer', [.4, .4, .46]],
+         red: ['sapele_veneer_02', [.85, .2, .16]], box: ['white_maple_veneer', [1.0, .84, .58]], ebony: ['flamed_black_veneer', [.16, .16, .19]], felt: [.04, .1, .035],
          crimson: ['sapele_veneer_02', [1.0, .2, .16]], garnet: ['sapele_veneer_02', [.5, .06, .07]],
          sqA: ['cherry_veneer:dye', [.36, .5, .8]], sqB: ['rosewood_veneer1:dye', [.17, .24, .42]], sun: 2.8, sky: .1, shade: [.01, .02, .05], shadeA: .42,
          sunC: 0xfff1e0, skyC: 0xfff4e6, groundC: 0x3a2a1c},
@@ -230,8 +230,14 @@ function facing(m) {
 }
 function dress() {
   const t = THEMES[dark.matches ? 'dark' : 'light'];
-  const m = k => wood(t[k][0], t[k][1], k === 'box' || k === 'ebony' || k === 'crimson' || k === 'garnet' ? {rough: .48, coat: .7, coatRough: .22, relief: .3, env: .4} : {relief: .3});   // the block's grain quieter (Marcos, 17 Dec: "The veta wood is too visible")
-  mats = {block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: underlit(m('crimson')), garnet: underlit(m('garnet')),
+  // the pieces' woods as the Soviet set's photograph has them (Marcos, 21 Dec: "Your texture as well is subpar"): ebony
+  // jet black under a hard polish that throws the room back in sharp lights, boxwood a pale cream-yellow with its grain
+  // barely there under a satin varnish
+  const finish = {ebony: {rough: .3, coat: 1, coatRough: .05, relief: .1, env: 1.1}, box: {rough: .42, coat: .55, coatRough: .16, relief: .14, env: .5},
+    crimson: {rough: .48, coat: .7, coatRough: .22, relief: .3, env: .4}, garnet: {rough: .48, coat: .7, coatRough: .22, relief: .3, env: .4}};
+  const m = k => wood(t[k][0], t[k][1], finish[k] || {relief: .3});   // the block's grain quieter (Marcos, 17 Dec: "The veta wood is too visible")
+  mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
+    block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: underlit(m('crimson')), garnet: underlit(m('garnet')),
     frame: m('frame'), sqA: m('sqA'), sqB: m('sqB'),
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
@@ -375,11 +381,13 @@ async function setTray(key) {
 }
 function paint() {
   tray?.traverse(o => {if (o.isMesh) o.material = mats.catcher});
-  for (const p of live.values()) p.obj.traverse(o => {if (o.isMesh) o.material = o.userData.body ? mats[p.body] : mats[p.accent]});
+  for (const p of live.values()) p.obj.traverse(o => {if (o.isMesh) o.material = wear(o, p.body, p.accent)});
 }
 const kinds = {}; let blockModel = null;
+// what each part of a piece wears: its body's wood, the other wood for the flame or the ball, the baize under the foot
+const wear = (o, body, accent) => o.userData.felt ? mats.felt : o.userData.body ? mats[body] : mats[accent];
 const ready = Promise.all([...'prbnqk'].map(k => load(`models/piece-${k}.glb`).then(s => {
-  s.traverse(o => {if (o.isMesh) {turnedUV(o.geometry); o.userData.body = o.material.name === 'Body'}}); kinds[k] = s;
+  s.traverse(o => {if (o.isMesh) {turnedUV(o.geometry); o.userData.body = o.material.name === 'Body'; o.userData.felt = o.material.name === 'Felt'}}); kinds[k] = s;
 })).concat(load('models/block.glb').then(s => {s.traverse(o => {if (o.isMesh) {o.userData.body = true; boxUV(o.geometry, q('bk', .4), [o.scale.x, o.scale.y, o.scale.z])}}); blockModel = s})));
 
 // a soft dark where a piece meets the wood, under its live shadow
@@ -396,8 +404,8 @@ const live = new Map();   // element -> {obj, shadow, key, body, accent, h}
 function make(key) {
   const black = key.startsWith('black-'), red = key.startsWith('red-'), k = key === 'block' ? 'block' : key.slice(-1);
   const obj = (k === 'block' ? blockModel : kinds[k]).clone(true);
-  const body = key === 'block' ? 'block' : black ? 'ebony' : red ? 'crimson' : 'box', accent = 'box';
-  obj.traverse(o => {if (o.isMesh) {o.castShadow = o.receiveShadow = true; o.material = o.userData.body ? (mats[body]) : mats[accent]}});
+  const body = key === 'block' ? 'block' : black ? 'ebony' : red ? 'crimson' : 'box', accent = body === 'box' ? 'ebony' : 'box';   // the king's flame and the queen's ball in the other wood, as on the set
+  obj.traverse(o => {if (o.isMesh) {o.castShadow = o.receiveShadow = true; o.material = wear(o, body, accent)}});
   const shadow = new THREE.Mesh(blobGeo, blob); shadow.renderOrder = 1; shadow.position.y = .003;
   const s = k === 'block' ? 1.05 : {p: .62, r: .7, b: .68, n: .7, q: .74}[k]; shadow.scale.set(s, 1, s);
   scene.add(obj, shadow); obj.userData.key = key;
@@ -412,7 +420,7 @@ function fade(p, op) {
   // transformation happens ... Also when she is placed": a piece hidden under the one landing on it kept see-through
   // copies of its woods once it showed again, drawn in the see-through pass)
   if (op >= .999) {
-    p.obj.traverse(o => {if (o.isMesh) {o.material = o.userData.body ? mats[p.body] : mats[p.accent]; o.castShadow = true}});
+    p.obj.traverse(o => {if (o.isMesh) {o.material = wear(o, p.body, p.accent); o.castShadow = true}});
     for (const m of p.faded) {fades.delete(m); m.dispose()} p.faded = null; return;
   }
   // hidden outright (under a piece landing on its square): nothing to fade, it is simply not drawn
@@ -653,7 +661,7 @@ const glare = (() => {
 // the tray and its squares under the page's marks, the pieces over them
 const rimDepth = new THREE.MeshBasicMaterial({colorWrite: false});
 function draw() {
-  const tw = [mats.catcher], pw = [mats.box, mats.ebony, mats.crimson, mats.block, ...fades];
+  const tw = [mats.catcher], pw = [mats.box, mats.ebony, mats.crimson, mats.block, mats.felt, ...fades];
   const set = (list, on) => {for (const m of list) {m.colorWrite = on; m.depthWrite = true}};
   set(tw, true); for (const m of pw) {m.colorWrite = false; m.depthWrite = false}
   scene.environment = rUnder.env;
@@ -775,14 +783,14 @@ function tallTray() {
 function duelPaint() {
   if (!dTray) return;
   dTray.traverse(o => {if (o.isMesh && mats[o.userData.w]) o.material = mats[o.userData.w]});
-  for (const p of dLive.values()) p.obj.traverse(o => {if (o.isMesh) o.material = o.userData.body ? mats[p.body] : mats[p.accent]});
+  for (const p of dLive.values()) p.obj.traverse(o => {if (o.isMesh) o.material = wear(o, p.body, p.accent)});
 }
 // a piece of Red Chess by its letter: white's in maple, black's in ebony, the red queens scarlet and garnet
 const dLive = new Map();
-const dLook = p => ({k: p.toLowerCase(), body: p === 'Q' ? 'crimson' : p === 'q' ? 'garnet' : p === p.toUpperCase() ? 'box' : 'ebony', accent: p === 'q' ? 'ebony' : 'box'});
+const dLook = p => ({k: p.toLowerCase(), body: p === 'Q' ? 'crimson' : p === 'q' ? 'garnet' : p === p.toUpperCase() ? 'box' : 'ebony', accent: p === 'q' || (p !== 'Q' && p === p.toUpperCase()) ? 'ebony' : 'box'});
 function dMake(letter) {
   const {k, body, accent} = dLook(letter), obj = kinds[k].clone(true);
-  obj.traverse(o => {if (o.isMesh) {o.castShadow = o.receiveShadow = true; o.material = o.userData.body ? mats[body] : mats[accent]}});
+  obj.traverse(o => {if (o.isMesh) {o.castShadow = o.receiveShadow = true; o.material = wear(o, body, accent)}});
   const shadow = new THREE.Mesh(blobGeo, blob); shadow.renderOrder = 1; shadow.position.y = .003;
   dScene.add(obj, shadow);
   // a knight looks across the board, toward the other side, never square to it
@@ -790,7 +798,7 @@ function dMake(letter) {
   return {obj, shadow, letter, body, accent, yaw, h: 0, mats: null};
 }
 function dFade(p, op) {
-  if (op >= .999) {if (p.mats) {p.obj.traverse(o => {if (o.isMesh) {o.material = o.userData.body ? mats[p.body] : mats[p.accent]; o.castShadow = true}}); for (const m of p.mats) m.dispose(); p.mats = null} return}
+  if (op >= .999) {if (p.mats) {p.obj.traverse(o => {if (o.isMesh) {o.material = wear(o, p.body, p.accent); o.castShadow = true}}); for (const m of p.mats) m.dispose(); p.mats = null} return}
   if (!p.mats) {p.mats = []; p.obj.traverse(o => {if (o.isMesh) {const m = cloneMat(o.material); m.transparent = true; p.mats.push(m); o.material = m}})}
   for (const m of p.mats) m.opacity = op;
   p.obj.traverse(o => {if (o.isMesh) o.castShadow = op > .45});
@@ -862,7 +870,7 @@ function duelTick(now, dt) {
   duelDraw();
 }
 function duelDraw() {
-  const pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, ...[...dLive.values()].flatMap(p => p.mats || [])];
+  const pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.felt, ...[...dLive.values()].flatMap(p => p.mats || [])];
   const tw = [mats.frame, mats.sqA, mats.sqB, mats.floor];
   // under the page: the tray, the felt's shadows and the pieces' shadows on the wood; the pieces themselves unseen
   for (const m of pw) {m.colorWrite = false; m.depthWrite = false}

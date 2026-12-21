@@ -109,9 +109,11 @@ def wood(name, base, dark, rough=.52, grain=.5, sheen=.18):
     ln.new(fine.outputs['Fac'], bump.inputs['Height']); ln.new(bump.outputs[0], bs.inputs['Normal'])
     return m
 
-BOX = wood('Boxwood', (.78, .55, .26), (.66, .43, .18), grain=.25)
+# the photograph's woods (Marcos, 21 Dec: "Your texture as well is subpar"): boxwood a pale cream-yellow with its grain
+# barely there under a satin varnish, ebony jet black under a hard polish that throws the room back in sharp lights
+BOX = wood('Boxwood', (.80, .58, .30), (.70, .47, .21), rough=.42, grain=.14)
 CRIMSON = wood('Crimson stain', (.74, .07, .02), (.56, .045, .014), rough=.55, grain=.2)
-EBONY = wood('Ebonised boxwood', (.016, .012, .010), (.008, .006, .005), rough=.48, grain=.2, sheen=.2)
+EBONY = wood('Ebony', (.010, .008, .007), (.005, .004, .004), rough=.32, grain=.15, sheen=.05)
 # two players, a crowned queen each, on par (Marcos, 19 Dec: "one have white red queen be a bit lighter and blacks be
 # darker crimson", and again, after trying the game's crimson for both: "let's do the darker red queen and lighter red
 # queen approach"): the same crimson stain, over boxwood it comes out scarlet, over ebonised wood garnet. The bead says
@@ -124,6 +126,14 @@ GARNET = wood('Garnet stain', (.30, .022, .026), (.19, .012, .016), rough=.36, g
 # too then")
 for _m in (SCARLET, GARNET):
     _bs = _m.node_tree.nodes.get('Principled BSDF'); _bs.inputs['Coat Weight'].default_value = .75; _bs.inputs['Coat Roughness'].default_value = .09
+for _m, _w, _r in ((BOX, .45, .18), (EBONY, 1, .05), (CRIMSON, .45, .15)):
+    _bs = _m.node_tree.nodes.get('Principled BSDF'); _bs.inputs['Coat Weight'].default_value = _w; _bs.inputs['Coat Roughness'].default_value = _r
+# the green baize glued under every foot
+FELT = bpy.data.materials.new('Baize'); FELT.use_nodes = True
+_bs = FELT.node_tree.nodes.get('Principled BSDF'); _bs.inputs['Base Color'].default_value = (.035, .10, .028, 1)
+_bs.inputs['Roughness'].default_value = 1; _bs.inputs['Sheen Weight'].default_value = 1; _bs.inputs['Sheen Roughness'].default_value = .4
+_bs.inputs['Specular IOR Level'].default_value = .1
+FELT_M = FELT
 
 # ---------- geometry ----------
 root = None; mat = None
@@ -165,7 +175,9 @@ def smooth(points, steps=5):
     out.append((P[-1].x, P[-1].y, 0))
     return out
 
-def lathe(points, name, k=144, m=None):
+SEG = int(os.environ.get('RS_SEG', 144))   # turns round a lathe: fewer for the game's models
+def lathe(points, name, k=None, m=None):
+    k = k or SEG
     prof = fillet(points)
     bm = bmesh.new(); rings = []
     for r, z in prof:
@@ -281,54 +293,178 @@ def carve(sil, name):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me); scene.collection.objects.link(o); return o
 
-def make(kind, m, accent):
-    global root, mat
-    mat = m
+F = 3.5                 # the green felt under every piece (Marcos, 21 Dec: "you don't have felt at the bottom")
+
+def turn(points, name, m=None):
+    """a lathe standing on the felt: the wood starts F above the board"""
+    return lathe([(r, z + F, f) for r, z, f in points], name, m=m)
+
+def dome(R, z0, r1, z1, n=10):
+    """the foot's rounded top: a quarter ellipse from its upright side (R, z0) in to (r1, z1)"""
+    return [(r1 + (R - r1) * cos(pi / 2 * k / n), z0 + (z1 - z0) * sin(pi / 2 * k / n), 0) for k in range(1, n + 1)]
+
+def felt(R):
+    o = lathe([(0, 0, 0), (R - 2.5, 0, 1.5), (R - 2.5, F + .5, 0), (0, F + .5, 0)], 'Felt', m=FELT_M)
+    return o
+
+def notches(o, n, width, depth, top, r_out, at=0):
+    """the crown's cuts (Marcos, 21 Dec, the queen's and the rook's rims marked on the photo): n slots cut straight down
+    through the wall from its top edge, square at the bottom, the first at angle at"""
+    for k in range(n):
+        a = at + 2 * pi * k / n
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        c = bpy.context.object; c.name = 'Cut'
+        c.scale = (r_out * U * 1.2, width * U, depth * 2 * U)
+        c.location = (cos(a) * r_out * U * .9, sin(a) * r_out * U * .9, (top + F) * U)
+        c.rotation_euler.z = a
+        md = o.modifiers.new('Cut', 'BOOLEAN'); md.operation = 'DIFFERENCE'; md.object = c; md.solver = 'EXACT'
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.modifier_apply(modifier=md.name)
+        bpy.data.objects.remove(c, do_unlink=True)
+    for f in o.data.polygons: f.use_smooth = True
+    o.modifiers.new('Normals', 'WEIGHTED_NORMAL')
+    return o
+
+def knight(path, m):
+    """The carved knight, woven (Weave, Rodin V2) from the photograph's knight (Marcos, 21 Dec: "the horse please weave
+    the knight look at the carved hair lines"; then, of the woven one: "The horse carving is great, it's just the bottom
+    part"). Woven again (Nano Banana Pro for a three-quarter view off the photograph, then Rodin V2) when the first came
+    out a flat slab on its hidden side ("Fix the knight. Weave it, be careful, do it as beautiful as this one", with a
+    second set's photographs for the thickness and "Look at the carved cut for the ears there"); then once more, that
+    view's ears alone re-carved, when its back came out a sharp crest ("for everything but the ears the og ref is
+    perfect, for the back of the ears the smooth flat v curve is perfect"): a round chest, a head 76 units thick, the
+    ears one block with a front point, a rear point and a smooth flat V scooped across between them, and behind them the
+    back of the head a broad flat band. The head is kept as woven, whole and untouched; its foot is replaced by a turned
+    one traced off the same photograph, a domed foot and a raised disc whose crown buries the cut under the head.
+    path: the woven glb as Weave gives it (never committed: it is over 20 MB), scaled so that head and woven foot stand
+    313 profile units, the photograph's knight, and cut RS_KNIGHT_CUT units up, where its head leaves its woven foot."""
+    import bmesh as bm_
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in new if o.type == 'MESH']
+    b = bm_.new()
+    for o in meshes:
+        me = o.data.copy(); me.transform(o.matrix_world); b.from_mesh(me); bpy.data.meshes.remove(me)
+    for o in new: bpy.data.objects.remove(o, do_unlink=True)
+    z0 = min(v.co.z for v in b.verts)
+    k = (max(v.co.z for v in b.verts) - z0) / 313               # woven units in one profile unit
+    foot_ = [v.co for v in b.verts if v.co.z < z0 + 12 * k]
+    y0 = (min(c.y for c in foot_) + max(c.y for c in foot_)) / 2
+    x0 = (min(c.x for c in foot_) + max(c.x for c in foot_)) / 2
+    for v in b.verts: v.co = Vector(((v.co.x - x0) / k, (v.co.y - y0) / k, (v.co.z - z0) / k))
+    # the head cut off its woven foot
+    bm_.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(0, 0, float(os.environ.get('RS_KNIGHT_CUT', 65))), plane_no=(0, 0, -1), clear_outer=True)
+    me = bpy.data.meshes.new('Knight half'); b.to_mesh(me); b.free()
+    o = bpy.data.objects.new('Knight head', me); scene.collection.objects.link(o)
+    d = o.modifiers.new('Less', 'DECIMATE'); d.ratio = float(os.environ.get('RS_KNIGHT_RATIO', .15))
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier=d.name)
+    b = bm_.new(); b.from_mesh(o.data)
+    edges = [e for e in b.edges if e.is_boundary]
+    if edges: bm_.ops.holes_fill(b, edges=edges, sides=0)
+    # face +x as the set's pieces do (the muzzle toward the camera's right) with the carved side, the one the
+    # photograph shows, toward the camera, in scene units, on the felt. A weave comes with its muzzle toward -y and
+    # its carved side on +x or -x, whichever it drew (RS_KNIGHT_SIDE, seen in a render of it): turned, and mirrored
+    # when the carving is on +x
+    s = -1 if os.environ.get('RS_KNIGHT_SIDE', '+x') == '+x' else 1
+    for v in b.verts: v.co = Vector((-v.co.y * U, s * v.co.x * U, (v.co.z + F) * U))
+    bm_.ops.recalc_face_normals(b, faces=b.faces)
+    b.to_mesh(o.data); b.free()
+    for f in o.data.polygons: f.use_smooth = True
+    link(o, m)
+    prof = [(0, 0, 0), (85, 0, 6), (85, 20, 0)] + dome(85, 20, 64, 48) + [(60, 49.5, 1.5), (61, 51, 1.5), (61, 56.5, 3)]
+    prof += smooth([(61, 56.5), (58, 62), (52, 65.5), (40, 67.5), (20, 68.6), (0, 69)], 3)[1:]
+    turn(prof, 'Knight base')
+    felt(85)
+
+def make(kind, m, accent, felt_m=None):
+    """The Soviet tournament set, 1950s (Marcos, 21 Dec: "Your piece designs don't follow Soviet era ones", with its
+    photograph; "Look at the inverted crown. And pieces don't have the same elegant curves"). Every profile traced off
+    that photograph row by row, at the queen's scale (her foot 190 px across, as before): the wide domed foot with its
+    groove and bead, the long trumpet stem, the collar a saucer flaring out under the crown, the crowns cups that open
+    upward, the queen's and the rook's rims cut, the king's flame and the queen's ball in the other wood, felt under all."""
+    global root, mat, FELT_M
+    mat = m; FELT_M = felt_m or FELT
     root = bpy.data.objects.new(kind, None); scene.collection.objects.link(root)
 
     if kind == 'q':
-        stem = smooth([(73, 60), (57, 76), (45, 98), (36, 130), (30, 170), (26, 215), (24, 255), (23, 290)])
-        prof = foot(95, 50, 79, 73) + stem + collar(291, 55, 23, 13)
-        prof += [(25, 310, 2)] + smooth([(25, 312), (28, 330), (32, 350), (37, 366), (42, 374)], 3)
-        prof += [(54, 379, 2), (58, 384, 2), (53, 387, 2), (36, 388, 3), (18, 391, 0), (0, 392, 0)]
-        lathe(prof, 'Queen')
-        bead(410, 21, accent, 'Queen bead')
+        prof = [(0, 0, 0), (95, 0, 6), (95, 32, 0)] + dome(95, 32, 76, 57) + [(73.5, 60.5, 2)]
+        prof += smooth([(76, 63), (78, 66), (76, 69.5), (72.5, 72), (68, 75), (64, 78.5), (60, 83), (56, 89), (52, 96),
+                        (48, 103), (44, 112), (40, 124), (36, 137), (32.5, 150), (29.5, 163), (27, 178), (25, 194),
+                        (23.5, 213), (22.5, 233), (22.2, 250), (22.8, 263), (24, 271)], 4)
+        prof += smooth([(24, 271), (27, 275), (32, 278.5), (38, 282), (43, 285), (48, 288), (52, 291), (55, 294)], 3)[1:]
+        prof += [(55.6, 295.5, 1.5), (55.6, 300, 2.5), (36, 304, 3)]
+        prof += smooth([(33, 307), (32.2, 312), (32.2, 320), (33, 327), (34.8, 334), (37.5, 341), (41, 347.5), (45, 353.5),
+                        (49, 358.5), (52.5, 363), (54.2, 366.5)], 3)
+        prof += [(54.4, 368.5, 1.2), (47.5, 368.5, 1.2), (44.5, 358, 3), (0, 354, 0)]
+        notches(turn(prof, 'Queen'), 8, 9.5, 11, 368.5, 56, at=pi / 8)
+        turn([(0, 353, 0), (9, 353, 0), (8, 371, 2), (0, 374, 0)], 'Queen stalk', m=accent)
+        bead(386 + F, 18.5, accent, 'Queen bead')
+        felt(95)
 
     if kind == 'k':
-        # the crimson king (Marcos, 20 Dec: "That's a generic king", with the set's photograph): the Soviet king, traced off
-        # it at the queen's scale (both photos put her foot at 190 px): a taller trumpet stem, one wide flange two thirds
-        # up, a column that widens to a flat top, and the flame finial in the accent wood where the queen has her bead
-        stem = smooth([(80, 62), (64, 80), (52, 106), (42, 150), (35, 200), (30, 250), (28, 284)])
-        prof = foot(102, 54, 86, 80) + stem + collar(286, 61, 28, 13)
-        prof += [(33, 304, 2)] + smooth([(33, 306), (36, 328), (40, 348), (45, 368), (49, 386)], 3)
-        prof += [(50, 391, 3), (47, 396, 3), (14, 397, 1), (0, 397, 0)]
-        lathe(prof, 'King')
-        fin = [(0, 395, 0), (11, 395, 1), (10, 399, 1), (6, 402, 0)] + smooth([(6, 402), (13, 407), (16.5, 414), (17, 422), (15.5, 434), (12.5, 447), (9, 460), (5.5, 473), (2.5, 484), (0, 491)], 3)
-        lathe(fin, 'King finial', m=accent)
+        prof = [(0, 0, 0), (103, 0, 6), (103, 30, 0)] + dome(103, 30, 80, 52) + [(75.5, 55, 2.5)]
+        prof += smooth([(78.5, 58), (80, 62), (78, 66), (73, 70), (67, 76), (62, 82), (57, 90), (53, 98), (48, 108), (43, 120),
+                        (39, 136), (34.5, 155), (30.5, 180), (27, 205), (25, 230), (24.2, 250), (24.5, 262), (26, 269)], 4)
+        prof += smooth([(26, 269), (29, 273), (35, 277), (42, 281), (48, 284), (52.5, 287), (55, 290)], 3)[1:]
+        prof += [(55.5, 291.5, 1.5), (55.5, 295.5, 2.5), (36, 297.5, 3)]
+        prof += smooth([(32.5, 303), (32, 310), (32.5, 320), (33.8, 331), (35.6, 344), (38, 356), (40.5, 366), (43, 376),
+                        (44.8, 383), (45.5, 387)], 3)
+        prof += [(45.6, 388.8, 1.5), (43, 390, 0), (0, 390, 0)]
+        turn(prof, 'King')
+        fin = [(0, 389, 0), (14.5, 389, 1), (15, 392, 0)] + smooth([(15, 392), (18, 396.5), (20.5, 402), (21.2, 408), (20, 414),
+               (17.5, 420), (14, 427), (11, 434), (9, 441), (7.6, 448), (6.8, 455), (6.2, 462), (5.6, 469), (4.8, 475), (3.2, 479), (0, 481)], 3)[1:]
+        turn(fin, 'King finial', m=accent)
+        felt(103)
 
     if kind == 'b':
-        stem = smooth([(68, 60), (54, 75), (43, 94), (35, 120), (29, 152), (25, 188), (22, 220), (21, 236)])
-        prof = foot(89, 50, 74, 68) + stem + collar(236, 54, 21, 13)
-        prof += [(18, 255, 0)] + smooth([(19, 257), (27, 263), (34, 272), (38, 287), (37, 306), (32, 327), (24, 346), (14, 361), (5, 369), (0, 371)], 4)
-        lathe(prof, 'Bishop')
+        prof = [(0, 0, 0), (92, 0, 6), (92, 20, 0)]
+        prof += smooth([(92, 20), (90.5, 25), (87, 30), (83.5, 35), (80.5, 41), (76.5, 45), (72, 48.5), (68, 51)], 3)[1:]
+        prof += [(65, 53.5, 2)]
+        prof += smooth([(66, 55), (68.5, 58), (69.2, 61.5), (67.5, 65), (63.5, 67), (60, 69.5), (57, 72), (52.5, 79), (48, 86),
+                        (44, 93), (40.5, 100), (37.5, 107), (34.5, 114), (31.5, 122), (28.5, 133), (26, 145), (24, 157),
+                        (22.3, 170), (21.3, 185), (21, 198), (21.6, 206), (23, 209)], 4)
+        prof += smooth([(23, 209), (27, 211.5), (33, 214), (39, 216.5), (45, 219), (50, 222), (53, 225.5)], 3)[1:]
+        prof += [(53.6, 227, 1.5), (53.6, 232, 2.5), (25, 235.5, 2.5)]
+        prof += smooth([(21.5, 238), (20.5, 242), (21, 246), (23.5, 249.5), (28, 253), (31.5, 256), (34, 259.5), (36.2, 264),
+                        (38, 269), (39, 275), (38.6, 281), (37, 287), (34.5, 292), (31, 297.5), (27, 303), (23, 308.5),
+                        (19, 314), (15.5, 319.5), (12.8, 325), (11, 330), (10, 336), (9.4, 343), (9, 350), (7.8, 355),
+                        (5, 358.5), (0, 360)], 3)
+        turn(prof, 'Bishop')
+        felt(92)
 
     if kind == 'r':
-        body = smooth([(70, 60), (63, 72), (58, 90), (55, 115), (53, 150), (52, 190), (52, 212)])
-        prof = foot(90, 50, 76, 70) + body
-        prof += [(57, 218, 4), (66, 226, 3), (66, 251, 1), (63, 253, 1), (66, 256, 1), (66, 273, 4), (61, 278, 2),
-                 (55, 278, 1), (54, 268, 2), (0, 267, 0)]
-        lathe(prof, 'Rook')
+        prof = [(0, 0, 0), (90, 0, 6), (90, 24, 0)]
+        prof += smooth([(90, 24), (89, 28), (88, 31.5), (86.5, 35), (84.5, 38.5), (82, 41.5), (78.5, 45), (74, 48.5), (69.5, 52.5)], 3)[1:]
+        prof += [(66, 56, 2)]
+        prof += smooth([(67.5, 58), (70.5, 61), (72.5, 64), (72.8, 67), (70.5, 70), (66, 72.5), (63, 75.5), (61.8, 80), (60.8, 88),
+                        (59.8, 98), (58.8, 110), (57.8, 122), (56.8, 135), (55.8, 150), (55, 165), (54.4, 185), (54.2, 205),
+                        (54.3, 216), (55.2, 220.5)], 4)
+        prof += smooth([(55.2, 220.5), (57.5, 224), (61, 226.5), (64.5, 228.5), (67.3, 231.5), (68.4, 235)], 3)[1:]
+        prof += [(68.6, 236.5, 0), (68.6, 273.5, 2.5), (56, 273.5, 1.5), (55, 260, 3), (0, 258, 0)]
+        notches(turn(prof, 'Rook'), 4, 15, 13, 273.5, 70, at=pi / 4)
+        felt(90)
 
     if kind == 'p':
-        stem = smooth([(58, 47), (46, 59), (36, 75), (28, 96), (23, 121), (20, 146), (19, 157)])
-        prof = foot(78, 38, 64, 58) + stem + collar(157, 45, 19, 9)
-        prof += [(17, 172, 0)]
-        hz, hr, hv = 195, 37, 34
-        a0 = math.asin(max(-1, min(1, (174 - hz) / hv)))
-        for k in range(1, 25):
+        prof = [(0, 0, 0), (77, 0, 5), (77, 16, 0)]
+        prof += smooth([(77, 16), (76.3, 20), (75, 24), (73, 27.5), (70.5, 31), (67.5, 34), (64.5, 37.5), (61, 41), (57.5, 44.5)], 3)[1:]
+        prof += [(55.5, 46.5, 1.5)]
+        prof += smooth([(56.5, 48), (57.5, 50.5), (57, 53), (54, 55.5), (49, 59), (45, 62), (41.5, 65.5), (38.5, 68.5), (35.5, 72),
+                        (33, 75.5), (31, 80), (29, 85), (27, 90), (25, 95), (23.3, 100), (21.8, 105), (20.6, 110), (19.8, 116),
+                        (19.3, 123), (19.4, 129), (20.5, 132.5)], 4)
+        prof += smooth([(20.5, 132.5), (24, 135), (29, 137.5), (34.5, 140), (39.5, 143), (43, 146), (44.5, 148.5)], 3)[1:]
+        prof += [(44.8, 150, 1.2), (44.8, 153, 2), (18, 155.5, 2.5), (15.2, 159, 0)]
+        hz, hr = 192, 29.5
+        a0 = -math.acos(15.2 / hr)
+        for k in range(0, 25):
             a = a0 + (pi / 2 - a0) * k / 24
-            prof.append((hr * cos(a), hz + hv * sin(a), 0))
-        lathe(prof, 'Pawn')
+            prof.append((hr * cos(a), hz + hr * sin(a), 0))
+        turn(prof, 'Pawn')
+        felt(77)
+
+    if kind == 'n' and os.environ.get('RS_KNIGHT'):
+        knight(os.environ['RS_KNIGHT'], m)
+        return root
 
     if kind == 'n':
         prof = foot(89, 48, 75, 74) + [(78, 57, 2), (71, 59, 1), (66, 61, 2), (48, 80, 3), (45, 84, 1), (0, 84, 0)]
@@ -347,6 +483,7 @@ def make(kind, m, accent):
         o = carve(sil, 'Knight head'); link(o)
         o.modifiers.new('Smooth', 'SUBSURF').levels = 1
         for f in o.data.polygons: f.use_smooth = True
+        felt(89)
     return root
 
 
@@ -630,7 +767,7 @@ if 'export' in WHAT:
         bpy.context.view_layer.objects.active = objs[0]
         bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True,
                                   export_materials='EXPORT', export_yup=True, export_normals=True, export_texcoords=False)
-    named = {n: bpy.data.materials.new(n) for n in ('Frame', 'Light', 'Dark', 'Red', 'Body', 'Accent')}
+    named = {n: bpy.data.materials.new(n) for n in ('Frame', 'Light', 'Dark', 'Red', 'Body', 'Accent', 'Felt')}
     for k, m in enumerate(named.values()): m.diffuse_color = ((k + 1) / 7, .5, .5, 1)   # distinct, so no tool merges them
     for key in os.environ.get('RS_KEYS', '30').split():
         objs, cutters = build_board('light', [int(c) for c in key[:-1]], int(key[-1]))
@@ -645,8 +782,8 @@ if 'export' in WHAT:
     for f in o.data.polygons: f.use_smooth = True
     o.modifiers.new('Normals', 'WEIGHTED_NORMAL'); o.data.materials.append(named['Frame'])
     export([o], os.path.join(OUT, 'block.glb')); bpy.data.objects.remove(o, do_unlink=True)
-    for kind in os.environ.get('RS_KINDS', 'prbnq'):
-        r = make(kind, named['Body'], named['Accent']); kids = list(r.children)
+    for kind in os.environ.get('RS_KINDS', 'prbnqk'):
+        r = make(kind, named['Body'], named['Accent'], named['Felt']); kids = list(r.children)
         export(kids, os.path.join(OUT, f'piece-{kind}.glb'))
         for c in kids: bpy.data.objects.remove(c, do_unlink=True)
         bpy.data.objects.remove(r, do_unlink=True)
@@ -715,9 +852,11 @@ if 'pieces' in WHAT:
             ('q', CRIMSON, BOX, 'red-q'),
             # two players, a crowned queen each: scarlet for white, garnet for black; and black has pawns of its own
             ('q', SCARLET, BOX, 'red-q-light'), ('q', GARNET, EBONY, 'black-red-q'), ('p', EBONY, EBONY, 'black-p'),
-            ('q', BOX, BOX, 'q'),   # white's own queen, which the puzzles have had in 3D only; eva02's picker needs her sprite
+            ('q', BOX, EBONY, 'q'),   # white's own queen, which the puzzles have had in 3D only; eva02's picker needs her sprite
             ('r', EBONY, EBONY, 'black-r'), ('b', EBONY, EBONY, 'black-b'), ('n', EBONY, EBONY, 'black-n'),
-            ('q', EBONY, BOX, 'black-q'), ('k', GARNET, EBONY, 'black-red-k')]
+            ('q', EBONY, BOX, 'black-q'), ('k', GARNET, EBONY, 'black-red-k'),
+            # the kings of How to chess, the flame in the other wood, and the crimson knight
+            ('k', BOX, EBONY, 'k'), ('k', EBONY, BOX, 'black-k'), ('n', CRIMSON, BOX, 'red-n')]
     if os.environ.get('RS_PIECES'): jobs = [j for j in jobs if j[3] in os.environ['RS_PIECES'].split()]
     if os.environ.get('RS_ANGLES'): FRAMES = [(f'a{a}', int(a)) for a in os.environ['RS_ANGLES'].split()]
     for kind, m, accent, name in jobs:
