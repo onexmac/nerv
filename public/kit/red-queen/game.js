@@ -187,8 +187,8 @@ function punish(){
 }
 // a lesson that can no longer be won ends there too (Marcos, 20 Dec, lesson 06, now 07: "What's stopping the Queen from eating
 // both pieces, if player does there's no fail, game feels stuck"): after each move the board is searched, your moves
-// only, black standing still as it does in a lesson and a hero never left watched; with no way left to the win the card
-// says so and the board goes back to the last position that still had one, just before the move that lost it
+// only, black standing still as it does in a lesson and a hero never left watched; a move that leaves no way is played on,
+// and the board goes back to the last position that still had one (lz.good) once black punishes it or three moves on
 function winnable(b0,n0){
  if(solved(b0,p))return true;
  const seen=new Set([b0+'|'+(p.rise?n0:'')]);let level=[[b0,n0]];
@@ -209,13 +209,6 @@ function winnable(b0,n0){
   level=next;
  }
  return false;
-}
-function rewind(){
- lz.caught=false;let i=history.length-1;while(i>0&&!winnable(history[i].state,history[i].count))i--;
- const h=history[Math.max(0,i)];history=history.slice(0,Math.max(0,i));
- state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;taken='';
- if(h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set();lz.done=false}
- render();say();gather();
 }
 // How to chess: black answers as the lesson has it (chess.js: 'eat' takes only what is worth taking, 'play' plays), then
 // the board is judged. Your king taken, a stalemate, or no way left to the win: the card says why, and the board goes
@@ -517,19 +510,26 @@ function attempt(from,to){
  }else{
   // in a lesson black stays still, unless the frame scripts its answer
   const answer=lz?()=>{if(p.chess){chessAnswer();return}const pun=punish();if(pun){busy=true;lz.caught=true;eatTimer=setTimeout(()=>eat(pun.go,()=>caught(pun)),reduce.matches?0:crowned?PROMOTE+320:420);return}
-   // a lesson with no way left to the win says so and goes back to just before the move that lost it
-   const dead=()=>{if(winnable(state,count))return false;busy=true;lz.caught=true;const why=(typeof p.dead==='function'?p.dead(state):p.dead)||{en:'That move leaves no way to win. Back to just before it.',es:'Esa jugada deja sin forma de ganar. Volvemos a justo antes.'};
-    eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(why.en,why.es),true);haptic([10,50,18]);snd.resign();eatTimer=setTimeout(rewind,reduce.matches?1600:2800)},reduce.matches?0:crowned?PROMOTE+200:300);return true};
+   // a move that loses the win is played on, as in How to chess (Marcos, 21 Dec: "2. Yea", to How to Red Queen playing on
+   // after a losing move instead of stopping dead): the board goes back to lz.good, the last position the win could still
+   // be forced from, once black has punished it (took) or three moves on show nothing
+   const dead=took=>{if(winnable(state,count)){lz.good=history.length;return false}
+    if(!took&&count-(history[lz.good]?.count??0)<3)return false;
+    const why=(typeof p.dead==='function'?p.dead(state):p.dead)||{en:`No way to win from here. ${BACK.en}`,es:`Desde acá no hay forma de ganar. ${BACK.es}`};
+    miss(why,lz.good);return true};
    // a reacting lesson (07, the queen): black answers every move as it does in a puzzle, and the board is judged after
-   if(p.react){const r=reply(state,p),go=r&&!r.none?r:null,after=()=>{if(!dead()){busy=false;advance()}};
+   if(p.react){const r=reply(state,p),go=r&&!r.none?r:null,after=()=>{if(!dead(go&&!go.quiet)){busy=false;advance()}};
     if(go){busy=true;eatTimer=setTimeout(()=>eat(go,after),reduce.matches?0:crowned?PROMOTE+320:420)}else after();return}
    // on a board where black stands, it still takes a piece of yours left where it wins something (lessons.js eats), and
-   // the board goes back to just before the move that left it (Marcos, 21 Dec: "passive blacks that react only if they can eat")
+   // the board judges what is left (Marcos, 21 Dec: "passive blacks that react only if they can eat")
    const ate=!frame().black&&eats(state,p);
    if(ate){const [en,es]=MEN[state[ate.from]]||['piece','La pieza'],w=WMEN[ate.took],from=square(ate.from,p),on=square(ate.to,p);busy=true;lz.caught=true;
-    eatTimer=setTimeout(()=>eat({b:ate.b,from:ate.from,to:ate.to,hero:false,quiet:false},()=>miss({en:`The ${en} on ${from} takes your ${w[0]} on ${on}: a piece left where black can take it is lost. Back to just before.`,es:`${es} de ${from} se come ${w[1]} en ${on}: una pieza que dejás donde la pueden comer se pierde. Volvemos a justo antes.`})),reduce.matches?0:crowned?PROMOTE+320:420);return}
+    // black takes it and the board judges: the win still there, play on; gone, back to before it went wrong
+    eatTimer=setTimeout(()=>eat({b:ate.b,from:ate.from,to:ate.to,hero:false,quiet:false},()=>{
+     if(winnable(state,count)){lz.good=history.length;lz.caught=false;busy=false;advance();clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${from} takes your ${w[0]}. The win is still there.`,`${es} de ${from} se come ${w[1]}. Todavía se puede ganar.`),true);lz.noT=setTimeout(say,2600);return}
+     miss({en:`The ${en} on ${from} takes your ${w[0]} on ${on}: a piece left where black can take it is lost. ${BACK.en}`,es:`${es} de ${from} se come ${w[1]} en ${on}: una pieza que dejás donde la pueden comer se pierde. ${BACK.es}`},lz.good)}),reduce.matches?0:crowned?PROMOTE+320:420);return}
    // a frame still to answer with black's scripted move is judged only once it has been played: the search keeps black still
-   if(!p.frames.slice(lz.k).some(f=>f.black)&&dead())return;
+   if(!p.frames.slice(lz.k).some(f=>f.black)&&dead(false))return;
    const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
    log.turn({n:count,you:yours,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:wait?120:crowned?PROMOTE+320:330)}else if(wait){busy=false;render();deadEnd()}};

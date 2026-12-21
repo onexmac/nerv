@@ -11,7 +11,10 @@
 //     first.
 //   Pure order breaks the first three chapters' theme rows into a header almost every puzzle (game.js newRow starts a row
 //   wherever the theme changes); --group lays each of the three out theme by theme after the cut, as the themed sets are.
-// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group]   (no --out: in place)
+//   --sets: then the sets themselves go in order of how hard they play (Marcos, 21 Dec: "Ok so order them in ranking,
+//     aggregate on sets for those rankings"): each set's median score, easiest first, the open sets among themselves and
+//     the secret ones after them among themselves (they open one after another, so the chain runs easiest first too).
+// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--sets]   (no --out: in place)
 import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -20,7 +23,7 @@ import {THEMES} from './themes.mjs';
 const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out').map(f => resolve(f));
 const OUT = process.argv.includes('--out') ? resolve(process.argv[process.argv.indexOf('--out') + 1]) : LEVELS;
 if (!LEVELS || !RANK) {console.error('usage: arrange.mjs <levels.js> <rank.json> [--out levels.js]'); process.exit(1)}
-const GROUP = process.argv.includes('--group'), EARLY = [0, 1, 2], FIRST = ['first-steps', 'first-block', 'first-enemy'], FOOD = new Set(THEMES.filter(t => t.food).map(t => t.id));
+const SETS = process.argv.includes('--sets'), GROUP = process.argv.includes('--group'), EARLY = [0, 1, 2], FIRST = ['first-steps', 'first-block', 'first-enemy'], FOOD = new Set(THEMES.filter(t => t.food).map(t => t.id));
 
 // the file as lines: everything up to the puzzles' opening, one puzzle a line, the close
 const text = readFileSync(LEVELS, 'utf8'), lines = text.split('\n');
@@ -74,11 +77,21 @@ function byTheme(g) {
   return [...rows.flat(), ...g.filter(x => x.p.mix).sort(easy)];
 }
 
+// --sets: the sets by their median score, the open ones first, then the secret ones; a set keeps its name and puzzles,
+// only its number changes (renum: old chapter number → new)
+const med = g => {const v = g.map(x => x.score).sort((a, b) => a - b); return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2};
+const setOrder = !SETS ? chOrder : [...chOrder.filter(c => !chapters[c]?.secret), ...chOrder.filter(c => chapters[c]?.secret)]
+  .map((c, k) => ({c, k, m: med(after.get(c)), secret: !!chapters[c]?.secret})).sort((a, b) => a.secret - b.secret || a.m - b.m || a.k - b.k).map(o => o.c);
+const renum = new Map(setOrder.map((c, k) => [c, k]));
 // write: a puzzle whose chapter stays keeps its line as it was
-const newItems = chOrder.flatMap(c => after.get(c));
+const newItems = setOrder.flatMap(c => after.get(c));
 if (newItems.length !== items.length || new Set(newItems).size !== items.length) throw new Error('lost or doubled a puzzle');
-const lineOf = x => chapterOf.get(x) === x.p.chapter ? x.line : JSON.stringify({...x.p, chapter: chapterOf.get(x)});
-const outText = [...lines.slice(0, open + 1), newItems.map(x => lineOf(x)).join(',\n'), ...lines.slice(close)].join('\n');
+const newCh = x => renum.get(chapterOf.get(x));
+const lineOf = x => newCh(x) === x.p.chapter ? x.line : JSON.stringify({...x.p, chapter: newCh(x)});
+const chLine = lines.findIndex(l => l.startsWith('export const chapters='));
+if (SETS && chLine < 0) throw new Error('no chapters line to reorder');
+const head = lines.slice(0, open + 1).map((l, k) => SETS && k === chLine ? 'export const chapters=' + JSON.stringify(setOrder.map(c => chapters[c])) + ';' : l);
+const outText = [...head, newItems.map(x => lineOf(x)).join(',\n'), ...lines.slice(close)].join('\n');
 writeFileSync(OUT, outText);
 
 // ---- the summary ----
@@ -88,7 +101,7 @@ const spear = g => g.length < 3 ? null : +pearson(g.map((x, k) => k), avgRanks(g
 const median = g => {const s = g.map(x => x.score).sort((a, b) => a - b); return s.length ? +(s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2).toFixed(2) : null};
 // the box's theme rows a chapter shows (game.js newRow, a header wherever the theme changes)
 const rowsIn = (seq, c) => {let n = 0, was = null; for (const q of seq) {if (q.chapter === c && (!was || was.chapter !== q.chapter || (q.mix ? !was.mix : was.theme !== q.theme || was.mix))) n++; was = q} return n};
-const seqBefore = items.map(x => x.p), seqAfter = newItems.map(x => ({...x.p, chapter: chapterOf.get(x)}));
+const seqBefore = items.map(x => x.p), seqAfter = newItems.map(x => ({...x.p, chapter: chapterOf.get(x)}));   // old numbers, new order
 const name = c => chapters[c]?.name + (chapters[c]?.secret ? ' (secret)' : '');
 const say = [];
 say.push(`arrange: ${items.length} puzzles, ${chOrder.length} chapters; scores from ${RANK}`, '',
@@ -100,11 +113,15 @@ say.push('', `Kinder–School–University: ${moved.length} puzzles change chapt
 for (const a of early) say.push('  from ' + name(a).padEnd(11) + early.map(b => `${name(b)} ${items.filter(x => x.p.chapter === a && chapterOf.get(x) === b).length}`).join(', '));
 for (const x of moved.sort((a, b) => a.score - b.score)) say.push(`  #${x.k + 1} ${x.p.name} (${x.p.theme}${x.p.mix ? ', mix' : ''}) score ${x.score}: ${name(x.p.chapter)} → ${name(chapterOf.get(x))}`);
 // the ramp: each chapter's median above the one before
-const meds = chOrder.map(c => [c, median(after.get(c))]), dips = meds.filter(([c, m], k) => k && m < meds[k - 1][1]);
+if (SETS) say.push('', 'sets by median score: ' + setOrder.map((c, k) => `${String(k + 1).padStart(2, '0')} ${name(c)} ${median(after.get(c))}`).join(' · '));
+const meds = setOrder.map(c => [c, median(after.get(c))]), dips = meds.filter(([c, m], k) => k && m < meds[k - 1][1]);
 say.push('', 'medians in order: ' + meds.map(([c, m]) => `${name(c)} ${m}`).join(' · '));
 say.push(dips.length ? 'below the chapter before: ' + dips.map(([c, m]) => `${name(c)} ${m} < ${name(meds[meds.findIndex(([d]) => d === c) - 1][0])} ${meds[meds.findIndex(([d]) => d === c) - 1][1]}`).join('; ') : 'every chapter\'s median is above the one before');
 // the game reads it as before: it loads, the same puzzles, each chapter in one run (game.js newChap opens it once)
 const back = (await import(pathToFileURL(OUT).href + '?' + Date.now())).puzzles;
+const {chapters: chBack} = await import(pathToFileURL(OUT).href + '?' + Date.now() + 'c');
+if (SETS && back.some((q, k) => k && q.chapter < back[k - 1].chapter)) throw new Error('chapters out of order in the file');
+if (SETS && chBack.map(c => c.name).join() !== setOrder.map(c => chapters[c].name).join()) throw new Error('chapters line does not match');
 const runs = back.filter((q, k) => !k || back[k - 1].chapter !== q.chapter).length, sameSet = JSON.stringify(back.map(pkey).sort()) === JSON.stringify(puzzles.map(pkey).sort());
 const fieldsKept = back.every(q => {const x = items.find(y => pkey(y.p) === pkey(q) && y.p.name === q.name); return x && JSON.stringify({...x.p, chapter: 0}) === JSON.stringify({...q, chapter: 0})});
 say.push('', `game check: loads ${back.length} puzzles, same set ${sameSet}, every field but chapter kept ${fieldsKept}, chapters in one run each ${runs === chOrder.length}, first puzzle ${back[0].name} ${back[0].start === puzzles[0].start ? '(the same)' : '(CHANGED)'}`);
