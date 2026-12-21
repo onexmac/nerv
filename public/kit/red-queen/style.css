@@ -200,6 +200,15 @@ html:not([data-lab]) #eva{display:none}
 .cell.resign .shade{transition:opacity .5s .3s;opacity:.25}
 .cell.resign .hero-dot{display:none}
 /* laid down like a resigned king: it leans, holds, falls on its foot and settles with a knock */
+/* How to chess's mate (game.js mateShow): the king leans toward a square and comes back (try), the piece that watches it
+   leans toward it a little (hint), and once mated he stays down (fallen) */
+.cell.try .figure,.cell.try .shade{animation:try .6s cubic-bezier(.3,.7,.4,1) both}
+@keyframes try{0%,100%{translate:0 0}42%{translate:calc(var(--tx)*.34) calc(var(--ty)*.34)}}
+.cell.try .figure{z-index:6}
+.cell.hint .figure,.cell.hint .shade{animation:hint .5s cubic-bezier(.4,0,.3,1) both}
+@keyframes hint{0%,100%{translate:0 0}50%{translate:calc(var(--tx)*.14) calc(var(--ty)*.14)}}
+.cell.fallen .figure{rotate:80deg;filter:brightness(.92);z-index:6}
+.cell.fallen .shade{opacity:.25}
 @keyframes resign{0%{rotate:0deg}22%{rotate:-6deg}34%{rotate:-4deg}80%{rotate:84deg}88%{rotate:76deg}94%{rotate:82deg}100%{rotate:80deg;filter:brightness(.92)}}
 .cell.arrive .figure{animation:arrive .95s var(--ad) cubic-bezier(.25,.7,.3,1) both}
 .cell.arrive .shade,.cell.arrive .hero-dot{animation:arrive-shade .95s var(--ad) ease-out both}

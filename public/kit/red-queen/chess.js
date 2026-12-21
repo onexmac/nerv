@@ -80,6 +80,42 @@ export function lines(b,p){
   return out;
 }
 export const kingAt=(b,side)=>b.indexOf(side==='w'?'K':'k');
+// the pieces of `side` that attack `square`
+export function attackers(b,p,square,side){
+  const n=W(p),h=R(p),x=square%n,y=Math.floor(square/n),out=[];
+  const S=side==='w'?{p:'P',n:'N',b:'B',r:'R',q:'Q',k:'K'}:{p:'p',n:'n',b:'b',r:'r',q:'q',k:'k'};
+  const sq=(a,c)=>a>=0&&a<n&&c>=0&&c<h?c*n+a:-1;
+  const pdy=side==='w'?1:-1;for(const dx of [-1,1]){const i=sq(x+dx,y+pdy);if(i>=0&&b[i]===S.p)out.push(i)}
+  for(const [dx,dy] of HORSE){const i=sq(x+dx,y+dy);if(i>=0&&b[i]===S.n)out.push(i)}
+  for(const [dx,dy] of ALL)for(let k=1;k<Math.max(n,h);k++){
+    const i=sq(x+k*dx,y+k*dy);if(i<0)break;const t=b[i];if(off(t))break;if(t==='.')continue;
+    if(t===S.q||(dx&&dy?t===S.b:t===S.r)||(t===S.k&&k===1))out.push(i);
+    break;
+  }
+  return out;
+}
+// the check on `side`'s king, for the board's red: each checking piece's line, square by square up to the king
+export function checkLines(b,p,side){
+  const K=kingAt(b,side),n=W(p);if(K<0)return [];
+  return attackers(b,p,K,other(side)).map(f=>{
+    if(/[NPK]/i.test(b[f]))return {from:f,squares:[K]};
+    const dx=Math.sign(K%n-f%n),dy=Math.sign(Math.floor(K/n)-Math.floor(f/n)),sq=[];
+    for(let i=f+dy*n+dx;;i+=dy*n+dx){sq.push(i);if(i===K)break}
+    return {from:f,squares:sq};
+  });
+}
+// the squares round `side`'s king he could step to but for the watch, each with the pieces that watch it (seen with the
+// king off his square, so the line he stands on runs on past him), in turn round him
+export function escapes(b,p,side){
+  const K=kingAt(b,side),n=W(p),h=R(p);if(K<0)return [];
+  const x=K%n,y=Math.floor(K/n),bare=put(b,K,'.'),out=[];
+  for(const [dx,dy] of [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]]){
+    const a=x+dx,c=y+dy;if(a<0||a>=n||c<0||c>=h)continue;const i=c*n+a;
+    if(off(b[i])||mine(b[i],side))continue;
+    out.push({to:i,by:attackers(bare,p,i,other(side))});
+  }
+  return out;
+}
 export function inCheck(b,p,side){const k=kingAt(b,side);return k>=0&&attackedBy(b,p,k,other(side))}
 // why the white king can't castle to `to` now, or null when he can (null too when `to` is no castling square)
 export function castleWhy(b,p,from,to){

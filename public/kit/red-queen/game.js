@@ -242,7 +242,8 @@ function chessAnswer(){
   // black took something and the win is still there: the card says what was lost, then goes back to the lesson's words
   if(w&&can){clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${from} takes your ${w[0]}. The win is still there.`,`${es} de ${from} se come ${w[1]}. Todavía se puede ganar.`),true);lz.noT=setTimeout(say,2600)}
  };
- if(r){busy=true;eatTimer=setTimeout(()=>eat({b:r.b,from:r.from,to:r.to,hero:r.took==='K',quiet:!r.took},after),reduce.matches?0:420)}else after();
+ const wait=C.inCheck(state,p,'b')?checkShow(state)+(reduce.matches?0:200):420;
+ if(r){busy=true;eatTimer=setTimeout(()=>eat({b:r.b,from:r.from,to:r.to,hero:r.took==='K',quiet:!r.took},after),reduce.matches?0:wait)}else after();
 }
 // a move black punishes: the card says why, then the board goes back to just before it, or to history[to]
 function miss(m,to=history.length-1){
@@ -274,7 +275,7 @@ function scripted([f,to]){
 }
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
+ clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1};taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -343,7 +344,7 @@ function render(){
   // the lower right corner like a chess board"); under the pieces, in the other square colour, drawn into the tray's tilt
   const cls=['cell'];
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
-  if(wall)cls.push('wall');if(goal)cls.push('goal');if(goal&&p.king)cls.push('kgoal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
+  if(wall)cls.push('wall');if(goal)cls.push('goal');if(fallen.state===state&&fallen.i===i)cls.push('fallen');if(goal&&p.king)cls.push('kgoal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
   if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');if(!lz){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
   const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
@@ -367,21 +368,57 @@ function render(){
 // one line at a time, piece by piece, each growing out of its piece a square at a time. The marks stay on the board
 // until it changes: a tap that only picks a piece keeps them.
 const warned={state:null,lit:new Set(),timers:[]};
+// a fresh set of marks for the board b0; the old ones go
+function rewarn(b0){for(const t of warned.timers)clearTimeout(t);warned.timers=[];warned.lit=new Set();warned.state=b0}
+// a mark at t ms, kept while the board is still b0: the watcher's square pulses, or a square turns red, growing in
+function mark(b0,q,cls,t){
+ warned.timers.push(setTimeout(()=>{if(state!==b0)return;const c=board.children[q];if(!c)return;
+  if(cls==='watcher'){c.classList.remove('watcher');void c.offsetWidth;c.classList.add('watcher');setTimeout(()=>c.classList.remove('watcher'),700)}
+  else{warned.lit.add(q);c.classList.add('threatened','grow')}},t));
+}
+// one line from its piece, from t: the piece's square pulses, then the line runs out of it a square at a time; the time
+// it is down by
+function runLine(b0,line,t){
+ const step=reduce.matches?0:130,src=reduce.matches?0:260;
+ mark(b0,line.from,'watcher',t);line.squares.forEach((q,k)=>mark(b0,q,'grow',t+src+k*step));
+ return t+(reduce.matches?0:src+line.squares.length*step+380);
+}
 function settled(){
- for(const t of warned.timers)clearTimeout(t);warned.timers=[];warned.lit=new Set();warned.state=null;
- if(!lz||!p.warn||history.length||lz.k)return;
+ rewarn(null);
+ if(!lz||history.length||lz.k)return;
+ // How to chess: a king of yours in check as the lesson starts shows the check, its line growing out to him
+ if(p.chess){const ls=C.checkLines(state,p,'w');if(ls.length){warned.state=state;let at=reduce.matches?0:260;for(const l of ls)at=runLine(state,l,at)}return}
+ if(!p.warn)return;
  // each line on its own, so it reads where it comes from (Marcos, 20 Dec: "the diagonal lines specially the one in
  // black a square is not clear where is coming from, cascade more independently"): its piece's square pulses first,
  // then the line runs out of it a square at a time, and only once it is down does the next one start
- const b0=warned.state=state,step=reduce.matches?0:130,src=reduce.matches?0:260;let at=reduce.matches?0:260;
- const mark=(q,cls,t)=>warned.timers.push(setTimeout(()=>{if(state!==b0)return;const c=board.children[q];if(!c)return;
-  if(cls==='watcher'){c.classList.remove('watcher');void c.offsetWidth;c.classList.add('watcher');setTimeout(()=>c.classList.remove('watcher'),700)}
-  else{warned.lit.add(q);c.classList.add('threatened','grow')}},t));
- for(const line of attackLines(state,p)){
-  mark(line.from,'watcher',at);
-  line.squares.forEach((q,k)=>mark(q,'grow',at+src+k*step));
-  at+=reduce.matches?0:src+line.squares.length*step+380;
+ warned.state=state;let at=reduce.matches?0:260;
+ for(const line of attackLines(state,p))at=runLine(state,line,at);
+}
+// Check and checkmate, shown (Marcos, 21 Dec: "when rook goes to back rank it draws the cascade red square line of threat,
+// black king tries to go to the squares guarded by our king and they become red threat as our king hints to go forward,
+// black king retreats and then falls down as when kings get mated"). A check runs the checking piece's line out to the
+// king before black answers; a mate then has the king try each square round him: he leans toward it, it turns red and
+// the piece that watches it leans toward it too; back on his square he tips over, as a king laid down. checkShow returns
+// the ms its line takes.
+function checkShow(b0){rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(b0,p,'b'))t=runLine(b0,l,t);return t}
+let fallen={state:null,i:-1};
+function lean(i,to,cls){
+ const c=board.children[i],v=board.children[to];if(!c||!v||reduce.matches)return;
+ c.style.setProperty('--tx',v.offsetLeft-c.offsetLeft+'px');c.style.setProperty('--ty',v.offsetTop-c.offsetTop+'px');
+ c.classList.remove(cls);void c.offsetWidth;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),cls==='try'?620:520);
+}
+function mateShow(done){
+ const b0=state,K=b0.indexOf('k');if(K<0){done();return}
+ let t=checkShow(b0);
+ const at=(ms,f)=>warned.timers.push(setTimeout(()=>{if(state===b0)f()},ms));
+ if(!reduce.matches)for(const e of C.escapes(b0,p,'b')){
+  at(t,()=>lean(K,e.to,'try'));
+  at(t+200,()=>{mark(b0,e.to,'grow',0);for(const g of e.by)lean(g,e.to,'hint')});
+  t+=640;
  }
+ at(t+(reduce.matches?0:120),()=>{fallen={state:b0,i:K};const c=board.children[K];if(c){c.classList.add(reduce.matches?'fallen':'resign');snd.resign()}});
+ at(t+(reduce.matches?0:1250),done);
 }
 // the pawn that reaches the far edge floats up, spins faster and faster, tilted like a top, into a blur, and comes out of
 // it the red queen: one piece, its picture swapped at the height of the spin (Marcos, 16 Dec: "float shake him into a red
@@ -458,9 +495,13 @@ function attempt(from,to){
   else{if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
   log.turn({n:count,you:yours,board:state});
   log.end('won',{stars:st,moves:count,taken:took,lost:gave,par:p.par,best:{take:p.take,lose:p.lose}});
+  // a mate in How to chess is shown first (mateShow), the card saying what it is; then the red
+  if(p.chess){busy=true;clearTimeout(lz.noT);sayIt(tt('Check, and every square round the king is watched: checkmate.','Jaque, y todas las casillas alrededor del rey están vigiladas: jaque mate.'));
+   setTimeout(()=>mateShow(()=>{busy=false;say();render();celebrate();resultTimer=setTimeout(showResult,reduce.matches?0:1900)}),0)}
+  else{
   // the card rises once the queen has settled on the red square
   celebrate();
-  resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);
+  resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);}
  }else{
   // in a lesson black stays still, unless the frame scripts its answer
   const answer=lz?()=>{if(p.chess){chessAnswer();return}const pun=punish();if(pun){busy=true;lz.caught=true;eatTimer=setTimeout(()=>eat(pun.go,()=>caught(pun)),reduce.matches?0:crowned?PROMOTE+320:420);return}
