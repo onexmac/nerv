@@ -387,6 +387,22 @@ def knight(path, m):
     turn(prof, 'Knight base')
     felt(85)
 
+def knight_piece(path, m):
+    """The knight as the game stands it, fitted already: eva04's Joined (Marcos, 21 Dec: "Nice!!! We have a horse"), the
+    woven face on the weave off the photograph from behind. path: its glb unpacked from meshopt (Blender reads none),
+    in scene units on the felt, the muzzle toward +x; its Body takes the piece's wood and its Felt the felt."""
+    from mathutils import Matrix
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:
+        if o.type != 'MESH': continue
+        felt_ = any(sl.material and sl.material.name.startswith('Felt') for sl in o.material_slots)
+        o.data.transform(o.matrix_world); o.parent = None; o.matrix_world = Matrix()
+        o.data.materials.clear(); o.parent = root; o.data.materials.append(FELT_M if felt_ else m)
+    for o in new:
+        if o.type != 'MESH': bpy.data.objects.remove(o, do_unlink=True)
+
 def make(kind, m, accent, felt_m=None):
     """The Soviet tournament set, 1950s (Marcos, 21 Dec: "Your piece designs don't follow Soviet era ones", with its
     photograph; "Look at the inverted crown. And pieces don't have the same elegant curves"). Every profile traced off
@@ -471,6 +487,10 @@ def make(kind, m, accent, felt_m=None):
             prof.append((hr * cos(a), hz + hr * sin(a), 0))
         turn(prof, 'Pawn')
         felt(77)
+
+    if kind == 'n' and os.environ.get('RS_KNIGHT_PIECE'):
+        knight_piece(os.environ['RS_KNIGHT_PIECE'], m)
+        return root
 
     if kind == 'n' and os.environ.get('RS_KNIGHT'):
         knight(os.environ['RS_KNIGHT'], m)
