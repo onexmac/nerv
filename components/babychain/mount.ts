@@ -46,8 +46,8 @@ const THREATS: [string, string, boolean?][] = [
 ];
 const NUMBERS: [string, string, string][] = [
   ["1.07M", "hashes / s", "BLAKE3 on 100-byte events, plain JavaScript, one core"],
-  ["10", "siblings", "prove one event in a 1,000-event block: 160 bytes"],
-  ["16", "bytes", "for a fingerprint: an event's, a block's, the head's"],
+  ["10", "siblings", "prove one event in a 1,000-event block: 320 bytes"],
+  ["32", "bytes", "for a fingerprint: an event's, a block's, the head's"],
   ["3 of 5", "signed", "in an order's five steps: each key moment locks everything before it"],
 ];
 

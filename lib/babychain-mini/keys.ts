@@ -6,6 +6,10 @@
 // its code is public), so "which door it came through" is the Babychain service's key, which seals every block;
 // in production that key lives in a hardware module (Azure Key Vault Managed HSM) and the service only asks it to
 // sign. ECDSA on P-256 with SHA-256: the curve every browser, iOS's Secure Enclave and every HSM speak.
+//
+// A P-256 signature (r, s) has a twin, (r, n − s), that verifies as well, and anyone can make it from the first.
+// Only the form with s at most n/2 is accepted, so a signed event has one spelling: whatever a signer returns is
+// brought to that form (`lowS`), and the other form is refused.
 
 import { deriver } from "./blake3";
 import { hex } from "./bytes";
@@ -31,6 +35,29 @@ function subtle(): SubtleCrypto {
 
 export const idOf = (publicKey: Uint8Array) => hex(keyId(publicKey, 8));
 
+// P-256's group order, and half of it
+const N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+const HALF = N >> 1n;
+
+const toBig = (b: Uint8Array) => b.reduce((n, x) => (n << 8n) | BigInt(x), 0n);
+function toBytes(n: bigint, len: number): Uint8Array {
+  const out = new Uint8Array(len);
+  for (let i = len - 1; i >= 0; i--, n >>= 8n) out[i] = Number(n & 0xffn);
+  return out;
+}
+
+/** The one accepted form of a signature: (r, s) with s at most n/2. */
+export function lowS(signature: Uint8Array): Uint8Array {
+  if (signature.length !== 64) return signature;
+  const s = toBig(signature.subarray(32));
+  if (s <= HALF) return signature;
+  const out = signature.slice();
+  out.set(toBytes(N - s, 32), 32);
+  return out;
+}
+
+const isLowS = (signature: Uint8Array) => signature.length === 64 && toBig(signature.subarray(32)) <= HALF;
+
 /** A new key pair whose private half can never leave this runtime. */
 export async function createSigner(): Promise<Signer> {
   const pair = await subtle().generateKey(ALG, false, ["sign", "verify"]);
@@ -38,14 +65,15 @@ export async function createSigner(): Promise<Signer> {
   return {
     id: idOf(publicKey),
     publicKey,
-    sign: async (message) => new Uint8Array(await subtle().sign(SIG, pair.privateKey, message as BufferSource)),
+    sign: async (message) => lowS(new Uint8Array(await subtle().sign(SIG, pair.privateKey, message as BufferSource))),
   };
 }
 
 const imported = new Map<string, Promise<CryptoKey>>();
 
-/** Checks a signature against a raw public key. Imported keys are cached by the whole key, never by its short id: two keys can share an id. */
+/** Checks a signature against a raw public key; the high form is refused (`lowS`). Imported keys are cached by the whole key, never by its short id: two keys can share an id. */
 export async function verifySignature(publicKey: Uint8Array, message: Uint8Array, signature: Uint8Array): Promise<boolean> {
+  if (!isLowS(signature)) return false;
   const id = hex(publicKey);
   let key = imported.get(id);
   if (!key) {

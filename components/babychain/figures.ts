@@ -39,7 +39,7 @@ const n = (x: number) => x.toLocaleString("en-US");
 
 // ---- the real numbers the figures show
 
-const word = (s: string) => blake3Derive("babychain figure", new TextEncoder().encode(s), 16);
+const word = (s: string) => blake3Derive("babychain figure", new TextEncoder().encode(s), 32);
 const sample = {
   stream: "order/0142",
   seq: 2,
@@ -78,13 +78,16 @@ function hash(): Figure {
   ];
   const card = R(0, 14, 150, 102) + lines.map(([k, v], i) => KV(8, 30 + i * 13, k, v, 40)).join("");
   // the second fingerprint: the characters that differ are in ink, the few that happen to match stay faint
-  const diff = [...fp2].map((c, i) => `<tspan class="${c === fp[i] ? "tl" : "tk"}">${c}</tspan>`).join("");
+  // 32 bytes are 64 hex characters: two lines of 32 each
+  const half = (h: string) => [h.slice(0, 32), h.slice(32)];
+  const diff = (part: number) =>
+    [...half(fp2)[part]].map((c, i) => `<tspan class="${c === half(fp)[part][i] ? "tl" : "tk"}">${c}</tspan>`).join("");
   return {
     n: "01",
     title: "Hash",
     svg: svg(
-      214,
-      "An event becomes canonical bytes, BLAKE3 turns them into a 16-byte fingerprint; one byte more gives a different one",
+      236,
+      "An event becomes canonical bytes, BLAKE3 turns them into a 32-byte fingerprint; one byte more gives a different one",
       T(0, 8, "EVENT", "tl") +
         card +
         L(154, 65, 168, 65, "k", "$AH") +
@@ -95,12 +98,14 @@ function hash(): Figure {
         T(247, 150.5, "BLAKE3 · derive_key(event)", "tk", "middle") +
         P("M174 147 H75 V164", "k", "$AH") +
         T(0, 182, "FP", "tl") +
-        T(26, 182, fp, "th ts") +
-        T(0, 204, "FP′", "tl") +
-        `<text x="26" y="204" class="th">${diff}</text>` +
-        T(320, 214, "PRICE +1 · ONE BYTE (GREEN) CHANGED", "tl", "end"),
+        T(26, 182, half(fp)[0], "th ts") +
+        T(26, 193, half(fp)[1], "th ts") +
+        T(0, 214, "FP′", "tl") +
+        `<text x="26" y="214" class="th">${diff(0)}</text>` +
+        `<text x="26" y="225" class="th">${diff(1)}</text>` +
+        T(320, 236, "PRICE +1 · ONE BYTE (GREEN) CHANGED", "tl", "end"),
     ),
-    text: `<p class="bc-p">Every record is written as <b>canonical bytes</b>: the same event encodes the same way on any machine (no JSON, no floats; money is whole céntimos). <b>BLAKE3</b> turns those bytes into a 16-byte fingerprint. Change one byte and the fingerprint is a different number altogether.</p>`,
+    text: `<p class="bc-p">Every record is written as <b>canonical bytes</b>: the same event encodes the same way on any machine (no JSON, no floats; money is whole céntimos). <b>BLAKE3</b> turns those bytes into a 32-byte fingerprint. Change one byte and the fingerprint is a different number altogether.</p>`,
   };
 }
 

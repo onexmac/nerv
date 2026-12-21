@@ -10,6 +10,7 @@ import vectors from "./test-vectors.json";
 import { blake3, blake3Keyed, blake3Derive } from "./blake3";
 import { Writer, Reader, encodeValue, decodeValue, hex, concat, MAX_SIGNED } from "./bytes";
 import * as merkle from "./merkle";
+import { lowS, verifySignature } from "./keys";
 import { Babychain, createSigner, verifyProof, eventFingerprint, leafOf, blockFingerprint, isKeyMoment, type Event, type Signer } from "./chain";
 
 const enc = new TextEncoder();
@@ -45,7 +46,7 @@ test("bytes: varints, zigzag and value trees round-trip, canonically", () => {
 
 // RFC 6962's recursive definition, to check the bottom-up root against.
 function mth(leaves: Uint8Array[]): Uint8Array {
-  if (leaves.length === 0) return new Uint8Array(16);
+  if (leaves.length === 0) return new Uint8Array(32);
   if (leaves.length === 1) return leaves[0];
   let k = 1;
   while (k * 2 < leaves.length) k *= 2;
@@ -110,7 +111,7 @@ test("chain: appends, seals and verifies; lineage and dependents follow the mesh
 test("chain: refuses a key that isn't enrolled, and a link to nothing", async () => {
   const { chain, ana } = await world();
   await assert.rejects(chain.append(await createSigner(), { stream: "s", kind: "k" }), /not enrolled/);
-  await assert.rejects(chain.append(ana, { stream: "s", kind: "k", links: [new Uint8Array(16)] }), /not in this chain/);
+  await assert.rejects(chain.append(ana, { stream: "s", kind: "k", links: [new Uint8Array(32)] }), /not in this chain/);
 });
 
 test("tamper by hand: the copy stops verifying from that block on", async () => {
@@ -284,4 +285,28 @@ test("verify: a pinned door; devices can't write the chain's own streams; one sp
   await assert.rejects(chain.enroll({ ...(await createSigner()), id: ana.id }, "impostor"), /already another key's/);
   assert.throws(() => new Reader(new Uint8Array([0x81, 0x00])).uvar(), /longer than it needs/);
   assert.throws(() => new Reader(new Writer().uvar(2 * MAX_SIGNED + 1).done()).svar(), /under 2\^52/);
+});
+
+test("signatures: one form only: the high twin of a signature is refused, and what a signer returns is brought low", async () => {
+  const N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+  const big = (b: Uint8Array) => b.reduce((n, x) => (n << 8n) | BigInt(x), 0n);
+  const twin = (sig: Uint8Array) => {
+    const out = sig.slice();
+    let t = N - big(sig.subarray(32));
+    for (let i = 63; i >= 32; i--, t >>= 8n) out[i] = Number(t & 0xffn);
+    return out;
+  };
+  const dev = await createSigner();
+  const msg = new TextEncoder().encode("one spelling");
+  const sig = await dev.sign(msg);
+  assert.ok(big(sig.subarray(32)) <= N >> 1n);
+  assert.equal(await verifySignature(dev.publicKey, msg, sig), true);
+  assert.equal(await verifySignature(dev.publicKey, msg, twin(sig)), false);
+  assert.deepEqual(lowS(twin(sig)), sig);
+  const door = await createSigner();
+  const highDoor = { ...door, sign: async (m: Uint8Array) => twin(await door.sign(m)) };
+  const chain = await Babychain.create("x", highDoor);
+  await chain.seal();
+  assert.ok(big(chain.blocks[0].seal.subarray(32)) <= N >> 1n);
+  assert.ok((await chain.verify(new Map(), door.publicKey)).ok);
 });
