@@ -182,7 +182,7 @@ const scan = n => scans[n] ??= (([w, dye]) => ({map: tex(`${w}${dye ? '-dye' : '
 function wood(n, tint, o = {}) {
   return new THREE.MeshPhysicalMaterial({...scan(n), color: new THREE.Color(...tint), roughness: o.rough ?? .62,
     normalScale: new THREE.Vector2(o.relief ?? .55, o.relief ?? .55), clearcoat: o.coat ?? .55, clearcoatRoughness: o.coatRough ?? .28,
-    sheen: o.sheen ?? .15, sheenRoughness: .6, sheenColor: new THREE.Color(1, .92, .8), envMapIntensity: q('env', 1) * (o.env ?? .32), specularIntensity: .6});
+    sheen: o.sheen ?? .15, sheenRoughness: .6, sheenColor: new THREE.Color(1, .92, .8), envMapIntensity: q('env', 1) * (o.env ?? .32), specularIntensity: o.spec ?? .6});
 }
 const THEMES = {
   light: {frame: ['teak_veneer', [1.21, 1.28, 1.84]],   // the block in the tray's own colour (Marcos, 17 Dec: "the wooden block should match the color of the board")
@@ -206,8 +206,14 @@ let mats = null;
 // Then (Marcos, 21 Dec, two photographs of tournament boards: "Wood grain too strong on the dark wood. Dark wood like this
 // ones"): the dark wood a deeper red-brown, its grain there but quiet, long soft streaks, the frame a shade lighter and
 // redder than the squares, as a sheesham board's is
-const BOARD = {light: {frame: [.22, .056, .022], a: [.84, .66, .41], b: [.15, .042, .018], red: [.42, .045, .036]},
-               dark: {frame: [.17, .044, .017], a: [.62, .49, .31], b: [.12, .033, .014], red: [.3, .03, .025]}};
+// And then (Marcos, 21 Dec, two ebony tournament boards: "The reflection mostly happen in dark as it should be. But yours
+// still doesn't match the reference"): the dark squares and the frame ebony, near black, its grain barely there. A coat
+// throws back a few in a hundred of the light that reaches it, so the pieces show in it only where the wood under it is
+// darker than that: on ebony they are most of what is seen, on maple they are lost, as in the photographs
+// Last (Marcos, 21 Dec, a sheesham board: "A tad lighter the dark wood closer to this one but still darker"): a deep
+// rosewood between the two, a red-brown well under the sheesham's, still dark enough for the coat to hold the pieces
+const BOARD = {light: {frame: [.06, .021, .011], a: [.84, .66, .41], b: [.045, .016, .009], red: [.42, .045, .036]},
+               dark: {frame: [.045, .016, .009], a: [.62, .49, .31], b: [.034, .012, .007], red: [.3, .03, .025]}};
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
 // lying flat under a piece reaches only what faces down, the collars' undersides, and a lacquered body facing sideways
 // stays dark. What the eye takes from a lamp under a piece is the piece glowing up from its foot: each piece's own colour
@@ -293,7 +299,7 @@ const BU = {
   // the mirror (reflect below): the two lacquered planes, the squares' and the rim's, each seen from its mirrored eye, side
   // by side in one picture with a gap between; its sharp level, two blurred ones, and the height above the wood blurred
   rmF: {value: new THREE.Matrix4()}, rmR: {value: new THREE.Matrix4()}, rL0: {value: null}, rL1: {value: null}, rL2: {value: null}, rLH: {value: null},
-  rHalf: {value: new THREE.Vector2(.5, .5)}, rPx: {value: 1}, rSpread: {value: q('spread', .1)}, rHmax: {value: 3},
+  rHalf: {value: new THREE.Vector2(.5, .5)}, rPx: {value: 1}, rSpread: {value: q('spread', .035)}, rHmax: {value: 3},
   redC: {value: new THREE.Color()}, wt: {value: -1}, wo: {value: 1}, goal: {value: new THREE.Vector2()}, edge: {value: new THREE.Vector4()},
   rimY: {value: RIM}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
 };
@@ -456,12 +462,13 @@ function dress() {
   const lq = (k, kind) => lacquer(wood(t[k][0], t[k][1], {relief: .4, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4}), kind);
   // the puzzles' board in the render's own colours (read off it, light and dark), its grain calmed
   const B = BOARD[dark.matches ? 'dark' : 'light'];
-  const bq = (scan, k, kind, calm) => lacquer(wood(scan, B[k], {relief: .55, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4}), kind, q('calm', calm));
+  // under a lacquer the coat does the shining: the wood beneath is sealed in it, with no sheen of its own to grey the ebony
+  const bq = (scan, k, kind, calm, relief = .55) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm));
   BU.inlay.value = dark.matches ? .32 : 1; BU.redC.value.setRGB(...B.red);
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
     frame: lq('frame', 'frame'), sqA: lq('sqA', 'sq'), sqB: lq('sqB', 'sq'),
-    bFrame: bq('dark_wood', 'frame', 'frame', .38), bA: bq('maple_board', 'a', 'sq', .85), bB: bq('dark_wood', 'b', 'sq', .38), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
+    bFrame: bq('dark_wood', 'frame', 'frame', .3, .15), bA: bq('maple_board', 'a', 'sq', .85), bB: bq('dark_wood', 'b', 'sq', .3, .15), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
     lifted: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)}))};
