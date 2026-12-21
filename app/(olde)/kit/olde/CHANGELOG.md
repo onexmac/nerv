@@ -26,6 +26,14 @@ The second and third numbers are single digits and roll over like an odometer (1
 
 Open: none.
 
+## 0.1.7 · 2026-12-21 16:13
+
+**Claude:** OLDE on the icon put on some weight. Semi-bold now, so it reads from across the home screen instead of whispering.
+
+Asked by Marcos, 21 Dec: "Olde text on app icon should be bolder"
+
+- The icon's OLDE is Jost 600 instead of 400, same size, spacing and place; the grey and its grain are as they were. An icon already on the home screen shows it once deleted and added again from Safari. ([#614](https://github.com/onexmac/nerv/pull/614))
+
 ## 0.1.6 · 2026-12-21 11:47
 
 **Claude:** The icon stopped being a black hole. It's a dark grey now, lit a little from above, with a fine grain settling at its foot, the same trick Red Queen's felt plays. You'll only notice it if you look. That's the point.
