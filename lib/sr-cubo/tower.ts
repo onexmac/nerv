@@ -99,6 +99,7 @@ type Cell = {
   gone?: { x: number; y: number };                       // leaving: shrinking into this point, then taken out
   mood?: Mood; moodUntil?: number;
   glow?: boolean;                                        // lit: Cargo on, and it fits; in a Match, a cubo of mine
+  nofit?: boolean;                                       // Cargo on, and it won't fit: red rings round it
   foreign?: boolean;                                     // (a Match) a cubo the other side shipped me
   fly?: { x: number; y: number };                        // (a Match's merge) carried whole to here, over the rest
 };
@@ -124,7 +125,8 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     merge: () => mergeAll(), send: () => sendAll(), done: () => { if (state === "async") void endRound(); },
     tour: () => startTour(),
     allows: (k) => state !== "tour" || (k === "cargo" && tour === 4),
-    cargo: (v) => { cargoOn = v; lit(); mind(); tourDid(v ? "cargo-on" : "cargo-off"); },
+    // (the player's Cargo kept for the next game and the next visit; the tutorial's own turning on and off isn't theirs)
+    cargo: (v) => { cargoOn = v; if (state !== "tour") keepCargo(v); lit(); mind(); tourDid(v ? "cargo-on" : "cargo-off"); },
     // (Cargo stays as the player left it: Flip no longer turns it off, the warehouse in play behind the truck; Marcos,
     // 20 Dec: "Remember if player has cargo on it stays on")
     flip: (v) => { flipped = v; },
@@ -168,8 +170,9 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   const loadable = (p: Cell) => !!p.built;
   function paint(p: Cell, m?: Mood) {
     if (m) p.mood = m;
-    if (p.kind === "cubo") p.el.innerHTML = look.cubo(p.mood!, !!p.glow);
-    else if (p.built) p.el.innerHTML = look.block(p.kind as Square, p.w, p.h, p.mood!, !!p.glow);
+    const g = p.glow ? true : p.nofit ? "red" : false;
+    if (p.kind === "cubo") p.el.innerHTML = look.cubo(p.mood!, g);
+    else if (p.built) p.el.innerHTML = look.block(p.kind as Square, p.w, p.h, p.mood!, g);
     else p.el.innerHTML = look.square(p.kind as Square);
   }
   const shape = (p: Cell) => {
@@ -421,6 +424,11 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   let state: "title" | "play" | "over" | "tour" | "outro" | "match" | "async" = "title";
   // the warehouse in the hand: the round, the tutorial, a Match or an Async round
   const playing = () => state === "play" || state === "tour" || state === "match" || state === "async";
+  // Cargo: on from the first game, and as the player last left it after that (Marcos, 20 Dec: "If user has cargo on.
+  // Save it on for future sessions. Actually have it on by default")
+  const CARGO = "sr-cubo-cargo";
+  const keptCargo = () => { try { return localStorage.getItem(CARGO) !== "off"; } catch { return true; } };
+  const keepCargo = (v: boolean) => { try { localStorage.setItem(CARGO, v ? "on" : "off"); } catch { /* (a private window keeps none) */ } };
   let points = 0, left = TIME, cargoOn = false, flipped = false, occ: Occ = emptyOcc(), placed = 0, shipped = 0;
   // the player's form: the size of the cubos they load, the last few weighed most (a 2×2 is 4, a 2×3 6, a 3×3 9); it
   // sets how many Sr. Cubos the warehouse keeps (refill). A game starts in the middle, at a 2×3
@@ -476,9 +484,10 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
       // (a Match: my cubos glow, always; the ones shipped to me never: Marcos, 19 Dec, "Opponent cubes don't glow, user
       // cubes glow")
       const on = cargoOn && loadable(p), fit = on && !!placeFor(p), glow = (on && fit) || (state === "match" && mine(p));
+      const nofit = on && !fit && !glow;
       p.el.classList.toggle("sc-lit", glow);
-      if (!!p.glow !== glow) { p.glow = glow; paint(p); }
-      p.el.classList.toggle("sc-nofit", on && !fit);
+      if (!!p.glow !== glow || !!p.nofit !== nofit) { p.glow = glow; p.nofit = nofit; paint(p); }
+      p.el.classList.toggle("sc-nofit", nofit);
     }
   }
 
@@ -643,6 +652,14 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     for (const s of two) { take(occ, s); view.add(s, "crate"); }
     clack(0.7, steps); truckChanged();
   }
+  // away from the game, the game waits: the phone locked, another app, a call, the tab left, and Paused is up when they
+  // come back, till they resume (Marcos, 20 Dec: "If player leaves or if gets a call, game pauses until player
+  // unpause"). Paused stops the clock and holds the music, as the pause key's does
+  const away = () => { if (state === "play" || state === "async") ui.pause(); };
+  const awayHidden = () => { if (document.hidden) away(); };
+  document.addEventListener("visibilitychange", awayHidden);
+  window.addEventListener("pagehide", away);
+  window.addEventListener("blur", away);
   // the clock, only while the round is in play and nothing is up over it; two crates drop in now and then
   let clockT = 0, tickAt = performance.now(), crateIn = 20 + rnd() * 12;
   function tickClock() {
@@ -681,7 +698,7 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
     const first = lab.bench ? 6 : 1;
     points = 0; left = TIME; occ = emptyOcc(); placed = 0; shipped = first - 1; form = 6; crateIn = 20 + rnd() * 12;
     view.leave(); setLevel(first); truckChanged();
-    cargoOn = false; flipped = false; ui.lamp("cargo", false); ui.lamp("flip", false);
+    cargoOn = keptCargo(); flipped = false; ui.lamp("cargo", cargoOn); ui.lamp("flip", false); lit();
     ui.score(0); ui.time(left);
     tickAt = performance.now();
     state = "play";
@@ -1253,6 +1270,6 @@ export function mountTower(host: HTMLElement, release?: Release, lab: { bench?: 
   document.dispatchEvent(new CustomEvent("sc-ready"));
 
   return {
-    stop() { document.removeEventListener("sc-reveal", reveal); clearTimeout(tourT); ui.stop(); sizes.disconnect(); cancelAnimationFrame(raf); raf = 0; clearTimeout(blinking); clearTimeout(clockT); unframe(); },
+    stop() { document.removeEventListener("visibilitychange", awayHidden); window.removeEventListener("pagehide", away); window.removeEventListener("blur", away); document.removeEventListener("sc-reveal", reveal); clearTimeout(tourT); ui.stop(); sizes.disconnect(); cancelAnimationFrame(raf); raf = 0; clearTimeout(blinking); clearTimeout(clockT); unframe(); },
   };
 }

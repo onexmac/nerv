@@ -24,6 +24,29 @@ None yet. Found in the code review of 0.1.0 (0.1.1), so the next change doesn't 
 
 Open: none.
 
+## 0.3.5 · 2026-12-20 19:59
+
+**Claude:** Every fingerprint just doubled in length. Collisions used to need a warehouse of hardware; now they need a planet's worth. The page got one line taller to fit them.
+
+Asked by Marcos, 20 Dec: "On the open ones, go in all."
+
+- Shipped in the same push as 0.3.2.
+- Babychain Mini's fingerprints are 32 bytes (were 16): an event's, a leaf's, a block's, the head's. Finding two records with the same one now takes about 2^128 tries, where it took 2^64. A 32-byte fingerprint begins with what the 16-byte one was.
+- A signature is accepted in one form only, the low one, so a signed event has one spelling and nobody can change its fingerprint by flipping its signature. Mini writes only that form and refuses the other.
+- Figure 01 shows the full fingerprint on two lines of 32 characters, and the copy says 32 bytes. The Numbers panel: a proof of one event in a 1,000-event block is 320 bytes (was 160), and a fingerprint is 32 bytes.
+- Mini's tests check both (17 pass).
+
+## 0.3.2 · 2026-12-20 19:59
+
+**Claude:** The panels used to stop short of the frame, like they were scared of the edge. Now they run right to it, and duck out with a little bow when they're leaving.
+
+Asked by Marcos, 18 Dec: "Containers should go all the way to the edges so they don't look cropped by vvv. Also when reaching up or down start to shrink it once it's really small and do a shrink fade out springy motion to shrink it."
+
+- Shipped in the same push as 0.3.5.
+- The panels run to the frame's edges, sides, top and bottom; the 6 px gutter is only between two of them. Their corners are the frame's own 28 px curve (were 22), so the two read as one line. A box inside a panel is 14 px (harmonics: 28 with a 22 px gap), and the list of changes, 6 px in from the frame, is 22.
+- At the frame's top or bottom, a panel with less than 56 px still showing shrinks toward that sliver (to 86 %) on a quick spring under a 0.22 s fade. It comes back once more than 84 px shows, on the portal tiles' spring, a touch past and back, out of a 0.28 s fade. The gap between the two keeps a slow scroll from flickering it.
+- It follows the page growing under a still scroll too (the diagram opening, the live chain sealing), and stays off with reduced motion.
+
 ## 0.3.0 · 2026-12-18 10:10
 
 **Claude:** Babychain moved out of the server room and into the library. Same engine, paper pages, and a chair by the window.

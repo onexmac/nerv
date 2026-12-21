@@ -9,7 +9,7 @@
 
 import { deriver } from "./blake3";
 import { Value, Writer, hex, equal, concat, encodeValue, decodeValue, unhex } from "./bytes";
-import { createSigner, idOf, verifySignature, type Signer } from "./keys";
+import { createSigner, idOf, lowS, verifySignature, type Signer } from "./keys";
 import * as merkle from "./merkle";
 import { FP } from "./merkle";
 
@@ -37,7 +37,7 @@ export interface Event {
   v: number;
   body: { [key: string]: Value };
   links: Fingerprint[];
-  /** The previous event in this stream; 16 zero bytes for a stream's first. */
+  /** The previous event in this stream; 32 zero bytes for a stream's first. */
   prev: Fingerprint;
   fp: Fingerprint;
   /** The device's ECDSA P-256 signature over `fp` on a key moment; empty (0 bytes) on a routine event. */
@@ -124,7 +124,7 @@ export const isKeyMoment = (e: Pick<Event, "sig">) => e.sig.length > 0;
 
 const ZERO = new Uint8Array(FP);
 /** A reserved header field: Mini always writes this value. */
-export const EMPTY_STATE = unhex("95399863381b9a56a5f1329b1dc6721d");
+export const EMPTY_STATE = unhex("95399863381b9a56a5f1329b1dc6721df7847d9a373cdbe32dfe636105b1eecb");
 const eventHash = deriver("babychain 2026-12-18 event");
 const blockHash = deriver("babychain 2026-12-18 block");
 
@@ -221,7 +221,7 @@ export class Babychain {
     const seq = stream.length;
     const draft = { stream: d.stream, seq, at: this.clock(), actor: signer.id, kind: d.kind, v: 1, body, links, prev: seq ? stream[seq - 1].fp : ZERO };
     const fp = eventFingerprint(draft);
-    const sig = sign ? await signer.sign(fp) : new Uint8Array(0);
+    const sig = sign ? lowS(await signer.sign(fp)) : new Uint8Array(0);
     if (sign && sig.length !== 64) throw new Error(`babychain: a signature is 64 bytes (P-256, r ‖ s), got ${sig.length}`);
     const event: Event = { ...draft, fp, sig, block: -1, index: this.open.length };
     stream.push(event);
@@ -248,7 +248,7 @@ export class Babychain {
     const height = this.blocks.length;
     const header: BlockHeader = { height, at: this.clock(), prev: height ? this.blocks[height - 1].fp : ZERO, root: merkle.root(this.open.map(leafOf)), count: this.open.length, state: EMPTY_STATE };
     const fp = blockFingerprint(header);
-    const seal = await this.door.sign(fp);
+    const seal = lowS(await this.door.sign(fp));
     if (seal.length !== 64) throw new Error(`babychain: a seal is 64 bytes (P-256, r ‖ s), got ${seal.length}`);
     const block: Block = { ...header, fp, seal };
     this.open.forEach((e, i) => {

@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 51,
   "date": "2026-12-20",
-  "updatedAt": "2026-12-20T18:01:42.300Z",
+  "updatedAt": "2026-12-21T00:10:24.670Z",
   "isSample": false,
   "items": [
     {
@@ -91,7 +91,6 @@
         "from": "Steam",
         "topic": "The First Descendant"
       },
-      "away": "2026-12-20T18:01:36.000Z",
       "nodes": [
         "the-first-descendant",
         "looter-shooter",
@@ -370,6 +369,44 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-rush-of-ikorr-is-kicking-off-2027-with-a",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Rush Of Ikorr Is Kicking Off 2027 With A Closed Beta For Its All-New Digital Experience",
+      "dek": "Team-based TCG Rush of Ikorr is running a closed beta for its digital version starting on January 1, 2027.",
+      "body": [
+        "This article was produced in collaboration with our sponsor, Upper Deck.",
+        "Rush of Ikorr is a TCG that sets itself apart from other games in the same arena by revolving around team-based play and having players accrue points to win rather than whittle away at an opponent’s XP. It’s about to become a whole lot more accessible and easier to play too, as an open beta for a digital version of Rush of Ikorr has been announced.",
+        "Getting into a new TCG can be daunting for several reasons. It requires you to spend money on…"
+      ],
+      "date": "2026-12-20",
+      "when": "2027-01-01",
+      "tags": [
+        "demo"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/rush-of-ikorr-dxp-beta-january-1-2027",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/new-project-2026-12-20t083409-035.jpg",
+      "added": "2026-12-20",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/new-project-2026-12-20t083409-035.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/new-project-2026-12-20t083937-928.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/mixcollage-20-dec-2026-08-50-am-7728.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/mixcollage-20-dec-2026-08-42-am-3028.jpg"
+      ],
+      "focus": {
+        "x": 0.498,
+        "y": 0.091
+      },
+      "nodes": [
+        "games",
+        "beta",
+        "open-beta"
+      ]
+    },
     {
       "id": "rdr-pokemon-free-to-play-game-officially-shu",
       "franchise": "radar",
@@ -1925,6 +1962,133 @@
       ]
     },
     {
+      "id": "rdr-four-years-since-it-left-early-access-po",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Four years since it left early access, popular survival sim Raft is getting its first expansion",
+      "dek": "Over four years since it launched out of Steam early access, popular survival sim Raft is getting an expansion.",
+      "body": [
+        "Over four years since it launched out of Steam early access, popular survival sim Raft is getting an expansion. Simply titled Raft: The Deep, the DLC will see players venture further beneath the waves, exploring the ocean floor and strange underwater facilities in Raft's post-apocalyptic world.",
+        "Developer Redbeet Interactive announced the expansion with a short trailer, showing a group of survivors descending into the depths inside a diving bell and exploring new subaquatic biomes. \"Let the diving bell submerse you…"
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "trailer",
+        "release",
+        "update"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/survival-crafting/four-years-since-it-left-early-access-popular-survival-sim-raft-is-getting-its-first-expansion",
+      "image": "https://cdn.mos.cms.futurecdn.net/fp659X827t7HAfZqBQ8Wrf-1920-80.jpg",
+      "video": {
+        "id": "CiGCAaAxip8",
+        "kind": "video",
+        "title": "Raft: The Deep - Official Expansion Reveal Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/CiGCAaAxip8/maxresdefault.jpg"
+      },
+      "random": true,
+      "added": "2026-12-20",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/fp659X827t7HAfZqBQ8Wrf-1920-80.jpg",
+        "https://img.youtube.com/vi/v_J1i9PC65k/maxresdefault.jpg"
+      ],
+      "focus": {
+        "x": 0.496,
+        "y": 0.404
+      },
+      "nodes": [
+        "games",
+        "early-access",
+        "survival",
+        "post-apocalyptic",
+        "trailer",
+        "short"
+      ]
+    },
+    {
+      "id": "rdr-the-witcher-4-s-director-says-there-are",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "The Witcher 4's director says there are clues about the new Lynx School in its latest trailer you'd have to watch '20 times' to even notice",
+      "dek": "On a recent trip to CD Projekt HQ in Warsaw, PCG news writer Joshua Wolens spoke to The Witcher 4 game director Sebastian Kalemba about…",
+      "body": [
+        "On a recent trip to CD Projekt HQ in Warsaw, PCG news writer Joshua Wolens spoke to The Witcher 4 game director Sebastian Kalemba about the upcoming game. We all want to know more about the School of the Lynx, the new (or at least new to us) Witcher order Ciri is somehow associated with now. Kalemba first no-selled Josh by telling him, \"You'll find out in the game,\" but had a bit more to offer when our intrepid interviewer pointed out that it would be weird for Ciri to have a school all to herself. Here's what…"
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "trailer",
+        "reveal"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/the-witcher/the-witcher-4s-director-says-there-are-clues-about-the-new-lynx-school-in-its-latest-trailer-youd-have-to-watch-20-times-to-even-notice",
+      "image": "https://cdn.mos.cms.futurecdn.net/tptPhk6DiijKG5ipJThGM8-1920-80.jpg",
+      "video": {
+        "id": "9m71sMCwWFU",
+        "kind": "video",
+        "title": "The Witcher 4 — World on the Brink | The Game Awards 2026 Cinematic Trailer",
+        "by": "The Witcher",
+        "thumb": "https://i.ytimg.com/vi/9m71sMCwWFU/maxresdefault.jpg"
+      },
+      "random": true,
+      "added": "2026-12-20",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/tptPhk6DiijKG5ipJThGM8-1920-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/8DyQVBz7FCynDY9QiJyH9D-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/7JFjdDdWKQ3kNeFTvinjYU-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/FuC4rHey46dhLBngWiAd9V-1600-80.png"
+      ],
+      "focus": {
+        "x": 0.224,
+        "y": 0.121
+      },
+      "nodes": [
+        "games",
+        "the-witcher-4",
+        "trailer"
+      ]
+    },
+    {
+      "id": "rdr-silksong-s-sea-of-sorrow-isn-t-just-the",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Silksong’s Sea of Sorrow isn’t just the best DLC Team Cherry's made—it’s the easiest",
+      "dek": "Welcome to Play This Right Now, the site version of our weekly newsletter in which we celebrate a new game, update, or DLC that we think…",
+      "body": [
+        "Welcome to Play This Right Now, the site version of our weekly newsletter in which we celebrate a new game, update, or DLC that we think is well worth checking out. You can subscribe to the newsletter at the link if you want to get our thoughts about a new videogame happening direct to your inbox every Thursday.",
+        "Despite kicking my ass most of last year, Silksong was one of my favorite games of 2025—a bold statement when said year also contained Kingdom Come: Deliverance 2, Nightreign, and Arc Raiders. But Silksong,…"
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "update"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/action/silksongs-sea-of-sorrow-isnt-just-the-best-dlc-team-cherrys-made-its-the-easiest",
+      "image": "https://cdn.mos.cms.futurecdn.net/MDvWYErcw5XYAFncfJVqmN-1920-80.png",
+      "random": true,
+      "added": "2026-12-20",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/MDvWYErcw5XYAFncfJVqmN-1920-80.png",
+        "https://cdn.mos.cms.futurecdn.net/URiGVkDugVBAdRzzu3t2EP-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/ot2DyA8nwrzakLkUBFGp6P-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/ejfCV28pYdG2aFsvtzzmxN-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/KWjDPtZWSRvgMMQ9a8aekN-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/LDsHf6VKc2esaS7tWyXuJP-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/NqQa3PajzoJq9LNy7cCkFP-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/83Jh8YtwcyFTq55gQz3JLP-1600-80.png"
+      ],
+      "nodes": [
+        "games",
+        "team-cherry"
+      ]
+    },
+    {
       "id": "rdr-vampire-survivors-dev-shadow-drops-an-n6",
       "franchise": "radar",
       "kind": "game",
@@ -2367,6 +2531,64 @@
       ]
     },
     {
+      "id": "trl-hoshin-engi-re-surrection",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "HOSHiN ENGi Re:surrection – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "The Human World was supposed to have found its peace. Now, awakened from a thousand-year slumber, a formidable new foe bares his fangs: the King Dragon.",
+        "At the command of their master Taikobo, Toshin and his partner Chuchue Doji set out to bring down the dragon clan, armed with a wide array of Paope, the mythic treasures wielded by gods and immortals.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=RSSHtm9622E",
+      "image": "https://i.ytimg.com/vi/RSSHtm9622E/maxresdefault.jpg",
+      "video": {
+        "id": "RSSHtm9622E",
+        "kind": "video",
+        "title": "HOSHiN ENGi Re:surrection - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/RSSHtm9622E/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-voskae-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Voskae – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Voskae is a sci-fi survival-crafting game reimagining Ragnarök. The orbital Odin Empire has fallen from the sky. Stranded on an alien world with a battered Worker Bot and a broken mech, gather, build, command your bots, rebuild your mech, and tap Voskae, the energy this world lives on.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=_fPxDAcGfn0",
+      "image": "https://i.ytimg.com/vi/_fPxDAcGfn0/maxresdefault.jpg",
+      "video": {
+        "id": "_fPxDAcGfn0",
+        "kind": "video",
+        "title": "Voskae - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/_fPxDAcGfn0/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-avatar-legends-fighting-game-tagah-character",
       "franchise": "radar",
       "kind": "character",
@@ -2397,6 +2619,130 @@
       "focus": {
         "x": 0.779,
         "y": 0.201
+      }
+    },
+    {
+      "id": "trl-hitch-happens",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Hitch Happens – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "In Hitch Happens, you travel the open road by hitchhiking, catching rides with people you'd probably never get into a car with under normal circumstances. But beggars can't be choosers. The next town is miles away, and your feet are killing you.",
+        "You stick out your thumb. A car pulls over. Some guy's behind the wheel. Seems normal enough. But why is there a shovel in the back seat?",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=D8G2MpU-lWw",
+      "image": "https://i.ytimg.com/vi/D8G2MpU-lWw/maxresdefault.jpg",
+      "video": {
+        "id": "D8G2MpU-lWw",
+        "kind": "video",
+        "title": "Hitch Happens - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/D8G2MpU-lWw/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.81,
+        "y": 0.237
+      }
+    },
+    {
+      "id": "trl-nitrania-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Nitrania – Gameplay Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Nitrania blasts you back to the golden age of videogames, reviving the spirit of the 16-bit legends in a vibrant modern visual style. You’re in for a lightning-fast classic arcade grip racer, where you don’t worry about complicated car setups or realism at all costs. Here, only your reactions matter: pedal to the floor, razor-sharp focus, and the pursuit of a perfectly clean run.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=gXRwBvHSetw",
+      "image": "https://i.ytimg.com/vi/gXRwBvHSetw/maxresdefault.jpg",
+      "video": {
+        "id": "gXRwBvHSetw",
+        "kind": "video",
+        "title": "Nitrania - Official Gameplay Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/gXRwBvHSetw/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-pure-mud-rally-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Pure Mud Rally – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Focused on authentic dirt-driving feel, Pure Mud Rally captures the thrill of catching a slide and feeling every tyre dig into deep mud. Built using AI-assisted development under hands-on mechanical and physics supervision, the game aims to deliver realistic handling, vehicle design, and off-road traction.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=SCH9krkh7U4",
+      "image": "https://i.ytimg.com/vi/SCH9krkh7U4/maxresdefault.jpg",
+      "video": {
+        "id": "SCH9krkh7U4",
+        "kind": "video",
+        "title": "Pure Mud Rally - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/SCH9krkh7U4/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-wretched-tales-cinderella",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Wretched Tales: Cinderella – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Wretched Tales: Cinderella is a 2D point-and-click puzzle adventure that reimagines the classic fairy tale of Cinderella through the lens of a dark and twisted tale.",
+        "The player explores each scene through the eyes of Cinderella, left behind in an old house. The goal on the surface is familiar: finish the chores, complete the preparations, and meet the conditions required to go to the ball.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=2fTfD4m-cmA",
+      "image": "https://i.ytimg.com/vi/2fTfD4m-cmA/maxresdefault.jpg",
+      "video": {
+        "id": "2fTfD4m-cmA",
+        "kind": "video",
+        "title": "Wretched Tales: Cinderella - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/2fTfD4m-cmA/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.724,
+        "y": 0.262
       }
     },
     {
@@ -2643,31 +2989,90 @@
       "reel": true
     },
     {
-      "id": "trl-raft-deep-expansion-reveal",
+      "id": "trl-primordial-empire-playtest",
       "franchise": "radar",
       "kind": "game",
       "status": "out",
-      "importance": 2,
-      "title": "Raft: The Deep – Expansion Reveal Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "importance": 1,
+      "title": "Primordial Empire – Playtest Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
       "body": [
-        "Get ready to dive into the depths of the upcoming Raft expansion ‘The Deep’. Let the diving bell submerse you and take you to waters filled with untold tales, perilous puzzles and the sunken ruins of a hopeful past. Coming early 2027",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+        "Build a microscopic empire in Primordial Empire! Step into the colorful world of Primordial Empire in this trailer for the upcoming 2D colony sim. Cultivate ecosystems starting from basic stem cells, and evolve your plants and microorganisms into an intricate web of life. Assimilate wildlife, fend off invaders, and establish a cooperative network of colonies to thrive in the primordial soup.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "trailer"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=6nfsfgEE4mI",
+      "image": "https://i.ytimg.com/vi/6nfsfgEE4mI/maxresdefault.jpg",
+      "video": {
+        "id": "6nfsfgEE4mI",
+        "kind": "video",
+        "title": "Primordial Empire - Official Playtest Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/6nfsfgEE4mI/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-quite-ride-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Quite a Ride – Gameplay Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "The road is deserted. The fog is unnaturally thick. The trees whisper in the wind. Your phone buzzes with cryptic messages from an unknown sender. And something, someone, is hunting you.",
+        "Trapped in this shifting twilight, your only hope is your bicycle. Pedal through changing countryside landscapes, uncover hidden laboratories, and evade the monstrous beings that emerge from the fog, their footsteps always just behind you.",
+        "That is Indie Games Hub's own description of the video."
       ],
       "date": "2026-12-18",
       "tags": [
         "trailer",
-        "reveal"
+        "gameplay"
       ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=CiGCAaAxip8",
-      "image": "https://i.ytimg.com/vi/CiGCAaAxip8/maxresdefault.jpg",
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=6PTg4Oy5eOs",
+      "image": "https://i.ytimg.com/vi/6PTg4Oy5eOs/maxresdefault.jpg",
       "video": {
-        "id": "CiGCAaAxip8",
+        "id": "6PTg4Oy5eOs",
         "kind": "video",
-        "title": "Raft: The Deep - Official Expansion Reveal Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/CiGCAaAxip8/maxresdefault.jpg"
+        "title": "Quite a Ride - Official Gameplay Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/6PTg4Oy5eOs/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-scavland-co-op-update",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Scavland – Co-op update trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Online co-op is finally here! Explore the unforgiving world of Zalesye with your friends and uncover the horrors lurking beneath the surface in The Descent, our biggest update yet.",
+        "Scavland is a hardcore top-down survival RPG: loot bunkers and deep caves, take dangerous jobs, build your reputation and customize your arsenal against mutants, hostile survivors, radiation and the deadly Mist.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "trailer",
+        "update"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=tiK4kbvpNuU",
+      "image": "https://i.ytimg.com/vi/tiK4kbvpNuU/maxresdefault.jpg",
+      "video": {
+        "id": "tiK4kbvpNuU",
+        "kind": "video",
+        "title": "Scavland - Official Co-op update trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/tiK4kbvpNuU/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -3177,6 +3582,161 @@
         "x": 0.5,
         "y": 0
       }
+    },
+    {
+      "id": "mag-pagesix-mfolp-4orgu",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Anya Taylor-Joy shows us a behind-the-scene moment of her covered in blood for Dune: Part 3",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Anya Taylor-Joy shows us a behind-the-scene moment of her covered in blood for \"Dune: Part Three\" while doing some light reading on set. 😂",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-19",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/MfolP-4oRgU",
+      "image": "https://i.ytimg.com/vi/MfolP-4oRgU/oar2.jpg",
+      "video": {
+        "id": "MfolP-4oRgU",
+        "kind": "short",
+        "title": "Anya Taylor-Joy shows us a behind-the-scene moment of her covered in blood for Dune: Part 3 #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/MfolP-4oRgU/oar2.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.745,
+        "y": 0.307
+      },
+      "nodes": [
+        "culture",
+        "anya-taylor-joy",
+        "dune-part-three",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-ft-1v10ebkcla0",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Dario and Daniela Amodei have been named the FT’s People of the Year – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Dario and Daniela Amodei, the siblings who have steered their company Anthropic to the forefront of the AI revolution, have been named the FT’s People of the Year. ⁠ ⁠ ‘We picked them because they have had, we believe, the greatest impact over the past year. Not only in terms of technological advances, but also because Anthropic went public in the biggest IPO ever,’ the FT’s editor, Roula Khalaf explains. ⁠",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/1V10ebkCLa0",
+      "image": "https://i.ytimg.com/vi/1V10ebkCLa0/oar2.jpg",
+      "video": {
+        "id": "1V10ebkCLa0",
+        "kind": "short",
+        "title": "Dario and Daniela Amodei have been named the FT’s People of the Year | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/1V10ebkCLa0/oar2.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.545,
+        "y": 0.193
+      },
+      "nodes": [
+        "business",
+        "anthropic",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-insideedition-ip2u4scq4gi",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Who Set Off Deadly World's Fair Bomb?",
+      "dek": "Short from Inside Edition's channel.",
+      "body": [
+        "The deadly blast at the World's Fair in Queens, New York has gone unsolved for over 80 years.",
+        "From Inside Edition's channel."
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/shorts/IP2U4scq4GI",
+      "image": "https://i.ytimg.com/vi/IP2U4scq4GI/oar2.jpg",
+      "video": {
+        "id": "IP2U4scq4GI",
+        "kind": "short",
+        "title": "Who Set Off Deadly World's Fair Bomb? #shorts",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/IP2U4scq4GI/oar2.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.649,
+        "y": 0.462
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-cosmo-tpzg8v6tzh4",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Simu Liu Answers: Is It Dramatic to Break Up With Someone Who Hates Dogs? – Blind Date",
+      "dek": "Short from Cosmopolitan's channel.",
+      "body": [
+        "A Cosmo reader just found out the girl he's seeing hates dogs. Is it dramatic to break up over it? 🐶 Simu Liu was ready to give a nuanced answer, but not on this one. His take: if you don't like his dog, you're a psychopath.",
+        "Watch the full Blind Date with Simu Liu on our channel! 💌",
+        "From Cosmopolitan's channel."
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://www.youtube.com/shorts/TpzG8v6TZh4",
+      "image": "https://i.ytimg.com/vi/TpzG8v6TZh4/oar2.jpg",
+      "video": {
+        "id": "TpzG8v6TZh4",
+        "kind": "short",
+        "title": "Simu Liu Answers: Is It Dramatic to Break Up With Someone Who Hates Dogs? | Blind Date",
+        "by": "Cosmopolitan",
+        "thumb": "https://i.ytimg.com/vi/TpzG8v6TZh4/oar2.jpg"
+      },
+      "added": "2026-12-20",
+      "focus": {
+        "x": 0.527,
+        "y": 0.178
+      },
+      "nodes": [
+        "style",
+        "simu-liu",
+        "short"
+      ]
     },
     {
       "id": "mag-pagesix-z4_wnwbiqha",
@@ -10272,6 +10832,210 @@
       ]
     },
     {
+      "id": "ps-marieclaire-jacob-elordi-declares-his-love-for-kendall-jenne",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Jacob Elordi Declares His Love for Kendall Jenner in \"Kenny\" Jersey",
+      "dek": "After taking on the windbreaker and barn jacket trends together, Kendall Jenner and Jacob Elordi hit the slopes in Aspen , Colorado.",
+      "body": [
+        "After taking on the windbreaker and barn jacket trends together, Kendall Jenner and Jacob Elordi hit the slopes in Aspen , Colorado. On December 19, the couple was spotted in the snow, with the Oscar-nominee 's outfit sending a rather romantic message to his girlfriend.",
+        "While both Jenner and Elordi wore light colored pants on the slopes, the actor opted for a New York Rangers hockey jersey emblazoned with his girlfriend's nickname.",
+        "Notably, the front of Elordi's jersey read \"New York,\" while the back featured the number 13, along with Jenner's nickname , \"Kenny.\""
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/celebrity-style/kendall-jenner-jacob-elordi-romantic-kenny-jersey-aspen",
+      "image": "https://cdn.mos.cms.futurecdn.net/VWHmoq7SA3cU7PgEqLgm7D-1600-80.jpg",
+      "added": "2026-12-20",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/VWHmoq7SA3cU7PgEqLgm7D-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/s628okePtm5AmuKypwXv4D-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/vYMEujSFdzxaaSCG6KRitS-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QSqeMdQSLwqKpUZL86Hxyk-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/veNu66kt5vqjapMmrZqaXm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/gqSkJ9BxYK7zgk7BqtdgiC-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/EtxQi9LpbccTVVATXWitZJ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/NWgTnNSUAi56EVb4XR9JRh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Mt5qtiDNBZFv3avHrg2uLk-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/kFEFZXxRKVdJyPNH5BvRk3-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/o3iAyvyzHeuvt37mzErZGK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/4F3rZpjQJJakq7HtASvMML-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.302,
+        "y": 0.235
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "kendall-jenner",
+        "jacob-elordi",
+        "trend"
+      ]
+    },
+    {
+      "id": "ps-elle-all-about-lily-collins-s-husband-charlie-mcdowel",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "All About Lily Collins’s Husband, Charlie McDowell",
+      "dek": "Every item on this page was chosen by an ELLE editor.",
+      "body": [
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "Emily Cooper may be exploring Paris’s dating pool, but Lily Collins, the actress who plays her, is happily married.",
+        "Collins wedded Charlie McDowell on Sept. 4, 2021, revealing on her Instagram that she tied the knot with her partner in Colorado. The two got engaged a year earlier in September 2020, after dating for more than a year . They welcomed their first child, daughter Tove, via surrogate in January 2025."
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/celebrities/a35599027/who-is-lily-collins-fiance-charlie-mcdowell",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/69ec3ceb-4d51-4157-8105-607c456b506b.jpeg?resize=1600:*",
+      "added": "2026-12-20",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/69ec3ceb-4d51-4157-8105-607c456b506b.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6300edd1-f771-450a-84bb-3f5f0d6403a3.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/charlie-mcdowell-and-lily-collins-attend-the-emily-in-paris-news-photo-1671563782.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/lily-collins-and-charlie-mcdowell-attend-the-2022-time-100-news-photo-1671563817.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/lily-collins-charlie-mcdowellarrives-at-the-2nd-annual-news-photo-1671563905.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/lily-collins-attends-the-ee-bafta-film-awards-2024-at-the-news-photo-1708365474.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/img-9272-67dad78553b0e.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/img-9273-67dad785594ea.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/img-9271-67dad7b3b194b.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/ce2dc726-5621-4f87-97ef-10886b2f7762.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/bccb83b7-7f30-4199-8f7c-a0351ac32698.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/7bb38cf7-2f99-449b-bee2-b6e963cbadbd.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/screen-shot-2020-08-05-at-4-36-35-pm-1596663430.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/carrie-coon-5-index-688c13d4911db.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/78d0a9f7-c5c9-459d-aa12-3b9972c7f82a.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/73553608-e721-4d34-a66a-d13d866981ab.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/15bb6eb6-c0db-4994-977e-1ae0d021ed3e.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6d816108-71f8-4e57-a3ca-764c15cef67d.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/screenshot-2025-03-19-at-10-43-29-am-67dad81513fa1.png?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.56,
+        "y": 0.134
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-kylie-jenner-and-timothe-e-chalamet-double-up-on",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Kylie Jenner and Timothée Chalamet Double Up on Leather Looks",
+      "dek": "While Kendall Jenner and Jacob Elordi are enjoying some time together in Aspen , Kylie Jenner is in New York City , where she's been supporting her boyfriend, Timothée Chalamet.",
+      "body": [
+        "While Kendall Jenner and Jacob Elordi are enjoying some time together in Aspen , Kylie Jenner is in New York City , where she's been supporting her boyfriend, Timothée Chalamet. The Oscar-nominated actor hosted Saturday Night Live on December 19, and afterwards the pair headed to the show's after-party in matching leather looks .",
+        "Earlier in the night, Kylie was accompanied by her close friend Anastasia Karanikolaou ahead of Chalamet's hosting gig. Her first outfit included a vintage black leather wrap jacket from Gucci circa 2001, which recently sold for $3,250 and was sourced by God of Cloth Vintage .",
+        "She styled the fitted leather jacket with a matching pencil skirt and a pair of Le Silla's $849 Eva Leather Pumps, also in black."
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/celebrity-style/kylie-jenner-timothee-chalamet-leather-on-leather-matching",
+      "image": "https://cdn.mos.cms.futurecdn.net/5d39x9Gh2rmRd6KSgZ5PZa-1600-80.jpg",
+      "added": "2026-12-20",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/5d39x9Gh2rmRd6KSgZ5PZa-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Ny5XRVFtWeZKADgBAPAmDa-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/5JS9TiomCbeumY6p5A4k5N-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/ZUQ34NCrrBMQDsyhq7ovDa-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/4yTubSZmgWU9jhQihewsDa-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ULLzkXBGaFqnzC6N68NEq6-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/6ZekPxgBeRHiwX39dBTcqH-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/4f5vZHTJANa5s4f4Wws39F-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/FwVFJVqWeVCG8K6THjm9W8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ftDGZYKduuWD9VaJCRrbQM-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/GAzscjAG8LhzuVTcQG6xjH-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/G9xyZUayHQBpxQUUdatZDY-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/obK9KrrKSvpfyY8uSUcwZF-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/gCLxw4Yo5KL9xiBqsMXMYT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/XNquHfaAjBcm5rQCjWz6yd-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ixNvVwx6bvEjTab4gZcJog-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/YWew9fE46wmWRLi7Av5Qg6-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/X5WgHN77FtcSxyZDzvzZy7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/fsdsM6PMPL6T8Lux4qHsNM-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/jFyEbb86oMArH3Eo8c3FME-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/PQpU9eJEgaRCyAM5pHnwyh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QmkXY8vgWmoYu56mVx8j4B-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.579,
+        "y": 0.271
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "timothee-chalamet",
+        "kendall-jenner",
+        "jacob-elordi"
+      ]
+    },
+    {
+      "id": "ps-elle-balenciaga-meets-berghain-all-about-the-hair-and",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "‘Balenciaga Meets Berghain’: All About the Hair and Makeup Behind Dune: Part Three",
+      "dek": "Every item on this page was chosen by an ELLE editor.",
+      "body": [
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "Dune: Part Three isn’t just good for stunning visual effects and an epic story. As it turns out, it’s also a master class in makeup, hair, and prosthetics as the characters changed from the first two movies. “We needed to find something that was different from the other two movies that could help the characters to explore the new situation they’re living in,” says head hair and makeup designer Heike Merker. That meant prosthetics to add years onto Timothée Chalamet, Zendaya , and Florence Pugh , new haircuts, and more.",
+        "“Zendaya, for example, is now a warrior and super tough,” says Merker. “Beautiful Zendaya needed some help to give her a rougher appearance.” Below, we spoke with the film’s hair and makeup team, including Merker, Love Larson, and Eva von Bahr, to talk about facial prosthetics, Robert Pattinson’s bleached brows, and how the film’s aesthetic is fashion-meets-Berlin club."
+      ],
+      "date": "2026-12-18",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/beauty/makeup-skin-care/a74711975/dune-part-3-zendaya-hair-makeup-interview-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/d756da1d-87e6-488f-aa72-0f13609ca327.jpg?resize=1600:*",
+      "added": "2026-12-20",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/d756da1d-87e6-488f-aa72-0f13609ca327.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/13bca9ee-1a31-4de0-b4f9-cc167da83132.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/7bf86ba0-b848-4908-9497-31bea0cd9350.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4545241b-e771-425a-9771-9eddf4f1c81f.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/aquarius-final-65c5401965263.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/68c7ce22-a7f4-45ee-ac28-bc062961aad6.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b1229a37-6105-4e02-922b-e7df484f5fdd.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.427,
+        "y": 0.061
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "dune-part-three",
+        "balenciaga",
+        "timothee-chalamet",
+        "florence-pugh",
+        "zendaya",
+        "epic"
+      ]
+    },
+    {
       "id": "ps-marieclaire-bella-hadid-takes-on-2026-s-biggest-holiday-seas",
       "franchise": "shoots",
       "kind": "shoot",
@@ -13038,7 +13802,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "refresh",
+  "run": "full",
   "led": [
     "tfd-summary-of-the-december-7th-mon-develope",
     "rdr-injustice-3-announced-coming-in-2027-wit",

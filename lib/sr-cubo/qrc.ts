@@ -7,6 +7,7 @@
 // code read turned or upside down reads right; the other 32 squares are base-6 digits, a colour each: the player's
 // number (16 digits), the mode (1), a fill drawn from the number so every code looks its own (11), and a check (4).
 import { LOOK, SHADES, type Square } from "./skins";
+import { QR_FLOOR, QR_GROUND } from "./palette";
 import type { Mode } from "./net";
 
 export const QN = 6;
@@ -60,8 +61,8 @@ export function decode(g: number[]): { player: number; mode: Mode } | null {
 export const QW = QN * 16 + (QN - 1) * 2 + 4, QH = QN * 18 + (QN - 1) * 2 + 4;
 export function codeSvg(code: Square[], margin = 0, standalone = false) {
   const W = QW + 2 * margin, H = QH + 2 * margin;
-  let body = standalone ? `<rect width="${W}" height="${H}" fill="#000"/>` : "";
-  body += `<rect x="${margin}" y="${margin}" width="${QW}" height="${QH}" fill="#15161c"/>`;
+  let body = standalone ? `<rect width="${W}" height="${H}" fill="${QR_GROUND}"/>` : "";
+  body += `<rect x="${margin}" y="${margin}" width="${QW}" height="${QH}" fill="${QR_FLOOR}"/>`;
   code.forEach((k, i) => {
     const x = margin + 2 + (i % QN) * 18, y = margin + 2 + Math.floor(i / QN) * 20;
     body += LOOK.square(k).replace("<svg ", `<svg x="${x}" y="${y}" width="16" height="18" `);

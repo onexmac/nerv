@@ -4,15 +4,15 @@
 // power of two below n, so any n works without padding, and leaves and inner nodes are hashed under different
 // domains so a leaf can never be passed off as a node (the second-preimage attack on naive trees). What it buys:
 //
-// - a block commits to every event in it with one 16-byte root, and
+// - a block commits to every event in it with one 32-byte root, and
 // - any single event can be proven part of its block with about log2(n) fingerprints (a 1,000-event block: 10
 //   of them, 160 bytes), checked offline by anyone who holds the block's header. That is how a number can
 //   carry its own proof.
 
-import { deriver } from "./blake3";
+import { deriver, FP } from "./blake3";
 import { concat, equal } from "./bytes";
 
-export const FP = 16; // every fingerprint is BLAKE3 cut to 16 bytes (128 bits)
+export { FP };
 
 const leafHash = deriver("babychain 2026-12-18 merkle leaf");
 const nodeHash = deriver("babychain 2026-12-18 merkle node");
@@ -20,7 +20,7 @@ const nodeHash = deriver("babychain 2026-12-18 merkle node");
 export const leaf = (data: Uint8Array) => leafHash(data, FP);
 export const node = (left: Uint8Array, right: Uint8Array) => nodeHash(concat(left, right), FP);
 
-/** The root over already-hashed leaves. The root of no leaves is 16 zero bytes. */
+/** The root over already-hashed leaves. The root of no leaves is 32 zero bytes. */
 export function root(leaves: Uint8Array[]): Uint8Array {
   if (leaves.length === 0) return new Uint8Array(FP);
   let level = leaves;

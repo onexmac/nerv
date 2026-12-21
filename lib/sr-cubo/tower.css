@@ -238,8 +238,9 @@ html, body, .sc { -webkit-user-select: none; user-select: none; -webkit-touch-ca
 /* Cargo on: the cubos that fit glowing (./skins.ts draws the glow; it breathes here), the ones that don't flashing red; one tapped that won't go shakes */
 .sc-lit .sc-glow { animation: sc-glow 1.2s steps(1, end) infinite; }
 @keyframes sc-glow { 50% { opacity: 0.65; } }
-.sc-nofit svg { animation: sc-nofit 0.6s steps(1, end) infinite; }
-@keyframes sc-nofit { 0% { filter: drop-shadow(0 0 calc(var(--u) * 2) var(--red-glow)) drop-shadow(var(--u) 0 0 var(--red)) drop-shadow(calc(var(--u) * -1) 0 0 var(--red)); } 50% { filter: none; } }
+/* (the red is the glow's own rings, drawn in pixels: ./skins.ts redRings) */
+.sc-nofit .sc-redglow { animation: sc-nofit 0.6s steps(1, end) infinite; }
+@keyframes sc-nofit { 50% { opacity: 0; } }
 .sc-nope { animation: sc-nope 0.3s steps(6, end); }
 @keyframes sc-nope { 25% { translate: calc(var(--u) * -2) 0; } 75% { translate: calc(var(--u) * 2) 0; } }
 /* points over the finger: gold, glowing, white hot for their first two frames */

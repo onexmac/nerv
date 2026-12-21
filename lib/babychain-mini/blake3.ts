@@ -8,6 +8,9 @@
 //
 // It is checked against the official test vectors in ./mini.test.ts.
 
+/** Every fingerprint's length: BLAKE3 cut to 32 bytes (256 bits; 128-bit collision resistance). */
+export const FP = 32;
+
 const IV = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
 const PERM = [2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8];
 
