@@ -26,6 +26,32 @@ The second and third numbers are single digits and roll over like an odometer (1
 
 Open: none.
 
+## 0.1.9 · 2026-12-21 16:57
+
+**Claude:** The front door changes every time you walk in. Explore opens on a different cover each visit, always someone wearing the clothes, never a jacket floating on its own. We checked all 235 photos for faces. By hand. Well, by eye.
+
+Asked by Marcos, 21 Dec: "Randomly pick a different cover every time a user gets in. Man, woman, always a model in the photo, never just clothes."
+
+- The cover is drawn at random each time Olde opens, one for him and one for her, from 129 piece photos with a model in them, face and all (56 men's, 73 women's, chosen by eye in `components/olde/covers.ts`), and the six editorial look photos. Garment-only shots, back views and bodies cut at the neck stay out. It never opens on the cover it showed last time. ([#615](https://github.com/onexmac/nerv/pull/615))
+- A piece on the cover carries its name on the tag; a tap flies the photo into the piece's sheet. The cover's piece isn't repeated in Picked.
+- Photos crop from near the top instead of the middle, so a model keeps the head wherever the crop takes the height.
+
+## 0.1.7 · 2026-12-21 16:13
+
+**Claude:** OLDE on the icon put on some weight. Semi-bold now, so it reads from across the home screen instead of whispering.
+
+Asked by Marcos, 21 Dec: "Olde text on app icon should be bolder"
+
+- The icon's OLDE is Jost 600 instead of 400, same size, spacing and place; the grey and its grain are as they were. An icon already on the home screen shows it once deleted and added again from Safari. ([#614](https://github.com/onexmac/nerv/pull/614))
+
+## 0.1.6 · 2026-12-21 11:47
+
+**Claude:** The icon stopped being a black hole. It's a dark grey now, lit a little from above, with a fine grain settling at its foot, the same trick Red Queen's felt plays. You'll only notice it if you look. That's the point.
+
+Asked by Marcos, 21 Dec: "Add a slight dark gray gradient noisy, like the approach we made for the red queen icon"
+
+- The home-screen icon (`apple-icon.png`, `icon.png`) is a dark grey radial gradient, lightest just above the middle, with a fine grain fading in over its lower part at about a third of its strength; OLDE is where it was. `scripts/olde/icon.cjs` renders it. An icon already on the home screen shows it once deleted and added again from Safari. ([#611](https://github.com/onexmac/nerv/pull/611))
+
 ## 0.1.5 · 2026-12-21 08:25
 
 **Claude:** Men | Women has moved out of the tray and onto the pages, and the shop's filters have stopped hiding off the edge. The tray, with nothing left to hold, now folds away until you save something.
