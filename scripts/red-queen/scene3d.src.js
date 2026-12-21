@@ -187,14 +187,14 @@ function wood(n, tint, o = {}) {
 const THEMES = {
   light: {frame: ['teak_veneer', [1.21, 1.28, 1.84]],   // the block in the tray's own colour (Marcos, 17 Dec: "the wooden block should match the color of the board")
           red: ['sapele_veneer_02', [.95, .2, .14]], box: ['white_maple_veneer', [1.0, .79, .47]], ebony: ['flamed_black_veneer', [.075, .07, .075]], felt: [.03, .085, .025],
-          crimson: ['sapele_veneer_02', [.85, .12, .1]], garnet: ['sapele_veneer_02', [.36, .035, .045]],
+          crimson: [.30, .019, .015], garnet: [.085, .0045, .0065],   // the red pieces' albedo under the dye (dyed)
           // Red Chess's tray (tall.js): its squares the render's, cherry stained to birch gold and figured rosewood
           sqA: ['cherry_veneer', [1.04, .78, .52]], sqB: ['rosewood_veneer1', [.95, .55, .42]], sun: 3.4, sky: .45, shade: [.05, .08, .16], shadeA: .32,   // a shadow in the sun is the sky's blue, and light (Marcos, 17 Dec: "Shadows are too strong")
           // in the sun (Marcos, 17 Dec: "It feels too sunset ... I want it to feel for the light version more like in the sun")
           sunC: 0xfffaf2, skyC: 0xcfe0ff, groundC: 0x9a7650},
   dark: {frame: ['teak_veneer:dye', [.169, .218, .333]],
          red: ['sapele_veneer_02', [.85, .2, .16]], box: ['white_maple_veneer', [1.0, .84, .58]], ebony: ['flamed_black_veneer', [.16, .16, .19]], felt: [.04, .1, .035],
-         crimson: ['sapele_veneer_02', [1.0, .2, .16]], garnet: ['sapele_veneer_02', [.5, .06, .07]],
+         crimson: [.36, .025, .019], garnet: [.11, .006, .008],
          sqA: ['cherry_veneer:dye', [.36, .5, .8]], sqB: ['rosewood_veneer1:dye', [.17, .24, .42]], sun: 2.8, sky: .1, shade: [.01, .02, .05], shadeA: .42,
          sunC: 0xfff1e0, skyC: 0xfff4e6, groundC: 0x3a2a1c},
 };
@@ -222,6 +222,33 @@ function underlit(m) {
         float ul = gg * (1. - smoothstep(0., .95, dq)) * exp(-max(vUw.y, 0.) / .5) * mix(.5, 1.25, clamp(.5 - .5 * normalize(vUn).y, 0., 1.));
         totalEmissiveRadiance += diffuseColor.rgb * glowC * ul * ${q('under', 1.6).toFixed(3)};`);
   };
+  return m;
+}
+// the red pieces as the red Soviet sets were made (Marcos, 21 Dec: "do the coloring of the pieces, high bar renders all, no
+// cheap shortcuts"): pale maple, the board's own scan at its real size, its grain running up the piece as in a turned blank,
+// dyed through with an aniline stain under a hard gloss. A dye is a filter the light crosses twice, so the wood keeps its
+// own light and dark under it, and it soaks deepest where the wood is open, the grain's dark lines, which come out a deeper
+// red than the figure between them. dyeC the stain's colour through one coat, dyeG: the coats on the closest wood, the
+// coats more on the most open, the open wood's luminance, and where on the sheet this piece was cut
+const MAPLE = [.774, .664, .484];
+function dyed(target, o) {
+  const m = underlit(wood('maple_board', [1, 1, 1], o)), prev = m.onBeforeCompile;
+  const th = .8 + .42 * .44, u = {dyeC: {value: new THREE.Color(...target.map((t, i) => Math.pow(t / MAPLE[i], 1 / th)))}, dyeG: {value: new THREE.Vector4(.8, .42, .72, 0)}};
+  m.onBeforeCompile = sh => {
+    prev(sh); Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDo, vDn;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvDn = objectNormal; vDo = transformed * vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDo, vDn; uniform vec3 dyeC; uniform vec4 dyeG;')
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        vec2 duv = vec2(vDo.y, vDo.x + dyeG.w) * ${(.055 / S / .5).toFixed(5)} + vec2(.31, .5);
+        #define vMapUv duv
+        #define vNormalMapUv duv
+        #define vRoughnessMapUv duv`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        float dL = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+        diffuseColor.rgb *= pow(dyeC, vec3(dyeG.x + dyeG.y * smoothstep(dyeG.z, dyeG.z - .1, dL) + .3 * smoothstep(.6, .95, abs(normalize(vDn).y))));   // end grain, a tread's top, drinks more`);
+  };
+  m.customProgramCacheKey = () => 'dyed';
   return m;
 }
 const cloneMat = m => {const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; return c};
@@ -414,6 +441,8 @@ function dress() {
   // barely there under a satin varnish
   const finish = {ebony: {rough: .3, coat: 1, coatRough: .05, relief: .1, env: 1.1}, box: {rough: .42, coat: .55, coatRough: .16, relief: .14, env: .5},
     crimson: {rough: .48, coat: .7, coatRough: .22, relief: .3, env: .4}, garnet: {rough: .48, coat: .7, coatRough: .22, relief: .3, env: .4}};
+  // the red ones dyed maple under a hard gloss (dyed above): the coat thick and polished, the wood under it smoothed
+  const gloss = {rough: .4, coat: 1, coatRough: .07, relief: .12, sheen: 0, env: .55};
   const m = k => wood(t[k][0], t[k][1], finish[k] || {relief: .3});   // the block's grain quieter (Marcos, 17 Dec: "The veta wood is too visible")
   // the board under a hard lacquer: a thick clear coat polished nearly to a mirror, the grain's relief under it
   const lq = (k, kind) => lacquer(wood(t[k][0], t[k][1], {relief: .4, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4}), kind);
@@ -422,7 +451,7 @@ function dress() {
   const bq = (scan, k, kind, calm) => lacquer(wood(scan, B[k], {relief: .55, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4}), kind, q('calm', calm));
   BU.inlay.value = dark.matches ? .32 : 1; BU.redC.value.setRGB(...B.red);
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
-    block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: underlit(m('crimson')), garnet: underlit(m('garnet')),
+    block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
     frame: lq('frame', 'frame'), sqA: lq('sqA', 'sq'), sqB: lq('sqB', 'sq'),
     bFrame: bq('dark_wood', 'frame', 'frame', 1), bA: bq('maple_board', 'a', 'sq', .85), bB: bq('dark_wood', 'b', 'sq', 1), red: bq('dark_wood', 'red', 'sq', 1), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
@@ -1431,7 +1460,7 @@ window.__rqRebuild = rebuild; window.__rqBU = BU;   // for the bench
 // as the game, in one canvas, seen through a camera that orbits it: a drag turns it, a pinch or the wheel comes nearer,
 // both eased, and the camera never goes under the table. Three keys (window.__rqStudio): every piece on or off at once,
 // each snapping onto its square on a spring with a small settle or lifting away; the red square with the crimson king
-// on it, beating as in the game; a lit square with a queen on it.
+// on it, beating as in the game; a lit square with the red queen on it.
 const sCam = new THREE.PerspectiveCamera(30, 1, .1, 160);
 const orb = {az: 0, el: E, d: 0, taz: 0, tel: E, td: 0};
 // near enough that the tray fills the width of the screen with a little air, whatever its shape
@@ -1450,7 +1479,7 @@ function studioPiece(key, c, r, i, show) {
 }
 function studioBoot() {
   sP.push(...SET.map(([k, c, r], i) => studioPiece(k, c, r, i, () => studio.pieces)));
-  sP.push(studioPiece('red-k', ...RED, 0, () => studio.red), studioPiece('q', ...LIT, 0, () => studio.lit));
+  sP.push(studioPiece('red-k', ...RED, 0, () => studio.red), studioPiece('red-q', ...LIT, 0, () => studio.lit));
   const names = []; for (let i = 0; i < 20; i++) names.push(i < 16 ? 'abcd'[i % 4] + (5 - Math.floor(i / 4)) : '');
   carveFrom(names, carveP);
   for (const m of Object.values(mats)) if (m?.isMaterial) {m.colorWrite = true; m.depthWrite = m !== blob}
