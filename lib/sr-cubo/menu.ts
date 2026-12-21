@@ -54,6 +54,7 @@ export type Chrome = {
   full(on: boolean): void;                                // the truck full: Ship's glow comes and goes
   float(lines: string[], x: number, y: number): void;     // points, popping up over a place in the frame and rising
   busy(): boolean;                                        // the title or a pop-up is up: the clock stops
+  pause(): void;                                          // the Paused pop-up, unless something is up already
   over(score: number, best: number): void;
   // the tutorial: its bar of words on top in place of the clock, Ship turned Skip, a key glowing to call the finger,
   // and how it ends (the screen folds into a line, GOOD LUCK, the title; `reset` runs while the screen is black)
@@ -1030,6 +1031,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       later(50 * STEPS.length, () => f.remove());
     },
     busy: () => !title.hidden || layer.classList.contains("sc-up"),
+    pause: () => { if (title.hidden && !layer.classList.contains("sc-up")) pause(menuKey.wrap); },
     tour(v) {
       page.classList.toggle("sc-touring", v);
       cargo.wrap.classList.toggle("sc-gone", v); cargo.wrap.classList.remove("sc-off");
