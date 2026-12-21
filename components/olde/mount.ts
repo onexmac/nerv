@@ -19,6 +19,7 @@ import { GRADES, HOUSES, LOOKS, PRODUCTS, SEEN, SHELVES, house, priceOf, product
 type View = "edit" | "shop" | "houses" | "saved";
 type Spring = { type: "spring"; stiffness: number; damping: number; mass?: number };
 
+const ROW = 50; // the tray's row of saved pieces, open
 const TILE: Spring = { type: "spring", stiffness: 360, damping: 21, mass: 0.9 };
 const SHEET: Spring = { type: "spring", stiffness: 240, damping: 30 };
 const AWAY: Spring = { type: "spring", stiffness: 280, damping: 32 };
@@ -121,14 +122,14 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   };
 
   // the tray: the home bar's own white ground, cut square across the frame, its foot the frame's corners. It holds
-  // what the bar needs beside it: who it's for (Men | Women), then the saved pieces (drag one out to let it go); search
-  // can come here too.
+  // what the bar needs beside it: the saved pieces (drag one out to let it go), and the row folds away when there are
+  // none; search can come here too. Who it's for (Men | Women) sits on the pages, above what it sorts.
   const barWrap = layer("od-barwrap");
   barWrap.innerHTML = `<div class="od-tray">
-  <div class="od-tray-row"><div class="od-strip" data-strip><div class="od-track"><div class="od-for" role="group" aria-label="For"><button type="button" data-for="m">Men</button><button type="button" data-for="w">Women</button></div></div></div></div>
+  <div class="od-tray-row"><div class="od-strip" data-strip><div class="od-track"></div></div></div>
   <nav class="od-bar" aria-label="Olde">
     <span class="od-bar-lit" aria-hidden="true"></span>
-    <button type="button" data-tab="edit">The edit</button>
+    <button type="button" data-tab="edit">Explore</button>
     <button type="button" data-tab="shop">Shop</button>
     <button type="button" data-tab="houses">Houses</button>
     <button type="button" data-tab="saved">Saved<span class="od-count" hidden></span></button>
@@ -138,7 +139,6 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   const trayRow = tray.querySelector(".od-tray-row") as HTMLElement;
   const trayStrip = trayRow.firstElementChild as HTMLElement;
   const trayTrack = trayStrip.firstElementChild as HTMLElement;
-  const forSwitch = trayTrack.firstElementChild as HTMLElement;
   const bar = tray.querySelector(".od-bar") as HTMLElement;
   // the page keeps clear of the tray, however tall it is
   const trayRO = new ResizeObserver(() => ground.style.setProperty("--tray", `${tray.offsetHeight}px`));
@@ -156,14 +156,18 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     paintTray(pop);
   };
 
-  // ---------- the tray's row: who it's for, then one small picture per saved piece ----------
+  // ---------- the tray's row: one small picture per saved piece; it opens and folds on a spring ----------
+  let rowAnim: { stop(): void } | null = null, trayReady = false;
+  const foldRow = (open: boolean, now = false) => {
+    const to = open ? ROW : 0;
+    if (trayRow.offsetHeight === to && !rowAnim) return;
+    rowAnim?.stop();
+    if (now || reduced()) { trayRow.style.height = `${to}px`; rowAnim = null; return; }
+    rowAnim = animate(trayRow, { height: [trayRow.offsetHeight, to] }, { ...TILE, onComplete: () => (rowAnim = null) });
+  };
   function paintTray(grown = false) {
-    forSwitch.querySelectorAll<HTMLElement>("[data-for]").forEach((b) => {
-      b.classList.toggle("on", b.dataset.for === gender);
-      b.setAttribute("aria-pressed", String(b.dataset.for === gender));
-    });
     const have = new Map([...trayTrack.querySelectorAll<HTMLElement>(".od-thumb")].map((el) => [el.dataset.key!, el]));
-    let prev: Element = forSwitch;
+    let prev: Element | null = null;
     for (const id of saved) {
       let el = have.get(id);
       if (el) have.delete(id);
@@ -179,10 +183,12 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
         el = b;
         if (grown && !reduced()) animate(b, { scale: [0.4, 1], opacity: [0, 1] }, TILE);
       }
-      if (prev.nextElementSibling !== el) prev.after(el);
+      if (prev ? prev.nextElementSibling !== el : trayTrack.firstElementChild !== el) prev ? prev.after(el) : trayTrack.prepend(el);
       prev = el;
     }
     have.forEach((el) => el.remove());
+    foldRow(saved.length > 0, !trayReady);
+    trayReady = true;
   }
   let litAnim: { stop(): void } | null = null;
   const paintBar = (moveLit = true) => {
@@ -212,11 +218,21 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   const houseRank = (id: string) => HOUSES.findIndex((h) => h.id === id);
   const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
 
+  // who it's for: on each page that sorts by it, at the right, above what it sorts
+  const forRow = () => `<div class="od-for-row"><div class="od-for" role="group" aria-label="For">${(["m", "w"] as const)
+    .map((g) => `<button type="button" data-for="${g}" class="${g === gender ? "on" : ""}" aria-pressed="${g === gender}">${g === "m" ? "Men" : "Women"}</button>`)
+    .join("")}</div></div>`;
+
+  const PICKED = 24; // two or three to a row, so the grid ends square
   function editView() {
     const looks = myLooks();
     const hero = looks.find((l) => l.photo) ?? looks[0];
     const hs = myHouses();
-    const picked = hs.slice(0, 4).map((h) => mine().find((p) => p.h === h.id)!);
+    // the front of the shop: a piece from each house in turn, each piece once, until PICKED are out
+    const queues = hs.map((h) => mine().filter((p) => p.h === h.id));
+    const picked: Product[] = [];
+    for (let i = 0; picked.length < PICKED && queues.some((q) => q.length > i); i++)
+      for (const q of queues) if (q[i] && picked.length < PICKED) picked.push(q[i]);
     return `
       <section class="od-hero">
         ${hero ? `<div class="od-hero-art">${lookPic(hero)}</div>` : ""}
@@ -224,19 +240,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
         <p class="od-hero-line up">Winter 26 · ${WORD[hs.length][0].toUpperCase() + WORD[hs.length].slice(1)} houses, one roof</p>
         ${hero ? `<button class="od-tag up" type="button" data-look="${hero.id}"><span>${esc(house(hero.h).name)}</span><b>${esc(hero.title)}</b></button>` : ""}
       </section>
-      <section class="od-sec">
-        <header class="od-head up"><h2>The edit</h2><span>${looks.length} looks</span></header>
-        <div class="od-strip" data-strip><div class="od-track">
-          ${looks.map(
-            (l, i) => `<button class="od-look up" type="button" data-look="${l.id}">
-              ${lookPic(l)}
-              <span class="od-look-n">${nn(i)}</span>
-              <span class="od-look-title">${esc(l.title)}</span>
-              <span class="od-look-meta">${esc(house(l.h).name)} · ${esc(l.occasion)}</span>
-            </button>`,
-          ).join("")}
-        </div></div>
-      </section>
+      ${forRow()}
       <section class="od-sec">
         <header class="od-head up"><h2>Picked</h2><button type="button" class="od-link" data-tab="shop">Shop all ${ICON.arrow}</button></header>
         <div class="od-grid">${picked.map(card).join("")}</div>
@@ -263,11 +267,12 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     const sortLabel = { house: "By house", low: "Price, low first", high: "Price, high first" }[filter.sort];
     return `
       <header class="od-title up"><h1>${h ? esc(h.name) : "Shop"}</h1><p>${h ? esc(h.line) : `Every piece, from every house, for ${gender === "m" ? "him" : "her"}.`}</p></header>
-      <div class="od-strip od-chips" data-strip><div class="od-track">
+      ${forRow()}
+      <div class="od-chips">
         ${h ? `<button type="button" class="od-chip on" data-clear-house>${esc(h.name)} ${ICON.close}</button>` : ""}
         <button type="button" class="od-chip${filter.shelf ? "" : " on"}" data-shelf="">All</button>
         ${shelves.map((c) => `<button type="button" class="od-chip${filter.shelf === c ? " on" : ""}" data-shelf="${esc(c)}">${esc(c)}</button>`).join("")}
-      </div></div>
+      </div>
       <div class="od-bar2 up"><span>${pieces(list.length)}</span><button type="button" data-sort>${sortLabel}</button></div>
       <div class="od-grid">${list.length ? list.map(card).join("") : `<p class="od-empty">Nothing here yet. <button type="button" data-shelf="">See everything</button></p>`}</div>
       ${foot()}`;
@@ -277,6 +282,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     const hs = myHouses();
     return `
       <header class="od-title up"><h1>Houses</h1><p>${WORD[hs.length][0].toUpperCase() + WORD[hs.length].slice(1)} makers, ranked by how well they build. The grade is ours.</p></header>
+      ${forRow()}
       <ol class="od-index od-index-all">${hs.map((h, i) => {
         const n = mine().filter((p) => p.h === h.id).length;
         return `<li class="up"><button type="button" data-house="${h.id}">
@@ -741,8 +747,10 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
       gender = fr.dataset.for as Gender;
       keep(FOR_KEY, gender);
       filter = { shelf: null, house: null, sort: filter.sort };
-      paintTray();
-      if (view !== "saved") { frame.scrollTop = 0; render(); }
+      // the page redraws for the other person; the switch stays where the finger is
+      const top = frame.scrollTop;
+      render(false);
+      frame.scrollTop = top;
       return;
     }
     const un = t.closest<HTMLElement>("[data-unsave]");
@@ -760,12 +768,9 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     if (cat) {
       haptic.select();
       const keep = frame.scrollTop;
-      const stripX = page.querySelector<HTMLElement>(".od-chips .od-track")?.style.transform ?? "";
       filter = { ...filter, shelf: cat.dataset.shelf || null };
       render(false);
       frame.scrollTop = keep;
-      const tr = page.querySelector<HTMLElement>(".od-chips .od-track");
-      if (tr && stripX) tr.style.transform = stripX;
       upr(page.querySelector(".od-grid") as HTMLElement);
       return;
     }

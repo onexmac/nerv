@@ -77,12 +77,9 @@ svg { display: block; }
 .od-strip { overflow: hidden; touch-action: pan-y; }
 .od-track { display: flex; gap: 14px; padding: 0 var(--gutter); width: max-content; min-width: 100%; will-change: transform; }
 
-/* the looks: a table of pieces, laid flat */
-.od-look { width: min(78vw, 420px); display: flex; flex-direction: column; gap: 4px; }
+/* a look's picture, its pieces laid flat */
 .od-lay { position: relative; aspect-ratio: 3 / 4; overflow: hidden; margin-bottom: var(--s2); }
-.od-look-n, .od-n { font: 400 12px/1 var(--f-body); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
-.od-look-title { font: var(--w-head) 22px/1.15 var(--f-head); letter-spacing: var(--t-head); }
-.od-look-meta { font-size: 12px; color: var(--ink-soft); }
+.od-n { font: 400 12px/1 var(--f-body); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 
 /* ---------- pieces ---------- */
 .od-artbox { position: relative; aspect-ratio: 3 / 4; background: var(--ph); }
@@ -112,10 +109,9 @@ svg { display: block; }
 .od-mini { width: 144px; }
 
 /* the shop's chips and count */
-.od-chips { margin-bottom: var(--s1); }
-.od-chips .od-track { gap: 0; }
-.od-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--rule); margin-left: -1px; font-size: 13px; white-space: nowrap; }
-.od-chips .od-chip:first-child { margin-left: 0; }
+/* every filter in view: they wrap onto as many lines as they need, borders shared */
+.od-chips { display: flex; flex-wrap: wrap; padding: 1px var(--gutter) 0 calc(var(--gutter) + 1px); margin-bottom: var(--s1); }
+.od-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--rule); margin: -1px 0 0 -1px; font-size: 13px; white-space: nowrap; }
 .od-chip svg { width: 10px; height: 10px; }
 .od-chip.on { background: var(--ink); color: var(--paper); }
 .od-bar2 { display: flex; justify-content: space-between; align-items: center; padding: var(--s1) var(--gutter) var(--s3); font-size: 12px; color: var(--ink-soft); }
@@ -163,10 +159,11 @@ svg { display: block; }
    hold: the bag's pieces now, search when it comes. */
 .od-barwrap { position: absolute; left: 0; right: 0; z-index: 10; pointer-events: none; }
 .od-tray { position: absolute; left: 0; right: 0; bottom: 0; padding-top: var(--edge); background: var(--paper); border-top: 1px solid var(--rule); pointer-events: auto; }
-.od-tray-row { height: 50px; overflow: hidden; }
+.od-tray-row { height: 0; overflow: hidden; }
 .od-tray-row .od-strip { touch-action: none; }
 .od-tray-row .od-track { gap: 6px; align-items: center; height: 40px; }
-.od-for { display: flex; flex: none; border: 1px solid var(--rule); margin-right: 8px; }
+.od-for-row { display: flex; justify-content: flex-end; padding: var(--s4) var(--gutter) var(--s3); }
+.od-for { display: flex; flex: none; border: 1px solid var(--rule); }
 .od-for button { height: 32px; padding: 0 12px; font-size: 13px; color: var(--ink-soft); }
 .od-for button + button { border-left: 1px solid var(--rule); }
 .od-for button.on { background: var(--ink); color: var(--paper); }
@@ -246,3 +243,5 @@ a.od-btn { text-decoration: none; }
 .od-log-out { font-size: 16px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .od-btn, .od-bar button, .od-info { transition: none; } }
 .od-head + .od-lines { border-top: 0; }
+.od-title + .od-for-row { padding-top: 0; }
+.od-for-row + .od-sec { padding-top: 0; }
