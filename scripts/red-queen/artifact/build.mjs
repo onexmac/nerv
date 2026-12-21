@@ -28,6 +28,9 @@ if (kind !== "app") {
   if (start) html = html.replace("<head>", `<head><script>window.RQ_START=${(+start - 1) | 0}</script>`);
 }
 fs.writeFileSync(path.join(out, "index.html"), html);
+// eva00 (21 Dec) is the board live: its tray is cut in the scene, so the tray's renders stay home (and the artifact
+// under the host's file count)
+if (kind === "eva00") fs.rmSync(path.join(out, "relit"), { recursive: true, force: true });
 // eva02 (19 Dec) is not the game but its puzzle maker on the tall tray: the game's files under it, its own page, script,
 // tray and the sprites the game does not have yet over them (scripts/red-queen/eva02; prep.py cuts the renders)
 if (kind === "eva02") {

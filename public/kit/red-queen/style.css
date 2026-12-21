@@ -118,6 +118,13 @@ html:not([data-lab]) #eva{display:none}
 .crown-hint.flooded .crown-edge{opacity:0}
 /* once the tray's renders are in, the lower canvas draws the tray itself, relit by the tilt, and takes its drop */
 .relit .tray{visibility:hidden}
+/* eva00: the board live (scene3d.js liveTray). Every mark the game puts on a square is drawn in the wood itself, under its
+   lacquer (lacquer()), so the page's own paint steps aside: the squares' rings, glows and dots, the names (carved now),
+   the slots, the red square's flash, the crowning rail and the drop under the tray. The page still sets the classes the
+   scene reads. */
+.live #board .cell{box-shadow:none!important;background:none!important;animation-name:none!important}
+.live #board .cell::before,.live #board .cell::after{display:none!important}
+.live #board .coord,.live #dBoard .coord,.live #board .slot,.live .crown-edge,.live .tray-drop{visibility:hidden!important}
 /* its drop is a layer of its own under it, the tray's shape blurred once, never a filter on the canvas: a filter there is
    worked out again every frame the scene draws, the whole canvas wide (Marcos, 17 Dec: "Some animations are
    stuttering"). Two layers, the shadow and the win's gold, each the tray picture's shape (game.js open sets --tray-l and
