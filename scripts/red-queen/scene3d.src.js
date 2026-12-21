@@ -991,15 +991,109 @@ function place(fig, p, dt, mode) {
     yaw += y.yaw; knights.add(i);
   }
   const [x, z] = ground(fx, fy, h), op = +getComputedStyle(fig).opacity * (mode === 'flying' ? +getComputedStyle(fig.parentElement).opacity : 1);
+  const down = mode === 'board' && (cell?.classList.contains('resign') || cell?.classList.contains('fallen'));
+  if (!down) p.fall = null;
+  else {if (!p.fall) fallStart(p, cell, x, z, yaw, cell.classList.contains('fallen')); fallStep(p.fall, dt)}
   p.obj.position.set(x, h, z); p.obj.rotation.set(0, yaw, -roll); p.obj.scale.setScalar(sc);
+  if (down) fallPut(p);
   // a rising block grows up out of its slot (game.js raise): its height follows the square's --up, past full and back
   const up = cell?.classList.contains('rising') ? parseFloat(cell.style.getPropertyValue('--up')) : NaN;
   if (up >= 0) p.obj.scale.y = sc * Math.max(.001, up);
   fade(p, op * (1 - .4 * blur)); trail(p, blur, op);   // in the blur the piece itself thins, its trail carrying the rest
   p.hand = mode === 'hand'; if (p.hand && op > .02 && h / .9 > lift) {lift = Math.min(1, h / .9); handAt.set(x, 0, z)}
   p.obj.visible = op > .02; p.shadow.visible = op > .02 && h < 1.5 && p.k !== 'block';
-  p.shadow.position.set(x, .003, z); p.shadow.material = blob; p.shadow.scale.setScalar(Math.max(0, 1 - h / .3) * (p.k === 'block' ? 1.05 : .7));   // the dark of a foot on wood: gone once it leaves it
+  if (!down) {p.shadow.position.set(x, .003, z); p.shadow.rotation.y = 0; p.shadow.scale.setScalar(Math.max(0, 1 - h / .3) * (p.k === 'block' ? 1.05 : .7))}   // the dark of a foot on wood: gone once it leaves it
+  p.shadow.material = blob;
+  if (down) sig += `F${p.fall.phi.toFixed(4)};`;
   sig += `${p.key}${x.toFixed(3)},${h.toFixed(3)},${z.toFixed(3)},${roll.toFixed(3)},${yaw.toFixed(3)},${sc.toFixed(3)},${p.obj.scale.y.toFixed(3)},${op > .02},${blur.toFixed(2)};`;
+}
+
+// ---- a piece laid down (game.js topple; Marcos, 21 Dec: "King is not falling as it should be, put it with physics the
+// bottom part should make the angle different when it lays flat"). It is a body turning about the edge of its foot under
+// gravity: pushed just past the point where its weight is over that edge, it hangs there a moment and goes, faster and
+// faster, until another point of it meets what is under it, the board, the rim, a block or a piece, and there it knocks,
+// bounces a little and lies. So it lies as its own shape lies: a king on his foot's rim and his cross, his head lower
+// than his foot, a pawn nearly flat. Its shape is read off its model: the outermost point of each slice at each angle,
+// and its weight's centre from the slices' areas.
+const shapes = {};
+function shapeOf(k) {
+  if (shapes[k]) return shapes[k];
+  const src = k === 'block' ? blockModel : kinds[k]; src.updateMatrixWorld(true);
+  const inv = src.matrixWorld.clone().invert(), m = new THREE.Matrix4(), v = new THREE.Vector3(), all = [];
+  let y0 = Infinity, y1 = -Infinity;
+  src.traverse(o => {if (!o.isMesh) return; m.multiplyMatrices(inv, o.matrixWorld); const a = o.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) {v.fromBufferAttribute(a, i).applyMatrix4(m); all.push(v.x, v.y, v.z); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y)}});
+  const NY = 56, NA = 36, bins = new Map();
+  for (let i = 0; i < all.length; i += 3) {
+    const x = all[i], y = all[i + 1], z = all[i + 2], r = Math.hypot(x, z);
+    const key = Math.min(NY - 1, Math.floor((y - y0) / (y1 - y0 || 1) * NY)) * NA + (Math.floor((Math.atan2(z, x) / (2 * Math.PI) + 1) * NA) % NA);
+    const b = bins.get(key); if (!b || r > b[3]) bins.set(key, [x, y, z, r]);
+  }
+  const sl = new Map();
+  for (const [key, b] of bins) {const e = sl.get(Math.floor(key / NA)) || [0, 0, 0, 0, 0]; e[0] += b[3] * b[3]; e[1]++; e[2] += b[1]; e[3] += b[0]; e[4] += b[2]; sl.set(Math.floor(key / NA), e)}
+  let mx = 0, my = 0, mz = 0, ms = 0;
+  for (const e of sl.values()) {const a = e[0] / e[1]; mx += e[3] / e[1] * a; my += e[2] / e[1] * a; mz += e[4] / e[1] * a; ms += a}
+  return shapes[k] = {pts: [...bins.values()].map(b => new THREE.Vector3(b[0], b[1], b[2])), com: new THREE.Vector3(mx / ms, my / ms, mz / ms), h: y1 - y0, y0};
+}
+// what is under a point of the board: the squares, the rim and the ledge's wood, a block's top, a piece standing there
+function under3(x, z, self) {
+  if (Math.abs(x) > FIELD / 2 + RAIL || Math.abs(z) > DEPTH / 2 + RAIL) return -T;
+  if (Math.abs(x) > FIELD / 2 || Math.abs(z) > DEPTH / 2) return RIM;
+  const c = Math.floor((x + FIELD / 2) / S), r = Math.floor((z + DEPTH / 2) / S);
+  let g = board.children[r * 4 + c]?.classList.contains('off') ? RIM : 0;
+  for (const q of live.values()) {
+    if (q === self || q.hand || q.fall || !q.obj.visible) continue;
+    const o = q.obj.position, sh = shapeOf(q.k), blk = q.k === 'block';
+    if (blk ? Math.abs(x - o.x) < S * .48 && Math.abs(z - o.z) < S * .48 : Math.hypot(x - o.x, z - o.z) < .24) g = Math.max(g, o.y + sh.h * q.obj.scale.y * (blk ? 1 : .85));
+  }
+  return g;
+}
+const UPV = new THREE.Vector3(0, 1, 0), fq = new THREE.Quaternion(), fv = new THREE.Vector3();
+// the scale the pieces are made at: the king about 9.5 cm tall, as the set's; gravity at that size
+const gravity = () => 9.81 * (shapeOf('k').h / .095);
+function fallStart(p, cell, x, z, yaw, lying) {
+  const sh = shapeOf(p.k), deg = parseFloat(cell.style.getPropertyValue('--fall')), ang = (Number.isFinite(deg) ? deg : 0) * Math.PI / 180;
+  const d = new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang)), a = new THREE.Vector3(d.z, 0, -d.x), qy = new THREE.Quaternion().setFromAxisAngle(UPV, yaw);
+  const pts = sh.pts.map(v => v.clone().applyQuaternion(qy));
+  // it turns on the point of its foot furthest toward where it falls
+  let pv = null, far = -Infinity;
+  for (const v of pts) if (v.y < sh.y0 + sh.h * .04 && v.dot(d) > far) {far = v.dot(d); pv = v}
+  pv = pv ? pv.clone() : d.clone().multiplyScalar(.2); pv.y = sh.y0;
+  // where it comes to rest: turned about that edge until some other point of it meets what is under it
+  let rest = Math.PI * .92;
+  for (let f = .03; f < rest; f += .006) {
+    fq.setFromAxisAngle(a, f); let hit = false;
+    for (const v of pts) {
+      fv.copy(v).sub(pv); if (fv.lengthSq() < .003) continue;
+      fv.applyQuaternion(fq).add(pv);
+      if (fv.y < under3(x + fv.x, z + fv.z, p) + .002) {hit = true; break}
+    }
+    if (hit) {rest = f; break}
+  }
+  const c = sh.com.clone().applyQuaternion(qy).sub(pv), cs = c.dot(d), cy = c.y, K2 = c.lengthSq() * 1.33 + .004, G = gravity();
+  // pushed over the top as a hand does: enough to lift its weight over the edge, and held on until it is over
+  const w0 = Math.sqrt(2 * G * Math.max(0, Math.hypot(cs, cy) - cy) / K2) * 1.05, apex = Math.atan2(-cs, cy);
+  p.fall = {d, a, qy, pv, rest, cs, cy, K2, G, apex, base: [x, z], phi: lying ? rest : 0, w: lying ? 0 : w0, done: lying, h: sh.h};
+}
+function fallStep(F, dt) {
+  if (F.done) return;
+  const n = 10, h = Math.min(dt, .05) / n;
+  for (let i = 0; i < n; i++) {
+    // its weight's centre ahead of the edge it turns on pulls it down; behind it, back up
+    F.w += F.G * (F.cs * Math.cos(F.phi) + F.cy * Math.sin(F.phi)) / F.K2 * h; if (F.phi < F.apex && F.w < .9) F.w = .9; F.phi += F.w * h;
+    if (F.phi >= F.rest) {F.phi = F.rest; if (F.w < 1.4) {F.w = 0; F.done = true; break} F.w *= -.28}
+    if (F.phi < 0) {F.phi = 0; F.w = 0}
+  }
+}
+function fallPut(p) {
+  const F = p.fall; fq.setFromAxisAngle(F.a, F.phi);
+  p.obj.quaternion.copy(fq).multiply(F.qy); p.obj.scale.setScalar(1);
+  fv.copy(F.pv).negate().applyQuaternion(fq).add(F.pv);
+  p.obj.position.set(F.base[0] + fv.x, fv.y, F.base[1] + fv.z);
+  // the dark where it meets the wood stretches along it as it goes down
+  const k = Math.sin(Math.min(F.phi, Math.PI / 2)), reach = F.pv.dot(F.d) * (1 - k) + F.h * .5 * k;
+  p.shadow.position.set(F.base[0] + F.d.x * reach, .003, F.base[1] + F.d.z * reach); p.shadow.rotation.y = Math.atan2(-F.d.z, F.d.x);
+  p.shadow.scale.set(.7 + F.h * .85 * k, 1, .7 * (1 - .3 * k)); p.shadow.visible = p.obj.visible;
 }
 
 let booted = false, drawn = false, dDrawn = false;   // drawn: each board has been drawn for real (ahead, below)

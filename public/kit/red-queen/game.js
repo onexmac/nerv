@@ -250,7 +250,7 @@ function chessAnswer(){
 function kingDown(r){
  busy=true;const b0=state,K=r.to,[en,es]=MEN[state[r.from]]||['piece','La pieza'],from=square(r.from,p);
  rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(b0,p,'w'))t=runLine(b0,l,t);
- warned.timers.push(setTimeout(()=>{if(state!==b0)return;lean(r.from,K,'hint');fallen={state:b0,i:K};const c=board.children[K];if(c){c.classList.add(reduce.matches?'fallen':'resign');snd.resign()}},t+(reduce.matches?0:160)));
+ warned.timers.push(setTimeout(()=>{if(state!==b0)return;lean(r.from,K,'hint');fallen={state:b0,i:K,dir:topple(K,r.from)};snd.resign()},t+(reduce.matches?0:160)));
  eatTimer=setTimeout(()=>miss({en:`The ${en} on ${from} has your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} tiene a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`},lz.good,true),t+(reduce.matches?0:1500));
 }
 // a move black punishes: the card says why, then the board goes back to just before it, or to history[to]
@@ -272,7 +272,7 @@ function caught(pun){
  const [en,es]=MEN[pun.by]||['piece','La pieza'],sq=square(pun.at,p),on=square(pun.on,p);
  const who=pun.hero==='@'?['red queen','tu reina roja']:p.hero==='N'?['knight','tu caballo']:['pawn','tu peón'];
  clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${sq} watched ${on}: it takes your ${who[0]}.`,`${es} de ${sq} vigilaba ${on}: se come ${who[1]}.`),true);
- haptic([10,50,18]);snd.resign();
+ haptic([10,50,18]);snd.resign();layDown();
  eatTimer=setTimeout(()=>{lz.caught=false;reload(true)},reduce.matches?1400:2400);
 }
 // a frame's scripted answer, as black would play it: only if it is still a move black has
@@ -283,7 +283,7 @@ function scripted([f,to]){
 }
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1};taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
+ clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -324,7 +324,7 @@ function tally(){
 }
 // the music's mood (sound.js mood): the tune lives on the pawn's way, wanders when the play is elsewhere, and darkens a
 // little while a black piece eyes a square of that way or a block is cracking to burst (Marcos, 18 Dec)
-let lastAct=null;
+let lastAct=null,lastMine=-1;
 function way(b){
  const h=Math.max(b.indexOf('*'),b.indexOf('@'));if(h<0)return [];
  if(b[h]==='@')return [h,p.goal];
@@ -357,7 +357,7 @@ function render(){
   const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
   const label=t==='.'?'empty':wall?'block':(t==='*'?(p.hero==='P'?'your pawn':'your red knight'):t==='@'?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen',K:'king'})[kind.toUpperCase()]);
-  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}" aria-label="${files().toUpperCase()[i%p.n]}${(p.ranks||rows())-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
+  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}${fallen.state===state&&fallen.i===i?`;--fall:${fallen.dir}deg`:''}" aria-label="${files().toUpperCase()[i%p.n]}${(p.ranks||rows())-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
    +(wall?'':`<span class="coord${(i%p.n+Math.floor(i/p.n))%2?' on-dark':''}" aria-hidden="true">${files()[i%p.n]}${(p.ranks||rows())-Math.floor(i/p.n)}</span>`)
    +(up?'<span class="slot" aria-hidden="true"></span>':'')
    +(wall?'<span class="shade block"></span><span class="figure block"><i class="ft"></i><i class="tp"></i></span>':'')
@@ -410,7 +410,25 @@ function settled(){
 // the piece that watches it leans toward it too; back on his square he tips over, as a king laid down. checkShow returns
 // the ms its line takes.
 function checkShow(b0){rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(b0,p,'b'))t=runLine(b0,l,t);return t}
-let fallen={state:null,i:-1};
+let fallen={state:null,i:-1,dir:0};
+// A piece laid down falls as a piece does (Marcos, 21 Dec: "King is not falling as it should be, put it with physics the
+// bottom part should make the angle different when it lays flat"): scene3d tips it over the edge of its foot and lets it
+// come down on whatever is there, the board, the rim or a piece. Here only where it goes: toward the most room on the
+// board, away from what took it when there is one, as a hand lays a king down (--fall, degrees on the board: 0 along the
+// files to the right, 90 down the ranks toward the player)
+function fallDir(i,away=-1){
+ const n=p.n,R=rows(),c=i%n,r=Math.floor(i/n),ax=away>=0?c-away%n:0,ay=away>=0?r-Math.floor(away/n):0,al=Math.hypot(ax,ay)||1;
+ let best=0,top=-1e9;
+ for(let k=0;k<16;k++){const a=k*Math.PI/8,dx=Math.cos(a),dy=Math.sin(a);let room=1.7;
+  for(let t=.5;t<=1.7;t+=.1){const x=c+.5+dx*t,y=r+.5+dy*t,cx=Math.floor(x),cy=Math.floor(y),q=state[cy*n+cx];
+   if(x<0||y<0||x>=n||y>=R||q==='_'||q==='#'||cy*n+cx!==i&&q&&q!=='.'){room=t;break}}
+  const sc=room+(away>=0?.45*(dx*ax+dy*ay)/al:0)+.12*Math.sin(i*7.3+k*2.1);if(sc>top){top=sc;best=k*22.5}}
+ return best;
+}
+function topple(i,away=-1){const c=board.children[i];if(!c)return 0;const d=fallDir(i,away);c.style.setProperty('--fall',`${d}deg`);c.classList.add(reduce.matches?'fallen':'resign');return d}
+// a puzzle lost lays all of yours down, one after another (Marcos, 21 Dec: "when it fails make the pieces lay flat")
+let downT=[];
+function layDown(skip=-1){let t=0;[...state].forEach((q,i)=>{if(i!==skip&&movable(q)){const j=i;downT.push(setTimeout(()=>topple(j),t));t+=reduce.matches?0:110}})}
 function lean(i,to,cls){
  const c=board.children[i],v=board.children[to];if(!c||!v||reduce.matches)return;
  c.style.setProperty('--tx',v.offsetLeft-c.offsetLeft+'px');c.style.setProperty('--ty',v.offsetTop-c.offsetTop+'px');
@@ -425,7 +443,7 @@ function mateShow(done){
   at(t+200,()=>{mark(b0,e.to,'grow',0);for(const g of e.by)lean(g,e.to,'hint')});
   t+=640;
  }
- at(t+(reduce.matches?0:120),()=>{fallen={state:b0,i:K};const c=board.children[K];if(c){c.classList.add(reduce.matches?'fallen':'resign');snd.resign()}});
+ at(t+(reduce.matches?0:120),()=>{const by=C.checkLines(b0,p,'b')[0]?.from??-1;fallen={state:b0,i:K,dir:topple(K,by)};snd.resign()});
  at(t+(reduce.matches?0:1250),done);
 }
 // the pawn that reaches the far edge floats up, spins faster and faster, tilted like a top, into a blur, and comes out of
@@ -461,7 +479,7 @@ function promote(i){
 // square turns to light (in scene3d a lamp at its foot lights her from below, by the layer's --glow); she hops, spins
 // and wiggles on it. The stain lives in a layer of its own under the board, so a redraw of the board leaves it be.
 const CELEBRATE=1400;
-function celebrate(){
+function celebrate(mate=false){
  snd.fanfare();
  const fl=$('flood'),g=p.chess?(lastAct?lastAct[1]:0):p.goal,n=p.n,R=rows(),gr=Math.floor(g/n),gc=g%n;
  fl.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;fl.style.gridTemplateRows=`repeat(${R},minmax(0,1fr))`;
@@ -475,12 +493,16 @@ function celebrate(){
  // (Marcos, 21 Dec: "No shining square on how to chess, red just cascades")
  fl.classList.toggle('plain',!!p.chess);
  fl.classList.add('on');board.parentElement.classList.add('flooded');
- if(reduce.matches||p.chess)return;
- const go=()=>{const c=board.children[g];if(!c||c.classList.contains('landing-piece')){requestAnimationFrame(go);return}
+ // the one that won it dances as the red queen does, How to chess's piece too, unless it was a mate: there the king laid
+ // down is the end of it (Marcos, 21 Dec: "When it succeds do the queen celebration dance for the main piece we where
+ // using (except on the checkmate wins)")
+ const at=p.chess?lastMine:g;
+ if(reduce.matches||mate||at<0)return;
+ const go=()=>{const c=board.children[at];if(!c||c.classList.contains('landing-piece')){requestAnimationFrame(go);return}
   c.classList.add('celebrate');setTimeout(()=>c.classList.remove('celebrate'),CELEBRATE)};
  setTimeout(go,220);
 }
-function unflood(){const fl=$('flood');fl.classList.remove('on','leave','plain');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
+function unflood(){for(const t of downT)clearTimeout(t);downT=[];const fl=$('flood');fl.classList.remove('on','leave','plain');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
 function attempt(from,to){
  // a king refused in a lesson says why: a castle the rules don't allow, or a step onto a watched square
  if(busy||solved(state,p)||!moves(state,p,from).includes(to)){const why=lz&&!busy&&(p.chess?chessNo(state,p,from,to):kingNo(state,p,from,to));selected=-1;render();if(why)refuse(why);return false}
@@ -494,7 +516,7 @@ function attempt(from,to){
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  if(isBlack(victim))took++;
  let yours=`${before==='*'?'P':before==='@'?'Q':before}${square(from,p)}-${square(to,p)}${isBlack(victim)?' takes '+victim:''}`;
- lastAct=[from,to];state=apply(state,from,to,p);count++;selected=-1;
+ lastAct=[from,to];lastMine=to;state=apply(state,from,to,p);count++;selected=-1;
  crowned=before==='*'&&state[to]==='@';crownAt=crowned?to:-1;if(crowned)yours+=', promotes';
  if(solved(state,p)){
   const s=score(count),st=starsFor(count);
@@ -505,7 +527,7 @@ function attempt(from,to){
   log.end('won',{stars:st,moves:count,taken:took,lost:gave,par:p.par,best:{take:p.take,lose:p.lose}});
   // a mate in How to chess is shown first (mateShow), the card saying what it is; then the red
   if(p.chess){busy=true;clearTimeout(lz.noT);sayIt(tt('Check, and every square round the king is watched: checkmate.','Jaque, y todas las casillas alrededor del rey están vigiladas: jaque mate.'));
-   setTimeout(()=>mateShow(()=>{busy=false;say();render();celebrate();resultTimer=setTimeout(showResult,reduce.matches?0:1900)}),0)}
+   setTimeout(()=>mateShow(()=>{busy=false;say();render();celebrate(true);resultTimer=setTimeout(showResult,reduce.matches?0:1900)}),0)}
   else{
   // the card rises once the queen has settled on the red square
   celebrate();
@@ -593,7 +615,7 @@ function deadEnd(){
  if(solved(state,p)||!stuck(state,p))return;
  busy=ending=true;tally();snd.resign();log.end(lost(state)?'pawn taken':'no moves');
  const hero=Math.max(state.indexOf('*'),state.indexOf('@')),c=hero>=0?board.children[hero]:null;
- if(c)c.classList.add('resign');
+ if(c)topple(hero);layDown(hero);
  eatTimer=setTimeout(reload,reduce.matches?400:c?1500:taken[1]==='k'?1400:500);
 }
 function reload(frame=false){
