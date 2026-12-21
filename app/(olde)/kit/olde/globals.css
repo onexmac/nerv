@@ -9,7 +9,8 @@
   --void: #000;              /* beyond the frame: vvv is always black */
   --paper: #f8f7f4;          /* the page (his catalogue's paper) */
   --card: #ffffff;
-  --stone: #eeeae3;          /* a picture's ground */
+  --ph: #e6e6e4;             /* a picture, until the photographs come: light grey */
+  --ph-mark: #a9a9a5;        /* the small wordmark at its centre */
   --rule: #282721;           /* the hairlines that cut the page into cells: ink */
   --line: #ddd9d0;           /* a quieter line, inside a cell */
   --ink: #282721;
@@ -17,7 +18,6 @@
   --ink-faint: #a29e93;
   --green: #345841;          /* racing green: the hero, what is chosen */
   --on-green: #f3efe6;
-  --sage: #dfe1d3; --mist: #e1e4e5; --sand: #ece3d1; --blush: #eddfd6;   /* the looks' tables */
   --bar: #1d1c18;            /* the home bar */
   --bar-ink: #f3f1ec;
   --bar-dim: #8f8b82;
@@ -52,8 +52,7 @@ svg { display: block; }
 
 /* ---------- the hero: racing green under the island, the wordmark, a piece with its tag ---------- */
 .od-hero { position: relative; margin-top: calc(-1 * env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); background: var(--green); color: var(--on-green); height: min(100svh, 880px); min-height: 560px; overflow: hidden; }
-.od-hero-art { position: absolute; left: 50%; bottom: calc(var(--tray, 81px) + var(--s1)); width: min(84%, 440px); aspect-ratio: 5 / 6; transform: translateX(-46%); }
-.od-hero-art svg { width: 100%; height: 100%; }
+.od-hero-art { position: absolute; left: 50%; bottom: calc(var(--tray, 81px) + var(--s1)); width: min(84%, 440px); aspect-ratio: 5 / 6; transform: translateX(-50%); }
 .od-mark { position: relative; font: var(--w-mark) var(--s-mark)/0.84 var(--f-mark); letter-spacing: var(--t-mark); text-transform: var(--c-mark); padding: calc(var(--s4) - 4px) var(--gutter) 0; margin-left: -0.05em; }
 .od-hero-line { position: relative; display: flex; gap: 14px; align-items: center; padding: var(--s3) var(--gutter) 0; font-size: 13px; opacity: 0.86; }
 .od-hero-line::before { content: ""; width: 36px; height: 1px; background: currentColor; }
@@ -80,17 +79,19 @@ svg { display: block; }
 /* the looks: a table of pieces, laid flat */
 .od-look { width: min(78vw, 420px); display: flex; flex-direction: column; gap: 4px; }
 .od-lay { position: relative; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: var(--s2); }
-.od-lay-piece { position: absolute; aspect-ratio: 5 / 6; }
-.od-lay-piece svg { width: 100%; height: 100%; }
-.od-field-sage { background: var(--sage); } .od-field-mist { background: var(--mist); } .od-field-sand { background: var(--sand); } .od-field-blush { background: var(--blush); }
 .od-look-n, .od-n { font: 400 12px/1 var(--f-body); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .od-look-title { font: var(--w-head) 22px/1.15 var(--f-head); letter-spacing: var(--t-head); }
 .od-look-meta { font-size: 12px; color: var(--ink-soft); }
 
 /* ---------- pieces ---------- */
-.od-artbox { position: relative; aspect-ratio: 5 / 6; background: var(--stone); }
-.od-art { position: absolute; inset: 8%; }
-.od-art svg { width: 100%; height: 100%; }
+.od-artbox { position: relative; aspect-ratio: 5 / 6; background: var(--ph); }
+/* the placeholder: light grey, the wordmark small at its centre. It scales with the picture's own width (a container
+   query), so a tray thumbnail carries a speck and a hero a small mark; the tracking after the last letter is given
+   back on the left so the word sits on its centre */
+.od-art { position: absolute; inset: 0; background: var(--ph); container-type: size; display: grid; place-items: center; overflow: hidden; }
+.od-ph { font: 400 clamp(4px, 6cqw, 12px)/1 var(--f-mark); letter-spacing: 0.32em; padding-left: 0.32em; text-transform: uppercase; color: var(--ph-mark); white-space: nowrap; user-select: none; }
+/* too small to read (a tray thumbnail): plain grey, never a smudge */
+@container (max-width: 72px) { .od-ph { visibility: hidden; } }
 .od-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) 14px; padding: 0 var(--gutter); }
 @media (min-width: 560px) { .od-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .od-card, .od-mini { display: flex; flex-direction: column; gap: 3px; -webkit-touch-callout: none; user-select: none; }
@@ -194,7 +195,7 @@ svg { display: block; }
 .od-close { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: calc(var(--gutter) - 14px); width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); z-index: 2; }
 .od-close svg { width: 16px; height: 16px; }
 
-.od-p-hero { background: var(--stone); padding: calc(env(safe-area-inset-top) + 60px) 20% var(--s4); }
+.od-p-hero { background: var(--ph); }
 .od-p-slot { background: none; }
 /* the piece's facts, in cells cut by ink hairlines (his jacket and sneaker references) */
 .od-cells { border-top: 1px solid var(--rule); }
@@ -226,7 +227,7 @@ svg { display: block; }
 .od-fabric p.od-small { font-size: 11px; margin-top: 8px; }
 .od-p-near { padding-top: var(--s5); }
 .od-p-near .od-head h2 { font-size: 18px; }
-.od-l-hero { padding-top: env(safe-area-inset-top); background: var(--stone); }
+.od-l-hero { background: var(--ph); }
 .od-l-hero .od-lay { margin: 0; }
 .od-l-line { color: var(--ink-soft); font-size: 14px; }
 .od-l-head { margin-top: var(--s4); }

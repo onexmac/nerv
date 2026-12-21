@@ -1,6 +1,5 @@
-// Olde's garments are drawn in code (components/olde/garments.ts), shaded as they are drawn, so their colours live
-// here, one palette, as Sr. Cubo's do (preflight: an app that draws its art in code keeps its colours in palette.ts).
-// Each colourway is a cloth: its face, the shade of a fold or an inside, and the line of a seam.
+// Olde's cloths: each piece's colourway, shown as the swatch on its sheet. They were the drawings' colours too, until
+// the drawings gave way to placeholders (21 Dec); kept here, one palette, as preflight asks of colours set in code.
 export type Cloth = { name: string; base: string; shade: string; line: string };
 
 const c = (name: string, base: string, shade: string, line: string): Cloth => ({ name, base, shade, line });

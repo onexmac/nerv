@@ -33,7 +33,7 @@ const html = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Olde</title>
-<meta name="claude:search" content="Olde, an editorial menswear shop that gathers old-money houses under one roof, like a department store. Browse looks laid flat, a shop grid by category and house, an index of eleven makers, and a bag. Each piece opens as a sheet with sizes, and an info key shows its fabric, origin and branding. Racing green, paper and ink, Bodoni type, garments drawn as flat lays.">
+<meta name="claude:search" content="Olde, an editorial menswear shop that gathers old-money houses under one roof, like a department store. Browse looks laid flat, a shop grid by category and house, an index of eleven makers, and a bag. Each piece opens as a sheet with sizes, and an info key shows its fabric, origin and branding. Racing green, paper and ink, Jost type; light grey placeholders stand in for the photographs.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">

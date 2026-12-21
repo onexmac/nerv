@@ -2,7 +2,10 @@
 // from each. Prices are indicative UK retail, compositions as the houses describe their cloth; none of it is live
 // stock. Grades are Marcos's scale: S exceptional, A+ outstanding, A excellent, B+ good premium, B good mainstream.
 import type { ClothKey } from "./palette";
-import type { Kind } from "./garments";
+/** What a piece is, for its sizes and for the looks. */
+export type Kind =
+  | "crew" | "rollneck" | "cardigan" | "polo" | "tee" | "shirt" | "blazer" | "coat" | "trousers" | "cords"
+  | "loafers" | "tie" | "scarf";
 
 export type Grade = "S" | "A+" | "A" | "B+" | "B";
 export type Cat = "Knitwear" | "Shirts" | "Tailoring" | "Trousers" | "Shoes" | "Accessories";

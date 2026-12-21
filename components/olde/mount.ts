@@ -13,7 +13,6 @@
 import { animate } from "motion";
 import { haptic } from "@/lib/histok/haptic";
 import { mountVvv } from "@/components/vvv/plain";
-import { garment } from "./garments";
 import { CLOTH } from "./palette";
 import { CATS, GRADES, HOUSES, LOOKS, PRODUCTS, house, money, product, sizesOf, type Cat, type Look, type Product } from "./data";
 
@@ -42,9 +41,11 @@ const ICON = {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const nn = (i: number) => `0—${i + 1}`;
 
-/** A piece's picture: the box keeps the place, the art inside is what gets carried. */
-const art = (p: Product, cls = "") =>
-  `<div class="od-artbox ${cls}"><div class="od-art" data-art="${p.id}">${garment(p.kind, p.cloth)}</div></div>`;
+/** Until the photographs come every picture is the same placeholder (Marcos, 21 Dec: "a light gray bg and a very
+ * small olde logo in the center"). A piece's picture: the box keeps the place, the picture inside is what gets carried. */
+const PH = `<span class="od-ph">Olde</span>`;
+const picture = (id = "") => `<div class="od-art"${id ? ` data-art="${id}"` : ""}>${PH}</div>`;
+const art = (p: Product, cls = "") => `<div class="od-artbox ${cls}">${picture(p.id)}</div>`;
 
 const card = (p: Product) => `
   <button class="od-card up grow" type="button" data-product="${p.id}">
@@ -54,30 +55,8 @@ const card = (p: Product) => `
     <span class="od-card-price">${money(p.price)}</span>
   </button>`;
 
-/** A look as a flat lay: each piece in its place on the table, the top layers over the shirt. */
-const SLOT: Record<string, string> = {
-  outer: "left:2%;top:3%;width:52%;z-index:3",
-  top: "left:4%;top:5%;width:50%;z-index:3",
-  topOver: "left:40%;top:2%;width:44%;z-index:4;transform:rotate(4deg)",
-  shirt: "left:44%;top:2%;width:50%;z-index:2;transform:rotate(5deg)",
-  bottom: "left:50%;top:38%;width:44%;z-index:1;transform:rotate(-3deg)",
-  feet: "left:4%;top:62%;width:46%;z-index:5",
-  accent: "left:36%;top:30%;width:22%;z-index:6;transform:rotate(9deg)",
-};
-const slotOf = (p: Product, hasOuter: boolean) =>
-  p.kind === "coat" || p.kind === "blazer" ? "outer"
-  : p.kind === "shirt" ? "shirt"
-  : p.kind === "trousers" || p.kind === "cords" ? "bottom"
-  : p.kind === "loafers" ? "feet"
-  : p.kind === "tie" || p.kind === "scarf" ? "accent"
-  : hasOuter ? "topOver" : "top";
-const flatLay = (l: Look) => {
-  const ps = l.pieces.map(product);
-  const outer = ps.some((p) => p.kind === "coat" || p.kind === "blazer");
-  return `<div class="od-lay od-field-${l.field}">${ps
-    .map((p) => `<div class="od-lay-piece" style="${SLOT[slotOf(p, outer)]}">${garment(p.kind, p.cloth)}</div>`)
-    .join("")}</div>`;
-};
+/** A look's picture: one photograph of the pieces together, a placeholder until it comes. */
+const flatLay = (_l: Look) => `<div class="od-lay">${picture()}</div>`;
 const lookTotal = (l: Look) => l.pieces.reduce((s, id) => s + product(id).price, 0);
 
 // ---------- the bag, kept on this device ----------
@@ -226,7 +205,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     const newIn = ["lf1", "zg1", "dk1", "ai2"].map(product);
     return `
       <section class="od-hero">
-        <div class="od-hero-art">${garment(hero.kind, hero.cloth)}</div>
+        <div class="od-hero-art">${picture(hero.id)}</div>
         <h1 class="od-mark up">Olde</h1>
         <p class="od-hero-line up">Winter 26 · Eleven houses, one roof</p>
         ${tags
@@ -424,11 +403,13 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     return () => { anim?.stop(); clearTimeout(wheelT); };
   }
 
-  // where a picture sits inside its box: .od-art is inset 8% on every side. A flight aims there, not at the box, or
-  // it lands 16% too big and snaps down when it's put back (Marcos, 21 Dec: "a weird janked snap" on the photo)
+  // where a picture sits inside its box (ART_INSET of each side; none now that pictures fill their boxes). A flight
+  // aims there, not at the box, or it lands the wrong size and snaps when it's put back (Marcos, 21 Dec: "a weird
+  // janked snap" on the photo, when the drawings sat 8% in)
+  const ART_INSET = 0;
   const inner = (box: HTMLElement) => {
-    const r = box.getBoundingClientRect();
-    return new DOMRect(r.left + r.width * 0.08, r.top + r.height * 0.08, r.width * 0.84, r.height * 0.84);
+    const r = box.getBoundingClientRect(), k = ART_INSET;
+    return new DOMRect(r.left + r.width * k, r.top + r.height * k, r.width * (1 - 2 * k), r.height * (1 - 2 * k));
   };
 
   // ---------- flights: the picture itself moves, along a spring, to a target re-read every frame ----------
@@ -586,7 +567,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     const own = from && (held || from.closest(".od-artbox")) ? from : undefined;
     const cloth = CLOTH[p.cloth];
     const html = `
-      <div class="od-p-hero"><div class="od-artbox od-p-slot">${own ? "" : `<div class="od-art">${garment(p.kind, p.cloth)}</div>`}</div></div>
+      <div class="od-p-hero"><div class="od-artbox od-p-slot">${own ? "" : picture(p.id)}</div></div>
       <div class="od-cells">
         <div class="od-row"><div class="od-cell"><button type="button" class="od-p-house" data-house="${h.id}">${esc(h.name)}</button><h1 class="od-p-name">${esc(p.name)}</h1></div><div class="od-cell od-cell-price">${money(p.price)}</div></div>
         <div class="od-row od-row-colour"><div class="od-cell od-label">Colour</div><div class="od-cell od-swatch"><i style="--chip:${cloth.base}"></i>${esc(cloth.name)}</div><button type="button" class="od-info" aria-expanded="false" aria-label="Fabric and make">${ICON.info}</button></div>
