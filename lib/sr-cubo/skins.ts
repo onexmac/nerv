@@ -6,6 +6,9 @@
 // green a tad tealish, red a true red, pink a real pink, clear of red on the blue side (Marcos, 18 Dec: "let's try
 // the pink be more pink").
 import { FACES } from "../axis-cube/cubo.js";
+// (the colours, every one: ./palette.ts)
+import { KEY_OFF, NOFIT, SHADES, WHITE, type Shades } from "./palette";
+export { KEY_OFF, SHADES, type Shades };
 
 export type Mood = "smile" | "blink" | "happy" | "sad";
 export type Kind = "red" | "orange" | "yellow" | "green" | "blue" | "pink" | "cubo";
@@ -17,9 +20,9 @@ export type Skin = {
   py?: number;                                           // a place's height, when it isn't square
   belt?: boolean;                                        // each row on a belt that rolls with it
   square(kind: Square): string;
-  cubo(m: Mood, glow?: boolean): string;
+  cubo(m: Mood, glow?: boolean | "red"): string;   // ("red": Cargo on and it won't fit, red rings round it)
   // a cubo Sr. Cubo made: w × h places of one colour, his face on it
-  block(kind: Square | "cubo", w: number, h: number, m: Mood, glow?: boolean): string;
+  block(kind: Square | "cubo", w: number, h: number, m: Mood, glow?: boolean | "red"): string;
   // a crate the truck comes with: a place nothing fills
   crate(): string;
   // what stands behind the tower, reaching `over` pixels above it and `under` below it
@@ -55,19 +58,6 @@ const ROWS_B = [
   ["DDM", "M", "MDD"],
   [".DD", "D", "DD."],
 ];
-export type Shades = { D: string; M: string; L: string; H: string };
-// mid is the hue's own colour; the others keep the readout's steps from it (dark ~0.64 of mid, light 1.15, hi 1.34)
-export const SHADES: Record<Square | "cubo" | "crate" | "gold", Shades> = {
-  red: { D: "#a3172b", M: "#ee3b4e", L: "#ff8c97", H: "#ffd3d8" },
-  orange: { D: "#a84600", M: "#ff7a14", L: "#ffad66", H: "#ffe1c4" },
-  yellow: { D: "#7f8400", M: "#d9e02a", L: "#f2f67a", H: "#fdfed2" },
-  green: { D: "#0b7d59", M: "#2ad3a0", L: "#7de9c8", H: "#cff8ea" },
-  blue: { D: "#1c5fc4", M: "#47a6ff", L: "#93caff", H: "#d6ebff" },
-  pink: { D: "#a8137a", M: "#ff4fc4", L: "#ff9ade", H: "#ffd8f2" },
-  cubo: { D: "#56709f", M: "#e0e7f4", L: "#eff3fa", H: "#ffffff" },   // (a tad lighter, Marcos, 18 Dec)
-  crate: { D: "#3a3d4e", M: "#7d8296", L: "#a4a9bb", H: "#d3d6e0" },  // (a crate in the truck: grey, no colour's)
-  gold: { D: "#7a4b0c", M: "#f6c453", L: "#fde6a6", H: "#ffffff" },   // (points rising: the keys' honey)
-};
 // a square's front is a little envelope, its flaps folded in (Marcos, 18 Dec: "the not sr. Cubo lets have a fold like a
 // car board package"; "No the crest stays clean is at the front"; then, drawing it on a square: "Like a cute envelop
 // subtle but the box crests has to cast some shadow and have Somme highlight soft"). The upper flap comes down from
@@ -141,8 +131,8 @@ const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 // "a better hue of the light so it stays white but with a hint of the color … the farthest point of color should be
 // the same as the top face")
 const lightOf = (k: Shades) => {
-  const light = mix("#ffffff", k.M, 0.08), top = mix("#ffffff", k.M, 0.32);
-  return { top, bright: mix(k.M, "#ffffff", 0.18), LV: [0, 0.25, 0.5, 0.75, 1].map((t) => mix(light, top, t)) };
+  const light = mix(WHITE, k.M, 0.08), top = mix(WHITE, k.M, 0.32);
+  return { top, bright: mix(k.M, WHITE, 0.18), LV: [0, 0.25, 0.5, 0.75, 1].map((t) => mix(light, top, t)) };
 };
 /** The light's colour at a pixel of a face from fx0, fy0 to fx1, fy1: a rounded block of it inset edge from every
  * side, and the steps out to the rim, dithered. */
@@ -195,7 +185,7 @@ function glowCube(W: number, H: number, k: Shades) {
       const ch = row[px];
       if (ch === ".") return "";
       if (ch === "D") return k.M;
-      if (y < FY0) return ch === "H" ? "#ffffff" : top;     // the top: flat, lit, its edge white
+      if (y < FY0) return ch === "H" ? WHITE : top;     // the top: flat, lit, its edge white
       return at(px, y);
     });
   });
@@ -204,6 +194,15 @@ function glowCube(W: number, H: number, k: Shades) {
   for (const [x, y] of [[0, 0], [1, 0], [W - 2, 0], [W - 1, 0], [0, 1], [W - 1, 1], [0, H - 1], [W - 1, H - 1]])
     rings += `<rect x="${x}" y="${y}" width="1" height="1" fill="${bright}" fill-opacity="0.9"/>`;
   return `<g class="sc-glow">${rings}</g>` + out;
+}
+// a cubo that won't fit, Cargo on: the glow's own rings round it, in red, pixel for pixel as a lit cubo's, the cube
+// itself as it is (Marcos, 20 Dec: "Cubo at the bottom is not shining properly": the red was a soft CSS shadow, two
+// pixels each side and nothing above or below, and on a green cubo it hardly read); tower.css flashes it
+function redRings(W: number, H: number) {
+  let rings = ringsRound(W, H, NOFIT);
+  for (const [x, y] of [[0, 0], [1, 0], [W - 2, 0], [W - 1, 0], [0, 1], [W - 1, 1], [0, H - 1], [W - 1, H - 1]])
+    rings += `<rect x="${x}" y="${y}" width="1" height="1" fill="${NOFIT}" fill-opacity="0.9"/>`;
+  return `<g class="sc-redglow">${rings}</g>`;
 }
 /** A key lit as the cubos glow (Marcos, 18 Dec: "the pressed state should copy what we develop for the cubos"): for a
  * key W × H pixels, its corners cut in stairs of tl, tr, br, bl, its fill inside the outline, as a picture for CSS,
@@ -242,13 +241,13 @@ const cubes: Skin = {
   square(kind) { return svg(16, 18, cube(16, SHADES[kind], true), true); },
   cubo(m, glow = false) {
     // (glowing, Cargo on: he is a cubo too, the smallest, one by two, and loads as one)
-    return svg(33, 18, (glow ? glowCube(33, 18, SHADES.cubo) : cube(33, SHADES.cubo)) + rects(lowFace(m, 33), CUBO_FACE), true);
+    return svg(33, 18, (glow === true ? glowCube(33, 18, SHADES.cubo) : (glow ? redRings(33, 18) : "") + cube(33, SHADES.cubo)) + rects(lowFace(m, 33), CUBO_FACE), true);
   },
   block(kind, w, h, m, glow = false) {
     // his face on the colour, in its own dark and light; twice the size on a cubo three across and two down or more
     const W = span(w, 16), H = span(h, 18), k = SHADES[kind], big = w >= 3 && h >= 2 ? 2 : 1;
-    const pal = { ink: k.D, mouth: k.D, tongue: glow ? k.M : k.L, blush: glow ? k.L : k.L, tear: k.H };
-    return svg(W, H, (glow ? glowCube(W, H, k) : cube(W, k, false, H)) + rects(lowFace(m, W, H, big), pal), true);
+    const pal = { ink: k.D, mouth: k.D, tongue: glow === true ? k.M : k.L, blush: glow ? k.L : k.L, tear: k.H };
+    return svg(W, H, (glow === true ? glowCube(W, H, k) : (glow ? redRings(W, H) : "") + cube(W, k, false, H)) + rects(lowFace(m, W, H, big), pal), true);
   },
   crate() { return svg(16, 18, cube(16, SHADES.crate, true), true); },
   // behind the tower: nothing drawn here; the tower lays a belt under each row (tower.css, .sc-belt)
@@ -360,7 +359,7 @@ export function iconSvg(round = false, drop = ICON_DROP, rim = 0, look: { k?: Sh
   // over it ending in a smaller corner of its own; the line over both. Every corner is iOS's: the front's has his
   // radius, flush with his sides ("Does these two radiuses match?"); the top light's is set in half his radius from his
   // side, so by harmonics half his radius, the least it may be, and the line cuts its foot.
-  const topLight = glow ? glow.top : k.L, sh = glow ? "#ffffff" : k.H;
+  const topLight = glow ? glow.top : k.L, sh = glow ? WHITE : k.H;
   let pix = front, light = `<path d="${line}V0H${o}Z" fill="${topLight}"/>`;
   if (look.shine) {
     const f = (n: number) => +n.toFixed(2), lb = Y + 0.5, r2 = R / 2, jx = o + R - r2;
@@ -405,7 +404,6 @@ export function flipCuboSvg(m: Mood = "smile") {
 /** A key drawn as one of the game's blocks (Marcos, 19 Dec: "On/off is a single button in the ui, use our block visual
  * approach but for the buttons, on lighter, off dark"): the cube w pixels wide, in honey when on, in the wells' dark
  * when off; menu.ts writes the word on its front. */
-export const KEY_OFF: Shades = { D: "#0e0d12", M: "#2c2a33", L: "#3d3a46", H: "#57535f" };
 export function blockKeySvg(w: number, on: boolean) {
   return svg(w, 18, cube(w, on ? SHADES.gold : KEY_OFF), true);
 }

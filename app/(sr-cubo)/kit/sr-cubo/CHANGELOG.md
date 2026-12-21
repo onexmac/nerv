@@ -80,6 +80,10 @@ From the lab, before the first push:
   edge for the background and lifts every other shape off it with a bevel and a shadow. Keep one colour all round the
   very edge (a hairline of honey) and leave the face alone; making it bigger was the wrong fix ("Don't change the face.
   I just need the shadow to be gone").
+- **1.3.6** A cubo's glow, lit or red, is drawn in pixels, rings all round: never a soft CSS shadow, which reads as
+  nothing on a green cubo to an eye that mixes red and green ("Cubo at the bottom is not shining properly").
+- **1.3.8** Leaving the game pauses it, and only the player unpauses ("If player leaves or if gets a call, game
+  pauses until player unpause").
 - **1.3.5** Sr. Cubos are kept by the player's form, never by chance alone: by chance the warehouse wore down to one
   ("The game tends to only have one sr. Cubo after a few trucks"); and few, each is a piece the slides can't pass,
   never more than three ("Too crowded, too many sr. Cubos lock the slides of the board too much").
@@ -111,6 +115,35 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.3.8 · 2026-12-20 20:22
+
+**Claude:** Answer the phone. Sr. Cubo will wait, clock stopped, music held, until you tap Resume.
+
+Asked by Marcos, 20 Dec: "If player leaves or if gets a call, game pauses until player unpause".
+
+- In a game (Solo or Async), the moment the game loses the screen (the phone locked, another app, a call, the tab or the app left), Paused comes up over it: the clock stops and the music holds, as with the pause key. Coming back, Paused is still there; the game goes on only when the player taps Resume.
+- Don't: start the clock again by itself on the way back; the player picks the moment.
+
+## 1.3.7 · 2026-12-20 20:22
+
+**Claude:** Cargo now starts on. Players kept turning it on anyway, so the key now remembers how they like it, between games and between visits.
+
+Asked by Marcos, 20 Dec: "If user has cargo on. Save it on for future sessions. Actually have it on by default".
+
+- Every game starts with Cargo on the first time. After that it starts as the player last left it: turned off, it stays off for the next game and the next visit, until they turn it on again.
+- The tutorial still teaches the key: it starts with Cargo off and asks for it to be turned on, and its turning on and off is not kept.
+
+## 1.3.6 · 2026-12-20 20:22
+
+**Claude:** A cubo that won't fit now says so properly: red rings drawn pixel by pixel, all the way round, flashing. The old one was a soft shadow that forgot the top and the bottom.
+
+Asked by Marcos, 20 Dec, on a screenshot of a green 2×3 cubo at the warehouse's foot with Cargo on: "Cubo at the bottom is not shining properly".
+
+- Bug: with Cargo on, a cubo the truck has no room for (there, a 2×3 with only two 2×2 gaps) flashes red. The red was a CSS drop shadow: blurred, two pixels to each side and nothing above or below, so it read as a smudge, and on a green cubo, to an eye that mixes red and green, as no shine at all.
+- Now it is the lit cubo's own glow: three rings of pixels round the cube, the corners lit, in red, flashing. The cube itself stays as it is, so the colour still says which it is.
+- Behind the scenes, every colour the game draws with now lives in one palette file, lib/sr-cubo/palette.ts, which the portal's checks take as the app's colour tokens. Nothing changes on screen from that.
+- Don't: draw a glow with a CSS shadow; this game's light is pixels.
 
 ## 1.3.5 · 2026-12-20 13:10
 
