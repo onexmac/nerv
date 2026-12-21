@@ -17,7 +17,7 @@
  /* the tray in wood stained blue-black (Marcos, 16 Dec: "dark should have darker blueish wood") */
 --block:url(blocks/dark.webp);--block-shade:url(shadows/block-dark.webp);
  --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#ff3418;   /* the red square's own red, read off the render, over the rail's light and dark */
- --rail-hi:#3c4a5c;--rail:#232c38;--rail-lo:#121820;--edge-b:#0b0f14;--sq-a1:#5d6876;--sq-b2:#252d38;--coord:#4b5969;--coord-dark:#414a57;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
+ --tray-hi:#4a2a22;--tray:#2e1812;--tray-lo:#170b08;--rail-hi:#3c4a5c;--rail:#232c38;--rail-lo:#121820;--edge-b:#0b0f14;--sq-a1:#5d6876;--sq-b2:#252d38;--coord:#4b5969;--coord-dark:#414a57;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
  --frame-r:28px;--gap:8px;
  color-scheme:dark;
@@ -28,7 +28,7 @@
  --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
 --block:url(blocks/light.webp);--block-shade:url(shadows/block-light.webp);
  --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#c8101c;   /* the rail × this is the red square's red */
- --rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
+ --tray-hi:#7a3d28;--tray:#4f2417;--tray-lo:#2a110a;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
  color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
@@ -334,12 +334,12 @@ html:not([data-lab]) #eva{display:none}
    side (padding is a share of the width), the corner .22 (5.1% across, 4.25% down). No front face: from above it is
    not seen. Pressed, it gives under the finger and springs back when let go */
 .mini{aspect-ratio:.8263;border-radius:5.1%/4.25%;padding:7.94%;
- background:linear-gradient(151deg,var(--rail-hi),var(--rail) 50%,var(--rail-lo));
+ background:linear-gradient(151deg,var(--tray-hi),var(--tray) 50%,var(--tray-lo));   /* the box's diagrams in the board's rosewood (Marcos, 21 Dec: "the menu puzzle diagram in dark wood") */
  box-shadow:0 8px 16px color-mix(in srgb,var(--drop) 55%,transparent);
  transition:scale .62s linear(0,0.075,0.26,0.496,0.734,0.941,1.095,1.19,1.231,1.226,1.191,1.139,1.082,1.031,0.99,0.962,0.948,0.946,0.952,0.963,0.976,0.989,0.999,1.007,1.011,1.013,1.012,1.01,1.007,1.004,1.001)}
 .tile.press .mini{scale:.94;transition:scale .14s cubic-bezier(.3,0,.4,1)}
 /* the crown's edge on the far rail, over its column: 88% of a square wide, the rail's depth (6.56% of the height) */
-.mini.crown{background:linear-gradient(#b4472b,#b4472b) calc(11.3% + 25.8%*var(--cc)) 0 / 18.5% 6.56% no-repeat,linear-gradient(151deg,var(--rail-hi),var(--rail) 50%,var(--rail-lo))}
+.mini.crown{background:linear-gradient(#b4472b,#b4472b) calc(11.3% + 25.8%*var(--cc)) 0 / 18.5% 6.56% no-repeat,linear-gradient(151deg,var(--tray-hi),var(--tray) 50%,var(--tray-lo))}
 .mini-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;border-radius:1px;overflow:hidden} /* harmonics: the tray's corner (~5.6 px) drawn in by its rail (~8.7 px) asks no more than its own 1 px */
 .mini-grid i{display:grid;place-items:center;background:var(--sq-a1)}
 .mini-grid i:nth-child(8n+2),.mini-grid i:nth-child(8n+4),.mini-grid i:nth-child(8n+5),.mini-grid i:nth-child(8n+7){background:var(--sq-b2)}
