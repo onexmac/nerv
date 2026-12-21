@@ -36,7 +36,7 @@ const html = `<!DOCTYPE html>
 <meta name="claude:search" content="Olde, an editorial menswear shop that gathers old-money houses under one roof, like a department store. Browse looks laid flat, a shop grid by category and house, an index of eleven makers, and a bag. Each piece opens as a sheet with sizes, and an info key shows its fabric, origin and branding. Racing green, paper and ink, Bodoni type, garments drawn as flat lays.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Inter:wght@400;500&family=Inter+Tight:wght@300;400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>${css}</style></head>
 <body><div id="olde"></div>
 <script>${js.replace(/<\/script/gi, "<\\/script")}</script>

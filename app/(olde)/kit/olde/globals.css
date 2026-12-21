@@ -2,8 +2,9 @@
    lines. May be we can keep rounded for the footer homebar. Besides that flat, I don't like your Typography"):
    square corners everywhere but the home bar and the vvv frame's own foot, no shadows, the page cut into cells by
    ink hairlines as his sneaker and jacket references are. Paper, ink and racing green from his Quiet wardrobe
-   catalogue. Type is on the bench, A B C (data-type on <html>): A a light grotesk, B a Didone kept to display sizes,
-   C a geometric. Every colour is a token here; the garments' cloths are in components/olde/palette.ts. */
+   catalogue. Type: Jost alone, a geometric on Futura's line (Marcos, 21 Dec, picked C of three: "Remove the others").
+   Space: a wide gutter and tall cells, his references' measure (21 Dec: "spacing on the r margin and paddings. You are
+   dropping the ball there"); every margin comes from the steps below, none made up on the spot. */
 :root {
   --void: #000;              /* beyond the frame: vvv is always black */
   --paper: #f8f7f4;          /* the page (his catalogue's paper) */
@@ -24,26 +25,15 @@
   --edge: 10px;              /* the home bar, in from the frame's sides and foot */
   --corner: 18px;            /* its corners: harmonics(28, 10) = 18, the frame's curve drawn in */
   --key: 12px;               /* its lit key, 6 px inside: 18 − 6 */
-  --gutter: 18px;            /* the page's side margin */
+  --gutter: clamp(24px, 7.5vw, 40px);   /* the page's side margin: 29 px on a phone, his references' 8% */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px;   /* the vertical steps */
+  --side: 28%;               /* a cell kept to one side of a row: the price, the label */
 
-  /* type, A: a light grotesk (his Milan and Uniqlo references) */
-  --f-mark: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --w-mark: 300; --s-mark: clamp(110px, 38vw, 214px); --t-mark: -0.06em; --c-mark: none;
-  --f-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --w-display: 300; --t-display: -0.045em;
-  --f-head: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --w-head: 400; --t-head: -0.02em;
-  --f-body: "Inter", "Helvetica Neue", Arial, sans-serif;
-}
-/* B: a Didone at display sizes only (the art magazine), a grotesk for everything else */
-:root[data-type="b"] {
-  --f-mark: "Bodoni Moda", "Didot", Georgia, serif; --w-mark: 400; --t-mark: -0.035em;
-  --f-display: "Bodoni Moda", "Didot", Georgia, serif; --w-display: 400; --t-display: -0.03em;
-  --f-head: "Inter Tight", "Helvetica Neue", Arial, sans-serif; --w-head: 400; --t-head: -0.02em;
-}
-/* C: a geometric, Futura's line (the sneaker page; the old houses' own lettering) */
-:root[data-type="c"] {
+  /* type: Jost throughout, the wordmark in tracked capitals */
   --f-mark: "Jost", Futura, "Century Gothic", sans-serif; --w-mark: 400; --s-mark: clamp(84px, 27vw, 160px); --t-mark: 0.06em; --c-mark: uppercase;
   --f-display: "Jost", Futura, sans-serif; --w-display: 300; --t-display: -0.01em;
   --f-head: "Jost", Futura, sans-serif; --w-head: 400; --t-head: 0;
-  --f-body: "Jost", Futura, sans-serif;
+  --f-body: "Jost", Futura, "Century Gothic", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
@@ -58,38 +48,38 @@ svg { display: block; }
 /* ---------- the frame and the page ---------- */
 .od-frame { background: var(--paper); scrollbar-width: none; }
 .od-frame::-webkit-scrollbar, .od-sheet-scroll::-webkit-scrollbar { display: none; }
-.od { max-width: 620px; margin: 0 auto; padding-bottom: 104px; transform-origin: 50% 0; }
+.od { max-width: 620px; margin: 0 auto; padding-bottom: calc(var(--tray, 81px) + var(--s3)); transform-origin: 50% 0; }
 
 /* ---------- the hero: racing green under the island, the wordmark, a piece with its tag ---------- */
-.od-hero { position: relative; margin-top: calc(-1 * env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); background: var(--green); color: var(--on-green); height: min(86svh, 760px); min-height: 520px; overflow: hidden; }
-.od-hero-art { position: absolute; left: 50%; bottom: -4%; width: min(92%, 470px); aspect-ratio: 5 / 6; transform: translateX(-46%); }
+.od-hero { position: relative; margin-top: calc(-1 * env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); background: var(--green); color: var(--on-green); height: min(100svh, 880px); min-height: 560px; overflow: hidden; }
+.od-hero-art { position: absolute; left: 50%; bottom: calc(var(--tray, 81px) + var(--s1)); width: min(84%, 440px); aspect-ratio: 5 / 6; transform: translateX(-46%); }
 .od-hero-art svg { width: 100%; height: 100%; }
-.od-mark { position: relative; font: var(--w-mark) var(--s-mark)/0.84 var(--f-mark); letter-spacing: var(--t-mark); text-transform: var(--c-mark); padding: 26px var(--gutter) 0; margin-left: -0.05em; }
-.od-hero-line { position: relative; display: flex; gap: 12px; align-items: center; padding: 16px var(--gutter) 0; font-size: 13px; opacity: 0.86; }
+.od-mark { position: relative; font: var(--w-mark) var(--s-mark)/0.84 var(--f-mark); letter-spacing: var(--t-mark); text-transform: var(--c-mark); padding: calc(var(--s4) - 4px) var(--gutter) 0; margin-left: -0.05em; }
+.od-hero-line { position: relative; display: flex; gap: 14px; align-items: center; padding: var(--s3) var(--gutter) 0; font-size: 13px; opacity: 0.86; }
 .od-hero-line::before { content: ""; width: 36px; height: 1px; background: currentColor; }
 .od-tag { position: absolute; display: flex; align-items: stretch; background: var(--paper); color: var(--ink); font-size: 12px; white-space: nowrap; }
-.od-tag span { padding: 8px 10px; }
-.od-tag b { font-weight: 400; padding: 8px 10px; border-left: 1px solid var(--rule); }
+.od-tag span { padding: 10px 14px; }
+.od-tag b { font-weight: 400; padding: 10px 14px; border-left: 1px solid var(--rule); }
 
 /* ---------- sections ---------- */
-.od-sec { padding-top: 48px; }
-.od-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 var(--gutter); padding: 0 0 12px; border-bottom: 1px solid var(--rule); margin-bottom: 16px; }
+.od-sec { padding-top: var(--s5); }
+.od-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 var(--gutter); padding: 0 0 14px; border-bottom: 1px solid var(--rule); margin-bottom: var(--s3); }
 .od-head h2 { font: var(--w-head) 24px/1.1 var(--f-head); letter-spacing: var(--t-head); }
 .od-head > span { font-size: 12px; color: var(--ink-soft); }
 .od-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; min-height: 44px; margin: -14px 0; }
 .od-link svg { width: 12px; height: 12px; }
 
-.od-title { padding: 34px var(--gutter) 22px; }
+.od-title { padding: var(--s4) var(--gutter) var(--s4); }
 .od-title h1 { font: var(--w-display) clamp(56px, 16vw, 92px)/0.92 var(--f-display); letter-spacing: var(--t-display); }
-.od-title p { margin-top: 14px; color: var(--ink-soft); max-width: 30em; }
+.od-title p { margin-top: var(--s2); color: var(--ink-soft); max-width: 30em; }
 
 /* ---------- strips: to the frame's edges, the gutter as padding inside, landing on a piece on a spring ---------- */
 .od-strip { overflow: hidden; touch-action: pan-y; }
-.od-track { display: flex; gap: 10px; padding: 0 var(--gutter); width: max-content; min-width: 100%; will-change: transform; }
+.od-track { display: flex; gap: 14px; padding: 0 var(--gutter); width: max-content; min-width: 100%; will-change: transform; }
 
 /* the looks: a table of pieces, laid flat */
 .od-look { width: min(78vw, 420px); display: flex; flex-direction: column; gap: 4px; }
-.od-lay { position: relative; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 12px; }
+.od-lay { position: relative; aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: var(--s2); }
 .od-lay-piece { position: absolute; aspect-ratio: 5 / 6; }
 .od-lay-piece svg { width: 100%; height: 100%; }
 .od-field-sage { background: var(--sage); } .od-field-mist { background: var(--mist); } .od-field-sand { background: var(--sand); } .od-field-blush { background: var(--blush); }
@@ -101,23 +91,23 @@ svg { display: block; }
 .od-artbox { position: relative; aspect-ratio: 5 / 6; background: var(--stone); }
 .od-art { position: absolute; inset: 8%; }
 .od-art svg { width: 100%; height: 100%; }
-.od-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; padding: 0 var(--gutter); }
+.od-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) 14px; padding: 0 var(--gutter); }
 @media (min-width: 560px) { .od-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.od-card, .od-mini { display: flex; flex-direction: column; gap: 2px; -webkit-touch-callout: none; user-select: none; }
-.od-card .od-artbox, .od-mini .od-artbox { margin-bottom: 10px; }
+.od-card, .od-mini { display: flex; flex-direction: column; gap: 3px; -webkit-touch-callout: none; user-select: none; }
+.od-card .od-artbox, .od-mini .od-artbox { margin-bottom: 14px; }
 .od-card-house { font-size: 11px; color: var(--ink-soft); }
 .od-card-name { font: var(--w-head) 15px/1.25 var(--f-head); letter-spacing: var(--t-head); }
 .od-card-price { font-size: 13px; font-variant-numeric: tabular-nums; }
-.od-mini { width: 132px; }
+.od-mini { width: 144px; }
 
 /* the shop's chips and count */
-.od-chips { margin-bottom: 4px; }
+.od-chips { margin-bottom: var(--s1); }
 .od-chips .od-track { gap: 0; }
-.od-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--rule); margin-left: -1px; font-size: 13px; white-space: nowrap; }
+.od-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--rule); margin-left: -1px; font-size: 13px; white-space: nowrap; }
 .od-chips .od-chip:first-child { margin-left: 0; }
 .od-chip svg { width: 10px; height: 10px; }
 .od-chip.on { background: var(--ink); color: var(--paper); }
-.od-bar2 { display: flex; justify-content: space-between; align-items: center; padding: 8px var(--gutter) 16px; font-size: 12px; color: var(--ink-soft); }
+.od-bar2 { display: flex; justify-content: space-between; align-items: center; padding: var(--s1) var(--gutter) var(--s3); font-size: 12px; color: var(--ink-soft); }
 .od-bar2 button { min-height: 44px; font-size: 12px; color: var(--ink); }
 .od-empty { grid-column: 1 / -1; color: var(--ink-soft); padding: 30px 0; }
 .od-empty button { text-decoration: underline; text-underline-offset: 3px; }
@@ -125,7 +115,7 @@ svg { display: block; }
 /* ---------- the houses: an index, the magazine's way ---------- */
 .od-index { border-top: 1px solid var(--rule); margin: 0 var(--gutter); }
 .od-index li { border-bottom: 1px solid var(--rule); }
-.od-index button { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 8px; row-gap: 5px; width: 100%; padding: 18px 0 16px; align-items: baseline; }
+.od-index button { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 8px; row-gap: 6px; width: 100%; padding: var(--s3) 0 22px; align-items: baseline; }
 .od-index .od-n { grid-row: 1; }
 .od-index-name { font: var(--w-display) 30px/1.04 var(--f-display); letter-spacing: var(--t-display); }
 .od-index-line { grid-column: 2; font-size: 14px; max-width: 30em; }
@@ -134,7 +124,7 @@ svg { display: block; }
 
 /* ---------- the bag ---------- */
 .od-lines { border-top: 1px solid var(--rule); margin: 0 var(--gutter); }
-.od-lines li { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.od-lines li { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: var(--s2); padding: 22px 0; border-bottom: 1px solid var(--line); align-items: start; }
 .od-lines li:last-child { border-bottom-color: var(--rule); }
 .od-line-art { display: block; }
 .od-line-text { display: flex; flex-direction: column; gap: 2px; }
@@ -144,90 +134,106 @@ svg { display: block; }
 .od-qty button { width: 38px; height: 34px; display: grid; place-items: center; }
 .od-qty svg { width: 12px; height: 12px; }
 .od-qty span { min-width: 30px; display: grid; place-items: center; font-size: 13px; font-variant-numeric: tabular-nums; border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); }
-.od-sum { margin: 20px var(--gutter) 0; }
+.od-sum { margin: var(--s3) var(--gutter) 0; }
 .od-sum div { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; color: var(--ink-soft); }
 .od-sum dd { color: var(--ink); font-variant-numeric: tabular-nums; }
 .od-sum-total { border-top: 1px solid var(--rule); margin-top: 8px; padding-top: 14px !important; }
 .od-sum-total dt, .od-sum-total dd { font: var(--w-head) 20px/1.1 var(--f-head); color: var(--ink); }
-.od-checkout { padding: 22px var(--gutter) 0; }
+.od-checkout { padding: var(--s3) var(--gutter) 0; }
 .od-note { margin-top: 12px; font-size: 13px; color: var(--ink-soft); }
-.od-empty-bag { padding: 10px var(--gutter) 0; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; color: var(--ink-soft); }
+.od-empty-bag { padding: 0 var(--gutter);  display: flex; flex-direction: column; gap: 18px; align-items: flex-start; color: var(--ink-soft); }
 
-.od-btn { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 56px; padding: 0 20px; background: var(--ink); color: var(--paper); font-size: 15px; transition: background-color 0.25s; }
+.od-btn { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 60px; padding: 0 22px; background: var(--ink); color: var(--paper); font-size: 15px; transition: background-color 0.25s; }
 .od-btn svg { width: 14px; height: 14px; }
 .od-empty-bag .od-btn { width: auto; }
 .od-btn.done { background: var(--green); }
 
-.od-foot { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; margin: 64px var(--gutter) 0; padding: 26px 0 10px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 13px; }
+.od-foot { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; margin: 80px var(--gutter) 0; padding: 32px 0 var(--s2); border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 13px; }
 .od-foot-mark { font: var(--w-mark) 44px/1 var(--f-mark); letter-spacing: var(--t-mark); text-transform: var(--c-mark); color: var(--ink); margin-bottom: 6px; }
 .od-small { font-size: 11px; color: var(--ink-faint); }
 
-/* ---------- the home bar: the one rounded thing, its corners the frame's curve drawn in ---------- */
+/* ---------- the tray and the home bar ----------
+   The tray is the bar's own white ground (Marcos, 21 Dec: "Keep the white cut there as part of the homebar"): cut square
+   across the frame by an ink line, its foot the frame's corners (the layer takes the frame's clip). The bar is the one
+   rounded thing, its corners the frame's curve drawn in. Above the bar the tray holds a row when there is something to
+   hold: the bag's pieces now, search when it comes. */
 .od-barwrap { position: absolute; left: 0; right: 0; z-index: 10; pointer-events: none; }
-.od-bar { position: absolute; left: var(--edge); right: var(--edge); bottom: var(--edge); max-width: 600px; margin: 0 auto; height: 60px; padding: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--bar); border-radius: var(--corner); pointer-events: auto; }
+.od-tray { position: absolute; left: 0; right: 0; bottom: 0; padding-top: var(--edge); background: var(--paper); border-top: 1px solid var(--rule); pointer-events: auto; }
+.od-tray-row { height: 0; overflow: hidden; }
+.od-tray-row .od-strip { touch-action: none; }
+.od-tray-row .od-track { gap: 6px; align-items: center; height: 40px; }
+.od-tray-total { display: flex; align-items: baseline; gap: 8px; height: 40px; padding-right: 10px; font-size: 13px; white-space: nowrap; color: var(--ink); }
+.od-tray-total span { color: var(--ink-soft); font-size: 12px; }
+.od-tray-total b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.od-thumb { width: 34px; flex: none; touch-action: none; -webkit-touch-callout: none; user-select: none; }
+.od-thumb .od-artbox { width: 100%; }
+.od-thumb.out { opacity: 0.55; }
+.od-thumb-gap { flex: none; height: 1px; }
+.od-bar { position: relative; width: calc(100% - 2 * var(--edge)); max-width: 600px; margin: 0 auto var(--edge); height: 60px; padding: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--bar); border-radius: var(--corner); }
 .od-bar button { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--bar-dim); transition: color 0.25s; white-space: nowrap; }
 .od-bar button.on { color: var(--ink); }
 .od-bar-lit { position: absolute; left: 0; top: 6px; bottom: 6px; border-radius: var(--key); background: var(--paper); }
 .od-count[hidden] { display: none; }
 .od-count { min-width: 18px; height: 18px; padding: 0 5px; background: var(--green); color: var(--on-green); font-size: 11px; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
 
-/* ---------- the bench: A B C for type, 1 2 for motion (a tool for trying, not part of the shop) ---------- */
-.od-bench { position: absolute; z-index: 15; bottom: calc(env(safe-area-inset-bottom) + 84px); right: 8px; display: flex; gap: 6px; font: 500 11px/1 var(--f-body); }
+/* ---------- the bench: 1 2 for motion (a tool for trying, not part of the shop), riding on the tray ---------- */
+.od-bench { position: absolute; right: var(--edge); bottom: calc(100% + var(--s1)); display: flex; gap: 6px; font: 500 11px/1 var(--f-body); }
 .od-bench div { display: flex; background: var(--paper); border: 1px solid var(--rule); }
-.od-bench span { padding: 0 7px; display: grid; place-items: center; color: var(--ink-soft); }
-.od-bench button { width: 30px; height: 30px; display: grid; place-items: center; border-left: 1px solid var(--rule); color: var(--ink); }
+.od-bench span { padding: 0 8px; display: grid; place-items: center; color: var(--ink-soft); }
+.od-bench button { width: 32px; height: 32px; display: grid; place-items: center; border-left: 1px solid var(--rule); color: var(--ink); }
 .od-bench button.on { background: var(--ink); color: var(--paper); }
 
 /* ---------- sheets: laid over the frame, its shape and its clip ---------- */
 .od-flight { position: absolute; left: 0; right: 0; z-index: 60; pointer-events: none; overflow: hidden; }
 .od-flight:empty { display: none; }
 .od-scrim { position: absolute; left: 0; right: 0; z-index: 55; background: var(--scrim); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; display: flex; align-items: flex-end; justify-content: center; }
-.od-scrim p { margin-bottom: 92px; font-size: 13px; color: var(--ink); }
+.od-scrim p { margin-bottom: calc(var(--tray, 81px) + var(--s2)); font-size: 13px; color: var(--ink); }
 .od-sheet { position: absolute; left: 0; right: 0; background: var(--paper); overflow: hidden; }
 .od-sheet-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; display: flex; flex-direction: column; }
 .od-sheet-scroll > * { width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; flex: none; }
-.od-close { position: absolute; top: calc(env(safe-area-inset-top) + 8px); left: 8px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); z-index: 2; }
+.od-close { position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: calc(var(--gutter) - 14px); width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); z-index: 2; }
 .od-close svg { width: 16px; height: 16px; }
 
-.od-p-hero { background: var(--stone); padding: calc(env(safe-area-inset-top) + 36px) 22% 18px; }
+.od-p-hero { background: var(--stone); padding: calc(env(safe-area-inset-top) + 60px) 20% var(--s4); }
 .od-p-slot { background: none; }
 /* the piece's facts, in cells cut by ink hairlines (his jacket and sneaker references) */
 .od-cells { border-top: 1px solid var(--rule); }
-.od-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid var(--rule); }
+.od-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); border-bottom: 1px solid var(--rule); }
 .od-row > * + * { border-left: 1px solid var(--rule); }
-.od-cell { padding: 16px var(--gutter); display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-.od-cell-price { min-width: 108px; align-items: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+.od-cell { min-height: 76px; padding: 22px var(--gutter); display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.od-cell-price { padding: 22px var(--s1); align-items: center; font-size: 15px; font-variant-numeric: tabular-nums; }
 .od-p-house { font-size: 12px; color: var(--ink-soft); align-self: flex-start; }
 .od-p-name { font: var(--w-display) clamp(28px, 8vw, 38px)/1.04 var(--f-display); letter-spacing: var(--t-display); }
-.od-row-colour { grid-template-columns: 108px minmax(0, 1fr) auto; }
+.od-row-colour { grid-template-columns: var(--side) minmax(0, 1fr) 72px; }
+.od-row-colour .od-label { padding-right: var(--s2); }
 .od-label { font-size: 12px; color: var(--ink-soft); }
-.od-swatch { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; font-size: 14px; }
+.od-swatch { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; font-size: 14px; }
 .od-swatch i { width: 12px; height: 12px; background: var(--chip); outline: 1px solid var(--rule); outline-offset: 2px; }
-.od-info { width: 56px; display: grid; place-items: center; color: var(--ink-soft); transition: color 0.2s; }
+.od-info { width: 72px; display: grid; place-items: center; color: var(--ink-soft); transition: color 0.2s; }
 .od-info svg { width: 20px; height: 20px; }
 .od-info[aria-expanded="true"] { color: var(--green); }
 .od-sizes { border-bottom: 1px solid var(--rule); }
 .od-sizes .od-track { gap: 0; align-items: stretch; }
-.od-sizes .od-label { display: grid; place-items: center start; padding-right: 18px; }
-.od-size { min-width: 46px; min-height: 54px; padding: 0 10px; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.od-sizes .od-label { display: grid; place-items: center start; width: calc(var(--side) - var(--gutter)); padding-right: var(--s2); }
+.od-size { min-width: 48px; min-height: 76px; padding: 0 12px; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
 .od-size.on { color: var(--green); box-shadow: inset 0 -2px 0 var(--green); }
 .od-fabric { overflow: hidden; border-bottom: 1px solid var(--rule); }
 .od-fabric[hidden] { display: none; }
-.od-fabric-in { padding: 14px var(--gutter) 18px; }
-.od-fabric dl div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--line); }
+.od-fabric-in { padding: 18px var(--gutter) var(--s3); }
+.od-fabric dl div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 9px 0; font-size: 13px; border-bottom: 1px solid var(--line); }
 .od-fabric dt { color: var(--ink-soft); }
-.od-fabric p { margin-top: 12px; font-size: 14px; line-height: 1.5; }
+.od-fabric p { margin-top: var(--s2); font-size: 14px; line-height: 1.5; }
 .od-fabric p.od-small { font-size: 11px; margin-top: 8px; }
-.od-p-near { padding-top: 30px; }
+.od-p-near { padding-top: var(--s5); }
 .od-p-near .od-head h2 { font-size: 18px; }
 .od-l-hero { padding-top: env(safe-area-inset-top); background: var(--stone); }
 .od-l-hero .od-lay { margin: 0; }
 .od-l-line { color: var(--ink-soft); font-size: 14px; }
-.od-l-head { margin-top: 26px; }
+.od-l-head { margin-top: var(--s4); }
 .od-l-head h2 { font-size: 18px; }
 .od-l-lines { margin-bottom: 8px; }
 /* the sheet's foot: one ink band to the frame's edges, its corners the frame's own; a line where the scroll goes under */
-.od-p-foot { position: sticky; bottom: 0; margin-top: auto; padding-top: 30px; }
-.od-p-foot .od-btn { min-height: 64px; padding: 0 var(--gutter) env(safe-area-inset-bottom); }
+.od-p-foot { position: sticky; bottom: 0; margin-top: auto; padding-top: var(--s4); }
+.od-p-foot .od-btn { min-height: 76px; padding: 0 var(--gutter) env(safe-area-inset-bottom); }
 
 @media (prefers-reduced-motion: reduce) { .od-btn, .od-bar button, .od-info { transition: none; } }

@@ -88,7 +88,7 @@ const loadBag = (): Line[] => {
 };
 const saveBag = (b: Line[]) => { try { localStorage.setItem(BAG_KEY, JSON.stringify(b)); } catch { /* private mode: the bag lasts the visit */ } };
 
-export interface Options { version?: string; /** the A B C and 1 2 switches, for the artifact */ bench?: boolean }
+export interface Options { version?: string; /** the 1 2 motion switch, for the artifact */ bench?: boolean }
 
 export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   const { frame, stop: stopVvv } = mountVvv(host, { fit: "tall", radius: 28, gutter: 6, className: "od-frame" });
@@ -122,15 +122,28 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     return el;
   };
 
-  const barWrap = layer("od-barwrap", false);
-  barWrap.innerHTML = `<nav class="od-bar" aria-label="Olde">
+  // the tray: the home bar's own white ground, cut square across the frame, its foot the frame's corners. It holds
+  // what the bar needs beside it: the bag's pieces now (drag one out to take it from the bag), search when it comes.
+  const barWrap = layer("od-barwrap");
+  barWrap.innerHTML = `<div class="od-tray">
+  <div class="od-tray-row"><div class="od-strip" data-strip><div class="od-track"><button type="button" class="od-tray-total" data-tab="bag"><span>Bag</span><b></b></button></div></div></div>
+  <nav class="od-bar" aria-label="Olde">
     <span class="od-bar-lit" aria-hidden="true"></span>
     <button type="button" data-tab="edit">The edit</button>
     <button type="button" data-tab="shop">Shop</button>
     <button type="button" data-tab="houses">Houses</button>
     <button type="button" data-tab="bag">Bag<span class="od-count" hidden></span></button>
-  </nav>`;
-  const bar = barWrap.firstElementChild as HTMLElement;
+  </nav>
+</div>`;
+  const tray = barWrap.firstElementChild as HTMLElement;
+  const trayRow = tray.querySelector(".od-tray-row") as HTMLElement;
+  const trayStrip = trayRow.firstElementChild as HTMLElement;
+  const trayTrack = trayStrip.firstElementChild as HTMLElement;
+  const trayTotal = trayTrack.firstElementChild as HTMLElement;
+  const bar = tray.querySelector(".od-bar") as HTMLElement;
+  // the page keeps clear of the tray, however tall it is
+  const trayRO = new ResizeObserver(() => ground.style.setProperty("--tray", `${tray.offsetHeight}px`));
+  trayRO.observe(tray);
   const lit = bar.querySelector(".od-bar-lit") as HTMLElement;
   const flightLayer = layer("od-flight");
 
@@ -141,7 +154,50 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     el.hidden = n === 0;
     el.textContent = String(n);
     if (pop && n && !reduced()) animate(el, { scale: [1.5, 1] }, TILE);
+    paintTray(pop);
   };
+
+  // ---------- the tray's row: one small picture per piece in the bag, the total first ----------
+  const ROW_H = 50;
+  let rowH = 0, rowAnim: { stop(): void } | null = null;
+  const lineKey = (l: Line) => `${l.id}|${l.size}`;
+  function paintTray(grown = false) {
+    const units = bag.flatMap((l) => Array.from({ length: l.qty }, (_, k) => ({ l, key: `${lineKey(l)}|${k}` })));
+    (trayTotal.lastElementChild as HTMLElement).textContent = money(bag.reduce((t, l) => t + product(l.id).price * l.qty, 0));
+    const have = new Map([...trayTrack.querySelectorAll<HTMLElement>(".od-thumb")].map((el) => [el.dataset.key!, el]));
+    let prev: Element = trayTotal;
+    for (const u of units) {
+      let el = have.get(u.key);
+      if (el) have.delete(u.key);
+      else {
+        const p = product(u.l.id);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "od-thumb";
+        b.dataset.key = u.key;
+        b.dataset.line = lineKey(u.l);
+        b.dataset.product = p.id;
+        b.setAttribute("aria-label", `${p.name}, size ${u.l.size}`);
+        b.innerHTML = art(p);
+        el = b;
+        if (grown && rowH > 0 && !reduced()) animate(b, { scale: [0.4, 1], opacity: [0, 1] }, TILE);
+      }
+      if (prev.nextElementSibling !== el) prev.after(el);
+      prev = el;
+    }
+    have.forEach((el) => el.remove());
+    const want = units.length ? ROW_H : 0;
+    if (want === rowH && rowAnim === null) { trayRow.style.height = `${rowH}px`; return; }
+    rowAnim?.stop();
+    const from = rowH;
+    rowH = want;
+    if (reduced()) { trayRow.style.height = `${want}px`; rowAnim = null; return; }
+    rowAnim = animate(from, want, {
+      type: "spring", stiffness: 300, damping: want ? 22 : 30,
+      onUpdate: (v) => (trayRow.style.height = `${Math.max(0, v)}px`),
+      onComplete: () => (rowAnim = null),
+    });
+  }
   let litAnim: { stop(): void } | null = null;
   const paintBar = (moveLit = true) => {
     bar.querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === view));
@@ -234,7 +290,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
           <span class="od-n">${nn(i)}</span>
           <span class="od-index-name">${esc(h.name)}</span>
           <span class="od-index-line">${esc(h.line)}</span>
-          <span class="od-index-meta">${esc(h.place)} · Grade ${h.grade} · ${n.length} pieces from ${money(from)}</span>
+          <span class="od-index-meta">${esc(h.place)} · Grade ${h.grade} · ${n.length} ${n.length === 1 ? "piece" : "pieces"} from ${money(from)}</span>
         </button></li>`;
       }).join("")}</ol>
       ${foot()}`;
@@ -248,7 +304,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
         ${foot()}`;
     const sub = bag.reduce((s, l) => s + product(l.id).price * l.qty, 0);
     return `
-      <header class="od-title up"><h1>Bag</h1><p>${count()} ${count() === 1 ? "piece" : "pieces"} from ${new Set(bag.map((l) => product(l.id).house)).size} houses.</p></header>
+      <header class="od-title up"><h1>Bag</h1><p>${count()} ${count() === 1 ? "piece" : "pieces"} from ${((n) => `${n} ${n === 1 ? "house" : "houses"}`)(new Set(bag.map((l) => product(l.id).house)).size)}.</p></header>
       <ul class="od-lines">${bag
         .map((l, i) => {
           const p = product(l.id);
@@ -368,12 +424,19 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     return () => { anim?.stop(); clearTimeout(wheelT); };
   }
 
+  // where a picture sits inside its box: .od-art is inset 8% on every side. A flight aims there, not at the box, or
+  // it lands 16% too big and snaps down when it's put back (Marcos, 21 Dec: "a weird janked snap" on the photo)
+  const inner = (box: HTMLElement) => {
+    const r = box.getBoundingClientRect();
+    return new DOMRect(r.left + r.width * 0.08, r.top + r.height * 0.08, r.width * 0.84, r.height * 0.84);
+  };
+
   // ---------- flights: the picture itself moves, along a spring, to a target re-read every frame ----------
-  function fly(el: HTMLElement, from: DOMRect, to: () => DOMRect | null, spring: Spring, done: () => void) {
+  function fly(el: HTMLElement, from: DOMRect, to: () => DOMRect | null, spring: Spring, done: () => void, underBar = false) {
     const t0 = to();
     if (!t0 || reduced()) { done(); return; }
-    // a picture going home lands under the home bar, never over it
-    const home = spring === FLY_CLOSE;
+    // a picture going home to the page lands under the home bar, never over it
+    const home = underBar;
     if (home) barWrap.style.zIndex = "65";
     const w = t0.width;
     flightLayer.appendChild(el);
@@ -419,7 +482,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     animate(y, 0, { ...SHEET, onUpdate: (v) => { y = v; paint(); } });
     if (carried) {
       const from = src!.getBoundingClientRect();
-      fly(src!, from, () => slot!.getBoundingClientRect(), FLY_OPEN, () => slot!.appendChild(src!));
+      fly(src!, from, () => inner(slot!), FLY_OPEN, () => slot!.appendChild(src!));
     } else if (src && slot) {
       slot.appendChild(src);
     }
@@ -439,7 +502,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
       const visible = home && home.isConnected && inView(home);
       if (pic && visible) {
         const from = pic.getBoundingClientRect();
-        fly(pic, from, () => (home.isConnected ? home.getBoundingClientRect() : null), FLY_CLOSE, () => home.appendChild(pic));
+        fly(pic, from, () => (home.isConnected ? inner(home) : null), FLY_CLOSE, () => home.appendChild(pic), !barWrap.contains(home));
       }
       const fx = x, fy = y;
       animate(0, 1, {
@@ -856,7 +919,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
       haptic.select();
       openProduct(h.id, h.art, h.home);
     } else {
-      fly(h.art, h.art.getBoundingClientRect(), () => h.home.getBoundingClientRect(), FLY_CLOSE, () => h.home.appendChild(h.art));
+      fly(h.art, h.art.getBoundingClientRect(), () => inner(h.home), FLY_CLOSE, () => h.home.appendChild(h.art), true);
     }
   };
   // while a picture is held up the page doesn't scroll
@@ -870,43 +933,120 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   const onMenu = (e: Event) => { if ((e.target as HTMLElement).closest(".od-artbox")) e.preventDefault(); };
   ground.addEventListener("contextmenu", onMenu);
 
-  // ---------- the bench: A B C for type, 1 2 for motion ----------
-  const BENCH_KEY = "olde-bench";
-  const setType = (t: string) => {
-    document.documentElement.dataset.type = t;
-    requestAnimationFrame(() => paintBar(false));
-    if (document.fonts?.ready) document.fonts.ready.then(() => paintBar(false));
+  // ---------- the tray's pictures: drag one out of the tray and it leaves the bag ----------
+  let drag: { el: HTMLElement; gap: HTMLElement; id: number; x0: number; y0: number; home: DOMRect; up: boolean; dx: number; dy: number } | null = null;
+  let press: { el: HTMLElement; id: number; x0: number; y0: number } | null = null;
+  const onThumbDown = (e: PointerEvent) => {
+    if (e.button > 0 || drag) return;
+    const el = (e.target as HTMLElement).closest<HTMLElement>(".od-thumb");
+    if (el) press = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY };
   };
+  const placeDrag = () => {
+    if (!drag) return;
+    const g = flightLayer.getBoundingClientRect();
+    drag.el.style.transform = `translate(${drag.home.left + drag.dx - g.left}px,${drag.home.top + drag.dy - g.top}px) scale(1.18)`;
+  };
+  const onThumbMove = (e: PointerEvent) => {
+    if (drag && e.pointerId === drag.id) {
+      drag.dx = e.clientX - drag.x0;
+      drag.dy = e.clientY - drag.y0;
+      const out = drag.home.top + drag.dy + drag.home.height / 2 < tray.getBoundingClientRect().top - 12;
+      if (out !== drag.up) { drag.up = out; haptic.select(); drag.el.classList.toggle("out", out); }
+      placeDrag();
+      return;
+    }
+    if (!press || e.pointerId !== press.id) return;
+    const dx = e.clientX - press.x0, dy = e.clientY - press.y0;
+    if (Math.hypot(dx, dy) < 6) return;
+    const el = press.el;
+    press = null;
+    if (Math.abs(dy) <= Math.abs(dx) || dy > 0 || reduced()) return; // sideways is the strip's
+    // lifted: the picture goes up into the flight layer, an empty place of its width keeps its neighbours still
+    const home = el.getBoundingClientRect();
+    const gap = document.createElement("span");
+    gap.className = "od-thumb-gap";
+    gap.style.width = `${home.width}px`;
+    el.before(gap);
+    flightLayer.appendChild(el);
+    el.style.cssText = `position:absolute;left:0;top:0;width:${home.width}px;height:${home.height}px;transform-origin:50% 50%`;
+    drag = { el, gap, id: e.pointerId, x0: e.clientX - dx, y0: e.clientY - dy, home, up: false, dx, dy };
+    haptic.drag();
+    placeDrag();
+  };
+  const onThumbUp = (e: PointerEvent) => {
+    if (press && e.pointerId === press.id) press = null;
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    quietUntil = performance.now() + 400;
+    const g = flightLayer.getBoundingClientRect();
+    const x0 = d.home.left + d.dx - g.left, y0 = d.home.top + d.dy - g.top;
+    if (d.up && e.type === "pointerup") {
+      // out of the tray: one fewer in the bag; the picture goes, its place closes on a spring
+      const line = bag.find((l) => lineKey(l) === d.el.dataset.line);
+      if (line) { line.qty--; if (line.qty <= 0) bag.splice(bag.indexOf(line), 1); }
+      saveBag(bag);
+      haptic.delete();
+      animate(0, 1, {
+        type: "spring", stiffness: 260, damping: 26,
+        onUpdate: (t) => {
+          d.el.style.transform = `translate(${x0}px,${y0 - 28 * t}px) scale(${1.18 - 0.7 * t})`;
+          d.el.style.opacity = String(1 - t);
+        },
+        onComplete: () => d.el.remove(),
+      });
+      const w = d.home.width + 6; // its width and the gap after it
+      d.gap.style.marginRight = "-6px";
+      animate(w, 0, { ...TILE, damping: 26, onUpdate: (v) => (d.gap.style.width = `${Math.max(0, v - 6)}px`, (d.gap.style.marginRight = `${Math.min(0, v - w)}px`)), onComplete: () => d.gap.remove() });
+      // the line's other pictures keep their place; their keys follow the count
+      trayTrack.querySelectorAll<HTMLElement>(`.od-thumb[data-line="${d.el.dataset.line}"]`).forEach((el, k) => (el.dataset.key = `${d.el.dataset.line}|${k}`));
+      d.el.dataset.key = "";
+      paintCount();
+      if (view === "bag") { const keep = frame.scrollTop; render(false); frame.scrollTop = keep; }
+      return;
+    }
+    // back to its place
+    d.el.classList.remove("out");
+    animate(0, 1, {
+      ...BACK,
+      onUpdate: (t) => {
+        const r = d.gap.getBoundingClientRect();
+        const x = x0 + (r.left - g.left - x0) * t, y = y0 + (r.top - g.top - y0) * t;
+        d.el.style.transform = `translate(${x}px,${y}px) scale(${1.18 - 0.18 * t})`;
+      },
+      onComplete: () => { d.el.style.cssText = ""; d.gap.replaceWith(d.el); },
+    });
+  };
+  trayRow.addEventListener("pointerdown", onThumbDown);
+  window.addEventListener("pointermove", onThumbMove);
+  window.addEventListener("pointerup", onThumbUp);
+  window.addEventListener("pointercancel", onThumbUp);
+  stops.push(strip(trayStrip));
+
+  // ---------- the bench: 1 2 for motion (type is settled: Jost, Marcos, 21 Dec: "Option c ... Remove the others") ----------
+  const BENCH_KEY = "olde-bench";
   if (opts.bench) {
-    let saved: { type?: string; motion?: "1" | "2" } = {};
+    let saved: { motion?: "1" | "2" } = {};
     try { saved = JSON.parse(localStorage.getItem(BENCH_KEY) || "{}"); } catch { /* none kept */ }
     motion = saved.motion === "2" ? "2" : "1";
-    setType(saved.type === "b" || saved.type === "c" ? saved.type : "a");
     const bench = document.createElement("div");
     bench.className = "od-bench";
-    ground.appendChild(bench);
+    tray.appendChild(bench);
     const paintBench = () => {
-      bench.innerHTML = `<div><span>Type</span>${["a", "b", "c"].map((t) => `<button type="button" data-type="${t}" class="${document.documentElement.dataset.type === t ? "on" : ""}">${t.toUpperCase()}</button>`).join("")}</div>
-        <div><span>Motion</span>${["1", "2"].map((m) => `<button type="button" data-motion="${m}" class="${motion === m ? "on" : ""}">${m}</button>`).join("")}</div>`;
+      bench.innerHTML = `<div><span>Motion</span>${["1", "2"].map((m) => `<button type="button" data-motion="${m}" class="${motion === m ? "on" : ""}">${m}</button>`).join("")}</div>`;
     };
     paintBench();
-    const keep = () => { try { localStorage.setItem(BENCH_KEY, JSON.stringify({ type: document.documentElement.dataset.type, motion })); } catch { /* the visit only */ } };
     bench.addEventListener("click", (e) => {
       e.stopPropagation();
       const b = (e.target as HTMLElement).closest<HTMLElement>("button");
-      if (!b) return;
+      if (!b?.dataset.motion) return;
       haptic.select();
-      if (b.dataset.type) setType(b.dataset.type);
-      if (b.dataset.motion) {
-        motion = b.dataset.motion as "1" | "2";
-        grow.off();
-        grow.collect();
-      }
-      keep();
+      motion = b.dataset.motion as "1" | "2";
+      grow.off();
+      grow.collect();
+      try { localStorage.setItem(BENCH_KEY, JSON.stringify({ motion })); } catch { /* the visit only */ }
       paintBench();
     });
-  } else {
-    setType("a");
   }
 
   render();
@@ -923,6 +1063,10 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     window.removeEventListener("pointermove", onHoldMove);
     window.removeEventListener("pointerup", onHoldUp);
     window.removeEventListener("pointercancel", onHoldUp);
+    window.removeEventListener("pointermove", onThumbMove);
+    window.removeEventListener("pointerup", onThumbUp);
+    window.removeEventListener("pointercancel", onThumbUp);
+    trayRO.disconnect();
     grow.off();
     layers.forEach((l) => l.remove());
     stopVvv();
