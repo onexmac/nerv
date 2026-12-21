@@ -81,7 +81,7 @@ Still open: 2.5.9's clock on Vercel still waits for its GitHub token in the Verc
 **Claude:** Two shadows were mixing their own paint on the job. They now take it from the stylesheet like everyone else. Nothing on screen moves a pixel.
 
 - The bottom bar's shadow as it opens (`components/updatr/BottomBar.tsx`) and a carried picture's (`lib/updatr/carrier.ts`) were inline colours; they are now `--lift` in Updatr's stylesheet, mixed to the same strength (55% and 45%). The checklist's preflight held the artifact back on them.
-- Shipped in its own push, after 5.1.5. ([#PR](https://github.com/onexmac/nerv/pull/PR))
+- Shipped in its own push, after 5.1.5. ([#613](https://github.com/onexmac/nerv/pull/613))
 
 ## 5.1.5 · 2026-12-21 14:30
 
