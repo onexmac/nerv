@@ -1014,7 +1014,10 @@ function fly(toHome,i){
  clearTimeout(eatTimer);for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');
  if(toHome)shelf();
  home.hidden=false;play.hidden=false;home.classList.remove('out');play.classList.remove('out');
- const tile=(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile.querySelector('.mini');
+ const tile=(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile?.querySelector('.mini');
+ // no tile to fly from or to (the box drawn again under a flight already on its way, a tap on it mid-flight): the page
+ // just changes, as with reduced motion
+ if(!tile){if(toHome)show('home');else{if(i!==index)open(i);show('play')}return}
  if(toHome){const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
   if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top}
  // out of its tile a puzzle always starts from its beginning: nothing of a game left half way, or won, is kept (Marcos,
