@@ -124,6 +124,9 @@ html:not([data-lab]) #eva{display:none}
    scene reads. */
 .live #board .cell{box-shadow:none!important;background:none!important;animation-name:none!important}
 .live #board .cell::before,.live #board .cell::after{display:none!important}
+/* Red Chess drawn in 3D draws its marks in the wood too (scene3d duelMarks): none on the page over it */
+.live.duel3d #dBoard .cell{box-shadow:none!important;background:none!important;animation-name:none!important}
+.live.duel3d #dBoard .cell::before,.live.duel3d #dBoard .cell::after{display:none!important}
 .live #board .coord,.live #dBoard .coord,.live #board .slot,.live .crown-edge,.live .tray-drop{visibility:hidden!important}
 /* its drop is a layer of its own under it, the tray's shape blurred once, never a filter on the canvas: a filter there is
    worked out again every frame the scene draws, the whole canvas wide (Marcos, 17 Dec: "Some animations are

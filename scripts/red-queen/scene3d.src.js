@@ -997,8 +997,8 @@ function place(fig, p, dt, mode) {
   if (!down || !p.fall) {p.obj.position.set(x, h, z); p.obj.rotation.set(0, yaw, -roll); p.obj.scale.setScalar(sc)}
   if (down && !p.fall) {
     // where it goes down (game.js fallDir), and, drawn again lying there, where it came to rest
-    const i = +cell.dataset.i, deg = parseFloat(cell.style.getPropertyValue('--fall')), ang = (Number.isFinite(deg) ? deg : 0) * Math.PI / 180, was = restAt.get(i);
-    p.fall = {i, d: new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang))};
+    const i = +cell.dataset.i, was = restAt.get(i);
+    p.fall = fallFrom(cell, i);
     if (cell.classList.contains('fallen')) {if (was && was.key === p.key) {p.obj.position.copy(was.pos); p.obj.quaternion.copy(was.quat); p.fall.rest = true} else p.fall.now = true}
   }
   // a rising block grows up out of its slot (game.js raise): its height follows the square's --up, past full and back
@@ -1054,19 +1054,21 @@ function shapeOf(k) {
 // the scale the pieces are made at: the king about 9.5 cm tall, as the set's; gravity, at that size
 const gravity = () => 9.81 * (shapeOf('k').h / .095);
 const UPV = new THREE.Vector3(0, 1, 0), fw = new THREE.Vector3();
-// one world while anything is down; gone once all stand again
-let phys = null;
+// a world while anything is down (one for the puzzles' tray, one for Red Chess's), gone once all stand again
 const restAt = new Map();   // where a piece came to rest, by square, for the board drawn again with it lying there
-function physWorld() {
-  if (phys) return phys;
-  const box = (lo, hi) => ({lo, hi});
-  const boxes = [box([-60, -T - 2, -60], [60, -T, 60]), box([-FIELD / 2, -T, -DEPTH / 2], [FIELD / 2, 0, DEPTH / 2])];
-  // the rails, standing on the table, and the ledge's wood where it is not a pocket
-  for (const sx of [-1, 1]) boxes.push(box([sx > 0 ? FIELD / 2 : -FIELD / 2 - RAIL, -T, -DEPTH / 2 - RAIL], [sx > 0 ? FIELD / 2 + RAIL : -FIELD / 2, RIM, DEPTH / 2 + RAIL]));
-  for (const sz of [-1, 1]) boxes.push(box([-FIELD / 2, -T, sz > 0 ? DEPTH / 2 : -DEPTH / 2 - RAIL], [FIELD / 2, RIM, sz > 0 ? DEPTH / 2 + RAIL : -DEPTH / 2]));
-  [...board.children].forEach((c, i) => {if (c.classList.contains('off')) {const x = -FIELD / 2 + (i % 4) * S, z = -DEPTH / 2 + Math.floor(i / 4) * S; boxes.push(box([x, 0, z], [x + S, RIM, z + S]))}});
-  const W = Fall.world({g: gravity(), boxes, wood: {e: .28, mu: .32, roll: .0015}, piece: {e: .35, mu: .14, roll: .0015}});
-  return phys = {W, fixed: boxes.length, bodies: new Map(), t: 0};
+const box = (lo, hi) => ({lo, hi});
+// a tray as the solver has it: the table, the well under the squares, the rails standing on the table to the rim
+function trayBoxes(F, D, rail, rim, t) {
+  const bs = [box([-60, -t - 2, -60], [60, -t, 60]), box([-F / 2, -t, -D / 2], [F / 2, 0, D / 2])];
+  for (const sx of [-1, 1]) bs.push(box([sx > 0 ? F / 2 : -F / 2 - rail, -t, -D / 2 - rail], [sx > 0 ? F / 2 + rail : -F / 2, rim, D / 2 + rail]));
+  for (const sz of [-1, 1]) bs.push(box([-F / 2, -t, sz > 0 ? D / 2 : -D / 2 - rail], [F / 2, rim, sz > 0 ? D / 2 + rail : -D / 2]));
+  return bs;
+}
+function puzzleBoxes() {
+  const bs = trayBoxes(FIELD, DEPTH, RAIL, RIM, T);
+  // the ledge's wood, where it is not a pocket
+  [...board.children].forEach((c, i) => {if (c.classList.contains('off')) {const x = -FIELD / 2 + (i % 4) * S, z = -DEPTH / 2 + Math.floor(i / 4) * S; bs.push(box([x, 0, z], [x + S, RIM, z + S]))}});
+  return bs;
 }
 // a body's place to its piece: the body turns about its weight's centre, the piece about its foot
 function fromBody(p, b) {
@@ -1074,17 +1076,19 @@ function fromBody(p, b) {
   p.obj.quaternion.set(b.q[0], b.q[1], b.q[2], b.q[3]); p.obj.position.set(b.x[0] - c[0], b.x[1] - c[1], b.x[2] - c[2]); p.obj.scale.setScalar(1);
 }
 const quatOf = p => [p.obj.quaternion.x, p.obj.quaternion.y, p.obj.quaternion.z, p.obj.quaternion.w];
-// each frame while anything is down: the pieces standing are solid where they stand, the ones down move
-function physTick(dt) {
-  const falling = [...live.values()].filter(p => p.fall && p.obj.visible && p.k !== 'block');
-  if (!falling.length) {if (phys) phys = null; restAt.clear(); return}
-  const P = physWorld(), W = P.W;
+// each frame while anything is down: the pieces standing are solid where they stand, the ones down move. H holds the
+// world ({P}), all is every piece on the tray, boxes its wood; it gives back the pieces down
+function physRun(H, all, boxes, dt) {
+  const falling = all.filter(p => p.fall && p.obj.visible && p.k !== 'block');
+  if (!falling.length) {H.P = null; return falling}
+  if (!H.P) {const bs = boxes(); H.P = {W: Fall.world({g: gravity(), boxes: bs, wood: {e: .28, mu: .32, roll: .0015}, piece: {e: .35, mu: .14, roll: .0015}}), fixed: bs.length, bodies: new Map(), t: 0}}
+  const P = H.P, W = P.W;
   // what stands, this frame: the blocks as boxes, the pieces as their outlines
   W.boxes.length = P.fixed; W.statics.length = 0;
-  for (const p of live.values()) {
+  for (const p of all) {
     if (!p.obj.visible || p.hand || p.fall) continue;
     const at = p.obj.position;
-    if (p.k === 'block') {const sh = shapeOf('block'), sc = p.obj.scale; W.boxes.push({lo: [at.x + sh.lo.x * sc.x, at.y + sh.lo.y * sc.y, at.z + sh.lo.z * sc.z], hi: [at.x + sh.hi.x * sc.x, at.y + sh.hi.y * sc.y, at.z + sh.hi.z * sc.z]})}
+    if (p.k === 'block') {const sh = shapeOf('block'), sc = p.obj.scale; W.boxes.push(box([at.x + sh.lo.x * sc.x, at.y + sh.lo.y * sc.y, at.z + sh.lo.z * sc.z], [at.x + sh.hi.x * sc.x, at.y + sh.hi.y * sc.y, at.z + sh.hi.z * sc.z]))}
     else W.stand(shapeOf(p.k).B, [at.x, at.y, at.z]);
   }
   // the ones down: a new one goes over now; one already lying when first seen (the board drawn again) lies where it lay,
@@ -1106,10 +1110,20 @@ function physTick(dt) {
   for (let k = 0; k < n; k++) W.step(1 / 240);
   P.t += n / 240; if (P.acc != null) P.acc -= n / 240;
   if (window.__rqTrace) (window.__rqPhysMs ||= []).push(performance.now() - t0);
-  for (const p of falling) {
-    const b = P.bodies.get(p); fromBody(p, b);
-    if (b.still && p.fall.i != null) restAt.set(p.fall.i, {key: p.key, pos: p.obj.position.clone(), quat: p.obj.quaternion.clone()});
-  }
+  for (const p of falling) fromBody(p, P.bodies.get(p));
+  return falling;
+}
+const PZ = {P: null}, DU = {P: null};
+function physTick(dt) {
+  const down = physRun(PZ, [...live.values()], puzzleBoxes, dt);
+  if (!down.length) {restAt.clear(); return}
+  for (const p of down) {const b = PZ.P.bodies.get(p); if (b.still && p.fall.i != null) restAt.set(p.fall.i, {key: p.key, pos: p.obj.position.clone(), quat: p.obj.quaternion.clone()})}
+}
+// a piece's fall as the page asks it: where it goes down (--fall, degrees on the board: 0 along the files to the right,
+// 90 down the ranks toward white), and whether it should already be lying there
+function fallFrom(el, i) {
+  const deg = parseFloat(el.style.getPropertyValue('--fall')), ang = (Number.isFinite(deg) ? deg : 0) * Math.PI / 180;
+  return {i, d: new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang))};
 }
 // the dark where it meets the wood, stretched along it as it lies
 function fallShadow(p) {
@@ -1376,7 +1390,7 @@ function dMake(letter) {
   dScene.add(obj, shadow);
   // a knight looks across the board, toward the other side, never square to it
   const yaw = k === 'n' ? (letter === 'N' ? 0 : Math.PI) + (Math.random() < .5 ? -1 : 1) * (Math.PI / 2 - (12 + Math.random() * 20) * Math.PI / 180) : 0;
-  return {obj, shadow, letter, body, accent, yaw, h: 0, mats: null};
+  return {obj, shadow, letter, k, body, accent, yaw, h: 0, mats: null};
 }
 function dFade(p, op) {
   if (op >= .999) {if (p.mats) {p.obj.traverse(o => {if (o.isMesh) {o.material = wear(o, p.body, p.accent); o.castShadow = true}}); for (const m of p.mats) m.dispose(); p.mats = null} return}
@@ -1439,24 +1453,53 @@ function duelTick(now, dt) {
     let hop = 0;
     if (sh0) {const t2 = (now - sh0) / 1000; if (t2 > 0 && t2 < .8) {const a2 = +el2.dataset.amp || 1, e2 = Math.exp(-t2 / .2) * a2; rock = Math.sin(t2 * 2 * Math.PI * 5.5) * .2 * e2; jig = Math.sin(t2 * 2 * Math.PI * 5.5 + 1.2) * .04 * e2; if (t2 < .22) hop = Math.sin(t2 / .22 * Math.PI) * .09 * a2}}
     const op = +cs.opacity, scl = parseFloat(cs.scale) || 1;
-    p.obj.position.set(x + jig, p.h + hop, z); p.obj.rotation.set(0, p.yaw + spin * 2 * Math.PI, rock); p.obj.scale.setScalar(scl);
+    // a king checkmated goes down as the puzzles' pieces do (tall.js mateShow): from where he stands, then the solver's
+    const down = el2.classList.contains('resign') || el2.classList.contains('fallen');
+    if (!down) p.fall = null;
+    if (!p.fall) {p.obj.position.set(x + jig, p.h + hop, z); p.obj.rotation.set(0, p.yaw + spin * 2 * Math.PI, rock); p.obj.scale.setScalar(scl)}
+    if (down && !p.fall) {p.fall = fallFrom(el2, +el2.dataset.i); p.fall.now = el2.classList.contains('fallen')}
     dFade(p, op); p.obj.visible = op > .02;
-    p.shadow.visible = op > .02; p.shadow.position.set(x + jig, .003, z);
-    const bs = {p: .62, r: .7, b: .68, n: .7, q: .74, k: .74}[letter.toLowerCase()] || .7; p.shadow.scale.setScalar(bs * scl * Math.max(0, 1 - p.h / .3));
+    p.shadow.visible = op > .02;
+    if (!p.fall) {
+      p.shadow.position.set(x + jig, .003, z); p.shadow.rotation.y = 0;
+      const bs = {p: .62, r: .7, b: .68, n: .7, q: .74, k: .74}[letter.toLowerCase()] || .7; p.shadow.scale.setScalar(bs * scl * Math.max(0, 1 - p.h / .3));
+    }
     sig += `${letter}${x.toFixed(3)},${z.toFixed(3)},${p.h.toFixed(3)},${spin.toFixed(2)},${rock.toFixed(3)},${op.toFixed(2)},${scl.toFixed(2)};`;
   }
   for (const [e2, p] of dLive) if (!seen.has(e2)) {dDrop(p); dLive.delete(e2)}
+  for (const p of physRun(DU, [...dLive.values()], () => trayBoxes(DF, DD, DRAIL, DRIM, DT), dt)) {
+    fallShadow(p); const o = p.obj;
+    sig += `F${o.position.x.toFixed(4)},${o.position.y.toFixed(4)},${o.position.z.toFixed(4)},${o.quaternion.x.toFixed(4)},${o.quaternion.y.toFixed(4)},${o.quaternion.z.toFixed(4)};`;
+  }
+  sig += duelMarks(dt);
   if (sig === dSig && dirty <= 0) return;
   if (sig !== dSig) dirty = 2; dSig = sig; dirty--;
   duelDraw();
+}
+// Red Chess's marks, in the wood as the puzzles' are (Marcos: "check that the lighting of squares, the red marks, that
+// everything works in 3D, don't do cheap 2d masks on top"): the square picked up lit, its moves' dots and rings, and the
+// squares a mate covers turning red, each eased in and out. Read off the page's squares; a square's place in the wood is
+// its place on the page, as the pieces' are, whichever side the board is seen from
+const dMk = Array.from({length: MK}, () => [0, 0, 0, 0]);
+function duelMarks(dt) {
+  const k = 1 - Math.exp(-dt / .09); let s = '';
+  for (const c of dBoard.children) {
+    const i = +c.dataset.i; if (!(i >= 0 && i < MK)) continue;
+    const cl = c.classList, v = dMk[i], legal = cl.contains('legal');
+    const want = [cl.contains('selected') ? 1 : 0, cl.contains('threatened') ? 1 : cl.contains('watcher') ? .8 : 0, legal ? 1 : 0];
+    if (legal) v[3] = cl.contains('take') ? 3 : 1;
+    for (let j = 0; j < 3; j++) {const d = want[j] - v[j]; v[j] = Math.abs(d) > .004 ? v[j] + d * k : want[j]}
+    if (v[0] || v[1] || v[2]) s += `${i}:${v[0].toFixed(2)},${v[1].toFixed(2)},${v[2].toFixed(2)},${v[3]};`;
+  }
+  return s;
 }
 function duelDraw() {
   const pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.felt, ...[...dLive.values()].flatMap(p => p.mats || [])];
   const tw = [mats.frame, mats.sqA, mats.sqB, mats.floor];
   // under the page: the tray, the felt's shadows and the pieces' shadows on the wood; the pieces themselves unseen
-  // the same lacquer as the puzzles' tray, the pieces mirrored in it; none of the puzzles' marks
+  // the same lacquer as the puzzles' tray, the pieces mirrored in it, and its own marks in the wood (duelMarks)
   carveNames([...dBoard.children], carveD); BU.field.value.set(DW, DH, -DF / 2, -DD / 2); BU.carve.value = carveD.t; BU.carveOn.value = LIVE ? 1 : 0; BU.wt.value = -1; BU.edge.value.set(0, 0, 0, 0);
-  for (let i = 0; i < MK; i++) {BU.mk.value[i].set(0, 0, 0, 0); BU.mk2.value[i].set(0, 0, 0, 0)}
+  for (let i = 0; i < MK; i++) {const v = dMk[i] || [0, 0, 0, 0]; BU.mk.value[i].set(v[0], v[1], v[2], v[3]); BU.mk2.value[i].set(0, 0, 0, 0)}
   dScene.environment = rUnder.env;
   if (LIVE) reflect(rUnder, dScene, dCam, dTray, [...dLive.values()].map(p => p.shadow).filter(Boolean), pw);
   for (const m of pw) {m.colorWrite = false; m.depthWrite = false}

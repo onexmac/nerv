@@ -74,8 +74,11 @@ let chessWon='';
 const moves=(b,q,f)=>q.chess?chessMoves(b,q,f):rqMoves(b,q,f);
 const apply=(b,f,t,q)=>q.chess?C.play(b,q,f,t):rqApply(b,f,t,q);
 const solved=(b,q)=>q.chess?C.mated(b,q)||b===chessWon:rqSolved(b,q);
-const stuck=(b,q)=>q.chess?false:rqStuck(b,q);
-const lost=b=>p?.chess?false:rqLost(b);
+// a board with none of yours left on it is lost, a chess lesson's too (Marcos, 21 Dec: "Fail puzzle if there aren't any
+// white pieces, then drop the black ones, so player knows that it failed")
+const noneLeft=b=>![...b].some(movable);
+const stuck=(b,q)=>q.chess?noneLeft(b):rqStuck(b,q);
+const lost=b=>p?.chess?noneLeft(b):rqLost(b);
 const attackLines=(b,q)=>q.chess?C.lines(b,q):rqLines(b,q);
 // a piece's moves as it can make them, your king's safety aside (a king stepped into check is taken: chessAnswer);
 // castling only while neither the king nor his rook has moved in the lesson
@@ -428,7 +431,8 @@ function fallDir(i,away=-1){
 function topple(i,away=-1){const c=board.children[i];if(!c)return 0;const d=fallDir(i,away);c.style.setProperty('--fall',`${d}deg`);c.classList.add(reduce.matches?'fallen':'resign');return d}
 // a puzzle lost lays all of yours down, one after another (Marcos, 21 Dec: "when it fails make the pieces lay flat")
 let downT=[];
-function layDown(skip=-1){let t=0;[...state].forEach((q,i)=>{if(i!==skip&&movable(q)){const j=i;downT.push(setTimeout(()=>topple(j),t));t+=reduce.matches?0:110}})}
+// with none of yours left to lay down, black's go down instead, so a loss always reads as one
+function layDown(skip=-1){let t=0,n=0;const which=noneLeft(state)?isBlack:movable;[...state].forEach((q,i)=>{if(i!==skip&&which(q)){const j=i;n++;downT.push(setTimeout(()=>topple(j),t));t+=reduce.matches?0:110}});return n?t+1700:0}
 function lean(i,to,cls){
  const c=board.children[i],v=board.children[to];if(!c||!v||reduce.matches)return;
  c.style.setProperty('--tx',v.offsetLeft-c.offsetLeft+'px');c.style.setProperty('--ty',v.offsetTop-c.offsetTop+'px');
@@ -615,8 +619,9 @@ function deadEnd(){
  if(solved(state,p)||!stuck(state,p))return;
  busy=ending=true;tally();snd.resign();log.end(lost(state)?'pawn taken':'no moves');
  const hero=Math.max(state.indexOf('*'),state.indexOf('@')),c=hero>=0?board.children[hero]:null;
- if(c)topple(hero);layDown(hero);
- eatTimer=setTimeout(reload,reduce.matches?400:c?1500:taken[1]==='k'?1400:500);
+ if(c)topple(hero);const down=layDown(hero);
+ // a board left with none of yours waits for black's pieces to finish falling, so the loss is seen before it sets up
+ eatTimer=setTimeout(reload,reduce.matches?400:Math.max(down,c?1500:taken[1]==='k'?1400:500));
 }
 function reload(frame=false){
  if(gest)cancelDrag(false);unflood();chessWon='';
