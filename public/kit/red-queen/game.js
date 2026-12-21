@@ -222,29 +222,35 @@ function rewind(){
 // back to just before your move (Marcos, 20 Dec: "The board and the enemy pieces has to punish the mistake, not by
 // blocking usability"). The lesson's own win is judged here, once black has answered.
 const WMEN={K:['king','tu rey'],Q:['queen','tu reina'],R:['rook','tu torre'],B:['bishop','tu alfil'],N:['knight','tu caballo'],P:['pawn','tu peón']};
+// The board judges, never a rule (Marcos, 21 Dec: "05 has a hardware stop, let me keep going, bishop will eat me anyway"):
+// a move that loses the win is played on, and black punishes it when it can. lz.good is the last position the win could
+// still be forced from (an index into history). A miss goes back there: your king taken, a stalemate, a piece taken
+// that leaves no win, or three moves on from it with nothing to show.
+const BACK={en:'Back to before it went wrong.',es:'Volvemos a antes del error.'};
 function chessAnswer(){
- if(C.status(state,p,'b')==='stalemate'){miss({en:'Stalemate: black has no move and is not in check. A draw. Back to just before.',es:'Ahogado: las negras no tienen jugada y no están en jaque. Tablas. Volvemos a justo antes.'});return}
+ if(C.status(state,p,'b')==='stalemate'){miss({en:`Stalemate: black has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: las negras no tienen jugada y no están en jaque. Tablas. ${BACK.es}`},lz.good);return}
  const r=C.answer(state,p),by=r&&state[r.from];
  const after=()=>{
-  const [en,es]=r?MEN[by]||['piece','La pieza']:[],from=r&&square(r.from,p),on=r&&square(r.to,p);
-  if(C.kingLost(state,p)){miss({en:`The ${en} on ${from} takes your king: a king may never stand where he can be taken. Back to just before.`,es:`${es} de ${from} se come a tu rey: un rey nunca puede quedar donde lo coman. Volvemos a justo antes.`});return}
+  const [en,es]=r?MEN[by]||['piece','La pieza']:[],from=r&&square(r.from,p),on=r&&square(r.to,p),w=r?.took&&WMEN[r.took];
+  if(C.kingLost(state,p)){miss({en:`The ${en} on ${from} takes your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} se come a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`},lz.good);return}
   if(C.won(state,p)){chessWon=state;chessFinish();return}
-  if(!C.forcible(state,p,Math.max(1,p.par-count+2))){
-   const w=r?.took&&WMEN[r.took];
-   miss(w?{en:`The ${en} on ${from} takes your ${w[0]} on ${on}. Back to just before.`,es:`${es} de ${from} se come ${w[1]} en ${on}. Volvemos a justo antes.`}
-    :{en:'That lets black off the hook. Back to just before.',es:'Así las negras se escapan. Volvemos a justo antes.'});return}
+  const can=C.forcible(state,p,Math.max(1,p.par-count+2));
+  if(can)lz.good=history.length;
+  else if(w){miss({en:`The ${en} on ${from} takes your ${w[0]} on ${on}. ${BACK.en}`,es:`${es} de ${from} se come ${w[1]} en ${on}. ${BACK.es}`},lz.good);return}
+  else if(count-(history[lz.good]?.count??0)>=3){miss({en:`No way to win from here. ${BACK.en}`,es:`Desde acá no hay forma de ganar. ${BACK.es}`},lz.good);return}
   busy=false;advance();
   // black took something and the win is still there: the card says what was lost, then goes back to the lesson's words
-  if(r?.took&&WMEN[r.took]){const w=WMEN[r.took];clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${from} takes your ${w[0]}. The win is still there.`,`${es} de ${from} se come ${w[1]}. Todavía se puede ganar.`),true);lz.noT=setTimeout(say,2600)}
+  if(w&&can){clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${from} takes your ${w[0]}. The win is still there.`,`${es} de ${from} se come ${w[1]}. Todavía se puede ganar.`),true);lz.noT=setTimeout(say,2600)}
  };
  if(r){busy=true;eatTimer=setTimeout(()=>eat({b:r.b,from:r.from,to:r.to,hero:r.took==='K',quiet:!r.took},after),reduce.matches?0:420)}else after();
 }
-// a move black punishes: the card says why, then the board goes back to just before it
-function miss(m){
+// a move black punishes: the card says why, then the board goes back to just before it, or to history[to]
+function miss(m,to=history.length-1){
  busy=true;lz.caught=true;
  eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(m.en,m.es),true);haptic([10,50,18]);snd.resign();
-  eatTimer=setTimeout(()=>{lz.caught=false;const h=history.pop();
+  eatTimer=setTimeout(()=>{lz.caught=false;const i=Math.max(0,Math.min(to,history.length-1)),h=history[i];history=history.slice(0,i);
    if(h){state=h.state;count=h.count;took=h.took;gave=h.gave;if(h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set()}}
+   lz.good=Math.min(lz.good,history.length);
    selected=-1;taken='';crowned=false;chessWon='';busy=false;render();say();gather()},reduce.matches?1600:3000)},reduce.matches?0:300);
 }
 // a chess lesson won once black has answered (a mate is won as it is given, in attempt)
@@ -268,7 +274,7 @@ function scripted([f,to]){
 }
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
+ clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -540,8 +546,8 @@ function reload(frame=false){
  // your reset takes a lesson back to its first step (Marcos, 20 Dec: "Resetting the lesson 08 doesn't go back to the
  // first step, it leaves the knight out"); only a piece black took sets up again the frame it was taken on
  const s=frame&&lz&&!lz.done&&lz.snap;
- if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set()}
- else{state=p.start;count=0;took=gave=0;history=[];if(lz){lz.done=false;enter(0)}}
+ if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set();lz.good=Math.min(lz.good,s.h)}
+ else{state=p.start;count=0;took=gave=0;history=[];if(lz){lz.done=false;lz.good=0;enter(0)}}
  selected=-1;crowned=false;taken='';ending=false;
  render();say();
  gather();
@@ -1188,7 +1194,7 @@ $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic
 // scripted answer goes back with the move that called it; at a lesson's start, back is the slide's, as in the puzzles
 $('undo').onclick=()=>{
  if(view!=='play'||busy||ending||!history.length||solved(state,p))return;snd.undo();
- const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;
+ const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;if(lz)lz.good=Math.min(lz.good,history.length);
  if(lz&&h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set();lz.done=false;say()}
  log.turn({n:count+1,undo:true,board:state});render();
 };
