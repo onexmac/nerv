@@ -349,7 +349,7 @@ function tally(){
  if(view==='home'){
   // under the title, the puzzles open and the ones still shut (Marcos, 22 Dec: "below number of puzzles unlocked/locked")
   const all=shown()-L,shutN=puzzles.slice(L,shown()).filter((_,k)=>locked(L+k)&&!saved.best[sk(L+k)]).length;
-  $('boxCount').textContent=tt(`${all-shutN} unlocked / ${shutN} locked`,`${all-shutN} abiertos / ${shutN} cerrados`);
+  marksLine();$('boxCount').textContent=tt(`${all-shutN} unlocked / ${shutN} locked`,`${all-shutN} abiertos / ${shutN} cerrados`);
  }else if(done){
   $('big').textContent=t('Solved');$('small').textContent=tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
@@ -1006,8 +1006,8 @@ function shelf(){
  const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
  const upTo=reach();
  // the foot of the box, where it opens (Marcos, 21 Dec: "The bottom most is red chess, then puzzle box, and above that one
- // the latest unlocked set"): the sets, the latest last, then the bookmarks' shelf (the two-player board is in the footer since 22 Dec)
- const shelfOf=marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'';
+ // the latest unlocked set"): the sets, the latest last, then the bookmarked, seen on their own page (pageOf)
+ const shelfOf=marks.map(i=>tileFor(puzzles[i],i,true)).join('');
  $('box').innerHTML=puzzles.slice(0,upTo).map((q,i)=>{
   const was=puzzles[i-1],c=chapters[q.chapter],shut=newChap(q,was)&&shutOf(q.chapter);
   // each set is its header and, under it, a section that folds away (sect), its tiles inside
@@ -1015,7 +1015,7 @@ function shelf(){
    +`<button class="fold" type="button" data-fold="${q.chapter}" aria-expanded="${!shut}" aria-label="${t(c.name)}"><span class="fp">${figurine('p')}</span><span class="fq">${figurine('q')}</span></button></div>`
    +`<div class="sect${shut?' closed shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
   const th=newRow(q,was,i)&&!plain(q)&&rowName(prevRow(i)||{})!==rowName(q)?`<div class="th" data-t="${rowName(q)}">${t(rowName(q))}</div>`:'';
-  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+shelfOf;
+  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+shelfOf;marksLine();
 }
 // the sets above the one being worked through sit folded under their headers (Marcos, 21 Dec: "By default unless the
 // player opens it let's have the sets above the current one minimized ... a dropdown button, but instead of arrow it has
@@ -1128,12 +1128,19 @@ function toDuel(){
   const t=$('box').querySelector('.tile[data-dl="0"]');if(t){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}))}};
  requestAnimationFrame(go);
 }
-// The board and the book left the box's foot for the footer (Marcos, 22 Dec: "two pawns with a slash ... here is for red
-// queen board"): each comes out of its key and goes back into it. The key carries what flies, unseen while it rests: the
-// tray seen from above for the board (tall.js), the bound book for the rules (rulebook.js)
-$('tabBook').innerHTML=tabIcon('book')+`<div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div>`;
-$('tabBox').innerHTML=tabIcon('box');$('tabSet').innerHTML=tabIcon('set');
-$('tabBoard').innerHTML=tabIcon('board')+`<span class="mini wide"><span class="mini-grid">${wide(TALL).join('')}</span></span>`;
+// The board and the book left the box's foot (Marcos, 22 Dec): the board is behind its key in the footer (tall.js), the
+// book lies on top of the settings ("The rulebook goes on top of settings"; rulebook.js)
+$('tabBox').innerHTML=tabIcon('box');$('tabMarks').innerHTML=tabIcon('marks');$('tabBoard').innerHTML=tabIcon('board');$('tabSet').innerHTML=tabIcon('set');
+document.querySelector('.hero .hk').innerHTML=tabIcon('marks');
+$('bookKey').innerHTML=`<div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div>`;
+// the bookmarked puzzles are a page of their own, the box with only them in it (style.css, #home.marks): a flight home
+// lands on the page its tile is on (menu.js turns to it, at once)
+const pageOf=tile=>document.dispatchEvent(new CustomEvent('rq-page',{detail:tile?.classList.contains('bm')?'marks':'box'}));
+function marksLine(){
+ const n=Object.keys(saved.marks).filter(k=>saved.marks[k]&&ix(k)<shown()).length;
+ $('marksCount').textContent=!n?tt('Hold a puzzle in the box and it is kept here.','Mantené presionado un problema en la caja y queda guardado acá.')
+  :tt(`${n} puzzle${n>1?'s':''} kept`,`${n} problema${n>1?'s guardados':' guardado'}`);
+}
 function tileFor(q,i,bm=false){{
   const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
   const b=saved.best[sk(i)],st=saved.stars3[sk(i)]||0;
@@ -1205,7 +1212,7 @@ function fly(toHome,i){
  // no tile to fly from or to (the box drawn again under a flight already on its way, a tap on it mid-flight): the page
  // just changes, as with reduced motion
  if(!tile){if(toHome)show('home');else{if(i!==index)open(i);show('play')}return}
- if(toHome)seat(tile);
+ if(toHome){pageOf(tile);seat(tile)}
  // out of its tile a puzzle always starts from its beginning: nothing of a game left half way, or won, is kept (Marcos,
  // 17 Dec: "if user completes a puzzle and goes to main it stays red, it should go back to the beginning. Don't save mid
  // states")
@@ -1287,8 +1294,11 @@ $('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if
   held=true;const i=+t.dataset.l,on=!saved.marks[sk(i)],home=$('home'),y0=t.getBoundingClientRect().top,bm=t.classList.contains('bm');
   setMark(i,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off');t.classList.remove('press');
   for(const x of $('box').querySelectorAll(`.tile[data-l="${i}"]`)){if(!on){x.classList.add('swoosh');setTimeout(()=>x.classList.remove('swoosh'),260)}x.classList.toggle('marked',on)}
-  // the shelf changes once the ribbon has moved, the pressed tile held at its place on the screen
-  setTimeout(()=>{shelf();const n=$('box').querySelector(`.tile${bm&&on?'.bm':':not(.bm)'}[data-l="${i}"]`);if(n){home.scrollTop+=n.getBoundingClientRect().top-y0;n.classList.add('mark-tick')}},on?380:220);
+  // the shelf changes once the ribbon has moved, the pressed tile held at its place on the screen; on the bookmarks' page
+  // it goes, and the ones after it move up into their new places
+  setTimeout(()=>{const at0=new Map(bm?[...$('box').querySelectorAll('.tile.bm')].map(x=>[x.dataset.l,x.getBoundingClientRect()]):[]);shelf();
+   if(bm&&!reduce.matches)for(const x of $('box').querySelectorAll('.tile.bm')){const a=at0.get(x.dataset.l),b=x.getBoundingClientRect();if(a&&(Math.abs(a.left-b.left)>1||Math.abs(a.top-b.top)>1))x.animate([{translate:`${a.left-b.left}px ${a.top-b.top}px`},{translate:'0 0'}],{duration:420,easing:'cubic-bezier(.3,1.25,.5,1)'})}
+   const n=$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`);if(n?.offsetParent&&!bm){home.scrollTop+=n.getBoundingClientRect().top-y0;n.classList.add('mark-tick')}},on?380:220);
  },480)});
 $('box').addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-hx,e.clientY-hy)>8)untuck()},{passive:true});
 for(const ev of ['pointerup','pointercancel'])$('box').addEventListener(ev,untuck);
@@ -1475,7 +1485,7 @@ function titleHome(){
  setTimeout(()=>{
   el.hidden=true;play.hidden=true;play.classList.remove('out');titleOff();parked?.cancel();parked=null;$('lesson').classList.remove('out');
   home.classList.add('out');home.hidden=false;view='home';busy=false;leaving=false;
-  seat($('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`));document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`;
+  pageOf(null);seat($('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`));document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`;
   tally();rs.classList.remove('swap');requestAnimationFrame(()=>requestAnimationFrame(()=>home.classList.remove('out')));
  },d);
 }

@@ -393,7 +393,6 @@ html:not([data-lab]) #eva{display:none}
 .tile.swoosh .mini::before{transition:height .15s cubic-bezier(.3,.7,.6,1)}
 .tile.mark-tick .mini{animation:mark-tick .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mark-tick{0%{scale:.92}100%{scale:1}}
-.chap.bm b{color:var(--crimson)}
 .tile.nope .mini{animation:nope .42s cubic-bezier(.3,0,.3,1)}
 @keyframes nope{0%,100%{translate:0}20%{translate:-5px}40%{translate:4px}60%{translate:-2.5px}80%{translate:1px}}
 
@@ -562,28 +561,31 @@ html:not([data-lab]) #eva{display:none}
 .tabs{display:none;flex:1;position:relative;grid-template-columns:repeat(4,1fr)}
 .rs.at-home .tabs{display:grid}
 .rs.at-home .row>:is(#homeKey,.tally,#undo,#slide){display:none}
-.tabs-at{position:absolute;left:0;top:0;width:25%;height:100%;border-radius:11px;background:var(--key);translate:100% 0}
+.tabs-at{position:absolute;left:0;top:0;width:25%;height:100%;border-radius:11px;background:var(--key);translate:0 0}
 .tab{position:relative;height:54px;border-radius:11px;display:grid;place-items:center;color:var(--ink);--paper:var(--panel);-webkit-tap-highlight-color:transparent}
 .tab[aria-current]{--paper:var(--key)}
 .tab>svg{width:31px;height:31px;display:block;transition:scale .45s cubic-bezier(.3,1.7,.5,1),opacity .25s}
 #tabBoard>svg{width:36px;height:36px}
 .tab:active>svg{scale:.84;transition-duration:.12s,.25s}
-.tab.hold>svg{opacity:0;transition-duration:.45s,.12s}
-/* what flies out of the two that open: the tray from above, the bound book, unseen while they rest */
-.tab .mini{position:absolute;left:50%;top:50%;width:48px;margin:-11.7px 0 0 -24px;opacity:0;pointer-events:none;transition:opacity .22s}
-.tab .rq-card{position:absolute;left:50%;top:50%;width:62px;margin:-46px 0 0 -31px;visibility:hidden;pointer-events:none}
 /* the title of the main screens, set as a set's title page is (.set-title; Marcos, 22 Dec: "have the queen icon in red a bit
    bigger and same title you used for the complete sets") */
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 12px 14px}
 .hero .hq{width:50px;height:104px;background:var(--queen-red);-webkit-mask:url(queen.svg) center/contain no-repeat;mask:url(queen.svg) center/contain no-repeat}
-.hero .hr{width:84px;height:84px;--paper:var(--bg);margin:20px 0 0}.hero .hr svg{width:100%;height:100%;display:block}
+.hero .hk{width:84px;height:84px;margin:20px 0 0;--paper:var(--bg)}.hero .hk svg{width:100%;height:100%;display:block}
+/* the bookmarked puzzles' page: the box with only them in it */
+#home:not(.marks) :is(.hm,.tile.bm),#home.marks>.hero:not(.hm),#home.marks .box>:not(.bm){display:none}
+#marksCount{max-width:290px;text-wrap:balance}
+/* the rulebook, on top of the settings (Marcos, 22 Dec), at the size it lies at; it opens from here (rulebook.js) */
+.book-key{width:104px;padding:0;-webkit-tap-highlight-color:transparent;transition:scale .4s cubic-bezier(.3,1.7,.5,1)}
+.book-key .rq-card{width:100%}.book-key:active{scale:.96}
+.book-cap{margin:14px 0 4px;font:600 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 .hero h1{margin:16px 0 0;font:400 min(68px,calc((min(100vw,460px) - 56px)/5.04))/1.04 var(--serif);letter-spacing:-.015em;color:var(--ink);white-space:nowrap}
 .hero .hw{width:128px;height:8px;margin:20px 0 18px;background:var(--wave) repeat-x left center/16px 8px}
 .hero p{margin:0;font:italic 400 20px/1.4 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}
 /* the header is the board's: on the main screens the title stands for it */
 .top{transition:translate .28s ease,opacity .25s ease!important}
 .rs.at-home .top{opacity:0;pointer-events:none}
-#home.away{visibility:hidden;pointer-events:none}
+:is(#home,#settings).away,.rs:not(.at-home) #settings{visibility:hidden;pointer-events:none}
 #settings{position:absolute;inset:0;top:calc(-1*var(--sat,env(safe-area-inset-top,0px)));z-index:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
  padding:calc(var(--top-h,31px) + var(--sat,env(safe-area-inset-top,0px))) 16px 96px;transition:none}
 #settings::-webkit-scrollbar{display:none}
@@ -602,7 +604,7 @@ html:not([data-lab]) #eva{display:none}
 .pref[aria-checked=true] .sw i{translate:18px 0;background:var(--on-gold)}
 .lang-key{margin-top:12px;height:54px;border-radius:11px;border:0;background:var(--key);color:var(--ink);font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
 .lang-key:active,.pref:active{filter:brightness(1.06)}
-@media(prefers-reduced-motion:reduce){.sw i,.tab>svg,.tab .mini{transition:none}}
+@media(prefers-reduced-motion:reduce){.sw i,.tab>svg{transition:none}}
 
 /* the win card's row (Marcos, 18 Dec: "Once a puzzle is done the repeat transforms into the same on the complete screen
    fade out shrink pushing (no overlap) the other elements on its left and spring fade in grow the next button (like a
@@ -753,6 +755,10 @@ html:not([data-lab]) #eva{display:none}
 .duel{position:absolute;inset:0;z-index:20;--man-w:#f3dfae;--man-w-edge:#6d4b28;--man-b:#2b2420;--sat:env(safe-area-inset-top,0px)}
 .d-bg{position:absolute;inset:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto;opacity:0;transition:opacity .35s ease}
 .rs.duel-on .d-bg{opacity:1}
+/* on its way from the footer or back, the board passes behind it (tall.js sink) */
+.duel.flying{z-index:2}.duel.flying .d-shell{will-change:transform,opacity}
+/* and the shadow it throws fades out before its canvas ends, or the canvas shows as a box round the board */
+.duel.flying .d-gl{-webkit-mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000),linear-gradient(#0000 14.5%,#000 20%,#000 80.5%,#0000 87%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000),linear-gradient(#0000 14.5%,#000 20%,#000 80.5%,#0000 87%);mask-composite:intersect}
 .rs .top,#bar{transition:opacity .25s ease}
 .rs.duel-on .top,.rs.duel-on #bar{opacity:0;pointer-events:none}
 .rs.duel-on #home{pointer-events:none}

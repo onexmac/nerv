@@ -526,33 +526,18 @@ function warm(tries = 0) {
     warmed = true;
   });
 }
-// the book lives in its key in the footer (Marcos, 22 Dec), which is smaller than it: it buds out of the key, small and
-// clear, as it sets off, and goes back into it the same way
-// (bud, 0 in the key to 1 at the card's own size, is read off the flight's own clock, so it can never run ahead of it)
-let budding = false;
-function budStart(card) {
-  budding = !$('box').contains(card); if (!budding) return;
-  const r = tile.getBoundingClientRect();
-  for (const el of [stage, ...lifts]) {const b = book.getBoundingClientRect(); el.style.transformOrigin = `${r.left + r.width / 2 - b.left}px ${r.top + r.height / 2 - b.top}px`}
-}
-function bud(t) {
-  if (!budding) return; const v = easeSine(clamp01(t / .16));
-  for (const el of [stage, ...lifts]) {el.style.scale = v >= 1 ? '' : (.26 + .74 * v).toFixed(4); el.style.opacity = v >= 1 ? '' : Math.min(1, v * 1.8).toFixed(3)}
-}
-function budEnd() {if (!budding) return; budding = false; for (const el of [stage, ...lifts]) {el.style.scale = ''; el.style.opacity = ''; el.style.transformOrigin = ''}}
 const cardOf = t => (t || document).querySelector('.rq-card');
 (async () => {
   const m = await import('./book.js');
   planOf = m.planOf;   // first: the painted opening needs only this, whatever the rest manages on this phone
   await new Promise(r => {const go = () => cardOf() ? r() : setTimeout(go, 200); go()});
   fronts = m.covers(rs);
-  // the box is laid again now and then: each new card is laid (cover.ts carries the cover's one canvas to it)
   // the one book on the shelf is the one to be opened (Marcos, 20 Dec: "Remember loading should preload expected taps,
   // rulebook, red chess, next puzzle"): primed, its lining is made as fine as the page and the drawing surface as large
-  // as the flight's while it arrives, not on the tap; a box laid again primes its new card
+  // as the flight's while it arrives, not on the tap
   const lay = () => {const c = cardOf(); if (c && !c._laid) {c._laid = true; fronts.lay(c); deep?.prime(c)}};
-  lay(); new MutationObserver(lay).observe($('box'), {childList: true, subtree: true});
-  try {deep = m.shelf3d({frame: rs, scroller: $('home'), fronts, can: () => !open && !busy && !rs.classList.contains('book-on')})} catch (err) {console.warn('book in depth: shelf', err?.message || err)}
+  lay();
+  try {deep = m.shelf3d({frame: rs, scroller: $('settings'), fronts, can: () => !open && !busy && !rs.classList.contains('book-on')})} catch (err) {console.warn('book in depth: shelf', err?.message || err)}
   deep?.prime(cardOf());
   warm();
 })().catch(e => console.warn('book in depth', e));
@@ -576,7 +561,6 @@ function beats(t, P) {
 const openS = new Clock(0, k => {
   const o = op; if (!o) return;
   const t = clamp01(k), B = beats(t, o.plan);
-  bud(t);
   const bw = o.w + (o.W - o.w) * B.travel, bh = o.h + (o.H - o.h) * B.travel, g = 1 + .1 * B.up;
   const w = bw * g, hh = bh * g, x = o.x * (1 - B.travel) - (w - bw) / 2, y = o.y * (1 - B.travel) - (hh - bh) / 2 - 28 * B.up;
   const sc = Math.max(w / o.W, hh / o.H), cutX = Math.max(0, (o.W * sc - w) / 2 / sc), cutB = Math.max(0, (o.H * sc - hh) / sc);
@@ -651,13 +635,12 @@ document.addEventListener('rq-book', async e => {
   if (back) {
     try {
       setLid(1); haptic(8); snd.fly?.(); snd.key?.('open');
-      budStart(card); bud(0);
       const t0 = performance.now();
       await within(new Promise(r => {openS.jump(0); openS.to(1, op.plan.ms, r)}), op.plan.ms + 1500);
       if (performance.now() - t0 > op.plan.ms + 1400) console.warn('rulebook: opening timed out');
-      back(); budEnd(); shadeIn(1);
+      back(); shadeIn(1);
       open = true; busy = false; queueSnap(); return;
-    } catch (err) {console.warn('book in depth: open', err); try {back()} catch {} budEnd(); shadeIn(0)}
+    } catch (err) {console.warn('book in depth: open', err); try {back()} catch {} shadeIn(0)}
   }
   // without the book in depth: the lid swings up, as before
   console.warn('rulebook: plain lid', planOf ? (card ? 'no take up' : 'no card') : 'book.js not in');
@@ -674,17 +657,17 @@ async function shut() {
   if (!open || busy) return; busy = true; open = false; haptic(8); snd.key?.('close');
   stage.style.translate = '';
   finishFlip();
-  // the box brought to the book's place first, behind the page (reader.ts `closeCover`)
-  const home = $('home'), card = cardOf(tile);
-  if (card && home.contains(card)) {const hr = home.getBoundingClientRect(), cr = card.getBoundingClientRect(); if (cr.top < hr.top + 12) home.scrollTop += cr.top - hr.top - 12; else if (cr.bottom > hr.bottom - 120) home.scrollTop += cr.bottom - (hr.bottom - 120)}
+  // its page (the settings, the book lying on top; Marcos, 22 Dec) brought to the book's place first, behind the page (reader.ts `closeCover`)
+  const card = cardOf(tile), home = card?.closest('.view');
+  if (home) {const hr = home.getBoundingClientRect(), cr = card.getBoundingClientRect(); if (cr.top < hr.top + 12) home.scrollTop += cr.top - hr.top - 12; else if (cr.bottom > hr.bottom - 120) home.scrollTop += cr.bottom - (hr.bottom - 120)}
   let back = null;
   try {back = takeUp(card)} catch (err) {console.warn('book in depth: take up', err); back = null}
   if (back) {
     try {
-      snd.fly?.(); budStart(card); rs.classList.add('book-back');
+      snd.fly?.(); rs.classList.add('book-back');
       await within(new Promise(r => {openS.jump(1); openS.to(0, SHUT_MS, r)}), SHUT_MS + 1500);
-      back(); budEnd(); rs.classList.remove('book-on', 'book-back'); book.classList.add('shut'); busy = false; return;
-    } catch (err) {console.warn('book in depth: shut', err); try {back()} catch {} budEnd()}
+      back(); rs.classList.remove('book-on', 'book-back'); book.classList.add('shut'); busy = false; return;
+    } catch (err) {console.warn('book in depth: shut', err); try {back()} catch {}}
   }
   await swing(() => lidAt, setLid, 0, {w: 11, z: .9});
   const mini = card?.querySelector('.bk') || tile, A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();

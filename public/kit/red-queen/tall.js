@@ -305,6 +305,9 @@ for (const [side, bar] of Object.entries(bars)) {
     // a game that has ended: the key goes back to the box, and the next game starts fresh (Marcos, 22 Dec: "When the
     // game finishes the menu button should send me back to main, and restart the game")
     if (over && !busy) {leave(); return}
+    // before the clock starts there is no game to leave (Marcos, 22 Dec: "if I press menu and the clock hasn't start we
+    // just go out"); not while the board is still on its way in
+    if (!started && !busy) {if (duel.classList.contains('live')) leave(); return}
     if (busy || over || offer) return;
     const other = bars[side === 'w' ? 'b' : 'w'];
     if (other.classList.contains('ask')) ask(other, false);
@@ -524,6 +527,24 @@ function fly(toTile) {
     requestAnimationFrame(() => requestAnimationFrame(step));
   });
 }
+// Out from behind the footer and back behind it, for the board's key there (Marcos, 22 Dec: "the board shrinks behind the
+// footer not above it"; "the animation kinda janks a little when closing it"). Tipping its camera on the way had the whole
+// scene, its mirror and its shadows drawn again on every frame; here the board keeps the picture it has and only moves
+// and shrinks, on the same springs, their course handed to the compositor whole, so nothing the page does can hold it up
+const footer = () => !tile.querySelector('.mini');
+function sink(back) {
+  const spring = back ? crit(12) : under(13, .7), T = back ? .72 : .9, N = Math.round(T * 60);
+  const A = shell.getBoundingClientRect(), B = tile.getBoundingClientRect(), k0 = 36 / A.height;
+  const dx = B.left + B.width / 2 - (A.left + A.width / 2), dy = B.top + B.height / 2 - (A.top + A.height / 2), frames = [];
+  for (let i = 0; i <= N; i++) {
+    const s = i / 60, m = spring(s), p = back ? m : 1 - m;
+    // it fades only where the footer covers it
+    frames.push({transform: `translate(${(dx * p).toFixed(2)}px,${(dy * p).toFixed(2)}px) scale(${(1 + (k0 - 1) * p).toFixed(4)})`, opacity: back ? 1 - sstep(T - .3, T - .08, s) : sstep(0, .08, s), offset: i / N});
+  }
+  duel.classList.add('flying');
+  const a = shell.animate(frames, {duration: T * 1000, fill: 'both'});
+  return Promise.race([a.finished.catch(() => {}), new Promise(r => setTimeout(r, T * 1000 + 1500))]).then(() => {duel.classList.remove('flying'); return {end: () => a.cancel()}});
+}
 document.addEventListener('rq-duel', async e => {
   if (!duel.hidden) return;
   tile = e.detail; fresh(); view = 0; setTurn(0); restack(); duel.classList.remove('far');
@@ -533,7 +554,12 @@ document.addEventListener('rq-duel', async e => {
   duel.hidden = false; duel.classList.remove('live'); rs.classList.add('duel-on'); fit(); snd.duck(.6);
   haptic(8);
   if (reduce.matches) {duel.classList.add('live'); return}
-  await fly(false); duel.classList.add('live');
+  if (footer()) {
+    // held behind the footer until the 3D board has drawn itself there, then out
+    shell.style.opacity = 0; duel.classList.add('flying'); for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r));
+    shell.style.opacity = ''; (await sink(false)).end();
+  } else await fly(false);
+  duel.classList.add('live');
 });
 async function leave() {
   if (busy && !lz?.done) return; busy = true;
@@ -544,12 +570,13 @@ async function leave() {
   duel.classList.remove('live', 'paused'); snd.fly();
   if (view > .01) {turnTo('w'); bars.w.classList.add('away'); await new Promise(r => setTimeout(r, 700))}
   // the box under it, at the tile
+  if (!footer()) document.dispatchEvent(new CustomEvent('rq-page', {detail: 'box'}));
   const home = $('home'), r = tile.getBoundingClientRect(), h = home.getBoundingClientRect();
-  if (!home.contains(tile)) {/* into its key in the footer: the page stays where it is */}
+  if (footer()) {/* back behind the footer: the page stays where it is */}
   else if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
   rs.classList.remove('duel-on');
-  if (!reduce.matches) await fly(true);
-  duel.hidden = true; busy = false; over = null; started = false; snd.duck(1);
+  let sunk = null; if (!reduce.matches) {if (footer()) sunk = await sink(true); else await fly(true)}
+  duel.hidden = true; sunk?.end(); busy = false; over = null; started = false; snd.duck(1);
   if (was) {lz = null; duel.classList.remove('lesson'); bars.w.classList.remove('on'); if (was.toFirst) document.dispatchEvent(new CustomEvent('rq-first'))}
 }
 // for the bench: read the game, or lay a position to try (a promotion, an ending)
