@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 52,
   "date": "2026-12-22",
-  "updatedAt": "2026-12-22T11:02:45.635Z",
+  "updatedAt": "2026-12-22T18:02:27.318Z",
   "isSample": false,
   "items": [
     {
@@ -29,7 +29,9 @@
       "url": "https://store.steampowered.com/news/app/2074920/view/1852363463750355",
       "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2074920/ss_6476e1c79bcd7f8e87c33eb397fc67b091cfbf6f.1920x1080.jpg?t=1797403569",
       "added": "2026-12-22",
-      "photos": [],
+      "photos": [
+        "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2074920/ss_6476e1c79bcd7f8e87c33eb397fc67b091cfbf6f.1920x1080.jpg?t=1797403569"
+      ],
       "focus": {
         "x": 0.679,
         "y": 0.237
@@ -122,6 +124,7 @@
         "x": 0.561,
         "y": 0.074
       },
+      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "games",
         "blizzard"
@@ -147,6 +150,7 @@
       "url": "https://ign.com/articles/the-first-ever-nitrate-games-indie-showcase-to-debut-in-march-2027",
       "image": "https://assets-prd.ignimgs.com/2026/12/21/nitrate-1797864713005.png",
       "added": "2026-12-22",
+      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "games",
         "indie",
@@ -403,6 +407,7 @@
         "thumb": "https://i.ytimg.com/vi/KkJ7-I_JqGc/maxresdefault.jpg"
       },
       "added": "2026-12-22",
+      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "games",
         "fortnite",
@@ -437,10 +442,49 @@
         "x": 0.775,
         "y": 0.312
       },
+      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "collab",
         "games",
         "new-character"
+      ]
+    },
+    {
+      "id": "rdr-arknights-endfield-devs-on-how-they-re-e",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Arknights: Endfield devs on how they’re expanding and rethinking gameplay with Version 2.0",
+      "dek": "Arknights: Endfield’s developers discuss what’s next for the free-to-play RPG",
+      "body": [
+        "Arknights: Endfield occupies a unique position in the increasingly crowded market for massive, free-to-play action RPGs.",
+        "Unlike Wuthering Waves [21 articles]\" href=https://www.videogameschronicle.com/games/wuthering-waves/ >Wuthering Waves and Genshin Impact [66 articles]\" href=https://www.videogameschronicle.com/games/genshin-impact/ >Genshin Impact , which mostly challenge players to explore and conquer an anime-styled wilderness, Endfield asks you to industrialize one. On the frontier planet Talos-II, players…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "free-to-play",
+        "update"
+      ],
+      "source": "VGC",
+      "url": "https://videogameschronicle.com/features/arknights-endfield-devs-on-how-theyre-expanding-and-rethinking-gameplay-with-version-2-0",
+      "image": "https://www.videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h12m54s365.jpg",
+      "random": true,
+      "added": "2026-12-22",
+      "photos": [
+        "https://www.videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h12m54s365.jpg",
+        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h18m57s024-2560x1440.jpg",
+        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h18m47s127-2560x1440.jpg",
+        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h18m19s505-2560x1440.jpg",
+        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h17m54s159-2560x1440.jpg",
+        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h12m50s822-2560x1440.jpg",
+        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h12m32s402-2560x1440.jpg"
+      ],
+      "nodes": [
+        "games",
+        "wuthering-waves",
+        "free-to-play",
+        "action-rpg"
       ]
     },
     {
@@ -474,6 +518,7 @@
         "x": 0.511,
         "y": 0.264
       },
+      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "games",
         "trailer",
@@ -2271,12 +2316,9 @@
       "photos": [
         "https://www.maxim.com/wp-content/uploads/2026/12/Maxim-Cover-Girl-2027-Promo.jpg",
         "https://www.maxim.com/wp-content/uploads/2026/12/3-Michelle-Ye.png",
-        "https://www.maxim.com/wp-content/uploads/2026/12/4-Kendrick-Vasquez.png",
-        "https://www.maxim.com/wp-content/uploads/2021/05/elizabeth-nguyen-1.jpg",
         "https://www.maxim.com/wp-content/uploads/2024/06/16052024_LEXI_VENEZIA_LOOK7_3111_V3.jpg",
         "https://www.maxim.com/wp-content/uploads/2026/12/0824-MX_-MAXIM-COVER-GIRL-LEXI-page-001-2.jpg",
-        "https://www.maxim.com/wp-content/uploads/2026/12/elizabeth-nguyen-jan-feb-cover-scaled-2.jpg",
-        "https://www.maxim.com/wp-content/uploads/2026/12/9-Michelle-Ye.png"
+        "https://www.maxim.com/wp-content/uploads/2026/12/elizabeth-nguyen-jan-feb-cover-scaled-2.jpg"
       ],
       "focus": {
         "x": 0.521,
@@ -2522,5 +2564,5 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "morning"
+  "run": "refresh"
 }
