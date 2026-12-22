@@ -387,7 +387,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
           // room, near enough that the sweep crosses the board, so one is always in it as the board turns
           {vec3 V = isOrthographic ? normalize(vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])) : normalize(cameraPosition - vLw);
            vec3 R = reflect(-V, vec3(0., 1., 0.)); float t = 0.;
-           const float W = ${q('fw', .088).toFixed(3)};
+           const float W = ${q('fw', .16).toFixed(3)};
            for (int i = 0; i < 3; i++) {
              float a = ${q('fa', -1.15).toFixed(3)} + float(i) * 2.0944;
              vec3 D = normalize(vec3(cos(a) * ${q('fr', 7).toFixed(2)}, ${q('fh', 5).toFixed(2)}, sin(a) * ${q('fr', 7).toFixed(2)}) - vLw);
