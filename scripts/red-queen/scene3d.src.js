@@ -219,8 +219,11 @@ let mats = null;
 // the light squares so the field still reads against it (frameL); the lab's page asks for it (RQ_FRAME)
 // Then (Marcos, 21 Dec: "Shall we try the dark wood a tad less dark? Less cherry"): a touch lighter, and its red taken
 // down toward brown, a walnut-rosewood rather than a cherry
-const BOARD = {light: {frame: [.074, .035, .019], frameL: [.70, .52, .30], a: [.84, .66, .41], b: [.058, .028, .016], red: [.42, .045, .036]},
-               dark: {frame: [.056, .026, .015], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.044, .021, .012], red: [.3, .03, .025]}};
+// the dark squares ebonised, a soft grey black-brown on the grain alone (dark_wood:dye; Marcos, 22 Dec: "a softer black
+// brown, grayish. What I'm looking for is for the black pieces not to feel lost at the board"): the jet black of the
+// pieces under their polish reads against it, as on the photo's ebony board
+const BOARD = {light: {frame: [.074, .035, .019], frameL: [.70, .52, .30], a: [.84, .66, .41], b: [.078, .068, .058], red: [.42, .045, .036]},
+               dark: {frame: [.056, .026, .015], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.066, .063, .068], red: [.3, .03, .025]}};
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
 // lying flat under a piece reaches only what faces down, the collars' undersides, and a lacquered body facing sideways
@@ -476,7 +479,7 @@ function dress() {
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
     frame: lq('frame', 'frame'), sqA: lq('sqA', 'sq'), sqB: lq('sqB', 'sq'),
-    bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : bq('dark_wood', 'frame', 'frame', .3, .15), bA: bq('maple_board', 'a', 'sq', .85), bB: bq('dark_wood', 'b', 'sq', .3, .15), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
+    bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : bq('dark_wood', 'frame', 'frame', .3, .15), bA: bq('maple_board', 'a', 'sq', .85), bB: bq('dark_wood:dye', 'b', 'sq', .3, .15), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
     lifted: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)}))};

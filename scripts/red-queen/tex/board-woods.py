@@ -31,3 +31,12 @@ for out, scan, metres, (cx, cy) in WOODS:
         if size != 2048: im = im.resize((size, size), Image.LANCZOS)
         im.save(os.path.join(OUT, f'{out}-{m}.webp'), quality=q, method=6)
         print(out, m, im.size, os.path.getsize(os.path.join(OUT, f'{out}-{m}.webp')) // 1024, 'KB')
+
+# the dark squares ebonised (Marcos, 22 Dec, a photo of an ebony board: "a softer black brown, grayish. What I'm looking
+# for is for the black pieces not to feel lost at the board"): dark_wood's grain alone, its red taken out, its contrast
+# calmed, round a middle grey; the game tints it (scene3d BOARD.b) to the grey-brown of the photo's squares
+im = Image.open(os.path.join(OUT, 'dark_wood-diff.webp')).convert('L')
+mid = sorted(im.resize((256, 256)).getdata())[256 * 128]
+im = im.point(lambda v: max(0, min(255, round(188 + (v - mid) * .85))))
+im.convert('RGB').save(os.path.join(OUT, 'dark_wood-dye-diff.webp'), quality=88, method=6)
+print('dark_wood dye', im.size, os.path.getsize(os.path.join(OUT, 'dark_wood-dye-diff.webp')) // 1024, 'KB')
