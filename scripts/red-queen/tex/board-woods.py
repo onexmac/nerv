@@ -19,7 +19,7 @@ SRC = sys.argv[1]; OUT = os.path.join(os.path.dirname(__file__), '..', '..', '..
 WOODS = [('dark_wood', 'dark_wood', 2.0, (.30, .22)), ('maple_board', 'white_maple_veneer', 1.0, (.0, .0))]
 PXMM = 2048 / 500   # 50 cm a tile
 for out, scan, metres, (cx, cy) in WOODS:
-    for m, size, q in [('diff', 2048, 88), ('nor_gl', 2048, 90), ('rough', 1024, 85)]:
+    for m, size, q in [('diff', 2048, 88), ('nor_gl', 1024, 90), ('rough', 1024, 85)]:
         f = os.path.join(SRC, f'{scan}_{m}_8k.jpg')
         if not os.path.exists(f):
             urllib.request.urlretrieve(f'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/{scan}/{scan}_{m}_8k.jpg', f)
@@ -58,7 +58,7 @@ def grade(im, mid, spread, ease=.55):
     return Image.fromarray(_srgb(np.exp(np.log(_lin(np.array(mid, float))) + d)).astype(np.uint8))
 grade(Image.open(os.path.join(OUT, 'dark_wood-diff.webp')).convert('RGB'), (114, 55, 34), .85, .32).save(os.path.join(OUT, 'dark_wood-rich-diff.webp'), quality=90, method=6)
 CUT = .8   # metres of the frame's sheet in a 2048 px tile (the game reads a tile as 50 cm): its figure finer than the scan's
-for m, size, q in [('diff', 2048, 90), ('nor_gl', 2048, 90), ('rough', 1024, 85)]:
+for m, size, q in [('diff', 2048, 90), ('nor_gl', 1024, 90), ('rough', 1024, 85)]:
     f = os.path.join(SRC, f'smoked_walnut_veneer_{m}_8k.jpg')
     if not os.path.exists(f):
         urllib.request.urlretrieve(f'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/smoked_walnut_veneer/smoked_walnut_veneer_{m}_8k.jpg', f)
