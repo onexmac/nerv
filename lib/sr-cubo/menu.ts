@@ -710,11 +710,13 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       ));
       body.append(label("Haptics"));
       body.append(card(row(text("Taps", w - 30), toggle(() => feel.haptics, (v) => { feel.haptics = v; }, "Taps"))));
-      // the language, as the first visit asked it (Marcos, 20 Dec: "Options is missing mi hablo espanhol"): the one in
-      // use pointed at, a tap on the other changes every word on screen
+      // the language, as the first visit asked it (Marcos, 20 Dec: "Options is missing mi hablo espanhol"): one key that
+      // says the one in use, and a tap swaps it, every word on screen with it (Marcos, 21 Dec: "It should be one button
+      // that swaps"; two keys, the one in use marked, read as one that did nothing)
       if (inst.offer()) { body.append(label("App")); body.append(card(wide("INSTALL SR. CUBO", () => { shut?.(); later(240, () => chrome.install(() => {})); }))); }
       body.append(label("Language"));
-      body.append(card(...LANGS.map(([l, t]) => wide(`${lang.get() === l ? "▶ " : ""}${t}`, () => { lang.set(l); clack(1.2, true); }))));
+      const now = LANGS.find(([l]) => l === lang.get()) ?? LANGS[1], other = LANGS.find(([l]) => l !== now[0])!;
+      body.append(card(wide(now[1], () => { lang.set(other[0]); clack(1.2, true); })));
     }, from);
   }
   // time's up: the score and the best, again or back to the title (closing it is the title too)

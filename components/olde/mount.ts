@@ -48,9 +48,12 @@ const nn = (i: number) => `0—${i + 1}`;
  * 21 Dec), which shows only where a photograph is missing or fails. A square packshot is shown whole on white; a
  * portrait fills its box. The box keeps the place; the picture inside it is what gets carried. */
 let PHOTOS = "/kit/olde/photos/";
+// a photograph's address: a file beside the page, or one the artifact carries inline (it may hold only so many files)
+let INLINE: Record<string, string> = {};
+const src = (name: string) => INLINE[name] ?? PHOTOS + name;
 const PH = `<span class="od-ph">Olde</span>`;
-const picture = (src: string, r = 1.33, id = "") =>
-  `<div class="od-art${src && r < 1.15 ? " od-art-whole" : ""}"${id ? ` data-art="${id}"` : ""}>${PH}${src ? `<img src="${PHOTOS}${src}" alt="" loading="lazy" decoding="async" draggable="false">` : ""}</div>`;
+const picture = (file: string, r = 1.33, id = "") =>
+  `<div class="od-art${file && r < 1.15 ? " od-art-whole" : ""}"${id ? ` data-art="${id}"` : ""}>${PH}${file ? `<img src="${src(file)}" alt="" loading="lazy" decoding="async" draggable="false">` : ""}</div>`;
 const art = (p: Product, cls = "") => `<div class="od-artbox ${cls}">${picture(p.photo, p.r, p.id)}</div>`;
 
 const card = (p: Product) => `
@@ -61,13 +64,15 @@ const card = (p: Product) => `
     <span class="od-card-price">${priceOf(p)}</span>
   </button>`;
 
+/** Who a look is from: its house, or several when the research built it across houses. */
+const lookBy = (l: Look) => (l.h ? house(l.h).name : "Several houses");
 /** A look's picture: the house's own photograph of it where there is one, else its pieces side by side. */
 const lookPic = (l: Look) =>
   l.photo
     ? `<div class="od-lay">${picture(l.photo, l.r)}</div>`
     : `<div class="od-lay"><div class="od-art od-mosaic">${l.pieces
         .slice(0, 4)
-        .map((id) => { const p = product(id); return `<img src="${PHOTOS}${p.photo}" alt="" loading="lazy" decoding="async" draggable="false"${p.r < 1.15 ? ' class="whole"' : ""}>`; })
+        .map((id) => { const p = product(id); return `<img src="${src(p.photo)}" alt="" loading="lazy" decoding="async" draggable="false"${p.r < 1.15 ? ' class="whole"' : ""}>`; })
         .join("")}</div></div>`;
 
 const WORD = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
@@ -111,6 +116,8 @@ export interface Options {
   version?: string;
   /** where the photographs are served: the portal's public folder, or the artifact's own files */
   photos?: string;
+  /** photographs the page carries itself, by file name, as data: addresses (the artifact) */
+  inline?: Record<string, string>;
 }
 
 export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
@@ -121,6 +128,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   frame.appendChild(page);
 
   if (opts.photos) PHOTOS = opts.photos;
+  if (opts.inline) INLINE = opts.inline;
   let view: View = "edit";
   let filter: { shelf: string | null; house: string | null; sort: "house" | "low" | "high" } = { shelf: null, house: null, sort: "house" };
   let saved = loadSaved();
@@ -263,7 +271,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
         ${cover ? `<div class="od-hero-art">${cover.kind === "look" ? lookPic(cover.look) : `<div class="od-lay od-cover">${picture(cover.piece.photo, cover.piece.r, cover.piece.id)}</div>`}</div>` : ""}
         <h1 class="od-mark up">Olde</h1>
         <p class="od-hero-line up">Winter 26 · ${Word(hs.length)} houses, one roof</p>
-        ${cover?.kind === "look" ? `<button class="od-tag up" type="button" data-look="${cover.look.id}"><span>${esc(house(cover.look.h).name)}</span><b>${esc(cover.look.title)}</b></button>` : ""}
+        ${cover?.kind === "look" ? `<button class="od-tag up" type="button" data-look="${cover.look.id}"><span>${esc(lookBy(cover.look))}</span><b>${esc(cover.look.title)}</b></button>` : ""}
         ${cover?.kind === "piece" ? `<button class="od-tag up" type="button" data-product="${cover.piece.id}"><span>${esc(house(cover.piece.h).name)}</span><b>${esc(cover.piece.name)}</b></button>` : ""}
       </section>
       ${forRow()}
@@ -717,7 +725,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     const saveKey = () => `<span>${all() ? "The look is saved" : "Save the look"}</span>${all() ? ICON.saved : ICON.save}`;
     const html = `
       <div class="od-l-hero">${lookPic(l)}</div>
-      <div class="od-cells"><div class="od-row"><div class="od-cell"><p class="od-p-house">${esc(house(l.h).name)} · ${esc(l.occasion)}</p><h1 class="od-p-name">${esc(l.title)}</h1><p class="od-l-line">${esc(l.line)}</p></div><div class="od-cell od-cell-price">${pieces(ps.length)}</div></div></div>
+      <div class="od-cells"><div class="od-row"><div class="od-cell"><p class="od-p-house">${esc(lookBy(l))} · ${esc(l.occasion)}</p><h1 class="od-p-name">${esc(l.title)}</h1><p class="od-l-line">${esc(l.line)}</p></div><div class="od-cell od-cell-price">${pieces(ps.length)}</div></div></div>
       <header class="od-head od-l-head"><h2>The pieces</h2><span>Bought at each house</span></header>
       <ul class="od-lines od-l-lines">${ps
         .map((p) => `<li><button type="button" class="od-line-art" data-product="${p.id}" aria-label="${esc(p.name)}">${art(p)}</button>

@@ -26,6 +26,20 @@ The second and third numbers are single digits and roll over like an odometer (1
 
 Open: none.
 
+## 0.2.9 · 2026-12-21 22:18
+
+**Claude:** Spring cleaning at the top end. The houses that charge a month's rent for a sweater have left the building, and a crowd of honest cashmere-for-a-hundred makers moved in. Some of them came from Amazon. We checked their papers.
+
+Asked by Marcos, 21 Dec: the rebuilt Quiet Wardrobe package (quiet-wardrobe-assets), then "Remove all that are waaay to expensive and add all the ones quiet added"
+
+- A piece the research no longer lists stays only while its price is at most twice the research's ceiling for its kind (US$125 basics; US$200 knits, trousers, outerwear and shoes; US$350 dresses; at its own fixed rates). 131 go: all of Loro Piana, 47 of Brunello Cucinelli's 48, 20 of Gran Sasso's, 11 of Sunspel's, 5 of Ralph Lauren's, 4 of Massimo Dutti's. ([#621](https://github.com/onexmac/nerv/pull/621))
+- The research's alternatives come in, each under its real maker: the research files an alternative found on Amazon, Macy's or Walmart under the house it stands in for. 592 pieces from 37 houses, 19 of them new (State Cashmere, NAADAM, Hope & Henry, Levi's, Amazon Essentials, Gap, Banana Republic, Lands' End and others).
+- Houses lists the graded houses first, then the rest by how many pieces they bring.
+- Left out: 59 pieces without a usable photograph (Massimo Dutti's site still refuses downloads; some Hobbs, COS and M&S links are dead), and 5 whose photograph was box art, a swatch or jeans on a carpet.
+- Looks: a look needs two of its pieces, so the Loro Piana and Cucinelli looks went, editorial photos with them. The research's multi-house outfits come in, from Several houses. 23 looks.
+- 184 more covers, every one a piece worn by a model.
+- The artifact carries its smallest photos inline: it holds at most 512 files, and Olde has 588 photos.
+
 ## 0.2.4 · 2026-12-21 18:40
 
 **Claude:** The roof got wider. Thirteen more houses moved in, from Maine to Hiroshima, and the shop more than doubled: 506 pieces now. Every one of them comes with its own photograph or it didn't get in. No grey boxes on our shelves.

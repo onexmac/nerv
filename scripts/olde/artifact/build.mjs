@@ -1,8 +1,9 @@
 // Olde as one self-contained page for a Claude artifact: the app's own stylesheet and script (motion bundled in).
 //   npm i --no-save esbuild@0.24.2      (once per session)
 //   node scripts/olde/artifact/build.mjs <outDir>
-// Then preflight and publish <outDir>/olde.html as index.html, with every file in <outDir>/photos/ beside it (the
-// houses' photographs, copied from public/kit/olde/photos).
+// Then preflight and publish <outDir>/olde.html as index.html, with <outDir>/inline.js and every file in <outDir>/photos/
+// beside it (the houses' photographs, copied from public/kit/olde/photos). An artifact holds at most 512 files, so past
+// that the smallest photographs ride in inline.js as data: addresses instead (22 Dec: 588 photos).
 import fs from "node:fs";
 import path from "node:path";
 import * as esbuild from "esbuild";
@@ -20,7 +21,7 @@ const ascii = (t) => JSON.stringify(t).replace(/[\u007f-\uffff]/g, (c) => "\\u" 
 const js = (
   await esbuild.build({
     stdin: {
-      contents: `import { mountOlde } from "./components/olde/mount"; mountOlde(document.getElementById("olde"), { photos: "photos/", version: ${JSON.stringify(version)} });`,
+      contents: `import { mountOlde } from "./components/olde/mount"; mountOlde(document.getElementById("olde"), { photos: "photos/", inline: window.OLDE_INLINE || {}, version: ${JSON.stringify(version)} });`,
       resolveDir: ROOT,
       loader: "ts",
     },
@@ -45,11 +46,19 @@ const html = `<!DOCTYPE html>
 <style>${css}</style></head>
 <body><div id="olde"></div>
 <script>window.OLDE_CHANGELOG=${ascii(log)};</script>
+<script src="inline.js"></script>
 <script>${js.replace(/<\/script/gi, "<\\/script")}</script>
 </body></html>
 `;
 fs.writeFileSync(path.join(OUT, "olde.html"), html);
 const PHOTOS = path.join(ROOT, "public/kit/olde/photos");
+const MAX = 512 - 2; // the page and inline.js
+const all = fs.readdirSync(PHOTOS).filter((f) => f.endsWith(".jpg")).sort((a, b) => fs.statSync(path.join(PHOTOS, a)).size - fs.statSync(path.join(PHOTOS, b)).size);
+const inline = all.slice(0, Math.max(0, all.length - MAX));
 fs.rmSync(path.join(OUT, "photos"), { recursive: true, force: true });
-fs.cpSync(PHOTOS, path.join(OUT, "photos"), { recursive: true });
+fs.mkdirSync(path.join(OUT, "photos"));
+for (const f of all.slice(inline.length)) fs.copyFileSync(path.join(PHOTOS, f), path.join(OUT, "photos", f));
+const data = Object.fromEntries(inline.map((f) => [f, "data:image/jpeg;base64," + fs.readFileSync(path.join(PHOTOS, f)).toString("base64")]));
+fs.writeFileSync(path.join(OUT, "inline.js"), `window.OLDE_INLINE=${JSON.stringify(data)};\n`);
+console.log(`${all.length - inline.length} photo files, ${inline.length} inline`);
 console.log(path.join(OUT, "olde.html"), (html.length / 1024).toFixed(0) + " KB");
