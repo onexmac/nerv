@@ -302,6 +302,9 @@ for (const [side, bar] of Object.entries(bars)) {
   bar.querySelector('.d-pause').addEventListener('click', () => {if (!started || over || asking) return; pause(!paused)});
   bar.querySelector('.d-menu').addEventListener('click', () => {
     if (lz) {leave(); return}   // a lesson is left straight away, back to its tile
+    // a game that has ended: the key goes back to the box, and the next game starts fresh (Marcos, 22 Dec: "When the
+    // game finishes the menu button should send me back to main, and restart the game")
+    if (over && !busy) {leave(); return}
     if (busy || over || offer) return;
     const other = bars[side === 'w' ? 'b' : 'w'];
     if (other.classList.contains('ask')) ask(other, false);
@@ -316,6 +319,13 @@ for (const [side, bar] of Object.entries(bars)) {
     else if (a === 'again') again();
   });
 }
+// the game pauses by itself when the page is put away or loses the phone's attention (Marcos, 22 Dec: "If the player gets
+// a message and the turn is on the upper player pause the game. If they leave the app the game pauses as well"): the
+// app left, the screen locked, a message opened, Notification or Control Centre pulled down. A banner that only
+// arrives over the page tells the page nothing, so that one can't pause it. Either clock takes it off pause, as ever
+{const away = why => {if (!lz && started && !over && !paused && !duel.hidden) pause(true, why)};
+ document.addEventListener('visibilitychange', () => {if (document.visibilityState === 'hidden') away('hidden')});
+ addEventListener('pagehide', () => away('hidden')); addEventListener('blur', () => away('blur'))}
 // the bar grows up into what it holds (the times, the question, the result), a touch past its height and back, and
 // shrinks back into the row; one element changing
 function grow(bar, kind, on, quiet = false) {
@@ -357,7 +367,7 @@ function ask(bar, on) {
   if (on) {wasPaused = paused; asking = true} else {asking = false; lastTick = performance.now()}
   grow(bar, 'ask', on); duel.classList.toggle('paused', on || paused);
 }
-function pause(on) {if (!lz) rec.event('pause', {on}); paused = on; lastTick = performance.now(); duel.classList.toggle('paused', on); haptic(8); snd.key(on ? 'off' : 'on'); paintClocks(true)}
+function pause(on, why) {if (!lz) rec.event('pause', {on, why}); paused = on; lastTick = performance.now(); duel.classList.toggle('paused', on); haptic(8); snd.key(on ? 'off' : 'on'); paintClocks(true)}
 function end(r) {
   if (over) return; over = r; if (!lz) rec.end({...r, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}}); clearTimeout(nudgeT); nudge(false); sel = -1; marks();
   const bar = bars[mover], why = {queen: tt('No red queen and no pawn left', 'Sin reina roja ni peones'), two: t('Two against one'), time: t('On time'),
