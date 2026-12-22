@@ -231,7 +231,7 @@ const WMEN={K:['king','tu rey'],Q:['queen','tu reina'],R:['rook','tu torre'],B:[
 // that leaves no win, or three moves on from it with nothing to show.
 const BACK={en:'Back undoes it, Retry starts over.',es:'Atrás lo deshace, Reintentar empieza de nuevo.'};
 function chessAnswer(){
- if(C.status(state,p,'b')==='stalemate'){miss({en:`Stalemate: black has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: las negras no tienen jugada y no están en jaque. Tablas. ${BACK.es}`},lz.good);return}
+ if(!C.kingHangs(state,p)&&C.status(state,p,'b')==='stalemate'){miss({en:`Stalemate: black has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: las negras no tienen jugada y no están en jaque. Tablas. ${BACK.es}`},lz.good);return}
  const r=C.answer(state,p),by=r&&state[r.from];
  // the piece you just moved, set where black takes it for nothing, is a miss even with a win left on the board
  // (Marcos, 21 Dec, lesson 04: the rook takes the knight you put on a3 and the pawn takes the rook; "the fail doesn't
@@ -255,17 +255,26 @@ function chessAnswer(){
   // black took something and the win is still there: the card says what was lost, then goes back to the lesson's words
   if(w&&can){clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${from} takes your ${w[0]}. The win is still there.`,`${es} de ${from} se come ${w[1]}. Todavía se puede ganar.`),true);lz.noT=setTimeout(say,2600)}
  };
- const wait=C.inCheck(state,p,'b')?checkShow(state)+(reduce.matches?0:200):420;
  // a king is never taken, he is laid down (Marcos, 21 Dec: "Be it my king or the opponent, king lost is dropped down on
- // the board like usual checkmates in pro games"): the line onto him runs red, the piece leans at him, he tips over
+ // the board like usual checkmates in pro games"): the line onto him runs red, the piece leans at him, he tips over.
+ // Before any check show: a king walked beside black's watches him, but that is no check of yours to show
  if(r&&r.took==='K'){kingDown(r);return}
+ const wait=C.inCheck(state,p,'b')?checkShow(state)+(reduce.matches?0:200):420;
  if(r){busy=true;eatTimer=setTimeout(()=>eat({b:r.b,from:r.from,to:r.to,hero:r.took==='K',quiet:!r.took},after),reduce.matches?0:wait)}else after();
 }
 function kingDown(r){
  busy=true;const b0=state,K=r.to,[en,es]=MEN[state[r.from]]||['piece','La pieza'],from=square(r.from,p);
  rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(b0,p,'w'))t=runLine(b0,l,t);
- warned.timers.push(setTimeout(()=>{if(state!==b0)return;lean(r.from,K,'hint');fallen={state:b0,i:K,dir:topple(K,r.from)};snd.resign()},t+(reduce.matches?0:160)));
- eatTimer=setTimeout(()=>miss({en:`The ${en} on ${from} has your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} tiene a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`},lz.good,true),t+(reduce.matches?0:1500));
+ // your king walked beside black's: the card teaches it as he goes (Marcos, 22 Dec: "Teach the lesson of a king cannot
+ // mate a king before failing the puzzle"), black's king drops yours, and only then do the rest of yours go down
+ // ("The black king should drop the white king if this happens before the rest fall down")
+ const beside=state[r.from]==='k';
+ if(beside){clearTimeout(lz.noT);sayIt(tt('A king never stands beside a king: each watches every square round him, so a king can never check or mate a king.','Un rey nunca se pone al lado de otro rey: cada uno vigila todas las casillas a su alrededor, así que un rey nunca le da jaque ni mate a otro rey.'),true)}
+ warned.timers.push(setTimeout(()=>{if(state!==b0)return;lean(r.from,K,'hint');fallen={state:b0,i:K,dir:topple(K,r.from)};snd.resign();
+  if(beside)downT.push(setTimeout(()=>{if(state===b0)layDown(K)},reduce.matches?0:900))},t+(reduce.matches?0:160)));
+ const told=beside?{en:`A king never stands beside a king, so a king can never check or mate a king: black's king takes yours. ${BACK.en}`,es:`Un rey nunca se pone al lado de otro rey, así que un rey nunca le da jaque ni mate a otro rey: el rey negro tumba al tuyo. ${BACK.es}`}
+  :{en:`The ${en} on ${from} has your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} tiene a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`};
+ eatTimer=setTimeout(()=>miss(told,lz.good,true),t+(reduce.matches?0:beside?2600:1500));
 }
 // a move black punishes: the card says why and the board stops there (fail); Back goes to just before it, or to history[to]
 function miss(m,to=history.length-1,quiet=false){
