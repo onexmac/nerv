@@ -22,9 +22,9 @@ import {pseudo,attackedBy,isWhite,VAL} from './chess.js';
 // what is kept for a lesson is keyed by its own name, never its place (game.js): the chess set's C0…, and the Red Queen
 // lessons keep the L keys they had as How to play's ten, so a lesson learnt then is still learnt
 export const sets=[
- {name:'How to chess',es:'Cómo se juega al ajedrez',
+ {name:'How to chess',es:'Cómo se juega al ajedrez',about:{en:'How each piece moves, takes and mates.',es:'Cómo mueve, come y da mate cada pieza.'},
   end:{en:'That’s chess. Now Red Queen: the same board, a new hero.',es:'Eso es ajedrez. Ahora Red Queen: el mismo tablero, otro héroe.'}},
- {name:'How to Red Queen',es:'Cómo se juega Red Queen',
+ {name:'How to Red Queen',es:'Cómo se juega Red Queen',about:{en:'Crown your pawn, then bring the red queen home.',es:'Coroná tu peón y llevá la reina roja a casa.'},
   end:{en:'That’s the game. Puzzle 001 is next.',es:'Así se juega. Sigue el problema 001.'}},
 ];
 

@@ -661,6 +661,29 @@ html:not([data-lab]) #eva{display:none}
 .fl{position:relative;display:inline-block;color:transparent;clip-path:inset(-30% 0)}
 .fl i{position:absolute;left:50%;top:0;translate:-50% 0;font-style:inherit;color:var(--fc)}
 
+/* a set's title page (game.js, titleIn; Marcos, 22 Dec: "Title elegant text with a squiggly line and super brief explanation"):
+   centred on the page where the board stands, over the felt, no box; each piece rises into place out of a fade a touch
+   after the one above it (upr) and the squiggle is drawn out from its middle; leaving, they rise on into a fade */
+.set-title{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 28px 118px;text-align:center;cursor:pointer}
+.set-title small{font:600 12px/1 var(--ui);letter-spacing:.24em;margin-right:-.24em;color:var(--mute);text-transform:uppercase}
+.set-title h2{margin:20px 0 0;font:400 min(68px,calc((min(100vw,460px) - 56px)/(var(--n,8)*.56)))/1.04 var(--serif);letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+.set-title i{width:128px;height:8px;margin:24px 0 22px;background:var(--wave) repeat-x left center/16px 8px}
+.set-title p{margin:0;max-width:17em;font:italic 400 20px/1.4 var(--serif);color:var(--ink);text-wrap:balance}
+.set-title>*{animation:st-in .62s cubic-bezier(.25,1.3,.45,1) both}
+.set-title>:nth-child(2){animation-delay:.08s}.set-title>:nth-child(4){animation-delay:.42s}
+.set-title>i{animation:st-draw .75s .24s cubic-bezier(.4,0,.2,1) both}
+.set-title.out>*{animation:st-out .28s ease-in both}
+.set-title.out>:nth-child(2){animation-delay:.03s}
+@keyframes st-in{from{opacity:0;translate:0 26px;scale:.94}}
+@keyframes st-draw{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+@keyframes st-out{to{opacity:0;translate:0 -18px;scale:.97}}
+#count,#eva,#play>.label{transition:filter .16s ease,opacity .28s ease}
+.rs.titled :is(#count,#eva,#play>.label){opacity:0;pointer-events:none}
+/* the bar keeps Next alone, as Begin: the bookmark and reset beside it fold away */
+.bar.title .row>.slide{flex:0 0 0;opacity:0;scale:.5;margin-right:-6px;pointer-events:none}
+.bar.title .row>#mark{flex:0 0 0;opacity:0;scale:.5;margin-left:-6px;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.set-title>*,.set-title.out>*{animation:none}}
+
 /* the box of 200 (Marcos, 18 Dec): ten chapters, each a row of four per theme under its name, the mix last. Four
    tiles a row, so a theme reads as one line; the chapter's number and name open it over the squiggle */
 .box{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 10px;padding-top:6px}

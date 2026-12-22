@@ -17,7 +17,7 @@ const ES = {
   'Puzzle': 'Problema', 'Puzzle box': 'Caja de problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Missed': 'Fallado',
   'Setting up again': 'Armando de nuevo', 'Fewest': 'Mínimo', 'Material': 'Material', 'Moves': 'Jugadas',
   'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Siguiente', 'Retry': 'Reintentar', '‹ Reset': '‹ Reiniciar', '‹ Previous': '‹ Anterior',
-  '‹ Menu': '‹ Menú', 'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema', 'Bookmark': 'Marcador', 'Bookmarks': 'Marcadores',
+  '‹ Menu': '‹ Menú', 'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema', 'Begin': 'Empezar', 'Set': 'Serie', 'Lessons': 'Lecciones', 'Bookmark': 'Marcador', 'Bookmarks': 'Marcadores',
   'Eva: show the next step': 'Eva: mostrar el siguiente paso', 'Back to the previous puzzle': 'Volver al problema anterior',
   'Back to the menu': 'Volver al menú', 'Reset (slide left)': 'Reiniciar (deslizá a la izquierda)',
   'Queen taken': 'Reina capturada', 'Pawn taken': 'Peón capturado', 'Queen kicked out': 'Reina expulsada',

@@ -1119,7 +1119,7 @@ function duelLessonTiles(){
 document.addEventListener('rq-learnt',e=>{const k=e.detail;saved.best[k]=100;saved.stars3[k]=3;keep();
  const s=$('box').querySelector(`.tile[data-dl="${duels.findIndex(d=>d.key===k)}"] small`);if(s){s.textContent='★★★';s.classList.add('done')}});
 // after the last of them, puzzle 001, out of its tile as from the box
-document.addEventListener('rq-first',()=>{if(view==='home')fly(false,L)});
+document.addEventListener('rq-first',()=>{if(view==='home')titleFromHome(L)});
 // Next on the set's last 4×5 lesson: the board home to its tile, then the first Red Chess lesson out of its own
 function toDuel(){
  fly(true,index);
@@ -1188,6 +1188,11 @@ const under=(w,z)=>{const d=w*Math.sqrt(1-z*z);return t=>1-Math.exp(-z*w*t)*(Mat
 const crit=w=>t=>1-(1+w*t)*Math.exp(-w*t);
 const sstep=(a,b,t)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
 const OUT={move:under(14,.7),tip:under(12,.62),end:.8},HOME={pop:.13,move:crit(13),tip:crit(12),end:.79};
+// the box scrolled just enough for a tile to stand clear of the header and the bar
+function seat(tile){
+ const home=$('home');if(!tile)return;const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
+ if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top;
+}
 function fly(toHome,i){
  snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
@@ -1200,8 +1205,7 @@ function fly(toHome,i){
  // no tile to fly from or to (the box drawn again under a flight already on its way, a tap on it mid-flight): the page
  // just changes, as with reduced motion
  if(!tile){if(toHome)show('home');else{if(i!==index)open(i);show('play')}return}
- if(toHome){const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
-  if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top}
+ if(toHome)seat(tile);
  // out of its tile a puzzle always starts from its beginning: nothing of a game left half way, or won, is kept (Marcos,
  // 17 Dec: "if user completes a puzzle and goes to main it stays red, it should go back to the beginning. Don't save mid
  // states")
@@ -1298,7 +1302,7 @@ $('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||r
  // a locked one shakes no, a small wobble on a spring, and stays shut
  if(t.classList.contains('locked')&&!lab()){t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');haptic([8,60,8]);snd.key('nope');return}
  fly(false,+t.dataset.l)});
-$('homeKey').onclick=()=>{if(rs.classList.contains('flying'))return;if(view==='home')fly(false,index);else fly(true,index)};
+$('homeKey').onclick=()=>{if(rs.classList.contains('flying'))return;if(titled){titleHome();return}if(view==='home')fly(false,index);else fly(true,index)};
 // reset (Marcos, 17 Dec): always a slide to confirm ("Reset requires slide always, even when going back to the menu");
 // at the start, where there is nothing to reset, the slide goes back a puzzle (the menu from the first). A keyboard press, or Repeat on the win card, acts straight away.
 function atStart(){return !history.length&&!count&&!ending}
@@ -1413,19 +1417,78 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])nextKey.addEventLis
 // other holding the next lesson. A press while it moves does nothing.
 const shell=board.parentElement;
 let leaving=false;
-function leave(then,next=true,dir=1,wait=140){
+function leave(then,next=true,dir=1,wait=140,titled=false){
  leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
  const land=()=>{leaving=false;$('lesson').classList.remove('out')};
- if(reduce.matches){setTimeout(()=>{land();then()},260);return}
+ if(reduce.matches){setTimeout(()=>{if(titled){leaving=false;stage(then);titleIn();return}land();then()},260);return}
  const W=innerWidth*dir;
  const out=shell.animate([{transform:'translateX(0)'},{transform:`translateX(${-W}px)`}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
  out.onfinish=()=>{
   if(!next){then();out.cancel();land();return}
+  if(titled){stage(then);out.cancel();leaving=false;titleIn();return}
   shell.classList.add('bare');holdGather=true;then();holdGather=false;
-  shell.animate([{transform:`translateX(${W}px)`},{transform:'translateX(0)'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});out.cancel();
-  setTimeout(()=>{land();pop(dir)},340);
+  come(W,dir,land);out.cancel();
  };
 }
+function come(W,dir,land){
+ shell.animate([{transform:`translateX(${W}px)`},{transform:'translateX(0)'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});
+ setTimeout(()=>{land();pop(dir)},340);
+}
+// a set's title page (Marcos, 22 Dec: "When we finish a set before the next puzzle have like a welcome screen of the next
+// set in Title elegant text with a squiggly line and super brief explanation of what is about"): Next out of a set's last
+// puzzle pushes the board off as ever, and before the new one comes in, the next set's number, name, squiggle and one line
+// (about: levels.js, lessons.js) rise into the page one after another. The next puzzle is already set up, its board
+// waiting bare off the right edge, so Begin (the Next key, its word changed) or a tap anywhere brings it straight in.
+let titled=false,parked=null;
+const newSet=(to,from)=>to>from&&puzzles[to].chapter!==puzzles[from].chapter;
+function stage(then){
+ shell.classList.add('bare');holdGather=true;then();holdGather=false;
+ parked=shell.animate([{transform:`translateX(${innerWidth}px)`},{transform:`translateX(${innerWidth}px)`}],{duration:1,fill:'forwards'});
+ titled=true;rs.classList.add('titled');$('lesson').classList.add('out');
+}
+function titleText(){
+ const n=puzzles[index].chapter,c=chapters[n],[no,h,,s]=$('setTitle').children;
+ no.textContent=c.lessons?t('Lessons'):t('Set')+' '+String(n-S+1).padStart(2,'0');h.textContent=t(c.name);s.textContent=c.about?tt(c.about.en,c.about.es):'';
+ h.style.setProperty('--n',Math.max(...h.textContent.split(' ').map(w=>w.length)));   // the longest word sets the size it fits at
+}
+function nextWord(w){
+ const kl=nextKey.querySelector('.kl');kl.dataset.t=w;nextKey.setAttribute('aria-label',t(w==='Next'?'Next puzzle':w));
+ if(reduce.matches){kl.textContent=t(w);return}
+ kl.animate([{opacity:1},{opacity:0}],{duration:110}).onfinish=()=>{kl.textContent=t(w);kl.animate([{opacity:0},{opacity:1}],{duration:200})};
+}
+function titleIn(){
+ titleText();const el=$('setTitle');el.hidden=false;el.classList.remove('out');
+ $('bar').classList.add('open','title');nextWord('Begin');snd.eva();
+}
+function titleOff(){titled=false;rs.classList.remove('titled');$('bar').classList.remove('open','title');setTimeout(()=>{if(!titled)nextWord('Next')},reduce.matches?0:340)}
+function begin(){
+ if(!titled||leaving||rs.classList.contains('flying'))return;
+ const el=$('setTitle');leaving=true;titleOff();el.classList.add('out');
+ const land=()=>{leaving=false;$('lesson').classList.remove('out')};
+ setTimeout(()=>{el.hidden=true;const h=parked;parked=null;
+  if(reduce.matches){h?.cancel();land();gather();return}
+  come(innerWidth,1,land);h?.cancel()},reduce.matches?0:300);
+}
+// home from a title page: there is no board on the screen to fly, so the page fades into the box, at the next puzzle's tile
+function titleHome(){
+ if(leaving)return;leaving=true;const home=$('home'),play=$('play'),el=$('setTitle'),d=reduce.matches?0:200;
+ snd.fly();snd.setScene('home');snd.setSong(-1);shelf();el.classList.add('out');play.classList.add('out');rs.classList.add('swap');
+ setTimeout(()=>{
+  el.hidden=true;play.hidden=true;play.classList.remove('out');titleOff();parked?.cancel();parked=null;$('lesson').classList.remove('out');
+  home.classList.add('out');home.hidden=false;view='home';busy=false;leaving=false;
+  seat($('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`));document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`;
+  tally();rs.classList.remove('swap');requestAnimationFrame(()=>requestAnimationFrame(()=>home.classList.remove('out')));
+ },d);
+}
+// and from the box (the last Red Chess lesson closes there), the title page comes up in its place
+function titleFromHome(i){
+ undock();snd.setScene('play');stage(()=>open(i));snd.setSong(song());rs.classList.add('swap');show('play');
+ setTimeout(()=>{document.querySelector('.top').style.translate='';titleIn();rs.classList.remove('swap')},reduce.matches?0:220);
+}
+$('setTitle').onclick=()=>{if(!titled)return;snd.key('open');begin()};
+// a lab's bench: a tap on the count, top right, goes to the next set's title page without playing the set out
+if(lab())$('count').onclick=()=>{
+ if(view!=='play'||busy||leaving||titled)return;const to=puzzles.findIndex((q,i)=>i>index&&q.chapter!==p.chapter);if(to>0&&to<shown())leave(()=>open(to),true,1,0,true)};
 function pop(dir=1){
  shell.classList.remove('bare');snd.gather();
  const cs=[...board.children].map((c,i)=>[c,i]).filter(([c])=>c.querySelector('.figure')&&!c.classList.contains('wall'))
@@ -1433,7 +1496,7 @@ function pop(dir=1){
  cs.forEach((c,k)=>{c.style.setProperty('--pd',Math.min(k,6)*55+'ms');c.classList.add('pop')});
  setTimeout(()=>{for(const c of cs)c.classList.remove('pop');busy=false;tally();settled()},Math.min(cs.length,7)*55+520);
 }
-$('next').onclick=()=>{if(leaving)return;glare();snd.key('open');if(lz&&index===lastDS){leave(toDuel,false);return}const to=(index+1)%shown();leave(()=>open(to))};
+$('next').onclick=()=>{if(leaving)return;glare();snd.key('open');if(titled){begin();return}if(lz&&index===lastDS){leave(toDuel,false);return}const to=(index+1)%shown();leave(()=>open(to),true,1,140,newSet(to,index))};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
 // back one move: yours and black's answer to it (Marcos, 17 Dec). In a lesson too (Marcos, 20 Dec: "How to should be
 // able to go back"): the frame the move was played in comes back with it, its words and where its reset goes, and a
@@ -1446,7 +1509,7 @@ $('undo').onclick=()=>{
  log.turn({n:count+1,undo:true,board:state});render();
 };
 // a change of language rewrites what is up now (lang.js)
-addEventListener('rq-lang',()=>{if(p)$('label').textContent=title(index);say();tally();if($('bar').classList.contains('open'))showResult()});
+addEventListener('rq-lang',()=>{if(p)$('label').textContent=title(index);say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
 paintWords();
 // in a lab, what goes wrong is shown on the screen, a line above the bar, so a phone's failure can be read off it
 // (Marcos, 20 Dec, on an iPhone: "Rulebook still doesn't open"): uncaught errors, refused promises and warnings
