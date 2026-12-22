@@ -27,6 +27,8 @@ if (kind !== "app") {
   html = html.replace('<html lang="en"', '<html lang="en" data-lab');   // Eva's key shows only in a lab (style.css)
   if (start) html = html.replace("<head>", `<head><script>window.RQ_START=${(+start - 1) | 0}</script>`);
   // eva04 (21 Dec) is the game with the board's frame in maple, to try it (scene3d's LIGHT_FRAME)
+  // eva01's bench (21 Dec): every set through Grandmaster open (game.js openTo)
+  if (kind === "eva01") html = html.replace("<head>", `<head><script>window.RQ_OPEN='Grandmaster'</script>`);
   if (kind === "eva04") html = html.replace("<head>", `<head><script>window.RQ_FRAME='light'</script>`);
 }
 fs.writeFileSync(path.join(out, "index.html"), html);

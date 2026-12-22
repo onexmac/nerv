@@ -2,19 +2,20 @@
 // too), solved backwards: how many moves white needs to win against black's best defence, or -1 when it can't force it.
 // Every puzzle must be a forced win from its start (Marcos, 17 Dec: "the puzzle should be independent from black
 // logic"), and black defends from this same table (engine.js useTable).
-import {moves,apply,solved,isSentry} from './engine.js';
+import {moves,apply,solved,isSentry,kingChecked} from './engine.js';
 const put=(b,i,t)=>b.slice(0,i)+t+b.slice(i+1);
 const wallT=t=>t==='#'||t==='_';
 const HORSE=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],CROSS=[[1,0],[-1,0],[0,1],[0,-1]];
-// every black answer to a position: stay, a step, a capture (the hero's too)
+// every black answer to a position: stay, a step, a capture (the hero's too). With the crimson king (engine.js) as in
+// chess: no standing still, and nothing that leaves him attacked
 export function blackAnswers(b,p){
-  const W=p.n,H=p.rows||p.n,out=[b];
+  const W=p.n,H=p.rows||p.n,out=p.king?[]:[b];
   for(let f=0;f<b.length;f++){const t=b[f];if(!isSentry(t))continue;const x=f%W,y=(f/W)|0;
     const dirs=t==='n'?HORSE:t==='b'?DIAG:t==='r'?CROSS:[...CROSS,...DIAG];
     for(const [dx,dy] of dirs)for(let k=1;k<(t==='n'||t==='k'?2:Math.max(W,H));k++){const a=x+k*dx,c=y+k*dy;if(a<0||a>=W||c<0||c>=H)break;const i=c*W+a,u=b[i];
       if(wallT(u))break;if(u==='.'){out.push(put(put(b,i,t),f,'.'));continue}
       if(!isSentry(u))out.push(put(put(b,i,t),f,'.'));break}}
-  return out;
+  return p.king?out.filter(nb=>!kingChecked(nb,p)):out;
 }
 export function forced(start,p,MAX=3e6){
   const id=new Map([[start,0]]),nodes=[start],succ=[];

@@ -8,7 +8,8 @@
 // ledge is white's side); on the hand-off the view turns to the other player's side, every piece turning about its own
 // foot to stand toward them, and the bar goes out at one end and comes in, upside down, at the other.
 // The rules: tall-rules.js. The pieces are the game's sprites on the tall render (scene3d's 3D pieces come next).
-import {W, H, initial, legal, play, result, white, black, kingOf, reach} from './tall-rules.js';
+import {W, H, initial, legal, play, result, white, black, kingOf, reach, sq} from './tall-rules.js';
+import * as rec from './chesslog.js';
 import tall from './tall/tall.js';
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
@@ -43,15 +44,16 @@ for (let i = 0; i < W * H; i++) {
 boardEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`; boardEl.style.gridTemplateRows = `repeat(${H},minmax(0,1fr))`;
 
 // ---------- the game ----------
-let S, ids, els, nextId, sel, moved, mover, started, ready, paused, over, busy, clocks, base = 5, inc = 3, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null, mateT = [];
+let S, ids, els, nextId, sel, moved, mover, started, ready, paused, over, busy, clocks, base = 5, inc = 3, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null, mateT = [], offer = null, handT = 0, movedT = 0;
 function fresh() {
   S = initial(); ids = Array(W * H).fill(0); els = new Map(); nextId = 1; men.textContent = '';
   if (window.RQ_DUEL) S = {...S, b: window.RQ_DUEL, seen: {[window.RQ_DUEL + 'w']: 1}};   // a test's position
   for (const x of mateT) clearTimeout(x); mateT = []; for (const c of cells) c.classList.remove('threatened', 'grow', 'watcher');
-  sel = -1; moved = false; mover = 'w'; started = false; ready = false; paused = false; over = null; busy = false; asking = false; promo = null;
+  sel = -1; moved = false; mover = 'w'; started = false; ready = false; paused = false; over = null; busy = false; asking = false; promo = null; offer = null;
   clocks = {w: base * 60e3, b: base * 60e3};
+  rec.begin(S.b, null);
   [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
-  duel.classList.remove('paused', 'ended'); for (const b of Object.values(bars)) b.classList.remove('times', 'ask', 'end', 'nudge', 'picking');
+  duel.classList.remove('paused', 'ended'); for (const b of Object.values(bars)) b.classList.remove('times', 'ask', 'end', 'draw', 'nudge', 'picking');
   // the game comes in with white's clock already the picker (Marcos, 20 Dec: "Clock starts with the picker open, not on tap")
   for (const x of bars.w.querySelectorAll('.d-pk [data-m]')) x.setAttribute('aria-pressed', 'false');
   bars.w.classList.add('picking');
@@ -117,6 +119,12 @@ function up(e) {
 }
 boardEl.addEventListener('pointerup', up); boardEl.addEventListener('pointercancel', up);
 boardEl.addEventListener('contextmenu', e => e.preventDefault());
+// every touch in a game goes to its record (chesslog.js): where, on what, whose turn and how far the board had turned
+{const what = e => {const x = e.target.closest?.('[data-act],.d-clock,.d-pause,.d-menu,.d-pick,[data-m],.cell'); if (!x) return 'other';
+   return x.dataset.act || (x.classList.contains('cell') ? 'square' : x.classList.contains('d-pick') ? 'pick:' + x.dataset.p : x.dataset.m ? 'time:' + x.dataset.m : x.className.split(' ')[0].replace('d-', ''))};
+ const log = kind => e => {if (lz || !rec.on() || duel.hidden) return; const c = kind === 'd' ? e.target.closest?.('.cell') : null;
+   rec.tap(kind, e.clientX, e.clientY, what(e), c && boardEl.contains(c) ? sq(+c.dataset.i) : kind === 'u' ? (i => i < 0 ? '' : sq(i))(cellAt(e.clientX, e.clientY)) : '', mover, view)};
+ duel.addEventListener('pointerdown', log('d'), true); duel.addEventListener('pointerup', log('u'), true)}
 
 // a move: a pawn reaching its last rank asks first which of its side's lost pieces it becomes
 function go(ms, carried = false) {
@@ -133,8 +141,10 @@ function go(ms, carried = false) {
   commit(m);
 }
 function commit(m) {
-  const el = els.get(ids[m.from]), took = ids[m.to];
+  const el = els.get(ids[m.from]), took = ids[m.to], piece = S.b[m.from];
   S = play(S, m);
+  if (!lz) {movedT = performance.now(); rec.move({ply: S.ply, side: mover, piece, from: sq(m.from), to: sq(m.to), took: S.took || undefined, promo: m.promo || undefined,
+    kinged: S.kinged.length ? S.kinged.map(sq) : undefined, think: Math.round(movedT - handT), clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}, board: S.b})}
   if (took) {const v = els.get(took); els.delete(took); v.classList.add('eaten'); setTimeout(() => v.remove(), 420); snd.kick?.(.05)}
   ids[m.to] = ids[m.from]; ids[m.from] = 0;
   el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); place(el, m.to);
@@ -147,6 +157,7 @@ function commit(m) {
   clearTimeout(nudgeT); nudgeT = setTimeout(() => nudge(true), 2000);   // moved, and the clock not tapped: it flashes
   paintClocks(true);
   const r = result(S); if (r) setTimeout(() => end(r), m.promo || S.kinged.length ? 1500 : 420);
+  else if (started) turnTo(mover === 'w' ? 'b' : 'w', true);
 }
 function crown(el, p, delay = 0) {
   if (!el) return;
@@ -270,21 +281,31 @@ for (const [side, bar] of Object.entries(bars)) {
       }
       if (!ready) {flash('w'); haptic([8, 60, 8]); snd.key('nope'); return}
       picking(bars.w, false);
-      started = true; mover = 'w'; lastTick = performance.now(); haptic(12); snd.clock(); paintClocks(true); return;
+      started = true; mover = 'w'; lastTick = handT = performance.now(); haptic(12); snd.clock(); paintClocks(true);
+      rec.clock({min: base, inc}); rec.event('start', {clock: {min: base, inc}}); return;
     }
     if (paused && !over && !asking) {pause(false); return}   // either clock takes the game off pause
     if (side !== mover || over || busy || promo || asking) return;
     if (!moved) {clock.classList.remove('nope'); void clock.offsetWidth; clock.classList.add('nope'); haptic([8, 60, 8]); snd.key('nope'); return}
     clearTimeout(nudgeT); nudge(false); haptic(12); snd.clock();
-    clocks[mover] += inc * 1000; moved = false; mover = mover === 'w' ? 'b' : 'w'; lastTick = performance.now();
+    const turned = view, gone = performance.now() - movedT;
+    clocks[mover] += inc * 1000; moved = false; mover = mover === 'w' ? 'b' : 'w'; lastTick = handT = performance.now();
+    rec.event('clock', {side: side, after: Math.round(gone), view: +turned.toFixed(2)});
     turnTo(mover); paintClocks(true);
+    // four moves each without a capture or a pawn move: the two players are asked if it's a draw, and again every four
+    // after that (Marcos, 22 Dec: a king and a knight against a red queen, "nobody wanted to give in, after the 4th move
+    // offer a draw to the players above the clock")
+    if (S.quiet && S.quiet % 8 === 0) offerDraw(true);
   });
   // either side may pause the game or ask to leave it, whoever's move it is (Marcos, 20 Dec: "Either side should be
   // able to pause and to tap the leave game")
   bar.querySelector('.d-pause').addEventListener('click', () => {if (!started || over || asking) return; pause(!paused)});
   bar.querySelector('.d-menu').addEventListener('click', () => {
     if (lz) {leave(); return}   // a lesson is left straight away, back to its tile
-    if (busy || over) return;
+    // a game that has ended: the key goes back to the box, and the next game starts fresh (Marcos, 22 Dec: "When the
+    // game finishes the menu button should send me back to main, and restart the game")
+    if (over && !busy) {leave(); return}
+    if (busy || over || offer) return;
     const other = bars[side === 'w' ? 'b' : 'w'];
     if (other.classList.contains('ask')) ask(other, false);
     ask(bar, !bar.classList.contains('ask'));
@@ -292,18 +313,48 @@ for (const [side, bar] of Object.entries(bars)) {
   bar.addEventListener('click', e => {
     const a = e.target.closest('[data-act]')?.dataset.act; if (!a) return;
     if (a === 'stay') ask(bar, false);
+    else if (a === 'play' && offer) {rec.event('draw-declined', {side}); offerDraw(false)}
+    else if (a === 'draw' && offer) agree(side);
     else if (a === 'leave' || a === 'box') leave();
     else if (a === 'again') again();
   });
 }
+// the game pauses by itself when the page is put away or loses the phone's attention (Marcos, 22 Dec: "If the player gets
+// a message and the turn is on the upper player pause the game. If they leave the app the game pauses as well"): the
+// app left, the screen locked, a message opened, Notification or Control Centre pulled down. A banner that only
+// arrives over the page tells the page nothing, so that one can't pause it. Either clock takes it off pause, as ever
+{const away = why => {if (!lz && started && !over && !paused && !duel.hidden) pause(true, why)};
+ document.addEventListener('visibilitychange', () => {if (document.visibilityState === 'hidden') away('hidden')});
+ addEventListener('pagehide', () => away('hidden')); addEventListener('blur', () => away('blur'))}
 // the bar grows up into what it holds (the times, the question, the result), a touch past its height and back, and
 // shrinks back into the row; one element changing
-function grow(bar, kind, on) {
-  for (const k of ['times', 'ask', 'end']) bar.classList.toggle(k, on && k === kind);
+function grow(bar, kind, on, quiet = false) {
+  for (const k of ['times', 'ask', 'end', 'draw']) bar.classList.toggle(k, on && k === kind);
   if (on) bar.dataset.kind = kind;   // what it holds stays while it shrinks back
   const in_ = bar.querySelector('.d-grow'), part = bar.querySelector('.d-' + kind);
   in_.style.height = on ? part.offsetHeight + 'px' : '0px';
-  snd.key(on ? 'open' : 'close'); haptic(6);
+  if (!quiet) {snd.key(on ? 'open' : 'close'); haptic(6)}
+}
+// the draw offer: the same card rises from both clocks at once, the clocks stop, and it is a draw when both players have
+// tapped Draw; Play on from either folds both and the game goes on
+function offerDraw(on) {
+  const both = Object.values(bars);
+  if (on) {
+    offer = {w: false, b: false}; asking = true; duel.classList.add('paused');
+    both.forEach((b, k) => {const c = b.querySelector('.d-draw'); c.querySelector('[data-act="draw"]').setAttribute('aria-pressed', 'false');
+      const s = c.querySelector('small'); s.dataset.t = 'Four moves each, no capture, no pawn move'; s.textContent = t(s.dataset.t); grow(b, 'draw', true, k > 0)});
+    rec.event('draw-offered', {quiet: S.quiet});
+  } else {
+    offer = null; asking = false; lastTick = performance.now(); duel.classList.toggle('paused', paused);
+    both.forEach((b, k) => {if (b.classList.contains('draw')) grow(b, 'draw', false, k > 0)});
+  }
+}
+function agree(side) {
+  if (!offer || offer[side]) return;
+  offer[side] = true; haptic(8); snd.key('on'); rec.event('draw-agreed', {side});
+  const c = bars[side].querySelector('.d-draw'), s = c.querySelector('small');
+  c.querySelector('[data-act="draw"]').setAttribute('aria-pressed', 'true'); s.dataset.t = 'Waiting for the other player'; s.textContent = t(s.dataset.t);
+  if (offer.w && offer.b) {offerDraw(false); setTimeout(() => end({draw: true, why: 'agreed'}), 420)}
 }
 // the clock's face turns into the three times and back (one element: its time folds away, the times unfold in its place)
 function picking(bar, on) {
@@ -316,12 +367,12 @@ function ask(bar, on) {
   if (on) {wasPaused = paused; asking = true} else {asking = false; lastTick = performance.now()}
   grow(bar, 'ask', on); duel.classList.toggle('paused', on || paused);
 }
-function pause(on) {paused = on; lastTick = performance.now(); duel.classList.toggle('paused', on); haptic(8); snd.key(on ? 'off' : 'on'); paintClocks(true)}
+function pause(on, why) {if (!lz) rec.event('pause', {on, why}); paused = on; lastTick = performance.now(); duel.classList.toggle('paused', on); haptic(8); snd.key(on ? 'off' : 'on'); paintClocks(true)}
 function end(r) {
-  if (over) return; over = r; clearTimeout(nudgeT); nudge(false); sel = -1; marks();
+  if (over) return; over = r; if (!lz) rec.end({...r, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}}); clearTimeout(nudgeT); nudge(false); sel = -1; marks();
   const bar = bars[mover], why = {queen: tt('No red queen and no pawn left', 'Sin reina roja ni peones'), two: t('Two against one'), time: t('On time'),
     repeat: t('The same position three times'), fifty: t('Fifty moves without a capture or a pawn move'), stale: t('No legal move'),
-    mate: tt('Checkmate', 'Jaque mate')}[r.why];
+    mate: tt('Checkmate', 'Jaque mate'), agreed: t('By agreement')}[r.why];
   bar.querySelector('.d-end-t').textContent = r.draw ? t('Draw') : r.win === 'w' ? t('White wins') : t('Black wins');
   bar.querySelector('.d-end-w').textContent = why;
   duel.classList.add('ended'); paintClocks(true);
@@ -400,19 +451,35 @@ function again() {
 const under = (w, z) => {const d = w * Math.sqrt(1 - z * z); return t => 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t))};
 const crit = w => t => 1 - (1 + w * t) * Math.exp(-w * t);
 const sstep = (a, b, x) => {x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x)};
-let turning = 0;
-function turnTo(side) {
+let turning = 0, turnGoal = 0;
+function turnTo(side, early = false) {
   // a plain turn, no bounce at its end (Marcos, 20 Dec: "Don't bounce the board just 3d turn it"), and both bars stay
-  // where they are, each at its player's end (Marcos: "both footers fit on red chess so keep them both")
-  const from = view, to = side === 'w' ? 0 : 1, T = .95, spring = s => {const u = Math.min(1, s / T); return u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2}, id = ++turning;
+  // where they are, each at its player's end (Marcos: "both footers fit on red chess so keep them both").
+  // In a game it starts as the move is made, not at the clock (Marcos, 22 Dec: "As soon as the player makes a move on
+  // red chess start moving the board away to the other perspective, I want it to happen slower, that'll buy us some
+  // time so we can time it slower, ease in"; then "Let's try 3 seconds"): 3 s, setting off slowly; the clock then finds it on its way
+  const to = side === 'w' ? 0 : 1;
+  if (turnGoal === to && (duel.classList.contains('flipping') || view === to)) return;
+  const from = view, T = early ? 3 : .95, id = ++turning; turnGoal = to;
+  const spring = early
+    // setting off slowly, a cubic ease in to the middle of the turn at 60% of its time, then a quadratic ease out, the
+    // two meeting at the same speed so the turn never kinks
+    ? s => {const u = Math.min(1, s / T); return u < .6 ? .5 * (u / .6) ** 3 : .5 + .5 * (1 - (1 - (u - .6) / .4) ** 2)}
+    : s => {const u = Math.min(1, s / T); return u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2};
   duel.classList.add('flipping');
   if (reduce.matches) {view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping'); return}
   let t0 = null, stacked = false;
   const step = now => {
-    if (id !== turning) return; t0 ??= now; const s = (now - t0) / 1000, k = spring(s), v = from + (to - from) * k, mid = sstep(0, .45, s) * (1 - sstep(.45, .9, s));
+    if (id !== turning) return; t0 ??= now; const s = (now - t0) / 1000, k = spring(s), v = from + (to - from) * k, mid = sstep(0, .5, k) * (1 - sstep(.5, 1, k));
     view = v; setTurn(v, 1 - .55 * mid, 1 - .05 * mid, mid);
     if (!stacked && Math.abs(v - from) > .5) {stacked = true; restack(); duel.classList.toggle('far', to === 1)}
-    if (s < T) requestAnimationFrame(step); else {view = to; setTurn(to, 1, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping')}
+    if (s < T) requestAnimationFrame(step); else {
+      view = to; setTurn(to, 1, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping');
+      // when the board came to rest, from the move and from the clock tap (negative: it had settled before the tap), to
+      // time the turn against how long players take to tap (Marcos, 22 Dec: "how long does it take to settle after a
+      // player usually taps the clock")
+      if (early && !lz) {const at = performance.now(); rec.event('settled', {move: Math.round(at - movedT), clock: handT > movedT ? Math.round(at - handT) : null})}
+    }
   };
   requestAnimationFrame(step);
 }
@@ -471,7 +538,9 @@ document.addEventListener('rq-duel', async e => {
 async function leave() {
   if (busy && !lz?.done) return; busy = true;
   const was = lz; if (was) {clearTimeout(lz.noT); tile = document.querySelector(`#box .tile[data-dl="${was.n}"]`) || tile}
-  for (const b of Object.values(bars)) {if (b.classList.contains('ask') || b.classList.contains('end')) grow(b, b.classList.contains('ask') ? 'ask' : 'end', false); b.classList.add('away')}
+  if (!was && rec.on()) rec.end({left: true, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}});
+  offer = null;
+  for (const b of Object.values(bars)) {const k = ['ask', 'end', 'draw'].find(k => b.classList.contains(k)); if (k) grow(b, k, false); b.classList.add('away')}
   duel.classList.remove('live', 'paused'); snd.fly();
   if (view > .01) {turnTo('w'); bars.w.classList.add('away'); await new Promise(r => setTimeout(r, 700))}
   // the box under it, at the tile
@@ -519,6 +588,7 @@ function advance(ctx = {selected: -1}) {
 }
 function lessonStart(n, anew = false) {
   const d = duels[n]; tile = document.querySelector(`#box .tile[data-dl="${n}"]`) || tile;
+  if (rec.on()) rec.end({left: 'lesson'});
   lz = {n, d, k: 0, used: 0, done: false, num: tile.dataset.n || String(n + 1).padStart(2, '0'), of: tile.dataset.of || '', last: n === duels.length - 1};
   S = {...initial(), b: d.start, eaten: {...d.eaten}, side: 'w', seen: {}};
   const old = [...els.values()];

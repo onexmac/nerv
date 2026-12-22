@@ -90,6 +90,12 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **1.8.7** The book's printing errors are drawn into the board as ink: never a filter laid over the page, which the
   turning page's picture leaves out, so the errors arrived after the turn. Errors, never stains or smears. Never name an
   SVG part `ink`: the box's stylesheet masks every `.ink` away.
+- **2.5.9** A page turn never waits for its page to be painted: the pages a turn needs (this one, the next, the one
+  before) are painted ahead, even mid-turn. Never paint a page only once the turn has started.
+- **2.7.0** At its core Red Queen is chess: rules can be added, never broken. The crimson king is never taken, never
+  steps onto a watched square, and must move when he can; a king hunt is won by checkmate, and a stalemate is a draw, so
+  the puzzle is lost. A change to the rules re-solves every puzzle that leaned on the old ones and regrows the ones that
+  no longer stand, with their difficulty measured again.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -97,6 +103,93 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 2.7.0 · 2026-12-21 19:30
+
+**Claude:** The crimson king has read the rulebook. He is a chess king now: never taken, never stepping where you watch,
+and never sitting still when he can move. A king hunt is won the chess way, by checkmate, and a stalemate is a draw, so
+the puzzle is lost. All thirteen king hunts were regrown for him, and the box's two lessons about him teach the mate.
+He would like it noted that he was never edible in the first place.
+
+- Marcos, 21 Dec: "Grand master is not respecting the checkmated king impossible to complete, I tried the first one. Or
+  am I missing something?"; "On the king hunt puzzles. We need to rethink them, checkmating the king makes you win. None
+  of those work. We need to redesign them."; "At its core, red queen is a chess game. We can add to the rules but not
+  break them."; "Did you redo the king hunt puzzles. I'm almost sure many of your puzzles will break under the new fix.
+  Also their difficulty will change now."
+  - Cause: the king hunts ran on a rule of our own: the crimson king could be taken, could stay put, could step onto a
+    watched square, and losing your last pawn or red queen lost at once. So the king took a covered queen, and no mate
+    ever counted. Under chess rules two of the thirteen had no win left and the rest got much shorter.
+  - Don't: invent a rule that breaks chess. Add to it (the pocket, the red square, the blocks, black passing where there
+    is no king), never against it.
+- The king: white never takes him, he never moves onto a square white watches, he must move when he can, and he never
+  stays in check. Mate (check and no way out) wins; stalemate (no move and no check) ends the puzzle as a draw, lost,
+  with "Stalemate · a draw".
+- In a king hunt a check is shown before black answers it (his line runs red), and the mate the way the How to lessons
+  show it: the line that checks, each square round him tried and closed, then he falls, and the result.
+- The 13 king hunts (University 048, 059, 060; Grandmaster 181, 196, 200; Capablanca 213 to 216 and 220; Bobby Fischer
+  272, 273) were regrown under these rules and placed easiest first, harder by set: each is a forced mate against
+  black's best defence (10 to 18 plies), none starts with the king in check, and each was played through to mate in the
+  app. Bobby's two still give the queen away.
+- How to Red Queen: "The crimson king" and "Now" taught taking him; now the first is mate with the queen beside him,
+  guarded by the pawn, and the second a mate in one that leaves him no square.
+- The solver no longer counts a move that stalemates black as a win.
+
+## 2.6.5 · 2026-12-21 19:30
+
+**Claude:** Red Chess pauses itself when you look away. Leave the app, or let the phone take focus, and the clocks stop
+until a clock is tapped again. And after a game ends, the menu key takes you back to the box, and the next game starts
+fresh. No more clocks ticking in an empty room.
+
+- Marcos, 21 Dec: "When the game finishes the menu button should send me back to main, and restart the game. If the
+  player gets a message and the turn is on the upper player pause the game. If they leave the app the game pauses as
+  well."
+- The page can't tell a notification banner apart from the phone simply being held: it pauses on what it can see, the
+  app put away or the page losing focus (a call, the control centre, another app).
+
+## 2.6.4 · 2026-12-21 19:30
+
+**Claude:** Every Red Chess game played on magi0s is now kept: each move with its clocks and thinking time, each touch
+on the board, each clock tap, every pause, draw offer and result, and how long the board took to settle after the move.
+Great games can be replayed, and the way people really play can be read. The board has been told it is being watched
+and is taking it well.
+
+- Marcos, 21 Dec: "Yes. Just in chess, I want all games recorded (that way we can replay great games and also gather
+  data on how real players play besides the bug we can find)."; "I need to be able how long does it take to settle
+  after a player usually taps the clock."; "Eva01 no, recorded games come only from magi0s"
+- Games go to the portal's own database, under `/kit/red-queen/games` (unlisted, kept a year), only from the app at
+  magi0s: the labs record nothing. Each game is sent as it goes and once more when it ends or the app is put away.
+- Each turn records when the board settled: from the move, and from the clock tap.
+
+## 2.6.2 · 2026-12-21 19:30
+
+**Claude:** A draw can be agreed. After four moves each with no capture and no pawn move, a card rises above both clocks
+offering a draw; both players have to say yes, and either can play on. The king and his knight can finally stop circling
+the red queen.
+
+- Marcos, 21 Dec: "Alas i found a way to stalemate, there was a king and a knight against a queen, nobody wanted to have
+  in, after the 4th move offer a draw to the players above the clock (with the raised card thing you had."
+- The clocks stop while the card is up. One yes shows "Waiting for the other player"; both end the game "Draw · By
+  agreement". The offer comes again every four quiet moves each.
+
+## 2.6.0 · 2026-12-21 19:30
+
+**Claude:** Red Chess turns the board as the move is made, not when the clock is tapped: it eases in slowly and takes
+three seconds to reach the other player, so by the time the clock is tapped it is mostly there. The board has learned
+patience.
+
+- Marcos, 21 Dec: "As soon as the player makes a move on red chess start moving the board away to the other
+  perspective, I want it to happen slower, that'll buy us some time so we can time it slower, ease in"; "Let's try 3
+  seconds and see how it looks"
+- A clock tap before the turn ends lets it finish.
+
+## 2.5.9 · 2026-12-21 19:30
+
+**Claude:** The rulebook no longer flickers when its pages are turned quickly: the page you're on, the next and the one
+before are painted ahead, even in the middle of a turn. Speed readers welcome.
+
+- Marcos, 21 Dec: "There's a flicker when passing pages fast on the rulebook"
+  - Cause: a page was painted only once a turn had settled, so a quick second turn found it blank and faded it up.
+  - Don't: wait for a turn to finish before painting what the next one needs.
 
 ## 2.5.8 · 2026-12-21 16:59
 

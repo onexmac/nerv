@@ -1,4 +1,4 @@
-import {moves as rqMoves,apply as rqApply,solved as rqSolved,reply,stuck as rqStuck,lost as rqLost,attacked,attackLines as rqLines,square,turn,rise} from './engine.js';
+import {moves as rqMoves,apply as rqApply,solved as rqSolved,reply,stuck as rqStuck,lost as rqLost,attacked,attackLines as rqLines,square,turn,rise,kingChecked,stalemated} from './engine.js';
 import * as C from './chess.js';
 import * as log from './log.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
@@ -56,7 +56,10 @@ const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
 // a puzzle opens once the one before it is solved (Marcos, 19 Dec: "Puzzles remain locked until the previous one gets
 // unlocked"). The labs show the locks and open them all the same, so any puzzle can be tried there
 // The lessons are never shut, and puzzle 001 always opens
-const locked=i=>i>L&&!saved.best[sk(i-1)];
+// eva01's bench (Marcos, 21 Dec: "Unlock grandmaster in eva01"): every set up to the one it names (RQ_OPEN, set only by
+// the lab's build) is open and shown, to be played in any order; the app never sets it
+const openTo=(()=>{const c=window.RQ_OPEN&&chapters?.findIndex(c=>c.name===window.RQ_OPEN);return c>=0?puzzles.findLastIndex(q=>q.chapter===c):-1})();
+const locked=i=>i>L&&i>openTo&&!saved.best[sk(i-1)];
 const lab=()=>document.documentElement.hasAttribute('data-lab');
 // the masters' sets after it open one after another (Marcos, 20 Dec: "Capablanca, Kasparov, Magnus, Bobby. In this
 // order, Bobby is last"): each secret chapter shows once every puzzle before it has three stars
@@ -436,7 +439,9 @@ function settled(){
 // king before black answers; a mate then has the king try each square round him: he leans toward it, it turns red and
 // the piece that watches it leans toward it too; back on his square he tips over, as a king laid down. checkShow returns
 // the ms its line takes.
-function checkShow(b0){rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(b0,p,'b'))t=runLine(b0,l,t);return t}
+// a king hunt's board read as chess.js reads one: the pawn as the piece it moves as, the red queen as a queen
+const cv=b=>p.king&&!p.chess?b.replace(/\*/g,p.hero||'P').replace(/@/g,'Q'):b;
+function checkShow(b0){rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(cv(b0),p,'b'))t=runLine(b0,l,t);return t}
 let fallen={state:null,i:-1,dir:0};
 // A piece laid down falls as a piece does (Marcos, 21 Dec: "King is not falling as it should be, put it with physics the
 // bottom part should make the angle different when it lays flat"): scene3d tips it over the edge of its foot and lets it
@@ -470,12 +475,12 @@ function mateShow(done){
  const b0=state,K=b0.indexOf('k');if(K<0){done();return}
  let t=checkShow(b0);
  const at=(ms,f)=>warned.timers.push(setTimeout(()=>{if(state===b0)f()},ms));
- if(!reduce.matches)for(const e of C.escapes(b0,p,'b')){
+ if(!reduce.matches)for(const e of C.escapes(cv(b0),p,'b')){
   at(t,()=>lean(K,e.to,'try'));
   at(t+200,()=>{mark(b0,e.to,'grow',0);for(const g of e.by)lean(g,e.to,'hint')});
   t+=640;
  }
- at(t+(reduce.matches?0:120),()=>{const by=C.checkLines(b0,p,'b')[0]?.from??-1;fallen={state:b0,i:K,dir:topple(K,by)};snd.resign()});
+ at(t+(reduce.matches?0:120),()=>{const by=C.checkLines(cv(b0),p,'b')[0]?.from??-1;fallen={state:b0,i:K,dir:topple(K,by)};snd.resign()});
  at(t+(reduce.matches?0:1250),done);
 }
 // the pawn that reaches the far edge floats up, spins faster and faster, tilted like a top, into a blur, and comes out of
@@ -558,8 +563,10 @@ function attempt(from,to){
   log.turn({n:count,you:yours,board:state});
   log.end('won',{stars:st,moves:count,taken:took,lost:gave,par:p.par,best:{take:p.take,lose:p.lose}});
   // a mate in How to chess is shown first (mateShow), the card saying what it is; then the red
-  if(p.chess){busy=true;clearTimeout(lz.noT);sayIt(tt('Check, and every square round the king is watched: checkmate.','Jaque, y todas las casillas alrededor del rey están vigiladas: jaque mate.'));
-   setTimeout(()=>mateShow(()=>{busy=false;say();render();celebrate(true);resultTimer=setTimeout(showResult,reduce.matches?0:1900)}),0)}
+  // and a king hunt's mate the same way (Marcos, 22 Dec: "checkmating the king makes you win"): his line runs red, he
+  // tries each square round him, and he is laid down
+  if(p.chess||p.king){busy=true;if(lz){clearTimeout(lz.noT);sayIt(tt('Check, and every square round the king is watched: checkmate.','Jaque, y todas las casillas alrededor del rey están vigiladas: jaque mate.'))}
+   setTimeout(()=>mateShow(()=>{busy=false;if(lz)say();render();celebrate(true);resultTimer=setTimeout(showResult,reduce.matches?0:1900)}),0)}
   else{
   // the card rises once the queen has settled on the red square
   celebrate();
@@ -589,7 +596,11 @@ function attempt(from,to){
    if(!p.frames.slice(lz.k).some(f=>f.black)&&dead(false))return;
    const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
    log.turn({n:count,you:yours,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
-   if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:wait?120:crowned?PROMOTE+320:330)}else if(wait){busy=false;render();deadEnd()}};
+   // a king hunt: a check is shown before black gets out of it; a stalemate is a draw, and the puzzle is lost
+   const chk=p.king&&go&&kingChecked(state,p)?checkShow(state)+(reduce.matches?0:200):0;
+   if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:chk||(wait?120:crowned?PROMOTE+320:330))}
+   else if(stalemated(state,p)){busy=false;render();evaText=tt('Stalemate · a draw','Ahogado · tablas');deadEnd()}
+   else if(wait){busy=false;render();deadEnd()}};
   const wait=!ready();
   // the blocks due at this move come up first, kicking what stands on them; then black answers
   const up=rise(state,p,count);

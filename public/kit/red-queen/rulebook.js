@@ -324,15 +324,19 @@ function snapOf(j) {
   if (!paintLeaf(leaves[j].firstChild, scratch, curl.dpr, grain)) return null;
   return curl.load(key, scratch, 3) ? key : null;
 }
-// once a leaf comes to rest: it and the one before are painted in idle moments, so a turn's first frame costs nothing
+// the pictures a turn needs are painted in idle moments ahead of it, so a turn's first frame costs nothing: this leaf
+// (a turn forward peels it), the next (the turn after that peels it) and the one before (a turn back brings it over),
+// at once, even while a sheet is still turning. Turning fast (Marcos, 22 Dec: "There's a
+// flicker when passing pages fast on the rulebook") the next leaf's picture had never been made: only this leaf and the
+// one before were, 160 ms after a turn landed, so every other quick turn found no picture and the page changed with a
+// fade up from blank. Don't paint only at rest: a reader passing pages never rests
 function queueSnap() {
   clearTimeout(snapT);
-  snapT = setTimeout(() => {
-    if (!open || flip || !curlOn()) return;
-    const idle = window.requestIdleCallback?.bind(window) ?? (f => setTimeout(f, 0));
-    const one = j => {if (j < 0 || flip) return; if (!snapOf(j)) ready(leaves[j].firstChild).then(() => !flip && snapOf(j))};
-    idle(() => {one(page); idle(() => one(page - 1))});
-  }, 160);
+  if (!open || !curlOn()) return;
+  const idle = window.requestIdleCallback?.bind(window) ?? (f => setTimeout(f, 0));
+  const one = j => {if (j < 0 || j >= LEAVES.length || !open) return; if (!snapOf(j)) ready(leaves[j].firstChild).then(() => open && snapOf(j))};
+  const at = page;
+  idle(() => {one(at); idle(() => {one(at + 1); idle(() => one(at - 1), {timeout: 160})}, {timeout: 120})}, {timeout: 120});
 }
 const flipS = new Spring(0, u => {
   const f = flip; if (!f || !curl || !paper) return;
@@ -351,12 +355,13 @@ function startFlip(to) {
   finishFlip();
   if (to < 0 || to >= LEAVES.length || to === page) return '';
   const from = page, dir = to > page ? 1 : -1, key = curlOn() ? snapOf(dir > 0 ? page : to) : null;
+  if (window.__rqTrace) (window.__rbTurns ??= []).push([performance.now() | 0, from, to, key ? 'flip' : 'slid']);   // a test's trace
   if (!key) {page = to; show(to); plainChange(dir); return 'slid'}
   paper = paperOf(); flip = {dir, from, to, key};
   curl.canvas.classList.add('on');
   // the sheet goes down and the leaf beneath it changes in the same frame
   flipS.jump(dir > 0 ? 0 : 1);
-  if (dir > 0) {page = to; show(to)}
+  if (dir > 0) {page = to; show(to); queueSnap()}
   return 'flip';
 }
 function landFlip(f) {

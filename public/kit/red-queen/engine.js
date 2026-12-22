@@ -1,13 +1,33 @@
 import {think,diff} from './black.js';
+import {blackAnswers} from './forced.js';
 export const names={P:'Pawn',R:'Rook',B:'Bishop',N:'Knight',K:'King',Q:'Queen'};
 export const isWall=t=>t==='#'||t==='_';
 export const isSentry=piece=>piece==='n'||piece==='b'||piece==='r'||piece==='q'||piece==='k';
 // The crimson king (Marcos, 20 Dec: "add on some grandmaster a red crimson dark king and wherever he is the red square
-// is"): black's king steps one square any way and takes as he steps. The red square is under him and goes where he goes.
-// Any of your pieces may take him, and whichever does turns red on his square, the win (Marcos, 20 Dec: "any piece that
-// takes the king becomes red on the spot of the king under this puzzle mode. So the queen can sacrifice herself in this
-// one, you have to still have at least one pawn tho"): lose your last pawn (or the red queen it became) and it's lost.
+// is"): black's king, the red square under him, going where he goes. He is a chess king (Marcos, 22 Dec: "checkmating
+// the king makes you win ... At its core, red queen is a chess game. We can add to the rules but not break them"; before,
+// any piece of yours took him and turned red, and he took whatever stood next to him, a queen your knight covered
+// too): he steps one square any way, never onto a square of yours, and takes only what nothing of yours covers; no black
+// move may leave him attacked (a piece pinned to him stays); black must move, never stand still; checkmate wins, and a
+// stalemate, black with no move and not in check, is a draw: the puzzle is lost. He is never taken. What Red Queen adds
+// stays: lose your last pawn (or the red queen it became) and it's lost; you have no king, so you are never in check.
 export const goalOf=(b,p)=>p.king?b.indexOf('k'):p.goal;
+// whether any piece of yours attacks square sq (a piece of its own on it or not): the hero as the piece it moves as
+export function whiteHits(b,p,sq){
+  const n=W(p),h=H(p),x=sq%n,y=(sq/n)|0,typ=t=>t==='*'?p.hero:t==='@'?'Q':t;
+  for(const [dx,dy] of HORSE){const a=x+dx,c=y+dy;if(a>=0&&a<n&&c>=0&&c<h&&typ(b[c*n+a])==='N')return true}
+  const [fx,fy]=p.forward||[0,-1];
+  for(const s of [-1,1]){const a=fx?x-fx:x+s,c=fx?y+s:y-fy;if(a>=0&&a<n&&c>=0&&c<h&&typ(b[c*n+a])==='P')return true}
+  for(const [dx,dy] of ALL)for(let k=1;k<Math.max(n,h);k++){
+    const a=x+k*dx,c=y+k*dy;if(a<0||a>=n||c<0||c>=h)break;
+    const t=typ(b[c*n+a]);if(t==='.')continue;
+    if(t==='Q'||(dx&&dy?t==='B':t==='R')||(t==='K'&&k===1))return true;
+    break;
+  }
+  return false;
+}
+// the crimson king attacked (check), with the board as it stands
+export const kingChecked=(b,p)=>{const k=b.indexOf('k');return k>=0&&whiteHits(b,p,k)};
 const CROSS=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],ALL=[...CROSS,...DIAG],HORSE=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
 // The tray is n squares wide and rows deep (rows defaults to n). Under the 4×4 runs a ledge (Marcos, 16 Dec: the pawn and
 // the red square "start always away from below the 4x4"): '_' is ledge wood, no square at all, and nothing crosses it.
@@ -21,13 +41,13 @@ export function moves(b,p,from){
       const a=x+k*dx,c=y+k*dy,i=c*n+a;
       if(a<0||a>=n||c<0||c>=h)break;
       if(b[i]==='.'){out.push(i);continue}
-      if(type!=='P'&&isSentry(b[i]))out.push(i);   // white takes black too (Marcos, 16 Dec: "white should be able to capture")
+      if(type!=='P'&&isSentry(b[i])&&b[i]!=='k')out.push(i);   // the king is never taken   // white takes black too (Marcos, 16 Dec: "white should be able to capture")
       break;
     }
   }
   // the pawn takes as in chess: one square diagonally forward
   if(type==='P')for(const [dx,dy] of fw[0]?[[fw[0],1],[fw[0],-1]]:[[1,fw[1]],[-1,fw[1]]]){
-    const a=x+dx,c=y+dy;if(a>=0&&a<n&&c>=0&&c<h&&isSentry(b[c*n+a]))out.push(c*n+a);
+    const a=x+dx,c=y+dy;if(a>=0&&a<n&&c>=0&&c<h&&isSentry(b[c*n+a])&&b[c*n+a]!=='k')out.push(c*n+a);
   }
   // no shelter: the pawn moves as a chess pawn moves, into danger too, and so does every piece that guards it
   // (Marcos, 16 Dec: "If i move a piece and this will result on my pawn being eaten it should happen")
@@ -96,7 +116,9 @@ const put=(b,i,t)=>b.slice(0,i)+t+b.slice(i+1);
 export function apply(b,from,to,p){const t=b[to]==='k'||p?.hero==='P'&&b[from]==='*'&&isBackRank(to,p)?'@':b[from];const nb=put(put(b,to,t),from,'.');
   // castling: the rook comes over the king with him
   const c=t==='K'&&(p?.castle||[]).find(c=>c[0]===from&&c[1]===to);return c?put(put(nb,c[3],'R'),c[2],'.'):nb}
-export function solved(b,p){return p.king?!b.includes('k'):b[p.goal]===(p.hero==='P'?'@':'*')}
+export function solved(b,p){return p.king?kingChecked(b,p)&&!blackAnswers(b,p).length:b[p.goal]===(p.hero==='P'?'@':'*')}
+// a king hunt drawn: black to move with no move, not in check (a lost puzzle)
+export const stalemated=(b,p)=>!!p.king&&b.includes('k')&&!kingChecked(b,p)&&!blackAnswers(b,p).length;
 // Rising blocks (Marcos, 17 Dec: "a special square that has the block indented and it starts to glow from the cracks,
 // and in the next turn the block appears and kicks any piece that's there ... So those squares become disabled after
 // that turn ... And if the block corners the pawn or the queen the puzzle is over"): p.rise lists [square, move]; as
@@ -214,6 +236,8 @@ export function whiteSees(b,p,sq){
 }
 // a whole turn: your move, then black's answer
 export function step(b,from,to,p){const nb=apply(b,from,to,p);if(solved(nb,p))return nb;const r=reply(nb,p);return r?r.b:nb}
+// white to move with nothing to play; a stalemate is black's, checked after white's move (game.js), never here, where
+// it is white's turn and black having no move means nothing
 export function stuck(b,p){if(lost(b))return true;for(let f=0;f<b.length;f++){const t=b[f];if(t==='.'||wall(t)||isSentry(t))continue;if(moves(b,p,f).length)return false}return true}
 
 function lowerBound(b,p){
