@@ -227,7 +227,7 @@ let mats = null;
 // its grain shown as the photo's sheesham shows it (Marcos, 22 Dec: "Make the wood grain more visible ... see the
 // highlights the wood grain gives?"): the streaks' light and dark at full strength, and their relief catching the light
 // under the coat
-const DG = {calm: q('dcalm', 1.5), relief: q('drel', .7), gain: q('dgain', 1), hi: q('dhi', 1), lo: q('dlo', .8), h0: q('dh0', .3)};
+const DG = {calm: q('dcalm', 1.5), relief: q('drel', .7), gain: q('dgain', 1), hi: q('dhi', .6), lo: q('dlo', .6), h0: q('dh0', .4), flip: q('dflip', 3), sharp: q('dsharp', 3), lines: q('dlines', 2.5)};
 const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [.84, .66, .41], b: [.149, .045, .018], block: [.116, .035, .014], red: [.42, .045, .036]},
                dark: {frame: [.13, .041, .02], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.13, .041, .02], block: [.101, .032, .016], red: [.3, .03, .025]}};
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
@@ -343,7 +343,7 @@ function lacquer(m, kind, calm = 0, streak = false) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLw, vLn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvLw = (modelMatrix * vec4(transformed, 1.)).xyz; vLn = normalize(mat3(modelMatrix) * objectNormal);');
     const SQ = (kind === 'sq' ? '#define LQ_SQ\n' : '#define LQ_FRAME\n') + (calm ? `#define LQ_CALM ${calm.toFixed(2)}\n` : '')
-      + (streak ? `#define LQ_STREAK\n#define LQ_GAIN ${DG.gain.toFixed(3)}\n#define LQ_HA ${DG.hi.toFixed(3)}\n#define LQ_DA ${DG.lo.toFixed(3)}\n#define LQ_H0 ${DG.h0.toFixed(3)}\n` : '');
+      + (streak ? `#define LQ_STREAK\n#define LQ_GAIN ${DG.gain.toFixed(3)}\n#define LQ_HA ${DG.hi.toFixed(3)}\n#define LQ_DA ${DG.lo.toFixed(3)}\n#define LQ_H0 ${DG.h0.toFixed(3)}\n#define LQ_FLIP ${DG.flip.toFixed(2)}\n#define LQ_SHARP ${DG.sharp.toFixed(2)}\n#define LQ_LINES ${DG.lines.toFixed(2)}\n` : '');
     sh.fragmentShader = SQ + sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vLw, vLn; uniform vec4 field, edge; uniform vec4 mk[${MK}], mk2[${MK}]; uniform sampler2D carve;
       #ifdef LQ_STREAK
@@ -366,16 +366,23 @@ function lacquer(m, kind, calm = 0, streak = false) {
         #endif`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         #ifdef LQ_STREAK
-          // the dark wood as the photo's sheesham shows it (Marcos, 22 Dec: "I meant highlights see like a blonde"): its
-          // grain in three tones, not one brown made lighter and darker. Where the scan's grain runs light the wood turns
-          // honey blonde, its hue moving to gold as it lightens; where it runs dark, chocolate lines; between, the stain.
-          // The tones are the photo's own (its frame read off: lines 123 58 16, wood 176 108 64, streaks 232 177 131),
-          // as ratios to the wood, taken to linear light; the scan's fine grain stays over all three
-          {vec3 mn = texture2D(map, vMapUv, 14.).rgb; float gr = lq(sampledDiffuseColor.rgb) / max(lq(mn), 1e-3),
-             sg = (texture2D(streakMap, vMapUv).r * 255. - 128.) / 50. * LQ_GAIN;   // the bands: the grain run long (tex/board-woods.py), never dashes
-           float h = smoothstep(LQ_H0, 1.7, sg) * LQ_HA, d = smoothstep(.6, 1.9, -sg) * LQ_DA;
-           vec3 c = diffuse * mix(vec3(1.), vec3(1.84, 2.9, 4.2), h) * mix(vec3(1.), vec3(.46, .26, .05), d);
-           diffuseColor.rgb = c * mix(1., gr, .6);}
+          // the dark wood as the sheesham boards show it (Marcos, 22 Dec: "Long wood grains yes. Blonde yes, dark underneath
+          // yes, mostly walnut yes", and of the first photo "how it fades depending on the angle"): walnut, its fine lines
+          // sharp, and long bands of it that turn blonde or go dark as the eye moves. That is the wood's own light: its
+          // fibres interlock, leaning one way in one band and the other way in the next, so a band seen along its lean
+          // throws the light back golden and the next one, leaning away, sinks dark; walk round the board and they trade.
+          // Never a colour laid on (the first try read as a wash finish): the bands come from the view, and the walnut's
+          // dark lines run on through the blonde
+          {vec3 mn = texture2D(map, vMapUv, 14.).rgb; float gr = lq(sampledDiffuseColor.rgb) / max(lq(mn), 1e-3);
+           float band = (texture2D(streakMap, vMapUv).r * 255. - 128.) / 50. * LQ_GAIN;            // which way a band leans, and how far
+           vec3 dp1 = dFdx(vLw), dp2 = dFdy(vLw); vec2 du1 = dFdx(vMapUv), du2 = dFdy(vMapUv);
+           vec3 T = dp1 * du2.y - dp2 * du1.y; T = length(T) > 1e-8 ? normalize(T) : vec3(1., 0., 0.);   // the grain's run on this face
+           float along = dot(normalize(cameraPosition - vLw), T);                                       // the eye's lean along it
+           float lit = clamp(band * LQ_SHARP, -1., 1.) * clamp(along * LQ_FLIP, -1., 1.);                    // >0 the band faces the eye
+           float h = smoothstep(LQ_H0, 1., lit) * LQ_HA, d = smoothstep(LQ_H0, 1., -lit) * LQ_DA;
+           vec3 c = diffuse * mix(vec3(1.), vec3(2.3, 3.0, 2.8), h)   // honey gold, as the photos' streaks over the walnut
+           * mix(vec3(1.), vec3(.5, .42, .36), d);
+           diffuseColor.rgb = c * max(.15, mix(1., gr, LQ_CALM * (1. + LQ_LINES * h)));}
         #elif defined(LQ_CALM)
           // the board's wood: its colour the stain's, the scan's grain its light and dark only, quieter by half (as the
           // render calmed it: RS_CALM)
