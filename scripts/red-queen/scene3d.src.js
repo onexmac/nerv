@@ -660,6 +660,15 @@ function boxUV(geo, k, scale = [1, 1, 1], along = () => 'x', off = [0, 0]) {
   }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
+// the blocks' eight cuts: u and v on the sheet, the turn (degrees), and the way round each lies (v down from the sheet's top, as the picture shows it)
+const CUTS = [[.35, .15, 2, 1, 1], [.2, .555, -4, 1, 1], [.55, .25, 3, -1, 1], [.9, .55, 5, 1, -1], [.3, .735, -3, -1, 1], [.84, .075, -5, 1, 1], [.14, .07, 4, 1, -1], [.33, .925, -2, -1, -1]];
+function cutUV(o, [cu, cv, deg, fx, fz]) {
+  const geo = o.geometry.clone(), a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  boxUV(geo, KW, [o.scale.x * fx, o.scale.y, o.scale.z * fz]);
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) {const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, u * c - v * s + cu, u * s + v * c + 1 - cv)}
+  return geo;
+}
 function turnedUV(geo, k = .9) {
   const p = geo.attributes.position, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) {
@@ -1014,12 +1023,28 @@ function paint() {
   tray?.traverse(dressTray);
   for (const p of live.values()) p.obj.traverse(o => {if (o.isMesh) o.material = wear(o, p.body, p.accent)});
 }
-const kinds = {}; let blockModel = null;
+const kinds = {}; let blockModel = null; const cuts = [];   // cuts: the block's parts, each in its eight grains (beside the model: a clone copies userData as text)
 // what each part of a piece wears: its body's wood, the other wood for the flame or the ball, the baize under the foot
 const wear = (o, body, accent) => o.userData.felt ? mats.felt : o.userData.body ? mats[body] : mats[accent];
 const ready = Promise.all([...'prbnqk'].map(k => load(`models/piece-${k}.glb`).then(s => {
   s.traverse(o => {if (o.isMesh) {turnedUV(o.geometry); o.userData.body = o.material.name === 'Body'; o.userData.felt = o.material.name === 'Felt'}}); kinds[k] = s;
-})).concat(load('models/block.glb').then(s => {s.traverse(o => {if (o.isMesh) {o.userData.body = true; boxUV(o.geometry, KW, [o.scale.x, o.scale.y, o.scale.z])}}); blockModel = s})));
+})).concat(load('models/block.glb').then(s => {s.traverse(o => {if (o.isMesh) {o.userData.body = true; cuts.push(CUTS.map(c => cutUV(o, c)))}}); blockModel = s})));
+
+// eight blocks cut from eight places of the walnut (Marcos, 22 Dec: "Make it have a different wood grain per block. Have
+// like 8 different ones and put them randomly"): where on the sheet, how far off square to the grain, and which way round.
+// All one wood across the board, so they differ as neighbours from one plank do. No puzzle has more than 7 blocks, so a
+// shuffled deck of 8 never shows the same one twice. A block keeps its cut by its square while its puzzle is up (a move, a
+// step back, a retry); another puzzle deals again
+const deck = window.__rqDeck = {puzzle: null, left: [], at: new Map()};   // (on window for the tests)
+function grainOf(fig) {
+  const i = fig.closest('.cell')?.dataset.i, puzzle = board.dataset.p;
+  if (deck.puzzle !== puzzle) {deck.puzzle = puzzle; deck.left = []; deck.at.clear()}
+  if (!deck.at.has(i)) {
+    if (!deck.left.length) {deck.left = CUTS.map((_, n) => n); for (let n = deck.left.length - 1; n > 0; n--) {const m = Math.floor(Math.random() * (n + 1)); [deck.left[n], deck.left[m]] = [deck.left[m], deck.left[n]]}}
+    deck.at.set(i, deck.left.pop());
+  }
+  return deck.at.get(i);
+}
 
 // a soft dark where a piece meets the wood, under its live shadow
 const blob = (() => {
@@ -1032,12 +1057,13 @@ const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 // ---- the pieces, one model for each element the game draws
 const live = new Map();   // element -> {obj, shadow, key, body, accent, h}
-function make(key) {
+function make(key, grain = 0) {
   const black = key.startsWith('black-'), red = key.startsWith('red-'), k = key === 'block' ? 'block' : key.slice(-1);
   const obj = (k === 'block' ? blockModel : kinds[k]).clone(true);
   const body = key === 'block' ? 'block' : black ? 'ebony' : red ? 'crimson' : 'box', accent = body === 'box' ? 'ebony' : 'box';   // the king's flame and the queen's ball in the other wood, as on the set
   obj.traverse(o => {if (o.isMesh) {o.castShadow = o.receiveShadow = true; o.material = wear(o, body, accent)}});
   const shadow = new THREE.Mesh(blobGeo, blob); shadow.renderOrder = 1; shadow.position.y = .003;
+  if (k === 'block') {let n = 0; obj.traverse(o => {if (o.isMesh) o.geometry = cuts[n++][grain]})}
   const s = k === 'block' ? 1.05 : {p: .62, r: .7, b: .68, n: .7, q: .74}[k]; shadow.scale.set(s, 1, s);
   scene.add(obj, shadow); obj.userData.key = key;
   return {obj, shadow, key, body, accent, h: 0, k};
@@ -1528,7 +1554,7 @@ function tick(now) {
   const take = (fig, mode) => {
     const key = keyOf(fig); if (!key) return;
     let p = live.get(fig); if (p && p.key !== key) {drop(p); p = null}
-    if (!p) {p = make(key); live.set(fig, p)}
+    if (!p) {p = make(key, key === 'block' ? grainOf(fig) : 0); live.set(fig, p)}
     seen.add(fig); place(fig, p, dt, mode);
   };
   for (const fig of board.querySelectorAll('.figure')) take(fig, 'board');
