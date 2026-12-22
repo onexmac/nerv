@@ -82,6 +82,9 @@ From the lab, before the first push:
   I just need the shadow to be gone").
 - **1.3.6** A cubo's glow, lit or red, is drawn in pixels, rings all round: never a soft CSS shadow, which reads as
   nothing on a green cubo to an eye that mixes red and green ("Cubo at the bottom is not shining properly").
+- **1.3.9** A choice of two is one key that says the one in use and swaps on a tap, never two keys with the one in
+  use marked: a tap on the marked one did nothing and read as broken ("While playing in options the change language
+  doesn't work", then "It should be one button that swaps").
 - **1.3.8** Leaving the game pauses it, and only the player unpauses ("If player leaves or if gets a call, game
   pauses until player unpause").
 - **1.3.5** Sr. Cubos are kept by the player's form, never by chance alone: by chance the warehouse wore down to one
@@ -115,6 +118,16 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.3.9 · 2026-12-21 21:04
+
+**Claude:** The language key was two keys pretending to be a menu. Now it is one: it says the language you play in, and a tap trades it for the other.
+
+Reported by Marcos, 21 Dec: "While playing in options the change language doesn't work", then "Oh I see the issue. It should be one button that swaps".
+
+- The cause: Options showed both languages, the one in use marked with ▶. The change worked, but only from the key not marked; a tap on the marked one, the obvious one to tap, did nothing, so it looked broken.
+- Now Language holds one key, I'M A GRINGO or MI HABLO ESPAÑOL, whichever is in use. A tap swaps to the other, and every word on screen changes with it, the game behind and Options itself, the key included. The same from the title and from Paused.
+- Don't: lay out a choice of two as two keys with one marked; one key that swaps.
 
 ## 1.3.8 · 2026-12-20 20:22
 
