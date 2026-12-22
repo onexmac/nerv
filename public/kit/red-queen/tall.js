@@ -147,6 +147,7 @@ function commit(m) {
   clearTimeout(nudgeT); nudgeT = setTimeout(() => nudge(true), 2000);   // moved, and the clock not tapped: it flashes
   paintClocks(true);
   const r = result(S); if (r) setTimeout(() => end(r), m.promo || S.kinged.length ? 1500 : 420);
+  else if (started) turnTo(mover === 'w' ? 'b' : 'w', true);
 }
 function crown(el, p, delay = 0) {
   if (!el) return;
@@ -400,16 +401,26 @@ function again() {
 const under = (w, z) => {const d = w * Math.sqrt(1 - z * z); return t => 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t))};
 const crit = w => t => 1 - (1 + w * t) * Math.exp(-w * t);
 const sstep = (a, b, x) => {x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x)};
-let turning = 0;
-function turnTo(side) {
+let turning = 0, turnGoal = 0;
+function turnTo(side, early = false) {
   // a plain turn, no bounce at its end (Marcos, 20 Dec: "Don't bounce the board just 3d turn it"), and both bars stay
-  // where they are, each at its player's end (Marcos: "both footers fit on red chess so keep them both")
-  const from = view, to = side === 'w' ? 0 : 1, T = .95, spring = s => {const u = Math.min(1, s / T); return u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2}, id = ++turning;
+  // where they are, each at its player's end (Marcos: "both footers fit on red chess so keep them both").
+  // In a game it starts as the move is made, not at the clock (Marcos, 22 Dec: "As soon as the player makes a move on
+  // red chess start moving the board away to the other perspective, I want it to happen slower, that'll buy us some
+  // time so we can time it slower, ease in"): twice as long, setting off slowly; the clock then finds it on its way
+  const to = side === 'w' ? 0 : 1;
+  if (turnGoal === to && (duel.classList.contains('flipping') || view === to)) return;
+  const from = view, T = early ? 1.9 : .95, id = ++turning; turnGoal = to;
+  const spring = early
+    // setting off slowly, a cubic ease in to the middle of the turn at 60% of its time, then a quadratic ease out, the
+    // two meeting at the same speed so the turn never kinks
+    ? s => {const u = Math.min(1, s / T); return u < .6 ? .5 * (u / .6) ** 3 : .5 + .5 * (1 - (1 - (u - .6) / .4) ** 2)}
+    : s => {const u = Math.min(1, s / T); return u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2};
   duel.classList.add('flipping');
   if (reduce.matches) {view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping'); return}
   let t0 = null, stacked = false;
   const step = now => {
-    if (id !== turning) return; t0 ??= now; const s = (now - t0) / 1000, k = spring(s), v = from + (to - from) * k, mid = sstep(0, .45, s) * (1 - sstep(.45, .9, s));
+    if (id !== turning) return; t0 ??= now; const s = (now - t0) / 1000, k = spring(s), v = from + (to - from) * k, mid = sstep(0, .5, k) * (1 - sstep(.5, 1, k));
     view = v; setTurn(v, 1 - .55 * mid, 1 - .05 * mid, mid);
     if (!stacked && Math.abs(v - from) > .5) {stacked = true; restack(); duel.classList.toggle('far', to === 1)}
     if (s < T) requestAnimationFrame(step); else {view = to; setTurn(to, 1, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping')}
