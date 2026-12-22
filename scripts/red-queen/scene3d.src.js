@@ -232,7 +232,7 @@ let mats = null;
 // (sheesham), both graded to the rosewood board Marcos circled (22 Dec: "More like this board"), nothing painted on. Tried
 // on eva05 first ("let's keep playing on Eva05 until we get it"), then the game's ("Eva01 this board"); sw grades both, ?sw=0 is the one before
 const SW = !!q('sw', 1);
-const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [.84, .66, .41], b: [.149, .045, .018], block: [.116, .035, .014], red: [.42, .045, .036], sw: [q('swr', 1), q('swg', 1), q('swb', 1)]},   // graded to the circled board's deep red brown (Marcos, 22 Dec: "More like this board")
+const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [q('ar', .84), q('ag', .61), q('ab', .355)], b: [.149, .045, .018], block: [.116, .035, .014], red: [.42, .045, .036], sw: [q('swr', 1), q('swg', 1), q('swb', 1)]},   // graded to the circled board's deep red brown (Marcos, 22 Dec: "More like this board")
                dark: {frame: [.13, .041, .02], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.13, .041, .02], block: [.101, .032, .016], red: [.3, .03, .025], sw: [q('swr', 1) * .86, q('swg', 1) * .86, q('swb', 1) * .86]}};
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
@@ -252,10 +252,13 @@ const glowC = {value: new THREE.Color(1, .55, .36)};
 // (Marcos, 22 Dec: "Make the shadow tilt also change the blonde reflection"): by the very turn the window takes (STATES,
 // 24 and 18 degrees), so the shadows and the blonde swing together. On the tall tray the eye does go round, to the other
 // player, and the blonde sweeps the wood with it (fadeV)
+// Then measured against his rosewood board (Marcos, 22 Dec, the photo again: "Can we match this one a bit more?"): its
+// frame runs from oxblood (77 25 15) to a pinkish tan (191 127 99), never to orange; its squares stay one calm brown
+// (132 66 37 to 160 89 65) wherever they lie, so they take under half the sweep (fsq); its maple is a warm cream (244 205 160)
 const fadeT = {value: new THREE.Vector2()}, fadeV = {value: new THREE.Vector3(0, sinE, cosE)};
 const leanFade = () => fadeT.value.set(-tilt.x * Math.tan(24 * Math.PI / 180), -tilt.y * Math.tan(18 * Math.PI / 180));
 const FADE = `uniform vec2 fadeT; uniform vec3 fadeV;
-  vec3 fadeWood(vec3 p, float g) {
+  vec3 fadeWood(vec3 p, float g, float amt) {
     vec3 V = isOrthographic ? fadeV : normalize(cameraPosition - p);
     vec3 R = reflect(-V, normalize(vec3(fadeT.x, 1., fadeT.y))); float t = 0.;
     for (int i = 0; i < 3; i++) {
@@ -264,7 +267,8 @@ const FADE = `uniform vec2 fadeT; uniform vec3 fadeV;
       t += exp(-(1. - dot(R, D)) / ${q('fw', .16).toFixed(3)});
     }
     t = smoothstep(.04, .92, t * (.82 + .18 * clamp(g, 0., 2.)));
-    return exp(mix(log(vec3(${q('l0', .5).toFixed(3)}, ${q('l1', .37).toFixed(3)}, ${q('l2', .36).toFixed(3)})), log(vec3(${q('h0', 2.4).toFixed(3)}, ${q('h1', 3.4).toFixed(3)}, ${q('h2', 2.8).toFixed(3)})), t));
+    t = mix(${q('fm', .56).toFixed(3)}, t, amt);   // amt: how much of the sweep this wood takes
+    return exp(mix(log(vec3(${q('l0', .33).toFixed(3)}, ${q('l1', .215).toFixed(3)}, ${q('l2', .235).toFixed(3)})), log(vec3(${q('h0', 2.7).toFixed(3)}, ${q('h1', 4.4).toFixed(3)}, ${q('h2', 5).toFixed(3)})), t));
   }`;
 // a block's sides took the room's warm wall as the frame's did: the same correction (sideK), so a block reads as cut
 // from the board
@@ -272,7 +276,7 @@ function sidesAsTop(m) {
   const prev = m.onBeforeCompile; m.customProgramCacheKey = () => 'block-sides';
   m.onBeforeCompile = (sh, r) => {prev(sh, r); sh.uniforms.sideK = BU.sideK; sh.uniforms.fadeT = fadeT; sh.uniforms.fadeV = fadeV;
     sh.fragmentShader = sh.fragmentShader.replace('uniform float gg;', 'uniform float gg; uniform vec3 sideK;' + (SW ? '\n' + FADE : ''))
-      .replace('#include <map_fragment>', '#include <map_fragment>\n        if (abs(normalize(vUn).y) < .5) diffuseColor.rgb *= sideK;' + (SW ? '\n        diffuseColor.rgb *= fadeWood(vUw, 1.);' : ''))};
+      .replace('#include <map_fragment>', '#include <map_fragment>\n        if (abs(normalize(vUn).y) < .5) diffuseColor.rgb *= sideK;' + (SW ? '\n        diffuseColor.rgb *= fadeWood(vUw, 1., ' + q('fsq', .45).toFixed(3) + ');' : ''))};
   return m;
 }
 function underlit(m) {
@@ -356,7 +360,7 @@ const BU = {
   rmF: {value: new THREE.Matrix4()}, rmR: {value: new THREE.Matrix4()}, rL0: {value: null}, rL1: {value: null}, rL2: {value: null}, rLH: {value: null},
   rHalf: {value: new THREE.Vector2(.5, .5)}, rPx: {value: 1}, rSpread: {value: q('spread', .035)}, rHmax: {value: 3},
   redC: {value: new THREE.Color()}, wt: {value: -1}, wo: {value: 1}, goal: {value: new THREE.Vector2()}, edge: {value: new THREE.Vector4()},
-  rimY: {value: RIM}, sideK: {value: SW ? new THREE.Vector3(1.2, 1.2, 1.2) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
+  rimY: {value: RIM}, sideK: {value: SW ? new THREE.Vector3(q('skr', 1.2), q('skg', 1.3), q('skb', 1.55)) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
 };
 // the reflection's blur is the wood's (Marcos, 21 Dec: "Mind that the reflexión gets blurred by the texture"): where the
 // grain's coat is smooth the pieces show nearly sharp, where it is rough they go soft, and the grain's own relief bends them
@@ -396,6 +400,19 @@ function lacquer(m, kind, calm = 0, fade = false) {
           #define vMapUv fuv
           #define vNormalMapUv fuv
           #define vRoughnessMapUv fuv
+        #endif
+        #if defined(LQ_SQ) && defined(LQ_FADE)
+          // every dark square its own cut of the sheet, its grain turned a little one way or the other, as a board's are
+          // sawn and laid (Marcos, 22 Dec, the rosewood board again: "Can we match this one a bit more?"): they
+          // were cut apart already, but every one with its streaks dead straight down the files
+          vec2 cutI = floor((vLw.xz - field.zw) / ${S.toFixed(3)}); float cutH = fract(sin(dot(cutI, vec2(12.9898, 78.233))) * 43758.5453), cutH2 = fract(cutH * 57.31), cutH3 = fract(cutH * 91.7);
+          float cutA = (cutH2 - .5) * ${q('cta', .5).toFixed(3)}; mat2 cutM = mat2(cos(cutA), -sin(cutA), sin(cutA), cos(cutA)) * ${(KW * q('ctk', 1)).toFixed(5)};
+          // and the figure wanders as rosewood's does, never a ruled line
+          vec2 cutP = vec2(vLw.z, vLw.x); cutP.y += ${q('ctw', .02).toFixed(3)} * (sin(cutP.x * 3.1 + cutH * 40. + cutP.y * 1.7) + .3 * sin(cutP.x * 7.3 + cutH2 * 40. - cutP.y * 2.9));
+          vec2 cutUv = cutM * cutP + vec2(cutH, cutH3) * 2.;
+          #define vMapUv cutUv
+          #define vNormalMapUv cutUv
+          #define vRoughnessMapUv cutUv
         #endif`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         #if defined(LQ_SEAM) && defined(LQ_FRAME)
@@ -409,9 +426,19 @@ function lacquer(m, kind, calm = 0, fade = false) {
             diffuseColor.rgb = diffuse * mix(cf, cs, smoothstep(-.03, .03, ex - ez));
           }
         #endif
+        #if defined(LQ_SQ) && defined(LQ_FADE)
+          // read with the plank's own gradients: the jump from one cut to the next drew a line along the joint
+          {vec3 px = dFdx(vLw), py = dFdy(vLw); sampledDiffuseColor = textureGrad(map, cutUv, cutM * vec2(px.z, px.x), cutM * vec2(py.z, py.x)); diffuseColor.rgb = diffuse * sampledDiffuseColor.rgb;}
+        #endif
         #ifdef LQ_FADE
           {float g = lq(sampledDiffuseColor.rgb) / max(lq(texture2D(map, vMapUv, 14.).rgb), 1e-3);
-           diffuseColor.rgb *= fadeWood(vLw, g);}
+           
+             #ifdef LQ_SQ
+             diffuseColor.rgb *= fadeWood(vLw, g, ${q('fsq', .45).toFixed(3)});
+             #else
+             diffuseColor.rgb *= fadeWood(vLw, g, 1.);
+             #endif
+           }
         #endif
         #ifdef LQ_CALM
           // the board's wood: its colour the stain's, the scan's grain its light and dark only, quieter by half (as the
