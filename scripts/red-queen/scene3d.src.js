@@ -193,10 +193,12 @@ const THEMES = {
           sqA: ['cherry_veneer', [1.04, .78, .52]], sqB: ['rosewood_veneer1', [.95, .55, .42]], sun: 3.4, sky: .45, shade: [.05, .08, .16], shadeA: .32,   // a shadow in the sun is the sky's blue, and light (Marcos, 17 Dec: "Shadows are too strong")
           // in the sun (Marcos, 17 Dec: "It feels too sunset ... I want it to feel for the light version more like in the sun")
           sunC: 0xfffaf2, skyC: 0xcfe0ff, groundC: 0x9a7650},
-  dark: {frame: ['teak_veneer:dye', [.169, .218, .333]],
+  // the night earthy, not blue (Marcos, 21 Dec: "a more reddish brown for the dark mode instead of blueish, more earthy so
+  // it does better match with the board"): the blocks and Red Chess's tray in the light's woods under a warm dusk
+  dark: {frame: ['teak_veneer', [.62, .56, .62]],
          red: ['sapele_veneer_02', [.85, .2, .16]], box: ['white_maple_veneer', [1.0, .84, .58]], ebony: ['flamed_black_veneer', [.16, .16, .19]], felt: [.04, .1, .035],
          crimson: [.36, .025, .019], garnet: [.11, .006, .008],
-         sqA: ['cherry_veneer:dye', [.36, .5, .8]], sqB: ['rosewood_veneer1:dye', [.17, .24, .42]], sun: 2.8, sky: .1, shade: [.01, .02, .05], shadeA: .42,
+         sqA: ['cherry_veneer', [.74, .55, .37]], sqB: ['rosewood_veneer1', [.5, .29, .22]], sun: 2.8, sky: .1, shade: [.04, .02, .012], shadeA: .42,
          sunC: 0xfff1e0, skyC: 0xfff4e6, groundC: 0x3a2a1c},
 };
 let mats = null;
@@ -215,8 +217,10 @@ let mats = null;
 // rosewood between the two, a red-brown well under the sheesham's, still dark enough for the coat to hold the pieces
 // eva04's trial (Marcos, 21 Dec: "Can we try on eva04 the frame in light wood"): the frame in maple, a shade deeper than
 // the light squares so the field still reads against it (frameL); the lab's page asks for it (RQ_FRAME)
-const BOARD = {light: {frame: [.06, .021, .011], frameL: [.70, .52, .30], a: [.84, .66, .41], b: [.045, .016, .009], red: [.42, .045, .036]},
-               dark: {frame: [.045, .016, .009], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.034, .012, .007], red: [.3, .03, .025]}};
+// Then (Marcos, 21 Dec: "Shall we try the dark wood a tad less dark? Less cherry"): a touch lighter, and its red taken
+// down toward brown, a walnut-rosewood rather than a cherry
+const BOARD = {light: {frame: [.074, .035, .019], frameL: [.70, .52, .30], a: [.84, .66, .41], b: [.058, .028, .016], red: [.42, .045, .036]},
+               dark: {frame: [.056, .026, .015], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.044, .021, .012], red: [.3, .03, .025]}};
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
 // lying flat under a piece reaches only what faces down, the collars' undersides, and a lacquered body facing sideways
