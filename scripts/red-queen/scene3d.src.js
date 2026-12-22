@@ -375,8 +375,8 @@ const FELT = `
   float fn(vec2 p){vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(fh(i), fh(i + vec2(1., 0.)), f.x), mix(fh(i + vec2(0., 1.)), fh(i + 1.), f.x), f.y);}
   // the nap at a size, gone where a pixel is wider than a fibre so it never sparkles
   float nap(vec2 p, float w){return mix(.5, fn(p), 1. - smoothstep(.6, 1.6, w)) * .6 + mix(.5, fn(p * 2.03 + 17.), 1. - smoothstep(.6, 1.6, w * 2.)) * .4;}
-  vec3 feltC(vec2 f, vec2 id, out float h){
-    vec2 p = (f + id * 1.37) * vec2(${q('fnx', 128).toFixed(1)}, ${q('fny', 98).toFixed(1)}); float w = max(length(dFdx(f)), length(dFdy(f))) * 128.;
+  vec3 feltC(vec2 f, vec2 id, float w, out float h){
+    vec2 p = (f + id * 1.37) * vec2(${q('fnx', 128).toFixed(1)}, ${q('fny', 98).toFixed(1)});
     float g = clamp(length(f - vec2(.5, .3)) / .85, 0., 1.);
     vec3 c = g < .55 ? mix(feltA, feltB, g / .55) : mix(feltB, feltD, (g - .55) / .45);
     float down = mix(${q('fn0', .35).toFixed(2)}, 1., smoothstep(.1, 1., f.y)) * ${q('fnk', .75).toFixed(2)};
@@ -489,13 +489,14 @@ function lacquer(m, kind, calm = 0, fade = false) {
           // no two squares cut alike: each a shade lighter or darker than its neighbour
           diffuseColor.rgb *= .92 + .16 * fract(sin(dot(ic, vec2(12.9898, 78.233))) * 43758.5453);
           // the red square's felt, in its pocket or where the game lays one (the crimson king's, under him)
-          float feltH = 0.;
+          // (a pixel's width on the cloth measured here, outside the branch, where a gradient is always defined)
+          float feltH = 0., feltW = max(length(dFdx(fc0)), length(dFdy(fc0))) * 128.;
           #ifdef LQ_FELT
             float felt = 1.;
           #else
             float felt = m2.z;
           #endif
-          if (felt > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, feltC(fq, ic, feltH), felt);
+          if (felt > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, feltC(fq, ic, feltW, feltH), felt);
           // lit from under, the wood takes the lamp's amber
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1., .62, .26), m1.x * .75);
           // the name, carved: the cut holds the dark of its depth
