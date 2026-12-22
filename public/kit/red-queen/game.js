@@ -30,7 +30,7 @@ words({'Knight under attack':'Caballo amenazado'});
 words({'Lesson':'Lección'});
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
-import {figurine} from './figurines.js';
+import {figurine,tabIcon} from './figurines.js';
 
 const $=id=>document.getElementById(id), board=$('board'), rs=$('rs');
 // the render's numbers (sprites.js, written by setprep.py): where the squares sit on the tray picture, and how a sprite hangs from its foot
@@ -347,8 +347,9 @@ function tally(){
  const done=solved(state,p);
  rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song());
  if(view==='home'){
-  const solvedN=puzzles.slice(L,shown()).filter((_,k)=>saved.best[k]).length,all=shown()-L;   // puzzles only, keyed from 0
-  $('big').textContent=t('Puzzle box');$('small').textContent=tt(`${solvedN} of ${all} solved`,`${solvedN} de ${all} resueltos`);
+  // under the title, the puzzles open and the ones still shut (Marcos, 22 Dec: "below number of puzzles unlocked/locked")
+  const all=shown()-L,shutN=puzzles.slice(L,shown()).filter((_,k)=>locked(L+k)&&!saved.best[sk(L+k)]).length;
+  $('boxCount').textContent=tt(`${all-shutN} unlocked / ${shutN} locked`,`${all-shutN} abiertos / ${shutN} cerrados`);
  }else if(done){
   $('big').textContent=t('Solved');$('small').textContent=tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
@@ -1005,7 +1006,7 @@ function shelf(){
  const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
  const upTo=reach();
  // the foot of the box, where it opens (Marcos, 21 Dec: "The bottom most is red chess, then puzzle box, and above that one
- // the latest unlocked set"): the sets, the latest last, then the bookmarks' shelf, then Red Chess
+ // the latest unlocked set"): the sets, the latest last, then the bookmarks' shelf (the two-player board is in the footer since 22 Dec)
  const shelfOf=marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'';
  $('box').innerHTML=puzzles.slice(0,upTo).map((q,i)=>{
   const was=puzzles[i-1],c=chapters[q.chapter],shut=newChap(q,was)&&shutOf(q.chapter);
@@ -1014,7 +1015,7 @@ function shelf(){
    +`<button class="fold" type="button" data-fold="${q.chapter}" aria-expanded="${!shut}" aria-label="${t(c.name)}"><span class="fp">${figurine('p')}</span><span class="fq">${figurine('q')}</span></button></div>`
    +`<div class="sect${shut?' closed shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
   const th=newRow(q,was,i)&&!plain(q)&&rowName(prevRow(i)||{})!==rowName(q)?`<div class="th" data-t="${rowName(q)}">${t(rowName(q))}</div>`:'';
-  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+shelfOf+duelTile();
+  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+shelfOf;
 }
 // the sets above the one being worked through sit folded under their headers (Marcos, 21 Dec: "By default unless the
 // player opens it let's have the sets above the current one minimized ... a dropdown button, but instead of arrow it has
@@ -1127,13 +1128,12 @@ function toDuel(){
   const t=$('box').querySelector('.tile[data-dl="0"]');if(t){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}))}};
  requestAnimationFrame(go);
 }
-function duelTile(){
- const cells=wide(TALL);
- // its name as big as a set's, beside the line (Marcos, 20 Dec: "have a bigger title like the sets next to the line break
- // for the game. It won't say two players, just red chess"); the board in the middle of its row and, at its right, the
- // book of its rules and openings (rulebook.js)
- return `<div class="chap duel-h"><b>Red Chess</b><i></i></div><button class="tile duel-tile" type="button" data-duel aria-label="Red Chess"><span class="mini wide"><span class="mini-grid">${cells.join('')}</span></span></button><button class="tile book-tile" type="button" data-book aria-label="${t('Rules and openings')}"><div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div></button>`;
-}
+// The board and the book left the box's foot for the footer (Marcos, 22 Dec: "two pawns with a slash ... here is for red
+// queen board"): each comes out of its key and goes back into it. The key carries what flies, unseen while it rests: the
+// tray seen from above for the board (tall.js), the bound book for the rules (rulebook.js)
+$('tabBook').innerHTML=tabIcon('book')+`<div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div>`;
+$('tabBox').innerHTML=tabIcon('box');$('tabSet').innerHTML=tabIcon('set');
+$('tabBoard').innerHTML=tabIcon('board')+`<span class="mini wide"><span class="mini-grid">${wide(TALL).join('')}</span></span>`;
 function tileFor(q,i,bm=false){{
   const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
   const b=saved.best[sk(i)],st=saved.stars3[sk(i)]||0;
@@ -1279,7 +1279,7 @@ function setMark(i,on){
  if(i===index){$('mark').setAttribute('aria-pressed',on);$('mark').classList.remove('pop');void $('mark').offsetWidth;$('mark').classList.add('pop')}
 }
 let tucking=null;const untuck=()=>{clearTimeout(holdT);if(tucking){for(const x of $('box').querySelectorAll(`.tile[data-l="${tucking}"]`))x.classList.remove('tuck');tucking=null}};
-$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-duel')||t.hasAttribute('data-dl')||t.hasAttribute('data-book'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
+$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-dl'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
  // a kept one starts to tuck its ribbon in as the press begins
  if(saved.marks[sk(+t.dataset.l)]){tucking=t.dataset.l;t.classList.add('tuck')}
  holdT=setTimeout(()=>{
@@ -1296,8 +1296,7 @@ $('box').addEventListener('scroll',untuck,{passive:true});
 $('box').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
 $('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;
  if(held){held=false;return}
- if(t.hasAttribute('data-duel')||t.hasAttribute('data-dl')){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
- if(t.hasAttribute('data-book')){document.dispatchEvent(new CustomEvent('rq-book',{detail:t}));return}
+ if(t.hasAttribute('data-dl')){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
  fromBm=t.classList.contains('bm');
  // a locked one shakes no, a small wobble on a spring, and stays shut
  if(t.classList.contains('locked')&&!lab()){t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');haptic([8,60,8]);snd.key('nope');return}
@@ -1522,7 +1521,7 @@ if(lab()){
 open(index);
 // the game opens on the box (Marcos, 20 Dec: "Game now starts on main first time on the top and scrolled to the bottom
 // after the second visit"): the first time at its top, How to play; every visit after, at its foot, where the newest
-// puzzles and Red Chess are. A lab opening on its own start (RQ_START) goes straight to that puzzle
+// puzzles are. A lab opening on its own start (RQ_START) goes straight to that puzzle
 if(window.RQ_START==null){
  const home=$('home'),n=saved.visits|0;saved.visits=n+1;keep();
  shelf();$('play').hidden=true;home.hidden=false;view='home';tally();snd.setScene('home');snd.setSong(-1);

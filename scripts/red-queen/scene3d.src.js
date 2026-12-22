@@ -1693,7 +1693,7 @@ const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 // see-through copies are kept, never disposed, so their programs stay for the next piece that fades.
 const warmKeep = [];
 function warm() {
-  const ps = ['p', 'r', 'b', 'n', 'q', 'black-p', 'black-r', 'black-b', 'black-n', 'black-q', 'red-q', 'block'].map(make);
+  const ps = ['p', 'r', 'b', 'n', 'q', 'black-p', 'black-r', 'black-b', 'black-n', 'black-q', 'red-q', 'block'].map(k => make(k));
   for (const p of [ps[0], ps[5], ps[10], ps[11]]) fade(p, .5);
   trail(ps[0], .5); trail(ps[10], .5);
   try {
@@ -1931,7 +1931,7 @@ async function ahead() {
   await up([mats.block, mats.box, mats.ebony, mats.crimson, blob]);
   await when(() => {
     if (drawn) return;
-    const ps = ['p', 'r', 'b', 'n', 'q', 'black-p', 'black-r', 'black-b', 'black-n', 'black-q', 'red-q', 'block'].map(make);
+    const ps = ['p', 'r', 'b', 'n', 'q', 'black-p', 'black-r', 'black-b', 'black-n', 'black-q', 'red-q', 'block'].map(k => make(k));
     ps.forEach((p, i) => {p.obj.position.set(-1.6 + (i % 4) * 1.05, 0, -2 + (i >> 2) * 1.3); p.shadow.position.set(p.obj.position.x, .003, p.obj.position.z)});
     Object.assign(camera, {left: -FIELD, right: FIELD, top: DEPTH, bottom: -DEPTH}); camera.position.set(0, 20 * sinE, 20 * cosE); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     try {draw()} finally {for (const p of ps) drop(p); lastSig = ''; dirty = 6}

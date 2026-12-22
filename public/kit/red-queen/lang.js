@@ -23,7 +23,7 @@ const ES = {
   'Queen taken': 'Reina capturada', 'Pawn taken': 'Peón capturado', 'Queen kicked out': 'Reina expulsada',
   'Pawn kicked out': 'Peón expulsado', 'Queen under attack': 'Reina amenazada', 'Pawn under attack': 'Peón amenazado',
   'Eva is looking…': 'Eva está buscando…', 'Eva · no way through · undo': 'Eva · sin salida · deshacé',
-  'Settings': 'Ajustes', 'Close settings': 'Cerrar ajustes', 'Sound': 'Sonido', 'Tilt': 'Inclinación',
+  'Settings': 'Ajustes', 'Red Queen, two players': 'Red Queen, de a dos', 'Rules and openings': 'Reglas y aperturas', 'Sound': 'Sonido', 'Tilt': 'Inclinación',
   'The light follows the phone': 'La luz sigue al teléfono', 'The board plays along': 'El tablero toca con vos', 'Music': 'Música', 'Flute and piano, in time with you': 'Flauta y piano, a tu ritmo',
   'Changelog': 'Bitácora', 'Version and changes': 'Versión y cambios', 'Every change, newest first': 'Cada cambio, en inglés',
   // the puzzles

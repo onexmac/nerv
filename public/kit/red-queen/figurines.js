@@ -22,6 +22,17 @@ const LINES = {
   b: `<path d="M50 30l7 9M40 54h20M40 60h20M27 80h46"/>`, n: `<path d="M57 26c6 10 9 24 7 40M41 33.5l2.2 2.2"/><circle cx="42.6" cy="34.6" r="2.2" class="eye"/><path d="M26 80h48"/>`,
   q: `<path d="M23 68h54M26 74h48M22 80h56"/>`, k: `<path d="M50 28v40M29 68h42M28 74h44M23 80h54"/>`,
 };
+// the footer's four keys (Marcos, 22 Dec: "a book icon monochrome queen, then a bookmark (puzzle box), then two pawns with a
+// slash (like a percentage but with pawns %) ... and then settings a rook"), all in the one ink, solid, what is drawn on them
+// cut in the bar's colour: the rulebook with the queen on its cover, the ribbon, white's pawn and black's over a slash, the rook
+const cut = (k, at) => `<g transform="${at}" fill="var(--paper)" stroke="var(--paper)" stroke-width="2.4" stroke-linejoin="round">${P[k]}</g>`;
+const TABS = {
+  book: `<path d="M26 6h53a6 6 0 0 1 6 6v64H28a7 7 0 0 0 0 11h57v7H27a13 13 0 0 1-13-13V18A12 12 0 0 1 26 6z"/>${cut('q', 'translate(27.5 18) scale(.46)')}`,
+  box: '<path d="M29 7h42a6 6 0 0 1 6 6v80L50 73 23 93V13a6 6 0 0 1 6-6z"/>',
+  board: `<g transform="translate(-6.5 -5) scale(.6)" fill="var(--paper)" stroke="var(--ink)" stroke-width="8" stroke-linejoin="round">${P.p}</g><path d="M73 10 27 90" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><g transform="translate(46.5 41.5) scale(.6)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round">${P.p}</g>`,
+  set: `<g stroke="var(--ink)" stroke-width="3.6" stroke-linejoin="round">${P.r}</g><g fill="none" stroke="var(--paper)" stroke-width="2.6" stroke-linecap="round">${LINES.r}</g>`,
+};
+export const tabIcon = k => `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="var(--ink)">${TABS[k]}</g></svg>`;
 // one piece as an SVG: white ones paper filled and inked round, black ones inked solid, the red queens in red
 export function figurine(t) {
   const k = t.toLowerCase(), black = t !== t.toUpperCase(), red = k === 'q', ink = red ? 'var(--ink-red)' : 'var(--ink)';

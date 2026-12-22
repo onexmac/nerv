@@ -545,7 +545,8 @@ async function leave() {
   if (view > .01) {turnTo('w'); bars.w.classList.add('away'); await new Promise(r => setTimeout(r, 700))}
   // the box under it, at the tile
   const home = $('home'), r = tile.getBoundingClientRect(), h = home.getBoundingClientRect();
-  if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
+  if (!home.contains(tile)) {/* into its key in the footer: the page stays where it is */}
+  else if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
   rs.classList.remove('duel-on');
   if (!reduce.matches) await fly(true);
   duel.hidden = true; busy = false; over = null; started = false; snd.duck(1);

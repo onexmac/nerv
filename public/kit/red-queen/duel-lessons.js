@@ -23,12 +23,12 @@ const pieceAt = (sq, p) => (s, from) => from === at(sq) && s.b[from] === p;
 
 export const set = 'How to Red Queen';
 export const duels = [
- {key: 'D0', name: 'Red Chess', es: 'Red Chess', turn: true,
+ {key: 'D0', name: 'Red Queen', es: 'Red Queen', turn: true,
   start: tray({b8: 'q', d9: 'n', c3: 'P', a2: 'P', b1: 'Q'}), eaten: {w: '', b: ''},
   line: [...mv('c3-c4 b8-b4'), ...mv('b1-b4')],
   frames: [
-   {say: {en: 'Red Chess is for two, on one phone. White moves, then black, and the board turns to whoever plays. Push a pawn.',
-     es: 'Red Chess es de a dos, en un teléfono. Mueven las blancas, después las negras, y el tablero gira hacia quien juega. Mové un peón.'},
+   {say: {en: 'Red Queen is also for two, on one phone. White moves, then black, and the board turns to whoever plays. Push a pawn.',
+     es: 'Red Queen también es de a dos, en un teléfono. Mueven las blancas, después las negras, y el tablero gira hacia quien juega. Mové un peón.'},
     want: s => s.b.includes('q') && s.b[at('b4')] === 'q', only: (s, f) => s.b[f] === 'P', no: {en: 'Push a pawn.', es: 'Mové un peón.'},
     black: mv('b8-b4')},
    {say: {en: 'There is no king. A side loses when its red queen and all its pawns are gone. Black has no pawns: take its red queen.',

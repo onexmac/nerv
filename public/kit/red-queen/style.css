@@ -20,6 +20,7 @@
  --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#ff3418;   /* the red square's own red, read off the render, over the rail's light and dark */
  --rail-g:linear-gradient(to bottom right,#52220c 4%,#6d3516 22%,#7d421e 32%,#874b24 49%,#8e5329 68%,#96552f 95%);--sq-g:linear-gradient(to bottom right,#612a0f,#713413 25%,#84411c 50%,#81411c);--rail-w:linear-gradient(to left,#48200e 2%,#743d1f 24%,#97552e 48%,#995c34 72%,#955a34 95%);--sq-w:linear-gradient(to left,#5a2812,#773a1b 28%,#864320 45%,#904b21);--tray-face:#461c07;--mini-a:#cdb086;--mini-block:#8f5126;--mini-block-lo:#3f1c0b;--mini-red:radial-gradient(85% 85% at 50% 30%,#a7290d,#a0230b 55%,#982108);--mini-crown:#6a1a14;--rail-hi:#5a4436;--rail:#382920;--rail-lo:#1c1410;--edge-b:#110b08;--sq-a1:#7a685b;--sq-b2:#3a2c24;--coord:#6b5748;--coord-dark:#574639;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
+ --queen-red:linear-gradient(#e5503f,#a81d15);   /* the loading mark's */
  --frame-r:28px;--gap:8px;
  color-scheme:dark;
 }
@@ -530,14 +531,14 @@ html:not([data-lab]) #eva{display:none}
 .rs.to-play #play>:not(.stage){opacity:1;transition:opacity .3s .25s}
 .rs.flying #home{pointer-events:none}
 /* the chrome changing screens: out, its words and keys swapped half way, back in (game.js fly) */
-.tally,#count,#eva,#undo,#slide,#next,#menuKey{transition:filter .16s ease}
-.rs.swap :is(.tally,#count,#eva,#undo,#slide,#next,#menuKey){filter:opacity(0)}
+.tally,#count,#eva,#undo,#slide,#next,#homeKey,.tabs{transition:filter .16s ease}
+.rs.swap :is(.tally,#count,#eva,#undo,#slide,#next,#homeKey,.tabs){filter:opacity(0)}
 /* the two frames before a flight starts: going home the box is shown already, its tiles and title not yet */
-.rs.pre-home #home .tile:not(.hold),.rs.pre-home #home .label{opacity:0}
-.rs.to-home #home .label{animation:label-in .35s .12s both}
+.rs.pre-home #home .tile:not(.hold),.rs.pre-home #home .hero{opacity:0}
+.rs.to-home #home .hero{animation:label-in .35s .12s both}
 @keyframes label-in{from{opacity:0}}
 .rs.to-home #home .tile:not(.hold){animation:tile-in .42s both}
-.rs.to-play #home .tile:not(.hold),.rs.to-play #home .label{transition:opacity .25s;opacity:0}
+.rs.to-play #home .tile:not(.hold),.rs.to-play #home .hero{transition:opacity .25s;opacity:0}
 @keyframes tile-in{from{opacity:0;scale:.94}}
 /* while the board tips (game.js fly, scene3d.js), what the page lays on its squares, laid out for the angle it is played
    at, steps aside, and is back as it comes down to it */
@@ -556,22 +557,38 @@ html:not([data-lab]) #eva{display:none}
 @keyframes rise{from{scale:1 0}}
 .mini-grid i.r{box-shadow:inset 0 0 0 1.5px var(--crack)}
 
-/* the settings (Marcos, 17 Dec: "On menu, the right corner on the footer remove the puzzle ui, and have a burger menu
-   that expands the footer as a card"): on the puzzle box, back and reset give way to the burger; the bar grows up into
-   the card the way it grows into the win card, a touch past its height and back, and folds without the overshoot.
-   harmonics: the bar's 20 less its 1 border and 8 padding is 11, the language key's corners; the switches are pills */
-#menuKey{display:none}
-.rs.at-home #menuKey{display:grid}
-.rs.at-home #undo,.rs.at-home #slide{display:none}
-#menuKey path{transform-box:fill-box;transform-origin:center;transition:translate .32s cubic-bezier(.3,1.4,.5,1),rotate .32s cubic-bezier(.3,1.4,.5,1),opacity .18s,scale .25s}
-.bar.menu #menuKey .b1{translate:0 4.5px;rotate:45deg}
-.bar.menu #menuKey .b2{opacity:0;scale:0 1}
-.bar.menu #menuKey .b3{translate:0 -4.5px;rotate:-45deg}
-.prefs{height:0;overflow:hidden;transition:height .36s cubic-bezier(.4,0,.2,1)}
-.bar.menu .prefs{transition:height .55s cubic-bezier(.3,1.45,.5,1)}
-.bar.dragging .prefs,.bar.dragging{transition:none!important}
-.bar{transition:transform .45s cubic-bezier(.3,1.35,.5,1);-webkit-touch-callout:none}
-.prefs-in{display:flex;flex-direction:column;padding:4px 0 10px}
+/* the footer on the main screens (menu.js; Marcos, 22 Dec): four keys in the bar's own row, the mark sliding under the page
+   you are on. harmonics: the bar's 20 less its 1 border and 8 padding is 11, the mark's corners and the keys' */
+.tabs{display:none;flex:1;position:relative;grid-template-columns:repeat(4,1fr)}
+.rs.at-home .tabs{display:grid}
+.rs.at-home .row>:is(#homeKey,.tally,#undo,#slide){display:none}
+.tabs-at{position:absolute;left:0;top:0;width:25%;height:100%;border-radius:11px;background:var(--key);translate:100% 0}
+.tab{position:relative;height:54px;border-radius:11px;display:grid;place-items:center;color:var(--ink);--paper:var(--panel);-webkit-tap-highlight-color:transparent}
+.tab[aria-current]{--paper:var(--key)}
+.tab>svg{width:31px;height:31px;display:block;transition:scale .45s cubic-bezier(.3,1.7,.5,1),opacity .25s}
+#tabBoard>svg{width:36px;height:36px}
+.tab:active>svg{scale:.84;transition-duration:.12s,.25s}
+.tab.hold>svg{opacity:0;transition-duration:.45s,.12s}
+/* what flies out of the two that open: the tray from above, the bound book, unseen while they rest */
+.tab .mini{position:absolute;left:50%;top:50%;width:48px;margin:-11.7px 0 0 -24px;opacity:0;pointer-events:none;transition:opacity .22s}
+.tab .rq-card{position:absolute;left:50%;top:50%;width:62px;margin:-46px 0 0 -31px;visibility:hidden;pointer-events:none}
+/* the title of the main screens, set as a set's title page is (.set-title; Marcos, 22 Dec: "have the queen icon in red a bit
+   bigger and same title you used for the complete sets") */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 12px 14px}
+.hero .hq{width:50px;height:104px;background:var(--queen-red);-webkit-mask:url(queen.svg) center/contain no-repeat;mask:url(queen.svg) center/contain no-repeat}
+.hero .hr{width:84px;height:84px;--paper:var(--bg);margin:20px 0 0}.hero .hr svg{width:100%;height:100%;display:block}
+.hero h1{margin:16px 0 0;font:400 min(68px,calc((min(100vw,460px) - 56px)/5.04))/1.04 var(--serif);letter-spacing:-.015em;color:var(--ink);white-space:nowrap}
+.hero .hw{width:128px;height:8px;margin:20px 0 18px;background:var(--wave) repeat-x left center/16px 8px}
+.hero p{margin:0;font:italic 400 20px/1.4 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}
+/* the header is the board's: on the main screens the title stands for it */
+.top{transition:translate .28s ease,opacity .25s ease!important}
+.rs.at-home .top{opacity:0;pointer-events:none}
+#home.away{visibility:hidden;pointer-events:none}
+#settings{position:absolute;inset:0;top:calc(-1*var(--sat,env(safe-area-inset-top,0px)));z-index:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+ padding:calc(var(--top-h,31px) + var(--sat,env(safe-area-inset-top,0px))) 16px 96px;transition:none}
+#settings::-webkit-scrollbar{display:none}
+#settings .hero{padding-bottom:0}
+.prefs-in{display:flex;flex-direction:column;width:100%;max-width:420px;margin:0 auto;padding:4px 0 10px}
 .pref{display:flex;align-items:center;gap:12px;min-height:62px;padding:0 6px 0 10px;text-align:left;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);font:inherit}
 .pref[hidden]{display:none}
 .pref .pl{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -585,7 +602,7 @@ html:not([data-lab]) #eva{display:none}
 .pref[aria-checked=true] .sw i{translate:18px 0;background:var(--on-gold)}
 .lang-key{margin-top:12px;height:54px;border-radius:11px;border:0;background:var(--key);color:var(--ink);font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
 .lang-key:active,.pref:active{filter:brightness(1.06)}
-@media(prefers-reduced-motion:reduce){.prefs,.bar.menu .prefs,.sw i,#menuKey path{transition:none}}
+@media(prefers-reduced-motion:reduce){.sw i,.tab>svg,.tab .mini{transition:none}}
 
 /* the win card's row (Marcos, 18 Dec: "Once a puzzle is done the repeat transforms into the same on the complete screen
    fade out shrink pushing (no overlap) the other elements on its left and spring fade in grow the next button (like a
@@ -699,6 +716,8 @@ html:not([data-lab]) #eva{display:none}
 .sect.closed{grid-template-rows:0fr}
 .sect.moving .sect-in,.sect.closed .sect-in{clip-path:inset(-14px -30px 0 -30px)}
 .sect.shut .sect-in{visibility:hidden}
+/* clip-path cuts what is seen, not what scrolls: a set lying shut left its height as empty scroll under the box's foot */
+.sect.shut{overflow:hidden}
 /* the key: the paper book's pawn while the set is shut, its red queen while open (figurines.js), one turning into the
    other in the same spot */
 .chap .fold{flex:0 0 auto;width:32px;height:32px;margin:-4px 0 -4px 2px;padding:0;border:1.5px solid var(--ink);border-radius:8px;background:none;display:grid;place-items:center;
@@ -726,12 +745,10 @@ html:not([data-lab]) #eva{display:none}
    its side, white's ranks to the left. Seen from above it is 8.78 deep (nine rows of .9 and its rail) and 4.28 wide: the
    rail is .34 all round (3.87% of the width on every side), the corner .22 */
 .cut{grid-column:1/-1;height:1px;background:var(--line);margin:24px 2px 6px}
-.duel-tile{grid-column:span 2}
 .mini.wide{background:var(--rail-w);aspect-ratio:2.0514;border-radius:2.5%/5.14%;padding:3.87%}
 .mini.wide .mini-grid{background:var(--sq-w);grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(4,1fr)}
 .mini.wide .mini-grid i{background:var(--mini-a)}
 .mini.wide .mini-grid i.d{background:none}
-.duel-tile b small{letter-spacing:.08em}
 /* the game lies over the box, on the same felt */
 .duel{position:absolute;inset:0;z-index:20;--man-w:#f3dfae;--man-w-edge:#6d4b28;--man-b:#2b2420;--sat:env(safe-area-inset-top,0px)}
 .d-bg{position:absolute;inset:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto;opacity:0;transition:opacity .35s ease}
@@ -887,11 +904,6 @@ html:not([data-lab]) #eva{display:none}
 
 /* ---- the Red Chess row in the box (Marcos, 20 Dec): its name as big as a set's beside a plain line; the board in the
    middle of the row, the book of its rules and openings at its right */
-.chap.duel-h{margin-top:34px}
-.chap.duel-h i{height:1px;background:var(--line);opacity:1}
-.duel-tile{grid-column:2/span 2}
-.book-tile{grid-column:4;align-self:start}
-.book-tile.hold .rq-card{opacity:0}
 /* the book in the box is Hunny's card (hunnybook.css): its cover painted and stamped by cover.ts, the book rendered in
    depth by book3d.ts. Where neither can be (no WebGL 2), the book opens as it did: its lid, below, is cloth with the
    same stamping, drawn here */
@@ -923,6 +935,9 @@ html:not([data-lab]) #eva{display:none}
 .rb-bg{position:absolute;inset:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto;opacity:var(--in,0)}
 .rs.book-on .top,.rs.book-on #bar{opacity:0;pointer-events:none}
 .rs.book-on #home{pointer-events:none}
+/* the book on its way home: the footer is back under it before it lands, its key there to take it */
+.rs.book-on.book-back #bar{opacity:1;transition:opacity .35s .3s ease}
+.rs.book-on #settings{pointer-events:none}
 .rb-stage{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 0%;z-index:3}
 /* carried open as Hunny carries a book (rulebook.js, "the book in depth"): the page is the book's top leaf, its own
    perspective in its transform, the book about it in the lift layers (hunnybook.css), nothing of the old lid */
