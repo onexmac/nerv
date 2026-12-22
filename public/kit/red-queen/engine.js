@@ -236,7 +236,9 @@ export function whiteSees(b,p,sq){
 }
 // a whole turn: your move, then black's answer
 export function step(b,from,to,p){const nb=apply(b,from,to,p);if(solved(nb,p))return nb;const r=reply(nb,p);return r?r.b:nb}
-export function stuck(b,p){if(lost(b)||stalemated(b,p))return true;for(let f=0;f<b.length;f++){const t=b[f];if(t==='.'||wall(t)||isSentry(t))continue;if(moves(b,p,f).length)return false}return true}
+// white to move with nothing to play; a stalemate is black's, checked after white's move (game.js), never here, where
+// it is white's turn and black having no move means nothing
+export function stuck(b,p){if(lost(b))return true;for(let f=0;f<b.length;f++){const t=b[f];if(t==='.'||wall(t)||isSentry(t))continue;if(moves(b,p,f).length)return false}return true}
 
 function lowerBound(b,p){
   if(p.hero!=='P')return 0;

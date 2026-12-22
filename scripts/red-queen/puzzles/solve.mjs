@@ -22,8 +22,10 @@ export function solve(start, p, MAX = 4e5) {
       if (solved(a, p)) {opts.push(null); continue}
       if (last) a = riseAt(a, p, c + 1).b;
       if (lost(a)) {opts.push([-1]); continue}
+      // a king hunt's black with no move and not mated is stalemated: a draw, so the puzzle is lost
+      const ans = blackAnswers(a, p); if (!ans.length) {opts.push([-1]); continue}
       const kids = [];
-      for (const r of blackAnswers(a, p)) {
+      for (const r of ans) {
         if (lost(r)) {kids.push(-1); break}
         const kk = key(r, c + 1); let j = id.get(kk);
         if (j === undefined) {if (nodes.length >= MAX) return {overflow: true, N: nodes.length}; j = nodes.length; id.set(kk, j); nodes.push([r, c + 1])}
@@ -83,7 +85,8 @@ export function quick(p, S) {
     for (const [f, to] of whiteMoves(b, p)) {
       let a = apply(b, f, to, p); if (solved(a, p)) {best = [f, to]; bv = 0; break}
       if (last) a = riseAt(a, p, c + 1).b; if (lost(a)) continue;
-      let v = 0; for (const r of blackAnswers(a, p)) {if (lost(r)) {v = Infinity; break} const j = S.id.get(S.key(r, c + 1)); v = Math.max(v, j === undefined || S.dist[j] < 0 ? Infinity : S.dist[j])}
+      const ans = blackAnswers(a, p); if (!ans.length) continue;
+      let v = 0; for (const r of ans) {if (lost(r)) {v = Infinity; break} const j = S.id.get(S.key(r, c + 1)); v = Math.max(v, j === undefined || S.dist[j] < 0 ? Infinity : S.dist[j])}
       if (v < bv) {bv = v; best = [f, to]}
     }
     if (!best) break;
