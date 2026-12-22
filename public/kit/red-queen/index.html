@@ -29,7 +29,12 @@ function out(){if(gone)return;gone=true;clearInterval(iv);var since=performance.
  function lift(){document.documentElement.classList.add('rq-in');window.__rqIn=true;document.dispatchEvent(new CustomEvent('rq-reveal'));setTimeout(function(){g.hidden=true;},700);}
  if(since<0){g.classList.add('ld-skip');lift();return;}
  real=1;paint();setTimeout(function(){g.classList.add('ld-out');setTimeout(lift,280);},Math.max(320,450-since));}
-document.addEventListener('rq-ready',out);setTimeout(out,20000);
+document.addEventListener('rq-ready',out);
+// it waits for as long as the board is still coming (Marcos, 21 Dec: "It has issues loading the puzzle now": it gave up at
+// 20 s whatever had come, and on a slow line the pieces stood on bare paper); only a minute with nothing new lets go
+var last=t0;document.addEventListener('rq-progress',function(){last=performance.now();});
+document.addEventListener('visibilitychange',function(){last=performance.now();});
+var stall=setInterval(function(){if(gone)clearInterval(stall);else if(performance.now()-last>60000){clearInterval(stall);out();}},1000);
 // the same screen again when the board has to be built anew (scene3d.js, a canvas iOS took back): up on black at once,
 // its bar following the rebuild, lifting as the first time
 window.__rqLoad={show:function(){g.hidden=false;g.classList.remove('ld-out','ld-skip');shown=real=0;f.style.transition='none';f.style.transform='translateX(-100%)';void f.offsetWidth;f.style.transition='';document.documentElement.classList.remove('rq-in');},

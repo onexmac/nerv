@@ -56,7 +56,8 @@ scene.add(sun, sun.target);
 // the queen looks cropped here": at .4 the lamp's shadow camera cut it square)
 const handSun = new THREE.SpotLight(0xffffff, 0, 0, 1, 0, 0); handSun.castShadow = true;
 handSun.shadow.camera.near = .3; handSun.shadow.camera.far = 20;
-handSun.shadow.mapSize.set(2048, 2048); handSun.shadow.blurSamples = 16; handSun.shadow.bias = -.0004; handSun.shadow.normalBias = .015;
+handSun.shadow.mapSize.set(1024, 1024);   // half the sun's, its blur halved with it: its shadow is soft
+  handSun.shadow.blurSamples = 16; handSun.shadow.bias = -.0004; handSun.shadow.normalBias = .015;
 handSun.shadow.camera.layers.set(31); scene.add(handSun, handSun.target);
 let lift = -1, sLift = 0; const handAt = new THREE.Vector3();   // sLift: the lift the hand's shadow shows, eased after it
 // (a shadow camera that sees layer 0 alone takes the view's layers instead: layer 30, empty, keeps the window's to its own)   // how high the piece in hand is, 0 on the wood to 1 at full lift; -1 none
@@ -174,8 +175,12 @@ const tl = new THREE.TextureLoader(), maxAniso = rUnder.capabilities.getMaxAniso
 // the board's woods (tex/board-woods.py) are cut from their sheets, not made to tile: past a tile they turn over, as veneer
 // is bookmatched
 const BOOK = /^(dark_wood|maple_board)/;
-const tex = (name, srgb) => {let t; track(`tex/${name}`, new Promise(ok => {t = tl.load(`tex/${name}.webp`, () => {dirty = 6; ok()}, undefined, ok)}));
-  t.wrapS = t.wrapT = BOOK.test(name) ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t};
+const texes = {};   // one of each: two woods off one sheet share its relief
+const tex = (name, srgb) => {let t = texes[name]; if (t) return t; track(`tex/${name}`, new Promise(ok => {
+    // a scan that fails on the way is asked for again, not left out: without it the wood is black
+    let n = 0; const again = () => n++ < 4 ? setTimeout(() => tl.load(`tex/${name}.webp?${n}`, r => {t.image = r.image; t.needsUpdate = true; dirty = 6; ok()}, undefined, again), 500 * n) : ok();
+    t = tl.load(`tex/${name}.webp`, () => {dirty = 6; ok()}, undefined, again)}));
+  t.wrapS = t.wrapT = BOOK.test(name) ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return texes[name] = t};
 const scans = {};
 // a name ending in :dye is that wood under the night's stain: its grain's light and dark only, the colour the dye's
 const scan = n => scans[n] ??= (([w, dye]) => ({map: tex(`${w}${dye ? '-dye' : ''}-diff`, true), normalMap: tex(`${w}-nor_gl`), roughnessMap: tex(`${w}-rough`)}))(n.split(':'));
@@ -189,14 +194,13 @@ const THEMES = {
   light: {frame: ['teak_veneer', [1.21, 1.28, 1.84]],   // the block in the tray's own colour (Marcos, 17 Dec: "the wooden block should match the color of the board")
           red: ['sapele_veneer_02', [.95, .2, .14]], box: ['white_maple_veneer', [1.0, .79, .47]], ebony: ['flamed_black_veneer', [.075, .07, .075]], felt: [.03, .085, .025],
           crimson: [.30, .019, .015], garnet: [.085, .0045, .0065],   // the red pieces' albedo under the dye (dyed)
-          // Red Chess's tray (tall.js): its squares the render's, cherry stained to birch gold and figured rosewood
-          sqA: ['cherry_veneer', [1.04, .78, .52]], sqB: ['rosewood_veneer1', [.95, .55, .42]], sun: 3.4, sky: .45, shade: [.05, .08, .16], shadeA: .32,   // a shadow in the sun is the sky's blue, and light (Marcos, 17 Dec: "Shadows are too strong")
+          sun: 3.4, sky: .45, shade: [.05, .08, .16], shadeA: .32,   // a shadow in the sun is the sky's blue, and light (Marcos, 17 Dec: "Shadows are too strong")
           // in the sun (Marcos, 17 Dec: "It feels too sunset ... I want it to feel for the light version more like in the sun")
           sunC: 0xfffaf2, skyC: 0xcfe0ff, groundC: 0x9a7650},
   dark: {frame: ['teak_veneer:dye', [.169, .218, .333]],
          red: ['sapele_veneer_02', [.85, .2, .16]], box: ['white_maple_veneer', [1.0, .84, .58]], ebony: ['flamed_black_veneer', [.16, .16, .19]], felt: [.04, .1, .035],
          crimson: [.36, .025, .019], garnet: [.11, .006, .008],
-         sqA: ['cherry_veneer:dye', [.36, .5, .8]], sqB: ['rosewood_veneer1:dye', [.17, .24, .42]], sun: 2.8, sky: .1, shade: [.01, .02, .05], shadeA: .42,
+         sun: 2.8, sky: .1, shade: [.01, .02, .05], shadeA: .42,
          sunC: 0xfff1e0, skyC: 0xfff4e6, groundC: 0x3a2a1c},
 };
 let mats = null;
@@ -463,7 +467,6 @@ function dress() {
   const gloss = {rough: .4, coat: 1, coatRough: .07, relief: .12, sheen: 0, env: .55};
   const m = k => wood(t[k][0], t[k][1], finish[k] || {relief: .3});   // the block's grain quieter (Marcos, 17 Dec: "The veta wood is too visible")
   // the board under a hard lacquer: a thick clear coat polished nearly to a mirror, the grain's relief under it
-  const lq = (k, kind) => lacquer(wood(t[k][0], t[k][1], {relief: .4, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4}), kind);
   // the puzzles' board in the render's own colours (read off it, light and dark), its grain calmed
   const B = BOARD[dark.matches ? 'dark' : 'light'];
   // under a lacquer the coat does the shining: the wood beneath is sealed in it, with no sheen of its own to grey the ebony
@@ -471,7 +474,6 @@ function dress() {
   BU.inlay.value = dark.matches ? .32 : 1; BU.redC.value.setRGB(...B.red);
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     block: underlit(m('frame')), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
-    frame: lq('frame', 'frame'), sqA: lq('sqA', 'sq'), sqB: lq('sqB', 'sq'),
     bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : bq('dark_wood', 'frame', 'frame', .3, .15), bA: bq('maple_board', 'a', 'sq', .85), bB: bq('dark_wood', 'b', 'sq', .3, .15), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
@@ -1443,7 +1445,7 @@ function draw() {
     const sd = sun.position.clone().normalize(), k = 1 - .5 * sLift, u = new THREE.Vector3(sd.x * k, sd.y, sd.z * k).normalize();
     handSun.target.position.copy(handAt); handSun.position.copy(handAt).addScaledVector(u, (q('lamp', 4.2) + 16 * (1 - sLift) ** 2) / u.y);
     handSun.target.updateMatrixWorld(); handSun.updateMatrixWorld();
-    handSun.shadow.radius = 3 + 5 * sLift; mats.lifted.opacity = mats.catcher.opacity * (1 - .28 * sLift);
+    handSun.shadow.radius = 1.5 + 2.5 * sLift; mats.lifted.opacity = mats.catcher.opacity * (1 - .28 * sLift);
     sun.shadow.camera.layers.set(31); handSun.shadow.camera.layers.set(1);
     for (const p of live.values()) p.shadow.visible = false;
     tray?.traverse(o => {if (o.isMesh) o.material = mats.lifted});
@@ -1663,7 +1665,7 @@ function duelMarks(dt) {
 }
 function duelDraw() {
   const pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.felt, ...[...dLive.values()].flatMap(p => p.mats || [])];
-  const tw = [mats.frame, mats.sqA, mats.sqB, mats.floor];
+  const tw = [mats.floor];
   // under the page: the tray, the felt's shadows and the pieces' shadows on the wood; the pieces themselves unseen
   // the same lacquer as the puzzles' tray, the pieces mirrored in it, and its own marks in the wood (duelMarks)
   carveNames([...dBoard.children], carveD); BU.field.value.set(DW, DH, -DF / 2, -DD / 2); BU.carve.value = carveD.t; BU.carveOn.value = LIVE ? 1 : 0; BU.wt.value = -1; BU.edge.value.set(0, 0, 0, 0);
@@ -1720,7 +1722,7 @@ async function ahead() {
   }, () => calm() && (drawn || still()));
   // Red Chess: its own woods, its tray cut, its room's programs made off the page's thread where the browser can, then
   // drawn once, a piece of each colour standing and one fading as a taken piece does (its see-through copies kept)
-  await up([mats.frame, mats.sqA, mats.sqB, mats.garnet, mats.floor]);
+  await up([mats.garnet]);
   if (!dTray) await when(() => {dTray ??= tallTray(); if (!dTray.parent) dScene.add(dTray)});
   if (dDrawn) {window.__rqAhead = true; return}
   // the pieces stand in a scene of their own while their programs are made for Red Chess's (its lights), and go on its
