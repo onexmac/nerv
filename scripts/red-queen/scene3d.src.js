@@ -502,6 +502,8 @@ function lacquer(m, kind, calm = 0, fade = false) {
           #else
             float felt = m2.z;
           #endif
+          // down a block's side the light goes, the wood with it, not a black line under a thin plate
+          if (vLn.y < .5) diffuseColor.rgb *= mix(vec3(.3, .17, .09), vec3(1.), smoothstep(${q('sd1', -.13).toFixed(3)}, 0., vLw.y));
           if (felt > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, feltC(fq, ic, feltW, feltH), felt);
           // lit from under, the wood takes the lamp's amber
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1., .62, .26), m1.x * .75);
@@ -766,6 +768,7 @@ const restPad = (w, d) => {
   const m = new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false});
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); pad.renderOrder = -1; pad.userData.w = 'pad'; return pad;
 };
+const DEEP = .3;   // the squares' thickness, in a tray .36 deep
 function liveTray(key) {
   const g = new THREE.Group(), bv = .035, W = FIELD + 2 * RAIL, D = DEPTH + 2 * RAIL, FH = FIELD;
   const pockets = key === 'k' ? [] : [...key.replace(/x$/, '')].map(Number), goalCol = key === 'k' || /x$/.test(key) ? -1 : pockets.pop();
@@ -787,23 +790,25 @@ function liveTray(key) {
   boxUV(fg, KW, [1, 1, 1], (x, zz) => Math.abs(x) > FIELD / 2 - .01 && Math.abs(zz) < DEPTH / 2 + .01 ? 'z' : 'x', [.5, .5]);
   const frame = new THREE.Mesh(fg, mats.bFrame); frame.receiveShadow = frame.castShadow = true; frame.userData.w = 'bFrame'; g.add(frame);
   // under the squares, the well's floor: what shows between them
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(FIELD, DEPTH).rotateX(-Math.PI / 2), mats.base); base.position.y = -.03; base.userData.w = 'base'; g.add(base);
-  const sq = new RoundedBoxGeometry(S - .004, .05, S - .004, 2, .006);
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(FIELD, DEPTH).rotateX(-Math.PI / 2), mats.base); base.position.y = -DEEP + .01; base.userData.w = 'base'; g.add(base);
+  // solid blocks, down to the tray's floor (Marcos, 22 Dec: "The wooden squares around the red felp are thick, they should
+  // go all the way down, right now the look like a cardboard thin"): the seam round the wrapped tile shows their sides
+  const sq = new RoundedBoxGeometry(S - .004, DEEP, S - .004, 2, .006);
   const cells = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) cells.push([r, c]);
   for (const c of open) cells.push([4, c]);
   // the red square is a tile wrapped in the cloth and pushed in between the wooden ones (Marcos, 22 Dec: "add like a small
   // bevel, make it feel like we wrapped the square in gel and stuck it between the other wooden squares"): its own edges,
   // rolled as cloth goes over a corner, down into a narrow seam
-  const wrap = new RoundedBoxGeometry(S - .01, .13, S - .01, 8, q('fr', .064)); boxUV(wrap, KW);
+  const wrap = new RoundedBoxGeometry(S - .01, DEEP, S - .01, 8, q('fr', .064)); boxUV(wrap, KW);
   const wrapped = () => {const m = new THREE.Mesh(wrap, mats.red); m.userData.w = 'red'; m.receiveShadow = true; g.add(m); return m};
   // and the ones laid under the crimson king, wherever he is (layWrapped): two, the one going and the one coming
   g.userData.wraps = [wrapped(), wrapped()]; for (const m of g.userData.wraps) m.visible = false;
   for (const [r, c] of cells) {
-    if (r === 4 && c === goalCol) {wrapped().position.set(-FIELD / 2 + (c + .5) * S, -.065, -DEPTH / 2 + (r + .5) * S); continue}
+    if (r === 4 && c === goalCol) {wrapped().position.set(-FIELD / 2 + (c + .5) * S, -DEEP / 2, -DEPTH / 2 + (r + .5) * S); continue}
     const darkSq = (r + c) % 2 === 1, geo = sq.clone();
     boxUV(geo, KW, [(r * 3 + c) % 4 < 2 ? 1 : -1, 1, (r + c * 3) % 3 ? 1 : -1], () => 'z', cut(r, c));   // every square's grain down the files
     const w = darkSq ? 'bB' : 'bA', m = new THREE.Mesh(geo, mats[w]); m.userData.w = w;
-    m.position.set(-FIELD / 2 + (c + .5) * S, -.025, -DEPTH / 2 + (r + .5) * S); m.receiveShadow = true; g.add(m);
+    m.position.set(-FIELD / 2 + (c + .5) * S, -DEEP / 2, -DEPTH / 2 + (r + .5) * S); m.receiveShadow = true; g.add(m);
   }
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), mats.floor); floor.position.y = -T - .001; floor.receiveShadow = true; floor.userData.w = 'floor'; g.add(floor);
   const pad = restPad(W * 1.6, D * 1.28); pad.position.y = -T; g.add(pad);
@@ -815,7 +820,7 @@ function layWrapped() {
   const ws = tray?.userData.wraps; if (!ws) return; let n = 0;
   for (let i = 0; i < 20 && n < ws.length; i++) {
     const z = BU.mk2.value[i].z; if (z < .01) continue;
-    const m = ws[n++]; m.visible = true; m.position.set(-FIELD / 2 + (i % 4 + .5) * S, -.065 - .05 * (1 - z), -DEPTH / 2 + (Math.floor(i / 4) + .5) * S);
+    const m = ws[n++]; m.visible = true; m.position.set(-FIELD / 2 + (i % 4 + .5) * S, -DEEP / 2 - .05 * (1 - z), -DEPTH / 2 + (Math.floor(i / 4) + .5) * S);
   }
   while (n < ws.length) ws[n++].visible = false;
 }
