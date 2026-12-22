@@ -46,6 +46,8 @@ print('dark_wood dye', im.size, os.path.getsize(os.path.join(OUT, 'dark_wood-dye
 # middle, purple-brown figure and fine fibre in the squares, a calmer, darker plank round them, gold only as a glint. So:
 # each scan keeps its own colours (never one tint, never streaks laid on: "washed", "an old scratched board"), and only its
 # middle and how far it strays from it are set, in log light, the extremes eased so no streak goes black or blonde
+# Then quieter (Marcos, 22 Dec: "lower the contrast between the wood grain and the walnut"): the squares' spread halved
+# (.85 to .42) and the frame's taken from 1.05 to .7. Under about .3 the grain goes flat and the board looks washed
 #   dark_wood-rich: the squares, dark_wood in its own colours     sheesham: the frame, smoked_walnut_veneer (1 m, CC0)
 import numpy as np
 def _lin(a): a = a / 255.; return np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
@@ -56,7 +58,7 @@ def grade(im, mid, spread, ease=.55):
     v = d.mean(2, keepdims=True); c = d - v   # c: the colour's own stray; the darkest streaks keep little of it (they went grey, one square apart)
     d = c * (1 - .85 * np.clip(-v / ease - .3, 0, 1)) + ease * np.tanh(v / ease) * np.where(v < 0, .8, 1)
     return Image.fromarray(_srgb(np.exp(np.log(_lin(np.array(mid, float))) + d)).astype(np.uint8))
-grade(Image.open(os.path.join(OUT, 'dark_wood-diff.webp')).convert('RGB'), (114, 55, 34), .85, .32).save(os.path.join(OUT, 'dark_wood-rich-diff.webp'), quality=90, method=6)
+grade(Image.open(os.path.join(OUT, 'dark_wood-diff.webp')).convert('RGB'), (114, 55, 34), .42, .32).save(os.path.join(OUT, 'dark_wood-rich-diff.webp'), quality=90, method=6)
 CUT = .8   # metres of the frame's sheet in a 2048 px tile (the game reads a tile as 50 cm): its figure finer than the scan's
 for m, size, q in [('diff', 2048, 90), ('nor_gl', 1024, 90), ('rough', 1024, 85)]:
     f = os.path.join(SRC, f'smoked_walnut_veneer_{m}_8k.jpg')
@@ -66,7 +68,7 @@ for m, size, q in [('diff', 2048, 90), ('nor_gl', 1024, 90), ('rough', 1024, 85)
     im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     x, y = round(.25 * (im.width - 2048)), round(.35 * (im.height - 2048))
     im = im.crop((x, y, x + 2048, y + 2048))
-    if m == 'diff': im = grade(im, (102, 50, 30), 1.05)
+    if m == 'diff': im = grade(grade(im, (102, 50, 30), 1.05), (102, 50, 30), .7)
     if size != 2048: im = im.resize((size, size), Image.LANCZOS)
     im.save(os.path.join(OUT, f'sheesham-{m}.webp'), quality=q, method=6)
     print('sheesham', m, os.path.getsize(os.path.join(OUT, f'sheesham-{m}.webp')) // 1024, 'KB')

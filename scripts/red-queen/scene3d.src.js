@@ -1915,10 +1915,14 @@ window.__rqRebuild = rebuild; window.__rqBU = BU;   // for the bench
 // both eased, and the camera never goes under the table. Three keys (window.__rqStudio): every piece on or off at once,
 // each snapping onto its square on a spring with a small settle or lifting away; the red square with the crimson king
 // on it, beating as in the game; a lit square with the red queen on it.
-const sCam = new THREE.PerspectiveCamera(30, 1, .1, 160);
-const orb = {az: 0, el: E, d: 0, taz: 0, tel: E, td: 0};
-// near enough that the tray fills the width of the screen with a little air, whatever its shape
-const fitD = a => Math.max(10, 2.75 / (Math.tan(15 * Math.PI / 180) * Math.min(a, 1.2)));
+const sCam = new THREE.PerspectiveCamera(30, 1, .1, 600);
+const orb = {az: 0, el: E, d: 0, taz: 0, tel: E, td: 0, lens: .75};
+// it opens as the puzzle shows the board (Marcos, 22 Dec: "Place it ok Eva05 on start with the same angle when it's in
+// the puzzle"): the same 52 degrees and the puzzle's flat view, a lens so long nothing narrows with distance, so the wood
+// takes the light as it does there too; and as wide on the screen. orb.d is the distance at a 30 degree lens (lens: half
+// the angle, in degrees); a longer lens stands further back for the same framing. The knights' tab keeps the near lens
+const FLAT = .75, NEAR = 15, tanD = d => Math.tan(d * Math.PI / 180);
+const fitD = a => Math.max(10, q('fit5', 2.29) / (tanD(NEAR) * Math.min(a, 1.2)));
 const sq = (c, r) => [-FIELD / 2 + (c + .5) * S, -DEPTH / 2 + (r + .5) * S];
 // the set as it starts: black on the far two rows, white on the near one, the row between free for the two showpieces
 const SET = [['black-r', 0, 0], ['black-n', 1, 0], ['black-b', 2, 0], ['black-k', 3, 0], ['black-p', 0, 1], ['black-p', 1, 1], ['black-p', 2, 1], ['black-p', 3, 1],
@@ -1971,8 +1975,10 @@ function studioTick(now, dt) {
   if (!orb.d) orb.d = orb.td = fitD(w / h);
   const k = 1 - Math.exp(-dt / .11);
   orb.az += (orb.taz - orb.az) * k; orb.el += (orb.tel - orb.el) * k; orb.d += (orb.td - orb.d) * k;
-  let moving = Math.abs(orb.taz - orb.az) + Math.abs(orb.tel - orb.el) + Math.abs(orb.td - orb.d) > 1e-4;
-  sCam.aspect = w / h; sCam.position.set(orb.d * Math.cos(orb.el) * Math.sin(orb.az), orb.d * Math.sin(orb.el), orb.d * Math.cos(orb.el) * Math.cos(orb.az) + .2);
+  const lensT = studio.knight ? NEAR : FLAT; orb.lens += (lensT - orb.lens) * k;
+  let moving = Math.abs(orb.taz - orb.az) + Math.abs(orb.tel - orb.el) + Math.abs(orb.td - orb.d) + Math.abs(lensT - orb.lens) > 1e-4;
+  const D = orb.d * tanD(NEAR) / tanD(orb.lens); sCam.fov = orb.lens * 2; sCam.near = Math.max(.1, D - 20); sCam.far = D + 60;
+  sCam.aspect = w / h; sCam.position.set(D * Math.cos(orb.el) * Math.sin(orb.az), D * Math.sin(orb.el), D * Math.cos(orb.el) * Math.cos(orb.az) + .2);
   // the eye turns round the knights in their tab, round the board otherwise
   {const [, kz] = sq(1, 2), to = studio.knight ? {x: 0, y: .5, z: kz} : {x: 0, y: -.1, z: .2};
    for (const a of ['x', 'y', 'z']) {look[a] += (to[a] - look[a]) * k; if (Math.abs(to[a] - look[a]) > 1e-4) moving = true}}
