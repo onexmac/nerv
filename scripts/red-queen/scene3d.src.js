@@ -577,7 +577,9 @@ function lacquer(m, kind, calm = 0, fade = false) {
            float a = mk[i].x, b = mk[i].y; if (a + b < .002) continue;
            vec2 cc = field.zw + (vec2(float(i - (i / int(field.x)) * int(field.x)), float(i / int(field.x))) + .5) * ${S.toFixed(3)};
            vec2 dd2 = max(abs(vLw.xz - cc) - ${(S / 2).toFixed(3)}, 0.); float d = length(dd2);
-           if (d <= 0.) continue;
+           #ifdef LQ_SQ
+           if (d <= 0.) continue;   // the frame's lip over a ledge square takes its light too
+           #endif
            sp += (vec3(1., .66, .3) * a + vec3(1., .22, .09) * b * .7) * exp(-d / .16);
          }
          totalEmissiveRadiance += sp * .32 * (.35 + .65 * smoothstep(.02, .5, lq(diffuseColor.rgb)));}`)
@@ -1604,6 +1606,10 @@ const glare = (() => {
 })();
 // the tray and its squares under the page's marks, the pieces over them
 const rimDepth = new THREE.MeshBasicMaterial({colorWrite: false});
+// and drawn before every piece: three.js sorts what is solid by its material's age first, so the pieces, in older ones,
+// went down before the rail and nothing hid them (Marcos, 22 Dec: "Queen is on top of the board frame. It shouldn't")
+const rimFirst = (g, keep = () => false) => g?.traverse(o => {if (!o.isMesh) return; o.userData.ro ??= o.renderOrder; if (!keep(o)) {o.material = rimDepth; o.renderOrder = -2}});
+const rimDone = g => g?.traverse(o => {if (o.isMesh) o.renderOrder = o.userData.ro ?? o.renderOrder});
 function draw() {
   const tw = LIVE ? liveMats() : [mats.catcher], pw = [mats.box, mats.ebony, mats.crimson, mats.block, mats.felt, ...fades];
   const set = (list, on) => {for (const m of list) {m.colorWrite = on; m.depthWrite = true}};
@@ -1642,9 +1648,9 @@ function draw() {
   // the rim stands in front of what is behind it (Marcos, 17 Dec: "Block looks off here with the wooden frame": a stone on
   // the square behind the ledge showed its foot over the ledge's wood): over the page the tray is drawn into depth alone,
   // solid, so it goes down before the pieces; as the see-through shadow catcher it went down after them and hid nothing
-  tray?.traverse(o => {if (o.isMesh) o.material = rimDepth});
+  rimFirst(tray);
   scene.environment = rOver.env; rOver.render(scene, camera);
-  tray?.traverse(dressTray);
+  rimDone(tray); tray?.traverse(dressTray);
   if (glowU.gg.value > .002) glare(rOver);
   for (const m of [...tw, mats.lifted]) m.colorWrite = true;
 }
@@ -1859,11 +1865,11 @@ function duelDraw() {
   rUnder.autoClear = true; rUnder.render(dScene, dCam);
   // over it: the tray in depth only, so the rail hides what stands behind it, then the pieces
   for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
-  dTray.traverse(o => {if (o.isMesh) o.material = o.userData.w === 'floor' || o.userData.w === 'pad' ? o.material : rimDepth});
+  rimFirst(dTray, o => o.userData.w === 'floor' || o.userData.w === 'pad');
   for (const p of dLive.values()) p.shadow.visible = false;
   dScene.environment = rOver.env; rOver.render(dScene, dCam);
   for (const p of dLive.values()) p.shadow.visible = p.obj.visible;
-  dTray.traverse(o => {if (o.isMesh && mats[o.userData.w]) o.material = mats[o.userData.w]});
+  rimDone(dTray); dTray.traverse(o => {if (o.isMesh && mats[o.userData.w]) o.material = mats[o.userData.w]});
   void tw;
 }
 // back in the box: the canvases home, the puzzles' board drawn again
