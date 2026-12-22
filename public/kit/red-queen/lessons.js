@@ -157,23 +157,23 @@ const redQueen=[
     want:b=>heroAt(b)>=0&&!attacked(b,base,heroAt(b)),only:keeps(base),no:L('Then the knight takes your pawn.','Entonces el caballo se come a tu peón.')},
    {say:L('Safe. Now win.','A salvo. Ahora ganá.'),safe:true},
   ]},
- // the crimson king of the Grandmaster puzzles and Bobby's set: black's king with the red square under him
- {...base,key:'K0',name:'The crimson king',es:'El rey carmesí',goal:-1,king:true,start:'k.............*R____',par:3,worth:1,
-  line:[[14,10],[15,3],[3,1]],
+ // the crimson king of the Grandmaster puzzles and Bobby's set: black's king with the red square under him. He is a chess
+ // king (Marcos, 22 Dec: "checkmating the king makes you win ... At its core, red queen is a chess game"): never taken,
+ // only mated; these two once taught taking him
+ {...base,key:'K0',name:'The crimson king',es:'El rey carmesí',goal:-1,king:true,start:'k......Q*.......____',par:1,worth:9,
+  line:[[7,5]],
   frames:[
    {say:{en:'Some puzzles have a black king, the crimson king, and the red square stands under him. Tap him.',es:'Algunos problemas tienen un rey negro, el rey carmesí, y la casilla roja está debajo de él. Tocalo.'},
     want:(b,c)=>c.looked.has(0),only:[],no:{en:'Tap the crimson king first.',es:'Primero tocá el rey carmesí.'}},
-   {say:{en:'Push your pawn one square and watch him: the red square goes where he goes.',es:'Subí tu peón una casilla y miralo: la casilla roja va adonde va él.'},
-    want:b=>b[1]==='k',only:[[14,10]],no:{en:'Push the pawn one square.',es:'Subí el peón una casilla.'},black:[0,1]},
-   {say:{en:'Take him and you win: whatever takes him turns red. Bring your rook up and take him.',es:'Comételo y ganás: lo que lo coma se vuelve rojo. Subí tu torre y comételo.'},
-    only:(b,f)=>b[f]==='R',no:{en:'Now the rook.',es:'Ahora la torre.'}},
+   {say:{en:'He is a chess king: he is never taken, and he never steps where you watch. Checkmate him: check him with every square round him watched. Your queen does it in one.',es:'Es un rey de ajedrez: nunca se lo comen y nunca pisa donde vigilás. Dale mate: jaque con todas las casillas a su alrededor vigiladas. Tu reina lo hace en una.'},
+    only:[[7,5]],no:{en:'Not mate: put her next to him, where your pawn guards her.',es:'No es mate: ponela al lado de él, donde tu peón la cuida.'}},
   ]},
- {...base,key:'R8',react:true,name:'Now',es:'Ya',goal:-1,king:true,start:pos({b4:'k',a2:'*',c2:'N',d3:'R'},TK),par:1,worth:6,
-  line:mv('c2-b4'),
+ {...base,key:'R8',react:true,name:'Now',es:'Ya',goal:-1,king:true,start:'k..N..*..R......____',par:1,worth:8,
+  line:[[9,8]],
   frames:[
-   {say:L('The crimson king again. Take him now: one of your pieces can.','Otra vez el rey carmesí. Comételo ya: una de tus piezas puede.'),
-    only:(b,f,t)=>t===ix('b4'),
-    no:by({R:L('A rook needs two moves to reach him.','La torre necesita dos jugadas para llegar.'),'*':L('A pawn takes diagonally forward, and he isn’t there.','El peón come en diagonal hacia adelante, y él no está ahí.')},L('Not that one.','Esa no.'))},
+   {say:L('The crimson king again. Checkmate him now: one move does it.','Otra vez el rey carmesí. Dale mate ya: una jugada alcanza.'),
+    only:[[9,8]],
+    no:L('He gets away from that one. Look for the check that leaves him no square.','De esa se escapa. Buscá el jaque que no le deje ninguna casilla.')},
   ]},
  // black answers this one (Marcos, 20 Dec: "If queen takes first the knight eats her, but she has to be in a position that
  // if pawn takes which is what we want, the rook taking the queen will put him diagonal to the pawn, so pawn has to take

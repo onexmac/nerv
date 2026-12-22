@@ -117,7 +117,7 @@ export function rate(p, cap = 4e5) {
   return solved(b, p) ? {par: m.moves, gave: whitePts(p.start) - whitePts(b), path: m.path} : null;
 }
 // the best line opens by taking a black piece (Marcos, 19 Dec: "eat the black piece on first move, let's remove those")
-export const opensOnCapture = r => /[nbrq]/.test(r.boards[0][r.line[0][1]]);
+export const opensOnCapture = r => !!r.line[0] && /[nbrq]/.test(r.boards[0][r.line[0][1]]);
 // the fewest moves to the win against black as it plays, material aside
 export function fastest(p, cap = +(process.env.FCAP || 3e5)) {   // FCAP: its cap for the searches (each step is black thinking)
   const last = Math.max(0, ...(p.rise || []).map(r => r[1])), K = (b, c) => last ? b + '|' + Math.min(c, last) : b;
