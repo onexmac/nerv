@@ -331,8 +331,8 @@ const BU = {
 };
 // the reflection's blur is the wood's (Marcos, 21 Dec: "Mind that the reflexión gets blurred by the texture"): where the
 // grain's coat is smooth the pieces show nearly sharp, where it is rough they go soft, and the grain's own relief bends them
-function lacquer(m, kind, calm = 0) {
-  m.customProgramCacheKey = () => 'lacquer-' + kind + calm;
+function lacquer(m, kind, calm = 0, fade = false) {
+  m.customProgramCacheKey = () => 'lacquer-' + kind + calm + (fade ? '-fade' : '');
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, BU);
     // the frame's sides took the warm room in their coat at a glance and read red-brown under the board (Marcos, 22 Dec:
@@ -341,7 +341,7 @@ function lacquer(m, kind, calm = 0) {
       if (abs(vLn.y) < .5) {material.clearcoat *= .3; material.specularColor *= .4; material.specularF90 *= .4;}`);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLw, vLn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvLw = (modelMatrix * vec4(transformed, 1.)).xyz; vLn = normalize(mat3(modelMatrix) * objectNormal);');
-    const SQ = (kind === 'sq' ? '#define LQ_SQ\n' : '#define LQ_FRAME\n') + (calm ? `#define LQ_CALM ${calm.toFixed(2)}\n` : '') + (SW ? '#define LQ_SEAM\n' : '');
+    const SQ = (kind === 'sq' ? '#define LQ_SQ\n' : '#define LQ_FRAME\n') + (calm ? `#define LQ_CALM ${calm.toFixed(2)}\n` : '') + (SW ? '#define LQ_SEAM\n' : '') + (fade ? '#define LQ_FADE\n' : '');
     sh.fragmentShader = SQ + sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vLw, vLn; uniform vec4 field, edge; uniform vec4 mk[${MK}], mk2[${MK}]; uniform sampler2D carve;
       uniform float carveOn, reflOn, reflK, wt, wo, rimY, inlay, gg, rPx, rSpread, rHmax; uniform vec2 goal, rHalf; uniform vec3 glowC, redC;
@@ -378,6 +378,25 @@ function lacquer(m, kind, calm = 0) {
             vec3 cf = textureGrad(map, vec2(vLw.x, V - ez) * K + .5, vec2(px.x, -sg.y * px.z) * K, vec2(py.x, -sg.y * py.z) * K).rgb;
             diffuseColor.rgb = diffuse * mix(cf, cs, smoothstep(-.03, .03, ex - ez));
           }
+        #endif
+        #ifdef LQ_FADE
+          // oiled wood is no one colour: its fibres throw the light back from under the finish, so the same plank goes from
+          // ox-blood to blonde with the angle (Marcos, 22 Dec: "how it fades depending on the angle"; his board's right rail
+          // runs 80 34 38 to 203 143 114). One sweep over the whole board, never per piece: it knows the eye, the windows
+          // and the point, not which rail or square it is on; the light fibres take it first. Three windows round the
+          // room, near enough that the sweep crosses the board, so one is always in it as the board turns
+          {vec3 V = isOrthographic ? normalize(vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])) : normalize(cameraPosition - vLw);
+           vec3 R = reflect(-V, vec3(0., 1., 0.)); float t = 0.;
+           const float W = ${q('fw', .088).toFixed(3)};
+           for (int i = 0; i < 3; i++) {
+             float a = ${q('fa', -1.15).toFixed(3)} + float(i) * 2.0944;
+             vec3 D = normalize(vec3(cos(a) * ${q('fr', 7).toFixed(2)}, ${q('fh', 5).toFixed(2)}, sin(a) * ${q('fr', 7).toFixed(2)}) - vLw);
+             t += exp(-(1. - dot(R, D)) / W);
+           }
+           float g = lq(sampledDiffuseColor.rgb) / max(lq(texture2D(map, vMapUv, 14.).rgb), 1e-3);
+           t = smoothstep(.04, .92, t * (.82 + .18 * clamp(g, 0., 2.)));
+           vec3 lo = vec3(${q('l0', .5).toFixed(3)}, ${q('l1', .37).toFixed(3)}, ${q('l2', .36).toFixed(3)}), hi = vec3(${q('h0', 2.4).toFixed(3)}, ${q('h1', 3.4).toFixed(3)}, ${q('h2', 2.8).toFixed(3)});
+           diffuseColor.rgb *= exp(mix(log(lo), log(hi), t));}
         #endif
         #ifdef LQ_CALM
           // the board's wood: its colour the stain's, the scan's grain its light and dark only, quieter by half (as the
@@ -517,7 +536,7 @@ function dress() {
   // the puzzles' board in the render's own colours (read off it, light and dark), its grain calmed
   const B = BOARD[dark.matches ? 'dark' : 'light'];
   // under a lacquer the coat does the shining: the wood beneath is sealed in it, with no sheen of its own to grey the ebony
-  const bq = (scan, k, kind, calm, relief = .55) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm));
+  const bq = (scan, k, kind, calm, relief = .55) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm), k === 'sw');
   BU.inlay.value = dark.matches ? .32 : 1; BU.redC.value.setRGB(...B.red);
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     block: sidesAsTop(underlit(wood('dark_wood:dye', B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
