@@ -30,7 +30,7 @@ function out(){if(gone)return;gone=true;clearInterval(iv);var since=performance.
  if(since<0){g.classList.add('ld-skip');lift();return;}
  real=1;paint();setTimeout(function(){g.classList.add('ld-out');setTimeout(lift,280);},Math.max(320,450-since));}
 document.addEventListener('rq-ready',out);
-// it waits for as long as the board is still coming (Marcos, 22 Dec: "It has issues loading the puzzle now": it gave up at
+// it waits for as long as the board is still coming (Marcos, 21 Dec: "It has issues loading the puzzle now": it gave up at
 // 20 s whatever had come, and on a slow line the pieces stood on bare paper); only a minute with nothing new lets go
 var last=t0;document.addEventListener('rq-progress',function(){last=performance.now();});
 document.addEventListener('visibilitychange',function(){last=performance.now();});
