@@ -1051,7 +1051,7 @@ $('box').addEventListener('click',e=>{
  const b=e.target.closest('.fold');if(!b)return;const ch=+b.dataset.fold,s=$('box').querySelector(`.sect[data-ch="${ch}"]`);if(!s)return;
  const shut=!s.classList.contains('closed');folds.set(ch,shut);
  b.closest('.chap').classList.toggle('shut',shut);b.setAttribute('aria-expanded',String(!shut));
- snd.key(shut?'close':'open');haptic(8);foldSet(s,shut);
+ snd.key(shut?'close':'open',ch);haptic(8);foldSet(s,shut);
 });
 // under the cut, the tall tray for two players (Marcos, 19 Dec: "then a line cut and then an 8x4 board as puzzle icon
 // (that means horizontal)"): its tile is the tray seen from above lying on its side, white's ranks on the left, the
