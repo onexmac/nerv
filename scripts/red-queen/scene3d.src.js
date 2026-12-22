@@ -1121,9 +1121,13 @@ function place(fig, p, dt, mode) {
     // a piece standing in its way is brushed, never gone through: the thrown one slides off it, and it rocks (above)
     // by how deep the brush was; a thrown piece already up over its head flies on over it
     if (k.t0 != null) for (const st of standers) {
-      if (hh > heightOf(st.p.k) * st.p.obj.scale.x * .55 || k.hit.has(st.p)) continue;
+      if (Math.min(hh, k.hwas ?? 0) > heightOf(st.p.k) * st.p.obj.scale.x * .55 || k.hit.has(st.p)) continue;
       const touch = reachOf(p.k) * 1.05 + reachOf(st.p.k) * st.p.obj.scale.x, bx = k.x0 + k.d[0] * go + k.off[0], bz = k.z0 + k.d[1] * go + k.off[1];
-      const rx = bx - st.x, rz = bz - st.z, dd = Math.hypot(rx, rz);
+      // swept, not sampled: the nearest the thrown piece came to it since the last frame, so a long frame (a phone
+      // stalling, a slow GPU) never carries it through a piece it should have brushed
+      const [px0, pz0] = k.was || [k.x0, k.z0], sx = bx - px0, sz = bz - pz0, sl = sx * sx + sz * sz;
+      const u = sl > 1e-9 ? Math.max(0, Math.min(1, ((st.x - px0) * sx + (st.z - pz0) * sz) / sl)) : 1;
+      const rx = px0 + sx * u - st.x, rz = pz0 + sz * u - st.z, dd = Math.hypot(rx, rz);
       if (dd >= touch || dd < 1e-4) continue;
       // how hard: how deep the brush and how fast the thrown piece goes, to a tilt it would reach, a little more or less
       // each time, and never past the most its foot can take back; from it, the swing it is given, by its own weight
@@ -1140,11 +1144,13 @@ function place(fig, p, dt, mode) {
       }
       // a glancing blow: it is turned off along the line from the standing piece's middle, by how deep and how fast
       // to the side, across its way, and a little slower for what it gave the other: never back, never stopped dead
+      if (window.__rqTrace) window.__rqWobN = (window.__rqWobN || 0) + 1;
       k.hit.add(st.p); const kick2 = k.u * (.3 + .4 * (touch - dd) / touch), ex = rx / dd, ez = rz / dd, dot = ex * k.d[0] + ez * k.d[1];
       let lx = ex - dot * k.d[0], lz = ez - dot * k.d[1], ll = Math.hypot(lx, lz);
       if (ll < .2) {const sg = Math.random() < .5 ? -1 : 1; lx = k.d[1] * sg; lz = -k.d[0] * sg; ll = 1}
       k.lv[0] += lx / ll * kick2; k.lv[1] += lz / ll * kick2; k.u *= .85;
     }
+    if (k.t0 != null) {k.was = [k.x0 + k.d[0] * go + k.off[0], k.z0 + k.d[1] * go + k.off[1]]; k.hwas = hh}
     p.obj.position.set(k.x0 + k.d[0] * go + k.off[0] + m.x - f.x, hh + m.y - f.y, k.z0 + k.d[1] * go + k.off[1] + m.z - f.z);
     p.obj.quaternion.copy(KV.qt); p.obj.scale.setScalar(1);
   }
