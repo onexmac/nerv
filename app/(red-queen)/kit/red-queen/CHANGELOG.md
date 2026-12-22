@@ -96,6 +96,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   steps onto a watched square, and must move when he can; a king hunt is won by checkmate, and a stalemate is a draw, so
   the puzzle is lost. A change to the rules re-solves every puzzle that leaned on the old ones and regrows the ones that
   no longer stand, with their difficulty measured again.
+- **2.7.2** The loading screen lifts on a board that is there, never on a clock: it waits while anything is still
+  arriving. A wood that fails on the way is asked for again, never left out.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -103,6 +105,29 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 2.7.3 · 2026-12-21 23:34
+
+**Claude:** Holding a piece over a square makes the board think ahead, and the thought kept tripping on its own
+shoelaces: it forgot which puzzle it was in and gave up in silence. It remembers now. So does black, who can take
+several of your pieces in a row without losing his place.
+
+- Found while chasing the loading bug below: two calls played a move without saying which puzzle it was for, so the
+  look-ahead that shows a push stopped with an error as you dragged, and so could black's takes played one after another.
+
+## 2.7.2 · 2026-12-21 23:34
+
+**Claude:** The loading screen used to wait twenty seconds and then open the door whatever was behind it, which on a
+slow line was three chessmen standing on a sheet of paper. Now it waits for the board. The board also packs lighter: it
+was still carrying the wood of a table we had thrown out.
+
+- Marcos, 21 Dec: "It has issues loading the puzzle now"
+- Cause: the screen lifted at 20 s even with the woods still on their way, so a puzzle opened with its pieces and no
+  tray. It now lifts when the board is ready, and only gives up after a full minute with nothing new arriving.
+- A wood that fails to download is asked for again, up to four times.
+- Less graphics memory (a puzzle took 514 MB, now 363), so iOS has less reason to take the board away mid-puzzle: the
+  old Red Chess tray's cherry and rosewood are no longer loaded, and the woods' relief and the held piece's shadow are
+  kept at the size the screen can show. The board looks the same.
 
 ## 2.7.0 · 2026-12-21 19:30
 

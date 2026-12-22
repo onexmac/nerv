@@ -794,7 +794,7 @@ function forecast(plan,from){
  const need=seq.findIndex(m=>m.from===from)+1;if(!need)return null;
  for(let m=seq.length;m>=need;m--){
   let d=state;for(let i=0;i<m;i++)d=apply(d,seq[i].from,seq[i].to,p);
-  for(let i=0;i<m;i++){const go=seq[i].go;if(go)d=apply(d,go.from,go.to)}
+  for(let i=0;i<m;i++){const go=seq[i].go;if(go)d=apply(d,go.from,go.to,p)}
   if(d===seq[m-1].after)return m>1?seq.slice(0,m):null;
  }
  return null;
@@ -906,7 +906,7 @@ function commit(g){
  let left=2;const both=()=>{if(--left)return;
   state=shown;render();el.remove();
   const blacks=seq.map(m=>m.go).filter(Boolean);
-  const play=k=>{if(k>=blacks.length){busy=false;deadEnd();return}const go=blacks[k];eat({...go,b:apply(state,go.from,go.to)},()=>play(k+1))};
+  const play=k=>{if(k>=blacks.length){busy=false;deadEnd();return}const go=blacks[k];eat({...go,b:apply(state,go.from,go.to,p)},()=>play(k+1))};
   eatTimer=setTimeout(()=>play(0),reduce.matches?0:blacks.length?200:0)};
  setTimeout(both,reduce.matches?0:180);
  if(r){r.tense=null;r.w=W_GIVE;r.goal=1;r.done=rr=>{for(const [e] of rr.els)e.classList.remove('pushed');both()};if(!rides.has(r)){rides.add(r);if(!rideFrame)rideFrame=requestAnimationFrame(rideTick)}}else both();

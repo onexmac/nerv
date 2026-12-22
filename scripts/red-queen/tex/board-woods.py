@@ -19,7 +19,7 @@ SRC = sys.argv[1]; OUT = os.path.join(os.path.dirname(__file__), '..', '..', '..
 WOODS = [('dark_wood', 'dark_wood', 2.0, (.30, .22)), ('maple_board', 'white_maple_veneer', 1.0, (.0, .0))]
 PXMM = 2048 / 500   # 50 cm a tile
 for out, scan, metres, (cx, cy) in WOODS:
-    for m, size, q in [('diff', 2048, 88), ('nor_gl', 2048, 90), ('rough', 1024, 85)]:
+    for m, size, q in [('diff', 2048, 88), ('nor_gl', 1024, 90), ('rough', 1024, 85)]:
         f = os.path.join(SRC, f'{scan}_{m}_8k.jpg')
         if not os.path.exists(f):
             urllib.request.urlretrieve(f'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/{scan}/{scan}_{m}_8k.jpg', f)
