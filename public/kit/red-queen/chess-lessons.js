@@ -53,8 +53,10 @@ export const chessLessons=[
   frames:[
    {say:L('A piece nothing guards is loose: it can be taken for free. Which black piece is loose? Take it.','Una pieza que nada cuida está suelta: se come gratis. ¿Cuál pieza negra está suelta? Cometela.')},
   ]},
- {...base,key:'G8',name:'What it’s worth',es:'Lo que vale',start:board({a1:'N',b1:'R',b3:'r',d1:'b'}),par:1,win:all(no('r'),b=>ahead(b)>=4),
+ {...base,key:'G8',name:'What it’s worth',es:'Lo que vale',start:board({a1:'N',b1:'R',b3:'r',d1:'b'}),par:2,win:all(no('r'),b=>ahead(b)>=4),
   frames:[
+   // black takes back whatever it can now (Marcos, 21 Dec: "Rook ought to take my knight here"): the bishop answers either
+   // capture, so the lesson is two moves, and only the knight first comes out a rook ahead
    {say:L('Pawn 1, knight and bishop 3, rook 5, queen 9. Both your pieces can take the rook, and the bishop guards it. Which?','Peón 1, caballo y alfil 3, torre 5, reina 9. Tus dos piezas pueden comerse la torre, y el alfil la cuida. ¿Cuál?')},
   ]},
  {...base,key:'G9',name:'Which piece',es:'Qué pieza',start:board({c1:'B',c2:'R',b2:'n',d3:'b'}),par:1,win:all(no('n'),has('B','R')),

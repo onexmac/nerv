@@ -10,8 +10,8 @@
 // - Your moves are offered as a piece can make them (pseudo): a king stepped into check, or one left in it, is taken by
 //   black on its next move, and the card names the rule (Marcos, 21 Dec: "14 is hardware locked, it doesn't let my king
 //   take and die"). Black's moves are always legal.
-// - Black plays in one of two ways (p.black): 'eat', the first lessons', stands still and moves only to take something
-//   worth taking, or to get its king out of check; 'play' answers every move as a chess player, a few moves deep.
+// - Black plays in one of two ways (p.black): 'eat', the first lessons', stands still and moves only to take whatever is
+//   left in its reach (guarded or not), or to get its king out of check; 'play' answers every move as a chess player, a few moves deep.
 // - A lesson is won by checkmate (p.mate), or when its win(board) holds with nothing of yours black can take.
 const CROSS=[[1,0],[-1,0],[0,1],[0,-1]],DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],ALL=[...CROSS,...DIAG],HORSE=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]];
 export const VAL={P:1,N:3,B:3,R:5,Q:9,K:0};
@@ -163,8 +163,9 @@ export function answer(b,p){
   }
   const moves=legal(b,p,'b');if(!moves.length)return null;
   if((p.black||'eat')==='eat'&&!inCheck(b,p,'b')){
-    // it takes only what is worth taking: what it wins, less what it would lose to your answer
-    let best=null,bv=0;
+    // it takes whatever you leave in its reach, as the lessons say it does, even guarded (Marcos, 21 Dec: "Rook ought to
+    // take my knight here"): of what it can take, what wins most, less what it would lose to your answer
+    let best=null,bv=-Infinity;
     for(const [f,to] of moves){
       const v=b[to];if(!isWhite(v))continue;
       const nb=play(b,p,f,to),back=attackedBy(nb,p,to,'w')?VAL[b[f].toUpperCase()]||0:0,g=(VAL[v]||0)-back;

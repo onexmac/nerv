@@ -71,7 +71,7 @@ const RULES = [
     L('The red queen is a queen, and your life. Worth, in pawns: bishop 2, knight 3, rook 5, red queen 9.', 'La reina roja es una dama, y es tu vida. Lo que vale cada una, en peones: alfil 2, caballo 3, torre 5, reina roja 9.')],
    vals: [['P', 1], ['B', 2], ['N', 3], ['R', 5], ['Q', 9]]},
   {h: L('Winning', 'Cómo se gana'), p: [
-    L('There is no check. A side that has lost its red queen and all its pawns has lost.', 'No hay jaque. Pierde el lado que se quedó sin su reina roja y sin peones.'),
+    L('There is no check until a side is down to its king (below). A side that has lost its red queen and all its pawns has lost.', 'No hay jaque hasta que a un lado le queda su rey (más adelante). Pierde el lado que se quedó sin su reina roja y sin peones.'),
     L('Take the red queen, then the pawns. Here the rook takes her, and the bishop the last black pawn.', 'Comé la reina roja, después los peones. Acá la torre se la come, y el alfil al último peón negro.')],
    line: steps(at({d1: 'R', a3: 'B', d8: 'q', b5: 'p', a2: 'P'}), ['d1xd8', 'b5-b4', 'a3xb4'])},
   {h: L('Two against one', 'Dos contra uno'), p: [
@@ -85,10 +85,11 @@ const RULES = [
    line: steps(at({b8: 'P', d9: 'r', a1: 'R', c3: 'p', b2: 'q'}), ['b8-b9=Q']), caught: 'Q'},
   {h: L('The last pawn', 'El último peón'), p: [
     L('The moment a side has no red queen and a single pawn, that pawn becomes a king: it steps one square any way.', 'En cuanto un lado no tiene reina roja y le queda un solo peón, ese peón se vuelve rey: avanza una casilla en cualquier dirección.'),
-    L('It is your last life. A king that reaches the last rank is crowned the red queen, there and then.', 'Es tu última vida. Un rey que llega a la última fila se corona reina roja, ahí mismo.')],
+    L('It is your last life. A king that reaches the last rank is crowned the red queen, there and then.', 'Es tu última vida. Un rey que llega a la última fila se corona reina roja, ahí mismo.'),
+    L('As in chess it is never taken: you may not leave it attacked, and attacked with no way out is checkmate, and you have lost.', 'Como en el ajedrez, nunca se come: no podés dejarlo atacado, y atacado y sin salida es jaque mate, y perdiste.')],
    line: steps(at({c7: 'K', a2: 'q', b9: 'r', d6: 'p'}), ['c7-c8', 'a2-a3', 'c8-c9=Q'])},
   {h: L('Draws, and the clock', 'Tablas, y el reloj'), p: [
-    L('Draws are chess\'s: the same position three times, fifty moves each without a capture or a pawn move, or a side with no legal move.', 'Las tablas son las del ajedrez: la misma posición tres veces, cincuenta jugadas cada uno sin capturas ni movimientos de peón, o un lado sin jugada legal.'),
+    L('Draws are chess\'s: the same position three times, fifty moves each without a capture or a pawn move, or a side with no legal move and its king not attacked.', 'Las tablas son las del ajedrez: la misma posición tres veces, cincuenta jugadas cada uno sin capturas ni movimientos de peón, o un lado sin jugada legal y con su rey sin atacar.'),
     L('Each player has a clock, set as grandmasters play: 1 minute and 1 second a move, 5 minutes and 3 seconds, or 10 minutes and 5 seconds. White taps theirs to pick the time, and black starts the game by tapping theirs. Move, then tap your clock: your seconds are added and the board turns to the other side.', 'Cada jugador tiene su reloj, como juegan los grandes maestros: 1 minuto y 1 segundo por jugada, 5 minutos y 3 segundos, o 10 minutos y 5 segundos. Las blancas tocan el suyo para elegir el tiempo y las negras arrancan la partida tocando el suyo. Mové y después tocá tu reloj: se te suman tus segundos y el tablero gira hacia el otro lado.'),
     L('A side whose time runs out loses. In chess that is a draw when the other side could never win; in Red Chess the other side always can, so the flag always loses.', 'Pierde el lado al que se le acaba el tiempo. En el ajedrez es tablas si el otro lado ya no podría ganar nunca; en el Red Chess siempre puede, así que quedarse sin tiempo siempre pierde.')]},
   {kind: 'part', h: L('Openings', 'Aperturas'), p: [L('The first moves most played in the arena, by its players and its engine, each with how it went: white\'s wins, the draws, black\'s wins.', 'Las primeras jugadas más jugadas en la arena, por sus jugadores y su motor, cada una con cómo le fue: victorias de las blancas, tablas, victorias de las negras.')]},

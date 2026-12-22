@@ -17,7 +17,7 @@
  /* the tray in wood stained blue-black (Marcos, 16 Dec: "dark should have darker blueish wood") */
 --block:url(blocks/dark.webp);--block-shade:url(shadows/block-dark.webp);
  --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#ff3418;   /* the red square's own red, read off the render, over the rail's light and dark */
- --tray-hi:#4a2a22;--tray:#2e1812;--tray-lo:#170b08;--rail-hi:#3c4a5c;--rail:#232c38;--rail-lo:#121820;--edge-b:#0b0f14;--sq-a1:#5d6876;--sq-b2:#252d38;--coord:#4b5969;--coord-dark:#414a57;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
+ --tray-hi:#41220f;--tray:#3a1e0e;--tray-lo:#331a0b;--tray-face:#2f1907;--mini-a:#bca27c;--mini-b:#28130a;--mini-block:#a07a5e;--mini-block-lo:#7a5a44;--mini-red:#8e2a22;--mini-crown:#6a1a14;--rail-hi:#3c4a5c;--rail:#232c38;--rail-lo:#121820;--edge-b:#0b0f14;--sq-a1:#5d6876;--sq-b2:#252d38;--coord:#4b5969;--coord-dark:#414a57;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
  --frame-r:28px;--gap:8px;
  color-scheme:dark;
@@ -28,7 +28,7 @@
  --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
 --block:url(blocks/light.webp);--block-shade:url(shadows/block-light.webp);
  --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#c8101c;   /* the rail × this is the red square's red */
- --tray-hi:#7a3d28;--tray:#4f2417;--tray-lo:#2a110a;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
+ --tray-hi:#4e2918;--tray:#472414;--tray-lo:#40210f;--tray-face:#43240a;--mini-a:#f3dab2;--mini-b:#3d1e11;--mini-block:#d09e7d;--mini-block-lo:#b0805f;--mini-red:#b6322a;--mini-crown:#7c1f17;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
  color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
@@ -124,6 +124,9 @@ html:not([data-lab]) #eva{display:none}
    scene reads. */
 .live #board .cell{box-shadow:none!important;background:none!important;animation-name:none!important}
 .live #board .cell::before,.live #board .cell::after{display:none!important}
+/* Red Chess drawn in 3D draws its marks in the wood too (scene3d duelMarks): none on the page over it */
+.live.duel3d #dBoard .cell{box-shadow:none!important;background:none!important;animation-name:none!important}
+.live.duel3d #dBoard .cell::before,.live.duel3d #dBoard .cell::after{display:none!important}
 .live #board .coord,.live #dBoard .coord,.live #board .slot,.live .crown-edge,.live .tray-drop{visibility:hidden!important}
 /* its drop is a layer of its own under it, the tray's shape blurred once, never a filter on the canvas: a filter there is
    worked out again every frame the scene draws, the whole canvas wide (Marcos, 17 Dec: "Some animations are
@@ -194,11 +197,16 @@ html:not([data-lab]) #eva{display:none}
 .figure.going{z-index:6}
 .kicks{position:absolute;left:var(--fl);top:var(--ft);width:var(--fw);height:var(--fh);pointer-events:none;z-index:9}
 .cell.ghost{position:absolute}
-.cell.kicked .figure{z-index:8;animation:kicked .7s var(--kd,.2s) cubic-bezier(.25,.6,.4,1) both,kickfade .7s var(--kd,.2s) linear both}
+.cell.kicked .figure{z-index:8;animation:kicked .7s var(--kd,.2s) linear both,kickfade .7s var(--kd,.2s) linear both}
 .cell.kicked .shade{transition:opacity .12s var(--kd,.2s);opacity:0}
 .cell.kicked .hero-dot{display:none}
+/* one even throw, never braking at a keyframe (Marcos, 21 Dec: "This hit still is a two jerked motion"): the arc is
+   sampled and run linear, so the easing does not start over at each step; the 3D board throws it itself (scene3d) */
 @keyframes kicked{0%{translate:0 0;rotate:0deg}
- 35%{translate:calc(var(--kx)*.4) calc(var(--ky)*.4 - 30%);rotate:calc(var(--kr)*.35)}
+ 20%{translate:calc(var(--kx)*.2) calc(var(--ky)*.2 - 21.6%);rotate:calc(var(--kr)*.2)}
+ 40%{translate:calc(var(--kx)*.4) calc(var(--ky)*.4 - 31.3%);rotate:calc(var(--kr)*.4)}
+ 60%{translate:calc(var(--kx)*.6) calc(var(--ky)*.6 - 29.3%);rotate:calc(var(--kr)*.6)}
+ 80%{translate:calc(var(--kx)*.8) calc(var(--ky)*.8 - 15.6%);rotate:calc(var(--kr)*.8)}
  100%{translate:var(--kx) calc(var(--ky) + 10%);rotate:var(--kr)}}
 /* it fades as it tumbles, evenly from the top of its arc to the end (Marcos, 17 Dec: "it fades as well as roll, you
    disappear it in a snap"); scene3d fades the 3D piece by this */
@@ -339,18 +347,24 @@ html:not([data-lab]) #eva{display:none}
  transition:scale .62s linear(0,0.075,0.26,0.496,0.734,0.941,1.095,1.19,1.231,1.226,1.191,1.139,1.082,1.031,0.99,0.962,0.948,0.946,0.952,0.963,0.976,0.989,0.999,1.007,1.011,1.013,1.012,1.01,1.007,1.004,1.001)}
 .tile.press .mini{scale:.94;transition:scale .14s cubic-bezier(.3,0,.4,1)}
 /* the crown's edge on the far rail, over its column: 88% of a square wide, the rail's depth (6.56% of the height) */
-.mini.crown{background:linear-gradient(#b4472b,#b4472b) calc(11.3% + 25.8%*var(--cc)) 0 / 18.5% 6.56% no-repeat,linear-gradient(151deg,var(--tray-hi),var(--tray) 50%,var(--tray-lo))}
+.mini.crown{background:linear-gradient(var(--mini-crown),var(--mini-crown)) calc(11.3% + 25.8%*var(--cc)) 0 / 18.5% 6.56% no-repeat,linear-gradient(151deg,var(--tray-hi),var(--tray) 50%,var(--tray-lo))}
 .mini-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;border-radius:1px;overflow:hidden} /* harmonics: the tray's corner (~5.6 px) drawn in by its rail (~8.7 px) asks no more than its own 1 px */
-.mini-grid i{display:grid;place-items:center;background:var(--sq-a1)}
-.mini-grid i:nth-child(8n+2),.mini-grid i:nth-child(8n+4),.mini-grid i:nth-child(8n+5),.mini-grid i:nth-child(8n+7){background:var(--sq-b2)}
+/* the diagrams are the 3D board seen from straight above, where the flight starts (Marcos, 21 Dec: "The board after
+   touch is not starting like the diagram"): its maple and rosewood, its blocks standing on their squares, its red */
+.mini-grid i{display:grid;place-items:center;--sq:var(--mini-a);background:var(--sq)}
+.mini-grid i:nth-child(8n+2),.mini-grid i:nth-child(8n+4),.mini-grid i:nth-child(8n+5),.mini-grid i:nth-child(8n+7){--sq:var(--mini-b)}
 /* the ledge and its pockets in the board's rosewood, as the 3D board has them (Marcos, 21 Dec: "it's not replicating the dark wood on the bottom") */
-.mini-grid i.x,.mini-grid i.l{background:var(--tray)}.mini-grid i.g{background:#b4472b}.mini-grid i.w{background:var(--rail-lo);box-shadow:inset 0 0 0 2px var(--rail-hi)}
+.mini-grid i.x{background:var(--tray)}.mini-grid i.g{background:var(--mini-red)}
+.mini-grid i.w{background:linear-gradient(var(--mini-block),var(--mini-block)) 42% 40%/66% 66% no-repeat,linear-gradient(var(--mini-block-lo),var(--mini-block-lo)) 58% 58%/66% 66% no-repeat,var(--sq)}
 .mini-grid i::after{content:"";width:38%;aspect-ratio:1;border-radius:50%}
-.mini-grid i.p::after{background:#f3dfae;box-shadow:0 1px #6d4b28}.mini-grid i.s::after{background:#2b2420}.mini-grid i.h::after{background:#f3dfae;outline:2px solid var(--gold)}
+.mini-grid i.p::after{background:#f3dfae;box-shadow:0 1px #6d4b28}.mini-grid i.s::after{background:#2b2420;box-shadow:0 0 0 1px #f3dab259}.mini-grid i.h::after{background:#f3dfae;outline:2px solid var(--gold)}
 .tile.current .mini{outline:2px solid var(--gold);outline-offset:3px;transition:outline-color .3s}
 /* in flight the drawing is the board: the ring that marks the current puzzle and the tile's name stay out of it, and
    come back once it is down in its tile */
 .rs.flying .tile.hold .mini{outline-color:transparent;transition:none}
+/* in flight the drawing is the board seen tipped (game.js fly): its front face under its top, its squares down in the well */
+.rs.flying .tile.hold .mini{box-shadow:0 var(--face,0px) 0 0 var(--tray-face),0 8px 16px color-mix(in srgb,var(--drop) 55%,transparent)}
+.rs.flying .tile.hold .mini-grid{translate:0 var(--well,0px);clip-path:inset(0 0 var(--well,0px) 0)}
 .rs.flying .tile.hold b{opacity:0;transition:opacity .12s}
 .tile b{transition:opacity .25s}
 .tile b{font:500 17px/1 var(--serif);display:flex;justify-content:space-between;align-items:baseline;padding:0 2px}
@@ -618,6 +632,18 @@ html:not([data-lab]) #eva{display:none}
 #next svg{rotate:-180deg;scale:.4;transition:rotate .3s cubic-bezier(.4,0,.2,1),scale .3s cubic-bezier(.4,0,.2,1)}
 .bar.open #next svg{rotate:0deg;scale:1;transition:rotate .75s cubic-bezier(.3,1.45,.5,1) .3s,scale .6s cubic-bezier(.3,1.6,.5,1) .3s}
 @media(prefers-reduced-motion:reduce){.row>*,.row>#next,.bar.open .row>#next,.slide #reset,#reset .kl,#next .kl,#reset .g-rs,#next svg{transition:none!important}}
+/* a failed board (Marcos, 21 Dec: "bring up a red retry button, next to the back"): the reset key grows out to a red
+   Retry, its word before the turn arrow as Next has it, beside the back key, which stays; the win card's 11 px corners */
+#reset .kr{order:-1;display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;margin-right:0;
+ font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;transition:max-width .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),opacity 0s}
+#reset .kr{grid-area:1/1}#reset svg{grid-area:1/2}
+.bar.fail .row>.slide{flex:0 0 112px}
+.bar.fail .slide .track{opacity:0}
+.bar.fail .slide #reset{right:0;top:0;width:100%;height:54px;border-radius:11px;box-shadow:none;background:var(--crimson);color:var(--on-crimson)}
+.bar.fail #reset .kr{max-width:7em;opacity:1;margin-right:8px;transition:max-width .55s cubic-bezier(.3,1.2,.5,1) .15s,margin .55s cubic-bezier(.3,1.2,.5,1) .15s,opacity .3s .25s}
+.bar.fail #reset .g-rs{rotate:-360deg;transition:opacity .2s,scale .3s cubic-bezier(.3,1.6,.5,1),rotate .8s cubic-bezier(.3,1.35,.5,1) .2s}
+.bar.fail .row>#undo{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){#reset .kr{transition:none!important}}
 .slide #reset{overflow:hidden}
 .tally b,.tally small{white-space:nowrap}
 #next .kl{transition:max-width .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),opacity .08s}
@@ -638,6 +664,28 @@ html:not([data-lab]) #eva{display:none}
 .chap .cn{font:600 11px/1 var(--ui);letter-spacing:.2em;color:var(--mute)}
 .chap b{font:500 24px/1 var(--serif);color:var(--ink)}
 .chap i{flex:1;height:8px;background:var(--wave) repeat-x left center/16px 8px;opacity:.9}
+/* a set folds under its header (game.js shutOf, foldSet): its rows cascade up behind one another and the section's height
+   follows the lowest (game.js), and opens the other way round; the columns are the box's own (subgrid),
+   and while it moves, or lies shut, it is cut at its foot only, so the current tile's ring and the shadows keep their sides */
+.sect{grid-column:1/-1;display:grid;grid-template-columns:subgrid;grid-template-rows:1fr;row-gap:inherit}
+.sect-in{grid-column:1/-1;display:grid;grid-template-columns:subgrid;row-gap:10px;min-height:0;align-content:start}
+.sect.closed{grid-template-rows:0fr}
+.sect.moving .sect-in,.sect.closed .sect-in{clip-path:inset(-14px -30px 0 -30px)}
+.sect.shut .sect-in{visibility:hidden}
+/* the key: the paper book's pawn while the set is shut, its red queen while open (figurines.js), one turning into the
+   other in the same spot */
+.chap .fold{flex:0 0 auto;width:32px;height:32px;margin:-4px 0 -4px 2px;padding:0;border:1.5px solid var(--ink);border-radius:8px;background:none;display:grid;place-items:center;
+ color:var(--ink);--paper:var(--bg);--ink-red:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .2s}
+/* (Marcos, 21 Dec: "A tad smaller same color as the title monochrome, and contained in a button"; "No bg. Stroke button,
+   squared, filled piece"): a square key drawn in the title's ink, nothing behind it, the piece solid in that ink with its
+   lines cut in the page's colour, as the book's black pieces are */
+.fold>span{grid-area:1/1;width:20px;height:20px;display:block;transition:opacity .16s,scale .45s cubic-bezier(.3,1.6,.5,1),rotate .45s cubic-bezier(.3,1.6,.5,1)}
+.fold .fig{width:100%;height:100%;display:block}
+.fold .fp{opacity:0;scale:.4;rotate:-30deg}
+.chap.shut .fold .fp{opacity:1;scale:1;rotate:0deg}
+.chap.shut .fold .fq{opacity:0;scale:.4;rotate:30deg}
+.fold:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}.fold:active>span{scale:.86}
+@media(prefers-reduced-motion:reduce){.fold>span{transition:none!important}}
 .th{grid-column:1/-1;margin:8px 2px -2px;font:600 10px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
 .box .tile{gap:6px}
 .box .tile b{font-size:14px;padding:0 1px}
@@ -654,8 +702,8 @@ html:not([data-lab]) #eva{display:none}
 .duel-tile{grid-column:span 2}
 .mini.wide{aspect-ratio:2.0514;border-radius:2.5%/5.14%;padding:3.87%}
 .mini.wide .mini-grid{grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(4,1fr)}
-.mini.wide .mini-grid i{background:var(--sq-a1)}
-.mini.wide .mini-grid i.d{background:var(--sq-b2)}
+.mini.wide .mini-grid i{background:var(--mini-a)}
+.mini.wide .mini-grid i.d{background:var(--mini-b)}
 .duel-tile b small{letter-spacing:.08em}
 /* the game lies over the box, on the same felt */
 .duel{position:absolute;inset:0;z-index:20;--man-w:#f3dfae;--man-w-edge:#6d4b28;--man-b:#2b2420;--sat:env(safe-area-inset-top,0px)}

@@ -180,8 +180,8 @@ const redQueen=[
  // again"): the queen stands where the rook takes her and lands on the pawn's next capture; she can reach the knight, as
  // any square the pawn could take back on touches the knight's, but then the pawn has nothing to take round the stone
  {...base,key:'H4',name:'The trade',es:'El cambio',react:true,goal:ix('c1'),start:'..........Qr#n..*_._',par:5,worth:8,
-  dead:b=>b[ix('d3')]==='n'?L('The knight guarded d3: it took your queen, and left your pawn nothing to take round the stone. Back to before it went wrong.','El caballo cuidaba d3: se comió tu reina, y tu peón se quedó sin nada que comer para rodear la piedra. Volvemos a antes del error.')
-   :b[ix('a1')]==='*'&&b[ix('b2')]!=='n'?L('Your pawn needed the knight to take, to get round the stone. Back to before it went wrong.','Tu peón necesitaba comerse el caballo para rodear la piedra. Volvemos a antes del error.'):null,
+  dead:b=>b[ix('d3')]==='n'?L('The knight guarded d3: it took your queen, and left your pawn nothing to take round the stone. Back undoes it, Retry starts over.','El caballo cuidaba d3: se comió tu reina, y tu peón se quedó sin nada que comer para rodear la piedra. Atrás lo deshace, Reintentar empieza de nuevo.')
+   :b[ix('a1')]==='*'&&b[ix('b2')]!=='n'?L('Your pawn needed the knight to take, to get round the stone. Back undoes it, Retry starts over.','Tu peón necesitaba comerse el caballo para rodear la piedra. Atrás lo deshace, Reintentar empieza de nuevo.'):null,
   line:mv('a1-b2 b2-c3 c3-c4 c4-c5 c5-c1'),
   frames:[
    {say:L('Black answers every move here. A stone blocks your pawn, yet it has a move. Find it.','Acá el negro responde cada jugada. Una piedra tapa a tu peón, pero tiene una jugada. Encontrala.'),

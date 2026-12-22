@@ -8,7 +8,7 @@
 // ledge is white's side); on the hand-off the view turns to the other player's side, every piece turning about its own
 // foot to stand toward them, and the bar goes out at one end and comes in, upside down, at the other.
 // The rules: tall-rules.js. The pieces are the game's sprites on the tall render (scene3d's 3D pieces come next).
-import {W, H, initial, legal, play, result, white, black} from './tall-rules.js';
+import {W, H, initial, legal, play, result, white, black, kingOf, reach} from './tall-rules.js';
 import tall from './tall/tall.js';
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
@@ -43,9 +43,11 @@ for (let i = 0; i < W * H; i++) {
 boardEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`; boardEl.style.gridTemplateRows = `repeat(${H},minmax(0,1fr))`;
 
 // ---------- the game ----------
-let S, ids, els, nextId, sel, moved, mover, started, ready, paused, over, busy, clocks, base = 5, inc = 3, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null;
+let S, ids, els, nextId, sel, moved, mover, started, ready, paused, over, busy, clocks, base = 5, inc = 3, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null, mateT = [];
 function fresh() {
   S = initial(); ids = Array(W * H).fill(0); els = new Map(); nextId = 1; men.textContent = '';
+  if (window.RQ_DUEL) S = {...S, b: window.RQ_DUEL, seen: {[window.RQ_DUEL + 'w']: 1}};   // a test's position
+  for (const x of mateT) clearTimeout(x); mateT = []; for (const c of cells) c.classList.remove('threatened', 'grow', 'watcher');
   sel = -1; moved = false; mover = 'w'; started = false; ready = false; paused = false; over = null; busy = false; asking = false; promo = null;
   clocks = {w: base * 60e3, b: base * 60e3};
   [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
@@ -318,10 +320,73 @@ function pause(on) {paused = on; lastTick = performance.now(); duel.classList.to
 function end(r) {
   if (over) return; over = r; clearTimeout(nudgeT); nudge(false); sel = -1; marks();
   const bar = bars[mover], why = {queen: tt('No red queen and no pawn left', 'Sin reina roja ni peones'), two: t('Two against one'), time: t('On time'),
-    repeat: t('The same position three times'), fifty: t('Fifty moves without a capture or a pawn move'), stale: t('No legal move')}[r.why];
+    repeat: t('The same position three times'), fifty: t('Fifty moves without a capture or a pawn move'), stale: t('No legal move'),
+    mate: tt('Checkmate', 'Jaque mate')}[r.why];
   bar.querySelector('.d-end-t').textContent = r.draw ? t('Draw') : r.win === 'w' ? t('White wins') : t('Black wins');
   bar.querySelector('.d-end-w').textContent = why;
-  duel.classList.add('ended'); paintClocks(true); setTimeout(() => {grow(bar, 'end', true); r.draw ? snd.resign?.() : snd.fanfare()}, 260);
+  duel.classList.add('ended'); paintClocks(true);
+  // a checkmate is shown before the bar says so: the squares that hold him, then the king going down
+  const lead = r.why === 'mate' ? mateShow() : 0;
+  mateT.push(setTimeout(() => {grow(bar, 'end', true); r.draw ? snd.resign?.() : snd.fanfare()}, 260 + lead));
+}
+// Checkmate (Marcos, 21 Dec: "Even on red chess the king is never eaten. If the player loses by check mate you mark red
+// the covered spaces by cascading them from the pieces that cover them and make him fall"). The king's square and every
+// square he could step to that the other side covers: each covering piece's square pulses, then its lines run out of it
+// to those squares a square at a time, red (the How to chess check lines, on this board); a piece at a time, the one
+// giving check first. Then he goes down, away from it, toward the most room, as the puzzles' kings do (scene3d's
+// solver). It returns how long it takes.
+function mateShow() {
+  const side = S.side, by = side === 'w' ? 'b' : 'w', b = S.b, K = kingOf(b, side); if (K < 0) return 0;
+  const mineAt = i => b[i] !== '.' && (side === 'w' ? white(b[i]) : black(b[i]));
+  // the squares round him he could stand on, and the board as it would be with him off his own (a line through him
+  // covers the square behind him)
+  const kx = K % W, ky = (K / W) | 0, ring = [K], bare = b.slice(0, K) + '.' + b.slice(K + 1);
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const x = kx + dx, y = ky + dy; if ((dx || dy) && x >= 0 && x < W && y >= 0 && y < H && !mineAt(y * W + x)) ring.push(y * W + x);
+  }
+  // each piece of the other side and the lines it holds there, the ones giving check first
+  const holds = [];
+  for (let f = 0; f < b.length; f++) {
+    if (b[f] === '.' || mineAt(f)) continue;
+    const lines = ring.map(q => reach(q === K ? b : bare, f, q)).filter(Boolean);
+    if (lines.length) holds.push({f, lines, check: !!reach(b, f, K)});
+  }
+  holds.sort((a, c) => c.check - a.check);
+  const at = (ms, fn) => mateT.push(setTimeout(fn, ms)), still = reduce.matches;
+  let t0 = still ? 0 : 200;
+  for (const h of holds) {
+    at(t0, () => {const c = cells[h.f]; c.classList.remove('watcher'); void c.offsetWidth; c.classList.add('watcher'); setTimeout(() => c.classList.remove('watcher'), 700)});
+    let n = 0;
+    for (const l of h.lines) l.forEach((q, k) => {n = Math.max(n, k + 1); at(t0 + (still ? 0 : 260 + k * 130), () => cells[q].classList.add('threatened', 'grow'))});
+    t0 += still ? 0 : 260 + n * 130 + 260;
+  }
+  // he goes down: away from the piece giving check, toward the most room on the board
+  const from = holds.find(h => h.check)?.f ?? -1;
+  at(t0 + (still ? 0 : 200), () => {
+    const el = els.get(ids[K]); if (!el) return;
+    el.style.setProperty('--fall', fallDir(K, from) + 'deg'); el.classList.add(still ? 'fallen' : 'resign'); snd.resign?.(); haptic(14);
+  });
+  return t0 + (still ? 0 : 1600);
+}
+// where a piece goes down: of sixteen ways round, the one with the most room on the board before an edge or a piece,
+// leaning away from what took it (degrees on the board: 0 along the files to the right, 90 down the ranks toward white)
+function fallDir(i, away = -1) {
+  const c = i % W, r = (i / W) | 0, ax = away >= 0 ? c - away % W : 0, ay = away >= 0 ? r - ((away / W) | 0) : 0, al = Math.hypot(ax, ay) || 1;
+  let best = 0, top = -1e9;
+  for (let k = 0; k < 16; k++) {
+    const a = k * Math.PI / 8, dx = Math.cos(a), dy = Math.sin(a); let room = 1.7;
+    let edge = false;
+    for (let t = .5; t <= 1.7; t += .1) {
+      const x = c + .5 + dx * t, y = r + .5 + dy * t, q = Math.floor(y) * W + Math.floor(x);
+      if (x < 0 || y < 0 || x >= W || y >= H) {room = t; edge = true; break}
+      if (q !== i && S.b[q] !== '.') {room = t; break}
+    }
+    // onto the board, not over its edge onto the raised frame (Marcos, 21 Dec: "favor drops into the board not into the
+    // frame"); away from the checker only leans it
+    const sc = room - (edge ? .9 : 0) + (away >= 0 ? .3 * (dx * ax + dy * ay) / al : 0) + .12 * Math.sin(i * 7.3 + k * 2.1);
+    if (sc > top) {top = sc; best = k * 22.5}
+  }
+  return best;
 }
 function again() {
   const back = view > .5;
