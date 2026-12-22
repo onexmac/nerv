@@ -61,6 +61,8 @@ const card = (p: Product) => `
     <span class="od-card-price">${priceOf(p)}</span>
   </button>`;
 
+/** Who a look is from: its house, or several when the research built it across houses. */
+const lookBy = (l: Look) => (l.h ? house(l.h).name : "Several houses");
 /** A look's picture: the house's own photograph of it where there is one, else its pieces side by side. */
 const lookPic = (l: Look) =>
   l.photo
@@ -263,7 +265,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
         ${cover ? `<div class="od-hero-art">${cover.kind === "look" ? lookPic(cover.look) : `<div class="od-lay od-cover">${picture(cover.piece.photo, cover.piece.r, cover.piece.id)}</div>`}</div>` : ""}
         <h1 class="od-mark up">Olde</h1>
         <p class="od-hero-line up">Winter 26 · ${Word(hs.length)} houses, one roof</p>
-        ${cover?.kind === "look" ? `<button class="od-tag up" type="button" data-look="${cover.look.id}"><span>${esc(house(cover.look.h).name)}</span><b>${esc(cover.look.title)}</b></button>` : ""}
+        ${cover?.kind === "look" ? `<button class="od-tag up" type="button" data-look="${cover.look.id}"><span>${esc(lookBy(cover.look))}</span><b>${esc(cover.look.title)}</b></button>` : ""}
         ${cover?.kind === "piece" ? `<button class="od-tag up" type="button" data-product="${cover.piece.id}"><span>${esc(house(cover.piece.h).name)}</span><b>${esc(cover.piece.name)}</b></button>` : ""}
       </section>
       ${forRow()}
@@ -717,7 +719,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     const saveKey = () => `<span>${all() ? "The look is saved" : "Save the look"}</span>${all() ? ICON.saved : ICON.save}`;
     const html = `
       <div class="od-l-hero">${lookPic(l)}</div>
-      <div class="od-cells"><div class="od-row"><div class="od-cell"><p class="od-p-house">${esc(house(l.h).name)} · ${esc(l.occasion)}</p><h1 class="od-p-name">${esc(l.title)}</h1><p class="od-l-line">${esc(l.line)}</p></div><div class="od-cell od-cell-price">${pieces(ps.length)}</div></div></div>
+      <div class="od-cells"><div class="od-row"><div class="od-cell"><p class="od-p-house">${esc(lookBy(l))} · ${esc(l.occasion)}</p><h1 class="od-p-name">${esc(l.title)}</h1><p class="od-l-line">${esc(l.line)}</p></div><div class="od-cell od-cell-price">${pieces(ps.length)}</div></div></div>
       <header class="od-head od-l-head"><h2>The pieces</h2><span>Bought at each house</span></header>
       <ul class="od-lines od-l-lines">${ps
         .map((p) => `<li><button type="button" class="od-line-art" data-product="${p.id}" aria-label="${esc(p.name)}">${art(p)}</button>
