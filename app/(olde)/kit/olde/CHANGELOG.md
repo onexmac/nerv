@@ -26,6 +26,18 @@ The second and third numbers are single digits and roll over like an odometer (1
 
 Open: none.
 
+## 0.2.4 · 2026-12-21 18:40
+
+**Claude:** The roof got wider. Thirteen more houses moved in, from Maine to Hiroshima, and the shop more than doubled: 506 pieces now. Every one of them comes with its own photograph or it didn't get in. No grey boxes on our shelves.
+
+Asked by Marcos, 21 Dec: the new Quiet Wardrobe package, quiet-wardrobe-assets (462 more styles), then "Add it to the catalogue"
+
+- The catalogue takes the package's main products: 271 more pieces, from Quince, L.L.Bean, UNIQLO, ARKET, Jigsaw, Charles Tyrwhitt, Mango, Crew Clothing, Everlane, COS, WoolOvers, Hobbs and LILYSILK, and 28 more from Massimo Dutti. 506 pieces from 20 houses. The 235 already here and the 31 looks are unchanged. ([#618](https://github.com/onexmac/nerv/pull/618))
+- A piece without a photograph at least 500 px wide stays out: 68 of them, mostly Massimo Dutti's, whose site refuses automated downloads, and COS and Hobbs, whose links were broken. Two more whose only photo showed a swatch or a collar, not the piece.
+- The new houses are on Houses with a place, a year and a line; they carry no grade until Marcos gives them one, and sit after the six graded houses.
+- 222 of the new photos have a model in them, face and all, and join Explore's covers.
+- `scripts/olde/import.mjs` reads the package as its site serves it (products.json, catalog.json, photo-manifest.json, photos/), so the next update is one run.
+
 ## 0.1.9 · 2026-12-21 16:57
 
 **Claude:** The front door changes every time you walk in. Explore opens on a different cover each visit, always someone wearing the clothes, never a jacket floating on its own. We checked all 235 photos for faces. By hand. Well, by eye.

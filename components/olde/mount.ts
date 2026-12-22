@@ -70,7 +70,11 @@ const lookPic = (l: Look) =>
         .map((id) => { const p = product(id); return `<img src="${PHOTOS}${p.photo}" alt="" loading="lazy" decoding="async" draggable="false"${p.r < 1.15 ? ' class="whole"' : ""}>`; })
         .join("")}</div></div>`;
 
-const WORD = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const WORD = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+  "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three",
+  "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty"];
+const word = (n: number) => WORD[n] ?? String(n);
+const Word = (n: number) => word(n)[0].toUpperCase() + word(n).slice(1);
 const seen = new Date(SEEN + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 // ---------- what's kept on this device: the saved pieces (Marcos's and his wife's, one list), and who it's for ----------
@@ -258,7 +262,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
       <section class="od-hero">
         ${cover ? `<div class="od-hero-art">${cover.kind === "look" ? lookPic(cover.look) : `<div class="od-lay od-cover">${picture(cover.piece.photo, cover.piece.r, cover.piece.id)}</div>`}</div>` : ""}
         <h1 class="od-mark up">Olde</h1>
-        <p class="od-hero-line up">Winter 26 · ${WORD[hs.length][0].toUpperCase() + WORD[hs.length].slice(1)} houses, one roof</p>
+        <p class="od-hero-line up">Winter 26 · ${Word(hs.length)} houses, one roof</p>
         ${cover?.kind === "look" ? `<button class="od-tag up" type="button" data-look="${cover.look.id}"><span>${esc(house(cover.look.h).name)}</span><b>${esc(cover.look.title)}</b></button>` : ""}
         ${cover?.kind === "piece" ? `<button class="od-tag up" type="button" data-product="${cover.piece.id}"><span>${esc(house(cover.piece.h).name)}</span><b>${esc(cover.piece.name)}</b></button>` : ""}
       </section>
@@ -268,7 +272,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
         <div class="od-grid">${picked.map(card).join("")}</div>
       </section>
       <section class="od-sec">
-        <header class="od-head up"><h2>The houses</h2><button type="button" class="od-link" data-tab="houses">All ${WORD[hs.length]} ${ICON.arrow}</button></header>
+        <header class="od-head up"><h2>The houses</h2><button type="button" class="od-link" data-tab="houses">All ${word(hs.length)} ${ICON.arrow}</button></header>
         <ol class="od-index">${hs.slice(0, 5)
           .map((h, i) => `<li class="up"><button type="button" data-house="${h.id}"><span class="od-n">${nn(i)}</span><span class="od-index-name">${esc(h.name)}</span><span class="od-index-meta">${esc(h.place)}</span></button></li>`)
           .join("")}</ol>
@@ -303,7 +307,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   function housesView() {
     const hs = myHouses();
     return `
-      <header class="od-title up"><h1>Houses</h1><p>${WORD[hs.length][0].toUpperCase() + WORD[hs.length].slice(1)} makers, ranked by how well they build. The grade is ours.</p></header>
+      <header class="od-title up"><h1>Houses</h1><p>${Word(hs.length)} makers, ranked by how well they build. The grade is ours.</p></header>
       ${forRow()}
       <ol class="od-index od-index-all">${hs.map((h, i) => {
         const n = mine().filter((p) => p.h === h.id).length;
