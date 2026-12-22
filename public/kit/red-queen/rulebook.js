@@ -289,7 +289,10 @@ LEAVES.forEach((r, j) => {
 let page = 0, open = false, busy = false, tile = null;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // only the open leaf and the two beside it are laid out (the rest skipped, style.css): a sheet turns to one of them
-function show(n) {leaves.forEach((pg, j) => {pg.classList.toggle('on', j === n); pg.classList.toggle('near', Math.abs(j - n) === 1)})}
+// the book opens where it was left (Marcos, 22 Dec: "when openning the rulebook, it should remember the page I was at"),
+// in this session and the next
+const PAGE_KEY = 'rq-rulebook-page';
+function show(n) {leaves.forEach((pg, j) => {pg.classList.toggle('on', j === n); pg.classList.toggle('near', Math.abs(j - n) === 1)}); try {localStorage.setItem(PAGE_KEY, String(n))} catch {}}
 let curl = null, flip = null, paper = null, tilt = .14, snapT = 0, grain = null;
 const ver = new Uint16Array(LEAVES.length);   // a leaf's look changed (a step on its board, a variation): its picture is old
 const scratch = document.createElement('canvas'), probe = document.createElement('i');
@@ -667,12 +670,11 @@ async function shut() {
       back(); rs.classList.remove('book-on'); book.classList.add('shut'); busy = false; return;
     } catch (err) {console.warn('book in depth: shut', err); try {back()} catch {}}
   }
-  if (page) await goTo(0);
   await swing(() => lidAt, setLid, 0, {w: 11, z: .9});
   const mini = card?.querySelector('.bk') || tile, A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();
   snd.fly?.();
   await swing(() => 1, p => {carry(p, A, B); shadeIn(Math.max(0, p).toFixed(3))}, 0, {w: 15, z: 1});
   tile.classList.remove('hold'); rs.classList.remove('book-on'); book.classList.add('shut'); unlay(); busy = false;
 }
-show(0);
+{let n = 0; try {n = +localStorage.getItem(PAGE_KEY) || 0} catch {} page = Math.max(0, Math.min(leaves.length - 1, n | 0)); show(page)}
 void LANG;

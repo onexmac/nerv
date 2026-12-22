@@ -987,7 +987,11 @@ const newChap=(q,was)=>q.chapter!=null&&(!was||was.chapter!==q.chapter);
 const PLAIN=new Set(['Kinder','School','University']),plain=q=>PLAIN.has(chapters[q.chapter]?.name);
 const at=puzzles.map((q,i)=>i&&puzzles[i-1].chapter===q.chapter?0:1).map((s,i,a)=>s?0:null);
 for(let i=0;i<puzzles.length;i++)if(at[i]==null)at[i]=at[i-1]+1;
-const newRow=(q,was,i=puzzles.indexOf(q))=>q.chapter!=null&&q.lesson==null&&(!was||newChap(q,was)||(plain(q)?at[i]%4===0:q.mix?!was.mix:was.theme!==q.theme||was.mix));
+// every set in rows of four, counted from its first puzzle (Marcos, 22 Dec: "on grandmaster or any set have them always in
+// rows of four"): a theme no longer breaks a row; its name stands over the row it starts in, when it is not the name the
+// row above stood under
+const newRow=(q,was,i=puzzles.indexOf(q))=>q.chapter!=null&&q.lesson==null&&(!was||newChap(q,was)||at[i]%4===0);
+const rowName=q=>q.mix?'Mix':q.name,prevRow=i=>{const k=i-4;return k>=0&&puzzles[k].chapter===puzzles[i].chapter&&puzzles[k].lesson==null?puzzles[k]:null};
 // how far the box goes (Marcos, 19 Dec: "Puzzles don't show all at the same time, it shows the unlocked ones and at the
 // bottom the next set to be unlocked"): every puzzle open, then the rest of the row the first shut one stands in. The
 // labs show the same cut and still open what is shut
@@ -1009,7 +1013,7 @@ function shelf(){
   const ch=newChap(q,was)?(i?'</div></div>':'')+`<div class="chap${c.lessons?' how':''}${shut?' shut':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i>`
    +`<button class="fold" type="button" data-fold="${q.chapter}" aria-expanded="${!shut}" aria-label="${t(c.name)}"><span class="fp">${figurine('p')}</span><span class="fq">${figurine('q')}</span></button></div>`
    +`<div class="sect${shut?' closed shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
-  const th=newRow(q,was,i)&&!plain(q)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
+  const th=newRow(q,was,i)&&!plain(q)&&rowName(prevRow(i)||{})!==rowName(q)?`<div class="th" data-t="${rowName(q)}">${t(rowName(q))}</div>`:'';
   return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+shelfOf+duelTile();
 }
 // the sets above the one being worked through sit folded under their headers (Marcos, 21 Dec: "By default unless the
@@ -1021,7 +1025,9 @@ function shelf(){
 // the box never folds under a flight home
 const folds=new Map();
 const frontier=()=>{const n=reach();for(let i=0;i<n;i++)if(!saved.best[sk(i)])return puzzles[i].chapter;return puzzles[n-1]?.chapter??0};
-function shutOf(ch){if(!folds.has(ch))folds.set(ch,ch<frontier()&&ch!==puzzles[index]?.chapter);return folds.get(ch)}
+// one set open at a time (Marcos, 22 Dec: "Have only one set open, opening one closes one"): the set of the puzzle last
+// played, else the one being worked through
+function shutOf(ch){if(!folds.has(ch))folds.set(ch,ch!==(puzzles[index]?.chapter??frontier()));return folds.get(ch)}
 // a tap on the pawn opens the set, on the queen folds it, the piece turning into the other (Marcos, 21 Dec: "Cascade fold
 // the puzzles and fade the one behind with a bit of shrinking as it happens. Inverse the opening of a set"). Folding, the
 // rows go up one after another, from the top down, each sliding behind the row over it as it fades and shrinks a little,
@@ -1060,12 +1066,42 @@ function foldSet(s,shut){
  }else if(!shut)s.classList.remove('closed','shut');
  s._t=setTimeout(()=>{if(shut)s.classList.add('closed','shut');for(const a of s._an)a.cancel();s._an=[];s.classList.remove('moving');
   for(const el of s.querySelector('.sect-in').children){el.style.zIndex='';el.style.transformOrigin=''}},T?T+20:0);
+ return T;
+}
+// the set opened comes to the top of the box, carried there over the fold (Marcos, 22 Dec: "be careful how you anchor
+// the view so it doesn't junk the user viewpoint the opening of a set makes the header being open go to the top of the
+// screen (measure the minimizing of the other off screen set so it doesn't pull the view)"): every frame its header is
+// measured where it stands, a set folding above it having pulled it up, and the scroll puts it where the ease says, from
+// where it was on screen to the top; a touch on the box lets go
+// While sets fold the box is shorter than it will be, and at its foot the scroll would run out and snap: a spacer holds
+// the room they give back until the end, and the header goes only as high as the box, once settled, lets it stay
+let anchorRun=0;
+function anchorTo(hd,T,closing,opening){
+ const home=$('home'),box=$('box'),run=++anchorRun,h0=home.getBoundingClientRect().top,y0=hd.getBoundingClientRect().top-h0,t0=performance.now(),dur=Math.max(420,T);
+ const hdDoc=y0+home.scrollTop,above=closing.filter(o=>o.compareDocumentPosition(hd)&Node.DOCUMENT_POSITION_FOLLOWING).reduce((a,o)=>a+o.offsetHeight,0);
+ const gone=closing.reduce((a,o)=>a+o.offsetHeight,0),grow=opening.querySelector('.sect-in').scrollHeight-opening.offsetHeight;
+ const endMax=home.scrollHeight-gone+grow-home.clientHeight,endDoc=hdDoc-above,y1=endDoc-Math.max(0,Math.min(endDoc-8,endMax));
+ const pad=parseFloat(getComputedStyle(box).paddingBottom);box.style.paddingBottom=pad+gone+'px';
+ const E=bez(.45,0,.2,1),stop=()=>{anchorRun++;home.removeEventListener('touchstart',stop);home.removeEventListener('wheel',stop);box.style.paddingBottom=''};
+ home.addEventListener('touchstart',stop,{passive:true});home.addEventListener('wheel',stop,{passive:true});
+ const step=now=>{if(run!==anchorRun)return;const p=reduce.matches?1:Math.min(1,(now-t0)/dur);
+  const cur=hd.getBoundingClientRect().top-home.getBoundingClientRect().top,want=y0+(y1-y0)*E(p);home.scrollTop+=cur-want;
+  if(p<1)requestAnimationFrame(step);else stop()};
+ requestAnimationFrame(step);
 }
 $('box').addEventListener('click',e=>{
  const b=e.target.closest('.fold');if(!b)return;const ch=+b.dataset.fold,s=$('box').querySelector(`.sect[data-ch="${ch}"]`);if(!s)return;
- const shut=!s.classList.contains('closed');folds.set(ch,shut);
+ const shut=!s.classList.contains('closed')&&!folds.get(ch);folds.set(ch,shut);
  b.closest('.chap').classList.toggle('shut',shut);b.setAttribute('aria-expanded',String(!shut));
- snd.key(shut?'close':'open',ch);haptic(8);foldSet(s,shut);
+ snd.key(shut?'close':'open',ch);haptic(8);const closing=[];
+ if(!shut)for(const o of $('box').querySelectorAll('.sect[data-ch]'))if(o!==s&&!folds.get(+o.dataset.ch))closing.push(o);
+ let T=foldSet(s,shut);
+ if(!shut){
+  // the one open before folds, quietly
+  for(const o of closing){const c2=+o.dataset.ch;
+   folds.set(c2,true);const h2=$('box').querySelector(`.fold[data-fold="${c2}"]`);h2?.closest('.chap').classList.add('shut');h2?.setAttribute('aria-expanded','false');T=Math.max(T,foldSet(o,true))}
+  anchorTo(b.closest('.chap'),T,closing,s);
+ }
 });
 // under the cut, the tall tray for two players (Marcos, 19 Dec: "then a line cut and then an 8x4 board as puzzle icon
 // (that means horizontal)"): its tile is the tray seen from above lying on its side, white's ranks on the left, the

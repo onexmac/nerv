@@ -40,3 +40,16 @@ mid = sorted(im.resize((256, 256)).getdata())[256 * 128]
 im = im.point(lambda v: max(0, min(255, round(188 + (v - mid) * .85))))
 im.convert('RGB').save(os.path.join(OUT, 'dark_wood-dye-diff.webp'), quality=88, method=6)
 print('dark_wood dye', im.size, os.path.getsize(os.path.join(OUT, 'dark_wood-dye-diff.webp')) // 1024, 'KB')
+
+# the dark wood's streaks (Marcos, 22 Dec, a sheesham board: "I meant highlights see like a blonde"): where the grain
+# runs light over a length it shows as a honey band, where it runs dark as a chocolate line. dark_wood's grain blurred
+# along its run (the texture's x) and hardly across it, wrapping so the tile still tiles, as a signed score round 128:
+# 0 the wood's middle, ±100 about two of its spreads. scene3d reads it (LQ_STREAK) to lay the three tones
+import numpy as np
+g = np.asarray(Image.open(os.path.join(OUT, 'dark_wood-diff.webp')).convert('L'), dtype=np.float64)
+fy, fx = np.fft.fftfreq(g.shape[0])[:, None], np.fft.fftfreq(g.shape[1])[None, :]
+SX, SY = 40, 3   # px: about 10 mm along the grain, under 1 mm across
+b = np.real(np.fft.ifft2(np.fft.fft2(g) * np.exp(-2 * np.pi ** 2 * ((fx * SX) ** 2 + (fy * SY) ** 2))))
+z = (b - np.median(b)) / b.std()
+Image.fromarray(np.clip(128 + z * 50, 0, 255).astype(np.uint8)).convert('RGB').resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, 'dark_wood-streak.webp'), quality=90, method=6)
+print('dark_wood streak', os.path.getsize(os.path.join(OUT, 'dark_wood-streak.webp')) // 1024, 'KB')
