@@ -226,8 +226,8 @@ let mats = null;
 // darker ("Block has to match, but be a bit darker")
 // the dark wood in its own colours (tex/board-woods.py): the squares dark_wood's (dark_wood:rich), the frame one calm plank
 // (sheesham), both graded to the rosewood board Marcos circled (22 Dec: "More like this board"), nothing painted on. Tried
-// on eva05 first ("let's keep playing on Eva05 until we get it"); sw grades both
-const SW = STUDIO || !!q('sw', 0);
+// on eva05 first ("let's keep playing on Eva05 until we get it"), then the game's ("Eva01 this board"); sw grades both, ?sw=0 is the one before
+const SW = !!q('sw', 1);
 const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [.84, .66, .41], b: [.149, .045, .018], block: [.116, .035, .014], red: [.42, .045, .036], sw: [q('swr', 1), q('swg', 1), q('swb', 1)]},   // graded to the circled board's deep red brown (Marcos, 22 Dec: "More like this board")
                dark: {frame: [.13, .041, .02], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.13, .041, .02], block: [.101, .032, .016], red: [.3, .03, .025], sw: [q('swr', 1) * .86, q('swg', 1) * .86, q('swb', 1) * .86]}};
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
@@ -237,13 +237,38 @@ const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light'
 // takes the square's light by how near the square it stands, how low the point is, and how much it faces down. The
 // area light itself stays, for the lacquer's mirror of the square
 const glowC = {value: new THREE.Color(1, .55, .36)};
+// oiled wood is no one colour: its fibres throw the light back from under the finish, so the same plank goes from ox-blood
+// to blonde with the angle (Marcos, 22 Dec: "how it fades depending on the angle"; his board's right rail runs 80 34 38
+// to 203 143 114). One sweep over the whole board, never per piece: it knows the eye, the windows and the point, not which
+// rail or square it is on, and a block takes it as the square under it does; the light fibres take it first. Three
+// windows round the room, near enough that the sweep crosses the board, so one is always in it as the board turns. In the
+// game the eye rests at one angle (52 degrees up) and the fade is that angle's from the first frame of the flight, so the
+// box's diagram, drawn with it (style.css --fade-*), is the board's own at all times; the hand turns the light instead:
+// fadeT is the phone's tilt, the wood leaning with it
+// (Marcos, 22 Dec: "Make the shadow tilt also change the blonde reflection"): by the very turn the window takes (STATES,
+// 24 and 18 degrees), so the shadows and the blonde swing together. On the tall tray the eye does go round, to the other
+// player, and the blonde sweeps the wood with it (fadeV)
+const fadeT = {value: new THREE.Vector2()}, fadeV = {value: new THREE.Vector3(0, sinE, cosE)};
+const leanFade = () => fadeT.value.set(-tilt.x * Math.tan(24 * Math.PI / 180), -tilt.y * Math.tan(18 * Math.PI / 180));
+const FADE = `uniform vec2 fadeT; uniform vec3 fadeV;
+  vec3 fadeWood(vec3 p, float g) {
+    vec3 V = isOrthographic ? fadeV : normalize(cameraPosition - p);
+    vec3 R = reflect(-V, normalize(vec3(fadeT.x, 1., fadeT.y))); float t = 0.;
+    for (int i = 0; i < 3; i++) {
+      float a = ${q('fa', -1.15).toFixed(3)} + float(i) * 2.0944;
+      vec3 D = normalize(vec3(cos(a) * ${q('fr', 7).toFixed(2)}, ${q('fh', 5).toFixed(2)}, sin(a) * ${q('fr', 7).toFixed(2)}) - p);
+      t += exp(-(1. - dot(R, D)) / ${q('fw', .16).toFixed(3)});
+    }
+    t = smoothstep(.04, .92, t * (.82 + .18 * clamp(g, 0., 2.)));
+    return exp(mix(log(vec3(${q('l0', .5).toFixed(3)}, ${q('l1', .37).toFixed(3)}, ${q('l2', .36).toFixed(3)})), log(vec3(${q('h0', 2.4).toFixed(3)}, ${q('h1', 3.4).toFixed(3)}, ${q('h2', 2.8).toFixed(3)})), t));
+  }`;
 // a block's sides took the room's warm wall as the frame's did: the same correction (sideK), so a block reads as cut
 // from the board
 function sidesAsTop(m) {
   const prev = m.onBeforeCompile; m.customProgramCacheKey = () => 'block-sides';
-  m.onBeforeCompile = (sh, r) => {prev(sh, r); sh.uniforms.sideK = BU.sideK;
-    sh.fragmentShader = sh.fragmentShader.replace('uniform float gg;', 'uniform float gg; uniform vec3 sideK;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\n        if (abs(normalize(vUn).y) < .5) diffuseColor.rgb *= sideK;')};
+  m.onBeforeCompile = (sh, r) => {prev(sh, r); sh.uniforms.sideK = BU.sideK; sh.uniforms.fadeT = fadeT; sh.uniforms.fadeV = fadeV;
+    sh.fragmentShader = sh.fragmentShader.replace('uniform float gg;', 'uniform float gg; uniform vec3 sideK;' + (SW ? '\n' + FADE : ''))
+      .replace('#include <map_fragment>', '#include <map_fragment>\n        if (abs(normalize(vUn).y) < .5) diffuseColor.rgb *= sideK;' + (SW ? '\n        diffuseColor.rgb *= fadeWood(vUw, 1.);' : ''))};
   return m;
 }
 function underlit(m) {
@@ -334,7 +359,7 @@ const BU = {
 function lacquer(m, kind, calm = 0, fade = false) {
   m.customProgramCacheKey = () => 'lacquer-' + kind + calm + (fade ? '-fade' : '');
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, BU);
+    Object.assign(sh.uniforms, BU, {fadeT, fadeV});
     // the frame's sides took the warm room in their coat at a glance and read red-brown under the board (Marcos, 22 Dec:
     // "the frame has to match"): their coat throws back less, so the edge is the top's wood
     if (kind === 'frame') sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
@@ -347,7 +372,8 @@ function lacquer(m, kind, calm = 0, fade = false) {
       uniform float carveOn, reflOn, reflK, wt, wo, rimY, inlay, gg, rPx, rSpread, rHmax; uniform vec2 goal, rHalf; uniform vec3 glowC, redC;
       uniform mat4 rmF, rmR; uniform sampler2D rL0, rL1, rL2, rLH; uniform vec3 sideK;
       float lq(vec3 c){return dot(c, vec3(.2126, .7152, .0722));}
-      float carved(vec2 u){return texture2D(carve, u).r;}`)
+      float carved(vec2 u){return texture2D(carve, u).r;}
+      ${fade ? FADE : ''}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         #ifdef LQ_FRAME
           // the frame's grain laid per point, not per triangle (one triangle of the frame's top can reach from a side rail to
@@ -380,23 +406,8 @@ function lacquer(m, kind, calm = 0, fade = false) {
           }
         #endif
         #ifdef LQ_FADE
-          // oiled wood is no one colour: its fibres throw the light back from under the finish, so the same plank goes from
-          // ox-blood to blonde with the angle (Marcos, 22 Dec: "how it fades depending on the angle"; his board's right rail
-          // runs 80 34 38 to 203 143 114). One sweep over the whole board, never per piece: it knows the eye, the windows
-          // and the point, not which rail or square it is on; the light fibres take it first. Three windows round the
-          // room, near enough that the sweep crosses the board, so one is always in it as the board turns
-          {vec3 V = isOrthographic ? normalize(vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])) : normalize(cameraPosition - vLw);
-           vec3 R = reflect(-V, vec3(0., 1., 0.)); float t = 0.;
-           const float W = ${q('fw', .16).toFixed(3)};
-           for (int i = 0; i < 3; i++) {
-             float a = ${q('fa', -1.15).toFixed(3)} + float(i) * 2.0944;
-             vec3 D = normalize(vec3(cos(a) * ${q('fr', 7).toFixed(2)}, ${q('fh', 5).toFixed(2)}, sin(a) * ${q('fr', 7).toFixed(2)}) - vLw);
-             t += exp(-(1. - dot(R, D)) / W);
-           }
-           float g = lq(sampledDiffuseColor.rgb) / max(lq(texture2D(map, vMapUv, 14.).rgb), 1e-3);
-           t = smoothstep(.04, .92, t * (.82 + .18 * clamp(g, 0., 2.)));
-           vec3 lo = vec3(${q('l0', .5).toFixed(3)}, ${q('l1', .37).toFixed(3)}, ${q('l2', .36).toFixed(3)}), hi = vec3(${q('h0', 2.4).toFixed(3)}, ${q('h1', 3.4).toFixed(3)}, ${q('h2', 2.8).toFixed(3)});
-           diffuseColor.rgb *= exp(mix(log(lo), log(hi), t));}
+          {float g = lq(sampledDiffuseColor.rgb) / max(lq(texture2D(map, vMapUv, 14.).rgb), 1e-3);
+           diffuseColor.rgb *= fadeWood(vLw, g);}
         #endif
         #ifdef LQ_CALM
           // the board's wood: its colour the stain's, the scan's grain its light and dark only, quieter by half (as the
@@ -539,7 +550,7 @@ function dress() {
   const bq = (scan, k, kind, calm, relief = .55) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm), k === 'sw');
   BU.inlay.value = dark.matches ? .32 : 1; BU.redC.value.setRGB(...B.red);
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
-    block: sidesAsTop(underlit(wood('dark_wood:dye', B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
+    block: sidesAsTop(underlit(wood(SW ? 'dark_wood:rich' : 'dark_wood:dye', SW ? B.sw.map(v => v * .72) : B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
     frame: lq('frame', 'frame'), sqA: lq('sqA', 'sq'), sqB: lq('sqB', 'sq'),
     bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : (SW ? bq('sheesham', 'sw', 'frame', 0, .5) : bq('dark_wood:dye', 'frame', 'frame', 1.5, .7)), bA: bq('maple_board', 'a', 'sq', .85), bB: (SW ? bq('dark_wood:rich', 'sw', 'sq', 0, .5) : bq('dark_wood:dye', 'b', 'sq', 1.5, .7)), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
@@ -1384,7 +1395,7 @@ function tick(now) {
   if (!booted || !tray || !frameCamera(now)) return;
   lean(dt);
   sig = `${scale.toFixed(3)},${origin[0].toFixed(1)},${origin[1].toFixed(1)},${Math.round(tilt.x * 160)},${Math.round(tilt.y * 160)},${tip.toFixed(4)};`;   // a sensor's tremor below a step redraws nothing
-  const w = weights(tilt.x, tilt.y);
+  const w = weights(tilt.x, tilt.y); leanFade(); fadeV.value.set(0, sinE, cosE);
   trayMat.uniforms.w.value.set(w.l, w.r, w.f, w.b); trayMat.uniforms.wc.value = w.c;
   sun.position.copy(windowAt(w));
   const rx = 18 * (w.f - w.b) * Math.PI / 180, ry = 24 * (w.r - w.l) * Math.PI / 180;
@@ -1668,7 +1679,7 @@ function duelTick(now, dt) {
   dCam.position.set(0, 30 * Math.sin(el), 30 * Math.cos(el)); dCam.lookAt(0, 0, 0); dCam.updateProjectionMatrix(); dCam.updateMatrixWorld();
   for (const r of [rUnder, rOver]) if (r.domElement.width !== Math.round(cw * r.getPixelRatio()) || r.domElement.height !== Math.round(ch * r.getPixelRatio())) {r.setSize(cw, ch, false); dirty = 4}
   // the room's light, leaning with the hand as on the puzzles
-  const w = weights(tilt.x, tilt.y); dSun.position.copy(windowAt(w)); dSun.target.position.set(0, 0, 0);
+  const w = weights(tilt.x, tilt.y); leanFade(); fadeV.value.set(0, Math.sin(a), Math.cos(a)); dSun.position.copy(windowAt(w)); dSun.target.position.set(0, 0, 0);
   for (const [a2, b2] of [[dSun, sun], [dSky, sky], [dFill, fill], [dRim, rim]]) {a2.color.copy(b2.color); a2.intensity = b2.intensity; if (b2.groundColor) a2.groundColor.copy(b2.groundColor)}
   dScene.environmentRotation.set(18 * (w.f - w.b) * Math.PI / 180, q('envRot', 0) * Math.PI / 180, -24 * (w.r - w.l) * Math.PI / 180);
   dScene.environmentIntensity = scene.environmentIntensity;
@@ -1954,7 +1965,7 @@ function studioBoot() {
 function studioTick(now, dt) {
   const w = under.offsetWidth, h = under.offsetHeight; if (!w || !h) return;
   if (rUnder.domElement.width !== Math.round(w * rUnder.getPixelRatio()) || rUnder.domElement.height !== Math.round(h * rUnder.getPixelRatio())) {rUnder.setSize(w, h, false); sDirty = 4}
-  lean(dt);
+  lean(dt); if (Math.abs(tilt.x - (studioTick.x ?? 9)) + Math.abs(tilt.y - (studioTick.y ?? 9)) > .003) {studioTick.x = tilt.x; studioTick.y = tilt.y; sDirty = Math.max(sDirty, 2)}   // the phone's lean alone redraws a board at rest
   if (!orb.d) orb.d = orb.td = fitD(w / h);
   const k = 1 - Math.exp(-dt / .11);
   orb.az += (orb.taz - orb.az) * k; orb.el += (orb.tel - orb.el) * k; orb.d += (orb.td - orb.d) * k;
@@ -1965,7 +1976,7 @@ function studioTick(now, dt) {
    for (const a of ['x', 'y', 'z']) {look[a] += (to[a] - look[a]) * k; if (Math.abs(to[a] - look[a]) > 1e-4) moving = true}}
   sCam.position.x += look.x; sCam.position.z += look.z - .2;
   sCam.lookAt(look.x, look.y, look.z); sCam.updateProjectionMatrix(); sCam.updateMatrixWorld();
-  const wt2 = weights(tilt.x, tilt.y); sun.position.copy(windowAt(wt2));
+  const wt2 = weights(tilt.x, tilt.y); sun.position.copy(windowAt(wt2)); leanFade();
   // each piece on a spring: down onto its square with a small settle, or up and away, fading
   for (const e of sP) {
     if (now < e.t0) {moving = true; continue}
