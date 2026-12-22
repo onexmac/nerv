@@ -41,15 +41,32 @@ im = im.point(lambda v: max(0, min(255, round(188 + (v - mid) * .85))))
 im.convert('RGB').save(os.path.join(OUT, 'dark_wood-dye-diff.webp'), quality=88, method=6)
 print('dark_wood dye', im.size, os.path.getsize(os.path.join(OUT, 'dark_wood-dye-diff.webp')) // 1024, 'KB')
 
-# the dark wood's streaks (Marcos, 22 Dec, a sheesham board: "I meant highlights see like a blonde"): where the grain
-# runs light over a length it shows as a honey band, where it runs dark as a chocolate line. dark_wood's grain blurred
-# along its run (the texture's x) and hardly across it, wrapping so the tile still tiles, as a signed score round 128:
-# 0 the wood's middle, ±100 about two of its spreads. scene3d reads it (LQ_STREAK) to lay the three tones
+# the dark wood as a finished board shows it (Marcos, 22 Dec: "a deep multicolored detailed walnut piece", then a rosewood
+# board circled: "More like this board"). Read off that photo: a deep red brown, its light and dark only 15 to 20 % from the
+# middle, purple-brown figure and fine fibre in the squares, a calmer, darker plank round them, gold only as a glint. So:
+# each scan keeps its own colours (never one tint, never streaks laid on: "washed", "an old scratched board"), and only its
+# middle and how far it strays from it are set, in log light, the extremes eased so no streak goes black or blonde
+#   dark_wood-rich: the squares, dark_wood in its own colours     sheesham: the frame, smoked_walnut_veneer (1 m, CC0)
 import numpy as np
-g = np.asarray(Image.open(os.path.join(OUT, 'dark_wood-diff.webp')).convert('L'), dtype=np.float64)
-fy, fx = np.fft.fftfreq(g.shape[0])[:, None], np.fft.fftfreq(g.shape[1])[None, :]
-SX, SY = 40, 3   # px: about 10 mm along the grain, under 1 mm across
-b = np.real(np.fft.ifft2(np.fft.fft2(g) * np.exp(-2 * np.pi ** 2 * ((fx * SX) ** 2 + (fy * SY) ** 2))))
-z = (b - np.median(b)) / b.std()
-Image.fromarray(np.clip(128 + z * 50, 0, 255).astype(np.uint8)).convert('RGB').resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, 'dark_wood-streak.webp'), quality=90, method=6)
-print('dark_wood streak', os.path.getsize(os.path.join(OUT, 'dark_wood-streak.webp')) // 1024, 'KB')
+def _lin(a): a = a / 255.; return np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
+def _srgb(l): l = np.clip(l, 0, 1); return np.where(l <= .0031308, l * 12.92, 1.055 * l ** (1 / 2.4) - .055) * 255
+def grade(im, mid, spread, ease=.55):
+    l = np.log(np.maximum(_lin(np.asarray(im, dtype=np.float64)), 1e-4)); d = l - np.median(l.reshape(-1, 3), 0)
+    v = d.mean(2, keepdims=True); d = d * spread / (np.percentile(v, 90) - np.percentile(v, 10))
+    v = d.mean(2, keepdims=True); c = d - v   # c: the colour's own stray; the darkest streaks keep little of it (they went grey, one square apart)
+    d = c * (1 - .85 * np.clip(-v / ease - .3, 0, 1)) + ease * np.tanh(v / ease) * np.where(v < 0, .8, 1)
+    return Image.fromarray(_srgb(np.exp(np.log(_lin(np.array(mid, float))) + d)).astype(np.uint8))
+grade(Image.open(os.path.join(OUT, 'dark_wood-diff.webp')).convert('RGB'), (114, 55, 34), .85, .32).save(os.path.join(OUT, 'dark_wood-rich-diff.webp'), quality=90, method=6)
+CUT = .8   # metres of the frame's sheet in a 2048 px tile (the game reads a tile as 50 cm): its figure finer than the scan's
+for m, size, q in [('diff', 2048, 90), ('nor_gl', 2048, 90), ('rough', 1024, 85)]:
+    f = os.path.join(SRC, f'smoked_walnut_veneer_{m}_8k.jpg')
+    if not os.path.exists(f):
+        urllib.request.urlretrieve(f'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/smoked_walnut_veneer/smoked_walnut_veneer_{m}_8k.jpg', f)
+    im = Image.open(f).convert('RGB'); k = 2048 / (CUT * im.width)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    x, y = round(.25 * (im.width - 2048)), round(.35 * (im.height - 2048))
+    im = im.crop((x, y, x + 2048, y + 2048))
+    if m == 'diff': im = grade(im, (102, 50, 30), 1.05)
+    if size != 2048: im = im.resize((size, size), Image.LANCZOS)
+    im.save(os.path.join(OUT, f'sheesham-{m}.webp'), quality=q, method=6)
+    print('sheesham', m, os.path.getsize(os.path.join(OUT, f'sheesham-{m}.webp')) // 1024, 'KB')

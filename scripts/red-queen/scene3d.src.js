@@ -173,12 +173,12 @@ scene.environmentRotation.y = q('envRot', 0) * Math.PI / 180; scene.environmentI
 const tl = new THREE.TextureLoader(), maxAniso = rUnder.capabilities.getMaxAnisotropy();
 // the board's woods (tex/board-woods.py) are cut from their sheets, not made to tile: past a tile they turn over, as veneer
 // is bookmatched
-const BOOK = /^(dark_wood|maple_board)/;
+const BOOK = /^(dark_wood|maple_board|sheesham)/;
 const tex = (name, srgb) => {let t; track(`tex/${name}`, new Promise(ok => {t = tl.load(`tex/${name}.webp`, () => {dirty = 6; ok()}, undefined, ok)}));
   t.wrapS = t.wrapT = BOOK.test(name) ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t};
 const scans = {};
 // a name ending in :dye is that wood under the night's stain: its grain's light and dark only, the colour the dye's
-const scan = n => scans[n] ??= (([w, dye]) => ({map: tex(`${w}${dye ? '-dye' : ''}-diff`, true), normalMap: tex(`${w}-nor_gl`), roughnessMap: tex(`${w}-rough`)}))(n.split(':'));
+const scan = n => scans[n] ??= (([w, dye]) => ({map: tex(`${w}${dye ? '-' + dye : ''}-diff`, true), normalMap: tex(`${w}-nor_gl`), roughnessMap: tex(`${w}-rough`)}))(n.split(':'));
 // finished wood: a waxed, buffed coat over the grain
 function wood(n, tint, o = {}) {
   return new THREE.MeshPhysicalMaterial({...scan(n), color: new THREE.Color(...tint), roughness: o.rough ?? .62,
@@ -224,12 +224,12 @@ let mats = null;
 // the current wood grain"; the grey ebony it was for a day kept the black pieces from getting lost, the photos' boards do
 // it with their lacquer's light). The frame the same wood ("the frame has to match"), the blocks cut from it a shade
 // darker ("Block has to match, but be a bit darker")
-// its grain shown as the photo's sheesham shows it (Marcos, 22 Dec: "Make the wood grain more visible ... see the
-// highlights the wood grain gives?"): the streaks' light and dark at full strength, and their relief catching the light
-// under the coat
-const DG = {calm: q('dcalm', 1.5), relief: q('drel', .7), gain: q('dgain', 1), hi: q('dhi', .6), lo: q('dlo', .6), h0: q('dh0', .4), flip: q('dflip', 3), sharp: q('dsharp', 3), lines: q('dlines', 2.5)};
-const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [.84, .66, .41], b: [.149, .045, .018], block: [.116, .035, .014], red: [.42, .045, .036]},
-               dark: {frame: [.13, .041, .02], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.13, .041, .02], block: [.101, .032, .016], red: [.3, .03, .025]}};
+// the dark wood in its own colours (tex/board-woods.py): the squares dark_wood's (dark_wood:rich), the frame one calm plank
+// (sheesham), both graded to the rosewood board Marcos circled (22 Dec: "More like this board"), nothing painted on. Tried
+// on eva05 first ("let's keep playing on Eva05 until we get it"); sw grades both
+const SW = STUDIO || !!q('sw', 0);
+const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [.84, .66, .41], b: [.149, .045, .018], block: [.116, .035, .014], red: [.42, .045, .036], sw: [q('swr', 1), q('swg', 1), q('swb', 1)]},   // graded to the circled board's deep red brown (Marcos, 22 Dec: "More like this board")
+               dark: {frame: [.13, .041, .02], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.13, .041, .02], block: [.101, .032, .016], red: [.3, .03, .025], sw: [q('swr', 1) * .86, q('swg', 1) * .86, q('swb', 1) * .86]}};
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
 // lying flat under a piece reaches only what faces down, the collars' undersides, and a lacquered body facing sideways
@@ -327,13 +327,12 @@ const BU = {
   rmF: {value: new THREE.Matrix4()}, rmR: {value: new THREE.Matrix4()}, rL0: {value: null}, rL1: {value: null}, rL2: {value: null}, rLH: {value: null},
   rHalf: {value: new THREE.Vector2(.5, .5)}, rPx: {value: 1}, rSpread: {value: q('spread', .035)}, rHmax: {value: 3},
   redC: {value: new THREE.Color()}, wt: {value: -1}, wo: {value: 1}, goal: {value: new THREE.Vector2()}, edge: {value: new THREE.Vector4()},
-  rimY: {value: RIM}, sideK: {value: new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
+  rimY: {value: RIM}, sideK: {value: SW ? new THREE.Vector3(1.2, 1.2, 1.2) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
 };
-BU.streakMap = {value: tex('dark_wood-streak')};   // the dark wood's honey streaks and chocolate lines (LQ_STREAK)
 // the reflection's blur is the wood's (Marcos, 21 Dec: "Mind that the reflexión gets blurred by the texture"): where the
 // grain's coat is smooth the pieces show nearly sharp, where it is rough they go soft, and the grain's own relief bends them
-function lacquer(m, kind, calm = 0, streak = false) {
-  m.customProgramCacheKey = () => 'lacquer-' + kind + calm + (streak ? 's' : '');
+function lacquer(m, kind, calm = 0) {
+  m.customProgramCacheKey = () => 'lacquer-' + kind + calm;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, BU);
     // the frame's sides took the warm room in their coat at a glance and read red-brown under the board (Marcos, 22 Dec:
@@ -342,13 +341,9 @@ function lacquer(m, kind, calm = 0, streak = false) {
       if (abs(vLn.y) < .5) {material.clearcoat *= .3; material.specularColor *= .4; material.specularF90 *= .4;}`);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLw, vLn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvLw = (modelMatrix * vec4(transformed, 1.)).xyz; vLn = normalize(mat3(modelMatrix) * objectNormal);');
-    const SQ = (kind === 'sq' ? '#define LQ_SQ\n' : '#define LQ_FRAME\n') + (calm ? `#define LQ_CALM ${calm.toFixed(2)}\n` : '')
-      + (streak ? `#define LQ_STREAK\n#define LQ_GAIN ${DG.gain.toFixed(3)}\n#define LQ_HA ${DG.hi.toFixed(3)}\n#define LQ_DA ${DG.lo.toFixed(3)}\n#define LQ_H0 ${DG.h0.toFixed(3)}\n#define LQ_FLIP ${DG.flip.toFixed(2)}\n#define LQ_SHARP ${DG.sharp.toFixed(2)}\n#define LQ_LINES ${DG.lines.toFixed(2)}\n` : '');
+    const SQ = (kind === 'sq' ? '#define LQ_SQ\n' : '#define LQ_FRAME\n') + (calm ? `#define LQ_CALM ${calm.toFixed(2)}\n` : '') + (SW ? '#define LQ_SEAM\n' : '');
     sh.fragmentShader = SQ + sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vLw, vLn; uniform vec4 field, edge; uniform vec4 mk[${MK}], mk2[${MK}]; uniform sampler2D carve;
-      #ifdef LQ_STREAK
-      uniform sampler2D streakMap;
-      #endif
       uniform float carveOn, reflOn, reflK, wt, wo, rimY, inlay, gg, rPx, rSpread, rHmax; uniform vec2 goal, rHalf; uniform vec3 glowC, redC;
       uniform mat4 rmF, rmR; uniform sampler2D rL0, rL1, rL2, rLH; uniform vec3 sideK;
       float lq(vec3 c){return dot(c, vec3(.2126, .7152, .0722));}
@@ -358,32 +353,33 @@ function lacquer(m, kind, calm = 0, streak = false) {
           // the frame's grain laid per point, not per triangle (one triangle of the frame's top can reach from a side rail to
           // the near one, and its grain came out sheared): each rail's streaks along it, the rails meeting on a mitre
           vec2 fuv; {vec3 an = abs(vLn); float dx = abs(vLw.x) + field.z, dz = abs(vLw.z) + field.w; bool side = dx > dz;
+            #ifdef LQ_SEAM
+            // one plank round the frame (Marcos, 22 Dec: "No clear cut color change between the pieces of the frame, more
+            // seamless. Like the reference board"): each rail read along its length and by its distance in from the outer
+            // edge, so all four show the same band of the sheet and meet on the mitre in one tone, the grain only turning
+            fuv = an.y > .5 ? (side ? vec2(vLw.z, -dx) : vec2(vLw.x, -dz)) : an.x > an.z ? vec2(vLw.z, vLw.y) : vec2(vLw.x, vLw.y);
+            fuv.y += ${q('swv', 0).toFixed(3)};   // which band of the sheet the plank is
+            #else
             fuv = an.y > .5 ? (side ? vec2(vLw.z, vLw.x) : vLw.xz) : an.x > an.z ? vec2(vLw.z, vLw.y) : vLw.xy;
+            #endif
             fuv = fuv * ${KW.toFixed(5)} + .5;}
           #define vMapUv fuv
           #define vNormalMapUv fuv
           #define vRoughnessMapUv fuv
         #endif`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        #ifdef LQ_STREAK
-          // the dark wood as the sheesham boards show it (Marcos, 22 Dec: "Long wood grains yes. Blonde yes, dark underneath
-          // yes, mostly walnut yes", and of the first photo "how it fades depending on the angle"): walnut, its fine lines
-          // sharp, and long bands of it that turn blonde or go dark as the eye moves. That is the wood's own light: its
-          // fibres interlock, leaning one way in one band and the other way in the next, so a band seen along its lean
-          // throws the light back golden and the next one, leaning away, sinks dark; walk round the board and they trade.
-          // Never a colour laid on (the first try read as a wash finish): the bands come from the view, and the walnut's
-          // dark lines run on through the blonde
-          {vec3 mn = texture2D(map, vMapUv, 14.).rgb; float gr = lq(sampledDiffuseColor.rgb) / max(lq(mn), 1e-3);
-           float band = (texture2D(streakMap, vMapUv).r * 255. - 128.) / 50. * LQ_GAIN;            // which way a band leans, and how far
-           vec3 dp1 = dFdx(vLw), dp2 = dFdy(vLw); vec2 du1 = dFdx(vMapUv), du2 = dFdy(vMapUv);
-           vec3 T = dp1 * du2.y - dp2 * du1.y; T = length(T) > 1e-8 ? normalize(T) : vec3(1., 0., 0.);   // the grain's run on this face
-           float along = dot(normalize(cameraPosition - vLw), T);                                       // the eye's lean along it
-           float lit = clamp(band * LQ_SHARP, -1., 1.) * clamp(along * LQ_FLIP, -1., 1.);                    // >0 the band faces the eye
-           float h = smoothstep(LQ_H0, 1., lit) * LQ_HA, d = smoothstep(LQ_H0, 1., -lit) * LQ_DA;
-           vec3 c = diffuse * mix(vec3(1.), vec3(2.3, 3.0, 2.8), h)   // honey gold, as the photos' streaks over the walnut
-           * mix(vec3(1.), vec3(.5, .42, .36), d);
-           diffuseColor.rgb = c * max(.15, mix(1., gr, LQ_CALM * (1. + LQ_LINES * h)));}
-        #elif defined(LQ_CALM)
+        #if defined(LQ_SEAM) && defined(LQ_FRAME)
+          // the joint itself: both rails read with their own true gradients (the sampler's jump at the mitre drew a dotted
+          // line) and run into each other over a hair's width
+          if (abs(vLn.y) > .5) {
+            vec3 px = dFdx(vLw), py = dFdy(vLw); vec2 sg = sign(vLw.xz);
+            float ex = abs(vLw.x) + field.z, ez = abs(vLw.z) + field.w; const float K = ${KW.toFixed(5)}, V = ${q('swv', 0).toFixed(3)};
+            vec3 cs = textureGrad(map, vec2(vLw.z, V - ex) * K + .5, vec2(px.z, -sg.x * px.x) * K, vec2(py.z, -sg.x * py.x) * K).rgb;
+            vec3 cf = textureGrad(map, vec2(vLw.x, V - ez) * K + .5, vec2(px.x, -sg.y * px.z) * K, vec2(py.x, -sg.y * py.z) * K).rgb;
+            diffuseColor.rgb = diffuse * mix(cf, cs, smoothstep(-.03, .03, ex - ez));
+          }
+        #endif
+        #ifdef LQ_CALM
           // the board's wood: its colour the stain's, the scan's grain its light and dark only, quieter by half (as the
           // render calmed it: RS_CALM)
           {vec3 mn = texture2D(map, vMapUv, 14.).rgb; float gr = lq(sampledDiffuseColor.rgb) / max(lq(mn), 1e-3);
@@ -521,12 +517,12 @@ function dress() {
   // the puzzles' board in the render's own colours (read off it, light and dark), its grain calmed
   const B = BOARD[dark.matches ? 'dark' : 'light'];
   // under a lacquer the coat does the shining: the wood beneath is sealed in it, with no sheen of its own to grey the ebony
-  const bq = (scan, k, kind, calm, relief = .55, streak = false) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm), streak && (STUDIO || q('streak', 0)) && !q('nostreak', 0));   // the streaks tried on eva05 first ("let's keep playing on Eva05 until we get it")
+  const bq = (scan, k, kind, calm, relief = .55) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm));
   BU.inlay.value = dark.matches ? .32 : 1; BU.redC.value.setRGB(...B.red);
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     block: sidesAsTop(underlit(wood('dark_wood:dye', B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
     frame: lq('frame', 'frame'), sqA: lq('sqA', 'sq'), sqB: lq('sqB', 'sq'),
-    bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : bq('dark_wood:dye', 'frame', 'frame', DG.calm, DG.relief, true), bA: bq('maple_board', 'a', 'sq', .85), bB: bq('dark_wood:dye', 'b', 'sq', DG.calm, DG.relief, true), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
+    bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : (SW ? bq('sheesham', 'sw', 'frame', 0, .5) : bq('dark_wood:dye', 'frame', 'frame', 1.5, .7)), bA: bq('maple_board', 'a', 'sq', .85), bB: (SW ? bq('dark_wood:rich', 'sw', 'sq', 0, .5) : bq('dark_wood:dye', 'b', 'sq', 1.5, .7)), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
     lifted: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)}))};
