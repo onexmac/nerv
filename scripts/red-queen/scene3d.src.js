@@ -359,11 +359,33 @@ const BU = {
   // by side in one picture with a gap between; its sharp level, two blurred ones, and the height above the wood blurred
   rmF: {value: new THREE.Matrix4()}, rmR: {value: new THREE.Matrix4()}, rL0: {value: null}, rL1: {value: null}, rL2: {value: null}, rLH: {value: null},
   rHalf: {value: new THREE.Vector2(.5, .5)}, rPx: {value: 1}, rSpread: {value: q('spread', .035)}, rHmax: {value: 3},
-  redC: {value: new THREE.Color()}, wt: {value: -1}, wo: {value: 1}, goal: {value: new THREE.Vector2()}, edge: {value: new THREE.Vector4()},
+  feltA: {value: new THREE.Color()}, feltB: {value: new THREE.Color()}, feltD: {value: new THREE.Color()}, wt: {value: -1}, wo: {value: 1}, goal: {value: new THREE.Vector2()}, edge: {value: new THREE.Vector4()},
   rimY: {value: RIM}, sideK: {value: SW ? new THREE.Vector3(q('skr', 1.2), q('skg', 1.3), q('skb', 1.55)) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
 };
 // the reflection's blur is the wood's (Marcos, 21 Dec: "Mind that the reflexión gets blurred by the texture"): where the
 // grain's coat is smooth the pieces show nearly sharp, where it is rough they go soft, and the grain's own relief bends them
+// the red square is felt, not wood (Marcos, 22 Dec: "make the red square none wood more like a felp, with the noise
+// gradient approach of the app icon"): a piece of red cloth let into the board. Its colour is the icon's radial gradient,
+// bright a third of the way down and deep at the corners, and its nap the icon's: fine dark and warm fibres, thin at the
+// far edge and thicker toward the near one. No lacquer over it: it is rough, takes no reflection, the pieces' shadows
+// fall soft on it, and the wood's edge keeps a thin dark round it. The square's name is pressed into the cloth. One
+// surface for both: the pocket's red square (kind 'felt') and the one laid under the crimson king (mk2.z)
+const FELT = `
+  float fh(vec2 p){vec3 q3 = fract(vec3(p.xyx) * .1031); q3 += dot(q3, q3.yzx + 33.33); return fract((q3.x + q3.y) * q3.z);}
+  float fn(vec2 p){vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(fh(i), fh(i + vec2(1., 0.)), f.x), mix(fh(i + vec2(0., 1.)), fh(i + 1.), f.x), f.y);}
+  // the nap at a size, gone where a pixel is wider than a fibre so it never sparkles
+  float nap(vec2 p, float w){return mix(.5, fn(p), 1. - smoothstep(.6, 1.6, w)) * .6 + mix(.5, fn(p * 2.03 + 17.), 1. - smoothstep(.6, 1.6, w * 2.)) * .4;}
+  vec3 feltC(vec2 f, vec2 id, out float h){
+    vec2 p = (f + id * 1.37) * vec2(${q('fnx', 128).toFixed(1)}, ${q('fny', 98).toFixed(1)}); float w = max(length(dFdx(f)), length(dFdy(f))) * 128.;
+    float g = clamp(length(f - vec2(.5, .3)) / .85, 0., 1.);
+    vec3 c = g < .55 ? mix(feltA, feltB, g / .55) : mix(feltB, feltD, (g - .55) / .45);
+    float down = mix(${q('fn0', .35).toFixed(2)}, 1., smoothstep(.1, 1., f.y)) * ${q('fnk', .75).toFixed(2)};
+    float d = nap(p, w), l = nap(p + 61.7, w); h = d - l;
+    c = mix(c, feltD * .22, clamp((d - .42) * 2.6, 0., 1.) * down);
+    c = mix(c, feltA * 1.5 + .03, clamp((l - .46) * 2.6, 0., 1.) * down * .8);
+    float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y));
+    return c * (.5 + .5 * smoothstep(0., .035, e));
+  }`;
 function lacquer(m, kind, calm = 0, fade = false) {
   m.customProgramCacheKey = () => 'lacquer-' + kind + calm + (fade ? '-fade' : '');
   m.onBeforeCompile = sh => {
@@ -372,15 +394,22 @@ function lacquer(m, kind, calm = 0, fade = false) {
     // "the frame has to match"): their coat throws back less, so the edge is the top's wood
     if (kind === 'frame') sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
       if (abs(vLn.y) < .5) {material.clearcoat *= .3; material.specularColor *= .4; material.specularF90 *= .4;}`);
+    // the felt takes no coat, so no mirror either; what sheen it has is the red of its own fibres
+    else sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+      material.clearcoat *= 1. - felt; material.specularColor *= 1. - .8 * felt; material.specularF90 *= 1. - .8 * felt;
+      #ifdef USE_SHEEN
+      material.sheenColor = mix(material.sheenColor, feltA * .5, felt); material.sheenRoughness = mix(material.sheenRoughness, .7, felt);
+      #endif`);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLw, vLn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvLw = (modelMatrix * vec4(transformed, 1.)).xyz; vLn = normalize(mat3(modelMatrix) * objectNormal);');
-    const SQ = (kind === 'sq' ? '#define LQ_SQ\n' : '#define LQ_FRAME\n') + (calm ? `#define LQ_CALM ${calm.toFixed(2)}\n` : '') + (SW ? '#define LQ_SEAM\n' : '') + (fade ? '#define LQ_FADE\n' : '');
+    const SQ = (kind !== 'frame' ? '#define LQ_SQ\n' : '#define LQ_FRAME\n') + (kind === 'felt' ? '#define LQ_FELT\n' : '') + (calm ? `#define LQ_CALM ${calm.toFixed(2)}\n` : '') + (SW ? '#define LQ_SEAM\n' : '') + (fade ? '#define LQ_FADE\n' : '');
     sh.fragmentShader = SQ + sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vLw, vLn; uniform vec4 field, edge; uniform vec4 mk[${MK}], mk2[${MK}]; uniform sampler2D carve;
-      uniform float carveOn, reflOn, reflK, wt, wo, rimY, inlay, gg, rPx, rSpread, rHmax; uniform vec2 goal, rHalf; uniform vec3 glowC, redC;
+      uniform float carveOn, reflOn, reflK, wt, wo, rimY, inlay, gg, rPx, rSpread, rHmax; uniform vec2 goal, rHalf; uniform vec3 glowC, feltA, feltB, feltD;
       uniform mat4 rmF, rmR; uniform sampler2D rL0, rL1, rL2, rLH; uniform vec3 sideK;
       float lq(vec3 c){return dot(c, vec3(.2126, .7152, .0722));}
       float carved(vec2 u){return texture2D(carve, u).r;}
+      ${kind !== 'frame' ? FELT : ''}
       ${fade ? FADE : ''}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         #ifdef LQ_FRAME
@@ -459,16 +488,21 @@ function lacquer(m, kind, calm = 0, fade = false) {
           if (inF) {int ci = int(ic.y * field.x + ic.x); m1 = mk[ci]; m2 = mk2[ci];}
           // no two squares cut alike: each a shade lighter or darker than its neighbour
           diffuseColor.rgb *= .92 + .16 * fract(sin(dot(ic, vec2(12.9898, 78.233))) * 43758.5453);
-          // the red square where the game lays one (the crimson king's, under him): that square cut from red-stained wood,
-          // its own grain kept (Marcos, 21 Dec: the red laid over it "looks cheap, bad render"), its name carved after
-          diffuseColor.rgb = mix(diffuseColor.rgb, redC * lq(diffuseColor.rgb) / max(lq(diffuse), 1e-3), m2.z);
+          // the red square's felt, in its pocket or where the game lays one (the crimson king's, under him)
+          float feltH = 0.;
+          #ifdef LQ_FELT
+            float felt = 1.;
+          #else
+            float felt = m2.z;
+          #endif
+          if (felt > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, feltC(fq, ic, feltH), felt);
           // lit from under, the wood takes the lamp's amber
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1., .62, .26), m1.x * .75);
           // the name, carved: the cut holds the dark of its depth
           vec2 cu = (vLw.xz - field.zw) / (field.xy * ${S.toFixed(3)});
           float ch = carveOn * carved(cu);
           float lw = smoothstep(.05, .25, lq(diffuseColor.rgb));
-          diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 1.9 + .02, diffuseColor.rgb * .3, lw), ch);
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 1.9 + .02, diffuseColor.rgb * .3, max(lw, felt)), ch);
           // a slot where a block will rise: a seam cut round it, a dark well inside
           float sl = max(abs(fq.x - .5), abs(fq.y - .5)) - .45;
           diffuseColor.rgb *= 1. - m2.w * (.55 * smoothstep(.012, 0., abs(sl)) + .25 * step(sl, 0.));
@@ -495,8 +529,14 @@ function lacquer(m, kind, calm = 0, fade = false) {
           if (p >= 1.) mm = 1.;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(1.55, .25, .2), mm * wo);
         }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        #ifdef LQ_SQ
+        roughnessFactor = mix(roughnessFactor, 1., felt);
+        #endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #ifdef LQ_SQ
+        // none of the wood's relief under the cloth, only its own nap
+        if (felt > 0.) normal = normalize(mix(normal, nonPerturbedNormal, felt) + (viewMatrix * vec4(feltH, 0., -feltH, 0.)).xyz * felt * ${q('fnb', .22).toFixed(2)});
         if (carveOn > 0. && vLn.y > .9) {
           vec2 px = 1. / vec2(textureSize(carve, 0));
           float hx = carved(cu + vec2(px.x, 0.)) - carved(cu - vec2(px.x, 0.)), hz = carved(cu + vec2(0., px.y)) - carved(cu - vec2(0., px.y));
@@ -578,10 +618,10 @@ function dress() {
   const B = BOARD[dark.matches ? 'dark' : 'light'];
   // under a lacquer the coat does the shining: the wood beneath is sealed in it, with no sheen of its own to grey the ebony
   const bq = (scan, k, kind, calm, relief = .55) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm), k === 'sw');
-  BU.inlay.value = dark.matches ? .32 : 1; BU.redC.value.setRGB(...B.red);
+  BU.inlay.value = dark.matches ? .32 : 1; for (const [k, c] of [['feltA', 0xec5a48], ['feltB', 0xc8301f], ['feltD', 0x8f1710]]) BU[k].value.set(c).multiplyScalar(q('fk', dark.matches ? .55 : .64)), BU[k].value.g *= q('fg', 1.35), BU[k].value.b *= q('fb', 1.45);   // the icon's three reds, their blue given back against the room's warm light
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     block: sidesAsTop(underlit(wood(SW ? 'dark_wood:rich' : 'dark_wood:dye', SW ? B.sw.map(v => v * .72) : B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
-    bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : (SW ? bq('sheesham', 'sw', 'frame', 0, .5) : bq('dark_wood:dye', 'frame', 'frame', 1.5, .7)), bA: bq('maple_board', 'a', 'sq', .85), bB: (SW ? bq('dark_wood:rich', 'sw', 'sq', 0, .5) : bq('dark_wood:dye', 'b', 'sq', 1.5, .7)), red: bq('dark_wood', 'red', 'sq', .5), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the dark squares' wood, stained red
+    bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : (SW ? bq('sheesham', 'sw', 'frame', 0, .5) : bq('dark_wood:dye', 'frame', 'frame', 1.5, .7)), bA: bq('maple_board', 'a', 'sq', .85), bB: (SW ? bq('dark_wood:rich', 'sw', 'sq', 0, .5) : bq('dark_wood:dye', 'b', 'sq', 1.5, .7)), red: bq('dark_wood', 'red', 'felt'), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the felt
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
     lifted: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)}))};
