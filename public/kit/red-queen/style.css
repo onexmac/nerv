@@ -783,18 +783,20 @@ html:not([data-lab]) #eva{display:none}
 .d-bar.away[data-side="b"]{translate:0 calc(-100% - var(--sat) - 2*var(--gap) - 40px);transition:translate .34s cubic-bezier(.5,0,.8,.4)}
 .d-grow{height:0;overflow:hidden;transition:height .55s cubic-bezier(.3,1.45,.5,1)}
 .d-grow>div{display:none}
-.d-bar[data-kind="times"] .d-times,.d-bar[data-kind="ask"] .d-ask,.d-bar[data-kind="end"] .d-end{display:flex}
+.d-bar[data-kind="times"] .d-times,.d-bar[data-kind="ask"] .d-ask,.d-bar[data-kind="end"] .d-end,.d-bar[data-kind="draw"] .d-draw{display:flex}
 .d-times{gap:6px;padding:2px 0 8px}
 .d-time{flex:1;height:54px;border-radius:11px;background:var(--key);display:flex;align-items:baseline;justify-content:center;gap:4px;padding-top:17px;
  font:500 21px/1 var(--serif);font-variant-numeric:tabular-nums;transition:box-shadow .2s,background .2s}
 .d-time small{font:600 10px/1 var(--ui);letter-spacing:.06em;color:var(--mute)}
 .d-time[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--crimson)}
-.d-ask,.d-end{flex-direction:column;gap:6px;padding:10px 0 8px}
-.d-ask b,.d-end b{font:500 22px/1.1 var(--serif);padding:2px 8px}
-.d-end small{font:600 10px/1.3 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:0 8px 6px}
+.d-ask,.d-end,.d-draw{flex-direction:column;gap:6px;padding:10px 0 8px}
+.d-ask b,.d-end b,.d-draw b{font:500 22px/1.1 var(--serif);padding:2px 8px}
+.d-end small,.d-draw small{font:600 10px/1.3 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:0 8px 6px}
 .d-keys{display:flex;gap:6px;margin-top:6px}
 .d-key{flex:1;height:54px;border-radius:11px;background:var(--key);font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
 .d-key.go{background:var(--crimson);color:var(--on-crimson)}
+/* a draw agreed on one side waits for the other: the key goes hollow, ringed in crimson */
+.d-key.go[aria-pressed="true"]{background:var(--key);color:inherit;box-shadow:inset 0 0 0 1.5px var(--crimson)}
 .d-key:active,.d-time:active{scale:.97}
 .d-clock{flex:1;height:54px;border-radius:11px;background:var(--key);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 0 16px;
  transition:background .25s,color .25s;-webkit-touch-callout:none;touch-action:manipulation}

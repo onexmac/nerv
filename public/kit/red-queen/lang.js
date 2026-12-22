@@ -33,7 +33,7 @@ const ES = {
   'Two players': 'Dos jugadores', 'Hold: 1 · 5 · 10': 'Mantené: 1 · 5 · 10', 'Pick a time': 'Elegí el tiempo', 'Wait for black': 'Esperá a las negras', 'Wait to start': 'Esperá la salida', 'Waiting': 'Esperando', 'Start clock': 'Arrancá el reloj', 'Your move': 'Te toca',
   'Paused': 'En pausa', 'Pause': 'Pausa', 'Leave the game?': '¿Dejar la partida?', 'Stay': 'Seguir', 'Leave': 'Dejar', 'Again': 'Otra',
   'Box': 'Caja', 'Back to the box': 'Volver a la caja', 'Clock: tap when your move is done': 'Reloj: tocalo al terminar tu jugada',
-  'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Two against one': 'Dos contra uno',
+  'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Draw?': '¿Tablas?', 'Play on': 'Seguir jugando', 'By agreement': 'De común acuerdo', 'Waiting for the other player': 'Esperando al otro jugador', 'Four moves each, no capture, no pawn move': 'Cuatro jugadas cada uno, sin capturas ni peones', 'Two against one': 'Dos contra uno',
   'On time': 'Por tiempo', 'The same position three times': 'La misma posición tres veces', 'Fifty moves without a capture or a pawn move': 'Cincuenta jugadas sin captura ni peón',
   'No legal move': 'Sin jugadas legales', 'Pick a piece': 'Elegí una pieza', 'pawn': 'peón', 'rook': 'torre', 'knight': 'caballo', 'bishop': 'alfil', 'red queen': 'reina roja', 'king': 'rey',
 };
