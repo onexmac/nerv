@@ -378,13 +378,14 @@ const FELT = `
   vec3 feltC(vec2 f, vec2 id, float w, out float h){
     vec2 p = (f + id * 1.37) * vec2(${q('fnx', 128).toFixed(1)}, ${q('fny', 98).toFixed(1)});
     float g = clamp(length(f - vec2(.5, .3)) / .85, 0., 1.);
-    vec3 c = g < .55 ? mix(feltA, feltB, g / .55) : mix(feltB, feltD, (g - .55) / .45);
-    float down = mix(${q('fn0', .35).toFixed(2)}, 1., smoothstep(.1, 1., f.y)) * ${q('fnk', .75).toFixed(2)};
+    // the icon's gradient at under half its strength (Marcos, 22 Dec: "Not too strong the radial, not too noisy")
+    vec3 c = mix(feltB, g < .55 ? mix(feltA, feltB, g / .55) : mix(feltB, feltD, (g - .55) / .45), ${q('fgr', .4).toFixed(2)});
+    float down = mix(${q('fn0', .35).toFixed(2)}, 1., smoothstep(.1, 1., f.y)) * ${q('fnk', .45).toFixed(2)};
     float d = nap(p, w), l = nap(p + 61.7, w); h = d - l;
     c = mix(c, feltD * .22, clamp((d - .42) * 2.6, 0., 1.) * down);
     c = mix(c, feltA * 1.5 + .03, clamp((l - .46) * 2.6, 0., 1.) * down * .8);
-    float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y));
-    return c * (.5 + .5 * smoothstep(0., .035, e));
+    // down its rolled edge the cloth goes into the dark of the seam
+    return c * mix(.3, 1., smoothstep(${q('fe0', -.075).toFixed(3)}, -.004, vLw.y));
   }`;
 function lacquer(m, kind, calm = 0, fade = false) {
   m.customProgramCacheKey = () => 'lacquer-' + kind + calm + (fade ? '-fade' : '');
@@ -398,7 +399,8 @@ function lacquer(m, kind, calm = 0, fade = false) {
     else sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
       material.clearcoat *= 1. - felt; material.specularColor *= 1. - .8 * felt; material.specularF90 *= 1. - .8 * felt;
       #ifdef USE_SHEEN
-      material.sheenColor = mix(material.sheenColor, feltA * .5, felt); material.sheenRoughness = mix(material.sheenRoughness, .7, felt);
+      material.sheenColor = mix(material.sheenColor, feltA * (.5 + ${q('fsh', 2.8).toFixed(2)} * smoothstep(.999, .8, vLn.y)), felt);   // the fibres stand up where the cloth turns over the edge, and catch the light there
+      material.sheenRoughness = mix(material.sheenRoughness, .7, felt);
       #endif`);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLw, vLn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvLw = (modelMatrix * vec4(transformed, 1.)).xyz; vLn = normalize(mat3(modelMatrix) * objectNormal);');
@@ -412,6 +414,10 @@ function lacquer(m, kind, calm = 0, fade = false) {
       ${kind !== 'frame' ? FELT : ''}
       ${fade ? FADE : ''}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        #if defined(LQ_SQ) && !defined(LQ_FELT)
+          // where the wrapped square lies there is no wood under it: its rolled edge goes down into the seam
+          {vec2 cw = floor((vLw.xz - field.zw) / ${S.toFixed(3)}); if (cw.x >= 0. && cw.y >= 0. && cw.x < field.x && cw.y < field.y && mk2[int(cw.y * field.x + cw.x)].z > .985) discard;}
+        #endif
         #ifdef LQ_FRAME
           // the frame's grain laid per point, not per triangle (one triangle of the frame's top can reach from a side rail to
           // the near one, and its grain came out sheared): each rail's streaks along it, the rails meeting on a mitre
@@ -537,7 +543,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #ifdef LQ_SQ
         // none of the wood's relief under the cloth, only its own nap
-        if (felt > 0.) normal = normalize(mix(normal, nonPerturbedNormal, felt) + (viewMatrix * vec4(feltH, 0., -feltH, 0.)).xyz * felt * ${q('fnb', .22).toFixed(2)});
+        if (felt > 0.) normal = normalize(mix(normal, nonPerturbedNormal, felt) + (viewMatrix * vec4(feltH, 0., -feltH, 0.)).xyz * felt * ${q('fnb', .12).toFixed(2)});
         if (carveOn > 0. && vLn.y > .9) {
           vec2 px = 1. / vec2(textureSize(carve, 0));
           float hx = carved(cu + vec2(px.x, 0.)) - carved(cu - vec2(px.x, 0.)), hz = carved(cu + vec2(0., px.y)) - carved(cu - vec2(0., px.y));
@@ -785,10 +791,18 @@ function liveTray(key) {
   const sq = new RoundedBoxGeometry(S - .004, .05, S - .004, 2, .006);
   const cells = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) cells.push([r, c]);
   for (const c of open) cells.push([4, c]);
+  // the red square is a tile wrapped in the cloth and pushed in between the wooden ones (Marcos, 22 Dec: "add like a small
+  // bevel, make it feel like we wrapped the square in gel and stuck it between the other wooden squares"): its own edges,
+  // rolled as cloth goes over a corner, down into a narrow seam
+  const wrap = new RoundedBoxGeometry(S - .01, .13, S - .01, 8, q('fr', .064)); boxUV(wrap, KW);
+  const wrapped = () => {const m = new THREE.Mesh(wrap, mats.red); m.userData.w = 'red'; m.receiveShadow = true; g.add(m); return m};
+  // and the ones laid under the crimson king, wherever he is (layWrapped): two, the one going and the one coming
+  g.userData.wraps = [wrapped(), wrapped()]; for (const m of g.userData.wraps) m.visible = false;
   for (const [r, c] of cells) {
-    const red = r === 4 && c === goalCol, darkSq = (r + c) % 2 === 1, geo = sq.clone();
+    if (r === 4 && c === goalCol) {wrapped().position.set(-FIELD / 2 + (c + .5) * S, -.065, -DEPTH / 2 + (r + .5) * S); continue}
+    const darkSq = (r + c) % 2 === 1, geo = sq.clone();
     boxUV(geo, KW, [(r * 3 + c) % 4 < 2 ? 1 : -1, 1, (r + c * 3) % 3 ? 1 : -1], () => 'z', cut(r, c));   // every square's grain down the files
-    const w = red ? 'red' : darkSq ? 'bB' : 'bA', m = new THREE.Mesh(geo, mats[w]); m.userData.w = w;
+    const w = darkSq ? 'bB' : 'bA', m = new THREE.Mesh(geo, mats[w]); m.userData.w = w;
     m.position.set(-FIELD / 2 + (c + .5) * S, -.025, -DEPTH / 2 + (r + .5) * S); m.receiveShadow = true; g.add(m);
   }
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), mats.floor); floor.position.y = -T - .001; floor.receiveShadow = true; floor.userData.w = 'floor'; g.add(floor);
@@ -796,6 +810,15 @@ function liveTray(key) {
   return g;
 }
 const liveTrays = {};
+// the wrapped square under the crimson king comes up through its place as the mark comes in, and goes down as it goes
+function layWrapped() {
+  const ws = tray?.userData.wraps; if (!ws) return; let n = 0;
+  for (let i = 0; i < 20 && n < ws.length; i++) {
+    const z = BU.mk2.value[i].z; if (z < .01) continue;
+    const m = ws[n++]; m.visible = true; m.position.set(-FIELD / 2 + (i % 4 + .5) * S, -.065 - .05 * (1 - z), -DEPTH / 2 + (Math.floor(i / 4) + .5) * S);
+  }
+  while (n < ws.length) ws[n++].visible = false;
+}
 const liveMats = () => [mats.bFrame, mats.bA, mats.bB, mats.red, mats.base, mats.floor];
 const dressTray = o => {if (o.isMesh) o.material = LIVE ? mats[o.userData.w] ?? o.material : mats.catcher};
 
@@ -846,6 +869,7 @@ function readMarks(now, dt) {
   const ef = shell2.classList.contains('to-crown') ? pulse(now / 1000, 1.8, .16, .16, .6) : 0;
   BU.edge.value.set(+getComputedStyle(shell2).getPropertyValue('--cc') || 0, edgeA, ef, 0);
   if (toGoal || ef) moving = true;
+  layWrapped();
   void moving; return s + `e${edgeA.toFixed(2)},${ef.toFixed(2)};`;
 }
 
@@ -2066,10 +2090,10 @@ function studioTick(now, dt) {
     e.p.shadow.visible = op > .02; e.p.shadow.position.set(e.x, .003, e.z); e.p.shadow.scale.setScalar(Math.max(0, 1 - e.y / .3) * .7);
   }
   // the marks, from the same shader as the game's: the red square under the king, beating; the lit square under the queen
-  redA += ((studio.red ? 1 : 0) - redA) * (1 - Math.exp(-dt / .12)); litA += ((studio.lit ? 1 : 0) - litA) * (1 - Math.exp(-dt / .12));
+  redA += ((studio.red ? 1 : 0) - redA) * (1 - Math.exp(-dt / .12)); if (Math.abs(redA - (studio.red ? 1 : 0)) < .004) redA = studio.red ? 1 : 0; litA += ((studio.lit ? 1 : 0) - litA) * (1 - Math.exp(-dt / .12));
   for (let i = 0; i < MK; i++) {BU.mk.value[i].set(0, 0, 0, 0); BU.mk2.value[i].set(0, 0, 0, 0)}
   const beat = studio.red ? pulse(now / 1000, 1.8, .14, .3, .72) : 0;
-  BU.mk2.value[RED[1] * 4 + RED[0]].set(0, beat * redA, redA, 0);
+  BU.mk2.value[RED[1] * 4 + RED[0]].set(0, beat * redA, redA, 0); layWrapped();
   BU.mk.value[LIT[1] * 4 + LIT[0]].set(litA, 0, 0, 0);
   // and the lit square is the won puzzle's (Marcos, 21 Dec: "Lit square is missing the flair of the original finished
   // puzzle effect"): the game's own light, as celebrate lights it (style.css, @keyframes glow): its strength rising to
