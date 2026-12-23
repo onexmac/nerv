@@ -106,7 +106,9 @@ const redQueen=[
     want:b=>!b.includes('b'),only:mv('a1-b2'),
     no:by({R:(b,f,t)=>t===ix('b2')?L('Take it with the rook and your pawn is stuck: a stone ahead and nothing left to take.','Si lo comés con la torre, tu peón queda trabado: piedra adelante y nada para comer.'):L('Your pawn still has nowhere to go.','Tu peón sigue sin adónde ir.')})},
    {say:L('Up the b-file, crown, and home.','Subí por la columna b, coroná, y a casa.')},
-  ]},
+  ],
+  // the bishop gone and the pawn still home: the rook took it, and nothing will ever move the pawn (game.js jammed)
+  jam:{when:b=>!b.includes('b')&&b[ix('a1')]==='*',say:L('The rook took what your pawn needed: a stone ahead, and nothing left for it to take.','La torre se comió lo que tu peón necesitaba: una piedra adelante, y nada más para comer.')}},
  {...base,key:'R0',name:'Over the stones',es:'Sobre las piedras',goal:ix('b1'),start:pos({c3:'#',d4:'r',b2:'B',c2:'N',a1:'*'},T01),par:6,worth:11,
   line:mv('c2-d4 a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),
   frames:[

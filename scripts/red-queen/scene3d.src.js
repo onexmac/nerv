@@ -234,6 +234,10 @@ let mats = null;
 const SW = !!q('sw', 1);
 const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [q('ar', .84), q('ag', .61), q('ab', .355)], b: [.149, .045, .018], block: [.116, .035, .014], red: [.42, .045, .036], sw: [q('swr', 1), q('swg', 1), q('swb', 1)]},   // graded to the circled board's deep red brown (Marcos, 22 Dec: "More like this board")
                dark: {frame: [.13, .041, .02], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.13, .041, .02], block: [.101, .032, .016], red: [.3, .03, .025], sw: [q('swr', 1) * .86, q('swg', 1) * .86, q('swb', 1) * .86]}};
+// the frame, and the ledge that is one with it, a little darker than the dark squares (Marcos, 23 Dec: "darken the board's
+// frame a little bit but just a bit so it is more clear what's a step able square and what's the extended frame next to the
+// red square"): the same wood and the same fade, less of it
+for (const b of Object.values(BOARD)) b.swf = b.sw.map(v => v * q('fk', .7));
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
 // lying flat under a piece reaches only what faces down, the collars' undersides, and a lacquered body facing sideways
@@ -512,9 +516,17 @@ function lacquer(m, kind, calm = 0, fade = false) {
           float ch = carveOn * carved(cu);
           float lw = smoothstep(.05, .25, lq(diffuseColor.rgb));
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 1.9 + .02, diffuseColor.rgb * .3, max(lw, felt)), ch);
-          // a slot where a block will rise: a seam cut round it, a dark well inside
-          float sl = max(abs(fq.x - .5), abs(fq.y - .5)) - .45;
-          diffuseColor.rgb *= 1. - m2.w * (.55 * smoothstep(.012, 0., abs(sl)) + .25 * step(sl, 0.));
+          // where a block will rise, the seam it will come out of (Marcos, 23 Dec: "let's have it be a seam which have a shadow
+          // in it and glows into white light so it becomes clear what's about to come"): a groove cut round the square just
+          // outside the block, dark down in it, the lip away from the window catching it, the wood inside shaded along the
+          // cut; on the turn before, white light comes up through it (seamL) and out over the wood on both sides
+          vec2 sq2 = abs(fq - .5) - .395; float sl = length(max(sq2, 0.)) + min(max(sq2.x, sq2.y), 0.) - .062;   // 0 along the groove's middle, its corners round
+          float seamP = max(length(vec2(dFdx(fc0).x, dFdy(fc0).x)), length(vec2(dFdx(fc0).y, dFdy(fc0).y)));
+          float seamC = m2.w > 0. ? smoothstep(.026 + seamP, .026 - seamP, abs(sl)) : 0., seamOn = min(1., m2.w * 2.), seamLit = clamp(m2.w * 2. - 1., 0., 1.);
+          vec2 sn = abs(fq.x - .5) > abs(fq.y - .5) ? vec2(sign(fq.x - .5), 0.) : vec2(0., sign(fq.y - .5));
+          float far = max(0., dot(sn, normalize(vec2(.8, .45)))) * smoothstep(-.014, .024, sl);
+          diffuseColor.rgb *= 1. - seamOn * .42 * smoothstep(-.11, -.015, sl) * step(sl, 0.);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (.07 + .3 * far), seamC * seamOn);
           // the dots and the rings: inlay of pale holly, or red where the move is answered
           float dd = length(fq - .5);
           float isRisk = m1.w == 2. || m1.w == 4. ? 1. : 0.;
@@ -565,7 +577,11 @@ function lacquer(m, kind, calm = 0, fade = false) {
           // the red square's beat: the same lamp, red, from its edges, never over its name
           totalEmissiveRadiance += vec3(1., .2, .07) * m2.y * (.12 + .5 * rimL);
           totalEmissiveRadiance += inl * m1.z * dot1 * .18;
-          totalEmissiveRadiance += vec3(1., .42, .12) * smoothstep(.02, 0., abs(sl)) * step(.75, m2.w) * .9;
+          // the light in the seam comes up from its floor: white hot down the middle, dying up the walls, which stay dark at
+          // the lips, so it reads as light in a cut, on the maple as on the walnut, and not as a white line; the wood along
+          // it takes the light, the maple, pale already, much less of it
+          float seamW = exp(-sl * sl / .00011), seamA = exp(-sl * sl / .0003) * seamC;
+          totalEmissiveRadiance += seamLit * ((vec3(1., .98, .95) * seamW * 1.5 + vec3(1., .74, .48) * seamA * .22) * seamC + (diffuseColor.rgb + .05) * vec3(1., .95, .86) * mix(2.2, .12, smoothstep(.04, .3, lq(diffuseColor.rgb))) * exp(-max(abs(sl) - .024, 0.) / .05) * (1. - seamC));
           if (inF && abs(ic.x - goal.x) < .5 && abs(ic.y - goal.y) < .5) totalEmissiveRadiance += diffuseColor.rgb * glowC * gg * 2.2;
         #else
           totalEmissiveRadiance += vec3(1., .12, .05) * onE * edge.z * .8;
@@ -574,13 +590,13 @@ function lacquer(m, kind, calm = 0, fade = false) {
         {vec3 sp = vec3(0.); int nc = int(field.x * field.y);
          for (int i = 0; i < ${MK}; i++) {
            if (i >= nc) break;
-           float a = mk[i].x, b = mk[i].y; if (a + b < .002) continue;
+           float a = mk[i].x, b = mk[i].y, sm = max(0., mk2[i].w * 2. - 1.); if (a + b + sm < .002) continue;
            vec2 cc = field.zw + (vec2(float(i - (i / int(field.x)) * int(field.x)), float(i / int(field.x))) + .5) * ${S.toFixed(3)};
            vec2 dd2 = max(abs(vLw.xz - cc) - ${(S / 2).toFixed(3)}, 0.); float d = length(dd2);
            #ifdef LQ_SQ
            if (d <= 0.) continue;   // the frame's lip over a ledge square takes its light too
            #endif
-           sp += (vec3(1., .66, .3) * a + vec3(1., .22, .09) * b * .7) * exp(-d / .16);
+           sp += (vec3(1., .66, .3) * a + vec3(1., .22, .09) * b * .7) * exp(-d / .16) + vec3(1., .95, .86) * sm * .7 * exp(-d / .07);
          }
          totalEmissiveRadiance += sp * .32 * (.35 + .65 * smoothstep(.02, .5, lq(diffuseColor.rgb)));}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -628,12 +644,12 @@ function dress() {
   // the puzzles' board in the render's own colours (read off it, light and dark), its grain calmed
   const B = BOARD[dark.matches ? 'dark' : 'light'];
   // under a lacquer the coat does the shining: the wood beneath is sealed in it, with no sheen of its own to grey the ebony
-  const bq = (scan, k, kind, calm, relief = .55) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm), k === 'sw');
+  const bq = (scan, k, kind, calm, relief = .55) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm), k.startsWith('sw'));
   BU.inlay.value = dark.matches ? .32 : 1; for (const [k, c] of [['feltA', 0xec5a48], ['feltB', 0xc8301f], ['feltD', 0x8f1710]]) BU[k].value.set(c).multiplyScalar(q('fk', dark.matches ? .55 : .64)), BU[k].value.g *= q('fg', 1.35), BU[k].value.b *= q('fb', 1.45);   // the icon's three reds, their blue given back against the room's warm light
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     // the blocks a clearer, browner walnut than the squares they stand on (Marcos, 22 Dec: "Let's make the block a bit more walnut clear")
     block: sidesAsTop(underlit(wood(SW ? 'dark_wood:rich' : 'dark_wood:dye', SW ? B.sw.map((v, i) => v * q('blk', 1.2) * [1, q('blg', 1.3), q('blb', 1.24)][i]) : B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
-    bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : (SW ? bq('sheesham', 'sw', 'frame', 0, .5) : bq('dark_wood:dye', 'frame', 'frame', 1.5, .7)), bA: bq('maple_board', 'a', 'sq', .85), bB: (SW ? bq('dark_wood:rich', 'sw', 'sq', 0, .5) : bq('dark_wood:dye', 'b', 'sq', 1.5, .7)), red: bq('dark_wood', 'red', 'felt'), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the felt
+    bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : (SW ? bq('sheesham', 'swf', 'frame', 0, .5) : bq('dark_wood:dye', 'frame', 'frame', 1.5, .7)), bA: bq('maple_board', 'a', 'sq', .85), bB: (SW ? bq('dark_wood:rich', 'sw', 'sq', 0, .5) : bq('dark_wood:dye', 'b', 'sq', 1.5, .7)), red: bq('dark_wood', 'red', 'felt'), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the felt
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
     lifted: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)}))};
@@ -1213,6 +1229,9 @@ function place(fig, p, dt, mode) {
     const r = cell.getBoundingClientRect(); h = Math.max(0, (r.top + r.height / 2 - fy)) / (scale * cosE);
     // the crowning spin and the winner's hop turn her about her own axis (--spin, in turns); fast, she leaves a trail
     const cs = getComputedStyle(fig); yaw = (parseFloat(cs.getPropertyValue('--spin')) || 0) * 2 * Math.PI; blur = parseFloat(cs.getPropertyValue('--blur')) || 0;
+  } else if (cell?.classList.contains('hop')) {
+    // on her way to the red square (game.js crownWin): how high, off her own curve, the rest of what the page moved her is way
+    const cs = getComputedStyle(fig); h = Math.max(0, parseFloat(cs.getPropertyValue('--hop')) || 0) * (parseFloat(cell.style.getPropertyValue('--hh')) || 0) / (scale * cosE);
   } else if (mode === 'flying' && cell?.classList.contains('kicked')) {
     // a piece knocked off is thrown in the board's own space, not read back off the page (Marcos, 21 Dec: "This hit still
     // is a two jerked motion"; the page's arc braked at its middle keyframe and its height was capped, so it stopped and

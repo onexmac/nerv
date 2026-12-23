@@ -18,7 +18,7 @@
     blueish, more earthy so it does better match with the board"; it was blue-black since 16 Dec) */
 --block:url(blocks/dark.webp);--block-shade:url(shadows/block-dark.webp);
  --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#ff3418;   /* the red square's own red, read off the render, over the rail's light and dark */
- --rail-g:linear-gradient(to bottom right,#52220c 4%,#6d3516 22%,#7d421e 32%,#874b24 49%,#8e5329 68%,#96552f 95%);--sq-g:linear-gradient(to bottom right,#612a0f,#713413 25%,#84411c 50%,#81411c);--rail-w:linear-gradient(to left,#48200e 2%,#743d1f 24%,#97552e 48%,#995c34 72%,#955a34 95%);--sq-w:linear-gradient(to left,#5a2812,#773a1b 28%,#864320 45%,#904b21);--tray-face:#461c07;--mini-a:#cdb086;--mini-block:#8f5126;--mini-block-lo:#3f1c0b;--mini-red:radial-gradient(85% 85% at 50% 30%,#a7290d,#a0230b 55%,#982108);--mini-crown:#6a1a14;--rail-hi:#5a4436;--rail:#382920;--rail-lo:#1c1410;--edge-b:#110b08;--sq-a1:#7a685b;--sq-b2:#3a2c24;--coord:#6b5748;--coord-dark:#574639;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
+ --rail-g:linear-gradient(to bottom right,#451c0a 4%,#5c2c12 22%,#6a3618 32%,#723e1d 49%,#784421 68%,#7f4626 95%);--sq-g:linear-gradient(to bottom right,#612a0f,#713413 25%,#84411c 50%,#81411c);--rail-w:linear-gradient(to left,#3d1a0b 2%,#623219 24%,#804625 48%,#814c2a 72%,#7e4a2a 95%);--sq-w:linear-gradient(to left,#5a2812,#773a1b 28%,#864320 45%,#904b21);--tray-face:#3b1706;--mini-a:#cdb086;--mini-block:#8f5126;--mini-block-lo:#3f1c0b;--mini-red:radial-gradient(85% 85% at 50% 30%,#a7290d,#a0230b 55%,#982108);--mini-crown:#6a1a14;--rail-hi:#5a4436;--rail:#382920;--rail-lo:#1c1410;--edge-b:#110b08;--sq-a1:#7a685b;--sq-b2:#3a2c24;--coord:#6b5748;--coord-dark:#574639;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
  --queen-red:linear-gradient(#e5503f,#a81d15);   /* the loading mark's */
  --frame-r:28px;--gap:8px;
@@ -30,7 +30,7 @@
  --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
 --block:url(blocks/light.webp);--block-shade:url(shadows/block-light.webp);
  --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#c8101c;   /* the rail × this is the red square's red */
- --rail-g:linear-gradient(to bottom right,#5c2612 4%,#7d3f21 22%,#8f502d 32%,#9c5b39 49%,#a76540 68%,#ac6a47 95%);--sq-g:linear-gradient(to bottom right,#6d3118,#7f3d1e 25%,#974e2b 50%,#924e2b);--rail-w:linear-gradient(to left,#4e2014 2%,#84482f 24%,#ad6746 48%,#b0714f 72%,#ac6f4c 95%);--sq-w:linear-gradient(to left,#652c1a,#884628 28%,#975030 45%,#a55a34);--tray-face:#5b2710;--mini-a:#f0d1a3;--mini-block:#a4633a;--mini-block-lo:#4a2011;--mini-red:radial-gradient(85% 85% at 50% 30%,#be331a,#b62b12 55%,#ae2910);--mini-crown:#7c1f17;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
+ --rail-g:linear-gradient(to bottom right,#4e1f0f 4%,#6a341b 22%,#794225 32%,#844b2e 49%,#8d5334 68%,#91573a 95%);--sq-g:linear-gradient(to bottom right,#6d3118,#7f3d1e 25%,#974e2b 50%,#924e2b);--rail-w:linear-gradient(to left,#421a10 2%,#703b26 24%,#925539 48%,#955d40 72%,#915c3e 95%);--sq-w:linear-gradient(to left,#652c1a,#884628 28%,#975030 45%,#a55a34);--tray-face:#4d200d;--mini-a:#f0d1a3;--mini-block:#a4633a;--mini-block-lo:#4a2011;--mini-red:radial-gradient(85% 85% at 50% 30%,#be331a,#b62b12 55%,#ae2910);--mini-crown:#7c1f17;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
  color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
@@ -225,6 +225,10 @@ html:not([data-cheat]) #eva{display:none}
 @keyframes try{0%,100%{translate:0 0}42%{translate:calc(var(--tx)*.34) calc(var(--ty)*.34)}}
 .cell.try .figure{z-index:6}
 .cell.hint .figure,.cell.hint .shade{animation:hint .5s cubic-bezier(.4,0,.3,1) both}
+/* a stuck pawn steps up, meets the stone and comes back (game.js giveUp): no further than its foot has room for */
+.cell.bump .figure,.cell.bump .shade{animation:bump .56s cubic-bezier(.3,0,.5,1) both}
+.cell.bump .figure{z-index:6}
+@keyframes bump{0%,100%{translate:0 0}42%,54%{translate:calc(var(--tx)*.2) calc(var(--ty)*.2)}}
 @keyframes hint{0%,100%{translate:0 0}50%{translate:calc(var(--tx)*.14) calc(var(--ty)*.14)}}
 .cell.fallen .figure{rotate:80deg;filter:brightness(.92);z-index:6}
 .cell.fallen .shade{opacity:.25}
@@ -286,6 +290,19 @@ html:not([data-cheat]) #eva{display:none}
  86%{translate:0 -22%;rotate:0deg;scale:1;--spin:4;--blur:0;animation-timing-function:cubic-bezier(.45,0,.6,1)}
  100%{translate:0 0;rotate:0deg;scale:1;--spin:4;--blur:0}}
 @keyframes promote-shade{0%,100%{opacity:.85;scale:1}18%,84%{opacity:.35;scale:.8}}
+/* a king hunt won: she crouches, leaves her square and comes down on the red one (game.js crownWin): --go is how far along
+   she is, --hop how high, on a thrown thing's curve; scene3d takes her height from it. The king has faded by then */
+@property --go{syntax:'<number>';inherits:false;initial-value:0}
+@property --hop{syntax:'<number>';inherits:false;initial-value:0}
+.cell.hop .figure{z-index:8;translate:calc(var(--mx)*var(--go)) calc(var(--my)*var(--go) - var(--hh)*var(--hop));animation:hop var(--ht) linear both}
+.cell.hop .shade{translate:calc(var(--mx)*var(--go)) calc(var(--my)*var(--go));animation:hop-shade var(--ht) linear both}
+@keyframes hop{
+ 0%{--go:0;--hop:0;scale:1;animation-timing-function:ease-out}
+ 16%{--go:0;--hop:0;scale:1.05 .9;animation-timing-function:cubic-bezier(.33,.67,.67,1)}
+ 58%{--hop:1;scale:.98 1.04;animation-timing-function:cubic-bezier(.33,0,.67,.33)}
+ 100%{--go:1;--hop:0;scale:1}}
+@keyframes hop-shade{0%,16%{--go:0}100%{--go:1}}
+.cell.gone .figure,.cell.gone .shade{opacity:0;transition:opacity .36s ease-out}
 /* the win: she crouches, hops with a full turn, lands on a squash and wiggles it off (game.js celebrate) */
 .cell.celebrate .figure{z-index:7;animation:celebrate 1.4s linear both}
 @keyframes celebrate{
@@ -462,7 +479,7 @@ html:not([data-cheat]) #eva{display:none}
 .k:disabled{opacity:.3;cursor:default}
 .k.go{background:var(--crimson);color:var(--on-crimson)}
 
-@media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars span{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.flood.on,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
+@media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars span{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.cell.hop .figure,.cell.hop .shade,.flood.on,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
 
 /* loading (the portal's BarGate on black: components/loading/BarGate.tsx): the red queen at the middle, the pill three
    quarters down; both spring in after 140 ms (a quick load shows nothing), spring out, then the black fades.
@@ -558,13 +575,16 @@ html:not([data-cheat]) #eva{display:none}
    from the cracks"): the block waits sunk in its square, its seam dark; the seam lights only on the turn before it comes
    up, steady, and the block rises as that move lands (Marcos: "the crack is off, it turns on the turn before it pops.
    No numbering") */
-.rs{--crack:#ff7a2e;--crack-hot:#ffb36b}
+/* and white, not amber, up out of the cut (Marcos, 23 Dec: "a seam which have a shadow in it and glows into white light") */
+.rs{--seam:#1d120a;--seam-lit:#fffaf0}
 .slot{position:absolute;inset:5%;border-radius:7%;z-index:0;pointer-events:none;
  background:linear-gradient(#0000001f,#00000008);box-shadow:inset 0 3px 5px #0000004d,inset 0 -1px 0 #ffffff26,0 0 0 1px #0000002e;transition:box-shadow .6s}
-.cell.due .slot{box-shadow:inset 0 3px 5px #0000004d,inset 0 -1px 0 #ffffff26,0 0 0 1.5px var(--crack-hot),0 0 14px var(--crack)}
+.cell.due .slot{box-shadow:inset 0 3px 5px #0000004d,inset 0 -1px 0 #ffffff26,0 0 0 1.5px var(--seam-lit),0 0 0 2.5px var(--seam),0 0 12px #fff6e680}
 .cell.rising .figure.block{animation:rise .52s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% 100%}
 @keyframes rise{from{scale:1 0}}
-.mini-grid i.r{box-shadow:inset 0 0 0 1.5px var(--crack)}
+.mini-grid i.r{position:relative}
+.mini-grid i.r::before{content:"";position:absolute;inset:5%;border-radius:10%;border:1px solid var(--seam);opacity:.8}
+.mini-grid i.r.due::before{border-color:var(--seam-lit);opacity:1;box-shadow:0 0 0 .5px var(--seam),inset 0 0 0 .5px var(--seam),0 0 4px #fff6e6b3}
 
 /* the footer on the main screens (menu.js; Marcos, 22 Dec): four keys in the bar's own row, the mark sliding under the page
    you are on. harmonics: the bar's 20 less its 1 border and 8 padding is 11, the mark's corners and the keys' */
