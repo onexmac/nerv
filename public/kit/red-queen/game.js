@@ -1115,13 +1115,17 @@ const cover=window.RQ_COVER?Object.assign(document.createElement('div'),{classNa
 // and its diagrams wear the paper book's pieces for their dots, in the dots' colours (figurines.js paper); the pawn to be
 // crowned keeps her gold rim
 const pc=t=>cover&&/[a-z*@]/i.test(t)?` data-p="${t==='*'?'h':t==='@'?'wq':(t===t.toUpperCase()?'w':'b')+t.toLowerCase()}"`:'';
-if(cover){const st=document.createElement('style'),rule=(q,k,...c)=>`.mini-grid i[data-p="${q}"]::after{background-image:${paper(k,...c)}}`;
+if(cover){const st=document.createElement('style'),rule=(q,k,...c)=>`.mini-grid i[data-p="${q}"]:not(.dots .tile *)::after{background-image:${paper(k,...c)}}`;
  st.textContent=[...'prbnqk'].map(k=>rule('w'+k,k,'#f3dfae','#6d4b28','#6d4b28')+rule('b'+k,k,'#2b2420','#f3dab2','#f3dab2',.35)).join('')+rule('h','p','#f3dfae','#6d4b28','#c08a24')+`@media(prefers-color-scheme:dark){${rule('h','p','#f3dfae','#6d4b28','#e2b04a')}}`;   // --gold, by day and by night
  document.head.append(st)}
 if(cover)$('home').prepend(cover);
 function coverIn(){
  if(!cover)return;const c=chapters[puzzles[index].chapter];
- cover.innerHTML=`<h2 data-t="${c.name}">${t(c.name)}</h2>${tileFor(puzzles[index],index)}<button class="cov-all" type="button">${tt('All puzzles','Todos los problemas')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>`;
+ // over the board, two pairs to choose between (Marcos, 23 Dec: "Show me on eva04 above the big board the iOS app icon as it is
+ // and next to it a version in which the queen is the one from the papers"; "Do the same for the diagrams, one with the pieces
+ // and one with the og dots"): the icons, and this puzzle's diagram both ways. A tap on a diagram and every one is drawn so
+ const small=(dots,name)=>`<button type="button" data-dots="${dots}" aria-label="${name}"><span class="mini">${/<span class="mini-grid">.*?<\/span>/s.exec(tileFor(puzzles[index],index))[0].replace(dots?/ data-p="\w+"/g:/$^/,'')}</span></button>`;
+ cover.innerHTML=`<div class="cov-try"><img src="icon-180.png" alt="${tt('The icon today','El ícono de hoy')}"><img src="icon-paper.png" alt="${tt('The icon with the paper queen','El ícono con la reina de papel')}">${small(0,tt('Pieces','Piezas'))}${small(1,tt('Dots','Puntos'))}</div><h2 data-t="${c.name}">${t(c.name)}</h2>${tileFor(puzzles[index],index)}<button class="cov-all" type="button">${tt('All puzzles','Todos los problemas')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>`;
  coverAt();
 }
 // where the board stands, read off the board's own page, laid out unseen for a moment
@@ -1132,12 +1136,16 @@ function coverAt(){
  const w=A.width*.86,set=(k,v)=>cover.style.setProperty(k,v.toFixed(1)+'px');
  set('--cw',w);set('--cy',A.top+A.height/2-h.top-w/.8263/2);set('--ch',h.height);set('--cb',h.bottom-b.top);
 }
+// the finger off a tile: the size it left it at is kept, for the flight to start from (fly, tall.js)
+function unpress(el,ev){for(const t of el.querySelectorAll('.tile.press')){const m=t.querySelector('.mini');
+ window.__rqPress={s:m&&ev==='pointerup'?+getComputedStyle(m).scale||1:1,t:performance.now()};t.classList.remove('press')}}
 if(cover){
  cover.addEventListener('click',e=>{
+  const d=e.target.closest('[data-dots]');if(d){haptic(8);snd.key(+d.dataset.dots?'off':'on');$('home').classList.toggle('dots',!!+d.dataset.dots);return}
   if(e.target.closest('.cov-all')){snd.key('open');$('home').scrollTo({top:cover.offsetHeight,behavior:reduce.matches?'auto':'smooth'});return}
   if(!e.target.closest('.tile')||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;fromBm=false;fromCover=true;fly(false,index)});
  cover.addEventListener('pointerdown',e=>e.target.closest('.tile')?.classList.add('press'));
- for(const ev of ['pointerup','pointercancel','pointerleave'])cover.addEventListener(ev,()=>cover.querySelector('.tile')?.classList.remove('press'));
+ for(const ev of ['pointerup','pointercancel','pointerleave'])cover.addEventListener(ev,()=>unpress(cover,ev));
  addEventListener('resize',coverAt);addEventListener('rq-lang',coverIn);
 }
 function shelf(){
@@ -1377,18 +1385,23 @@ function fly(toHome,i){
  // a won board takes its red home with it, fading as it flies, so it lands as the tile it is (style.css, .flood.leave)
  if(toHome){$('flood').classList.add('leave');if($('bar').classList.contains('open'))hideResult()}
  busy=true;tile.classList.add('hold');
- shell.style.transition='none';mini.style.transition='none';
+ // a tile still pressed goes on from the size it is at, and its gold ring fades out: neither jumps (Marcos, 23 Dec:
+ // "There's a flicker on the diagram when I tap the puzzle")
+ const h=window.__rqPress,p0=!toHome&&h&&performance.now()-h.t<1500?h.s:1;
+ shell.style.transition='none';mini.style.transition='outline-color .15s';
  const A=shell.getBoundingClientRect(),B=mini.getBoundingClientRect(),sc=Math.min(B.width/A.width/.9953,B.height/A.height);
  const dx=B.left+B.width/2-A.left-A.width/2;
  // the 3D board tips only once it stands in 3D; before that the flat render flies as it did
  const tips=document.documentElement.classList.contains('relit');
  const S=toHome?HOME:OUT,T=S.end*1000;
  // where the board is at a time t (s) since the flight began: how far along its way (0 at its place, 1 in its tile), its
- // tip, its pop, and the two boards' share of the picture
+ // tip, its pop, and the two boards' share of the picture: the drawing stays whole under the board until the board covers
+ // it, and is whole again before the board goes. Fading one out as the other came in, both were half gone midway and the
+ // paper showed through, the board washed out for a blink
  const at=t=>{
   if(toHome){const u=Math.max(0,t-S.pop),m=S.move(u),pop=.035*Math.sin(Math.PI*Math.min(1,t/(S.pop*2)))*(1-sstep(0,S.pop*2,u));
-   return{p:m,tip:S.tip(u),k:1+pop,op:1-sstep(T/1000-.34,T/1000-.04,t),mop:sstep(T/1000-.4,T/1000-.1,t)}}
-  const m=S.move(t);return{p:1-m,tip:1-S.tip(t),k:1,op:sstep(0,.28,t),mop:1-sstep(0,.28,t)};
+   return{p:m,tip:S.tip(u),k:1+pop,op:1-sstep(T/1000-.34,T/1000-.04,t),mop:sstep(T/1000-.46,T/1000-.34,t)}}
+  const m=S.move(t);return{p:1-m,tip:1-S.tip(t),k:1-(1-p0)*(1-sstep(0,.25,t)),op:sstep(0,.28,t),mop:1-sstep(.28,.36,t)};
  };
  // the drawing and the board are one thing in flight (Marcos, 17 Dec: "the board and the drawing has to match in motion
  // and proportions so it feels like a natural transition"): the tile's drawing rides on the board, the same width, and
@@ -1435,7 +1448,7 @@ function fly(toHome,i){
 }
 // a tile pressed gives under the finger and springs back when let go (Marcos, 17 Dec: "a springy tap interaction")
 $('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(t)t.classList.add('press')});
-for(const ev of ['pointerup','pointercancel','pointerleave'])$('box').addEventListener(ev,e=>{for(const t of $('box').querySelectorAll('.tile.press'))t.classList.remove('press')});
+for(const ev of ['pointerup','pointercancel','pointerleave'])$('box').addEventListener(ev,()=>unpress($('box'),ev));
 $('box').addEventListener('scroll',()=>{for(const t of $('box').querySelectorAll('.tile.press'))t.classList.remove('press')},{passive:true});
 // a long press on a tile bookmarks it, or takes the bookmark off (Marcos, 19 Dec: "Long pressing puzzles on main
 // bookmarks then and remove bookmark"): the ribbon drops or lifts, and the shelf at the top gains or gives up the tile

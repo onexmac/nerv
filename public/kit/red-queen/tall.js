@@ -539,17 +539,19 @@ new ResizeObserver(fit).observe(stage);
 const footer = () => !tile.querySelector('.mini');
 async function fly(back) {
   const mini = tile.querySelector('.mini'), shape = back ? crit(12) : under(13, .7), T = back ? .72 : .9, N = Math.round(T * 60), end = back ? shape(T) : 1;
+  const h = window.__rqPress, p0 = mini && !back && h && performance.now() - h.t < 1500 ? h.s : 1;   // a tile still pressed goes on from the size it is at (game.js fly)
   if (mini) mini.style.transition = 'none';
   const A = shell.getBoundingClientRect(), B = (mini || tile).getBoundingClientRect(), mw = mini?.offsetWidth, mh = mini?.offsetHeight;
   // lying on its side at the far end: as wide and as deep as its tile's drawing, or small enough for the footer to cover
   const kx = mini ? mh / A.width : 52 / A.height, ky = mini ? mw / A.height : kx;
   const dx = B.left + B.width / 2 - (A.left + A.width / 2), dy = B.top + B.height / 2 - (A.top + A.height / 2), board = [], drawing = [];
   for (let i = 0; i <= N; i++) {
-    const s = i / 60, m = shape(s) / end, p = back ? m : 1 - m, q = 1 - p, x = 1 + (kx - 1) * p, y = 1 + (ky - 1) * p, offset = i / N;
-    // it fades where the footer covers it, or into its tile's drawing, which rides on it, turned and stretched as it is
+    const s = i / 60, m = shape(s) / end, p = back ? m : 1 - m, q = 1 - p, k = 1 - (1 - p0) * (1 - sstep(0, .25, s)), x = (1 + (kx - 1) * p) * k, y = (1 + (ky - 1) * p) * k, offset = i / N;
+    // it fades where the footer covers it, or into its tile's drawing, which rides on it, turned and stretched as it is,
+    // and stays whole under it until it is covered
     const op = mini ? back ? 1 - sstep(T - .36, T - .06, s) : sstep(0, .2, s) : back ? 1 - sstep(T - .3, T - .08, s) : sstep(0, .08, s);
     board.push({transform: `translate(${(dx * p).toFixed(2)}px,${(dy * p).toFixed(2)}px) rotate(${(90 * p).toFixed(2)}deg) scale(${x.toFixed(4)},${y.toFixed(4)})`, opacity: op, offset});
-    if (mini) drawing.push({transform: `translate(${(-dx * q).toFixed(2)}px,${(-dy * q).toFixed(2)}px) rotate(${(-90 * q).toFixed(2)}deg) scale(${(A.height * y / mw).toFixed(4)},${(A.width * x / mh).toFixed(4)})`, opacity: back ? sstep(T - .42, T - .12, s) : 1 - sstep(0, .3, s), offset});
+    if (mini) drawing.push({transform: `translate(${(-dx * q).toFixed(2)}px,${(-dy * q).toFixed(2)}px) rotate(${(-90 * q).toFixed(2)}deg) scale(${(A.height * y / mw).toFixed(4)},${(A.width * x / mh).toFixed(4)})`, opacity: back ? sstep(T - .48, T - .36, s) : 1 - sstep(.2, .3, s), offset});
   }
   duel.classList.add('flying'); tile.classList.add('hold');
   const how = {duration: T * 1000, fill: 'both'}, runs = [shell.animate(board, how)]; if (mini) runs.push(mini.animate(drawing, how));

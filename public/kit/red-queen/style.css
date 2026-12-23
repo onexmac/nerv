@@ -395,7 +395,7 @@ html:not([data-cheat]) #eva{display:none}
 .mini-grid i::after{content:"";width:38%;aspect-ratio:1;border-radius:50%}
 .mini-grid i.p::after{background:#f3dfae;box-shadow:0 1px #6d4b28}.mini-grid i.s::after{background:#2b2420;box-shadow:0 0 0 1px #f3dab259}.mini-grid i.h::after{background:#f3dfae;outline:2px solid var(--gold)}
 /* eva04: the paper book's pieces in the dots' place (game.js pc) */
-.mini-grid i[data-p]{position:relative}.mini-grid i[data-p]::after{position:absolute;inset:7%;width:auto;aspect-ratio:auto;border-radius:0;outline:0;box-shadow:none;background:center/contain no-repeat}
+.mini-grid i[data-p]:not(.dots .tile *){position:relative}.mini-grid i[data-p]:not(.dots .tile *)::after{position:absolute;inset:7%;width:auto;aspect-ratio:auto;border-radius:0;outline:0;box-shadow:none;background:center/contain no-repeat}
 .tile.current .mini{outline:2px solid var(--gold);outline-offset:3px;transition:outline-color .3s}
 /* in flight the drawing is the board: the ring that marks the current puzzle and the tile's name stay out of it, and
    come back once it is down in its tile */
@@ -1198,6 +1198,11 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
 .cover .tile b{font-size:26px;padding:0 4px}
 .cover .tile b small{font-size:20px;letter-spacing:.04em}
 .cover h2{position:absolute;left:16px;right:16px;bottom:calc(100% - var(--cy) + var(--up) + 20px);margin:0;text-align:center;font:400 clamp(28px,9vw,40px)/1.05 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+.cov-try{--h:min(72px,17.5vw,max(34px,calc(var(--cy) - var(--up) - 104px)));position:absolute;left:0;right:0;bottom:calc(100% - var(--cy) + var(--up) + 84px);display:flex;justify-content:center;align-items:center;gap:12px}
+.cov-try img{width:var(--h);height:var(--h);border-radius:22.4%}   /* as iOS cuts it */
+.cov-try img+button{margin-left:12px}
+.cov-try button{padding:0;transition:scale .14s cubic-bezier(.3,0,.4,1)}.cov-try button:active{scale:.94}
+.cov-try .mini{display:block;height:var(--h)}
 .cov-all{position:absolute;left:50%;bottom:calc(var(--cb) + 6px);translate:-50% 0;height:44px;padding:0 14px;display:flex;align-items:center;gap:6px;font:italic 400 17px/1 var(--serif);color:var(--mute);white-space:nowrap}
 .cov-all svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #home.marks .cover{display:none}
