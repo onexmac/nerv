@@ -130,7 +130,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   if (opts.photos) PHOTOS = opts.photos;
   if (opts.inline) INLINE = opts.inline;
   let view: View = "edit";
-  let filter: { shelf: string | null; house: string | null; sort: "house" | "low" | "high" } = { shelf: null, house: null, sort: "house" };
+  let filter: { shelf: string | null; house: string | null; sort: "mix" | "house" | "low" | "high" } = { shelf: null, house: null, sort: "mix" };
   let saved = loadSaved();
   let gender = loadFor();
   const covers = drawCovers();
@@ -257,15 +257,46 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     .map((g) => `<button type="button" data-for="${g}" class="${g === gender ? "on" : ""}" aria-pressed="${g === gender}">${g === "m" ? "Men" : "Women"}</button>`)
     .join("")}</div></div>`;
 
-  const PICKED = 24; // two or three to a row, so the grid ends square
+  // the houses shuffled (Marcos, 22 Dec: "shuffle the brands so we don't see all one then the next"): drawn anew each
+  // time Olde opens, then held, so a re-render doesn't deal the page again
+  let seed = (Math.random() * 2 ** 32) >>> 0;
+  const rand = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };
+  const shuffled = <T,>(xs: T[]) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const dealt = new Map<string, number>(); // each piece's place in the shop's shuffle
+  {
+    // never two from one house side by side while another house has pieces left; a house with more pieces comes up
+    // more often, so the big ones spread through the whole list rather than piling up at its end
+    const queues = new Map<string, Product[]>();
+    for (const p of shuffled(PRODUCTS)) queues.set(`${p.g}${p.h}`, [...(queues.get(`${p.g}${p.h}`) ?? []), p]);
+    for (const g of ["m", "w"]) {
+      const qs = [...queues].filter(([k]) => k[0] === g).map(([, q]) => q);
+      let last: Product[] | null = null, n = 0;
+      for (;;) {
+        const open = qs.filter((q) => q.length && (q !== last || qs.every((o) => o === q || !o.length)));
+        if (!open.length) break;
+        let r = rand() * open.reduce((t, q) => t + q.length, 0);
+        const q = open.find((o) => (r -= o.length) < 0) ?? open[open.length - 1];
+        dealt.set(q.shift()!.id, n++);
+        last = q;
+      }
+    }
+  }
+
+  const pickedFor = new Map<Gender, Product[]>();
+  const PICKED = 48; // two or three to a row, so the grid ends square
   function editView() {
     const cover = covers[gender];
     const hs = myHouses();
-    // the front of the shop: a piece from each house in turn, each piece once (the cover's piece not again), until PICKED are out
-    const queues = hs.map((h) => mine().filter((p) => p.h === h.id && !(cover?.kind === "piece" && cover.piece.id === p.id)));
-    const picked: Product[] = [];
-    for (let i = 0; picked.length < PICKED && queues.some((q) => q.length > i); i++)
-      for (const q of queues) if (q[i] && picked.length < PICKED) picked.push(q[i]);
+    // the front of the shop: a piece from each house in turn, the houses and their pieces shuffled, each piece once (the
+    // cover's piece not again), until PICKED are out; dealt once a visit for each person, so the page holds still
+    let picked = pickedFor.get(gender);
+    if (!picked) {
+      const queues = shuffled(hs).map((h) => shuffled(mine().filter((p) => p.h === h.id && !(cover?.kind === "piece" && cover.piece.id === p.id))));
+      picked = [];
+      for (let i = 0; picked.length < PICKED && queues.some((q) => q.length > i); i++)
+        for (const q of queues) if (q[i] && picked.length < PICKED) picked.push(q[i]);
+      pickedFor.set(gender, picked);
+    }
     return `
       <section class="od-hero">
         ${cover ? `<div class="od-hero-art">${cover.kind === "look" ? lookPic(cover.look) : `<div class="od-lay od-cover">${picture(cover.piece.photo, cover.piece.r, cover.piece.id)}</div>`}</div>` : ""}
@@ -293,12 +324,13 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     let list = all.filter((p) => (!filter.shelf || p.shelf === filter.shelf) && (!filter.house || p.h === filter.house));
     // by price in pounds, roughly converted where a house priced in dollars or euros; pieces without a price go last
     const cmp = (x: number | null, y: number | null, dir: 1 | -1) => (x === y ? 0 : x === null ? 1 : y === null ? -1 : (x - y) * dir);
+    if (filter.sort === "mix") list = [...list].sort((a, b) => (dealt.get(a.id) ?? 0) - (dealt.get(b.id) ?? 0));
     if (filter.sort === "house") list = [...list].sort((a, b) => houseRank(a.h) - houseRank(b.h));
     if (filter.sort === "low") list = [...list].sort((a, b) => cmp(a.gbp, b.gbp, 1));
     if (filter.sort === "high") list = [...list].sort((a, b) => cmp(a.gbp, b.gbp, -1));
     const h = filter.house ? house(filter.house) : null;
     const shelves = SHELVES.filter((sh) => all.some((p) => p.shelf === sh && (!filter.house || p.h === filter.house)));
-    const sortLabel = { house: "By house", low: "Price, low first", high: "Price, high first" }[filter.sort];
+    const sortLabel = { mix: "Shuffled", house: "By house", low: "Price, low first", high: "Price, high first" }[filter.sort];
     return `
       <header class="od-title up"><h1>${h ? esc(h.name) : "Shop"}</h1><p>${h ? esc(h.line) : `Every piece, from every house, for ${gender === "m" ? "him" : "her"}.`}</p></header>
       ${forRow()}
@@ -810,7 +842,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
     }
     if (t.closest("[data-sort]")) {
       haptic.select();
-      filter = { ...filter, sort: filter.sort === "house" ? "low" : filter.sort === "low" ? "high" : "house" };
+      filter = { ...filter, sort: filter.sort === "mix" ? "house" : filter.sort === "house" ? "low" : filter.sort === "low" ? "high" : "mix" };
       const keep = frame.scrollTop;
       render(false);
       frame.scrollTop = keep;
