@@ -1241,7 +1241,9 @@ function anchorTo(hd,T,closing,opening){
  requestAnimationFrame(step);
 }
 $('box').addEventListener('click',e=>{
- const b=e.target.closest('.fold');if(!b)return;const ch=+b.dataset.fold,s=$('box').querySelector(`.sect[data-ch="${ch}"]`);if(!s)return;
+ // the whole header is the key, the title as much as the piece at its end (Marcos, 23 Dec: "Tapping on the title set should
+ // also expand the set or minimize it like pressing the button")
+ const b=e.target.closest('.chap')?.querySelector('.fold');if(!b)return;const ch=+b.dataset.fold,s=$('box').querySelector(`.sect[data-ch="${ch}"]`);if(!s)return;
  const shut=!s.classList.contains('closed')&&!folds.get(ch);folds.set(ch,shut);
  b.closest('.chap').classList.toggle('shut',shut);b.setAttribute('aria-expanded',String(!shut));
  snd.key(shut?'close':'open',ch);haptic(8);const closing=[];
