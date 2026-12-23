@@ -1024,8 +1024,8 @@ function shelf(){
  // puzzle box"), the same tiles, carried there by their own copies
  const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
  const upTo=reach();
- // the sets, the most recent one first, under the title (Marcos, 22 Dec: "Main always have in the top row the most recent
- // one"), the others after it in their order; then the bookmarked, seen on their own page (pageOf)
+ // the sets, always in their own order, the how-tos on top (Marcos, 22 Dec: "How to have to be on top, don't change the
+ // order we had"); then the bookmarked, seen on their own page (pageOf)
  const shelfOf=marks.map(i=>tileFor(puzzles[i],i,true)).join('');
  const html=new Map();puzzles.slice(0,upTo).forEach((q,i)=>{
   const was=puzzles[i-1],c=chapters[q.chapter],shut=newChap(q,was)&&shutOf(q.chapter);
@@ -1035,20 +1035,25 @@ function shelf(){
    +`<div class="sect${shut?' closed shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
   const th=newRow(q,was,i)&&!plain(q)&&rowName(prevRow(i)||{})!==rowName(q)?`<div class="th" data-t="${rowName(q)}">${t(rowName(q))}</div>`:'';
   html.set(q.chapter,(html.get(q.chapter)||'')+ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():''))});
- $('box').innerHTML=[...html.keys()].sort((a,b)=>(b===newest)-(a===newest)||a-b).map(c=>html.get(c)+'</div></div>').join('')+shelfOf;marksLine();
+ $('box').innerHTML=[...html.keys()].sort((a,b)=>a-b).map(c=>html.get(c)+'</div></div>').join('')+shelfOf;marksLine();
 }
 // The most recent set is the one played last, a two-player lesson counting for the set it is in. Coming home it is set
-// anew (arrive): first in the box and open, the others folded under their headers (Marcos, 22 Dec: "Have only one set
+// anew (arrive): open, in its own place (land brings it into view), the others folded under their headers (Marcos, 22 Dec: "Have only one set
 // open, opening one closes one"), a pawn on a folded one's key and a queen on the open one's. In between, the player's own
-// folding stands, and no set changes its place under their eyes
+// folding stands
 const folds=new Map();let newest=null;
 const shutOf=ch=>folds.get(ch)??ch!==newest;
 function arrive(){
  const ch=saved.duelLast?DS:puzzles[index].chapter,same=ch===newest&&!shutOf(ch)&&![...folds].some(([c,shut])=>c!==ch&&!shut);
  newest=ch;folds.clear();return !same}
+// where main stands on coming home: at its very top, title and how-tos in view, as long as the open set's first boards
+// show there; a set too far down for that has its header at the top of the screen, as when it is opened by hand
+function land(){
+ const home=$('home');home.scrollTop=0;const s=$('box').querySelector('.sect:not(.closed)'),tile=s?.querySelector('.tile');if(!tile?.offsetParent)return;
+ const h=home.getBoundingClientRect();if(tile.getBoundingClientRect().bottom>h.bottom-120)home.scrollTop=s.previousElementSibling.getBoundingClientRect().top-h.top-8}
 // the two-player board put away (tall.js): main again, at its top, whichever page it was opened from (Marcos, 22 Dec:
 // "When closing the red queen board it goes back to main")
-document.addEventListener('rq-home',()=>{if(arrive())shelf();pageOf(null);$('home').scrollTop=0});
+document.addEventListener('rq-home',()=>{if(arrive())shelf();pageOf(null);land()});
 // a tap on the pawn opens the set, on the queen folds it, the piece turning into the other (Marcos, 21 Dec: "Cascade fold
 // the puzzles and fade the one behind with a bit of shrinking as it happens. Inverse the opening of a set"). Folding, the
 // rows go up one after another, from the top down, each sliding behind the row over it as it fades and shrinks a little,
@@ -1226,7 +1231,7 @@ function fly(toHome,i){
  snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
- if(reduce.matches||busy&&!toHome){if(toHome){arrive();shelf();show('home');home.scrollTop=0}else{if(i!==index)open(i);show('play')}return}
+ if(reduce.matches||busy&&!toHome){if(toHome){arrive();shelf();show('home');land()}else{if(i!==index)open(i);show('play')}return}
  clearTimeout(eatTimer);for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');
  if(toHome){arrive();shelf()}
  home.hidden=false;play.hidden=false;home.classList.remove('out');play.classList.remove('out');
@@ -1234,7 +1239,7 @@ function fly(toHome,i){
  // no tile to fly from or to (the box drawn again under a flight already on its way, a tap on it mid-flight): the page
  // just changes, as with reduced motion
  if(!tile){if(toHome)show('home');else{if(i!==index)open(i);show('play')}return}
- if(toHome){pageOf(tile);if(!tile.classList.contains('bm'))home.scrollTop=0;seat(tile)}
+ if(toHome){pageOf(tile);if(!tile.classList.contains('bm'))land();seat(tile)}
  // out of its tile a puzzle always starts from its beginning: nothing of a game left half way, or won, is kept (Marcos,
  // 17 Dec: "if user completes a puzzle and goes to main it stays red, it should go back to the beginning. Don't save mid
  // states")
@@ -1507,7 +1512,7 @@ function titleHome(){
  setTimeout(()=>{
   el.hidden=true;play.hidden=true;play.classList.remove('out');titleOff();parked?.cancel();parked=null;$('lesson').classList.remove('out');
   home.classList.add('out');home.hidden=false;view='home';busy=false;leaving=false;
-  pageOf(null);home.scrollTop=0;seat($('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`));document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`;
+  pageOf(null);land();seat($('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`));document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`;
   tally();rs.classList.remove('swap');requestAnimationFrame(()=>requestAnimationFrame(()=>home.classList.remove('out')));
  },d);
 }
@@ -1555,7 +1560,7 @@ open(index);
 // 22 Dec: "Main always have in the top row the most recent one"). A lab opening on its own start (RQ_START) goes straight
 // to that puzzle
 if(window.RQ_START==null){
- $('play').hidden=true;$('home').hidden=false;view='home';arrive();shelf();tally();snd.setScene('home');snd.setSong(-1);
+ $('play').hidden=true;$('home').hidden=false;view='home';arrive();shelf();land();tally();snd.setScene('home');snd.setSong(-1);
 }
 // ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
 // puzzle"): once the box stands, and again after each puzzle opens, the puzzles likeliest to be tapped next (the one
