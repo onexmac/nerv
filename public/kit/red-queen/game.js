@@ -325,7 +325,7 @@ function scripted([f,to]){
 }
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;board.dataset.p=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
+ clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;if(p)saved.duelLast=false;board.dataset.p=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -1005,30 +1005,31 @@ function shelf(){
  // puzzle box"), the same tiles, carried there by their own copies
  const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
  const upTo=reach();
- // the foot of the box, where it opens (Marcos, 21 Dec: "The bottom most is red chess, then puzzle box, and above that one
- // the latest unlocked set"): the sets, the latest last, then the bookmarked, seen on their own page (pageOf)
+ // the sets, the most recent one first, under the title (Marcos, 22 Dec: "Main always have in the top row the most recent
+ // one"), the others after it in their order; then the bookmarked, seen on their own page (pageOf)
  const shelfOf=marks.map(i=>tileFor(puzzles[i],i,true)).join('');
- $('box').innerHTML=puzzles.slice(0,upTo).map((q,i)=>{
+ const html=new Map();puzzles.slice(0,upTo).forEach((q,i)=>{
   const was=puzzles[i-1],c=chapters[q.chapter],shut=newChap(q,was)&&shutOf(q.chapter);
   // each set is its header and, under it, a section that folds away (sect), its tiles inside
-  const ch=newChap(q,was)?(i?'</div></div>':'')+`<div class="chap${c.lessons?' how':''}${shut?' shut':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i>`
+  const ch=newChap(q,was)?`<div class="chap${c.lessons?' how':''}${shut?' shut':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i>`
    +`<button class="fold" type="button" data-fold="${q.chapter}" aria-expanded="${!shut}" aria-label="${t(c.name)}"><span class="fp">${figurine('p')}</span><span class="fq">${figurine('q')}</span></button></div>`
    +`<div class="sect${shut?' closed shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
   const th=newRow(q,was,i)&&!plain(q)&&rowName(prevRow(i)||{})!==rowName(q)?`<div class="th" data-t="${rowName(q)}">${t(rowName(q))}</div>`:'';
-  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+shelfOf;marksLine();
+  html.set(q.chapter,(html.get(q.chapter)||'')+ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():''))});
+ $('box').innerHTML=[...html.keys()].sort((a,b)=>(b===newest)-(a===newest)||a-b).map(c=>html.get(c)+'</div></div>').join('')+shelfOf;marksLine();
 }
-// the sets above the one being worked through sit folded under their headers (Marcos, 21 Dec: "By default unless the
-// player opens it let's have the sets above the current one minimized ... a dropdown button, but instead of arrow it has
-// a pawn when closed and a queen (paper book pieces) when open"), all but the set of the puzzle last played (Marcos: "Only
-// exception is if I'm currently played an puzzle from an specific set, then app starts with that one line focused and
-// trying to be at the bottom most row visually"). The set worked through is the one holding the first puzzle not yet
-// solved. Each set takes its state the first time the box shows it and keeps it, or the player's, for the session, so
-// the box never folds under a flight home
-const folds=new Map();
-const frontier=()=>{const n=reach();for(let i=0;i<n;i++)if(!saved.best[sk(i)])return puzzles[i].chapter;return puzzles[n-1]?.chapter??0};
-// one set open at a time (Marcos, 22 Dec: "Have only one set open, opening one closes one"): the set of the puzzle last
-// played, else the one being worked through
-function shutOf(ch){if(!folds.has(ch))folds.set(ch,ch!==(puzzles[index]?.chapter??frontier()));return folds.get(ch)}
+// The most recent set is the one played last, a two-player lesson counting for the set it is in. Coming home it is set
+// anew (arrive): first in the box and open, the others folded under their headers (Marcos, 22 Dec: "Have only one set
+// open, opening one closes one"), a pawn on a folded one's key and a queen on the open one's. In between, the player's own
+// folding stands, and no set changes its place under their eyes
+const folds=new Map();let newest=null;
+const shutOf=ch=>folds.get(ch)??ch!==newest;
+function arrive(){
+ const ch=saved.duelLast?DS:puzzles[index].chapter,same=ch===newest&&!shutOf(ch)&&![...folds].some(([c,shut])=>c!==ch&&!shut);
+ newest=ch;folds.clear();return !same}
+// the two-player board put away (tall.js): main again, at its top, whichever page it was opened from (Marcos, 22 Dec:
+// "When closing the red queen board it goes back to main")
+document.addEventListener('rq-home',()=>{if(arrive())shelf();pageOf(null);$('home').scrollTop=0});
 // a tap on the pawn opens the set, on the queen folds it, the piece turning into the other (Marcos, 21 Dec: "Cascade fold
 // the puzzles and fade the one behind with a bit of shrinking as it happens. Inverse the opening of a set"). Folding, the
 // rows go up one after another, from the top down, each sliding behind the row over it as it fades and shrinks a little,
@@ -1121,11 +1122,12 @@ document.addEventListener('rq-learnt',e=>{const k=e.detail;saved.best[k]=100;sav
  const s=$('box').querySelector(`.tile[data-dl="${duels.findIndex(d=>d.key===k)}"] small`);if(s){s.textContent='★★★';s.classList.add('done')}});
 // after the last of them, puzzle 001, out of its tile as from the box
 document.addEventListener('rq-first',()=>{if(view==='home')titleFromHome(L)});
+const duelLesson=()=>{saved.duelLast=true;keep()};
 // Next on the set's last 4×5 lesson: the board home to its tile, then the first Red Chess lesson out of its own
 function toDuel(){
  fly(true,index);
  const go=()=>{if(rs.classList.contains('flying')||view!=='home'){requestAnimationFrame(go);return}
-  const t=$('box').querySelector('.tile[data-dl="0"]');if(t){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}))}};
+  const t=$('box').querySelector('.tile[data-dl="0"]');if(t){duelLesson();snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}))}};
  requestAnimationFrame(go);
 }
 // The board and the book left the box's foot (Marcos, 22 Dec): the board is behind its key in the footer (tall.js), the
@@ -1205,15 +1207,15 @@ function fly(toHome,i){
  snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
- if(reduce.matches||busy&&!toHome){if(toHome){shelf();show('home')}else{if(i!==index)open(i);show('play')}return}
+ if(reduce.matches||busy&&!toHome){if(toHome){arrive();shelf();show('home');home.scrollTop=0}else{if(i!==index)open(i);show('play')}return}
  clearTimeout(eatTimer);for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');
- if(toHome)shelf();
+ if(toHome){arrive();shelf()}
  home.hidden=false;play.hidden=false;home.classList.remove('out');play.classList.remove('out');
  const tile=(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile?.querySelector('.mini');
  // no tile to fly from or to (the box drawn again under a flight already on its way, a tap on it mid-flight): the page
  // just changes, as with reduced motion
  if(!tile){if(toHome)show('home');else{if(i!==index)open(i);show('play')}return}
- if(toHome){pageOf(tile);seat(tile)}
+ if(toHome){pageOf(tile);if(!tile.classList.contains('bm'))home.scrollTop=0;seat(tile)}
  // out of its tile a puzzle always starts from its beginning: nothing of a game left half way, or won, is kept (Marcos,
  // 17 Dec: "if user completes a puzzle and goes to main it stays red, it should go back to the beginning. Don't save mid
  // states")
@@ -1307,7 +1309,7 @@ $('box').addEventListener('scroll',untuck,{passive:true});
 $('box').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
 $('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;
  if(held){held=false;return}
- if(t.hasAttribute('data-dl')){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
+ if(t.hasAttribute('data-dl')){duelLesson();snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
  fromBm=t.classList.contains('bm');
  // a locked one shakes no, a small wobble on a spring, and stays shut
  if(t.classList.contains('locked')&&!lab()){t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');haptic([8,60,8]);snd.key('nope');return}
@@ -1482,11 +1484,11 @@ function begin(){
 // home from a title page: there is no board on the screen to fly, so the page fades into the box, at the next puzzle's tile
 function titleHome(){
  if(leaving)return;leaving=true;const home=$('home'),play=$('play'),el=$('setTitle'),d=reduce.matches?0:200;
- snd.fly();snd.setScene('home');snd.setSong(-1);shelf();el.classList.add('out');play.classList.add('out');rs.classList.add('swap');
+ snd.fly();snd.setScene('home');snd.setSong(-1);arrive();shelf();el.classList.add('out');play.classList.add('out');rs.classList.add('swap');
  setTimeout(()=>{
   el.hidden=true;play.hidden=true;play.classList.remove('out');titleOff();parked?.cancel();parked=null;$('lesson').classList.remove('out');
   home.classList.add('out');home.hidden=false;view='home';busy=false;leaving=false;
-  pageOf(null);seat($('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`));document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`;
+  pageOf(null);home.scrollTop=0;seat($('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`));document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`;
   tally();rs.classList.remove('swap');requestAnimationFrame(()=>requestAnimationFrame(()=>home.classList.remove('out')));
  },d);
 }
@@ -1530,22 +1532,15 @@ if(lab()){
  const w=console.warn.bind(console);console.warn=(...a)=>{w(...a);say(...a)};
 }
 open(index);
-// the game opens on the box (Marcos, 20 Dec: "Game now starts on main first time on the top and scrolled to the bottom
-// after the second visit"): the first time at its top, How to play; every visit after, at its foot, where the newest
-// puzzles are. A lab opening on its own start (RQ_START) goes straight to that puzzle
+// the game opens on the box, at its top, the most recent set under the title (Marcos, 20 Dec: "Game now starts on main";
+// 22 Dec: "Main always have in the top row the most recent one"). A lab opening on its own start (RQ_START) goes straight
+// to that puzzle
 if(window.RQ_START==null){
- const home=$('home'),n=saved.visits|0;saved.visits=n+1;keep();
- shelf();$('play').hidden=true;home.hidden=false;view='home';tally();snd.setScene('home');snd.setSong(-1);
- requestAnimationFrame(()=>{home.scrollTop=n?home.scrollHeight:0;
-  // a set above the one being worked through, open because its puzzle was the last played: that puzzle's row is brought
-  // to the foot of the screen, the last row seen over the bar
-  const tile=n&&puzzles[index]?.chapter<frontier()?$('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`):null;
-  if(tile){const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect();home.scrollTop+=r.bottom-(h.bottom-120)}
-  document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`});
+ $('play').hidden=true;$('home').hidden=false;view='home';arrive();shelf();tally();snd.setScene('home');snd.setSong(-1);
 }
 // ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
 // puzzle"): once the box stands, and again after each puzzle opens, the puzzles likeliest to be tapped next (the one
-// left open, the one after it, the newest the box reaches, at the foot where it opens) have their trays' pictures and
+// left open, the one after it, the newest the box reaches) have their trays' pictures and
 // the pieces' shadows fetched and decoded in idle moments, and scene3d.js their trays' renders (rq-likely). Only the
 // last few are held, so a long session keeps no more pictures than a puzzle needs.
 {const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,120);let pics=[],soon=0;

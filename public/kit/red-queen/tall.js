@@ -544,16 +544,17 @@ document.addEventListener('rq-duel', async e => {
 });
 async function leave() {
   if (busy && !lz?.done) return; busy = true;
-  const was = lz; if (was) {clearTimeout(lz.noT); tile = document.querySelector(`#box .tile[data-dl="${was.n}"]`) || tile}
+  const was = lz; if (was) clearTimeout(lz.noT);
   if (!was && rec.on()) rec.end({left: true, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}});
   offer = null;
   for (const b of Object.values(bars)) {const k = ['ask', 'end', 'draw'].find(k => b.classList.contains(k)); if (k) grow(b, k, false); b.classList.add('away')}
   duel.classList.remove('live', 'paused'); snd.fly();
   if (view > .01) {turnTo('w'); bars.w.classList.add('away'); await new Promise(r => setTimeout(r, 700))}
-  // the box under it, at the tile
-  if (!footer()) document.dispatchEvent(new CustomEvent('rq-page', {detail: 'box'}));
+  // main under it, at its top, or at the lesson's tile (game.js; it may have laid the box again, so the tile is found anew)
+  document.dispatchEvent(new CustomEvent('rq-home'));
+  if (was) tile = document.querySelector(`#box .tile[data-dl="${was.n}"]`) || tile;
   const home = $('home'), r = tile.getBoundingClientRect(), h = home.getBoundingClientRect();
-  if (footer()) {/* back behind the footer: the page stays where it is */}
+  if (footer()) {/* back behind the footer */}
   else if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
   rs.classList.remove('duel-on');
   const landed = reduce.matches ? null : await fly(true);
