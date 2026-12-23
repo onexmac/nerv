@@ -146,7 +146,7 @@ function commit(m, picked = false) {
   if (!lz) {movedT = performance.now(); rec.move({ply: S.ply, side: mover, piece, from: sq(m.from), to: sq(m.to), took: S.took || undefined, promo: m.promo || undefined,
     kinged: S.kinged.length ? S.kinged.map(sq) : undefined, think: Math.round(movedT - handT), clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}, board: S.b})}
   if (lz) cells[m.to].classList.remove('watcher');
-  if (took) {const v = els.get(took); els.delete(took); v.classList.add('eaten'); setTimeout(() => v.remove(), 420); snd.kick?.(.05)}
+  if (took) {const v = els.get(took); els.delete(took); knock(v, m.from, m.to); snd.kick?.(.05)}
   ids[m.to] = ids[m.from]; ids[m.from] = 0;
   el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); place(el, m.to);
   sel = -1; moved = true; marks(); snd.down(mover === 'b'); haptic(8);
@@ -159,6 +159,26 @@ function commit(m, picked = false) {
   paintClocks(true);
   const r = result(S); if (r) setTimeout(() => end(r), m.promo || S.kinged.length ? 1500 : 420);
   else if (started) turnTo(mover === 'w' ? 'b' : 'w', true);
+}
+// a taken piece is knocked off the way its taker came, tumbling out past the rail and brushing what stands in its way, as
+// on the puzzles' board (scene3d thrown); with no 3D board, or no motion wanted, it fades where it stands. The taker
+// slides at one even ease while it does (.taker), so the two meet and part without a jerk
+function knock(v, from, to) {
+  const flies = !reduce.matches && document.documentElement.classList.contains('duel3d');
+  if (!flies) {v.classList.add('eaten'); setTimeout(() => v.remove(), 420); return}
+  v.style.setProperty('--kx', to % W - from % W); v.style.setProperty('--kz', ((to / W) | 0) - ((from / W) | 0)); v.classList.add('kicked');
+  setTimeout(() => v.remove(), 1400);
+  const el = els.get(ids[from]); if (el) {el.classList.add('taker'); setTimeout(() => el.classList.remove('taker'), 420)}
+}
+// the side that lost lays its pieces down one after another, each its own way, as the puzzles' do (game.js layDown)
+function layDown(side) {
+  let t = 0;
+  [...S.b].forEach((q, i) => {
+    if (q === '.' || !(side === 'w' ? white(q) : black(q))) return;
+    const el = els.get(ids[i]), S0 = S; if (!el) return;
+    mateT.push(setTimeout(() => {if (S !== S0 || !el.isConnected) return; el.style.setProperty('--fall', fallDir(i) + 'deg'); el.classList.add(reduce.matches ? 'fallen' : 'resign')}, t));
+    t += reduce.matches ? 0 : 110;
+  });
 }
 function crown(el, p, delay = 0) {
   if (!el) return;
@@ -690,6 +710,7 @@ function lessonStart(n, anew = false) {
   if (rec.on()) rec.end({left: 'lesson'});
   lz = {n, d, k: 0, used: 0, done: false, failed: false, again: !!(anew && lz?.failed && lz.n === n), num: tile.dataset.n || String(n + 1).padStart(2, '0'), of: tile.dataset.of || '', last: n === duels.length - 1};
   S = {...initial(), b: d.start, eaten: {...d.eaten}, side: 'w', seen: {}};
+  for (const x of mateT) clearTimeout(x); mateT = [];
   const old = [...els.values()];
   ids.fill(0); els.clear(); dropLost();
   if (anew) {for (const el of old) {el.classList.add('eaten'); setTimeout(() => el.remove(), 420)}} else men.textContent = '';
@@ -730,6 +751,9 @@ function lessonAfter(m, picked = false) {
 // put back on a timer)
 function missed() {
   lz.failed = true; clearTimeout(beckonT); over = {lesson: true}; busy = false; sel = -1; mover = 'w'; marks();
+  // and white's pieces go down, once the one taken has landed (Marcos, 23 Dec: "the pieces should fall after this, this
+  // is failed")
+  mateT.push(setTimeout(() => {if (lz?.failed) {snd.resign?.(); layDown('w')}}, reduce.matches ? 0 : 420));
   haptic([8, 60, 8]); snd.key('nope'); say(); paintClocks(true);
 }
 function learnt() {

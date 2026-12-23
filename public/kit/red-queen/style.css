@@ -841,6 +841,7 @@ html:not([data-cheat]) #eva{display:none}
 .dp.held{transition:none;z-index:40!important}
 .dp.held .figure{scale:1.08}
 .dp.held .shade{opacity:.45}
+.dp.taker{transition:left .3s cubic-bezier(.4,0,.2,1),top .3s cubic-bezier(.4,0,.2,1),translate .3s cubic-bezier(.4,0,.2,1)}
 .dp.eaten{opacity:0;scale:.55;transition:opacity .2s .12s,scale .28s .06s cubic-bezier(.5,0,.8,.4)}
 .dp.fresh{opacity:0;scale:.7;transition:none}
 .duel .dp .figure{transform:rotate(calc(var(--turn,0)*180deg)) scale(1,var(--squash,1)) rotateY(calc(var(--spin)*1turn));filter:blur(calc(var(--blur)*1.6px))}
