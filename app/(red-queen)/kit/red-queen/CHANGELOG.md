@@ -98,13 +98,197 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   no longer stand, with their difficulty measured again.
 - **2.7.2** The loading screen lifts on a board that is there, never on a clock: it waits while anything is still
   arriving. A wood that fails on the way is asked for again, never left out.
+- **2.8.4** What hides a piece is drawn before it: the board's frame writes its depth first, on every board.
+- **2.9.4** Nothing on the board is drawn once and trusted to stay: the squares' names are cut again for each puzzle.
+- **3.0.1** A change to the rules or to black runs every stored answer again (`reline.mjs --check`): never ship puzzles whose
+  written answer no longer wins.
+- **3.0.6** Black in check always moves out of it, and a stalemate is a draw: black never skips a move.
+- **3.1.2** Two pictures of one thing never crossfade: one stays whole until the other covers it.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
-- How to Red Queen's Red Chess lessons can't take a move back yet, and their tiles draw the red queens as plain dots.
+- How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 3.2.0 · 2026-12-23 08:51
+
+**Claude:** The loading screen is a short film now: a hard puzzle played to checkmate under one lamp, and yes, it spoils puzzle 213. You see it whole once. After that it gets out of your way.
+
+Asked by Marcos, 23 Dec: "This is going to be our loading screen"
+
+- A 14.6 s film on black with the name under it: the pawn is crowned, mates and hops home, the camera drifting with whoever is playing. A thin line follows what is really loading.
+- The first time it plays to its end: at its own speed while the game loads, up to three times faster to the checkmate once the game is ready, then at its own speed again. After that first time it fades out as soon as the game is ready. A tap skips it once there is a game behind it.
+- With reduced motion, on battery saver or if the film can't load, its first picture stands and the game opens when ready. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 3.1.5 · 2026-12-23 08:51
+
+**Claude:** New icon: the rulebook's queen, white on red felt. If the old one is still on your home screen, delete it and add the game again; iPhones are sentimental.
+
+Asked by Marcos, 23 Dec: "add the new icon and loading screen ... to eva01 and magi0s"
+
+- The icon's queen is the paper book's, solid, on the same felt; smaller than the first try ("Smaller the paper one"). ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 3.1.4 · 2026-12-23 08:51
+
+**Claude:** The little boards in the menu show the actual pieces now, drawn like the ones in the rulebook. The dots had a good run.
+
+Asked by Marcos, 23 Dec: "on the diagrams ... can you try instead of dots using paper pieces, keep the dot colors"
+and then, with both side by side: "Paper diagram"
+
+- Every diagram wears the paper book's pieces: cream for yours, near black for theirs, a gold rim on the pawn to be crowned. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 3.1.2 · 2026-12-23 08:51
+
+**Claude:** Tapping a puzzle made its little board blink before it grew. It keeps its eyes open now.
+
+- **Bug fix.** Marcos, 23 Dec: "There's a flicker on the diagram when I tap the puzzle"
+  - Cause: the drawing faded out while the 3D board faded in, both half see-through midway, and the pressed tile jumped to full size in one frame.
+  - Don't: crossfade two pictures of one thing: the drawing stays whole until the board covers it, both ways, and a flight starts from the size it is at. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 3.1.1 · 2026-12-23 08:51
+
+**Claude:** Promoting a pawn: the pieces you lost are lying on the table past the far edge. Pick one, it hops, spins into a blur, and the pawn comes out of it. No paperwork.
+
+Asked by Marcos, 23 Dec: "on pawn promotion the pieces have to be above the board (on enemy side and all fallen, when picked they hop and fade in a blurry spin"
+
+- On the two-player board the choice of a piece happens in 3D: the board moves down near the middle and your lost pieces lie beyond it.
+- Lessons 21 to 23 shake the piece they tell you to take. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 3.0.8 · 2026-12-23 08:51
+
+**Claude:** After lesson 20 the full board strolls in from the right, already standing up, like it owns the place.
+
+Asked by Marcos, 23 Dec: "From lesson 20 to the first full board don't turn the big board, just have it come in from the right already in place like a puzzle board"
+
+- It slides in as a puzzle's board does, its pieces landing one after another. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 3.0.6 · 2026-12-23 08:51
+
+**Claude:** The crimson king used to stay in check and stare at you. He knows the rules now: he gets out of it, or he loses.
+
+- **Bug fix.** Marcos, 23 Dec: "Lesson 15 crimson king cannot stay checked, he has to move"
+  - Cause: black took a stalemate for a loss of its own, so every move looked lost and it stood still.
+  - Don't: let black skip a move: it always answers a check, and a stalemate ends the board as a draw. ([#622](https://github.com/onexmac/nerv/pull/622))
+- Seven king hunts' answers and move targets were worked out again against the corrected black. Back works after black's answer in the lessons where it replies.
+
+## 3.0.5 · 2026-12-23 08:51
+
+**Claude:** You can see what's about to happen to you now: a square with a block coming up glows round its seams. The frame is a shade darker, so nobody tries to step on it.
+
+Asked by Marcos, 23 Dec: "The highlight of the upcoming block let's have it be a seam which have a shadow in it and glows into white light so it becomes clear what's about to come"
+
+- A square a block will rise from is cut round by a dark seam, lit white from inside the move before. The board's frame is darker than its squares, and the diagrams' too. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 3.0.4 · 2026-12-23 08:51
+
+**Claude:** In lesson 06, a pawn with nowhere to go now bumps its head on the stone and falls over, instead of standing there thinking about its choices.
+
+Asked by Marcos, 23 Dec: "How to red queen lesson 6 if rook eats the bishop, after any attempted touch on the board or after 3 seconds (whichever happens first), have the pawn hunt to move forward and fall."
+
+- The stuck pawn tries its move, is stopped and falls, at the first touch or after 3 s. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 3.0.3 · 2026-12-23 08:51
+
+**Claude:** Mate the king and your pawn gets her crown on the spot, then hops over to the red square one square at a time. If he's lying in the way she moves him. Gently. With her foot.
+
+Asked by Marcos, 23 Dec: "After we mate the king our pawn becomes a red queen and hops into the red square to do her usual victory dance"
+
+- After a checkmate the pawn is crowned where it stands and hops to the red square, going round what stands and tapping the fallen king aside. He stays on the board. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 3.0.1 · 2026-12-23 08:51
+
+**Claude:** Kinder has twelve new puzzles, because the old ones were easier than the lessons before them. And 79 answers in the back of the book were wrong. We don't talk about the back of the book.
+
+- **Bug fix.** Marcos, 23 Dec: "Puzzle 4 is broken"
+  - Cause: 79 of the 280 stored answers had been worked out against an earlier black and no longer won, so their move targets were wrong too, and 45 puzzles could not give three stars.
+  - Don't: change the rules or black without running `scripts/red-queen/puzzles/reline.mjs --check`. ([#622](https://github.com/onexmac/nerv/pull/622))
+- Marcos, 23 Dec: "On kinder the firsts puzzles where design before how to red queen. So they don't work anymore, don't feel like puzzles." Twelve of Kinder's twenty are new; the eight that stayed keep their stars.
+
+## 2.9.8 · 2026-12-23 08:51
+
+**Claude:** Opening the first set made all the others jump up to look. They have been asked to stay seated.
+
+- **Bug fix.** Marcos, 23 Dec: "If how to chess is open and I open kinder, the first time I do this, it janks the scroll"
+  - Cause: a set not touched since coming home was taken for open, so every folded one sprang open for a frame.
+  - Don't: fold anything but the set that is open. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 2.9.7 · 2026-12-23 08:51
+
+**Claude:** The stars are little red felt cushions now, and they turn as they land. Lessons don't give stars any more; knowledge is its own reward, and also a tick.
+
+Asked by Marcos, 23 Dec: "Can we try the red beveled red felp for the big stars after a puzzle?"
+
+- The win card's stars are cushions in the red square's cloth, each growing in on a turn. Those under the menu's tiles are bigger.
+- A lesson learnt shows a tick; only puzzles give stars. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 2.9.4 · 2026-12-23 08:51
+
+**Claude:** Some boards forgot their own addresses. a1 through d5 are carved back in, and checked twice.
+
+- **Bug fix.** Marcos, 23 Dec, a photo of a lesson with no letters or numbers on its board
+  - Cause: the names were cut into the wood once, as the game loaded; on a phone that first picture could be lost and nothing drew it again.
+  - Don't: draw anything on the board once and trust it to stay: it is cut again for each puzzle opened. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 2.9.3 · 2026-12-23 08:51
+
+**Claude:** The two-player board comes out from behind the footer with a spin, and goes back the same way. It practised.
+
+Asked by Marcos, 22 Dec: "I like when the baked spinned :("
+
+- The board turns a quarter on its way out and back, from its key or its lesson's tile, and closing it no longer stutters: it keeps the picture it has instead of drawing the whole scene again on every frame.
+- Before the clock has started the menu key leaves at once; closing always lands on main. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 2.9.1 · 2026-12-23 08:51
+
+**Claude:** The menu got dressed: a queen over the title, four chessmen for a footer, and the settings finally have a room of their own instead of living in a drawer.
+
+Asked by Marcos, 22 Dec: "At the top have the queen icon ... and same title you used for the complete sets that read Red Queen"
+
+- Main opens under the book's queen, the name, and your stars out of all there are. The footer: the queen for main, the knight for the Puzzle Box (what you have bookmarked), two pawns and a slash for the two-player board, the rook for the settings.
+- The settings are a page, with the rulebook at its top. The two-player game is called Red Queen, as people call it.
+- Over a puzzle's board stands its set's name. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 2.8.6 · 2026-12-23 08:51
+
+**Claude:** Every block has its own piece of wood now: eight cuts, dealt like cards. No two blocks on a board match, which is either craftsmanship or poor planning.
+
+Asked by Marcos, 22 Dec: "Make it have a different wood grain per block. Have like 8 different ones and put them randomly"
+
+- The blocks are a clearer walnut than the squares under them, in eight grains dealt at random as a puzzle opens; a block keeps its own through moves, Back and Retry. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 2.8.4 · 2026-12-23 08:51
+
+**Claude:** The queen used to stand on the picture frame like a cat. She is behind it now.
+
+- **Bug fix.** Marcos, 22 Dec: "Queen is on top of the board frame. It shouldn't."
+  - Cause: the frame wrote its depth after the pieces were drawn, so it hid nothing.
+  - Don't: draw what should hide something after the thing it hides: the frame goes first, on every board. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 2.8.3 · 2026-12-23 08:51
+
+**Claude:** The red square is now upholstered. It is a tile wrapped in red felt, wedged between the wooden ones, and nobody is allowed to put a drink on it.
+
+Asked by Marcos, 22 Dec: "Let's make the red square none wood more like a felp, with the noise gradient approach of the app icon"
+
+- The red square is a felt-wrapped tile with rolled edges, sunk in a narrow seam; the crimson king's square too. The board's squares are solid blocks down to the tray's floor, not thin plates. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 2.8.0 · 2026-12-23 08:51
+
+**Claude:** Finish a set and the next one now introduces itself, with a title page, a squiggle and one line of what you're in for. Very civilised.
+
+Asked by Marcos, 22 Dec: "When we finish a set before the next puzzle have like a welcome screen of the next set"
+
+- After a set's last puzzle, a page with the next set's name, a drawn line and a sentence about it; then its first puzzle. ([#622](https://github.com/onexmac/nerv/pull/622))
+
+## 2.7.8 · 2026-12-23 08:51
+
+**Claude:** The board has been re-cut from rosewood, grain and all. Tilt your phone and the dark squares go from ox-blood to blonde. The old board has been thanked for its service.
+
+Asked by Marcos, 22 Dec: "Eva01 this board, match the diagrams"
+
+- The dark squares and the frame are rosewood on a walnut grain, each square its own cut, and their colour turns with the angle you see them from and with the phone's tilt. The menu's diagrams take their colours from the 3D board. ([#622](https://github.com/onexmac/nerv/pull/622))
 
 ## 2.7.3 · 2026-12-21 23:34
 

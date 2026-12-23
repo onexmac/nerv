@@ -4,7 +4,7 @@ import * as log from './log.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
 import {lessons,sets,kingNo,CASTLE,eats} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
-import {blackAnswers} from './forced.js';
+import {blackAnswers,forced} from './forced.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
 import {t,tt,paint as paintWords,words} from './lang.js';
@@ -30,7 +30,7 @@ words({'Knight under attack':'Caballo amenazado'});
 words({'Lesson':'Lección'});
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
-import {figurine} from './figurines.js';
+import {figurine,paper,tabIcon} from './figurines.js';
 
 const $=id=>document.getElementById(id), board=$('board'), rs=$('rs');
 // the render's numbers (sprites.js, written by setprep.py): where the squares sit on the tray picture, and how a sprite hangs from its foot
@@ -50,6 +50,14 @@ for(const k of ['black-r','black-n','black-b','black-q'])new Image().src=art(k);
 const KEY='red-queen-v5';   // v5: the 200 puzzles (18 Dec); the old nine's scores sat at other numbers
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}})();
 saved.best??={};saved.stars3??={};saved.marks??={};
+// Kinder's twenty changed on 22 Dec (Marcos: "Replace. Specially the first one"; scripts/red-queen/puzzles/kinder.mjs):
+// the eight that stayed take their stars and bookmarks to their new places, once; the twelve new ones start with none
+if(!saved.kinder){
+ const to={1:19,6:3,7:6,10:8,12:9,13:10,14:11,15:12};
+ for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)if(!(+i<20))now[i]=was[i];else if(to[i]!=null)now[to[i]]=was[i];saved[k]=now}
+ if(typeof saved.at==='number'&&saved.at<20)saved.at=to[saved.at]??0;
+ saved.kinder=1;
+}
 // the secret chapter (Marcos, 19 Dec: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer
 // set"): out of the box until every puzzle before it has three stars; always there in the labs
 const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
@@ -59,7 +67,7 @@ const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
 // eva01's bench (Marcos, 21 Dec: "Unlock grandmaster in eva01"): every set up to the one it names (RQ_OPEN, set only by
 // the lab's build) is open and shown, to be played in any order; the app never sets it
 const openTo=(()=>{const c=window.RQ_OPEN&&chapters?.findIndex(c=>c.name===window.RQ_OPEN);return c>=0?puzzles.findLastIndex(q=>q.chapter===c):-1})();
-const locked=i=>i>L&&i>openTo&&!saved.best[sk(i-1)];
+const locked=i=>i>L&&i>openTo&&!saved.best[sk(i-1)]&&!saved.best[sk(i)];   // and one already solved never shuts again
 const lab=()=>document.documentElement.hasAttribute('data-lab');
 // the masters' sets after it open one after another (Marcos, 20 Dec: "Capablanca, Kasparov, Magnus, Bobby. In this
 // order, Bobby is last"): each secret chapter shows once every puzzle before it has three stars
@@ -120,8 +128,18 @@ const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q
 // (Marcos, 17 Dec: "There was some material lost here due to the blocks": the stars and efficiency counted the loss, the
 // material line showed a dash)
 const stakes=()=>/[nbrq]/.test(p.start)||!!(p.rise||[]).length||took>0||gave>0;
+// a lesson has no stars (Marcos, 22 Dec: "Lesson stars don't count. Let's not even have them"): learnt, a tick. Only the
+// card of How to Red Queen's last, the one that teaches the stars, shows what they look like
+const TICK='<svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.8 9.2 10 3.2"/></svg>';
 const starsFor=m=>haul(state)<could()?1:m>p.par?2:3;
-let resultTimer;
+let resultTimer,spinT=0;
+// each star won turns in on a spring as it grows, one arm's turn, a touch past and back. The strip has it from 72 degrees
+// back to 12 past, 6 a picture; what is left between two pictures is turned by hand
+function spinStars(){
+ cancelAnimationFrame(spinT);const el=[...$('stars').children].map(s=>s.lastElementChild),still=reduce.matches,t0=performance.now(),go=under(9.5,.55);
+ const at=(e,a)=>{const f=Math.max(0,Math.min(14,Math.round((a+72)/6)));e.style.setProperty('--f',f);e.style.setProperty('--r',(a+72-f*6).toFixed(2)+'deg')};
+ const tick=now=>{let on=false;el.forEach((e,k)=>{const t=(now-t0)/1000-.3-k*.15;if(still||t>1.1)at(e,0);else{on=true;at(e,-72*(1-go(Math.max(0,t))))}});if(on)spinT=requestAnimationFrame(tick)};tick(t0);
+}
 // a lesson learnt (all but the last, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
 // "once finish next button should appear at the footer")
 function showResult(){
@@ -133,7 +151,7 @@ function showResult(){
  // the card pushes the board up rather than cover it, as far as the room under the puzzle's label allows
  const room=shell.top-$('label').getBoundingClientRect().bottom-6,need=shell.bottom-($('bar').getBoundingClientRect().top-H)+10;
  rs.style.setProperty('--lift',Math.max(0,Math.min(room,need))+'px');
- $('bar').classList.add('open');$('result').style.height=H+'px';
+ spinStars();$('bar').classList.add('open');$('result').style.height=H+'px';
 }
 function hideResult(){clearTimeout(resultTimer);$('bar').classList.remove('open');$('result').style.height='0px';rs.style.setProperty('--lift','0px')}
 let holdGather=false;
@@ -164,7 +182,7 @@ function sayIt(text,no=false){
 }
 function say(){
  if(!lz)return;clearTimeout(lz.noT);
- const s=lz.done?(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):frame().say;
+ const s=lz.done?(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):p.king&&!p.chess&&count&&frame().no||frame().say;   // the king has moved on: "in one move" no longer holds
  sayIt(tt(s.en,s.es));
 }
 function refuse(n=frame().no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'}){
@@ -176,6 +194,7 @@ function enter(k){
 }
 function advance(){
  if(!lz||lz.done||lz.caught)return;
+ tally();   // black has answered and the board is yours again: Back too, which was last drawn while black was moving
  // a frame that only asks for a tap or a look is passed by a move made instead
  const tapOnly=f=>Array.isArray(f.only)&&!f.only.length;
  while(lz.k<p.frames.length-1&&(frame().want?.(state,{selected,looked:lz.looked})||tapOnly(frame())&&count>lz.snap.count))enter(lz.k+1);
@@ -201,6 +220,7 @@ function punish(){
 // and the board goes back to the last position that still had one (lz.good) once black punishes it or three moves on
 function winnable(b0,n0){
  if(solved(b0,p))return true;
+ if(p.king)return forced(b0,p,1200).forced!==null;   // he moves every turn: only the whole search tells, and one too wide to do in a blink plays on
  const seen=new Set([b0+'|'+(p.rise?n0:'')]);let level=[[b0,n0]];
  for(let depth=0;depth<14&&level.length;depth++){
   const next=[];
@@ -231,7 +251,7 @@ const WMEN={K:['king','tu rey'],Q:['queen','tu reina'],R:['rook','tu torre'],B:[
 // that leaves no win, or three moves on from it with nothing to show.
 const BACK={en:'Back undoes it, Retry starts over.',es:'Atrás lo deshace, Reintentar empieza de nuevo.'};
 function chessAnswer(){
- if(C.status(state,p,'b')==='stalemate'){miss({en:`Stalemate: black has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: las negras no tienen jugada y no están en jaque. Tablas. ${BACK.es}`},lz.good);return}
+ if(!C.kingHangs(state,p)&&C.status(state,p,'b')==='stalemate'){miss({en:`Stalemate: black has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: las negras no tienen jugada y no están en jaque. Tablas. ${BACK.es}`},lz.good);return}
  const r=C.answer(state,p),by=r&&state[r.from];
  // the piece you just moved, set where black takes it for nothing, is a miss even with a win left on the board
  // (Marcos, 21 Dec, lesson 04: the rook takes the knight you put on a3 and the pawn takes the rook; "the fail doesn't
@@ -255,24 +275,36 @@ function chessAnswer(){
   // black took something and the win is still there: the card says what was lost, then goes back to the lesson's words
   if(w&&can){clearTimeout(lz.noT);sayIt(tt(`The ${en} on ${from} takes your ${w[0]}. The win is still there.`,`${es} de ${from} se come ${w[1]}. Todavía se puede ganar.`),true);lz.noT=setTimeout(say,2600)}
  };
- const wait=C.inCheck(state,p,'b')?checkShow(state)+(reduce.matches?0:200):420;
  // a king is never taken, he is laid down (Marcos, 21 Dec: "Be it my king or the opponent, king lost is dropped down on
- // the board like usual checkmates in pro games"): the line onto him runs red, the piece leans at him, he tips over
+ // the board like usual checkmates in pro games"): the line onto him runs red, the piece leans at him, he tips over.
+ // Before any check show: a king walked beside black's watches him, but that is no check of yours to show
  if(r&&r.took==='K'){kingDown(r);return}
+ const wait=C.inCheck(state,p,'b')?checkShow(state)+(reduce.matches?0:200):420;
  if(r){busy=true;eatTimer=setTimeout(()=>eat({b:r.b,from:r.from,to:r.to,hero:r.took==='K',quiet:!r.took},after),reduce.matches?0:wait)}else after();
 }
 function kingDown(r){
  busy=true;const b0=state,K=r.to,[en,es]=MEN[state[r.from]]||['piece','La pieza'],from=square(r.from,p);
  rewarn(b0);let t=reduce.matches?0:120;for(const l of C.checkLines(b0,p,'w'))t=runLine(b0,l,t);
- warned.timers.push(setTimeout(()=>{if(state!==b0)return;lean(r.from,K,'hint');fallen={state:b0,i:K,dir:topple(K,r.from)};snd.resign()},t+(reduce.matches?0:160)));
- eatTimer=setTimeout(()=>miss({en:`The ${en} on ${from} has your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} tiene a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`},lz.good,true),t+(reduce.matches?0:1500));
+ // your king walked beside black's: the card teaches it as he goes (Marcos, 22 Dec: "Teach the lesson of a king cannot
+ // mate a king before failing the puzzle"), black's king drops yours, and only then do the rest of yours go down
+ // ("The black king should drop the white king if this happens before the rest fall down")
+ const beside=state[r.from]==='k';
+ if(beside){clearTimeout(lz.noT);sayIt(tt('A king never stands beside a king: each watches every square round him, so a king can never check or mate a king.','Un rey nunca se pone al lado de otro rey: cada uno vigila todas las casillas a su alrededor, así que un rey nunca le da jaque ni mate a otro rey.'),true)}
+ warned.timers.push(setTimeout(()=>{if(state!==b0)return;lean(r.from,K,'hint');fallen={state:b0,i:K,dir:topple(K,r.from)};snd.resign();
+  if(beside)downT.push(setTimeout(()=>{if(state===b0)layDown(K)},reduce.matches?0:900))},t+(reduce.matches?0:160)));
+ const told=beside?{en:`A king never stands beside a king, so a king can never check or mate a king: black's king takes yours. ${BACK.en}`,es:`Un rey nunca se pone al lado de otro rey, así que un rey nunca le da jaque ni mate a otro rey: el rey negro tumba al tuyo. ${BACK.es}`}
+  :{en:`The ${en} on ${from} has your king: a king may never stand where he can be taken. ${BACK.en}`,es:`${es} de ${from} tiene a tu rey: un rey nunca puede quedar donde lo coman. ${BACK.es}`};
+ eatTimer=setTimeout(()=>miss(told,lz.good,true),t+(reduce.matches?0:beside?2600:1500));
 }
 // a move black punishes: the card says why and the board stops there (fail); Back goes to just before it, or to history[to]
 function miss(m,to=history.length-1,quiet=false){
  busy=true;lz.caught=true;
  // a lesson failed lays yours down as a puzzle does, and with none of yours left black's go down (Marcos, 21 Dec: "On How
  // to, I'm failing on the first one and the black knight didn't fall"); a king already laid down (kingDown) is the fall
- if(!quiet)downT.push(setTimeout(()=>layDown(),reduce.matches?0:300));
+ // and only once a piece black just took has flown and landed (300 ms to reach it, .7 s in the air, a beat): laid down
+ // under it, the pieces it would have brushed were already falling and never rocked (Marcos, 21 Dec: "I tried lesson 04
+ // several times and not a single time the horse made the other pieces wobble when it was taken")
+ if(!quiet)downT.push(setTimeout(()=>layDown(),reduce.matches?0:Math.max(300,thrownT+1250-performance.now())));
  eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(m.en,m.es),true);haptic([10,50,18]);if(!quiet)snd.resign();
   fail(to)},reduce.matches?0:300);
 }
@@ -283,7 +315,23 @@ function miss(m,to=history.length-1,quiet=false){
 // puzzle up again (a lesson from its first step).
 let failTo=-1;
 function fail(to=history.length-1){failTo=Math.max(0,to);busy=ending=true;$('bar').classList.add('fail');tally()}
-function unfail(){failTo=-1;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
+function unfail(){failTo=-1;evaText='';jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
+// A lesson's pawn left stuck for good while your other pieces can still move (How to Red Queen 06, the rook taking the
+// bishop; Marcos, 23 Dec: "after any attempted touch on the board or after 3 seconds (whichever happens first), have the
+// pawn hint to move forward and fall"): the board waits, then the pawn steps up, meets the stone and goes down. jam is
+// the position it waits in; a touch on the board is spent on it, and Back still takes the move back until then
+let jam=null;
+function jammed(){jam=state;lz.caught=true;busy=false;tally();clearTimeout(eatTimer);eatTimer=setTimeout(giveUp,3000)}
+function giveUp(){
+ if(jam===null||jam!==state||view!=='play')return false;
+ jam=null;busy=true;clearTimeout(eatTimer);if(gest)cancelDrag(false);if(selected>=0){selected=-1;render()}tally();
+ const h=state.indexOf('*'),up=h-p.n,b0=state,slow=!reduce.matches;
+ lean(h,up,'bump');if(slow)downT.push(setTimeout(()=>{snd.key('nope');haptic(12)},230));   // as its foot meets the stone
+ downT.push(setTimeout(()=>{if(state!==b0)return;fallen={state:b0,i:h,dir:topple(h,up)};snd.resign();
+  downT.push(setTimeout(()=>{if(state===b0)layDown(h)},slow?700:0))},slow?560:0));
+ eatTimer=setTimeout(()=>miss({en:`${p.jam.say.en} ${BACK.en}`,es:`${p.jam.say.es} ${BACK.es}`},lz.good,true),slow?1000:0);
+ return true;
+}
 function backFromFail(){
  const to=failTo;unfail();clearTimeout(eatTimer);if(lz){lz.caught=false;clearTimeout(lz.noT)}
  const i=Math.max(0,Math.min(to,history.length-1)),h=history[i];if(!h){reload();return}
@@ -313,7 +361,7 @@ function scripted([f,to]){
 }
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
+ clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;if(p)saved.duelLast=false;board.dataset.p=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -323,26 +371,38 @@ function open(i){
  // part ought to be red so player knows that's where the pawn needs to go ... the rest won't need them")
  const cc=(lz?p.crown:i-L<CROWN_HINT)?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
  defend(i);
- $('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
+ setName();$('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
  render();
  // a board whose pieces gather later is laid out bare until they do: the 3D canvas draws each piece where the page has
  // it, and the board's fade during the flight hides the page's copy but not the canvas's, so a piece at rest for the
  // frame or two before its gathering showed there and then vanished to fly in (Marcos, 20 Dec: "There's a small glitch
  // in the pawn when it starts puzzle 01"). gather lifts it as the pieces set off.
- if(holdGather){busy=true;board.parentElement.classList.add('bare')}else if(window.__rqIn)gather();else{busy=true;board.parentElement.classList.add('bare');document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
+ // (opening on main, the board out of sight has no entrance to play: it kept the game busy for its first second and a
+ // half, and a tap on a tile then changed the page by a fade instead of the flight)
+ if(holdGather){busy=true;board.parentElement.classList.add('bare')}else if(window.__rqIn)gather();else{busy=true;board.parentElement.classList.add('bare');document.addEventListener('rq-reveal',()=>{if(p!==puzzles[i])return;if(view==='play')gather();else busy=false},{once:true})}
+}
+// over the board, the name of the set being played (Marcos, 22 Dec: "instead of red queen on top have it read the name of
+// the current set"); on to another set while it shows, the old name fades out and the new one in
+function setName(){
+ const el=document.querySelector('.brand'),s=t(chapters[p.chapter]?.name||'Red Queen');if(el.dataset.n===s)return;
+ const put=()=>{el.textContent=s;el.classList.toggle('long',s.length>15)},seen=el.dataset.n&&view==='play'&&!reduce.matches;el.dataset.n=s;
+ if(!seen){put();return}
+ el.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-in'}).onfinish=()=>{put();el.animate([{opacity:0,offset:0}],{duration:260,easing:'ease-out'})};
 }
 function tally(){
  const done=solved(state,p);
  rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song());
  if(view==='home'){
-  const solvedN=puzzles.slice(L,shown()).filter((_,k)=>saved.best[k]).length,all=shown()-L;   // puzzles only, keyed from 0
-  $('big').textContent=t('Puzzle box');$('small').textContent=tt(`${solvedN} of ${all} solved`,`${solvedN} de ${all} resueltos`);
+  // under the title, the stars won out of all the box has to give, three a puzzle (Marcos, 22 Dec: "The 280/280 let's do
+  // it by amount of stars"). The lessons' are left out, as they are when a masters' set asks for every star (shown)
+  const all=(shown()-L)*3,won=puzzles.slice(L,shown()).reduce((a,_,k)=>a+(saved.stars3[sk(L+k)]||0),0),el=$('boxCount');
+  marksLine();el.innerHTML=`<span aria-hidden="true">${won}/${all}<svg viewBox="0 0 40 40"><path d="M20 4.5l4.6 9.6 10.5 1.4-7.7 7.3 1.9 10.4L20 28.2l-9.3 5 1.9-10.4-7.7-7.3 10.5-1.4z"/></svg></span><span class="sr">${tt(`${won} of ${all} stars`,`${won} de ${all} estrellas`)}</span>`;
  }else if(done){
   $('big').textContent=t('Solved');$('small').textContent=tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
   const out=ending||(!busy&&stuck(state,p)),gone=out&&lost(state);
   $('big').textContent=p.chess&&out?t('Missed'):gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t('No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
-  $('small').textContent=failTo>=0?tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas'):evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
+  $('small').textContent=evaText&&ending?evaText:failTo>=0?tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas'):evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
  }
  $('reset').disabled=view==='home';window.resetGlyph?.();
  $('reset').setAttribute('aria-label',t(atStart()?(index?'Back to the previous puzzle':'Back to the menu'):'Reset (slide left)'));
@@ -375,25 +435,26 @@ function render(){
  // flashes redder, once we have a red queen the red square flashes so it becomes clear that's the way to go")
  {const sh=board.parentElement,hint=sh.classList.contains('crown-hint')&&!p.king&&!done,q=state.includes('@');
   sh.classList.toggle('to-crown',hint&&!q&&state.includes('*'));sh.classList.toggle('to-goal',hint&&q)}
- board.innerHTML=[...state].map((t,i)=>{
+ board.innerHTML=[...finale?.b||state].map((t,i)=>{
   if(t==='_')return '<span class="cell off" aria-hidden="true"></span>';
-  const goal=p.king?t==='k':i===p.goal, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
+  const goal=p.king?(finale?i===finale.g:t==='k'):i===p.goal, lying=fallen.state===state&&fallen.i===i&&!finale, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
   // each square wears its name small in the lower-right corner, as a chess board does (Marcos, 17 Dec: "a small A1 in
   // the lower right corner like a chess board"); under the pieces, in the other square colour, drawn into the tray's tilt
   const cls=['cell'];
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
-  if(wall)cls.push('wall');if(goal)cls.push('goal');if(fallen.state===state&&fallen.i===i)cls.push('fallen');if(goal&&p.king)cls.push('kgoal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
+  if(wall)cls.push('wall');if(goal)cls.push('goal');if(lying)cls.push('fallen');if(goal&&p.king)cls.push('kgoal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
+  if(finale&&i===finale.at)cls.push('royal');
   if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');if(!lz){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
   const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
   const label=t==='.'?'empty':wall?'block':(t==='*'?(p.hero==='P'?'your pawn':'your red knight'):t==='@'?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen',K:'king'})[kind.toUpperCase()]);
-  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}${fallen.state===state&&fallen.i===i?`;--fall:${fallen.dir}deg`:''}" aria-label="${files().toUpperCase()[i%p.n]}${(p.ranks||rows())-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
+  return `<button type="button" class="${cls.join(' ')}" data-i="${i}" style="--c:${i%p.n};--r:${Math.floor(i/p.n)}${lying?`;--fall:${fallen.dir}deg`:''}" aria-label="${files().toUpperCase()[i%p.n]}${(p.ranks||rows())-Math.floor(i/p.n)}, ${label}${goal?', red square':''}${up&&left?`, a block rises in ${left} move${left>1?'s':''}`:''}">`
    +(wall?'':`<span class="coord${(i%p.n+Math.floor(i/p.n))%2?' on-dark':''}" aria-hidden="true">${files()[i%p.n]}${(p.ranks||rows())-Math.floor(i/p.n)}</span>`)
    +(up?'<span class="slot" aria-hidden="true"></span>':'')
    +(wall?'<span class="shade block"></span><span class="figure block"><i class="ft"></i><i class="tp"></i></span>':'')
    +(key?`<span class="shade"><img src="shadows/${key}.webp" alt="" draggable="false" onerror="this.parentNode.remove()"></span><span class="figure"><img src="${art(key)}" alt="" draggable="false"><i class="ft"></i><i class="tp"></i></span>`:'')
    +(hero&&!done&&t==='*'?'<span class="hero-dot"></span>':'')+'</button>';
- }).join('');
+ }).join('')+(finale?`<span class="cell laid fallen${finale.tapped?' tapped':''}" data-i="${finale.g}" style="--c:${finale.g%p.n};--r:${Math.floor(finale.g/p.n)};--fall:${fallen.dir}deg" aria-hidden="true"><span class="shade"><img src="shadows/${asset('k')}.webp" alt=""></span><span class="figure"><img src="${art(asset('k'))}" alt=""><i class="ft"></i><i class="tp"></i></span></span>`:'');
  const at=crowned?crownAt:-1;crowned=false;
  for(const r of [...rides]){bind(r);if(!r.els.length)rides.delete(r)}
  if(warned.state===state)for(const q of warned.lit)board.children[q]?.classList.add('threatened');
@@ -469,7 +530,7 @@ function layDown(skip=-1){let t=0,n=0;const which=noneLeft(state)?isBlack:movabl
 function lean(i,to,cls){
  const c=board.children[i],v=board.children[to];if(!c||!v||reduce.matches)return;
  c.style.setProperty('--tx',v.offsetLeft-c.offsetLeft+'px');c.style.setProperty('--ty',v.offsetTop-c.offsetTop+'px');
- c.classList.remove(cls);void c.offsetWidth;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),cls==='try'?620:520);
+ c.classList.remove(cls);void c.offsetWidth;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),cls==='try'?620:cls==='bump'?560:520);
 }
 function mateShow(done){
  const b0=state,K=b0.indexOf('k');if(K<0){done();return}
@@ -483,6 +544,57 @@ function mateShow(done){
  at(t+(reduce.matches?0:120),()=>{const by=C.checkLines(cv(b0),p,'b')[0]?.from??-1;fallen={state:b0,i:K,dir:topple(K,by)};snd.resign()});
  at(t+(reduce.matches?0:1250),done);
 }
+// A king hunt won, once he is laid down (Marcos, 23 Dec: "After we mate the king our pawn becomes a red queen and hops into
+// the red square to do her usual victory dance"; "The hop is one square at a time like the Pixar lamp, don't disappear the
+// king, if fallen king is in the way the red queen just taps it away a little on touch"): a pawn still on the board turns
+// into the red queen where it stands, and she goes to the red square, the one the king fell on, a hop a square, and dances
+// there as after any puzzle. The king stays, lying where he fell: a body of his own beside the squares (render, .laid), so
+// she can stand on the square he fell on, and scene3d knocks him aside where she touches him. The position itself stays
+// the mate it is; only what is drawn changes: finale.b
+let finale=null;
+// her way from h to g: free squares one at a time, round whatever stands and, if it costs little, round the king; only
+// shut in, by what stands or by him wedged there, does she jump further, over what is in her way
+function wayTo(b,h,g){
+ const n=p.n,at=i=>[i%n+.5,Math.floor(i/n)+.5],free=i=>i===g||b[i]==='.',lain=window.__rqLain?.();
+ const near=(u,i)=>{if(!lain||i===g)return 0;const [x,y]=at(i),[ax,ay,bx,by]=lain,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));const off=Math.hypot(x-ax-dx*t,y-ay-dy*t);if(off>.6)return 0;
+  // she knocks him on ahead of her, so there has to be room past him; wedged, he would stay and she would stand in him
+  const [X,Y]=at(u),cx=Math.floor(2*x-X),cy=Math.floor(2*y-Y);return cx>=0&&cy>=0&&cx<n&&cy*n+cx<b.length&&free(cy*n+cx)?.5:6};
+ const d=Array(b.length).fill(Infinity),from=[],left=new Set([...b].map((_,i)=>i));d[h]=0;
+ while(left.size){let u=-1;for(const i of left)if(d[i]<Infinity&&(u<0||d[i]<d[u]))u=i;if(u<0||u===g)break;left.delete(u);
+  for(const v of left){if(!free(v))continue;const [x,y]=at(u),[X,Y]=at(v),L=Math.hypot(X-x,Y-y),c=(L<1.5?L:4*L)+near(u,v);if(d[u]+c<d[v]-1e-9){d[v]=d[u]+c;from[v]=u}}}
+ const w=[g];while(w[0]!==h&&from[w[0]]!=null)w.unshift(from[w[0]]);return w[0]===h?w:[h,g];
+}
+// how high she goes from u to v, in squares: over a piece, over a stone, or a plain hop
+function hopOver(b,u,v){
+ const n=p.n,bx=v%n-u%n,by=Math.floor(v/n)-Math.floor(u/n),L=Math.hypot(bx,by);let up=.5;
+ [...b].forEach((q,i)=>{if(q==='.'||q==='_'||i===u||i===v)return;const ax=i%n-u%n,ay=Math.floor(i/n)-Math.floor(u/n),s=(ax*bx+ay*by)/(L*L),off=Math.abs(ax*by-ay*bx)/L;
+  if(s>0&&s<1&&off<.8)up=Math.max(up,q==='#'?.85:off<.7||L>1.5?1.75:.5)});
+ return up;
+}
+function crownWin(done){
+ const b0=state,g=b0.indexOf('k'),h=b0.includes('@')?b0.indexOf('@'):b0.indexOf('*');if(g<0||h<0){done(false);return}
+ const at=(ms,f)=>downT.push(setTimeout(()=>{if(state===b0&&view==='play')f()},ms));
+ const queen=[...b0].map((t,i)=>i===h?'@':i===g?'.':t).join(''),home=[...queen].map((t,i)=>i===h?'.':i===g?'@':t).join('');
+ const land=()=>{finale={b:home,g,at:g,tapped:true};render();done(true)};
+ rewarn(null);if(reduce.matches){land();return}
+ finale={b:queen,g,at:h};let t=450;if(b0[h]==='*'){crowned=true;crownAt=h;t=PROMOTE+180}
+ render();
+ at(t,()=>{
+  const c=board.children[h],w=wayTo(queen,h,g),set=(k,v)=>c.style.setProperty(k,v);
+  const go=k=>{
+   const a=board.children[w[k]],v=board.children[w[k+1]],L=Math.hypot(w[k+1]%p.n-w[k]%p.n,Math.floor(w[k+1]/p.n)-Math.floor(w[k]/p.n)),up=hopOver(queen,w[k],w[k+1]);
+   const ms=Math.round(470+(L>1.5?70*L:0)+(up>1?170:0));
+   set('--ox',a.offsetLeft-c.offsetLeft+'px');set('--oy',a.offsetTop-c.offsetTop+'px');set('--mx',v.offsetLeft-a.offsetLeft+'px');set('--my',v.offsetTop-a.offsetTop+'px');
+   set('--hh',up*c.offsetWidth*.684+'px');set('--ht',ms+'ms');set('--dx',Math.sign(v.offsetLeft-a.offsetLeft));   // .684: how much of a height shows at the angle it is played at, in squares
+   c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop');
+   at(ms*.8,()=>{snd.down();haptic(12)});
+   if(k+2===w.length)at(ms*.7,()=>board.querySelector('.laid')?.classList.add('tapped'));
+   at(ms,()=>k+2<w.length?go(k+1):land());
+  };
+  go(0);
+ });
+}
+addEventListener('rq-tap',()=>{if(finale){snd.brush(.35);haptic(6)}});
 // the pawn that reaches the far edge floats up, spins faster and faster, tilted like a top, into a blur, and comes out of
 // it the red queen: one piece, its picture swapped at the height of the spin (Marcos, 16 Dec: "float shake him into a red
 // queen"; 17 Dec: "Red queen transformation should spin blur into a red queen"). The spin and the blur are --spin and
@@ -518,7 +630,7 @@ function promote(i){
 const CELEBRATE=1400;
 function celebrate(mate=false){
  snd.fanfare();
- const fl=$('flood'),g=p.chess?(lastAct?lastAct[1]:0):p.goal,n=p.n,R=rows(),gr=Math.floor(g/n),gc=g%n;
+ const fl=$('flood'),g=p.chess?(lastAct?lastAct[1]:0):p.king?finale?.g??state.indexOf('k'):p.goal,n=p.n,R=rows(),gr=Math.floor(g/n),gc=g%n;
  fl.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;fl.style.gridTemplateRows=`repeat(${R},minmax(0,1fr))`;
  fl.innerHTML=Array.from({length:n*R},(_,i)=>{const d=Math.max(Math.abs(Math.floor(i/n)-gr),Math.abs(i%n-gc));
   const dr=Math.floor(i/n)-gr,dc=i%n-gc,sw=((Math.atan2(dr,dc)/(2*Math.PI))%1+1)%1;
@@ -566,14 +678,15 @@ function attempt(from,to){
   // and a king hunt's mate the same way (Marcos, 22 Dec: "checkmating the king makes you win"): his line runs red, he
   // tries each square round him, and he is laid down
   if(p.chess||p.king){busy=true;if(lz){clearTimeout(lz.noT);sayIt(tt('Check, and every square round the king is watched: checkmate.','Jaque, y todas las casillas alrededor del rey están vigiladas: jaque mate.'))}
-   setTimeout(()=>mateShow(()=>{busy=false;if(lz)say();render();celebrate(true);resultTimer=setTimeout(showResult,reduce.matches?0:1900)}),0)}
+   const end=danced=>{busy=false;if(lz)say();render();celebrate(!danced);resultTimer=setTimeout(showResult,reduce.matches?0:1900)};
+   setTimeout(()=>mateShow(()=>{if(p.king&&!p.chess)crownWin(end);else end(false)}),0)}
   else{
   // the card rises once the queen has settled on the red square
   celebrate();
   resultTimer=setTimeout(showResult,reduce.matches?0:crowned?PROMOTE+250:1900);}
  }else{
   // in a lesson black stays still, unless the frame scripts its answer
-  const answer=lz?()=>{if(p.chess){chessAnswer();return}const pun=punish();if(pun){busy=true;lz.caught=true;eatTimer=setTimeout(()=>eat(pun.go,()=>caught(pun)),reduce.matches?0:crowned?PROMOTE+320:420);return}
+  const answer=lz?()=>{if(p.chess){chessAnswer();return}if(p.jam?.when(state)){jammed();return}const pun=punish();if(pun){busy=true;lz.caught=true;eatTimer=setTimeout(()=>eat(pun.go,()=>caught(pun)),reduce.matches?0:crowned?PROMOTE+320:420);return}
    // a move that loses the win is played on, as in How to chess (Marcos, 21 Dec: "2. Yea", to How to Red Queen playing on
    // after a losing move instead of stopping dead): the board goes back to lz.good, the last position the win could still
    // be forced from, once black has punished it (took) or three moves on show nothing
@@ -583,7 +696,11 @@ function attempt(from,to){
     miss(why,lz.good);return true};
    // a reacting lesson (07, the queen): black answers every move as it does in a puzzle, and the board is judged after
    if(p.react){const r=reply(state,p),go=r&&!r.none?r:null,after=()=>{if(!dead(go&&!go.quiet)){busy=false;advance()}};
-    if(go){busy=true;eatTimer=setTimeout(()=>eat(go,after),reduce.matches?0:crowned?PROMOTE+320:420)}else after();return}
+    // the crimson king's lessons: a stalemate is a draw, and a check is shown before he gets out of it (he always does,
+    // or it is mate; Marcos, 23 Dec: "crimson king cannot stay checked, he has to move")
+    if(stalemated(state,p)){miss({en:`Stalemate: he has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: no tiene jugada y no está en jaque. Tablas. ${BACK.es}`});return}
+    const chk=p.king&&go&&kingChecked(state,p)?checkShow(state)+(reduce.matches?0:200):0;
+    if(go){busy=true;eatTimer=setTimeout(()=>eat(go,after),reduce.matches?0:Math.max(chk,crowned?PROMOTE+320:420))}else after();return}
    // on a board where black stands, it still takes a piece of yours left where it wins something (lessons.js eats), and
    // the board judges what is left (Marcos, 21 Dec: "passive blacks that react only if they can eat")
    const ate=!frame().black&&eats(state,p);
@@ -599,7 +716,7 @@ function attempt(from,to){
    // a king hunt: a check is shown before black gets out of it; a stalemate is a draw, and the puzzle is lost
    const chk=p.king&&go&&kingChecked(state,p)?checkShow(state)+(reduce.matches?0:200):0;
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:chk||(wait?120:crowned?PROMOTE+320:330))}
-   else if(stalemated(state,p)){busy=false;render();evaText=tt('Stalemate · a draw','Ahogado · tablas');deadEnd()}
+   else if(stalemated(state,p)){render();drawn()}
    else if(wait){busy=false;render();deadEnd()}};
   const wait=!ready();
   // the blocks due at this move come up first, kicking what stands on them; then black answers
@@ -612,11 +729,13 @@ function attempt(from,to){
 // black's answer: the sentry slides onto the piece it takes, or, with nothing to take, to where it does the most harm.
 // Whatever is taken, by either side, is knocked off the board the way it was hit, tumbling out past the rail
 // (Marcos, 16 Dec, for the pawn; 17 Dec: "let's kick any piece out with a similar animation as with the pawn").
+// when black last threw a piece off: a miss lays the others down only once it has landed
+let thrownT=-1e9;
 function eat(r,then){
  const a=board.children[r.from],v=board.children[r.to],ms=reduce.matches?0:300;
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  for(const el of a.querySelectorAll('.figure,.shade')){el.style.setProperty('--mx',dx+'px');el.style.setProperty('--my',dy+'px');el.classList.add('going')}
- if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25)}
+ if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25);thrownT=performance.now()}
  snd.brush(ms/1000);snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1);
  // a quiet move is a threat: once it lands, its line to your piece lights up
  eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz&&!then)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
@@ -662,6 +781,9 @@ function deadEnd(){
  // then it stops there, the pieces lying, with Back and a red Retry (fail)
  eatTimer=setTimeout(()=>fail(),reduce.matches?0:700);
 }
+// a stalemate in a king hunt is a draw, and the puzzle is lost: it stops there as any lost one does. deadEnd never took it,
+// your pieces still having moves, and the board played on against a black that stood still
+function drawn(){busy=ending=true;evaText=tt('Stalemate · a draw','Ahogado · tablas');tally();snd.resign();log.end('stalemate');layDown();eatTimer=setTimeout(()=>fail(),reduce.matches?0:700)}
 function reload(frame=false){
  if(gest)cancelDrag(false);unfail();unflood();chessWon='';
  clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');
@@ -670,6 +792,7 @@ function reload(frame=false){
  const s=frame&&lz&&!lz.done&&lz.snap;
  if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set();lz.good=Math.min(lz.good,s.h)}
  else{state=p.start;count=0;took=gave=0;history=[];if(lz){lz.done=false;lz.good=0;enter(0)}}
+ if(lz)lz.caught=false;   // or the card would stay on its first words after a Retry
  selected=-1;crowned=false;taken='';ending=false;
  render();say();
  gather();
@@ -693,7 +816,7 @@ function gather(after=0){
  eatTimer=setTimeout(()=>{for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');busy=false;tally();settled()},after+1100+k*55);
 }
 function tap(i){
- if(busy||solved(state,p))return;
+ if(busy||solved(state,p)||giveUp())return;
  const t=state[i];
  if(t==='#'||t==='_')return;
  if(isBlack(t)){if(selected>=0&&moves(state,p,selected).includes(i)){snd.brush(.22);attempt(selected,i)}else{showThreat(i);if(lz){lz.looked.add(i);advance()}}return}
@@ -933,7 +1056,7 @@ function drop(g){
  else{selected=-1;render();settle(g,g.from,true);snd.back()}
 }
 board.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0||gest||busy||view!=='play')return;const c=e.target.closest('.cell');if(!c)return;
+ if(!e.isPrimary||e.button!==0||gest||busy||view!=='play')return;if(giveUp()){e.preventDefault();return}const c=e.target.closest('.cell');if(!c)return;
  e.preventDefault();setTouch(e.pointerType!=='mouse');if(movable(state[+c.dataset.i])&&!solved(state,p)){snd.pick();haptic(4)}gest={id:e.pointerId,from:+c.dataset.i,x:e.clientX,y:e.clientY,dragging:false,bounds:board.getBoundingClientRect()};
  board.setPointerCapture(e.pointerId);
 });
@@ -973,7 +1096,11 @@ const newChap=(q,was)=>q.chapter!=null&&(!was||was.chapter!==q.chapter);
 const PLAIN=new Set(['Kinder','School','University']),plain=q=>PLAIN.has(chapters[q.chapter]?.name);
 const at=puzzles.map((q,i)=>i&&puzzles[i-1].chapter===q.chapter?0:1).map((s,i,a)=>s?0:null);
 for(let i=0;i<puzzles.length;i++)if(at[i]==null)at[i]=at[i-1]+1;
-const newRow=(q,was,i=puzzles.indexOf(q))=>q.chapter!=null&&q.lesson==null&&(!was||newChap(q,was)||(plain(q)?at[i]%4===0:q.mix?!was.mix:was.theme!==q.theme||was.mix));
+// every set in rows of four, counted from its first puzzle (Marcos, 22 Dec: "on grandmaster or any set have them always in
+// rows of four"): a theme no longer breaks a row; its name stands over the row it starts in, when it is not the name the
+// row above stood under
+const newRow=(q,was,i=puzzles.indexOf(q))=>q.chapter!=null&&q.lesson==null&&(!was||newChap(q,was)||at[i]%4===0);
+const rowName=q=>q.mix?'Mix':q.name,prevRow=i=>{const k=i-4;return k>=0&&puzzles[k].chapter===puzzles[i].chapter&&puzzles[k].lesson==null?puzzles[k]:null};
 // how far the box goes (Marcos, 19 Dec: "Puzzles don't show all at the same time, it shows the unlocked ones and at the
 // bottom the next set to be unlocked"): every puzzle open, then the rest of the row the first shut one stands in. The
 // labs show the same cut and still open what is shut
@@ -981,33 +1108,77 @@ function reach(){
  const n=shown(),k=puzzles.slice(0,n).findIndex((_,i)=>locked(i)&&!saved.best[sk(i)]);if(k<0)return n;
  let e=k+1;while(e<n&&!newRow(puzzles[e],puzzles[e-1],e))e++;return e;
 }
+// eva04's trial (Marcos, 23 Dec: "can we try starting with a single puzzle diagram that opens into our 3d board"): main
+// opens on one diagram, the puzzle in hand, alone on the screen, where its 3D board will stand and a little smaller; a
+// tap and it is the board. The sets are under it, a scroll away. The lab's page asks for it (RQ_COVER)
+const cover=window.RQ_COVER?Object.assign(document.createElement('div'),{className:'cover'}):null;
+// every diagram wears the paper book's pieces, in the colours its dots had (figurines.js paper); the pawn to be crowned
+// keeps her gold rim (Marcos, 23 Dec: "instead of dots using paper pieces, keep the dot colors"; then, with both side by
+// side: "Paper diagram")
+const pc=t=>/[a-z*@]/i.test(t)?` data-p="${t==='*'?'h':t==='@'?'wq':(t===t.toUpperCase()?'w':'b')+t.toLowerCase()}"`:'';
+{const st=document.createElement('style'),rule=(q,k,...c)=>`.mini-grid i[data-p="${q}"]::after{background-image:${paper(k,...c)}}`;
+ st.textContent=[...'prbnqk'].map(k=>rule('w'+k,k,'#f3dfae','#6d4b28','#6d4b28')+rule('b'+k,k,'#2b2420','#f3dab2','#f3dab2',.35)).join('')+rule('h','p','#f3dfae','#6d4b28','#c08a24')+`@media(prefers-color-scheme:dark){${rule('h','p','#f3dfae','#6d4b28','#e2b04a')}}`;   // --gold, by day and by night
+ document.head.append(st)}
+if(cover)$('home').prepend(cover);
+function coverIn(){
+ if(!cover)return;const c=chapters[puzzles[index].chapter];
+ cover.innerHTML=`<h2 data-t="${c.name}">${t(c.name)}</h2>${tileFor(puzzles[index],index)}<button class="cov-all" type="button">${tt('All puzzles','Todos los problemas')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>`;
+ coverAt();
+}
+// where the board stands, read off the board's own page, laid out unseen for a moment
+function coverAt(){
+ const home=$('home'),play=$('play'),was=play.hidden;if(!cover||home.hidden||home.classList.contains('marks'))return;
+ play.style.visibility='hidden';play.hidden=false;const A=shell.getBoundingClientRect(),h=home.getBoundingClientRect(),b=$('bar').getBoundingClientRect();
+ play.hidden=was;play.style.visibility='';if(!A.width)return;
+ const w=A.width*.86,set=(k,v)=>cover.style.setProperty(k,v.toFixed(1)+'px');
+ set('--cw',w);set('--cy',A.top+A.height/2-h.top-w/.8263/2);set('--ch',h.height);set('--cb',h.bottom-b.top);
+}
+// the finger off a tile: the size it left it at is kept, for the flight to start from (fly, tall.js)
+function unpress(el,ev){for(const t of el.querySelectorAll('.tile.press')){const m=t.querySelector('.mini');
+ window.__rqPress={s:m&&ev==='pointerup'?+getComputedStyle(m).scale||1:1,t:performance.now()};t.classList.remove('press')}}
+if(cover){
+ cover.addEventListener('click',e=>{
+  if(e.target.closest('.cov-all')){snd.key('open');$('home').scrollTo({top:cover.offsetHeight,behavior:reduce.matches?'auto':'smooth'});return}
+  if(!e.target.closest('.tile')||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;fromBm=false;fromCover=true;fly(false,index)});
+ cover.addEventListener('pointerdown',e=>e.target.closest('.tile')?.classList.add('press'));
+ for(const ev of ['pointerup','pointercancel','pointerleave'])cover.addEventListener(ev,()=>unpress(cover,ev));
+ addEventListener('resize',coverAt);addEventListener('rq-lang',coverIn);
+}
 function shelf(){
  // bookmarked puzzles keep a shelf of their own at the top of the box (Marcos, 19 Dec: "bookmarked puzzles go into the
  // puzzle box"), the same tiles, carried there by their own copies
  const marks=Object.keys(saved.marks).filter(k=>saved.marks[k]).map(ix).filter(i=>i<shown()).sort((a,b)=>a-b);
  const upTo=reach();
- // the foot of the box, where it opens (Marcos, 21 Dec: "The bottom most is red chess, then puzzle box, and above that one
- // the latest unlocked set"): the sets, the latest last, then the bookmarks' shelf, then Red Chess
- const shelfOf=marks.length?`<div class="chap bm"><b data-t="Bookmarks">${t('Bookmarks')}</b><i></i></div>`+marks.map(i=>tileFor(puzzles[i],i,true)).join(''):'';
- $('box').innerHTML=puzzles.slice(0,upTo).map((q,i)=>{
+ // the sets, always in their own order, the how-tos on top (Marcos, 22 Dec: "How to have to be on top, don't change the
+ // order we had"); then the bookmarked, seen on their own page (pageOf)
+ const shelfOf=marks.map(i=>tileFor(puzzles[i],i,true)).join('');
+ const html=new Map();puzzles.slice(0,upTo).forEach((q,i)=>{
   const was=puzzles[i-1],c=chapters[q.chapter],shut=newChap(q,was)&&shutOf(q.chapter);
   // each set is its header and, under it, a section that folds away (sect), its tiles inside
-  const ch=newChap(q,was)?(i?'</div></div>':'')+`<div class="chap${c.lessons?' how':''}${shut?' shut':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i>`
+  const ch=newChap(q,was)?`<div class="chap${c.lessons?' how':''}${shut?' shut':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i>`
    +`<button class="fold" type="button" data-fold="${q.chapter}" aria-expanded="${!shut}" aria-label="${t(c.name)}"><span class="fp">${figurine('p')}</span><span class="fq">${figurine('q')}</span></button></div>`
    +`<div class="sect${shut?' closed shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
-  const th=newRow(q,was,i)&&!plain(q)?`<div class="th" data-t="${q.mix?'Mix':q.name}">${q.mix?t('Mix'):t(q.name)}</div>`:'';
-  return ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():'')}).join('')+(upTo?'</div></div>':'')+shelfOf+duelTile();
+  const th=newRow(q,was,i)&&!plain(q)&&rowName(prevRow(i)||{})!==rowName(q)?`<div class="th" data-t="${rowName(q)}">${t(rowName(q))}</div>`:'';
+  html.set(q.chapter,(html.get(q.chapter)||'')+ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():''))});
+ coverIn();$('box').innerHTML=[...html.keys()].sort((a,b)=>a-b).map(c=>html.get(c)+'</div></div>').join('')+shelfOf;marksLine();
 }
-// the sets above the one being worked through sit folded under their headers (Marcos, 21 Dec: "By default unless the
-// player opens it let's have the sets above the current one minimized ... a dropdown button, but instead of arrow it has
-// a pawn when closed and a queen (paper book pieces) when open"), all but the set of the puzzle last played (Marcos: "Only
-// exception is if I'm currently played an puzzle from an specific set, then app starts with that one line focused and
-// trying to be at the bottom most row visually"). The set worked through is the one holding the first puzzle not yet
-// solved. Each set takes its state the first time the box shows it and keeps it, or the player's, for the session, so
-// the box never folds under a flight home
-const folds=new Map();
-const frontier=()=>{const n=reach();for(let i=0;i<n;i++)if(!saved.best[sk(i)])return puzzles[i].chapter;return puzzles[n-1]?.chapter??0};
-function shutOf(ch){if(!folds.has(ch))folds.set(ch,ch<frontier()&&ch!==puzzles[index]?.chapter);return folds.get(ch)}
+// The most recent set is the one played last, a two-player lesson counting for the set it is in. Coming home it is set
+// anew (arrive): open, in its own place (land brings it into view), the others folded under their headers (Marcos, 22 Dec: "Have only one set
+// open, opening one closes one"), a pawn on a folded one's key and a queen on the open one's. In between, the player's own
+// folding stands
+const folds=new Map();let newest=null;
+const shutOf=ch=>folds.get(ch)??ch!==newest;
+function arrive(){
+ const ch=saved.duelLast?DS:puzzles[index].chapter,same=ch===newest&&!shutOf(ch)&&![...folds].some(([c,shut])=>c!==ch&&!shut);
+ newest=ch;folds.clear();return !same}
+// where main stands on coming home: at its very top, title and how-tos in view, as long as the open set's first boards
+// show there; a set too far down for that has its header at the top of the screen, as when it is opened by hand
+function land(){
+ const home=$('home');home.scrollTop=0;if(cover)return;const s=$('box').querySelector('.sect:not(.closed)'),tile=s?.querySelector('.tile');if(!tile?.offsetParent)return;
+ const h=home.getBoundingClientRect();if(tile.getBoundingClientRect().bottom>h.bottom-120)home.scrollTop=s.previousElementSibling.getBoundingClientRect().top-h.top-8}
+// the two-player board put away (tall.js): main again, at its top, whichever page it was opened from (Marcos, 22 Dec:
+// "When closing the red queen board it goes back to main")
+document.addEventListener('rq-home',()=>{if(arrive())shelf();pageOf(null);land()});
 // a tap on the pawn opens the set, on the queen folds it, the piece turning into the other (Marcos, 21 Dec: "Cascade fold
 // the puzzles and fade the one behind with a bit of shrinking as it happens. Inverse the opening of a set"). Folding, the
 // rows go up one after another, from the top down, each sliding behind the row over it as it fades and shrinks a little,
@@ -1046,49 +1217,94 @@ function foldSet(s,shut){
  }else if(!shut)s.classList.remove('closed','shut');
  s._t=setTimeout(()=>{if(shut)s.classList.add('closed','shut');for(const a of s._an)a.cancel();s._an=[];s.classList.remove('moving');
   for(const el of s.querySelector('.sect-in').children){el.style.zIndex='';el.style.transformOrigin=''}},T?T+20:0);
+ return T;
+}
+// the set opened comes to the top of the box, carried there over the fold (Marcos, 22 Dec: "be careful how you anchor
+// the view so it doesn't junk the user viewpoint the opening of a set makes the header being open go to the top of the
+// screen (measure the minimizing of the other off screen set so it doesn't pull the view)"): every frame its header is
+// measured where it stands, a set folding above it having pulled it up, and the scroll puts it where the ease says, from
+// where it was on screen to the top; a touch on the box lets go
+// While sets fold the box is shorter than it will be, and at its foot the scroll would run out and snap: a spacer holds
+// the room they give back until the end, and the header goes only as high as the box, once settled, lets it stay
+let anchorRun=0;
+function anchorTo(hd,T,closing,opening){
+ const home=$('home'),box=$('box'),run=++anchorRun,h0=home.getBoundingClientRect().top,y0=hd.getBoundingClientRect().top-h0,t0=performance.now(),dur=Math.max(420,T);
+ const hdDoc=y0+home.scrollTop,above=closing.filter(o=>o.compareDocumentPosition(hd)&Node.DOCUMENT_POSITION_FOLLOWING).reduce((a,o)=>a+o.offsetHeight,0);
+ const gone=closing.reduce((a,o)=>a+o.offsetHeight,0),grow=opening.querySelector('.sect-in').scrollHeight-opening.offsetHeight;
+ const endMax=home.scrollHeight-gone+grow-home.clientHeight,endDoc=hdDoc-above,y1=endDoc-Math.max(0,Math.min(endDoc-8,endMax));
+ const pad=parseFloat(getComputedStyle(box).paddingBottom);box.style.paddingBottom=pad+gone+'px';
+ const E=bez(.45,0,.2,1),stop=()=>{anchorRun++;home.removeEventListener('touchstart',stop);home.removeEventListener('wheel',stop);box.style.paddingBottom=''};
+ home.addEventListener('touchstart',stop,{passive:true});home.addEventListener('wheel',stop,{passive:true});
+ const step=now=>{if(run!==anchorRun)return;const p=reduce.matches?1:Math.min(1,(now-t0)/dur);
+  const cur=hd.getBoundingClientRect().top-home.getBoundingClientRect().top,want=y0+(y1-y0)*E(p);home.scrollTop+=cur-want;
+  if(p<1)requestAnimationFrame(step);else stop()};
+ requestAnimationFrame(step);
 }
 $('box').addEventListener('click',e=>{
  const b=e.target.closest('.fold');if(!b)return;const ch=+b.dataset.fold,s=$('box').querySelector(`.sect[data-ch="${ch}"]`);if(!s)return;
- const shut=!s.classList.contains('closed');folds.set(ch,shut);
+ const shut=!s.classList.contains('closed')&&!folds.get(ch);folds.set(ch,shut);
  b.closest('.chap').classList.toggle('shut',shut);b.setAttribute('aria-expanded',String(!shut));
- snd.key(shut?'close':'open');haptic(8);foldSet(s,shut);
+ snd.key(shut?'close':'open',ch);haptic(8);const closing=[];
+ // only a set that is open folds: one never touched since coming home has no word of its own in folds, and asked there it
+ // was taken for open, so the first tap threw every folded set open for a frame (Marcos, 22 Dec: "the first time I do this,
+ // it janks the scroll")
+ if(!shut)for(const o of $('box').querySelectorAll('.sect[data-ch]'))if(o!==s&&!shutOf(+o.dataset.ch))closing.push(o);
+ let T=foldSet(s,shut);
+ if(!shut){
+  // the one open before folds, quietly
+  for(const o of closing){const c2=+o.dataset.ch;
+   folds.set(c2,true);const h2=$('box').querySelector(`.fold[data-fold="${c2}"]`);h2?.closest('.chap').classList.add('shut');h2?.setAttribute('aria-expanded','false');T=Math.max(T,foldSet(o,true))}
+  anchorTo(b.closest('.chap'),T,closing,s);
+ }
 });
 // under the cut, the tall tray for two players (Marcos, 19 Dec: "then a line cut and then an 8x4 board as puzzle icon
 // (that means horizontal)"): its tile is the tray seen from above lying on its side, white's ranks on the left, the
 // same dots as a puzzle's tile; a tap flies it out into the game (tall.js)
 const TALL='rnqb'+'pppp'+'....'.repeat(5)+'PPPP'+'RNQB';
-const wide=b=>{const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=b[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"></i>`)}return cells};
+const wide=b=>{const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=b[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"${pc(t)}></i>`)}return cells};
 // the Red Chess lessons' tiles: each its own position on the tray lying on its side, numbered in How to Red Queen; a tap
 // flies it into tall.js, which reads its number off the tile
 function duelLessonTiles(){
  const n0=lessons.filter(q=>q.set===DS).length,of=String(n0+D).padStart(2,'0');
- return duels.map((d,k)=>{const n=String(n0+k+1).padStart(2,'0'),st=saved.stars3[d.key]||0;
-  return `<button class="tile dl-tile" type="button" data-dl="${k}" data-n="${n}" data-of="${of}" aria-label="${t('Lesson')} ${n} · ${t(d.name)}"><span class="mini wide"><span class="mini-grid">${wide(d.start).join('')}</span></span><b>${n}<small class="${saved.best[d.key]?'done':''}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`}).join('');
+ return duels.map((d,k)=>{const n=String(n0+k+1).padStart(2,'0'),ok=saved.best[d.key];
+  return `<button class="tile dl-tile" type="button" data-dl="${k}" data-n="${n}" data-of="${of}" aria-label="${t('Lesson')} ${n} · ${t(d.name)}"><span class="mini wide"><span class="mini-grid">${wide(d.start).join('')}</span></span><b>${n}<small class="${ok?'done':''}">${ok?TICK:'—'}</small></b></button>`}).join('');
 }
-// a Red Chess lesson learnt (tall.js) is kept by its key, and its tile's stars change in place
+// a Red Chess lesson learnt (tall.js) is kept by its key, and its tile gets its tick in place
 document.addEventListener('rq-learnt',e=>{const k=e.detail;saved.best[k]=100;saved.stars3[k]=3;keep();
- const s=$('box').querySelector(`.tile[data-dl="${duels.findIndex(d=>d.key===k)}"] small`);if(s){s.textContent='★★★';s.classList.add('done')}});
+ const s=$('box').querySelector(`.tile[data-dl="${duels.findIndex(d=>d.key===k)}"] small`);if(s){s.innerHTML=TICK;s.classList.add('done')}});
 // after the last of them, puzzle 001, out of its tile as from the box
-document.addEventListener('rq-first',()=>{if(view==='home')fly(false,L)});
-// Next on the set's last 4×5 lesson: the board home to its tile, then the first Red Chess lesson out of its own
-function toDuel(){
- fly(true,index);
- const go=()=>{if(rs.classList.contains('flying')||view!=='home'){requestAnimationFrame(go);return}
-  const t=$('box').querySelector('.tile[data-dl="0"]');if(t){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}))}};
- requestAnimationFrame(go);
+document.addEventListener('rq-first',()=>{if(view==='home')titleFromHome(L)});
+const duelLesson=()=>{saved.duelLast=true;keep()};
+// Next on the set's last 4×5 lesson: the full board comes in from the right already upright, as the next puzzle's does, no
+// trip home and no turn (Marcos, 23 Dec: "don't turn the big board, just have it come in from the right already in place
+// like a puzzle board"). It covers this page first; once it stands, the box is laid under it, where closing it goes back
+// to (tall.js, rq-duel-in). off puts this page's own board, still off to the left, back in its place
+function toDuel(off){
+ const tile=$('box').querySelector('.tile[data-dl="0"]');duelLesson();undock();
+ document.dispatchEvent(new CustomEvent('rq-duel-in',{detail:{tile,under(){
+  const home=$('home');hideResult();unflood();$('play').hidden=true;home.hidden=false;view='home';off();busy=false;
+  if(arrive())shelf();pageOf(null);land();const top=document.querySelector('.top');top.style.transition='none';top.style.translate=`0 ${-home.scrollTop}px`;tally();
+ }}}));
 }
-function duelTile(){
- const cells=wide(TALL);
- // its name as big as a set's, beside the line (Marcos, 20 Dec: "have a bigger title like the sets next to the line break
- // for the game. It won't say two players, just red chess"); the board in the middle of its row and, at its right, the
- // book of its rules and openings (rulebook.js)
- return `<div class="chap duel-h"><b>Red Chess</b><i></i></div><button class="tile duel-tile" type="button" data-duel aria-label="Red Chess"><span class="mini wide"><span class="mini-grid">${cells.join('')}</span></span></button><button class="tile book-tile" type="button" data-book aria-label="${t('Rules and openings')}"><div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div></button>`;
+// The board and the book left the box's foot (Marcos, 22 Dec): the board is behind its key in the footer (tall.js), the
+// book lies over the settings, under their title and its line (Marcos, 22 Dec: "Settings --- Rulebook"; rulebook.js)
+document.querySelector('.hq').innerHTML=tabIcon('box');$('tabBox').innerHTML=tabIcon('box');$('tabMarks').innerHTML=tabIcon('marks');$('tabBoard').innerHTML=tabIcon('board');$('tabSet').innerHTML=tabIcon('set');
+document.querySelector('.hm .hk').innerHTML=tabIcon('marks');document.querySelector('#settings .hk').innerHTML=tabIcon('set');
+$('bookKey').innerHTML=`<div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div>`;
+// the bookmarked puzzles are a page of their own, the Puzzle Box (Marcos, 22 Dec: "Not bookmarks it's called Puzzle Box"), the box with only them in it (style.css, #home.marks): a flight home
+// lands on the page its tile is on (menu.js turns to it, at once)
+const pageOf=tile=>document.dispatchEvent(new CustomEvent('rq-page',{detail:tile?.classList.contains('bm')?'marks':'box'}));
+function marksLine(){
+ const n=Object.keys(saved.marks).filter(k=>saved.marks[k]&&ix(k)<shown()).length;
+ const h=document.querySelector('.hm h1');h.style.setProperty('--n',Math.max(9,h.textContent.length));   // a long name is set smaller, on its one line
+ $('marksCount').textContent=!n?tt('Hold a puzzle and it is kept here.','Mantené presionado un problema y queda guardado acá.')
+  :tt(`${n} puzzle${n>1?'s':''} kept`,`${n} problema${n>1?'s guardados':' guardado'}`);
 }
 function tileFor(q,i,bm=false){{
-  const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
+  const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(q.rise.some(r=>r[0]===j&&r[1]<=1)?' due':'')+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"${pc(t)}></i>`).join('');
   const b=saved.best[sk(i)],st=saved.stars3[sk(i)]||0;
   const lk=locked(i)&&!b;
-  return `<button class="tile${i===index?' current':''}${lk?' locked':''}${saved.marks[sk(i)]?' marked':''}${bm?' bm':''}" type="button" data-l="${i}"><span class="mini${(i<L?q.crown:i-L<CROWN_HINT)&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${lk?'locked':st?st+' stars':'not solved'}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
+  return `<button class="tile${i===index?' current':''}${lk?' locked':''}${saved.marks[sk(i)]?' marked':''}${bm?' bm':''}" type="button" data-l="${i}"><span class="mini${(i<L?q.crown:i-L<CROWN_HINT)&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${lk?'locked':i<L?b?'learnt':'not learnt':st?st+' stars':'not solved'}">${i<L?b?TICK:'—':st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
 }}
 function show(v){
  const from=$(view),to=$(v);if(v===view)return;
@@ -1138,20 +1354,26 @@ const under=(w,z)=>{const d=w*Math.sqrt(1-z*z);return t=>1-Math.exp(-z*w*t)*(Mat
 const crit=w=>t=>1-(1+w*t)*Math.exp(-w*t);
 const sstep=(a,b,t)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
 const OUT={move:under(14,.7),tip:under(12,.62),end:.8},HOME={pop:.13,move:crit(13),tip:crit(12),end:.79};
+// the box scrolled just enough for a tile to stand clear of the header and the bar
+function seat(tile){
+ const home=$('home');if(!tile||cover)return;const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
+ if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top;
+}
 function fly(toHome,i){
  snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
- if(reduce.matches||busy&&!toHome){if(toHome){shelf();show('home')}else{if(i!==index)open(i);show('play')}return}
+ if(reduce.matches||busy&&!toHome){if(toHome){arrive();shelf();show('home');land();if(cover)setTimeout(()=>{coverAt();land()},reduce.matches?0:200)}else{open(i);show('play')}return}
  clearTimeout(eatTimer);for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');
- if(toHome)shelf();
+ if(toHome){arrive();shelf()}
  home.hidden=false;play.hidden=false;home.classList.remove('out');play.classList.remove('out');
- const tile=(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile?.querySelector('.mini');
+ if(toHome)coverAt();
+ const tile=(cover&&!fromBm&&(toHome||fromCover)&&cover.querySelector('.tile'))||(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile?.querySelector('.mini');
  // no tile to fly from or to (the box drawn again under a flight already on its way, a tap on it mid-flight): the page
  // just changes, as with reduced motion
- if(!tile){if(toHome)show('home');else{if(i!==index)open(i);show('play')}return}
- if(toHome){const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
-  if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top}
+ fromCover=false;
+ if(!tile){if(toHome)show('home');else{open(i);show('play')}return}
+ if(toHome){pageOf(tile);if(!tile.classList.contains('bm'))land();seat(tile)}
  // out of its tile a puzzle always starts from its beginning: nothing of a game left half way, or won, is kept (Marcos,
  // 17 Dec: "if user completes a puzzle and goes to main it stays red, it should go back to the beginning. Don't save mid
  // states")
@@ -1159,18 +1381,23 @@ function fly(toHome,i){
  // a won board takes its red home with it, fading as it flies, so it lands as the tile it is (style.css, .flood.leave)
  if(toHome){$('flood').classList.add('leave');if($('bar').classList.contains('open'))hideResult()}
  busy=true;tile.classList.add('hold');
- shell.style.transition='none';mini.style.transition='none';
- const A=shell.getBoundingClientRect(),B=mini.getBoundingClientRect(),sc=Math.min(B.width/A.width,B.height/A.height);
- const dx=B.left+B.width/2-A.left-A.width/2,dy=B.top+B.height/2-A.top-A.height/2;
+ // a tile still pressed goes on from the size it is at, and its gold ring fades out: neither jumps (Marcos, 23 Dec:
+ // "There's a flicker on the diagram when I tap the puzzle")
+ const h=window.__rqPress,p0=!toHome&&h&&performance.now()-h.t<1500?h.s:1;
+ shell.style.transition='none';mini.style.transition='outline-color .15s';
+ const A=shell.getBoundingClientRect(),B=mini.getBoundingClientRect(),sc=Math.min(B.width/A.width/.9953,B.height/A.height);
+ const dx=B.left+B.width/2-A.left-A.width/2;
  // the 3D board tips only once it stands in 3D; before that the flat render flies as it did
  const tips=document.documentElement.classList.contains('relit');
  const S=toHome?HOME:OUT,T=S.end*1000;
  // where the board is at a time t (s) since the flight began: how far along its way (0 at its place, 1 in its tile), its
- // tip, its pop, and the two boards' share of the picture
+ // tip, its pop, and the two boards' share of the picture: the drawing stays whole under the board until the board covers
+ // it, and is whole again before the board goes. Fading one out as the other came in, both were half gone midway and the
+ // paper showed through, the board washed out for a blink
  const at=t=>{
   if(toHome){const u=Math.max(0,t-S.pop),m=S.move(u),pop=.035*Math.sin(Math.PI*Math.min(1,t/(S.pop*2)))*(1-sstep(0,S.pop*2,u));
-   return{p:m,tip:S.tip(u),k:1+pop,op:1-sstep(T/1000-.34,T/1000-.04,t),mop:sstep(T/1000-.4,T/1000-.1,t)}}
-  const m=S.move(t);return{p:1-m,tip:1-S.tip(t),k:1,op:sstep(0,.28,t),mop:1-sstep(0,.28,t)};
+   return{p:m,tip:S.tip(u),k:1+pop,op:1-sstep(T/1000-.34,T/1000-.04,t),mop:sstep(T/1000-.46,T/1000-.34,t)}}
+  const m=S.move(t);return{p:1-m,tip:1-S.tip(t),k:1-(1-p0)*(1-sstep(0,.25,t)),op:sstep(0,.28,t),mop:1-sstep(.28,.36,t)};
  };
  // the drawing and the board are one thing in flight (Marcos, 17 Dec: "the board and the drawing has to match in motion
  // and proportions so it feels like a natural transition"): the tile's drawing rides on the board, the same width, and
@@ -1186,9 +1413,12 @@ function fly(toHome,i){
  // the shell is cut round the tray as played, so the point it turns about sits above the shell's middle by half the
  // foot less the rim, seen at the played angle (OFF); the tray is .9953 of the shell's width, and so is the drawing
  const OFF=(FOOT-UP)/2*Math.cos(E);
+ // and in the tile the drawing lies exactly at its own place, the board over it (LOW), so nothing snaps as it lands: a
+ // pixel in the box, but four on a diagram as big as the board
+ const LOW=OFF*A.width*sc*.9953/TW,dy=B.top+B.height/2-A.top-A.height/2+LOW;
  const put=t=>{const f=at(t),s=(1+(sc-1)*f.p)*f.k,a=E+(tips?f.tip:0)*(Math.PI/2-E),u=A.width*s*.9953/TW,m=u*TW/Bw;
   shell.style.translate=`${dx*f.p}px ${dy*f.p}px`;shell.style.scale=s;
-  mini.style.translate=`${-dx*(1-f.p)}px ${-dy*(1-f.p)-(OFF+UP*Math.cos(a))*u}px`;mini.style.scale=`${m} ${m*Math.sin(a)}`;
+  mini.style.translate=`${-dx*(1-f.p)}px ${-dy*(1-f.p)+LOW-(OFF+UP*Math.cos(a))*u}px`;mini.style.scale=`${m} ${m*Math.sin(a)}`;
   {const k=Math.cos(a)*u/(m*Math.sin(a));mini.style.setProperty('--face',`${((UP+FOOT-.035)*k).toFixed(2)}px`);mini.style.setProperty('--well',`${(UP*k).toFixed(2)}px`)}
   const o=window.__rqFlyOp;shell.style.opacity=o?o[0]:f.op;mini.style.opacity=o?o[1]:f.mop;shell.style.setProperty('--tip',tips?f.tip:0)};   // __rqFlyOp: a test's fixed share
  let t0=null;
@@ -1214,18 +1444,18 @@ function fly(toHome,i){
 }
 // a tile pressed gives under the finger and springs back when let go (Marcos, 17 Dec: "a springy tap interaction")
 $('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(t)t.classList.add('press')});
-for(const ev of ['pointerup','pointercancel','pointerleave'])$('box').addEventListener(ev,e=>{for(const t of $('box').querySelectorAll('.tile.press'))t.classList.remove('press')});
+for(const ev of ['pointerup','pointercancel','pointerleave'])$('box').addEventListener(ev,()=>unpress($('box'),ev));
 $('box').addEventListener('scroll',()=>{for(const t of $('box').querySelectorAll('.tile.press'))t.classList.remove('press')},{passive:true});
 // a long press on a tile bookmarks it, or takes the bookmark off (Marcos, 19 Dec: "Long pressing puzzles on main
 // bookmarks then and remove bookmark"): the ribbon drops or lifts, and the shelf at the top gains or gives up the tile
 // with the pressed one held where it is (zero jerks)
-let fromBm=false,holdT=0,held=false,hx=0,hy=0;
+let fromBm=false,fromCover=false,holdT=0,held=false,hx=0,hy=0;
 function setMark(i,on){
  if(on)saved.marks[sk(i)]=true;else delete saved.marks[sk(i)];keep();
  if(i===index){$('mark').setAttribute('aria-pressed',on);$('mark').classList.remove('pop');void $('mark').offsetWidth;$('mark').classList.add('pop')}
 }
 let tucking=null;const untuck=()=>{clearTimeout(holdT);if(tucking){for(const x of $('box').querySelectorAll(`.tile[data-l="${tucking}"]`))x.classList.remove('tuck');tucking=null}};
-$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-duel')||t.hasAttribute('data-dl')||t.hasAttribute('data-book'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
+$('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||t.classList.contains('locked')&&!lab()||t.hasAttribute('data-dl'))return;held=false;hx=e.clientX;hy=e.clientY;untuck();
  // a kept one starts to tuck its ribbon in as the press begins
  if(saved.marks[sk(+t.dataset.l)]){tucking=t.dataset.l;t.classList.add('tuck')}
  holdT=setTimeout(()=>{
@@ -1233,8 +1463,11 @@ $('box').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if
   held=true;const i=+t.dataset.l,on=!saved.marks[sk(i)],home=$('home'),y0=t.getBoundingClientRect().top,bm=t.classList.contains('bm');
   setMark(i,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off');t.classList.remove('press');
   for(const x of $('box').querySelectorAll(`.tile[data-l="${i}"]`)){if(!on){x.classList.add('swoosh');setTimeout(()=>x.classList.remove('swoosh'),260)}x.classList.toggle('marked',on)}
-  // the shelf changes once the ribbon has moved, the pressed tile held at its place on the screen
-  setTimeout(()=>{shelf();const n=$('box').querySelector(`.tile${bm&&on?'.bm':':not(.bm)'}[data-l="${i}"]`);if(n){home.scrollTop+=n.getBoundingClientRect().top-y0;n.classList.add('mark-tick')}},on?380:220);
+  // the shelf changes once the ribbon has moved, the pressed tile held at its place on the screen; on the bookmarks' page
+  // it goes, and the ones after it move up into their new places
+  setTimeout(()=>{const at0=new Map(bm?[...$('box').querySelectorAll('.tile.bm')].map(x=>[x.dataset.l,x.getBoundingClientRect()]):[]);shelf();
+   if(bm&&!reduce.matches)for(const x of $('box').querySelectorAll('.tile.bm')){const a=at0.get(x.dataset.l),b=x.getBoundingClientRect();if(a&&(Math.abs(a.left-b.left)>1||Math.abs(a.top-b.top)>1))x.animate([{translate:`${a.left-b.left}px ${a.top-b.top}px`},{translate:'0 0'}],{duration:420,easing:'cubic-bezier(.3,1.25,.5,1)'})}
+   const n=$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`);if(n?.offsetParent&&!bm){home.scrollTop+=n.getBoundingClientRect().top-y0;n.classList.add('mark-tick')}},on?380:220);
  },480)});
 $('box').addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-hx,e.clientY-hy)>8)untuck()},{passive:true});
 for(const ev of ['pointerup','pointercancel'])$('box').addEventListener(ev,untuck);
@@ -1242,13 +1475,12 @@ $('box').addEventListener('scroll',untuck,{passive:true});
 $('box').addEventListener('contextmenu',e=>{if(e.target.closest('.tile'))e.preventDefault()});
 $('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;
  if(held){held=false;return}
- if(t.hasAttribute('data-duel')||t.hasAttribute('data-dl')){snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
- if(t.hasAttribute('data-book')){document.dispatchEvent(new CustomEvent('rq-book',{detail:t}));return}
+ if(t.hasAttribute('data-dl')){duelLesson();snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}));return}
  fromBm=t.classList.contains('bm');
  // a locked one shakes no, a small wobble on a spring, and stays shut
  if(t.classList.contains('locked')&&!lab()){t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');haptic([8,60,8]);snd.key('nope');return}
  fly(false,+t.dataset.l)});
-$('homeKey').onclick=()=>{if(rs.classList.contains('flying'))return;if(view==='home')fly(false,index);else fly(true,index)};
+$('homeKey').onclick=()=>{if(rs.classList.contains('flying'))return;if(titled){titleHome();return}if(view==='home')fly(false,index);else fly(true,index)};
 // reset (Marcos, 17 Dec): always a slide to confirm ("Reset requires slide always, even when going back to the menu");
 // at the start, where there is nothing to reset, the slide goes back a puzzle (the menu from the first). A keyboard press, or Repeat on the win card, acts straight away.
 function atStart(){return !history.length&&!count&&!ending}
@@ -1310,33 +1542,41 @@ $('reset').onclick=e=>{if(view==='play'&&failTo>=0){snd.key('close');reload();re
  key.addEventListener('pointerup',up);key.addEventListener('pointercancel',up);
  window.resetGlyph=()=>slide.classList.toggle('start',atStart()&&view==='play');
 }
-// Eva (Marcos, 17 Dec: "shows me the next step in the puzzle from the current one"): the first move of your best line
+// Cheat, eva01's own key (Marcos, 22 Dec: "this button only exists on eva01. Lets change its name to cheat"; it was Eva
+// until then; 17 Dec: "shows me the next step in the puzzle from the current one"): the first move of your best line
 // from here (the most material, then the fewest moves), worked out off the page's thread and shown on the board.
 let evaWorker=null,evaText='',evaTimer;
 // black answers at once: it plays as a chess player (black.js), with no solved table to build first (Marcos, 19 Dec)
 const ready=()=>true;
 function whenReady(fn){fn()}
 function defend(){}
+// the puzzle's stored answer, trusted only while it wins against black as it plays: an old one walked puzzle 4 into losing
+// its pawn (Marcos, 22 Dec: "Puzzle 4 is broken. Even your quick Eva button can't solve it")
+let lineOf=null,lineWins=false;
 function onLine(at){
  if(!p.line)return null;let b=p.start;
+ if(lineOf!==p){lineOf=p;let e=b;lineWins=p.line.every(([f,to],k)=>{if(solved(e,p)||!moves(e,p,f).includes(to))return false;e=turn(e,f,to,p,k+1);return true})&&solved(e,p)}
+ if(!lineWins)return null;
  for(let k=0;k<p.line.length;k++){if(b===at&&k===count)return {move:p.line[k],left:p.line.length-k};b=turn(b,p.line[k][0],p.line[k][1],p,k+1)}
  return null;
 }
 $('eva').onclick=async()=>{
  if(view!=='play'||busy||ending||lz||solved(state,p)||$('eva').classList.contains('busy'))return;snd.eva();
- const at=state,puzzle=index;$('eva').classList.add('busy');evaText=t('Eva is looking…');tally();
+ const at=state,puzzle=index;$('eva').classList.add('busy');evaText=t('Looking…');tally();
  // on the puzzle's own best line the answer is already known: no waiting
  const known=onLine(at);
+ const here=()=>import('./solve.js').then(({material})=>{const r=material(at,{...p,count0:count},900000);return r&&r.path.length?{move:r.path[0],left:r.moves}:{move:null}});
  const answer=known||await new Promise(res=>{
-  try{evaWorker??=new Worker(new URL('./hint-worker.js',import.meta.url),{type:'module'});evaWorker.onmessage=m=>res(m.data);evaWorker.onerror=()=>res(null);evaWorker.postMessage({start:at,p:{...p,count0:count},table:null})}
-  catch{import('./solve.js').then(({material})=>{const r=material(at,{...p,count0:count},900000);res(r&&r.path.length?{move:r.path[0],left:r.moves}:{move:null})})}
+  try{evaWorker??=new Worker(new URL('./hint-worker.js',import.meta.url),{type:'module'});evaWorker.onmessage=m=>res(m.data);evaWorker.onerror=()=>{evaWorker=null;here().then(res,()=>res(null))};   // no worker where the page is framed: worked out here
+   evaWorker.postMessage({start:at,p:{...p,count0:count},table:null})}
+  catch{here().then(res,()=>res(null))}
  });
  $('eva').classList.remove('busy');
  if(state!==at||index!==puzzle){evaText='';tally();return}
  clearTimeout(evaTimer);
- if(!answer||!answer.move){evaText=t('Eva · no way through · undo');tally();evaTimer=setTimeout(()=>{evaText='';tally()},3200);return}
+ if(!answer||!answer.move){evaText=t('Cheat · no way through · undo');tally();evaTimer=setTimeout(()=>{evaText='';tally()},3200);return}
  const [f,to]=answer.move,pc=state[f]==='*'?'P':state[f]==='@'?'Q':state[f];
- evaText=`Eva · ${pc}${square(f,p)}→${square(to,p)} · `+tt(`${answer.left} left`,`faltan ${answer.left}`);
+ evaText=`${t('Cheat')} · ${pc}${square(f,p)}→${square(to,p)} · `+tt(`${answer.left} left`,`faltan ${answer.left}`);
  if(!log.active())log.begin(index+1,state);log.turn({n:count,eva:`${pc}${square(f,p)}-${square(to,p)}`,left:answer.left});
  // and plays it (Marcos, 17 Dec: "pressing Eva button should do the move"): the two squares light, then the piece goes
  render();board.children[f]?.classList.add('hint-from');board.children[to]?.classList.add('hint-to');busy=true;
@@ -1363,19 +1603,78 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])nextKey.addEventLis
 // other holding the next lesson. A press while it moves does nothing.
 const shell=board.parentElement;
 let leaving=false;
-function leave(then,next=true,dir=1,wait=140){
+function leave(then,next=true,dir=1,wait=140,titled=false){
  leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
  const land=()=>{leaving=false;$('lesson').classList.remove('out')};
- if(reduce.matches){setTimeout(()=>{land();then()},260);return}
+ if(reduce.matches){setTimeout(()=>{if(titled){leaving=false;stage(then);titleIn();return}if(!next){then(land);return}land();then()},260);return}
  const W=innerWidth*dir;
  const out=shell.animate([{transform:'translateX(0)'},{transform:`translateX(${-W}px)`}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
  out.onfinish=()=>{
-  if(!next){then();out.cancel();land();return}
+  if(!next){then(()=>{out.cancel();land()});return}
+  if(titled){stage(then);out.cancel();leaving=false;titleIn();return}
   shell.classList.add('bare');holdGather=true;then();holdGather=false;
-  shell.animate([{transform:`translateX(${W}px)`},{transform:'translateX(0)'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});out.cancel();
-  setTimeout(()=>{land();pop(dir)},340);
+  come(W,dir,land);out.cancel();
  };
 }
+function come(W,dir,land){
+ shell.animate([{transform:`translateX(${W}px)`},{transform:'translateX(0)'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});
+ setTimeout(()=>{land();pop(dir)},340);
+}
+// a set's title page (Marcos, 22 Dec: "When we finish a set before the next puzzle have like a welcome screen of the next
+// set in Title elegant text with a squiggly line and super brief explanation of what is about"): Next out of a set's last
+// puzzle pushes the board off as ever, and before the new one comes in, the next set's number, name, squiggle and one line
+// (about: levels.js, lessons.js) rise into the page one after another. The next puzzle is already set up, its board
+// waiting bare off the right edge, so Begin (the Next key, its word changed) or a tap anywhere brings it straight in.
+let titled=false,parked=null;
+const newSet=(to,from)=>to>from&&puzzles[to].chapter!==puzzles[from].chapter;
+function stage(then){
+ shell.classList.add('bare');holdGather=true;then();holdGather=false;
+ parked=shell.animate([{transform:`translateX(${innerWidth}px)`},{transform:`translateX(${innerWidth}px)`}],{duration:1,fill:'forwards'});
+ titled=true;rs.classList.add('titled');$('lesson').classList.add('out');
+}
+function titleText(){
+ const n=puzzles[index].chapter,c=chapters[n],[no,h,,s]=$('setTitle').children;
+ no.textContent=c.lessons?t('Lessons'):t('Set')+' '+String(n-S+1).padStart(2,'0');h.textContent=t(c.name);s.textContent=c.about?tt(c.about.en,c.about.es):'';
+ h.style.setProperty('--n',Math.max(...h.textContent.split(' ').map(w=>w.length)));   // the longest word sets the size it fits at
+}
+function nextWord(w){
+ const kl=nextKey.querySelector('.kl');kl.dataset.t=w;nextKey.setAttribute('aria-label',t(w==='Next'?'Next puzzle':w));
+ if(reduce.matches){kl.textContent=t(w);return}
+ kl.animate([{opacity:1},{opacity:0}],{duration:110}).onfinish=()=>{kl.textContent=t(w);kl.animate([{opacity:0},{opacity:1}],{duration:200})};
+}
+function titleIn(){
+ titleText();const el=$('setTitle');el.hidden=false;el.classList.remove('out');
+ $('bar').classList.add('open','title');nextWord('Begin');snd.eva();
+}
+function titleOff(){titled=false;rs.classList.remove('titled');$('bar').classList.remove('open','title');setTimeout(()=>{if(!titled)nextWord('Next')},reduce.matches?0:340)}
+function begin(){
+ if(!titled||leaving||rs.classList.contains('flying'))return;
+ const el=$('setTitle');leaving=true;titleOff();el.classList.add('out');
+ const land=()=>{leaving=false;$('lesson').classList.remove('out')};
+ setTimeout(()=>{el.hidden=true;const h=parked;parked=null;
+  if(reduce.matches){h?.cancel();land();gather();return}
+  come(innerWidth,1,land);h?.cancel()},reduce.matches?0:300);
+}
+// home from a title page: there is no board on the screen to fly, so the page fades into the box, at the next puzzle's tile
+function titleHome(){
+ if(leaving)return;leaving=true;const home=$('home'),play=$('play'),el=$('setTitle'),d=reduce.matches?0:200;
+ snd.fly();snd.setScene('home');snd.setSong(-1);arrive();shelf();el.classList.add('out');play.classList.add('out');rs.classList.add('swap');
+ setTimeout(()=>{
+  el.hidden=true;play.hidden=true;play.classList.remove('out');titleOff();parked?.cancel();parked=null;$('lesson').classList.remove('out');
+  home.classList.add('out');home.hidden=false;view='home';busy=false;leaving=false;
+  pageOf(null);land();seat($('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`));document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`;
+  tally();rs.classList.remove('swap');requestAnimationFrame(()=>requestAnimationFrame(()=>home.classList.remove('out')));
+ },d);
+}
+// and from the box (the last Red Chess lesson closes there), the title page comes up in its place
+function titleFromHome(i){
+ undock();snd.setScene('play');stage(()=>open(i));snd.setSong(song());rs.classList.add('swap');show('play');
+ setTimeout(()=>{document.querySelector('.top').style.translate='';titleIn();rs.classList.remove('swap')},reduce.matches?0:220);
+}
+$('setTitle').onclick=()=>{if(!titled)return;snd.key('open');begin()};
+// a lab's bench: a tap on the count, top right, goes to the next set's title page without playing the set out
+if(lab())$('count').onclick=()=>{
+ if(view!=='play'||busy||leaving||titled)return;const to=puzzles.findIndex((q,i)=>i>index&&q.chapter!==p.chapter);if(to>0&&to<shown())leave(()=>open(to),true,1,0,true)};
 function pop(dir=1){
  shell.classList.remove('bare');snd.gather();
  const cs=[...board.children].map((c,i)=>[c,i]).filter(([c])=>c.querySelector('.figure')&&!c.classList.contains('wall'))
@@ -1383,20 +1682,20 @@ function pop(dir=1){
  cs.forEach((c,k)=>{c.style.setProperty('--pd',Math.min(k,6)*55+'ms');c.classList.add('pop')});
  setTimeout(()=>{for(const c of cs)c.classList.remove('pop');busy=false;tally();settled()},Math.min(cs.length,7)*55+520);
 }
-$('next').onclick=()=>{if(leaving)return;glare();snd.key('open');if(lz&&index===lastDS){leave(toDuel,false);return}const to=(index+1)%shown();leave(()=>open(to))};
+$('next').onclick=()=>{if(leaving)return;glare();snd.key('open');if(titled){begin();return}if(lz&&index===lastDS){leave(toDuel,false);return}const to=(index+1)%shown();leave(()=>open(to),true,1,140,newSet(to,index))};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
 // back one move: yours and black's answer to it (Marcos, 17 Dec). In a lesson too (Marcos, 20 Dec: "How to should be
 // able to go back"): the frame the move was played in comes back with it, its words and where its reset goes, and a
 // scripted answer goes back with the move that called it; at a lesson's start, back is the slide's, as in the puzzles
 $('undo').onclick=()=>{
  if(view==='play'&&failTo>=0){backFromFail();return}
- if(view!=='play'||busy||ending||!history.length||solved(state,p))return;snd.undo();
+ if(view!=='play'||busy||ending||!history.length||solved(state,p))return;snd.undo();if(jam!==null){jam=null;lz.caught=false;clearTimeout(eatTimer)}
  const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;if(lz)lz.good=Math.min(lz.good,history.length);
  if(lz&&h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set();lz.done=false;say()}
  log.turn({n:count+1,undo:true,board:state});render();
 };
 // a change of language rewrites what is up now (lang.js)
-addEventListener('rq-lang',()=>{if(p)$('label').textContent=title(index);say();tally();if($('bar').classList.contains('open'))showResult()});
+addEventListener('rq-lang',()=>{if(p)setName();if(p)$('label').textContent=title(index);say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
 paintWords();
 // in a lab, what goes wrong is shown on the screen, a line above the bar, so a phone's failure can be read off it
 // (Marcos, 20 Dec, on an iPhone: "Rulebook still doesn't open"): uncaught errors, refused promises and warnings
@@ -1406,23 +1705,18 @@ if(lab()){
  addEventListener('error',e=>say(e.error||e.message));addEventListener('unhandledrejection',e=>say(e.reason));
  const w=console.warn.bind(console);console.warn=(...a)=>{w(...a);say(...a)};
 }
+// on eva04's cover a puzzle already solved gives its place to the next one still to solve
+if(cover)while(saved.best[sk(index)]&&index+1<shown())index++;
 open(index);
-// the game opens on the box (Marcos, 20 Dec: "Game now starts on main first time on the top and scrolled to the bottom
-// after the second visit"): the first time at its top, How to play; every visit after, at its foot, where the newest
-// puzzles and Red Chess are. A lab opening on its own start (RQ_START) goes straight to that puzzle
+// the game opens on the box, at its top, the most recent set under the title (Marcos, 20 Dec: "Game now starts on main";
+// 22 Dec: "Main always have in the top row the most recent one"). A lab opening on its own start (RQ_START) goes straight
+// to that puzzle
 if(window.RQ_START==null){
- const home=$('home'),n=saved.visits|0;saved.visits=n+1;keep();
- shelf();$('play').hidden=true;home.hidden=false;view='home';tally();snd.setScene('home');snd.setSong(-1);
- requestAnimationFrame(()=>{home.scrollTop=n?home.scrollHeight:0;
-  // a set above the one being worked through, open because its puzzle was the last played: that puzzle's row is brought
-  // to the foot of the screen, the last row seen over the bar
-  const tile=n&&puzzles[index]?.chapter<frontier()?$('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`):null;
-  if(tile){const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect();home.scrollTop+=r.bottom-(h.bottom-120)}
-  document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`});
+ $('play').hidden=true;$('home').hidden=false;view='home';arrive();shelf();land();tally();snd.setScene('home');snd.setSong(-1);
 }
 // ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
 // puzzle"): once the box stands, and again after each puzzle opens, the puzzles likeliest to be tapped next (the one
-// left open, the one after it, the newest the box reaches, at the foot where it opens) have their trays' pictures and
+// left open, the one after it, the newest the box reaches) have their trays' pictures and
 // the pieces' shadows fetched and decoded in idle moments, and scene3d.js their trays' renders (rq-likely). Only the
 // last few are held, so a long session keeps no more pictures than a puzzle needs.
 {const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,120);let pics=[],soon=0;
@@ -1430,7 +1724,7 @@ if(window.RQ_START==null){
  const ahead=()=>idle(()=>{
   const th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',trays=[...new Set(likely().map(i=>trayKey(puzzles[i])))];
   document.dispatchEvent(new CustomEvent('rq-likely',{detail:{trays}}));
-  const srcs=[...trays.map(k=>`board/${th}-${k}.webp`),`blocks/${th}.webp`,`shadows/block-${th}.webp`,...['p','r','n','b','red-q','black-p','black-r','black-n','black-b','black-q'].map(k=>`shadows/${k}.webp`)];
+  const srcs=[...trays.map(k=>`board/${th}-${k}.webp`),`blocks/${th}.webp`,`stars/${th}.webp`,`shadows/block-${th}.webp`,...['p','r','n','b','red-q','black-p','black-r','black-n','black-b','black-q'].map(k=>`shadows/${k}.webp`)];
   pics=srcs.map(s=>{const im=new Image();im.decoding='async';im.src=s;im.decode?.().catch(()=>{});return im});
  });
  const later=()=>{clearTimeout(soon);soon=setTimeout(ahead,1500)};

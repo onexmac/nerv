@@ -624,10 +624,12 @@ export function undo() {
 export function eva() {if (!go()) return; const t = grid(), ts = tones(chordAt(t), 72, 96); ts.slice(0, 6).forEach((m, i) => celesta(t + i * .05, m, .1, .8)); bump(.05)}
 export function fly() {if (!go()) return; const t = now(), k = song.key; shushRun(t, nearest(chordAt(t), 72 + k, 67 + k, 80 + k), 5, 1, .07, .11, .2); bump(.06)}
 // the keys: a note or two of the chord on the next sixteenth, up to open or turn on, down to close or turn off
-export function key(kind = 'tap') {
+// lift: scale steps up. A set's fold key lifts its jingle a step for each set above it, so the box climbs as it goes
+// down, Grandmaster high (Marcos, 21 Dec: "have it up a tune the lower it gets so the grandmasters sound like going up")
+export function key(kind = 'tap', lift = 0) {
   if (!go()) return; const t = grid(), ts = tones(chordAt(t), 72, 88);
   const seq = {open: [0, 1, 2], close: [2, 1, 0], on: [1, 3], off: [3, 1], tap: [1], lang: [0, 2, 4, 3], nope: [1, 0]}[kind] || [1];
-  seq.forEach((i, k) => celesta(t + k * S16 / 2, ts[i] ?? ts[0], .13, .7)); bump(.02);
+  seq.forEach((i, k) => {const m = ts[i] ?? ts[0]; celesta(t + k * S16 / 2, lift ? walk(m, lift) : m, .13, .7)}); bump(.02);
 }
 // the chess clock's button (Marcos, 20 Dec: "Tapping the timer should have the signature clack of the chess clocks"):
 // at once, off the grid, as the hand hits it. The plunger's hard click, the case's hollow knock under it, a low thump of

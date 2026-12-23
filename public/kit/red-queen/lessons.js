@@ -22,9 +22,9 @@ import {pseudo,attackedBy,isWhite,VAL} from './chess.js';
 // what is kept for a lesson is keyed by its own name, never its place (game.js): the chess set's C0…, and the Red Queen
 // lessons keep the L keys they had as How to play's ten, so a lesson learnt then is still learnt
 export const sets=[
- {name:'How to chess',es:'Cómo se juega al ajedrez',
+ {name:'How to chess',es:'Cómo se juega al ajedrez',about:{en:'How each piece moves, takes and mates.',es:'Cómo mueve, come y da mate cada pieza.'},
   end:{en:'That’s chess. Now Red Queen: the same board, a new hero.',es:'Eso es ajedrez. Ahora Red Queen: el mismo tablero, otro héroe.'}},
- {name:'How to Red Queen',es:'Cómo se juega Red Queen',
+ {name:'How to Red Queen',es:'Cómo se juega Red Queen',about:{en:'Crown your pawn, then bring the red queen home.',es:'Coroná tu peón y llevá la reina roja a casa.'},
   end:{en:'That’s the game. Puzzle 001 is next.',es:'Así se juega. Sigue el problema 001.'}},
 ];
 
@@ -106,7 +106,9 @@ const redQueen=[
     want:b=>!b.includes('b'),only:mv('a1-b2'),
     no:by({R:(b,f,t)=>t===ix('b2')?L('Take it with the rook and your pawn is stuck: a stone ahead and nothing left to take.','Si lo comés con la torre, tu peón queda trabado: piedra adelante y nada para comer.'):L('Your pawn still has nowhere to go.','Tu peón sigue sin adónde ir.')})},
    {say:L('Up the b-file, crown, and home.','Subí por la columna b, coroná, y a casa.')},
-  ]},
+  ],
+  // the bishop gone and the pawn still home: the rook took it, and nothing will ever move the pawn (game.js jammed)
+  jam:{when:b=>!b.includes('b')&&b[ix('a1')]==='*',say:L('The rook took what your pawn needed: a stone ahead, and nothing left for it to take.','La torre se comió lo que tu peón necesitaba: una piedra adelante, y nada más para comer.')}},
  {...base,key:'R0',name:'Over the stones',es:'Sobre las piedras',goal:ix('b1'),start:pos({c3:'#',d4:'r',b2:'B',c2:'N',a1:'*'},T01),par:6,worth:11,
   line:mv('c2-d4 a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),
   frames:[
@@ -160,20 +162,20 @@ const redQueen=[
  // the crimson king of the Grandmaster puzzles and Bobby's set: black's king with the red square under him. He is a chess
  // king (Marcos, 22 Dec: "checkmating the king makes you win ... At its core, red queen is a chess game"): never taken,
  // only mated; these two once taught taking him
- {...base,key:'K0',name:'The crimson king',es:'El rey carmesí',goal:-1,king:true,start:'k......Q*.......____',par:1,worth:9,
+ {...base,key:'K0',react:true,name:'The crimson king',es:'El rey carmesí',goal:-1,king:true,start:'k......Q*.......____',par:1,worth:9,
   line:[[7,5]],
   frames:[
    {say:{en:'Some puzzles have a black king, the crimson king, and the red square stands under him. Tap him.',es:'Algunos problemas tienen un rey negro, el rey carmesí, y la casilla roja está debajo de él. Tocalo.'},
     want:(b,c)=>c.looked.has(0),only:[],no:{en:'Tap the crimson king first.',es:'Primero tocá el rey carmesí.'}},
    {say:{en:'He is a chess king: he is never taken, and he never steps where you watch. Checkmate him: check him with every square round him watched. Your queen does it in one.',es:'Es un rey de ajedrez: nunca se lo comen y nunca pisa donde vigilás. Dale mate: jaque con todas las casillas a su alrededor vigiladas. Tu reina lo hace en una.'},
-    only:[[7,5]],no:{en:'Not mate: put her next to him, where your pawn guards her.',es:'No es mate: ponela al lado de él, donde tu peón la cuida.'}},
+    only:[[7,5]],no:{en:'Not mate, so he moves on. Look for the check that leaves him no square, or go Back.',es:'No fue mate, y él se mueve. Buscá el jaque que no le deje ninguna casilla, o volvé Atrás.'}},
   ]},
  {...base,key:'R8',react:true,name:'Now',es:'Ya',goal:-1,king:true,start:'k..N..*..R......____',par:1,worth:8,
   line:[[9,8]],
   frames:[
    {say:L('The crimson king again. Checkmate him now: one move does it.','Otra vez el rey carmesí. Dale mate ya: una jugada alcanza.'),
     only:[[9,8]],
-    no:L('He gets away from that one. Look for the check that leaves him no square.','De esa se escapa. Buscá el jaque que no le deje ninguna casilla.')},
+    no:L('He got away. Look for the check that leaves him no square, or go Back.','Se escapó. Buscá el jaque que no le deje ninguna casilla, o volvé Atrás.')},
   ]},
  // black answers this one (Marcos, 20 Dec: "If queen takes first the knight eats her, but she has to be in a position that
  // if pawn takes which is what we want, the rook taking the queen will put him diagonal to the pawn, so pawn has to take

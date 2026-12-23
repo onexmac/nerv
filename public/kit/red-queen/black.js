@@ -6,7 +6,7 @@
 // black covers, a piece standing in front of it, and how free black's pieces are. The weights were trained against the
 // perfect black (the whole game solved), which it matches on 97–98% of its moves, in a few milliseconds and with no
 // table to build (research, 19 Dec). The puzzles are still proved forced wins against any black (forced.js).
-import {moves,apply,solved,lost,attacked,hold,whiteSees,isSentry,goalOf} from './engine.js';
+import {moves,apply,solved,lost,attacked,hold,whiteSees,isSentry,goalOf,stalemated} from './engine.js';
 import {blackAnswers} from './forced.js';
 export const WEIGHTS={eat:160,keep:100,pawn:400,hold:25,guard:25,block:20,mob:2,bite:.6,loss:500,depth:4};
 const W=WEIGHTS,WIN=1e6,WV={Q:9,R:5,B:3,N:3,'*':1,'@':1},BV={q:9,r:5,b:3,n:3};
@@ -31,6 +31,7 @@ function read(b,p){
   if(lost(b))return WIN;
   const hn=heroes(b);let s=W.eat*(W0-matW(b))+W.keep*matB(b)+W.pawn*(H0-hn);
   if(solved(b,p))return s-W.loss;
+  if(stalemated(b,p))return WIN/2;
   for(let i=0;i<b.length;i++)if((b[i]==='*'||b[i]==='@')&&attacked(b,p,i))return hn===1?WIN/2:s+W.pawn*.9;
   s+=W.hold*Math.min(hold(b,p),12);
   let g=0;for(const j of lane(b,p))if(b[j]==='.'&&attacked(b,p,j))g++;
@@ -45,7 +46,11 @@ function bNode(b,p,d,alpha,beta){
   const key=d+b,hit=tt.get(key);if(hit!==undefined)return hit;
   let best=-Infinity;
   for(const nb of order(b,blackAnswers(b,p))){const v=wNode(nb,p,d-1,alpha,beta);if(v>best)best=v;if(best>alpha)alpha=best;if(alpha>=beta)break}
-  if(best>-Infinity&&best<beta)tt.set(key,best);
+  // no answer at all, and not mated (wNode sees a mate first): a stalemate, a draw, which loses you the hunt. It used to
+  // count as the worst for black, so with one ahead on every line all its moves looked lost and it stood still, its king
+  // left in check (Marcos, 23 Dec: "crimson king cannot stay checked, he has to move")
+  if(best===-Infinity)best=WIN/2+d;
+  if(best<beta)tt.set(key,best);
   return best}
 function wNode(b,p,d,alpha,beta){
   if(lost(b))return WIN+d;
@@ -63,7 +68,7 @@ export function think(b,p){
   tt.clear();
   const kids=blackAnswers(b,p);let out=null;
   for(const nb of kids)if(lost(nb)){out={b:nb,scores:[[nb,WIN]]};break}
-  if(!out){const scores=[];let best=-Infinity,pick=b;
+  if(!out){const scores=[];let best=-Infinity,pick=kids.includes(b)?b:kids[0]??b;   // standing still is a move only where the rules allow it, never in a king hunt
     for(const nb of order(b,kids)){const v=wNode(nb,p,W.depth-1,-Infinity,Infinity);scores.push([nb,v]);if(v>best+1e-9){best=v;pick=nb}}
     scores.sort((x,y)=>y[1]-x[1]);out={b:pick,scores}}
   if(memo.size>2e5)memo.clear();memo.set(key,out);return out}
