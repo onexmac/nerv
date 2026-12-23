@@ -844,18 +844,26 @@ const mkNow = Array.from({length: MK}, () => [0, 0, 0, 0, 0, 0, 0, 0]);
 const pulse = (t, per, up, hold, down) => {const f = (t % per) / per; return f < up ? f / up : f < hold ? 1 : f < down ? 1 - (f - hold) / (down - hold) : 0};
 let edgeA = 0;
 // each board its own carving: the puzzles' 4 × 5, Red Chess's 4 × 9
-const carving = () => {const c = document.createElement('canvas'), t = new THREE.CanvasTexture(c);
-  t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return {c, t, sig: ''}};
-const carveP = carving(), carveD = carving();
-function carveNames(cells, cv) {
+// On the phone the names went missing (Marcos, 22 Dec: "3d board doesn't have chess notation on the puzzles", then a bare
+// lesson 20): a board carved once, at the load, stayed bare, and one whose names changed after it (Castling's e to h) had
+// them. So the first carving is not trusted: it is cut again twice soon after, again for every puzzle opened, and when the
+// fonts arrive. The picture has its full size from the start, as the graphics card gives it its room only once
+const carving = rows => {const c = document.createElement('canvas'); c.width = 880; c.height = rows * 220; const t = new THREE.CanvasTexture(c);
+  t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return {c, t, sig: '', of: null, n: 0}};
+const carveP = carving(5), carveD = carving(9);
+const recarve = (...cvs) => {for (const cv of cvs) cv.sig = ''; dirty = Math.max(dirty, 4); dSig = ''};
+document.fonts?.addEventListener?.('loadingdone', () => recarve(carveP, carveD));
+function carveNames(cells, cv, of = '') {
+  if (of !== cv.of) {cv.of = of; cv.sig = ''}
   // each square's name, as the page writes it in its corner, cut into the wood (a ledge square's sits above the lip)
   carveFrom(cells.map(c => c.classList.contains('off') ? '' : (c.querySelector('.coord')?.textContent || '') + (c.classList.contains('ledge') ? '_' : '')), cv);
 }
 function carveFrom(names, cv) {
   const s = names.join(','); if (s === cv.sig) return; cv.sig = s;
   const P = 220, cols = 4, rows = Math.ceil(names.length / cols);
-  cv.c.width = cols * P; cv.c.height = rows * P;
-  const x = cv.c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, cv.c.width, cv.c.height);
+  if (cv.c.height !== rows * P) {cv.c.height = rows * P; cv.t.dispose()}   // another size needs its room given anew
+  if (!cv.n++) for (const ms of [700, 2500]) setTimeout(() => recarve(cv), ms);
+  const x = cv.c.getContext('2d'); x.filter = 'none'; x.fillStyle = '#000'; x.fillRect(0, 0, cv.c.width, cv.c.height);
   const fam = getComputedStyle(document.documentElement).getPropertyValue('--ui') || 'system-ui';
   x.font = `700 ${Math.round(P * .15)}px ${fam}`; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.filter = 'blur(.8px)';
   names.forEach((n, i) => {if (!n) return; const ledge = n.endsWith('_'); x.fillText(n.replace('_', ''), (i % cols + 1) * P - P * .07, (Math.floor(i / cols) + 1) * P - P * (ledge ? .2 : .07))});
@@ -863,7 +871,7 @@ function carveFrom(names, cv) {
 }
 function readMarks(now, dt) {
   const cells = [...board.children], shell2 = board.parentElement, k = 1 - Math.exp(-dt / .09);
-  carveNames(cells, carveP);
+  carveNames(cells, carveP, board.dataset.p);
   const toGoal = shell2.classList.contains('to-goal'), flash = pulse(now / 1000, 1.8, .14, .3, .72);
   let moving = false, s = '';
   for (let i = 0; i < MK; i++) {
