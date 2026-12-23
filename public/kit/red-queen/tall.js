@@ -495,55 +495,38 @@ function setTurn(v, squash = 1, dip = 1, over = 0) {
 }
 
 // ---------- in from its tile, and back: the same board, lying on its side in the box, grows into its place and turns
-// upright, tipping from straight above down to the angle it is played at; going back, the same way home ----------
-const E = 52 * Math.PI / 180;
-let tile = null, tip = 0;
+// upright; going back, the same way home ----------
+let tile = null;
 function fit() {
   const ar = parseFloat(tall.css['tray-ar']), w = Math.min(stage.clientWidth - 8, stage.clientHeight * ar, 460);
   shell.style.width = Math.max(120, w) + 'px'; stage.style.setProperty('--sqw', Math.max(120, w) * parseFloat(tall.css.fw) / 400 + 'px');
 }
 new ResizeObserver(fit).observe(stage);
-function fly(toTile) {
-  const mini = tile.querySelector('.mini'), spring = toTile ? crit(12) : under(13, .7), T = toTile ? .78 : .9;
-  shell.style.transition = 'none'; mini.style.transition = 'none';
-  const A = shell.getBoundingClientRect(), B = mini.getBoundingClientRect(), mw = mini.offsetWidth, mh = mini.offsetHeight;
-  const dx = B.left + B.width / 2 - (A.left + A.width / 2), dy = B.top + B.height / 2 - (A.top + A.height / 2);
-  const s0 = mh / A.width;   // lying on its side in the box, the tray's width is the tile's height
-  const at = s => {const m = spring(s); return toTile ? {p: m, op: 1 - sstep(T - .36, T - .06, s), mop: sstep(T - .42, T - .12, s)} : {p: 1 - m, op: sstep(0, .3, s), mop: 1 - sstep(0, .3, s)}};
-  const put = s => {
-    const f = at(s), a = E + f.p * (Math.PI / 2 - E), k = 1 + (s0 - 1) * f.p, tipY = deep() ? 1 : Math.sin(a) / Math.sin(E);
-    tip = f.p;   // the 3D board tips its camera from overhead (the tile) down to the play angle
-    shell.style.transform = `translate(${dx * f.p}px,${dy * f.p}px) rotate(${90 * f.p}deg) scale(${k},${k * tipY})`; shell.style.opacity = f.op;
-    // the tile's drawing rides on the board: turned with it, as wide as it is deep, its depth shortened by the tip
-    const q = 1 - f.p, depth = A.width / .4875 * Math.sin(a), sxx = 1 + (depth / mw - 1) * q, syy = 1 + (A.width / mh - 1) * q;
-    mini.style.transform = `translate(${-dx * q}px,${-dy * q}px) rotate(${-90 * q}deg) scale(${sxx},${syy})`; mini.style.opacity = f.mop;
-  };
-  put(0); duel.classList.add('flying'); tile.classList.add('hold');
-  return new Promise(res => {
-    let t0 = null;
-    const step = now => {t0 ??= now; const s = (now - t0) / 1000; put(Math.min(s, T)); if (s < T) requestAnimationFrame(step); else {
-      shell.style.transform = ''; shell.style.opacity = ''; shell.style.transition = ''; mini.style.transform = ''; mini.style.opacity = ''; mini.style.transition = '';
-      tip = 0; duel.classList.remove('flying'); tile.classList.remove('hold'); res()}};
-    requestAnimationFrame(() => requestAnimationFrame(step));
-  });
-}
-// Out from behind the footer and back behind it, for the board's key there (Marcos, 22 Dec: "the board shrinks behind the
-// footer not above it"; "the animation kinda janks a little when closing it"). Tipping its camera on the way had the whole
-// scene, its mirror and its shadows drawn again on every frame; here the board keeps the picture it has and only moves
-// and shrinks, on the same springs, their course handed to the compositor whole, so nothing the page does can hold it up
+// Out and back (Marcos, 22 Dec: "the board shrinks behind the footer not above it"; "the animation kinda janks a little when
+// closing it"; "I like when the board spinned"): from behind the footer for the board's key there, from its tile in the box
+// for a lesson's, spinning a quarter turn on the way. Tipping its camera as it went had the whole scene, its mirror and its
+// shadows drawn again on every frame; here the board keeps the picture it has and only moves, turns and changes size, on
+// the same springs, their course handed to the compositor whole, so nothing the page does can hold it up
 const footer = () => !tile.querySelector('.mini');
-function sink(back) {
-  const spring = back ? crit(12) : under(13, .7), T = back ? .72 : .9, N = Math.round(T * 60);
-  const A = shell.getBoundingClientRect(), B = tile.getBoundingClientRect(), k0 = 36 / A.height;
-  const dx = B.left + B.width / 2 - (A.left + A.width / 2), dy = B.top + B.height / 2 - (A.top + A.height / 2), frames = [];
+async function fly(back) {
+  const mini = tile.querySelector('.mini'), shape = back ? crit(12) : under(13, .7), T = back ? .72 : .9, N = Math.round(T * 60), end = back ? shape(T) : 1;
+  if (mini) mini.style.transition = 'none';
+  const A = shell.getBoundingClientRect(), B = (mini || tile).getBoundingClientRect(), mw = mini?.offsetWidth, mh = mini?.offsetHeight;
+  // lying on its side at the far end: as wide and as deep as its tile's drawing, or small enough for the footer to cover
+  const kx = mini ? mh / A.width : 52 / A.height, ky = mini ? mw / A.height : kx;
+  const dx = B.left + B.width / 2 - (A.left + A.width / 2), dy = B.top + B.height / 2 - (A.top + A.height / 2), board = [], drawing = [];
   for (let i = 0; i <= N; i++) {
-    const s = i / 60, m = spring(s), p = back ? m : 1 - m;
-    // it fades only where the footer covers it
-    frames.push({transform: `translate(${(dx * p).toFixed(2)}px,${(dy * p).toFixed(2)}px) scale(${(1 + (k0 - 1) * p).toFixed(4)})`, opacity: back ? 1 - sstep(T - .3, T - .08, s) : sstep(0, .08, s), offset: i / N});
+    const s = i / 60, m = shape(s) / end, p = back ? m : 1 - m, q = 1 - p, x = 1 + (kx - 1) * p, y = 1 + (ky - 1) * p, offset = i / N;
+    // it fades where the footer covers it, or into its tile's drawing, which rides on it, turned and stretched as it is
+    const op = mini ? back ? 1 - sstep(T - .36, T - .06, s) : sstep(0, .2, s) : back ? 1 - sstep(T - .3, T - .08, s) : sstep(0, .08, s);
+    board.push({transform: `translate(${(dx * p).toFixed(2)}px,${(dy * p).toFixed(2)}px) rotate(${(90 * p).toFixed(2)}deg) scale(${x.toFixed(4)},${y.toFixed(4)})`, opacity: op, offset});
+    if (mini) drawing.push({transform: `translate(${(-dx * q).toFixed(2)}px,${(-dy * q).toFixed(2)}px) rotate(${(-90 * q).toFixed(2)}deg) scale(${(A.height * y / mw).toFixed(4)},${(A.width * x / mh).toFixed(4)})`, opacity: back ? sstep(T - .42, T - .12, s) : 1 - sstep(0, .3, s), offset});
   }
-  duel.classList.add('flying');
-  const a = shell.animate(frames, {duration: T * 1000, fill: 'both'});
-  return Promise.race([a.finished.catch(() => {}), new Promise(r => setTimeout(r, T * 1000 + 1500))]).then(() => {duel.classList.remove('flying'); return {end: () => a.cancel()}});
+  duel.classList.add('flying'); tile.classList.add('hold');
+  const how = {duration: T * 1000, fill: 'both'}, runs = [shell.animate(board, how)]; if (mini) runs.push(mini.animate(drawing, how));
+  await Promise.race([runs[0].finished.catch(() => {}), new Promise(r => setTimeout(r, T * 1000 + 1500))]);
+  // taken off once the board is up, or put away (leave)
+  return () => {for (const a of runs) a.cancel(); if (mini) mini.style.transition = ''; duel.classList.remove('flying'); tile.classList.remove('hold')};
 }
 document.addEventListener('rq-duel', async e => {
   if (!duel.hidden) return;
@@ -554,11 +537,9 @@ document.addEventListener('rq-duel', async e => {
   duel.hidden = false; duel.classList.remove('live'); rs.classList.add('duel-on'); fit(); snd.duck(.6);
   haptic(8);
   if (reduce.matches) {duel.classList.add('live'); return}
-  if (footer()) {
-    // held behind the footer until the 3D board has drawn itself there, then out
-    shell.style.opacity = 0; duel.classList.add('flying'); for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r));
-    shell.style.opacity = ''; (await sink(false)).end();
-  } else await fly(false);
+  // held out of sight until the 3D board has drawn itself there, then out
+  shell.style.opacity = 0; duel.classList.add('flying'); for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r));
+  shell.style.opacity = ''; (await fly(false))();
   duel.classList.add('live');
 });
 async function leave() {
@@ -575,12 +556,12 @@ async function leave() {
   if (footer()) {/* back behind the footer: the page stays where it is */}
   else if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
   rs.classList.remove('duel-on');
-  let sunk = null; if (!reduce.matches) {if (footer()) sunk = await sink(true); else await fly(true)}
-  duel.hidden = true; sunk?.end(); busy = false; over = null; started = false; snd.duck(1);
+  const landed = reduce.matches ? null : await fly(true);
+  duel.hidden = true; landed?.(); busy = false; over = null; started = false; snd.duck(1);
   if (was) {lz = null; duel.classList.remove('lesson'); bars.w.classList.remove('on'); if (was.toFirst) document.dispatchEvent(new CustomEvent('rq-first'))}
 }
 // for the bench: read the game, or lay a position to try (a promotion, an ending)
-window.__rqDuel = {get S() {return S}, get lesson() {return lz && {key: lz.d.key, k: lz.k, done: lz.done}}, get busy() {return busy}, get mover() {return mover}, get view() {return view}, get tip() {return tip},
+window.__rqDuel = {get S() {return S}, get lesson() {return lz && {key: lz.d.key, k: lz.k, done: lz.done}}, get busy() {return busy}, get mover() {return mover}, get view() {return view}, tip: 0,
   set(b, eaten = {w: '', b: ''}, side = 'w') {S = {...initial(), b, eaten, side, seen: {}}; mover = side; moved = false; sel = -1; clearTimeout(nudgeT); for (const x of Object.values(bars)) x.classList.remove('nudge'); ids.fill(0); els.clear(); men.textContent = ''; [...b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)}); marks()}};
 
 // ---------- How to Red Queen's last lessons, on this tray (duel-lessons.js; Marcos, 20 Dec: "8 in all including red

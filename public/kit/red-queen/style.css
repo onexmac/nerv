@@ -755,7 +755,7 @@ html:not([data-lab]) #eva{display:none}
 .duel{position:absolute;inset:0;z-index:20;--man-w:#f3dfae;--man-w-edge:#6d4b28;--man-b:#2b2420;--sat:env(safe-area-inset-top,0px)}
 .d-bg{position:absolute;inset:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto;opacity:0;transition:opacity .35s ease}
 .rs.duel-on .d-bg{opacity:1}
-/* on its way from the footer or back, the board passes behind it (tall.js sink) */
+/* on its way from the footer or back, the board passes behind it (tall.js fly) */
 .duel.flying{z-index:2}.duel.flying .d-shell{will-change:transform,opacity}
 /* and the shadow it throws fades out before its canvas ends, or the canvas shows as a box round the board */
 .duel.flying .d-gl{-webkit-mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000),linear-gradient(#0000 14.5%,#000 20%,#000 80.5%,#0000 87%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000),linear-gradient(#0000 14.5%,#000 20%,#000 80.5%,#0000 87%);mask-composite:intersect}
@@ -1128,6 +1128,8 @@ html:not([data-lab]) #eva{display:none}
 /* while a pawn picks on the felt the board is pushed up over the card's place: the card steps out and comes back */
 .d-lesson{transition:opacity .25s ease}
 .duel.lesson.promo .d-lesson{opacity:0}
+/* and it comes and goes with the board, never left lying over the box */
+.duel.lesson.flying .d-lesson{opacity:0}
 /* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status
    bar, their own --sat keeping what they hold below it (Marcos, 20 Dec, the rulebook: "Above the book it looks like this"; "look how much margin the page has above":
    the box showed in a strip over the page, and the page's top margin counted the status bar twice) */
