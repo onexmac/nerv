@@ -395,7 +395,7 @@ html:not([data-cheat]) #eva{display:none}
 .mini-grid i::after{content:"";width:38%;aspect-ratio:1;border-radius:50%}
 .mini-grid i.p::after{background:#f3dfae;box-shadow:0 1px #6d4b28}.mini-grid i.s::after{background:#2b2420;box-shadow:0 0 0 1px #f3dab259}.mini-grid i.h::after{background:#f3dfae;outline:2px solid var(--gold)}
 /* eva04: the paper book's pieces in the dots' place (game.js pc) */
-.mini-grid i[data-p]:not(.dots .tile *){position:relative}.mini-grid i[data-p]:not(.dots .tile *)::after{position:absolute;inset:7%;width:auto;aspect-ratio:auto;border-radius:0;outline:0;box-shadow:none;background:center/contain no-repeat}
+.mini-grid i[data-p]{position:relative}.mini-grid i[data-p]::after{position:absolute;inset:7%;width:auto;aspect-ratio:auto;border-radius:0;outline:0;box-shadow:none;background:center/contain no-repeat}
 .tile.current .mini{outline:2px solid var(--gold);outline-offset:3px;transition:outline-color .3s}
 /* in flight the drawing is the board: the ring that marks the current puzzle and the tile's name stay out of it, and
    come back once it is down in its tile */
@@ -495,27 +495,30 @@ html:not([data-cheat]) #eva{display:none}
 
 @media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars span{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.cell.hop .figure,.cell.hop .shade,.flood.on,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
 
-/* loading (the portal's BarGate on black: components/loading/BarGate.tsx): the red queen at the middle, the pill three
-   quarters down; both spring in after 140 ms (a quick load shows nothing), spring out, then the black fades.
-   harmonics: the pill's 6 less its 1.5 border and 2 padding asks 2.5 of the fill */
-.ld{position:fixed;inset:0;z-index:2147483000;background:#000;transition:opacity .42s cubic-bezier(.4,0,.6,1)}
-/* the mark and the pill as one group, centred on the screen (Marcos, 17 Dec: "Can you center the assets of the loading
-   screen"), the group a touch above the middle, where the eye puts the centre (core) */
-.ld-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(5vh,36px);padding-bottom:2vh;box-sizing:border-box;animation:ld-fade .26s cubic-bezier(.2,.8,.3,1) .14s both,ld-grow .64s cubic-bezier(.34,1.4,.64,1) .14s both}
-@supports (animation-timing-function:linear(0,1)){.ld-stage{animation-timing-function:cubic-bezier(.2,.8,.3,1),linear(0,.037,.133,.266,.417,.573,.719,.849,.958,1.042,1.103,1.141,1.16,1.162,1.153,1.135,1.112,1.087,1.062,1.039,1.019,1.002,.99,.981,.976,.974,.974,.976,1)}}
-.ld-mark{display:block;height:min(13vh,92px)}
-.ld-bar{box-sizing:border-box;display:block;flex:none;width:min(48vw,200px);height:12px;
- padding:2px;border:1.5px solid #c9352a;border-radius:6px}
-.ld-track{display:block;height:100%;border-radius:2.5px;overflow:hidden}
-.ld-fill{display:block;height:100%;border-radius:2.5px;background:#c9352a;transform:translateX(-100%);transition:transform .32s cubic-bezier(.2,.8,.3,1)}
-.ld.ld-out .ld-stage{animation:ld-shrink .46s cubic-bezier(.34,1.4,.64,1) both,ld-unfade .3s cubic-bezier(.4,0,.6,1) both}
+/* loading: the film on black, cut where Marcos drew it, the game's name under it with room around both, all of it out of
+   black (Marcos, 23 Dec: "Can we have black frame and make the video smaller ... have the title Red Queen below it ...
+   Fade in from black"; "gotta feel like minimal ui"). index.html runs it; the film is made by scripts/red-queen/blender */
+.ld{position:fixed;inset:0;z-index:2147483000;background:#000;transition:opacity .7s ease;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30px;box-sizing:border-box;--paper-white:#f3e9dc}
+.ld[hidden]{display:none}
 .rq-in .ld{opacity:0;pointer-events:none}
-.ld.ld-skip .ld-stage{display:none}
-@keyframes ld-fade{from{opacity:0}to{opacity:1}}
-@keyframes ld-unfade{from{opacity:1}to{opacity:0}}
-@keyframes ld-grow{from{transform:scale(.94)}to{transform:scale(1)}}
-@keyframes ld-shrink{from{transform:scale(1)}to{transform:scale(.94)}}
-@media(prefers-reduced-motion:reduce){.ld-stage,.ld.ld-out .ld-stage{animation-duration:1ms}}
+.ld-film{position:relative;flex:none;height:min(108cqw,54cqh,520px);aspect-ratio:450/1058;overflow:hidden;border-radius:8px;animation:ld-in 1.4s cubic-bezier(.3,0,.3,1) .1s both}
+.ld-name{margin:44px 0 0;font:400 28px/1 var(--serif);letter-spacing:-.015em;color:var(--paper-white);white-space:nowrap;opacity:0}
+.ld-type .ld-name{animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .5s both;opacity:1}
+/* the rulebook's queen in paper white, laid on the film where he drew her ("a paper white queen inside the video") */
+.ld-q{position:absolute;left:50%;top:90.3%;height:8%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .7s both}
+@keyframes ld-in{from{opacity:0}}
+/* the picture goes to black while the queen still dances, then the rest lifts ("video first, black later") */
+.ld-pic{position:absolute;inset:0;background:#000 url(film/poster.webp) center/cover}
+.ld-dusk .ld-pic{opacity:0;transition:opacity 2.6s cubic-bezier(.45,0,.55,1)}
+.ld video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ld video::-webkit-media-controls,.ld video::-webkit-media-controls-start-playback-button{display:none!important}
+.ld-gr,.ld-nap i{position:absolute;inset:-128px;pointer-events:none;animation:ld-gr .8s steps(1) infinite}
+.ld-gr{opacity:.06}
+.ld-nap{position:absolute;inset:0;overflow:hidden;opacity:.34;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 42%,#000);mask-image:linear-gradient(transparent 42%,#000)}
+@keyframes ld-gr{0%{transform:translate(0,0)}12%{transform:translate(-61px,37px)}25%{transform:translate(43px,-72px)}37%{transform:translate(-24px,-49px)}50%{transform:translate(77px,58px)}62%{transform:translate(-88px,-13px)}75%{transform:translate(19px,81px)}87%{transform:translate(66px,-31px)}}
+.ld-line{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));width:56px;height:2px;margin-left:-28px;border-radius:1px;background:rgba(243,233,220,.16);overflow:hidden;animation:ld-in 1.2s ease 1s both}
+.ld-line i{position:absolute;inset:0;border-radius:1px;background:rgba(243,233,220,.7);transform:translateX(-100%);transition:transform .3s ease}
+@media(prefers-reduced-motion:reduce){.ld-gr,.ld-nap i{animation:none}}
 /* the version and its list of changes (changes.js). The sheet sits a gutter in from the frame, so its corners are the
    frame's drawn in by the gap (harmonics: 28 − 8 = 20), as the bar's are. */
 .ver{font:500 11px/1 var(--ui);letter-spacing:.06em;color:var(--mute);padding:8px 2px 8px 6px;margin:-8px 0;font-variant-numeric:tabular-nums}
@@ -1198,11 +1201,6 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
 .cover .tile b{font-size:26px;padding:0 4px}
 .cover .tile b small{font-size:20px;letter-spacing:.04em}
 .cover h2{position:absolute;left:16px;right:16px;bottom:calc(100% - var(--cy) + var(--up) + 20px);margin:0;text-align:center;font:400 clamp(28px,9vw,40px)/1.05 var(--serif);letter-spacing:-.01em;color:var(--ink)}
-.cov-try{--h:min(72px,17.5vw,max(34px,calc(var(--cy) - var(--up) - 104px)));position:absolute;left:0;right:0;bottom:calc(100% - var(--cy) + var(--up) + 84px);display:flex;justify-content:center;align-items:center;gap:12px}
-.cov-try img{width:var(--h);height:var(--h);border-radius:22.4%}   /* as iOS cuts it */
-.cov-try img+button{margin-left:12px}
-.cov-try button{padding:0;transition:scale .14s cubic-bezier(.3,0,.4,1)}.cov-try button:active{scale:.94}
-.cov-try .mini{display:block;height:var(--h)}
 .cov-all{position:absolute;left:50%;bottom:calc(var(--cb) + 6px);translate:-50% 0;height:44px;padding:0 14px;display:flex;align-items:center;gap:6px;font:italic 400 17px/1 var(--serif);color:var(--mute);white-space:nowrap}
 .cov-all svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #home.marks .cover{display:none}

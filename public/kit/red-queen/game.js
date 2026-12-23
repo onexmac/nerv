@@ -1112,20 +1112,17 @@ function reach(){
 // opens on one diagram, the puzzle in hand, alone on the screen, where its 3D board will stand and a little smaller; a
 // tap and it is the board. The sets are under it, a scroll away. The lab's page asks for it (RQ_COVER)
 const cover=window.RQ_COVER?Object.assign(document.createElement('div'),{className:'cover'}):null;
-// and its diagrams wear the paper book's pieces for their dots, in the dots' colours (figurines.js paper); the pawn to be
-// crowned keeps her gold rim
-const pc=t=>cover&&/[a-z*@]/i.test(t)?` data-p="${t==='*'?'h':t==='@'?'wq':(t===t.toUpperCase()?'w':'b')+t.toLowerCase()}"`:'';
-if(cover){const st=document.createElement('style'),rule=(q,k,...c)=>`.mini-grid i[data-p="${q}"]:not(.dots .tile *)::after{background-image:${paper(k,...c)}}`;
+// every diagram wears the paper book's pieces, in the colours its dots had (figurines.js paper); the pawn to be crowned
+// keeps her gold rim (Marcos, 23 Dec: "instead of dots using paper pieces, keep the dot colors"; then, with both side by
+// side: "Paper diagram")
+const pc=t=>/[a-z*@]/i.test(t)?` data-p="${t==='*'?'h':t==='@'?'wq':(t===t.toUpperCase()?'w':'b')+t.toLowerCase()}"`:'';
+{const st=document.createElement('style'),rule=(q,k,...c)=>`.mini-grid i[data-p="${q}"]::after{background-image:${paper(k,...c)}}`;
  st.textContent=[...'prbnqk'].map(k=>rule('w'+k,k,'#f3dfae','#6d4b28','#6d4b28')+rule('b'+k,k,'#2b2420','#f3dab2','#f3dab2',.35)).join('')+rule('h','p','#f3dfae','#6d4b28','#c08a24')+`@media(prefers-color-scheme:dark){${rule('h','p','#f3dfae','#6d4b28','#e2b04a')}}`;   // --gold, by day and by night
  document.head.append(st)}
 if(cover)$('home').prepend(cover);
 function coverIn(){
  if(!cover)return;const c=chapters[puzzles[index].chapter];
- // over the board, two pairs to choose between (Marcos, 23 Dec: "Show me on eva04 above the big board the iOS app icon as it is
- // and next to it a version in which the queen is the one from the papers"; "Do the same for the diagrams, one with the pieces
- // and one with the og dots"): the icons, and this puzzle's diagram both ways. A tap on a diagram and every one is drawn so
- const small=(dots,name)=>`<button type="button" data-dots="${dots}" aria-label="${name}"><span class="mini">${/<span class="mini-grid">.*?<\/span>/s.exec(tileFor(puzzles[index],index))[0].replace(dots?/ data-p="\w+"/g:/$^/,'')}</span></button>`;
- cover.innerHTML=`<div class="cov-try"><img src="icon-180.png" alt="${tt('The icon today','El ícono de hoy')}"><img src="icon-paper.png" alt="${tt('The icon with the paper queen','El ícono con la reina de papel')}">${small(0,tt('Pieces','Piezas'))}${small(1,tt('Dots','Puntos'))}</div><h2 data-t="${c.name}">${t(c.name)}</h2>${tileFor(puzzles[index],index)}<button class="cov-all" type="button">${tt('All puzzles','Todos los problemas')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>`;
+ cover.innerHTML=`<h2 data-t="${c.name}">${t(c.name)}</h2>${tileFor(puzzles[index],index)}<button class="cov-all" type="button">${tt('All puzzles','Todos los problemas')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>`;
  coverAt();
 }
 // where the board stands, read off the board's own page, laid out unseen for a moment
@@ -1141,7 +1138,6 @@ function unpress(el,ev){for(const t of el.querySelectorAll('.tile.press')){const
  window.__rqPress={s:m&&ev==='pointerup'?+getComputedStyle(m).scale||1:1,t:performance.now()};t.classList.remove('press')}}
 if(cover){
  cover.addEventListener('click',e=>{
-  const d=e.target.closest('[data-dots]');if(d){haptic(8);snd.key(+d.dataset.dots?'off':'on');$('home').classList.toggle('dots',!!+d.dataset.dots);return}
   if(e.target.closest('.cov-all')){snd.key('open');$('home').scrollTo({top:cover.offsetHeight,behavior:reduce.matches?'auto':'smooth'});return}
   if(!e.target.closest('.tile')||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;fromBm=false;fromCover=true;fly(false,index)});
  cover.addEventListener('pointerdown',e=>e.target.closest('.tile')?.classList.add('press'));

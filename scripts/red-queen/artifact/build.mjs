@@ -36,8 +36,6 @@ fs.writeFileSync(path.join(out, "index.html"), html);
 // eva00 (21 Dec) is the board live: its tray is cut in the scene, so the tray's renders stay home (and the artifact
 // under the host's file count)
 if (kind === "eva00" || kind === "eva05") fs.rmSync(path.join(out, "relit"), { recursive: true, force: true });
-// eva04's row over the board shows the app's icon beside a trial of it (game.js coverIn)
-if (kind === "eva04") fs.cpSync("scripts/red-queen/eva04/icon-paper.png", path.join(out, "icon-paper.png"));
 // eva05 (21 Dec) is the board alone, to turn round: its own page over the game's files, the scene in its studio mode
 if (kind === "eva05") for (const f of fs.readdirSync("scripts/red-queen/eva05")) fs.cpSync(path.join("scripts/red-queen/eva05", f), path.join(out, f), { recursive: true });
 // eva02 (19 Dec) is not the game but its puzzle maker on the tall tray: the game's files under it, its own page, script,
