@@ -120,6 +120,15 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 3.3.7 · 2026-12-23 12:27
+
+**Claude:** The film's frame closed like a lid. It was meant to close like curtains. Somebody held the storyboard sideways, and it was me.
+
+- **Bug fix.** Marcos, 23 Dec: "No, the frame shrink is on the other axis"
+  - Cause: "close vertically" was read as top and bottom coming together; he meant the two sides, down to a vertical line.
+  - Don't: guess an axis from one word; look at the line it should end on. ([#628](https://github.com/onexmac/nerv/pull/628))
+- The film's left and right sides now come together as it fades, slowly at its end and quickly when the game is already loaded.
+
 ## 3.3.6 · 2026-12-23 11:47
 
 **Claude:** The pieces were sometimes left standing on nothing, which is bold, even for chess. The game now checks that there is a board under them, and if there isn't, it goes and gets one.
