@@ -335,13 +335,21 @@ function open(i){
  // part ought to be red so player knows that's where the pawn needs to go ... the rest won't need them")
  const cc=(lz?p.crown:i-L<CROWN_HINT)?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
  defend(i);
- $('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
+ setName();$('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
  render();
  // a board whose pieces gather later is laid out bare until they do: the 3D canvas draws each piece where the page has
  // it, and the board's fade during the flight hides the page's copy but not the canvas's, so a piece at rest for the
  // frame or two before its gathering showed there and then vanished to fly in (Marcos, 20 Dec: "There's a small glitch
  // in the pawn when it starts puzzle 01"). gather lifts it as the pieces set off.
  if(holdGather){busy=true;board.parentElement.classList.add('bare')}else if(window.__rqIn)gather();else{busy=true;board.parentElement.classList.add('bare');document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
+}
+// over the board, the name of the set being played (Marcos, 22 Dec: "instead of red queen on top have it read the name of
+// the current set"); on to another set while it shows, the old name fades out and the new one in
+function setName(){
+ const el=document.querySelector('.brand'),s=t(chapters[p.chapter]?.name||'Red Queen');if(el.dataset.n===s)return;
+ const put=()=>{el.textContent=s;el.classList.toggle('long',s.length>15)},seen=el.dataset.n&&view==='play'&&!reduce.matches;el.dataset.n=s;
+ if(!seen){put();return}
+ el.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-in'}).onfinish=()=>{put();el.animate([{opacity:0,offset:0}],{duration:260,easing:'ease-out'})};
 }
 function tally(){
  const done=solved(state,p);
@@ -1522,7 +1530,7 @@ $('undo').onclick=()=>{
  log.turn({n:count+1,undo:true,board:state});render();
 };
 // a change of language rewrites what is up now (lang.js)
-addEventListener('rq-lang',()=>{if(p)$('label').textContent=title(index);say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
+addEventListener('rq-lang',()=>{if(p)setName();if(p)$('label').textContent=title(index);say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
 paintWords();
 // in a lab, what goes wrong is shown on the screen, a line above the bar, so a phone's failure can be read off it
 // (Marcos, 20 Dec, on an iPhone: "Rulebook still doesn't open"): uncaught errors, refused promises and warnings
