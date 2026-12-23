@@ -394,6 +394,8 @@ html:not([data-cheat]) #eva{display:none}
 .mini-grid i.w{background:linear-gradient(var(--mini-block),var(--mini-block)) 42% 40%/66% 66% no-repeat,linear-gradient(var(--mini-block-lo),var(--mini-block-lo)) 58% 58%/66% 66% no-repeat,var(--sq)}
 .mini-grid i::after{content:"";width:38%;aspect-ratio:1;border-radius:50%}
 .mini-grid i.p::after{background:#f3dfae;box-shadow:0 1px #6d4b28}.mini-grid i.s::after{background:#2b2420;box-shadow:0 0 0 1px #f3dab259}.mini-grid i.h::after{background:#f3dfae;outline:2px solid var(--gold)}
+/* eva04: the paper book's pieces in the dots' place (game.js pc) */
+.mini-grid i[data-p]{position:relative}.mini-grid i[data-p]::after{position:absolute;inset:7%;width:auto;aspect-ratio:auto;border-radius:0;outline:0;box-shadow:none;background:center/contain no-repeat}
 .tile.current .mini{outline:2px solid var(--gold);outline-offset:3px;transition:outline-color .3s}
 /* in flight the drawing is the board: the ring that marks the current puzzle and the tile's name stay out of it, and
    come back once it is down in its tile */

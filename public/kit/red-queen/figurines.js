@@ -38,3 +38,6 @@ export function figurine(t) {
     <g fill="${black ? ink : 'var(--paper)'}" stroke="${ink}" stroke-width="3.6" stroke-linejoin="round">${P[k]}</g>
     <g fill="none" stroke="${black ? 'var(--paper)' : ink}" stroke-width="${black ? 2.2 : 2.6}" stroke-linecap="round" opacity="${black ? .9 : 1}">${LINES[k]}</g></svg>`;
 }
+// a piece for the diagrams, in place of its dot (Marcos, 23 Dec, eva04: "instead of dots using paper pieces, keep the dot
+// colors"): the book's drawing as a picture, solid in the dot's colour, its parts parted by a line and its edge by a rim
+export const paper = (k, fill, line, rim, o = 1) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 0 96 96"><g stroke-linejoin="round"><g fill="none" stroke="${rim}" stroke-opacity="${o}" stroke-width="9">${P[k]}</g><g fill="${fill}" stroke="${fill}" stroke-width="2.4">${P[k]}</g></g><g fill="none" stroke="${line}" stroke-width="2.8" stroke-linecap="round">${LINES[k].replace(' class="eye"', ` fill="${line}" stroke="none"`)}</g></svg>`)}")`;

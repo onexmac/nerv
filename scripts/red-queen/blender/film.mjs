@@ -94,7 +94,7 @@ function dance(f, o) {
   o.p[1] += .62 * 4 * s * (1 - s); const sy = 1 - .11 * cr + .05 * Math.sin(PI * s) - .11 * land * Math.cos((u - .6) * 26); o.s = [1 / Math.sqrt(sy), sy];
   o.q = qm(tilt(1, .3, .10 * Math.sin(PI * s) + (u > .6 ? .12 * Math.exp(-(u - .6) * 7) * Math.sin((u - .6) * 34) : 0)), qa([0, 1, 0], 2 * PI * ease(.1, .6, u))); return o;
 }
-const poseOf = (k, f) => {let o = base(k, f); if (k === 'P') {o = crown(k, f, o); o.on = f < SHOWN} if (k === 'Q') {if (f < men.Q.moves[0].t0) {o.p = [...at(plies.find(m => m.crown).t)]; o.p.splice(1, 0, 0)} o = dance(f, crown(k, f, o)); o.on = f >= SHOWN} return o};
+const poseOf = (k, f) => {let o = base(k, f); if (k === 'P') {o = crown(k, f, o); o.on = f < SWAP} if (k === 'Q') {if (f < men.Q.moves[0].t0) {o.p = [...at(plies.find(m => m.crown).t)]; o.p.splice(1, 0, 0)} o = dance(f, crown(k, f, o)); o.on = f >= SWAP} return o};
 
 // ---- the falls, stepped at 240 a second against the board, the stones and whoever stands
 const box = (lo, hi) => ({lo, hi}), wood = [box([-60, -T - 2, -60], [60, -T, 60]), box([-F / 2, -T, -D / 2], [F / 2, 0, D / 2])];
@@ -116,7 +116,8 @@ for (let f = -1; f <= N; f++) {
       for (const [j, o] of upright(a)) {if (j === k || j === by && f < from + 12 || k !== 'k' && y.x[1] > 1.3) continue;
         if (k === 'k' && j === 'Q') {const o0 = poseOf('Q', a - .1), v = [(o.p[0] - o0.p[0]) * 240, (o.p[2] - o0.p[2]) * 240], c = Math.min(1, TAP / (Math.hypot(...v) || 1)); if (o.p[1] < 1.2) W.stand(shape.Q.B, o.p, [v[0] * c, v[1] * c])} else W.stand(shape[j].B, o.p)}
       W.step(1 / 240)}}
-  for (const k in men) {const o = poseOf(k, f), bd = bodies[k]; let r = [...o.p, ...o.q, ...o.s, o.on ? 1 : 0];
+  // SHOW only in what is drawn: what falls still meets the men who stand there
+  for (const k in men) {const o = poseOf(k, f), bd = bodies[k]; if (k === 'P') o.on = f < SHOWN; if (k === 'Q') o.on = f >= SHOWN; let r = [...o.p, ...o.q, ...o.s, o.on ? 1 : 0];
     if (bd && f >= bd.from) {const c = Fall.rot(bd.y.q, bd.y.B.com); r = [bd.y.x[0] - c[0], bd.y.x[1] - c[1], bd.y.x[2] - c[2], ...bd.y.q, 1, 1, 1]}
     film.men[k].push(r.map(v => +v.toFixed(5)))}
 }

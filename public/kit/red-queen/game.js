@@ -30,7 +30,7 @@ words({'Knight under attack':'Caballo amenazado'});
 words({'Lesson':'Lección'});
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
-import {figurine,tabIcon} from './figurines.js';
+import {figurine,paper,tabIcon} from './figurines.js';
 
 const $=id=>document.getElementById(id), board=$('board'), rs=$('rs');
 // the render's numbers (sprites.js, written by setprep.py): where the squares sit on the tray picture, and how a sprite hangs from its foot
@@ -1112,6 +1112,12 @@ function reach(){
 // opens on one diagram, the puzzle in hand, alone on the screen, where its 3D board will stand and a little smaller; a
 // tap and it is the board. The sets are under it, a scroll away. The lab's page asks for it (RQ_COVER)
 const cover=window.RQ_COVER?Object.assign(document.createElement('div'),{className:'cover'}):null;
+// and its diagrams wear the paper book's pieces for their dots, in the dots' colours (figurines.js paper); the pawn to be
+// crowned keeps her gold rim
+const pc=t=>cover&&/[a-z*@]/i.test(t)?` data-p="${t==='*'?'h':t==='@'?'wq':(t===t.toUpperCase()?'w':'b')+t.toLowerCase()}"`:'';
+if(cover){const st=document.createElement('style'),rule=(q,k,...c)=>`.mini-grid i[data-p="${q}"]::after{background-image:${paper(k,...c)}}`;
+ st.textContent=[...'prbnqk'].map(k=>rule('w'+k,k,'#f3dfae','#6d4b28','#6d4b28')+rule('b'+k,k,'#2b2420','#f3dab2','#f3dab2',.35)).join('')+rule('h','p','#f3dfae','#6d4b28','#c08a24')+`@media(prefers-color-scheme:dark){${rule('h','p','#f3dfae','#6d4b28','#e2b04a')}}`;   // --gold, by day and by night
+ document.head.append(st)}
 if(cover)$('home').prepend(cover);
 function coverIn(){
  if(!cover)return;const c=chapters[puzzles[index].chapter];
@@ -1251,7 +1257,7 @@ $('box').addEventListener('click',e=>{
 // (that means horizontal)"): its tile is the tray seen from above lying on its side, white's ranks on the left, the
 // same dots as a puzzle's tile; a tap flies it out into the game (tall.js)
 const TALL='rnqb'+'pppp'+'....'.repeat(5)+'PPPP'+'RNQB';
-const wide=b=>{const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=b[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"></i>`)}return cells};
+const wide=b=>{const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(8-c)*4+f,t=b[i];cells.push(`<i class="${(i%4+(i>>2))%2?'d ':''}${t==='.'?'':t===t.toUpperCase()?'p':'s'}"${pc(t)}></i>`)}return cells};
 // the Red Chess lessons' tiles: each its own position on the tray lying on its side, numbered in How to Red Queen; a tap
 // flies it into tall.js, which reads its number off the tile
 function duelLessonTiles(){
@@ -1291,7 +1297,7 @@ function marksLine(){
   :tt(`${n} puzzle${n>1?'s':''} kept`,`${n} problema${n>1?'s guardados':' guardado'}`);
 }
 function tileFor(q,i,bm=false){{
-  const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(q.rise.some(r=>r[0]===j&&r[1]<=1)?' due':'')+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
+  const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(q.rise.some(r=>r[0]===j&&r[1]<=1)?' due':'')+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"${pc(t)}></i>`).join('');
   const b=saved.best[sk(i)],st=saved.stars3[sk(i)]||0;
   const lk=locked(i)&&!b;
   return `<button class="tile${i===index?' current':''}${lk?' locked':''}${saved.marks[sk(i)]?' marked':''}${bm?' bm':''}" type="button" data-l="${i}"><span class="mini${(i<L?q.crown:i-L<CROWN_HINT)&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${lk?'locked':i<L?b?'learnt':'not learnt':st?st+' stars':'not solved'}">${i<L?b?TICK:'—':st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
