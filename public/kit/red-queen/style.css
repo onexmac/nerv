@@ -376,6 +376,7 @@ html:not([data-lab]) #eva{display:none}
 .tile b{font:500 17px/1 var(--serif);display:flex;justify-content:space-between;align-items:baseline;padding:0 2px}
 .tile b small{font:600 10px/1 var(--ui);letter-spacing:.14em;color:var(--mute)}
 .tile b small.done{color:var(--crimson)}
+.tick{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px}
 /* locked until the one before is solved, shown only by the fade, no padlock (Marcos, 19 Dec: "Remove the lock icon") */
 .tile.locked .mini{opacity:.42;filter:saturate(.4)}
 .tile.locked b{opacity:.55}
@@ -410,12 +411,19 @@ html:not([data-lab]) #eva{display:none}
    Repeat and Next. harmonics: the bar's 20 less its 1 border and 8 padding asks 11 of the keys; a 48 pill is 24 */
 .result{height:0;overflow:hidden;transition:height .55s cubic-bezier(.3,1.45,.5,1)}
 .result-in{padding:16px 8px 12px}
-.stars{display:flex;justify-content:center;gap:12px}
-.stars svg{width:42px;height:42px;scale:.2;opacity:0;rotate:-25deg;transition:scale .5s cubic-bezier(.3,1.8,.5,1),opacity .15s,rotate .5s cubic-bezier(.3,1.6,.5,1)}
+/* the stars won are cushions in the red square's own cloth (Marcos, 22 Dec: "Can we try the red beveled red felp for the
+   big stars after a puzzle? ... spin fade in spring grow"), rendered with the game's scene (scripts/red-queen/felt-star.mjs)
+   as a strip of the star turned 6 degrees a picture, so it spins under a light that stays at the window: game.js spinStars
+   picks the picture, the growing and the fade are here. One not won is the same star's outline */
+.stars{display:flex;justify-content:center;gap:6px}
+.stars span{position:relative;width:56px;height:56px;scale:.2;opacity:0;transition:scale .6s cubic-bezier(.3,1.65,.5,1),opacity .2s}
+.stars svg{position:absolute;inset:0;width:100%;height:100%}
 .stars path{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linejoin:round}
-.stars svg.on path{fill:var(--crimson);stroke:var(--crimson)}
-.bar.open .stars svg{scale:1;opacity:1;rotate:0deg}
-.bar.open .stars svg:nth-child(1){transition-delay:.3s}.bar.open .stars svg:nth-child(2){transition-delay:.45s}.bar.open .stars svg:nth-child(3){transition-delay:.6s}
+.stars i{position:absolute;inset:0;display:none;background:url(stars/light.webp) calc(var(--f,12)/14*100%) 0/1500% 100%;rotate:var(--r,0deg);filter:drop-shadow(0 2px 2.5px color-mix(in srgb,var(--drop) 50%,transparent))}
+@media(prefers-color-scheme:dark){.stars i{background-image:url(stars/dark.webp)}}
+.stars .on svg{display:none}.stars .on i{display:block}
+.bar.open .stars span{scale:1;opacity:1}
+.bar.open .stars span:nth-child(1){transition-delay:.3s}.bar.open .stars span:nth-child(2){transition-delay:.45s}.bar.open .stars span:nth-child(3){transition-delay:.6s}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;text-align:center}
 .stats div{display:flex;flex-direction:column-reverse;gap:7px}
 .stats dt{font:600 10px/1 var(--ui);letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
@@ -453,7 +461,7 @@ html:not([data-lab]) #eva{display:none}
 .k:disabled{opacity:.3;cursor:default}
 .k.go{background:var(--crimson);color:var(--on-crimson)}
 
-@media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars svg{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.flood.on,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
+@media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars span{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.flood.on,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
 
 /* loading (the portal's BarGate on black: components/loading/BarGate.tsx): the red queen at the middle, the pill three
    quarters down; both spring in after 140 ms (a quick load shows nothing), spring out, then the black fades.

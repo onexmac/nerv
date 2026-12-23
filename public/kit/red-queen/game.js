@@ -120,8 +120,18 @@ const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q
 // (Marcos, 17 Dec: "There was some material lost here due to the blocks": the stars and efficiency counted the loss, the
 // material line showed a dash)
 const stakes=()=>/[nbrq]/.test(p.start)||!!(p.rise||[]).length||took>0||gave>0;
+// a lesson has no stars (Marcos, 22 Dec: "Lesson stars don't count. Let's not even have them"): learnt, a tick. Only the
+// card of How to Red Queen's last, the one that teaches the stars, shows what they look like
+const TICK='<svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.8 9.2 10 3.2"/></svg>';
 const starsFor=m=>haul(state)<could()?1:m>p.par?2:3;
-let resultTimer;
+let resultTimer,spinT=0;
+// each star won turns in on a spring as it grows, one arm's turn, a touch past and back. The strip has it from 72 degrees
+// back to 12 past, 6 a picture; what is left between two pictures is turned by hand
+function spinStars(){
+ cancelAnimationFrame(spinT);const el=[...$('stars').children].map(s=>s.lastElementChild),still=reduce.matches,t0=performance.now(),go=under(9.5,.55);
+ const at=(e,a)=>{const f=Math.max(0,Math.min(14,Math.round((a+72)/6)));e.style.setProperty('--f',f);e.style.setProperty('--r',(a+72-f*6).toFixed(2)+'deg')};
+ const tick=now=>{let on=false;el.forEach((e,k)=>{const t=(now-t0)/1000-.3-k*.15;if(still||t>1.1)at(e,0);else{on=true;at(e,-72*(1-go(Math.max(0,t))))}});if(on)spinT=requestAnimationFrame(tick)};tick(t0);
+}
 // a lesson learnt (all but the last, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
 // "once finish next button should appear at the footer")
 function showResult(){
@@ -133,7 +143,7 @@ function showResult(){
  // the card pushes the board up rather than cover it, as far as the room under the puzzle's label allows
  const room=shell.top-$('label').getBoundingClientRect().bottom-6,need=shell.bottom-($('bar').getBoundingClientRect().top-H)+10;
  rs.style.setProperty('--lift',Math.max(0,Math.min(room,need))+'px');
- $('bar').classList.add('open');$('result').style.height=H+'px';
+ spinStars();$('bar').classList.add('open');$('result').style.height=H+'px';
 }
 function hideResult(){clearTimeout(resultTimer);$('bar').classList.remove('open');$('result').style.height='0px';rs.style.setProperty('--lift','0px')}
 let holdGather=false;
@@ -1123,12 +1133,12 @@ const wide=b=>{const cells=[];for(let f=0;f<4;f++)for(let c=0;c<9;c++){const i=(
 // flies it into tall.js, which reads its number off the tile
 function duelLessonTiles(){
  const n0=lessons.filter(q=>q.set===DS).length,of=String(n0+D).padStart(2,'0');
- return duels.map((d,k)=>{const n=String(n0+k+1).padStart(2,'0'),st=saved.stars3[d.key]||0;
-  return `<button class="tile dl-tile" type="button" data-dl="${k}" data-n="${n}" data-of="${of}" aria-label="${t('Lesson')} ${n} · ${t(d.name)}"><span class="mini wide"><span class="mini-grid">${wide(d.start).join('')}</span></span><b>${n}<small class="${saved.best[d.key]?'done':''}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`}).join('');
+ return duels.map((d,k)=>{const n=String(n0+k+1).padStart(2,'0'),ok=saved.best[d.key];
+  return `<button class="tile dl-tile" type="button" data-dl="${k}" data-n="${n}" data-of="${of}" aria-label="${t('Lesson')} ${n} · ${t(d.name)}"><span class="mini wide"><span class="mini-grid">${wide(d.start).join('')}</span></span><b>${n}<small class="${ok?'done':''}">${ok?TICK:'—'}</small></b></button>`}).join('');
 }
-// a Red Chess lesson learnt (tall.js) is kept by its key, and its tile's stars change in place
+// a Red Chess lesson learnt (tall.js) is kept by its key, and its tile gets its tick in place
 document.addEventListener('rq-learnt',e=>{const k=e.detail;saved.best[k]=100;saved.stars3[k]=3;keep();
- const s=$('box').querySelector(`.tile[data-dl="${duels.findIndex(d=>d.key===k)}"] small`);if(s){s.textContent='★★★';s.classList.add('done')}});
+ const s=$('box').querySelector(`.tile[data-dl="${duels.findIndex(d=>d.key===k)}"] small`);if(s){s.innerHTML=TICK;s.classList.add('done')}});
 // after the last of them, puzzle 001, out of its tile as from the box
 document.addEventListener('rq-first',()=>{if(view==='home')titleFromHome(L)});
 const duelLesson=()=>{saved.duelLast=true;keep()};
@@ -1157,7 +1167,7 @@ function tileFor(q,i,bm=false){{
   const cells=[...q.start].map((t,j)=>`<i class="${j===q.goal?'g ':''}${t==='_'?'x':t==='#'?'w':(q.rise||[]).some(r=>r[0]===j)?'r'+(t==='*'?' h':isBlack(t)?' s':t!=='.'?' p':''):t==='*'?'h':isBlack(t)?'s':t!=='.'?'p':''}"></i>`).join('');
   const b=saved.best[sk(i)],st=saved.stars3[sk(i)]||0;
   const lk=locked(i)&&!b;
-  return `<button class="tile${i===index?' current':''}${lk?' locked':''}${saved.marks[sk(i)]?' marked':''}${bm?' bm':''}" type="button" data-l="${i}"><span class="mini${(i<L?q.crown:i-L<CROWN_HINT)&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${lk?'locked':st?st+' stars':'not solved'}">${st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
+  return `<button class="tile${i===index?' current':''}${lk?' locked':''}${saved.marks[sk(i)]?' marked':''}${bm?' bm':''}" type="button" data-l="${i}"><span class="mini${(i<L?q.crown:i-L<CROWN_HINT)&&crownCol(q)>=0?' crown':''}" style="--cc:${Math.max(0,crownCol(q))}"><span class="mini-grid">${cells}</span></span><b>${pad(i)}<small class="${b?'done':''}" aria-label="${lk?'locked':i<L?b?'learnt':'not learnt':st?st+' stars':'not solved'}">${i<L?b?TICK:'—':st?'★'.repeat(st)+'☆'.repeat(3-st):'—'}</small></b></button>`;
 }}
 function show(v){
  const from=$(view),to=$(v);if(v===view)return;
@@ -1557,7 +1567,7 @@ if(window.RQ_START==null){
  const ahead=()=>idle(()=>{
   const th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',trays=[...new Set(likely().map(i=>trayKey(puzzles[i])))];
   document.dispatchEvent(new CustomEvent('rq-likely',{detail:{trays}}));
-  const srcs=[...trays.map(k=>`board/${th}-${k}.webp`),`blocks/${th}.webp`,`shadows/block-${th}.webp`,...['p','r','n','b','red-q','black-p','black-r','black-n','black-b','black-q'].map(k=>`shadows/${k}.webp`)];
+  const srcs=[...trays.map(k=>`board/${th}-${k}.webp`),`blocks/${th}.webp`,`stars/${th}.webp`,`shadows/block-${th}.webp`,...['p','r','n','b','red-q','black-p','black-r','black-n','black-b','black-q'].map(k=>`shadows/${k}.webp`)];
   pics=srcs.map(s=>{const im=new Image();im.decoding='async';im.src=s;im.decode?.().catch(()=>{});return im});
  });
  const later=()=>{clearTimeout(soon);soon=setTimeout(ahead,1500)};
