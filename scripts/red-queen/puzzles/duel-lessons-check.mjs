@@ -38,6 +38,14 @@ for (const d of duels) {
   }
   if (!done && !bad) fail(d, 'the line does not end the lesson');
   else if (done && line.length) fail(d, `the lesson ends with ${line.length} moves of the line left`);
-  else if (done) console.log(`✓ ${d.key} ${d.name}: ${n} plies, ${d.frames.length} frames, ends ${result(s) ? JSON.stringify(result(s)) : 'on its want'}`);
+  for (const w of d.wrong || []) {
+    let s2 = {...initial(), b: d.start, eaten: {...d.eaten}, side: 'w', seen: {}}; const [m] = w, f = d.frames[0];
+    if (refusal(f, s2, m[0], m[1])) {fail(d, `${name(m)}, a wrong turn, is refused`); continue}
+    s2 = play(s2, legal(s2, m[0]).find(x => x.to === m[1] && x.promo === m[2])); const a = answer(f, s2, 0, legal);
+    if (!a || a.m.from !== w[1][0] || a.m.to !== w[1][1]) {fail(d, `black doesn't punish ${name(m)}`); continue}
+    s2 = play(s2, legal(s2, a.m.from).find(x => x.to === a.m.to));
+    if (!f.lost?.when(s2)) fail(d, `${name(m)} doesn't end in its lost`);
+  }
+  if (done && !line.length) console.log(`✓ ${d.key} ${d.name}: ${n} plies, ${d.frames.length} frames, ends ${result(s) ? JSON.stringify(result(s)) : 'on its want'}`);
 }
 process.exit(bad ? 1 : 0);

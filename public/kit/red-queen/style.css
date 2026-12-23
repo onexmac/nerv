@@ -820,7 +820,7 @@ html:not([data-cheat]) #eva{display:none}
 .rs.duel-on #home{pointer-events:none}
 /* the tray between the two bars' places: both kept free, so the board never moves when one goes and the other comes */
 .d-stage{position:absolute;left:0;right:0;top:calc(var(--sat) + 88px);bottom:88px;display:grid;place-items:center;
- translate:0 0;transition:translate .55s cubic-bezier(.3,1.25,.5,1)}
+ z-index:1;translate:0 0;transition:translate 1.25s cubic-bezier(.45,0,.2,1)}
 .d-shell{position:relative;width:300px;aspect-ratio:var(--tray-ar);scale:var(--dip,1) calc(var(--dip,1)*var(--tall,1));transform-origin:50% 50%}
 /* seen from black's side the tray's picture is turned about, its field laid back over the squares (the render's field is
    4.97% from its top and 6.94% from its bottom, where its front face is) */
@@ -859,10 +859,14 @@ html:not([data-cheat]) #eva{display:none}
    toward its player to make room; the one picked stands as it hops, spins into a blur and is gone at its height */
 .duel.promo[data-mover="w"] .d-stage{translate:0 var(--push,0px)}
 .duel.promo[data-mover="b"] .d-stage{translate:0 calc(-1*var(--push,0px))}
-.dp.d-pick{opacity:0;transition:opacity .34s ease-out var(--pd,0ms)}
-.duel.promo .dp.d-pick{opacity:1;pointer-events:auto}
+/* they have been lying there all along, past the edge of the view (Marcos, 23 Dec: "from above as if we where scrolling
+   down bringing the board lower, and showing the pieces as if they were always there just out of view"): they ride with
+   the board, and tall.js sets how much of each shows by how far it has come out from under what stands over the board */
+.dp.d-pick{opacity:0;transition:none}
+.duel.promo .dp.d-pick{pointer-events:auto}
 .dp.d-pick::before{content:"";position:absolute;inset:-26% -10%}
-.duel .dp.d-pick.left{opacity:0;pointer-events:none;transition:opacity .3s ease}
+.duel .dp.d-pick.left{pointer-events:none}
+.duel:not(.lesson) .dp.d-pick.left{opacity:0!important;transition:opacity .5s ease}   /* in a game the board turns away at once, so they go */
 .duel .dp.d-pick.chosen{pointer-events:none;animation:pick-out .86s linear both}
 .duel .dp.d-pick.chosen .figure{animation:pick-go .86s linear both}
 @keyframes pick-out{0%,46%{opacity:1}88%,100%{opacity:0}}
@@ -1169,7 +1173,7 @@ html:not([data-cheat]) #eva{display:none}
    4×5 lessons have theirs, under the frame's top, ink on the felt; the tray steps down to give them room. Black's bar
    stays out and white's clock is no clock: its face says whose move it is, then lights as the key on */
 .d-lesson{display:none}
-.duel.lesson .d-lesson{display:block;position:absolute;left:16px;right:16px;top:calc(var(--sat) + 31px);z-index:4;pointer-events:none}
+.duel.lesson .d-lesson{display:block;position:absolute;left:16px;right:16px;top:calc(var(--sat) + 31px);z-index:0;pointer-events:none}   /* under the board: it turns over the words, never they over it (Marcos, 23 Dec, lesson 21) */
 .duel.lesson .d-lesson .say{display:block}
 .d-lesson .d-count{font:500 12px/1 var(--ui);letter-spacing:.16em;color:var(--mute)}
 .duel.lesson .d-stage{top:calc(var(--sat) + 170px)}
@@ -1178,6 +1182,8 @@ html:not([data-cheat]) #eva{display:none}
 .tile.dl-tile{grid-column:span 2}
 .dl-tile b small{letter-spacing:.08em}
 .d-lesson{transition:opacity .25s ease}
+/* a lesson gone wrong: the key is a red Retry, as under the small boards */
+.duel.lesson .d-bar.on.fail .d-clock{background:var(--crimson);color:var(--on-crimson);box-shadow:none}
 /* and it comes and goes with the board, never left lying over the box */
 .duel.lesson.flying .d-lesson,.duel.lesson.sliding .d-lesson{opacity:0}
 /* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status

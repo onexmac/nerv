@@ -889,18 +889,31 @@ function carveFrom(names, cv) {
   names.forEach((n, i) => {if (!n) return; const ledge = n.endsWith('_'); x.fillText(n.replace('_', ''), (i % cols + 1) * P - P * .07, (Math.floor(i / cols) + 1) * P - P * (ledge ? .2 : .07))});
   cv.t.needsUpdate = true;
 }
+// the light in a due block's seam comes and goes (Marcos, 23 Dec: "have the light glow On and off, and after 4 seconds it
+// speeds up more like a blinking (just two speeds, glow, and blink), not blinking fast"): two slow swells, 2 s each, up
+// from the dark and back; from there it blinks, once a second, each time coming on and going off quickly but never in one
+// frame. The glow ends dark, where the blink starts, so the change of pace has no jump. Every due block together, counted
+// from the turn it came due. With no motion wanted the light stays on
+const GLOW = {T: 2, n: 2}, BLINK = {T: 1, on: .5, edge: .13}; let dueT = 0;
+function seamLight(now) {
+  if (reduce.matches) return 1; dueT ||= now; const s = (now - dueT) / 1000;
+  if (s < GLOW.T * GLOW.n) return .5 - .5 * Math.cos(s / GLOW.T * 2 * Math.PI);
+  const u = ((s - GLOW.T * GLOW.n) % BLINK.T) / BLINK.T, st = x => {x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x)};
+  return st(u / BLINK.edge) * (1 - st((u - BLINK.on) / BLINK.edge));
+}
 function readMarks(now, dt) {
   const cells = [...board.children].filter(c => !c.classList.contains('laid')), shell2 = board.parentElement, k = 1 - Math.exp(-dt / .09);
   carveNames(cells, carveP, board.dataset.p);
   const toGoal = shell2.classList.contains('to-goal'), flash = pulse(now / 1000, 1.8, .14, .3, .72);
   let moving = false, s = '';
+  const due = cells.some(c => c.classList.contains('due')) && !shell2.closest('.flying'), seam = due ? seamLight(now) : (dueT = 0);   // the count starts once the board is in its place
   for (let i = 0; i < MK; i++) {
     const c = cells[i], v = mkNow[i], cl = c?.classList;
     const has = n => !!cl?.contains(n);
     const lit = has('selected') || has('hint-from') ? 1 : has('drop-target') ? 1.2 : has('crew') ? .6 : has('hint-to') ? pulse(now / 1000, 1.1, .5, .5, 1) : 0;
     const thr = has('threatened') ? 1 : has('watcher') ? .8 : 0;
     const legal = has('legal'), kind = legal ? (has('take') ? 3 : 1) + (has('risk') ? 1 : 0) : v[3];
-    const want = [lit, thr, legal ? 1 : 0, kind, has('drop-blocked') ? 1 : 0, toGoal && has('goal') ? flash : 0, has('kgoal') ? 1 : 0, has('due') ? 1 : has('riser') ? .5 : 0];
+    const want = [lit, thr, legal ? 1 : 0, kind, has('drop-blocked') ? 1 : 0, toGoal && has('goal') ? flash : 0, has('kgoal') ? 1 : 0, has('due') ? .5 + .5 * seam : has('riser') ? .5 : 0];
     for (let j = 0; j < 8; j++) {
       if (j === 3) {v[3] = kind; continue}
       const d = want[j] - v[j]; if (Math.abs(d) > .004) {v[j] += j === 5 ? d : d * k; moving = true} else v[j] = want[j];
@@ -1906,7 +1919,7 @@ function duelTick(now, dt) {
     p.lost = el2.dataset.lie != null;
     if (p.lost) {
       const op = +cs.opacity, L = lieOf(p.k, +el2.dataset.lie), go = parseFloat(fcs.getPropertyValue('--go')) || 0, up = parseFloat(fcs.getPropertyValue('--hop')) || 0;
-      const gz = (z * sinE - DT * Math.cos(el)) / Math.sin(el), drop = el2.classList.contains('chosen') ? 0 : (1 - op) * .3;
+      const gz = (z * sinE - DT * Math.cos(el)) / Math.sin(el), drop = 0;   // it has been lying there all along: it only comes into view
       lup.setFromAxisAngle(FWD, lean2); lq.setFromAxisAngle(UPV, L.yaw); lup.multiply(lq); lq.copy(L.quat).slerp(lup, go);
       p.obj.quaternion.setFromAxisAngle(UPV, spin * 2 * Math.PI).multiply(lq); p.obj.scale.setScalar(1);
       p.obj.position.set(x + L.at.x * (1 - go), -DT + L.at.y * (1 - go) + drop + up * PICK_HOP, gz + L.at.z * (1 - go));

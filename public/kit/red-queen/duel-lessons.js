@@ -11,6 +11,9 @@
 //           black black's answers in this frame, in order, each played while it is still a legal quiet move (or the
 //                 capture it was written for); with none left, black waits
 //           take  the square of the piece the frame says to take: it shakes until it is taken
+//           again the piece that shakes only after the lesson went wrong once
+//           lost  {when: state → true, say}: the choice went wrong; the card says why and the key is a red Retry
+//   wrong   lines that must end in the frame's lost, for the check
 //   turn    the board turns to black's side for its answers, as in a game (the first lesson's point)
 //   won     what the card says once the lesson is learnt
 //   line    the lesson's line, [from, to, promo?] white and black in turn, for the check
@@ -37,22 +40,26 @@ export const duels = [
     take: at('b4'), only: [one('b1-b4')], no: {en: 'Take the red queen on b4.', es: 'Comete la reina roja en b4.'}},
   ],
   won: {en: 'No red queen, no pawn: white wins.', es: 'Sin reina roja ni peones: ganan las blancas.'}},
+ // his to decide (Marcos, 23 Dec: "Lesson 22 don't make me tap the pawn. Doesn't make sense, allow the user to decide if they
+ // decide to promote have black queen take his piece, the other eaten pieces should appear there"): push now and the
+ // black red queen, who watches b9, eats what the pawn became (she would sooner do that than trade: the c-pawn guards
+ // d4); trade queens first, and b9 is safe and his own is among the pieces on offer
  {key: 'D1', name: 'Promotion', es: 'Coronación',
-  start: tray({d9: 'r', b8: 'P', a7: 'p', c7: 'p', d7: 'q', d4: 'Q', a2: 'P'}), eaten: {w: '', b: ''},
-  line: [...mv('d4-d7 d9-d7'), ...mv('b8-b9=Q')],
+  start: tray({d9: 'r', b8: 'P', a7: 'p', c7: 'p', d7: 'q', d4: 'Q', c3: 'P', a2: 'P'}), eaten: {w: 'RN', b: ''},
+  line: [...mv('d4-d7 d9-d7'), ...mv('b8-b9=Q')], wrong: [mv('b8-b9=N d7-b9'), mv('b8-b9=R d7-b9')],
   frames: [
-   {say: {en: 'A pawn on the last rank becomes one of its own pieces that were eaten. None of yours is, so it may not step up. Tap it.',
-     es: 'Un peón en la última fila se vuelve una de sus piezas comidas. No te comieron ninguna, así que no puede subir. Tocalo.'},
-    want: (s, c) => c.selected === at('b8'), only: [], no: {en: 'Tap the pawn on b8 first.', es: 'Primero tocá el peón de b8.'}},
-   {say: {en: 'Trade red queens: take hers on d7. The black rook takes yours back.',
-     es: 'Cambiá reinas rojas: comete la suya en d7. La torre negra se come la tuya.'},
-    want: s => s.eaten.w.includes('Q'), take: at('d7'), only: [one('d4-d7')], no: {en: 'Take the red queen on d7.', es: 'Comete la reina roja en d7.'},
-    black: mv('d9-d7')},
-   {say: {en: 'Your red queen is eaten, so the pawn may go up now. Push it and pick what it becomes: her.',
-     es: 'Tu reina roja está comida, así que ahora el peón puede subir. Subilo y elegí en qué se vuelve: en ella.'},
-    want: s => s.b[at('b9')] === 'Q', only: pieceAt('b8', 'P'), no: {en: 'Push the pawn on b8.', es: 'Subí el peón de b8.'}},
+   {say: {en: 'On the last rank a pawn becomes one of your eaten pieces, your pick. Promote now, or trade red queens first?',
+     es: 'En la última fila un peón se vuelve una de tus piezas comidas, la que elijas. ¿Coronás ya o cambiás reinas rojas primero?'},
+    want: s => s.eaten.w.includes('Q'), again: at('d7'), only: [one('b8-b9'), one('d4-d7')],
+    no: {en: 'Push the pawn on b8, or take the red queen on d7.', es: 'Subí el peón de b8 o comete la reina roja en d7.'},
+    black: mv('d7-b9 d9-d7'),
+    lost: {when: s => s.b[at('b9')] === 'q', say: {en: 'The black red queen was watching b9, and ate it. Trade red queens first, then promote.',
+     es: 'La reina roja negra vigilaba b9 y se la comió. Primero cambiá reinas rojas y después coroná.'}}},
+   {say: {en: 'No one watches b9 now, and your red queen is among the eaten. Push the pawn and pick.',
+     es: 'Ya nadie vigila b9, y tu reina roja está entre las comidas. Subí el peón y elegí.'},
+    want: s => /[QRN]/.test(s.b[at('b9')]), only: pieceAt('b8', 'P'), no: {en: 'Push the pawn on b8.', es: 'Subí el peón de b8.'}},
   ],
-  won: {en: 'She is back. Any eaten piece comes back that way, your pick.', es: 'Volvió. Cualquier pieza comida vuelve así, la que elijas.'}},
+  won: {en: 'Back on the board. Any eaten piece can return that way, your red queen too.', es: 'De vuelta en el tablero. Cualquier pieza comida puede volver así, tu reina roja también.'}},
  {key: 'D2', name: 'Last life', es: 'La última vida',
   start: tray({c6: 'n', b7: 'P', d4: 'P', c1: 'q', a1: 'R'}), eaten: {w: 'Q', b: ''},
   line: [...mv('a1-a4 c6-d4 b7-b8 c1-c2'), ...mv('b8-b9=Q c2-c3'), ...mv('a4-d4')],
