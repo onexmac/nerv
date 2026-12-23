@@ -570,8 +570,11 @@ html:not([data-lab]) #eva{display:none}
 /* the title of the main screens, set as a set's title page is (.set-title; Marcos, 22 Dec: "have the queen icon in red a bit
    bigger and same title you used for the complete sets") */
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 12px 14px}
-.hero .hq{width:50px;height:104px;background:var(--queen-red);-webkit-mask:url(queen.svg) center/contain no-repeat;mask:url(queen.svg) center/contain no-repeat}
-.hero .hk{width:84px;height:84px;margin:20px 0 0;--paper:var(--bg)}.hero .hk svg{width:100%;height:100%;display:block}
+/* over the name, the white queen as the paper book prints her, the book's paper inked round in its red (Marcos, 22 Dec: "the
+   white book queen icon above the title red queen"); the other pages' icons solid */
+.hero :is(.hq,.hk){width:84px;height:84px;margin:20px 0 0;--paper:var(--bg)}.hero :is(.hq,.hk) svg{width:100%;height:100%;display:block}
+.hero .hq{width:96px;height:96px;margin-top:8px;--paper:#f4e8ca;--ink-red:#9c1a2a}
+@media (prefers-color-scheme:dark){.hero .hq{--ink-red:#c42a2c}}
 /* the bookmarked puzzles' page: the box with only them in it */
 #home:not(.marks) :is(.hm,.tile.bm),#home.marks>.hero:not(.hm),#home.marks .box>:not(.bm){display:none}
 #marksCount{max-width:290px;text-wrap:balance}

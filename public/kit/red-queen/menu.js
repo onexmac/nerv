@@ -1,4 +1,4 @@
-// The footer on the main screens (Marcos, 22 Dec): four keys. The knight is main, the queen the Puzzle Box, the rook
+// The footer on the main screens (Marcos, 22 Dec): four keys. The queen is main, the knight the Puzzle Box, the rook
 // the settings ("Settings now are on the page not a card that grows"), the rulebook lying under their title; the mark
 // under the keys slides from one page to the other. The two pawns and the slash are the two-player board, which comes out
 // from behind the footer and goes back behind it (tall.js). A tap on the page you are on goes to its top.
