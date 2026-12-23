@@ -283,7 +283,7 @@ export function mountOlde(host: HTMLElement, opts: Options = {}): () => void {
   }
 
   const pickedFor = new Map<Gender, Product[]>();
-  const PICKED = 24; // two or three to a row, so the grid ends square
+  const PICKED = 48; // two or three to a row, so the grid ends square
   function editView() {
     const cover = covers[gender];
     const hs = myHouses();
