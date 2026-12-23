@@ -433,12 +433,13 @@ function render(){
   sh.classList.toggle('to-crown',hint&&!q&&state.includes('*'));sh.classList.toggle('to-goal',hint&&q)}
  board.innerHTML=[...finale?.b||state].map((t,i)=>{
   if(t==='_')return '<span class="cell off" aria-hidden="true"></span>';
-  const goal=p.king?(finale?i===finale.g:t==='k'):i===p.goal, lying=fallen.state===state&&fallen.i===i&&!(finale&&t==='@'), wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
+  const goal=p.king?(finale?i===finale.g:t==='k'):i===p.goal, lying=fallen.state===state&&fallen.i===i&&!finale, wall=t==='#', red=redHero(t), hero=t==='*'||t==='@', kind=hero?(t==='@'?'Q':p.hero):t;
   // each square wears its name small in the lower-right corner, as a chess board does (Marcos, 17 Dec: "a small A1 in
   // the lower right corner like a chess board"); under the pieces, in the other square colour, drawn into the tray's tilt
   const cls=['cell'];
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
   if(wall)cls.push('wall');if(goal)cls.push('goal');if(lying)cls.push('fallen');if(goal&&p.king)cls.push('kgoal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
+  if(finale&&i===finale.at)cls.push('royal');
   if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');if(!lz){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
   const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
@@ -449,7 +450,7 @@ function render(){
    +(wall?'<span class="shade block"></span><span class="figure block"><i class="ft"></i><i class="tp"></i></span>':'')
    +(key?`<span class="shade"><img src="shadows/${key}.webp" alt="" draggable="false" onerror="this.parentNode.remove()"></span><span class="figure"><img src="${art(key)}" alt="" draggable="false"><i class="ft"></i><i class="tp"></i></span>`:'')
    +(hero&&!done&&t==='*'?'<span class="hero-dot"></span>':'')+'</button>';
- }).join('');
+ }).join('')+(finale?`<span class="cell laid fallen${finale.tapped?' tapped':''}" data-i="${finale.g}" style="--c:${finale.g%p.n};--r:${Math.floor(finale.g/p.n)};--fall:${fallen.dir}deg" aria-hidden="true"><span class="shade"><img src="shadows/${asset('k')}.webp" alt=""></span><span class="figure"><img src="${art(asset('k'))}" alt=""><i class="ft"></i><i class="tp"></i></span></span>`:'');
  const at=crowned?crownAt:-1;crowned=false;
  for(const r of [...rides]){bind(r);if(!r.els.length)rides.delete(r)}
  if(warned.state===state)for(const q of warned.lit)board.children[q]?.classList.add('threatened');
@@ -540,29 +541,56 @@ function mateShow(done){
  at(t+(reduce.matches?0:1250),done);
 }
 // A king hunt won, once he is laid down (Marcos, 23 Dec: "After we mate the king our pawn becomes a red queen and hops into
-// the red square to do her usual victory dance"): a pawn still on the board turns into the red queen where it stands, she
-// hops over to the red square, the one the king fell on, and dances there as after any puzzle. He is never eaten: he fades
-// from it as she takes off. The position itself stays the mate it is; only what is drawn changes (render): finale.b
+// the red square to do her usual victory dance"; "The hop is one square at a time like the Pixar lamp, don't disappear the
+// king, if fallen king is in the way the red queen just taps it away a little on touch"): a pawn still on the board turns
+// into the red queen where it stands, and she goes to the red square, the one the king fell on, a hop a square, and dances
+// there as after any puzzle. The king stays, lying where he fell: a body of his own beside the squares (render, .laid), so
+// she can stand on the square he fell on, and scene3d knocks him aside where she touches him. The position itself stays
+// the mate it is; only what is drawn changes: finale.b
 let finale=null;
+// her way from h to g: free squares one at a time, round whatever stands and, if it costs little, round the king; only
+// shut in, by what stands or by him wedged there, does she jump further, over what is in her way
+function wayTo(b,h,g){
+ const n=p.n,at=i=>[i%n+.5,Math.floor(i/n)+.5],free=i=>i===g||b[i]==='.',lain=window.__rqLain?.();
+ const near=(u,i)=>{if(!lain||i===g)return 0;const [x,y]=at(i),[ax,ay,bx,by]=lain,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));const off=Math.hypot(x-ax-dx*t,y-ay-dy*t);if(off>.6)return 0;
+  // she knocks him on ahead of her, so there has to be room past him; wedged, he would stay and she would stand in him
+  const [X,Y]=at(u),cx=Math.floor(2*x-X),cy=Math.floor(2*y-Y);return cx>=0&&cy>=0&&cx<n&&cy*n+cx<b.length&&free(cy*n+cx)?.5:6};
+ const d=Array(b.length).fill(Infinity),from=[],left=new Set([...b].map((_,i)=>i));d[h]=0;
+ while(left.size){let u=-1;for(const i of left)if(d[i]<Infinity&&(u<0||d[i]<d[u]))u=i;if(u<0||u===g)break;left.delete(u);
+  for(const v of left){if(!free(v))continue;const [x,y]=at(u),[X,Y]=at(v),L=Math.hypot(X-x,Y-y),c=(L<1.5?L:4*L)+near(u,v);if(d[u]+c<d[v]-1e-9){d[v]=d[u]+c;from[v]=u}}}
+ const w=[g];while(w[0]!==h&&from[w[0]]!=null)w.unshift(from[w[0]]);return w[0]===h?w:[h,g];
+}
+// how high she goes from u to v, in squares: over a piece, over a stone, or a plain hop
+function hopOver(b,u,v){
+ const n=p.n,bx=v%n-u%n,by=Math.floor(v/n)-Math.floor(u/n),L=Math.hypot(bx,by);let up=.5;
+ [...b].forEach((q,i)=>{if(q==='.'||q==='_'||i===u||i===v)return;const ax=i%n-u%n,ay=Math.floor(i/n)-Math.floor(u/n),s=(ax*bx+ay*by)/(L*L),off=Math.abs(ax*by-ay*bx)/L;
+  if(s>0&&s<1&&off<.8)up=Math.max(up,q==='#'?.85:off<.7||L>1.5?1.75:.5)});
+ return up;
+}
 function crownWin(done){
  const b0=state,g=b0.indexOf('k'),h=b0.includes('@')?b0.indexOf('@'):b0.indexOf('*');if(g<0||h<0){done(false);return}
  const at=(ms,f)=>downT.push(setTimeout(()=>{if(state===b0&&view==='play')f()},ms));
- const queen=b0.slice(0,h)+'@'+b0.slice(h+1),home=[...queen].map((t,i)=>i===h?'.':i===g?'@':t).join('');
- const land=()=>{finale={b:home,g};render();done(true)};
+ const queen=[...b0].map((t,i)=>i===h?'@':i===g?'.':t).join(''),home=[...queen].map((t,i)=>i===h?'.':i===g?'@':t).join('');
+ const land=()=>{finale={b:home,g,at:g,tapped:true};render();done(true)};
  rewarn(null);if(reduce.matches){land();return}
- finale={b:queen,g};let t=0;if(b0[h]==='*'){crowned=true;crownAt=h;t=PROMOTE+180}
+ finale={b:queen,g,at:h};let t=450;if(b0[h]==='*'){crowned=true;crownAt=h;t=PROMOTE+180}
  render();
  at(t,()=>{
-  const c=board.children[h],v=board.children[g],n=p.n,dx=v.offsetLeft-c.offsetLeft,dy=v.offsetTop-c.offsetTop;
-  // high enough to clear whatever stands on her way: no piece ever passes through another
-  const L=Math.hypot(g%n-h%n,Math.floor(g/n)-Math.floor(h/n)),over=[...queen].some((q,i)=>{if(q==='.'||q==='_'||i===h||i===g)return false;
-   const ax=i%n-h%n,ay=Math.floor(i/n)-Math.floor(h/n),bx=g%n-h%n,by=Math.floor(g/n)-Math.floor(h/n),s=(ax*bx+ay*by)/(L*L);return s>0&&s<1&&Math.abs(ax*by-ay*bx)/L<.8});
-  const up=(over?1.75:.7)*c.offsetWidth*.684,ms=Math.round(520+60*L+(over?160:0));   // .684: how much of a height shows at the angle it is played at, in squares
-  c.style.setProperty('--mx',dx+'px');c.style.setProperty('--my',dy+'px');c.style.setProperty('--hh',up+'px');c.style.setProperty('--ht',ms+'ms');
-  c.classList.add('hop');v.classList.add('gone');snd.brush(.2);haptic(8);
-  at(ms,()=>{snd.down();haptic(25);land()});
+  const c=board.children[h],w=wayTo(queen,h,g),set=(k,v)=>c.style.setProperty(k,v);
+  const go=k=>{
+   const a=board.children[w[k]],v=board.children[w[k+1]],L=Math.hypot(w[k+1]%p.n-w[k]%p.n,Math.floor(w[k+1]/p.n)-Math.floor(w[k]/p.n)),up=hopOver(queen,w[k],w[k+1]);
+   const ms=Math.round(470+(L>1.5?70*L:0)+(up>1?170:0));
+   set('--ox',a.offsetLeft-c.offsetLeft+'px');set('--oy',a.offsetTop-c.offsetTop+'px');set('--mx',v.offsetLeft-a.offsetLeft+'px');set('--my',v.offsetTop-a.offsetTop+'px');
+   set('--hh',up*c.offsetWidth*.684+'px');set('--ht',ms+'ms');set('--dx',Math.sign(v.offsetLeft-a.offsetLeft));   // .684: how much of a height shows at the angle it is played at, in squares
+   c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop');
+   at(ms*.8,()=>{snd.down();haptic(12)});
+   if(k+2===w.length)at(ms*.7,()=>board.querySelector('.laid')?.classList.add('tapped'));
+   at(ms,()=>k+2<w.length?go(k+1):land());
+  };
+  go(0);
  });
 }
+addEventListener('rq-tap',()=>{if(finale){snd.brush(.35);haptic(6)}});
 // the pawn that reaches the far edge floats up, spins faster and faster, tilted like a top, into a blur, and comes out of
 // it the red queen: one piece, its picture swapped at the height of the spin (Marcos, 16 Dec: "float shake him into a red
 // queen"; 17 Dec: "Red queen transformation should spin blur into a red queen"). The spin and the blur are --spin and

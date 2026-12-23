@@ -8,6 +8,7 @@
 // bounce, the roll round the head, the tap off a piece standing, the friction that stops it.
 // Shared by scene3d (bundled) and the tests (scripts/red-queen/puzzles, node).
 
+const NUDGE = 3.5;   // one knocked aside as it lay (push, below) loses its roll this much sooner: a tap moves it a little, never across the board
 const NR = 20;   // points round each ring, for what a ring can touch other than the wood under it
 
 // A piece's body from its outline: prof is its reach at each height [[y, r], …] up from its foot (model units), com its
@@ -66,10 +67,12 @@ const inv = q => [-q[0], -q[1], -q[2], q[3]], dot4 = (a, b) => a[0] * b[0] + a[1
 export function world({g, boxes = [], wood = {e: .28, mu: .32, roll: .001}, piece = {e: .45, mu: .14, roll: .001}}) {
   const W = {g, boxes, wood, piece, statics: [], bodies: [], t: 0};
   // a piece standing, solid where it stands: its foot at foot, upright
-  W.stand = (B, foot) => {
+  // push: a piece that moves among the ones down (the red queen hopping to her square), with the speed it goes at, [x, z]:
+  // it knocks one aside, only ever sideways, and wakes one that lay still
+  W.stand = (B, foot, push = null) => {
     const pts = [];
     for (const [y, r] of B.rings) for (let k = 0; k < NR; k++) {const a = k / NR * 2 * Math.PI; pts.push([foot[0] + r * Math.cos(a), foot[1] + y, foot[2] + r * Math.sin(a)])}
-    const s = {B, foot, pts}; W.statics.push(s); return s;
+    const s = {B, foot, pts, push}; W.statics.push(s); return s;
   };
   // a piece going down: its foot at foot, turned by q, then pushed over by a hand toward d (a unit vector on the board)
   W.drop = (B, foot, q, d, twist = 0) => {
@@ -121,7 +124,17 @@ function inside(B, f, u, p) {
   return {pen: side, n: rho > 1e-9 ? mul(rv, 1 / rho) : [1, 0, 0]};
 }
 
+// the same, out to the side only
+function aside(B, f, p) {
+  const y = p[1] - f[1], x = p[0] - f[0], z = p[2] - f[2], rho = Math.hypot(x, z), r = B.env(y);
+  return r < 0 || rho >= r ? null : {pen: r - rho, n: rho > 1e-9 ? [x / rho, 0, z / rho] : [1, 0, 0]};
+}
+
 function step(W, dt) {
+  for (const s of W.statics) if (s.push) for (const b of W.bodies) {
+    if (!b.still || Math.hypot(s.foot[0] - b.x[0], s.foot[2] - b.x[2]) > b.B.reach + s.B.reach) continue;
+    if (pose(b).pts.some(p => (aside(s.B, s.foot, p)?.pen || 0) > .006)) {b.still = false; b.sleep = 0}
+  }
   const live = W.bodies.filter(b => !b.still);
   if (!live.length) return false;
   W.t += dt;
@@ -145,6 +158,11 @@ function step(W, dt) {
     }
     for (const s of W.statics) {
       if (Math.hypot(s.foot[0] - b.x[0], s.foot[2] - b.x[2]) > b.B.reach + s.B.reach + .05) continue;
+      if (s.push) {
+        let best = null; for (const p of P.pts) {const h = aside(s.B, s.foot, p); if (h && (!best || h.pen > best.pen)) best = {...h, p}}
+        if (best) {cs.push({a: b, p: best.p, n: best.n, pen: best.pen, m: W.piece, sv: [s.push[0], 0, s.push[1]], soft: .12}); W.tapped = b; b.nudged = true}
+        continue;
+      }
       for (const p of P.pts) {const h = inside(s.B, s.foot, [0, 1, 0], p); if (h) cs.push({a: b, p, n: h.n, pen: h.pen, m: W.piece})}
       const f = sub(b.x, rot(b.q, b.B.com));
       for (const p of s.pts) {const h = inside(b.B, f, P.u, p); if (h) cs.push({a: b, p, n: mul(h.n, -1), pen: h.pen, m: W.piece})}
@@ -188,7 +206,7 @@ function step(W, dt) {
     // and the give of the lacquer and the felt, more the faster it rolls: what calms a piece rocking on its side
     // (the turn and the travel together: rolling, one is the other, and friction would hand back what one alone lost)
     // only once it lies: going over on its foot it falls free
-    if (c.m.damp && Math.abs(b.P.u[1]) < .6) {const k = Math.exp(-c.m.damp * dt); b.w = mul(b.w, k); b.v = [b.v[0] * k, b.v[1], b.v[2] * k]}
+    if (c.m.damp && Math.abs(b.P.u[1]) < .6) {const k = Math.exp(-c.m.damp * (b.nudged ? NUDGE : 1) * dt); b.w = mul(b.w, k); b.v = [b.v[0] * k, b.v[1], b.v[2] * k]}
   }
   // on: the bodies move, turn (with what a spinning body does by itself), and are put back out of what they sank into
   for (const b of live) {
@@ -207,7 +225,7 @@ function step(W, dt) {
   for (const b of live) {
     // the deepest each way it sank, taken back by half
     let push = [0, 0, 0];
-    for (const c of cs) if ((c.a === b || c.b === b) && c.pen > .001) {const n = c.a === b ? c.n : mul(c.n, -1), d = (c.pen - .001) * .5 * (c.b ? .5 : 1), cur = dot(push, n); if (d > cur) push = add(push, mul(n, d - cur))}
+    for (const c of cs) if ((c.a === b || c.b === b) && c.pen > .001) {const n = c.a === b ? c.n : mul(c.n, -1), d = (c.pen - .001) * (c.soft || .5) * (c.b ? .5 : 1), cur = dot(push, n); if (d > cur) push = add(push, mul(n, d - cur))}
     b.x = add(b.x, push);
     // at rest once it has barely moved for a while
     // (by where it is, not how fast: a piece lying along a line of wood trembles on it a hair each step and goes nowhere)
@@ -219,7 +237,7 @@ function step(W, dt) {
 }
 function rel(c) {
   const va = add(c.a.v, cross(c.a.w, c.ra));
-  return c.b ? sub(va, add(c.b.v, cross(c.b.w, c.rb))) : va;
+  return c.b ? sub(va, add(c.b.v, cross(c.b.w, c.rb))) : c.sv ? sub(va, c.sv) : va;
 }
 function apply(c, J) {
   c.a.v = add(c.a.v, J); c.a.w = add(c.a.w, iw(c.a, cross(c.ra, J)));

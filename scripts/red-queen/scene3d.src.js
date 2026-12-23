@@ -886,7 +886,7 @@ function carveFrom(names, cv) {
   cv.t.needsUpdate = true;
 }
 function readMarks(now, dt) {
-  const cells = [...board.children], shell2 = board.parentElement, k = 1 - Math.exp(-dt / .09);
+  const cells = [...board.children].filter(c => !c.classList.contains('laid')), shell2 = board.parentElement, k = 1 - Math.exp(-dt / .09);
   carveNames(cells, carveP, board.dataset.p);
   const toGoal = shell2.classList.contains('to-goal'), flash = pulse(now / 1000, 1.8, .14, .3, .72);
   let moving = false, s = '';
@@ -1206,7 +1206,7 @@ function place(fig, p, dt, mode) {
   const ft = fig.querySelector('.ft')?.getBoundingClientRect(), tp = fig.querySelector('.tp')?.getBoundingClientRect();
   if (!ft || !tp) return;
   const fx = ft.left, fy = ft.top, vx = tp.left - fx, vy = tp.top - fy, rest = (fig.offsetHeight || 1) * FY;
-  let sc = Math.hypot(vx, vy) / rest, roll = Math.atan2(vx, -vy), h = 0, yaw = 0, blur = 0;
+  let sc = Math.hypot(vx, vy) / rest, roll = Math.atan2(vx, -vy), h = 0, yaw = 0, blur = 0, sq = 1, lean = 0, way = null;
   const cell = fig.parentElement;
   if (mode === 'hand') {
     const lifted = fig.closest('.lifted'), down = lifted.classList.contains('settle') || lifted.classList.contains('sliding');
@@ -1231,7 +1231,10 @@ function place(fig, p, dt, mode) {
     const cs = getComputedStyle(fig); yaw = (parseFloat(cs.getPropertyValue('--spin')) || 0) * 2 * Math.PI; blur = parseFloat(cs.getPropertyValue('--blur')) || 0;
   } else if (cell?.classList.contains('hop')) {
     // on her way to the red square (game.js crownWin): how high, off her own curve, the rest of what the page moved her is way
-    const cs = getComputedStyle(fig); h = Math.max(0, parseFloat(cs.getPropertyValue('--hop')) || 0) * (parseFloat(cell.style.getPropertyValue('--hh')) || 0) / (scale * cosE);
+    // (squash and lean are the piece's own here, in the board's space: --sq, --lean, toward where she is going)
+    const cs = getComputedStyle(fig), num = n => parseFloat(cs.getPropertyValue(n)) || 0, st = n => parseFloat(cell.style.getPropertyValue(n)) || 0;
+    h = Math.max(0, num('--hop')) * st('--hh') / (scale * cosE); sc = 1; roll = 0; sq = num('--sq') || 1; lean = num('--lean') * Math.PI / 180;
+    const dx = st('--mx'), dz = st('--my') / sinE, D = Math.hypot(dx, dz) || 1; way = [dx / D, dz / D];
   } else if (mode === 'flying' && cell?.classList.contains('kicked')) {
     // a piece knocked off is thrown in the board's own space, not read back off the page (Marcos, 21 Dec: "This hit still
     // is a two jerked motion"; the page's arc braked at its middle keyframe and its height was capped, so it stopped and
@@ -1285,6 +1288,9 @@ function place(fig, p, dt, mode) {
   const down = mode === 'board' && (cell?.classList.contains('resign') || cell?.classList.contains('fallen'));
   if (!down) p.fall = null;
   if (!down || !p.fall) {p.obj.position.set(x, h, z); p.obj.rotation.set(0, yaw, -roll); p.obj.scale.setScalar(sc)}
+  if (way) {p.obj.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); p.obj.quaternion.premultiply(KV.qt.setFromAxisAngle(KV.ax.set(way[1], 0, -way[0]), lean))}
+  // walking to the red square, or dancing on it, she knocks the king laid down out of her way (physRun)
+  p.royal = !!cell?.classList.contains('royal');
   // a piece standing on its square that a thrown one brushed rocks on the rim of its foot, away from the brush, and
   // settles back, a little or more by how hard it was brushed, never over (Marcos, 21 Dec: "if a taken piece brushes
   // another one this one wobbles a little (depending on how big the brush, but always wobble never to fall)")
@@ -1484,7 +1490,12 @@ function physRun(H, all, boxes, dt) {
     if (!p.obj.visible || p.hand || p.fall) continue;
     const at = p.obj.position;
     if (p.k === 'block') {const sh = shapeOf('block'), sc = p.obj.scale; W.boxes.push(box([at.x + sh.lo.x * sc.x, at.y + sh.lo.y * sc.y, at.z + sh.lo.z * sc.z], [at.x + sh.hi.x * sc.x, at.y + sh.hi.y * sc.y, at.z + sh.hi.z * sc.z]))}
-    else W.stand(shapeOf(p.k).B, [at.x, at.y, at.z]);
+    else if (p.royal) {
+      // he leaves ahead of her at her own speed, so she never stands in him, and the wood stops him a little further on:
+      // a tap (Marcos, 23 Dec: "the red queen just taps it away a little on touch")
+      const w = p.was || at, v = dt > 0 ? [(at.x - w.x) / dt, (at.z - w.z) / dt] : [0, 0], sp = Math.hypot(...v), c = Math.min(1, TAP / (sp || 1));
+      p.was = {x: at.x, z: at.z}; W.stand(shapeOf(p.k).B, [at.x, at.y, at.z], [v[0] * c, v[1] * c]);
+    } else W.stand(shapeOf(p.k).B, [at.x, at.y, at.z]);
   }
   // the ones down: a new one goes over now; one already lying when first seen (the board drawn again) lies where it lay,
   // and one down with no motion wanted falls to rest at once, out of sight
@@ -1515,13 +1526,24 @@ function physRun(H, all, boxes, dt) {
   const t0 = performance.now();
   // the test's clock (window.__rqPhysT, seconds) steps exactly; the page's, as the frames come
   const n = window.__rqPhysT != null ? Math.round(Math.max(0, window.__rqPhysT - P.t) * 240) : Math.min(12, Math.round((P.acc = (P.acc || 0) + dt) * 240));
-  for (let k = 0; k < n; k++) W.step(1 / 240);
+  W.tapped = null; for (let k = 0; k < n; k++) W.step(1 / 240);
+  // the knock is heard and felt (game.js), once a touch
+  if (W.tapped) {
+    if (performance.now() - (P.tapAt || -1e9) > 260) dispatchEvent(new CustomEvent('rq-tap'));
+    P.tapAt = performance.now();
+    if (noMotion.matches) for (let t = 0; t < 4 && W.bodies.some(b => !b.still); t += 1 / 240) W.step(1 / 240);   // no motion wanted: he is simply out of her way
+  }
   P.t += n / 240; if (P.acc != null) P.acc -= n / 240;
   if (window.__rqTrace) (window.__rqPhysMs ||= []).push(performance.now() - t0);
   for (const p of falling) fromBody(p, P.bodies.get(p));
   return falling;
 }
 const PZ = {P: null}, DU = {P: null};
+const TAP = q('tap', 4), noMotion = matchMedia('(prefers-reduced-motion:reduce)');
+// where the king lies, foot and head, in squares from the board's corner (game.js crownWin finds her a way round him)
+window.__rqLain = () => {const p = [...live.values()].find(p => p.fall && p.k === 'k'); if (!p) return null;
+  const o = p.obj.position, c = v => (v + FIELD / 2) / S, r = v => (v + DEPTH / 2) / S; fw.copy(UPV).applyQuaternion(p.obj.quaternion).multiplyScalar(shapeOf('k').h);
+  return [c(o.x), r(o.z), c(o.x + fw.x), r(o.z + fw.z)]};
 function physTick(dt) {
   const down = physRun(PZ, [...live.values()], puzzleBoxes, dt);
   if (!down.length) {restAt.clear(); return}
