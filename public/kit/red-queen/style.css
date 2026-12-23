@@ -575,11 +575,11 @@ html:not([data-lab]) #eva{display:none}
 /* the bookmarked puzzles' page: the box with only them in it */
 #home:not(.marks) :is(.hm,.tile.bm),#home.marks>.hero:not(.hm),#home.marks .box>:not(.bm){display:none}
 #marksCount{max-width:290px;text-wrap:balance}
-/* the rulebook, on top of the settings (Marcos, 22 Dec), at the size it lies at; it opens from here (rulebook.js) */
-.book-key{width:104px;padding:0;-webkit-tap-highlight-color:transparent;transition:scale .4s cubic-bezier(.3,1.7,.5,1)}
+/* the rulebook, under the settings' title and its line (Marcos, 22 Dec), at the size it lies at; it opens from here (rulebook.js) */
+.book-key{width:100px;margin-top:4px;padding:0;-webkit-tap-highlight-color:transparent;transition:scale .4s cubic-bezier(.3,1.7,.5,1)}
 .book-key .rq-card{width:100%}.book-key:active{scale:.96}
-.book-cap{margin:14px 0 4px;font:600 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
-.hero h1{margin:16px 0 0;font:400 min(68px,calc((min(100vw,460px) - 56px)/5.04))/1.04 var(--serif);letter-spacing:-.015em;color:var(--ink);white-space:nowrap}
+.book-cap{margin:14px 0 12px;font:italic 400 20px/1.2 var(--serif);color:var(--ink)}
+.hero h1{margin:16px 0 0;font:400 min(68px,calc((min(100vw,460px) - 56px)/(var(--n,9)*.56)))/1.04 var(--serif);letter-spacing:-.015em;color:var(--ink);white-space:nowrap}
 .hero .hw{width:128px;height:8px;margin:20px 0 18px;background:var(--wave) repeat-x left center/16px 8px}
 .hero p{margin:0;font:italic 400 20px/1.4 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}
 /* the header is the board's: on the main screens the title stands for it */

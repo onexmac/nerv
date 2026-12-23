@@ -14,7 +14,7 @@ const device = () => {
 };
 export let LANG = (() => {try {const v = localStorage.getItem(KEY); return v === 'es' || v === 'en' ? v : device()} catch {return device()}})();
 const ES = {
-  'Puzzle': 'Problema', 'Puzzle box': 'Caja de problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Missed': 'Fallado',
+  'Puzzle': 'Problema', 'Puzzle Box': 'Caja de problemas', 'Puzzles': 'Problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Missed': 'Fallado',
   'Setting up again': 'Armando de nuevo', 'Fewest': 'Mínimo', 'Material': 'Material', 'Moves': 'Jugadas',
   'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Siguiente', 'Retry': 'Reintentar', '‹ Reset': '‹ Reiniciar', '‹ Previous': '‹ Anterior',
   '‹ Menu': '‹ Menú', 'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema', 'Begin': 'Empezar', 'Set': 'Serie', 'Lessons': 'Lecciones', 'Bookmark': 'Marcador', 'Bookmarks': 'Marcadores',
@@ -23,7 +23,7 @@ const ES = {
   'Queen taken': 'Reina capturada', 'Pawn taken': 'Peón capturado', 'Queen kicked out': 'Reina expulsada',
   'Pawn kicked out': 'Peón expulsado', 'Queen under attack': 'Reina amenazada', 'Pawn under attack': 'Peón amenazado',
   'Eva is looking…': 'Eva está buscando…', 'Eva · no way through · undo': 'Eva · sin salida · deshacé',
-  'Settings': 'Ajustes', 'Red Queen, two players': 'Red Queen, de a dos', 'Rules and openings': 'Reglas y aperturas', 'Sound': 'Sonido', 'Tilt': 'Inclinación',
+  'Settings': 'Ajustes', 'Red Queen, two players': 'Red Queen, de a dos', 'Rulebook': 'Libro de reglas', 'Sound': 'Sonido', 'Tilt': 'Inclinación',
   'The light follows the phone': 'La luz sigue al teléfono', 'The board plays along': 'El tablero toca con vos', 'Music': 'Música', 'Flute and piano, in time with you': 'Flauta y piano, a tu ritmo',
   'Changelog': 'Bitácora', 'Version and changes': 'Versión y cambios', 'Every change, newest first': 'Cada cambio, en inglés',
   // the puzzles
@@ -32,7 +32,7 @@ const ES = {
   // two players (tall.js)
   'Two players': 'Dos jugadores', 'Hold: 1 · 5 · 10': 'Mantené: 1 · 5 · 10', 'Pick a time': 'Elegí el tiempo', 'Wait for black': 'Esperá a las negras', 'Wait to start': 'Esperá la salida', 'Waiting': 'Esperando', 'Start clock': 'Arrancá el reloj', 'Your move': 'Te toca',
   'Paused': 'En pausa', 'Pause': 'Pausa', 'Leave the game?': '¿Dejar la partida?', 'Stay': 'Seguir', 'Leave': 'Dejar', 'Again': 'Otra',
-  'Box': 'Caja', 'Back to the box': 'Volver a la caja', 'Clock: tap when your move is done': 'Reloj: tocalo al terminar tu jugada',
+  'Clock: tap when your move is done': 'Reloj: tocalo al terminar tu jugada',
   'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Draw?': '¿Tablas?', 'Play on': 'Seguir jugando', 'By agreement': 'De común acuerdo', 'Waiting for the other player': 'Esperando al otro jugador', 'Four moves each, no capture, no pawn move': 'Cuatro jugadas cada uno, sin capturas ni peones', 'Two against one': 'Dos contra uno',
   'On time': 'Por tiempo', 'The same position three times': 'La misma posición tres veces', 'Fifty moves without a capture or a pawn move': 'Cincuenta jugadas sin captura ni peón',
   'No legal move': 'Sin jugadas legales', 'Pick a piece': 'Elegí una pieza', 'pawn': 'peón', 'rook': 'torre', 'knight': 'caballo', 'bishop': 'alfil', 'red queen': 'reina roja', 'king': 'rey',

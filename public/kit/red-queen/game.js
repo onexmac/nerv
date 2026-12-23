@@ -347,9 +347,9 @@ function tally(){
  const done=solved(state,p);
  rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song());
  if(view==='home'){
-  // under the title, the puzzles open and the ones still shut (Marcos, 22 Dec: "below number of puzzles unlocked/locked")
+  // under the title, the puzzles open out of them all (Marcos, 22 Dec: "it just show the number and the second is total so like 80/240")
   const all=shown()-L,shutN=puzzles.slice(L,shown()).filter((_,k)=>locked(L+k)&&!saved.best[sk(L+k)]).length;
-  marksLine();$('boxCount').textContent=tt(`${all-shutN} unlocked / ${shutN} locked`,`${all-shutN} abiertos / ${shutN} cerrados`);
+  marksLine();$('boxCount').textContent=`${all-shutN}/${all}`;
  }else if(done){
   $('big').textContent=t('Solved');$('small').textContent=tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
@@ -1129,16 +1129,17 @@ function toDuel(){
  requestAnimationFrame(go);
 }
 // The board and the book left the box's foot (Marcos, 22 Dec): the board is behind its key in the footer (tall.js), the
-// book lies on top of the settings ("The rulebook goes on top of settings"; rulebook.js)
+// book lies over the settings, under their title and its line (Marcos, 22 Dec: "Settings --- Rulebook"; rulebook.js)
 $('tabBox').innerHTML=tabIcon('box');$('tabMarks').innerHTML=tabIcon('marks');$('tabBoard').innerHTML=tabIcon('board');$('tabSet').innerHTML=tabIcon('set');
-document.querySelector('.hero .hk').innerHTML=tabIcon('marks');
+document.querySelector('.hm .hk').innerHTML=tabIcon('marks');document.querySelector('#settings .hk').innerHTML=tabIcon('set');
 $('bookKey').innerHTML=`<div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div>`;
-// the bookmarked puzzles are a page of their own, the box with only them in it (style.css, #home.marks): a flight home
+// the bookmarked puzzles are a page of their own, the Puzzle Box (Marcos, 22 Dec: "Not bookmarks it's called Puzzle Box"), the box with only them in it (style.css, #home.marks): a flight home
 // lands on the page its tile is on (menu.js turns to it, at once)
 const pageOf=tile=>document.dispatchEvent(new CustomEvent('rq-page',{detail:tile?.classList.contains('bm')?'marks':'box'}));
 function marksLine(){
  const n=Object.keys(saved.marks).filter(k=>saved.marks[k]&&ix(k)<shown()).length;
- $('marksCount').textContent=!n?tt('Hold a puzzle in the box and it is kept here.','Mantené presionado un problema en la caja y queda guardado acá.')
+ const h=document.querySelector('.hm h1');h.style.setProperty('--n',Math.max(9,h.textContent.length));   // a long name is set smaller, on its one line
+ $('marksCount').textContent=!n?tt('Hold a puzzle and it is kept here.','Mantené presionado un problema y queda guardado acá.')
   :tt(`${n} puzzle${n>1?'s':''} kept`,`${n} problema${n>1?'s guardados':' guardado'}`);
 }
 function tileFor(q,i,bm=false){{
