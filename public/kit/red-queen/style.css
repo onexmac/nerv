@@ -578,6 +578,8 @@ html:not([data-lab]) #eva{display:none}
 /* the bookmarked puzzles' page: the box with only them in it */
 #home:not(.marks) :is(.hm,.tile.bm),#home.marks>.hero:not(.hm),#home.marks .box>:not(.bm){display:none}
 #marksCount{max-width:290px;text-wrap:balance}
+#boxCount{position:relative}#boxCount svg{width:19px;height:19px;margin-left:6px;vertical-align:-2px;fill:var(--crimson)}
+#boxCount .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the rulebook, under the settings' title and its line (Marcos, 22 Dec), at the size it lies at; it opens from here (rulebook.js) */
 .book-key{width:100px;margin-top:4px;padding:0;-webkit-tap-highlight-color:transparent;transition:scale .4s cubic-bezier(.3,1.7,.5,1)}
 .book-key .rq-card{width:100%}.book-key:active{scale:.96}

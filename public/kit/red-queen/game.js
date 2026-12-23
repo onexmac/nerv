@@ -347,9 +347,10 @@ function tally(){
  const done=solved(state,p);
  rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song());
  if(view==='home'){
-  // under the title, the puzzles open out of them all (Marcos, 22 Dec: "it just show the number and the second is total so like 80/240")
-  const all=shown()-L,shutN=puzzles.slice(L,shown()).filter((_,k)=>locked(L+k)&&!saved.best[sk(L+k)]).length;
-  marksLine();$('boxCount').textContent=`${all-shutN}/${all}`;
+  // under the title, the stars won out of all the box has to give, three a puzzle (Marcos, 22 Dec: "The 280/280 let's do
+  // it by amount of stars"). The lessons' are left out, as they are when a masters' set asks for every star (shown)
+  const all=(shown()-L)*3,won=puzzles.slice(L,shown()).reduce((a,_,k)=>a+(saved.stars3[sk(L+k)]||0),0),el=$('boxCount');
+  marksLine();el.innerHTML=`<span aria-hidden="true">${won}/${all}<svg viewBox="0 0 40 40"><path d="M20 4.5l4.6 9.6 10.5 1.4-7.7 7.3 1.9 10.4L20 28.2l-9.3 5 1.9-10.4-7.7-7.3 10.5-1.4z"/></svg></span><span class="sr">${tt(`${won} of ${all} stars`,`${won} de ${all} estrellas`)}</span>`;
  }else if(done){
   $('big').textContent=t('Solved');$('small').textContent=tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
