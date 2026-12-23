@@ -32,7 +32,7 @@ Open: none.
 
 Asked by Marcos, 22 Dec: "shuffle the brands so we don't see all one then the next. Same on main"
 
-- Shop opens Shuffled: never two pieces from one house side by side while another house has pieces left, and the big houses spread through the whole list instead of piling up at its end. The sort key goes Shuffled, By house, Price low first, Price high first. ([#PR](https://github.com/onexmac/nerv/pulls))
+- Shop opens Shuffled: never two pieces from one house side by side while another house has pieces left, and the big houses spread through the whole list instead of piling up at its end. The sort key goes Shuffled, By house, Price low first, Price high first. ([#624](https://github.com/onexmac/nerv/pull/624))
 - Explore's Picked deals its houses in a random order with a random piece from each, 24 houses, none twice.
 - The shuffle is dealt once a visit, so switching Men and Women or coming back to a tab doesn't reshuffle the page under your finger.
 
