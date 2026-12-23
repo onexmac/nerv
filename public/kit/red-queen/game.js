@@ -4,7 +4,7 @@ import * as log from './log.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
 import {lessons,sets,kingNo,CASTLE,eats} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
-import {blackAnswers} from './forced.js';
+import {blackAnswers,forced} from './forced.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
 import {t,tt,paint as paintWords,words} from './lang.js';
@@ -182,7 +182,7 @@ function sayIt(text,no=false){
 }
 function say(){
  if(!lz)return;clearTimeout(lz.noT);
- const s=lz.done?(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):frame().say;
+ const s=lz.done?(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):p.king&&!p.chess&&count&&frame().no||frame().say;   // the king has moved on: "in one move" no longer holds
  sayIt(tt(s.en,s.es));
 }
 function refuse(n=frame().no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'}){
@@ -194,6 +194,7 @@ function enter(k){
 }
 function advance(){
  if(!lz||lz.done||lz.caught)return;
+ tally();   // black has answered and the board is yours again: Back too, which was last drawn while black was moving
  // a frame that only asks for a tap or a look is passed by a move made instead
  const tapOnly=f=>Array.isArray(f.only)&&!f.only.length;
  while(lz.k<p.frames.length-1&&(frame().want?.(state,{selected,looked:lz.looked})||tapOnly(frame())&&count>lz.snap.count))enter(lz.k+1);
@@ -219,6 +220,7 @@ function punish(){
 // and the board goes back to the last position that still had one (lz.good) once black punishes it or three moves on
 function winnable(b0,n0){
  if(solved(b0,p))return true;
+ if(p.king)return forced(b0,p,1200).forced!==null;   // he moves every turn: only the whole search tells, and one too wide to do in a blink plays on
  const seen=new Set([b0+'|'+(p.rise?n0:'')]);let level=[[b0,n0]];
  for(let depth=0;depth<14&&level.length;depth++){
   const next=[];
@@ -313,7 +315,7 @@ function miss(m,to=history.length-1,quiet=false){
 // puzzle up again (a lesson from its first step).
 let failTo=-1;
 function fail(to=history.length-1){failTo=Math.max(0,to);busy=ending=true;$('bar').classList.add('fail');tally()}
-function unfail(){failTo=-1;jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
+function unfail(){failTo=-1;evaText='';jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
 // A lesson's pawn left stuck for good while your other pieces can still move (How to Red Queen 06, the rook taking the
 // bishop; Marcos, 23 Dec: "after any attempted touch on the board or after 3 seconds (whichever happens first), have the
 // pawn hint to move forward and fall"): the board waits, then the pawn steps up, meets the stone and goes down. jam is
@@ -398,7 +400,7 @@ function tally(){
  }else{
   const out=ending||(!busy&&stuck(state,p)),gone=out&&lost(state);
   $('big').textContent=p.chess&&out?t('Missed'):gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t('No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
-  $('small').textContent=failTo>=0?tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas'):evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
+  $('small').textContent=evaText&&ending?evaText:failTo>=0?tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas'):evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
  }
  $('reset').disabled=view==='home';window.resetGlyph?.();
  $('reset').setAttribute('aria-label',t(atStart()?(index?'Back to the previous puzzle':'Back to the menu'):'Reset (slide left)'));
@@ -692,7 +694,11 @@ function attempt(from,to){
     miss(why,lz.good);return true};
    // a reacting lesson (07, the queen): black answers every move as it does in a puzzle, and the board is judged after
    if(p.react){const r=reply(state,p),go=r&&!r.none?r:null,after=()=>{if(!dead(go&&!go.quiet)){busy=false;advance()}};
-    if(go){busy=true;eatTimer=setTimeout(()=>eat(go,after),reduce.matches?0:crowned?PROMOTE+320:420)}else after();return}
+    // the crimson king's lessons: a stalemate is a draw, and a check is shown before he gets out of it (he always does,
+    // or it is mate; Marcos, 23 Dec: "crimson king cannot stay checked, he has to move")
+    if(stalemated(state,p)){miss({en:`Stalemate: he has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: no tiene jugada y no está en jaque. Tablas. ${BACK.es}`});return}
+    const chk=p.king&&go&&kingChecked(state,p)?checkShow(state)+(reduce.matches?0:200):0;
+    if(go){busy=true;eatTimer=setTimeout(()=>eat(go,after),reduce.matches?0:Math.max(chk,crowned?PROMOTE+320:420))}else after();return}
    // on a board where black stands, it still takes a piece of yours left where it wins something (lessons.js eats), and
    // the board judges what is left (Marcos, 21 Dec: "passive blacks that react only if they can eat")
    const ate=!frame().black&&eats(state,p);
@@ -708,7 +714,7 @@ function attempt(from,to){
    // a king hunt: a check is shown before black gets out of it; a stalemate is a draw, and the puzzle is lost
    const chk=p.king&&go&&kingChecked(state,p)?checkShow(state)+(reduce.matches?0:200):0;
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:chk||(wait?120:crowned?PROMOTE+320:330))}
-   else if(stalemated(state,p)){busy=false;render();evaText=tt('Stalemate · a draw','Ahogado · tablas');deadEnd()}
+   else if(stalemated(state,p)){render();drawn()}
    else if(wait){busy=false;render();deadEnd()}};
   const wait=!ready();
   // the blocks due at this move come up first, kicking what stands on them; then black answers
@@ -773,6 +779,9 @@ function deadEnd(){
  // then it stops there, the pieces lying, with Back and a red Retry (fail)
  eatTimer=setTimeout(()=>fail(),reduce.matches?0:700);
 }
+// a stalemate in a king hunt is a draw, and the puzzle is lost: it stops there as any lost one does. deadEnd never took it,
+// your pieces still having moves, and the board played on against a black that stood still
+function drawn(){busy=ending=true;evaText=tt('Stalemate · a draw','Ahogado · tablas');tally();snd.resign();log.end('stalemate');layDown();eatTimer=setTimeout(()=>fail(),reduce.matches?0:700)}
 function reload(frame=false){
  if(gest)cancelDrag(false);unfail();unflood();chessWon='';
  clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');

@@ -3,7 +3,7 @@
 // counts points, not pieces), then the fewest moves, against black as it plays (engine.js reply). Dijkstra on
 // points lost*100+moves; a win scores (points lost + black points left)*100 + moves, and the search stops once nothing
 // left in the queue can beat the best win.
-import {moves,turn,solved,lost,isSentry} from './engine.js';
+import {moves,turn,apply,solved,lost,stalemated,isSentry} from './engine.js';
 const PTS={Q:9,R:5,B:3,N:3,'*':1,'@':1,q:9,r:5,b:3,n:3};
 const count=re=>b=>{let k=0;for(const t of b)if(re.test(t))k++;return k},pts=re=>b=>{let k=0;for(const t of b)if(re.test(t))k+=PTS[t];return k};
 const blacks=count(/[nbrq]/),whites=count(/[RBNQ*@]/),blackPts=pts(/[nbrq]/),whitePts=pts(/[RBNQ*@]/);   // pawns too: a puzzle may start with up to three
@@ -19,7 +19,7 @@ export function material(start,p,cap=3000000){
     if(solved(b,p)){const score=c+blackPts(b)*100;if(!win||score<win.score)win={score,k};continue}
     if(lost(b))continue;
     for(let f=0;f<b.length;f++){const t=b[f];if(t==='.'||t==='#'||t==='_'||isSentry(t))continue;
-      for(const to of moves(b,p,f)){const nb=turn(b,f,to,p,c0+c%100+1);if(lost(nb))continue;const nc=c+(whitePts(b)-whitePts(nb))*100+1,nk=K(nb,nc);
+      for(const to of moves(b,p,f)){const nb=turn(b,f,to,p,c0+c%100+1);if(lost(nb)||p.king&&stalemated(apply(b,f,to,p),p))continue;const nc=c+(whitePts(b)-whitePts(nb))*100+1,nk=K(nb,nc);
         if(nc<(best.get(nk)??Infinity)){best.set(nk,nc);prev.set(nk,[k,f,to]);push([nc,nb])}}}
   }
   if(!win)return null;
