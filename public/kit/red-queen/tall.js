@@ -18,7 +18,7 @@ import {duels, set as duelSet, refusal, answer} from './duel-lessons.js';
 import {sets} from './lessons.js';
 
 const $ = id => document.getElementById(id);
-const rs = $('rs'), duel = $('duel'), stage = $('dStage'), shell = $('dShell'), boardEl = $('dBoard'), men = $('dMen'), felt = $('dFelt');
+const rs = $('rs'), duel = $('duel'), stage = $('dStage'), shell = $('dShell'), boardEl = $('dBoard'), men = $('dMen');
 const bars = {w: $('dBarW'), b: $('dBarB')};
 let lz = null;   // a lesson on the tray (below), or none: the game
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,7 +46,7 @@ boardEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`; boardEl.style.
 // ---------- the game ----------
 let S, ids, els, nextId, sel, moved, mover, started, ready, paused, over, busy, clocks, base = 5, inc = 3, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null, mateT = [], offer = null, handT = 0, movedT = 0;
 function fresh() {
-  S = initial(); ids = Array(W * H).fill(0); els = new Map(); nextId = 1; men.textContent = '';
+  S = initial(); ids = Array(W * H).fill(0); els = new Map(); nextId = 1; dropLost(); men.textContent = '';
   if (window.RQ_DUEL) S = {...S, b: window.RQ_DUEL, seen: {[window.RQ_DUEL + 'w']: 1}};   // a test's position
   for (const x of mateT) clearTimeout(x); mateT = []; for (const c of cells) c.classList.remove('threatened', 'grow', 'watcher');
   sel = -1; moved = false; mover = 'w'; started = false; ready = false; paused = false; over = null; busy = false; asking = false; promo = null; offer = null;
@@ -135,23 +135,24 @@ function go(ms, carried = false) {
   if (ms.length > 1 || m.promo && S.b[m.from].toUpperCase() === 'P') {
     const el = els.get(ids[m.from]); place(el, m.to); el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px');
     sel = -1; marks(); snd.down(mover === 'b'); haptic(8);
-    promo = {ms, el}; setTimeout(() => openFelt(ms), 340);
+    promo = {ms, el}; setTimeout(() => layLost(ms), 340);
     return;
   }
   commit(m);
 }
-function commit(m) {
+function commit(m, picked = false) {
   const el = els.get(ids[m.from]), took = ids[m.to], piece = S.b[m.from];
   S = play(S, m);
   if (!lz) {movedT = performance.now(); rec.move({ply: S.ply, side: mover, piece, from: sq(m.from), to: sq(m.to), took: S.took || undefined, promo: m.promo || undefined,
     kinged: S.kinged.length ? S.kinged.map(sq) : undefined, think: Math.round(movedT - handT), clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}, board: S.b})}
+  if (lz) cells[m.to].classList.remove('watcher');
   if (took) {const v = els.get(took); els.delete(took); v.classList.add('eaten'); setTimeout(() => v.remove(), 420); snd.kick?.(.05)}
   ids[m.to] = ids[m.from]; ids[m.from] = 0;
   el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); place(el, m.to);
   sel = -1; moved = true; marks(); snd.down(mover === 'b'); haptic(8);
   // a crowning, on the square: the promoted pawn as the piece picked, the king reaching his rank as the red queen, a
   // last pawn as a king; each as the red queen comes in the puzzles, a spin into a blur and out of it
-  if (m.promo) crown(el, m.promo, 360);
+  if (m.promo) crown(el, m.promo, picked ? 0 : 360);
   for (const i of S.kinged) crown(els.get(ids[i]), S.b[i], 360);
   if (lz) {if (!lz.black) lessonAfter(m); paintClocks(true); return}
   clearTimeout(nudgeT); nudgeT = setTimeout(() => nudge(true), 2000);   // moved, and the clock not tapped: it flashes
@@ -173,22 +174,44 @@ function crown(el, p, delay = 0) {
   }, delay);
 }
 
-// ---------- the felt: a pawn on its last rank pushes the board away, and its side's lost pieces stand on the felt ----------
-function openFelt(ms) {
-  const kinds = [...new Set(ms.map(m => m.promo))], lost = S.eaten[mover];
-  felt.innerHTML = kinds.map(p => `<button class="d-pick" type="button" data-p="${p}" aria-label="${t(NAME[p.toUpperCase()])}"><span class="d-sq"><span class="shade"><img src="shadows/${ART[p]}.webp" alt="" draggable="false"></span><span class="figure"><img src="pieces/${ART[p]}-front.webp" alt="" draggable="false"></span></span>${[...lost].filter(x => x === p).length > 1 ? `<small>×${[...lost].filter(x => x === p).length}</small>` : ''}</button>`).join('');
-  felt.dataset.side = mover; duel.dataset.mover = mover;
-  // the board moves off as far as the felt needs, toward the far end from this player
-  const sh = shell.getBoundingClientRect(), st = stage.getBoundingClientRect(), need = felt.offsetHeight + 14;
-  duel.style.setProperty('--push', Math.max(0, need - (mover === 'w' ? st.bottom - sh.bottom : sh.top - st.top)) + 'px');
-  duel.classList.add('promo'); haptic(8); snd.key('open');
+// ---------- a pawn on its last rank: its side's lost pieces lie on the table past the board's far edge, the enemy's side,
+// all fallen (Marcos, 23 Dec: "on pawn promotion the pieces have to be above the board (on enemy side and all fallen,
+// when picked they hop and fade in a blurry spin like pawn to queen animation and blurry spin fade into place"). Each is
+// a piece as the ones on the board are, laid by the 3D board (scene3d's lieOf) a row and a bit beyond the edge; the one
+// picked stands up as it hops and spins into a blur, gone at its height, as the pawn spins into it ----------
+// The board goes down to near the middle of the screen, and they lie in the middle of the room it leaves (Marcos, 23
+// Dec: "Make more room, board should go down nearly at the middle")
+const LOST_GAP = 1.24, EDGE_AT = .45;   // squares, one piece to the next; the board's edge, of the screen from the far end
+function layLost(ms) {
+  if (!promo || promo.ms !== ms) return;   // left, or out of time, in between
+  dropLost();
+  const kinds = [...new Set(ms.map(m => m.promo))], w = mover === 'w';
+  // the room: from the other's clock (a lesson's card) to the frame's edge once the board is down
+  const b = boardEl.getBoundingClientRect(), row = b.height / H, frame = .5 * row, d = duel.getBoundingClientRect(), f = (lz ? sayEl.parentElement : bars[w ? 'b' : 'w']).getBoundingClientRect();
+  const top = Math.max(8, w ? f.bottom - d.top : d.bottom - f.top), edge = w ? b.top - d.top : d.bottom - b.bottom;
+  const to = Math.max(edge, d.height * EDGE_AT, top + 2.3 * row), at = Math.min((to - top - frame) / 2 + frame, 2.05 * row) / row;
+  duel.style.setProperty('--push', to - edge + 'px');
+  promo.lost = kinds.map((p, k) => {
+    const el = document.createElement('button'), off = k - (kinds.length - 1) / 2;
+    el.type = 'button'; el.className = 'dp d-pick'; el.setAttribute('aria-label', t(NAME[p.toUpperCase()]));
+    el.innerHTML = '<span class="shade"><img alt="" draggable="false"></span><span class="figure"><img alt="" draggable="false"></span>';
+    pic(el, p); el.style.setProperty('--c', (W - 1) / 2 + off * LOST_GAP); el.style.setProperty('--r', w ? -at - .5 : H + at - .5);
+    el.style.setProperty('--pd', 180 + k * 80 + 'ms');
+    el.dataset.lie = (w ? -90 : 90) + (k % 2 ? 1 : -1) * (42 + k * 3);   // heads away from the player, fallen this way and that
+    men.append(el); return el;
+  });
+  duel.dataset.mover = mover; void men.offsetWidth; duel.classList.add('promo'); haptic(8); snd.key('open');
 }
-felt.addEventListener('click', e => {
-  const k = e.target.closest('.d-pick'); if (!k || !promo || felt.classList.contains('picked')) return;
-  const p = k.dataset.p, m = promo.ms.find(x => x.promo === p);
-  felt.classList.add('picked'); k.classList.add('chosen'); haptic(10); snd.key('on');
-  setTimeout(() => {duel.classList.remove('promo'); snd.key('close')}, 560);
-  setTimeout(() => {felt.classList.remove('picked'); felt.textContent = ''; promo = null; commit(m)}, 980);
+const dropLost = () => {for (const x of men.querySelectorAll('.d-pick')) x.remove(); duel.classList.remove('promo')};
+men.addEventListener('click', e => {
+  const k = e.target.closest('.d-pick'); if (!k || !promo?.lost || promo.picked || paused || asking || over) return;
+  const me = promo, m = me.ms.find(x => x.promo === k.dataset.p); me.picked = true;
+  k.classList.add('chosen'); for (const x of me.lost) if (x !== k) x.classList.add('left');
+  haptic(10); snd.key('on');
+  // it is at its height and going when the pawn starts its own spin, so one runs into the other
+  setTimeout(() => {if (promo !== me) return; promo = null; commit(m, true)}, reduce.matches ? 0 : 430);
+  // the board goes back once she is in place, coming down out of the spin
+  setTimeout(() => {if (!promo) {dropLost(); snd.key('close')}}, reduce.matches ? 200 : 1400);
 });
 
 // ---------- the clocks ----------
@@ -233,12 +256,18 @@ function tick(now) {
   paintClocks();
 }
 requestAnimationFrame(t0 => {lastTick = t0; tick(t0)});
+// one piece rocks on its foot, `at` ms from now, `a` hard
+function rock(el, at, a) {
+  el.dataset.shake = performance.now() + at; el.dataset.amp = a;
+  // without the 3D board, the sprite rocks the same way
+  el.classList.remove('shake'); el.style.setProperty('--sd', at + 'ms'); el.style.setProperty('--sa', a); void el.offsetWidth; el.classList.add('shake');
+}
 // a piece touched when it can't be moved shakes, and the shake runs out from it to its neighbours as a ripple, nearest
 // first, as far as four squares away, fainter as it goes (Marcos, 20 Dec: "If player tries to grab a piece the timer
 // flashes and the pieces shake (the shake happens like a wave starting from the one player touched and then it propagates
 // to the closest one to its square up to four squares)")
 function wave(from) {
-  const fr = (from / W) | 0, fc = from % W, now = performance.now();
+  const fr = (from / W) | 0, fc = from % W;
   for (const [id, el] of els) {
     // rings round the touch, as on water: each square reached by its distance, 130 ms a square (Marcos, 20 Dec: "too
     // fast so it doesn't look like a wave of shakes that spread")
@@ -247,9 +276,7 @@ function wave(from) {
     // the touched piece shakes hardest, each square out a little over half the one before, the wave a touch slower
     // (Marcos, 20 Dec: "the touched piece shakes more than the outer pieces and cascade them a tad more")
     const at = Math.round(d * 165), a = (d < .5 ? 1.5 : Math.pow(.55, d)).toFixed(2);   // each square out, a little over half the force (Marcos, 20 Dec: "less force on the shake the farther from the center")
-    el.dataset.shake = now + at; el.dataset.amp = a;
-    // without the 3D board, the sprite rocks the same way
-    el.classList.remove('shake'); el.style.setProperty('--sd', at + 'ms'); el.style.setProperty('--sa', a); void el.offsetWidth; el.classList.add('shake');
+    rock(el, at, a);
   }
   snd.key?.('nope');
 }
@@ -372,7 +399,9 @@ function ask(bar, on) {
 }
 function pause(on, why) {if (!lz) rec.event('pause', {on, why}); paused = on; lastTick = performance.now(); duel.classList.toggle('paused', on); haptic(8); snd.key(on ? 'off' : 'on'); paintClocks(true)}
 function end(r) {
-  if (over) return; over = r; if (!lz) rec.end({...r, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}}); clearTimeout(nudgeT); nudge(false); sel = -1; marks();
+  if (over) return; over = r;
+  if (promo) {place(promo.el, promo.ms[0].from); promo = null; dropLost()}   // out of time with the pawn still to choose: it goes back
+  if (!lz) rec.end({...r, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}}); clearTimeout(nudgeT); nudge(false); sel = -1; marks();
   const bar = bars[mover], why = {queen: tt('No red queen and no pawn left', 'Sin reina roja ni peones'), two: t('Two against one'), time: t('On time'),
     repeat: t('The same position three times'), fifty: t('Fifty moves without a capture or a pawn move'), stale: t('No legal move'),
     mate: tt('Checkmate', 'Jaque mate'), agreed: t('By agreement')}[r.why];
@@ -615,9 +644,24 @@ function say() {
 function refuse(no, from) {
   clearTimeout(lz.noT); sayIt(tt(no.en, no.es), true); haptic([8, 60, 8]); wave(from); lz.noT = setTimeout(say, 2600);
 }
+// the piece a frame says to take shakes, soft, a second in and every couple after, until it is taken (Marcos, 23 Dec:
+// "Lesson 22 it's easy to get it wrong if you don't read, so shake the piece you want players to take"). With no motion
+// wanted its square is marked instead
+let beckonT = 0;
+function beckon() {
+  clearTimeout(beckonT); const me = lz, k = lz.k, i = frame().take ?? -1;
+  if (reduce.matches) {cells.forEach((c, j) => c.classList.toggle('watcher', j === i)); return}
+  if (i < 0) return;
+  const go = () => {
+    if (lz !== me || lz.k !== k || lz.done || duel.hidden) return;
+    const el = els.get(ids[i]); if (el && !busy && !moved && black(S.b[i]) && duel.classList.contains('live')) rock(el, 0, 1.15);
+    beckonT = setTimeout(go, 2000);
+  };
+  beckonT = setTimeout(go, 1000);
+}
 function advance(ctx = {selected: -1}) {
   if (!lz || lz.done) return;
-  while (lz.k < lz.d.frames.length - 1 && frame().want?.(S, ctx)) {lz.k++; lz.used = 0}
+  while (lz.k < lz.d.frames.length - 1 && frame().want?.(S, ctx)) {lz.k++; lz.used = 0; beckon()}
   say();
 }
 function lessonStart(n, anew = false) {
@@ -626,11 +670,11 @@ function lessonStart(n, anew = false) {
   lz = {n, d, k: 0, used: 0, done: false, num: tile.dataset.n || String(n + 1).padStart(2, '0'), of: tile.dataset.of || '', last: n === duels.length - 1};
   S = {...initial(), b: d.start, eaten: {...d.eaten}, side: 'w', seen: {}};
   const old = [...els.values()];
-  ids.fill(0); els.clear();
+  ids.fill(0); els.clear(); dropLost();
   if (anew) {for (const el of old) {el.classList.add('eaten'); setTimeout(() => el.remove(), 420)}} else men.textContent = '';
   [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
   if (anew) for (const el of els.values()) {el.classList.add('fresh'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('fresh')))}
-  mover = 'w'; moved = false; sel = -1; over = null; busy = false; started = true; ready = true; paused = false; asking = false; promo = null;
+  mover = 'w'; moved = false; sel = -1; over = null; busy = false; started = true; ready = true; paused = false; asking = false; promo = null; beckon();
   clearTimeout(nudgeT); for (const b of Object.values(bars)) b.classList.remove('picking', 'nudge', 'on');
   duel.classList.add('lesson'); duel.classList.remove('idle', 'ended', 'paused');
   marks(); say(); paintClocks(true);
@@ -661,7 +705,7 @@ function lessonAfter(m) {
   }, m.promo || S.kinged.length ? 1500 : 460);
 }
 function learnt() {
-  lz.done = true; over = {lesson: true}; busy = false; sel = -1; marks();
+  lz.done = true; clearTimeout(beckonT); over = {lesson: true}; busy = false; sel = -1; marks();
   document.dispatchEvent(new CustomEvent('rq-learnt', {detail: lz.d.key}));
   snd.fanfare(); haptic([10, 40, 14]); say(); paintClocks(true);
 }

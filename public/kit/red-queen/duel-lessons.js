@@ -10,6 +10,7 @@
 //                 other is refused with `no`, the piece shaking as Red Chess shakes it
 //           black black's answers in this frame, in order, each played while it is still a legal quiet move (or the
 //                 capture it was written for); with none left, black waits
+//           take  the square of the piece the frame says to take: it shakes until it is taken
 //   turn    the board turns to black's side for its answers, as in a game (the first lesson's point)
 //   won     what the card says once the lesson is learnt
 //   line    the lesson's line, [from, to, promo?] white and black in turn, for the check
@@ -33,7 +34,7 @@ export const duels = [
     black: mv('b8-b4')},
    {say: {en: 'There is no king. A side loses when its red queen and all its pawns are gone. Black has no pawns: take its red queen.',
      es: 'No hay rey. Pierde el bando que se queda sin reina roja y sin peones. Las negras no tienen peones: comete su reina roja.'},
-    only: [one('b1-b4')], no: {en: 'Take the red queen on b4.', es: 'Comete la reina roja en b4.'}},
+    take: at('b4'), only: [one('b1-b4')], no: {en: 'Take the red queen on b4.', es: 'Comete la reina roja en b4.'}},
   ],
   won: {en: 'No red queen, no pawn: white wins.', es: 'Sin reina roja ni peones: ganan las blancas.'}},
  {key: 'D1', name: 'Promotion', es: 'Coronación',
@@ -45,7 +46,7 @@ export const duels = [
     want: (s, c) => c.selected === at('b8'), only: [], no: {en: 'Tap the pawn on b8 first.', es: 'Primero tocá el peón de b8.'}},
    {say: {en: 'Trade red queens: take hers on d7. The black rook takes yours back.',
      es: 'Cambiá reinas rojas: comete la suya en d7. La torre negra se come la tuya.'},
-    want: s => s.eaten.w.includes('Q'), only: [one('d4-d7')], no: {en: 'Take the red queen on d7.', es: 'Comete la reina roja en d7.'},
+    want: s => s.eaten.w.includes('Q'), take: at('d7'), only: [one('d4-d7')], no: {en: 'Take the red queen on d7.', es: 'Comete la reina roja en d7.'},
     black: mv('d9-d7')},
    {say: {en: 'Your red queen is eaten, so the pawn may go up now. Push it and pick what it becomes: her.',
      es: 'Tu reina roja está comida, así que ahora el peón puede subir. Subilo y elegí en qué se vuelve: en ella.'},
@@ -66,7 +67,7 @@ export const duels = [
     black: mv('c1-c2 c2-c3 c3-b3 b3-b2')},
    {say: {en: 'Crowned the red queen on the spot. Two against one: a capture leaving black one piece, and you two with her, wins. Take the knight.',
      es: 'Coronado reina roja en el acto. Dos contra uno: si una captura deja a las negras con una pieza y a vos con dos y tu reina, ganás. Comete el caballo.'},
-    only: [one('a4-d4')], no: {en: 'Take the knight on d4.', es: 'Comete el caballo en d4.'}},
+    take: at('d4'), only: [one('a4-d4')], no: {en: 'Take the knight on d4.', es: 'Comete el caballo en d4.'}},
   ],
   won: {en: 'Two against one: white wins.', es: 'Dos contra uno: ganan las blancas.'}},
  // the three before, asked for (Marcos, 20 Dec: "Let's make them think so they learn to retrieve the lesson we teach"):

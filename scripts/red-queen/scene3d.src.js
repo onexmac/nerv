@@ -1113,20 +1113,21 @@ function fade(p, op) {
 const drop = p => {trail(p, 0); scene.remove(p.obj, p.shadow); for (const m of p.faded || []) {fades.delete(m); m.dispose()}};
 // a spin blur: copies of the piece trailing its turn, each fainter, see-through, casting nothing (Marcos, 17 Dec: "spin
 // blur into a red queen")
-function trail(p, blur, op = 1) {
+function trail(p, blur, op = 1, into = scene) {
   const n = 6;
   if (blur < .02) {
-    if (p.trail) {for (const t of p.trail) {scene.remove(t.o); for (const m of t.m) {fades.delete(m); m.dispose()}} p.trail = null}
+    if (p.trail) {for (const t of p.trail) {t.o.removeFromParent(); for (const m of t.m) {fades.delete(m); m.dispose()}} p.trail = null}
     return;
   }
   p.trail ??= Array.from({length: n}, () => {
     const o = p.obj.clone(true), m = [];
-    o.traverse(x => {if (x.isMesh) {x.material = cloneMat(x.material); x.material.transparent = true; x.castShadow = false; fades.add(x.material); m.push(x.material)}});
-    scene.add(o); return {o, m};
+    o.traverse(x => {if (x.isMesh) {x.material = cloneMat(x.material); x.material.transparent = true; x.castShadow = false; x.renderOrder = 1; fades.add(x.material); m.push(x.material)}});   // after the piece itself: drawn first, a copy as good as in its place left holes in it
+    into.add(o); return {o, m};
   });
   p.trail.forEach((t, i) => {
     const k = (i + 1) / n;
     t.o.position.copy(p.obj.position); t.o.scale.copy(p.obj.scale); t.o.rotation.set(0, p.obj.rotation.y - k * blur * 2.4, p.obj.rotation.z);
+    if (into !== scene) t.o.quaternion.setFromAxisAngle(UPV, -k * blur * 2.4).multiply(p.obj.quaternion);   // Red Queen's: some stand up as they turn
     for (const m of t.m) m.opacity = op * blur * .6 * (1 - k * .75);
   });
 }
@@ -1805,6 +1806,9 @@ function tallTray() {
   const rest = (() => {
     const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
     x.filter = 'blur(9px)'; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(14, 14, 36, 100);
+    // out to nothing before the sheet's own edge, which showed as a line across the table once the board went down
+    x.filter = 'none'; x.globalCompositeOperation = 'destination-in';
+    for (const [x1, y1] of [[64, 0], [0, 128]]) {const f = x.createLinearGradient(0, 0, x1, y1), e = x1 ? .14 : .08; f.addColorStop(0, '#0000'); f.addColorStop(e, '#000'); f.addColorStop(1 - e, '#000'); f.addColorStop(1, '#0000'); x.fillStyle = f; x.fillRect(0, 0, 64, 128)}
     const t = new THREE.CanvasTexture(c); return new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, toneMapped: false});
   })();
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.6, D * 1.28).rotateX(-Math.PI / 2), rest); pad.position.y = -DT; pad.renderOrder = -1; pad.userData.w = 'pad'; g.add(pad);
@@ -1833,7 +1837,21 @@ function dFade(p, op) {
   for (const m of p.mats) m.opacity = op;
   p.obj.traverse(o => {if (o.isMesh) o.castShadow = op > .45});
 }
-const dDrop = p => {dScene.remove(p.obj, p.shadow); for (const m of p.mats || []) m.dispose()};
+const dDrop = p => {trail(p, 0); dScene.remove(p.obj, p.shadow); for (const m of p.mats || []) m.dispose()};
+// how a lost piece lies on the table (tall.js layLost): toppled the way it is told (deg, as --fall) by the solver, on a
+// floor of its own, once; its place is taken from the middle of what it covers. A knight goes down on its flank
+const lies = {};
+function lieOf(k, deg) {
+  const key = k + deg; if (lies[key]) return lies[key];
+  const sh = shapeOf(k), a = deg * Math.PI / 180, yaw = k === 'n' ? Math.PI - a : 0;
+  const W = Fall.world({g: gravity(), boxes: [box([-60, -2, -60], [60, 0, 60])], wood: {e: .1, mu: .5, roll: .002, damp: 3.2}, piece: {e: .1, mu: .3, roll: .002, damp: 3.2}});
+  const b = W.drop(sh.B, [0, 0, 0], [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)], [Math.cos(a), 0, Math.sin(a)], 0);
+  for (let t = 0; t < 5 && !b.still; t += 1 / 240) W.step(1 / 240);
+  const c = Fall.rot(b.q, b.B.com), quat = new THREE.Quaternion(...b.q), at = new THREE.Vector3(b.x[0] - c[0], b.x[1] - c[1], b.x[2] - c[2]);
+  const mid = new THREE.Vector3(0, sh.h / 2, 0).applyQuaternion(quat); at.x = -mid.x; at.z = -mid.z;
+  return lies[key] = {quat, at, yaw};
+}
+const FWD = new THREE.Vector3(0, 0, 1), lq = new THREE.Quaternion(), lup = new THREE.Quaternion(), PICK_HOP = q('pickHop', 1.05);
 // the canvases, lent while the game is up
 const home = {};
 function lend(on) {
@@ -1869,14 +1887,30 @@ function duelTick(now, dt) {
   const seen = new Set(), sinE2 = sc * sinE, ox = dMen.offsetLeft, oy = dMen.offsetTop;
   for (const el2 of dMen.children) {
     const letter = el2.dataset.p; if (!letter) continue;
-    let p = dLive.get(el2); if (p && p.letter !== letter) {dDrop(p); p = null}
-    if (!p) {p = dMake(letter); dLive.set(el2, p)}
+    let p = dLive.get(el2); const was = p; if (p && p.letter !== letter) {dDrop(p); p = null}
+    if (!p) {p = dMake(letter); if (was) p.h = was.h; dLive.set(el2, p)}   // crowned in the air, it stays there
     seen.add(el2);
     const cs = getComputedStyle(el2), tr = (cs.translate || '0px 0px').split(' ').map(parseFloat);
     const px = ox + el2.offsetLeft + el2.offsetWidth / 2 + (tr[0] || 0), py = oy + el2.offsetTop + el2.offsetHeight / 2 + (tr[1] || 0);
     const x = (px - (dBoard.offsetLeft + dBoard.offsetWidth / 2)) / sc, z = (py - (dBoard.offsetTop + dBoard.offsetHeight / 2)) / sinE2;
     const held = el2.classList.contains('held'), fig = el2.firstElementChild?.nextElementSibling;
-    const fcs = fig ? getComputedStyle(fig) : null, spin = fcs ? parseFloat(fcs.getPropertyValue('--spin')) || 0 : 0;
+    const fcs = fig ? getComputedStyle(fig) : null, spin = fcs ? parseFloat(fcs.getPropertyValue('--spin')) || 0 : 0, blur = fcs ? parseFloat(fcs.getPropertyValue('--blur')) || 0 : 0;
+    // spinning, it leans like a top, so the turn shows, as the puzzles' pawn does
+    const lean2 = fcs && (el2.classList.contains('promoting') || el2.classList.contains('chosen')) ? (parseFloat(fcs.rotate) || 0) * Math.PI / 180 : 0;
+    // a lost piece on offer: lying on the table past the edge, where its box on the page looks to be; picked, it stands
+    // up as it hops (--go, --hop) and spins off into its blur
+    p.lost = el2.dataset.lie != null;
+    if (p.lost) {
+      const op = +cs.opacity, L = lieOf(p.k, +el2.dataset.lie), go = parseFloat(fcs.getPropertyValue('--go')) || 0, up = parseFloat(fcs.getPropertyValue('--hop')) || 0;
+      const gz = (z * sinE - DT * Math.cos(el)) / Math.sin(el), drop = el2.classList.contains('chosen') ? 0 : (1 - op) * .3;
+      lup.setFromAxisAngle(FWD, lean2); lq.setFromAxisAngle(UPV, L.yaw); lup.multiply(lq); lq.copy(L.quat).slerp(lup, go);
+      p.obj.quaternion.setFromAxisAngle(UPV, spin * 2 * Math.PI).multiply(lq); p.obj.scale.setScalar(1);
+      p.obj.position.set(x + L.at.x * (1 - go), -DT + L.at.y * (1 - go) + drop + up * PICK_HOP, gz + L.at.z * (1 - go));
+      dFade(p, op * (1 - .4 * blur)); trail(p, blur, op, dScene); p.obj.visible = op > .02;
+      fallShadow(p); p.shadow.position.y = -DT + .003; p.shadow.visible = op > .02; p.shadow.scale.multiplyScalar(Math.max(0, 1 - up * 1.6) * op);
+      sig += `L${letter}${x.toFixed(3)},${gz.toFixed(3)},${go.toFixed(3)},${up.toFixed(3)},${spin.toFixed(2)},${op.toFixed(2)};`;
+      continue;
+    }
     // carried, it rises off the wood; crowning, it rises and spins as the puzzles' pawn does
     const want = held ? .32 : el2.classList.contains('promoting') ? .45 * Math.min(1, spin / .4, (4 - spin) / .6 + .0) : 0;
     p.h += (want - p.h) * (1 - Math.exp(-dt / .07));
@@ -1891,9 +1925,9 @@ function duelTick(now, dt) {
     // a king checkmated goes down as the puzzles' pieces do (tall.js mateShow): from where he stands, then the solver's
     const down = el2.classList.contains('resign') || el2.classList.contains('fallen');
     if (!down) p.fall = null;
-    if (!p.fall) {p.obj.position.set(x + jig, p.h + hop, z); p.obj.rotation.set(0, p.yaw + spin * 2 * Math.PI, rock); p.obj.scale.setScalar(scl)}
+    if (!p.fall) {p.obj.position.set(x + jig, p.h + hop, z); p.obj.rotation.set(0, p.yaw + spin * 2 * Math.PI, rock + lean2); p.obj.scale.setScalar(scl)}
     if (down && !p.fall) {p.fall = fallFrom(el2, +el2.dataset.i); p.fall.now = el2.classList.contains('fallen')}
-    dFade(p, op); p.obj.visible = op > .02;
+    dFade(p, op * (1 - .4 * blur)); trail(p, blur, op, dScene); p.obj.visible = op > .02;   // in the blur it thins, its trail carrying the rest
     p.shadow.visible = op > .02;
     if (!p.fall) {
       p.shadow.position.set(x + jig, .003, z); p.shadow.rotation.y = 0;
@@ -1929,14 +1963,14 @@ function duelMarks(dt) {
   return s;
 }
 function duelDraw() {
-  const pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.felt, ...[...dLive.values()].flatMap(p => p.mats || [])];
+  const pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.felt, ...[...dLive.values()].flatMap(p => [...(p.mats || []), ...(p.trail || []).flatMap(t => t.m)])];
   const tw = [mats.floor];
   // under the page: the tray, the felt's shadows and the pieces' shadows on the wood; the pieces themselves unseen
   // the same lacquer as the puzzles' tray, the pieces mirrored in it, and its own marks in the wood (duelMarks)
   carveNames([...dBoard.children], carveD); BU.field.value.set(DW, DH, -DF / 2, -DD / 2); BU.carve.value = carveD.t; BU.carveOn.value = LIVE ? 1 : 0; BU.wt.value = -1; BU.edge.value.set(0, 0, 0, 0);
   for (let i = 0; i < MK; i++) {const v = dMk[i] || [0, 0, 0, 0]; BU.mk.value[i].set(v[0], v[1], v[2], v[3]); BU.mk2.value[i].set(0, 0, 0, 0)}
   dScene.environment = rUnder.env;
-  if (LIVE) reflect(rUnder, dScene, dCam, dTray, [...dLive.values()].map(p => p.shadow).filter(Boolean), pw);
+  if (LIVE) reflect(rUnder, dScene, dCam, dTray, [...dLive.values()].flatMap(p => p.lost ? [p.shadow, p.obj, ...(p.trail || []).map(t => t.o)] : [p.shadow]).filter(Boolean), pw);
   for (const m of pw) {m.colorWrite = false; m.depthWrite = false}
   rUnder.autoClear = true; rUnder.render(dScene, dCam);
   // over it: the tray in depth only, so the rail hides what stands behind it, then the pieces
