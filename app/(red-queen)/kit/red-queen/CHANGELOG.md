@@ -104,6 +104,11 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   written answer no longer wins.
 - **3.0.6** Black in check always moves out of it, and a stalemate is a draw: black never skips a move.
 - **3.1.2** Two pictures of one thing never crossfade: one stays whole until the other covers it.
+- **3.2.1** The wood's glare follows the hand gently, about a third of the shadows' turn: a highlight moves twice as far as
+  the wood it is on. Never give it the light's whole swing.
+- **3.2.3** An iPhone can hand over its safe areas late and say nothing: the frame watches them and measures again each time
+  the app is shown. Never measure the screen once and trust it. `vvv.js` is a build of `components/vvv`: run
+  `scripts/red-queen/build-vvv.mjs` after a change there.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -111,6 +116,24 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 3.2.3 · 2026-12-23 09:21
+
+**Claude:** Sometimes the iPhone opened the game before it had decided how tall it was. We took its first answer and built a whole frame on it. Now we keep asking, politely, until it makes up its mind.
+
+- **Bug fix.** Marcos, 23 Dec: "The vvv on iOS [doesn't] load properly sometimes, I have to force quit the app to [fix it]"
+  - Cause: the frame read the status bar's and the home indicator's room once, as the app opened. When they came in late with no word from the phone, it stayed wrong until the app was closed for good. Reproduced in Chromium with the room arriving late; still to be seen on an iPhone.
+  - Don't: measure the screen once and wait for a resize. ([#626](https://github.com/onexmac/nerv/pull/626))
+- The frame now corrects itself as soon as the room changes, and measures again each time the app is opened, turned or brought back.
+
+## 3.2.1 · 2026-12-23 09:21
+
+**Claude:** The shine on the wood used to run across the board every time you breathed on the phone. It has been asked to walk.
+
+- **Bug fix.** Marcos, 23 Dec: "Gradient glare highlight on the board shouldn't move that much on accelerometer it becomes too distracting"
+  - Cause: the wood turned as far as the light does, and a highlight travels twice as far as the wood turns, so it crossed the whole board.
+  - Don't: tie the glare to the shadows' full swing. ([#626](https://github.com/onexmac/nerv/pull/626))
+- The glare moves about a third as far, in every direction. The shadows swing as before, and a board held still looks the same.
 
 ## 3.2.0 · 2026-12-23 08:51
 

@@ -20,17 +20,18 @@ html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transpare
 #glUnder{position:absolute;inset:0;width:100%;height:100%;display:block}
 #glOver,#board,#kicks{display:none}
 /* the loading screen when the connection drops (Marcos, 23 Dec: "when there's an issue after the video fades in we start the
-   shaky queen and tell in red above check your internet or try again"): the game's film plays, the drop fades it out, and
-   the queen that stood on it, the same one, starts spinning into a pawn and back under the red line. The drop here is
-   acted (DROP); a board that really fails to come does the same */
+   shaky queen and tell in red above check your internet or try again"): the game's film plays to its end and its own
+   full fade ("The video has to finish its normal full fade for the queen to start, never cut it short"), and only then the
+   queen that stood on it, the same one, starts spinning into a pawn and back under the red line. The dropped connection
+   is acted here: the board never comes until the line is tapped */
 #ld{position:absolute;inset:0;z-index:3;overflow:hidden;background:#000;transition:opacity .7s ease;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30px;box-sizing:border-box}
 /* she stands where she stood on the film, and as big (Marcos, 23 Dec: "The icon has to be in the same position and same size
    as the queen from the video load"): the film's own box measures it, as style.css's .ld-film and .ld-q do. The
    canvas is 120 by 100 of her units, the 20 for her blur */
 #ld .fm{position:relative;flex:none;height:min(108cqw,54cqh,520px);aspect-ratio:450/1058}
 #ld canvas{position:absolute;left:50%;top:90.3%;height:8%;aspect-ratio:1.2;translate:-50% -50%;pointer-events:none;animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .7s backwards}
-#ld .vd{position:absolute;inset:0;overflow:hidden;border-radius:8px;background:#000 url(film/poster.webp) center/cover;animation:ld-in 1.4s cubic-bezier(.3,0,.3,1) .1s backwards;transition:opacity 1.2s cubic-bezier(.45,0,.55,1)}
-#ld.down .vd,#ld.again .vd{opacity:0}
+#ld .vd{position:absolute;inset:0;overflow:hidden;border-radius:8px;background:#000 url(film/poster.webp) center/cover;animation:ld-in 1.4s cubic-bezier(.3,0,.3,1) .1s backwards}
+#ld.dusk .vd{opacity:0;transition:opacity 2.6s cubic-bezier(.45,0,.55,1)}
 #ld video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #ld video::-webkit-media-controls,#ld video::-webkit-media-controls-start-playback-button{display:none!important}
 #ld .gr,#ld .nap i{position:absolute;inset:-128px;pointer-events:none;animation:gr .8s steps(1) infinite}
@@ -39,10 +40,10 @@ html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transpare
 @keyframes gr{0%{transform:translate(0,0)}12%{transform:translate(-61px,37px)}25%{transform:translate(43px,-72px)}37%{transform:translate(-24px,-49px)}50%{transform:translate(77px,58px)}62%{transform:translate(-88px,-13px)}75%{transform:translate(19px,81px)}87%{transform:translate(66px,-31px)}}
 @media (prefers-reduced-motion:reduce){#ld .gr,#ld .nap i{animation:none}}
 /* the red line, a key: in the middle of the screen (Marcos, 23 Dec: "Let's center the status red text"), its own room to
-   be tapped round it. It comes once the film is gone, and leaves faster */
+   be tapped round it. It comes as she starts, and leaves faster */
 #ld .no{position:absolute;left:50%;top:50%;translate:-50% -50%;text-align:center;border:0;margin:0;padding:14px 16px;background:none;font:italic 400 18px/1.1 var(--serif);color:var(--crimson);white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 #ld .no u{text-decoration-thickness:1px;text-underline-offset:3px}
-#ld.down .no{opacity:1;visibility:visible;transition:opacity .8s ease 1s,visibility 0s 1s}
+#ld.down .no{opacity:1;visibility:visible;transition:opacity .8s ease .3s,visibility 0s .3s}
 #ld.down .lb{opacity:0}
 #ld .tt{margin:44px 0 0;font:400 28px/1 var(--serif);letter-spacing:-.015em;color:#f3e9dc;white-space:nowrap;animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .5s backwards}
 @keyframes ld-in{from{opacity:0}}
@@ -75,11 +76,10 @@ html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transpare
 <script type="module">
 import {haptic} from './haptic.js';
 const st = document.getElementById('st');
-// the loading screen: the film, then the drop. She spins under the red line until it is tapped, and goes on spinning while
+// the loading screen: the whole film, then the news. She spins under the red line until it is tapped, and goes on spinning while
 // the board is asked for again; it lifts with her standing as a queen. The Load key plays it all once more
-const DROP = 4500;   // the acted drop, so long after the start
 const ld = document.getElementById('ld'), film = ld.querySelector('video'), no = ld.querySelector('.no'), fill = ld.querySelector('.lb i'), cv = ld.querySelector('canvas');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let real = 0, ready = false, state = 'film', drop = 0;   // film, down, again
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let real = 0, ready = false, state = 'film', wait = 0;   // film, down, again
 {const c = document.createElement('canvas'), n = 256; c.width = c.height = n; const x = c.getContext('2d'), d = x.createImageData(n, n);
  const lay = (el, dark, light) => {for (let i = 0; i < d.data.length; i += 4) {const v = Math.random() + Math.random() - 1; d.data.set(v > 0 ? light : dark, i); d.data[i + 3] = Math.abs(v) * 255}
   x.putImageData(d, 0, 0); ld.querySelector(el).style.background = `url(${c.toDataURL()}) 0 0/128px`};
@@ -96,13 +96,19 @@ const bar = p => {real = Math.max(real, p); const shown = state === 'again' ? re
 document.addEventListener('rq-progress', e => bar(.95 * e.detail));
 const off = () => ld.classList.contains('off'), set = k => {state = k; ld.classList.toggle('down', k === 'down'); ld.classList.toggle('again', k === 'again'); bar(0)};
 const roll = () => {if (!calm && !off() && state === 'film') film.play().catch(() => {})};
-const down = () => {clearTimeout(drop); if (state === 'film') {setTimeout(() => {if (state !== 'film') film.pause()}, 1200); spin.start()} set('down')};
-const play = () => {clearTimeout(drop); spin.rest(); film.pause(); film.currentTime = 0; set('film'); setTimeout(roll, 500); drop = setTimeout(down, DROP)};
+const down = () => {clearTimeout(wait); film.pause(); if (state === 'film') spin.start(); set('down')};
+const play = () => {clearTimeout(wait); spin.rest(); film.pause(); film.currentTime = 0; at = -1; still = 0; ld.classList.remove('dusk'); set('film'); setTimeout(roll, 500)};
+// the film goes to black as it ends, 2.6 s; the queen waits for all of it
+film.addEventListener('timeupdate', () => {if (!film.paused && film.duration - film.currentTime < 2.9) ld.classList.add('dusk')});
+film.addEventListener('ended', () => {if (state === 'film') down()});
+// a film that can't play or stands still (no connection for it either, battery saver, no motion wanted) fades the same way
+let at = -1, still = 0; setInterval(() => {if (state !== 'film' || off() || document.hidden || film.ended) return;
+  if (film.currentTime !== at) {at = film.currentTime; still = 0} else if ((still += 500) === 4500) {ld.classList.add('dusk'); wait = setTimeout(down, 2700)}}, 500);
 const lift = () => {ld.classList.add('off'); setTimeout(() => {if (off()) {spin.stop(); film.pause()}}, 700)};
 spin.onQueen(() => {if (ready && state === 'again' && !off()) {spin.stop(); setTimeout(lift, 700)}});   // she is back up: a moment, then the board
 document.addEventListener('rq-studio', () => {ready = true; bar(1)});
-let lost = false; document.getElementById('scene').addEventListener('error', () => {lost = true; down()});   // the board that really didn't come
-no.addEventListener('click', e => {e.stopPropagation(); haptic(8); if (lost) return location.reload(); set('again'); if (navigator.onLine === false) drop = setTimeout(down, 2000)});
+let lost = false; document.getElementById('scene').addEventListener('error', () => {lost = true});   // the board that really didn't come
+no.addEventListener('click', e => {e.stopPropagation(); haptic(8); if (lost) return location.reload(); set('again'); if (navigator.onLine === false) wait = setTimeout(down, 2000)});
 addEventListener('touchend', roll, {passive: true});   // on battery saver iOS holds the film until a touch
 play();
 for (const b of document.querySelectorAll('.bar button')) b.addEventListener('click', () => {

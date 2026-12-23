@@ -622,7 +622,13 @@ same as a card's).
      `100lvh − visualViewport.height`. Use the home indicator
      (`env(safe-area-inset-bottom)`) when there is no bar.
    - Re-measure on `resize` and on the visual viewport's `resize`
-     (`useVvvInset`).
+     (`useVvvInset`), and never trust the first reading: an iPhone can give
+     an app its safe areas late, or new ones as it comes back, with no
+     `resize`, and the frame stayed wrong until a force quit (Marcos, 23
+     Dec, Red Queen). `watchVvvInset` watches its probes with a
+     `ResizeObserver` and measures again whenever the page is shown. A plain
+     page carries its own build: Red Queen's is
+     `scripts/red-queen/build-vvv.mjs`.
    - **A keyboard never moves, shrinks or cuts it** (Marcos, 14 Dec: "the
      keyboard shrinking the vignette should be something that cannot happen
      on vvv"). A keyboard is not a bar: the visual viewport's shortfall counts
