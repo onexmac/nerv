@@ -1133,7 +1133,7 @@ function toDuel(){
 }
 // The board and the book left the box's foot (Marcos, 22 Dec): the board is behind its key in the footer (tall.js), the
 // book lies over the settings, under their title and its line (Marcos, 22 Dec: "Settings --- Rulebook"; rulebook.js)
-document.querySelector('.hq').innerHTML=figurine('Q');$('tabBox').innerHTML=tabIcon('box');$('tabMarks').innerHTML=tabIcon('marks');$('tabBoard').innerHTML=tabIcon('board');$('tabSet').innerHTML=tabIcon('set');
+document.querySelector('.hq').innerHTML=tabIcon('box');$('tabBox').innerHTML=tabIcon('box');$('tabMarks').innerHTML=tabIcon('marks');$('tabBoard').innerHTML=tabIcon('board');$('tabSet').innerHTML=tabIcon('set');
 document.querySelector('.hm .hk').innerHTML=tabIcon('marks');document.querySelector('#settings .hk').innerHTML=tabIcon('set');
 $('bookKey').innerHTML=`<div class="lib-card rq-card" aria-hidden="true" data-book="red-chess" data-cloth="crimson" data-crest="garnet" data-crest-h=".14"><div class="bk"><i class="bk-sh"></i><div class="bk-body"><i class="bk-head"></i><i class="bk-back"></i><i class="bk-back-r"></i><i class="bk-back-b"></i><i class="bk-pg-t"></i><i class="bk-pg-l"></i><i class="bk-pg-r"></i><i class="bk-pg-b"></i></div><div class="bk-leaf"><i class="bk-in"></i><i class="bk-bd-l"></i><i class="bk-bd-r"></i><i class="bk-bd-b"></i><div class="bk-cover"><div class="bk-plate"><div class="lib-art"><span class="ink" data-src="queen.svg" style="aspect-ratio:198/439"></span></div></div></div></div></div></div>`;
 // the bookmarked puzzles are a page of their own, the Puzzle Box (Marcos, 22 Dec: "Not bookmarks it's called Puzzle Box"), the box with only them in it (style.css, #home.marks): a flight home
