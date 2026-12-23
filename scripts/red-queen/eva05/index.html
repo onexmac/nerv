@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Red Queen · eva05</title>
+<!-- the title's own letters and nothing else, a couple of kilobytes, so the loading screen never waits on a font -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@40,400&text=Red%20Quen&display=block">
 <!-- eva05 (Marcos, 21 Dec): the board alone, to turn round and look at. The game's own 3D scene (scene3d.js) in its
      studio mode (window.RQ_STUDIO): the same tray, woods, lacquer, reflections, marks and pieces. The page under it
      holds only what the scene reads (#board, #kicks and the two canvases) and the keys. -->
 <script>window.RQ_STUDIO = true</script>
 <style>
-:root{--bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--on:#3b2a1d;--on-ink:#f6eee0;--frame:#000;
+:root{--serif:"Newsreader",Georgia,serif;--bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--on:#3b2a1d;--on-ink:#f6eee0;--frame:#000;
  --ui:ui-sans-serif,-apple-system,"SF Pro Text",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#1d2731;--panel:#27333f;--ink:#e4e9ee;--mute:#8794a2;--line:#364452;--key:#33414f;--on:#e4e9ee;--on-ink:#1d2731}}
 html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transparent}
@@ -20,18 +22,24 @@ html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transpare
 /* the loading film (Marcos, 23 Dec: "let's try a new loading screen animation"; "Let's not make it a loop. Let's make a
    hard puzzle that ends up with the checkmate and the pawn > queen hop square"): one of the game's hard puzzles filmed at
    the angle of his photo (scripts/red-queen/blender/film.py), portrait, over the whole frame. Its grain is laid live, so
-   the film stays small: a breath of it all over, and the app icon's own nap growing from below (icon.svg #fm: nothing
+   the film stays small (since then on black, smaller, its own proportions kept, the title under it, all of it fading in
+   from black: "Can we have black frame and make the video smaller in dimension, keep the proportions. And have the title
+   Red Queen below it. This is going to be our loading screen. Fade in from black"): a breath of it all over, and the app icon's own nap growing from below (icon.svg #fm: nothing
    above 42% of the height, dark and warm fibres; "a bit of a growing noise like the app icon ... from below") */
-#ld{position:absolute;inset:0;z-index:3;overflow:hidden;background:#15140f url(film/poster.webp) center/cover;transition:opacity .7s ease}
+#ld{position:absolute;inset:0;z-index:3;overflow:hidden;background:#000;transition:opacity .7s ease;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30px;box-sizing:border-box}
+#ld .fm{position:relative;flex:none;height:min(142cqw,100cqh - 124px);aspect-ratio:1/2;overflow:hidden;border-radius:10px;background:#000 url(film/poster.webp) center/cover;animation:ld-in 1.4s cubic-bezier(.3,0,.3,1) .1s both}
+#ld .tt{margin:18px 0 0;font:400 38px/1  var(--serif);letter-spacing:-.015em;color:#f3e9dc;white-space:nowrap;animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .7s both}
+@keyframes ld-in{from{opacity:0}}
 #ld video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #ld video::-webkit-media-controls,#ld video::-webkit-media-controls-start-playback-button{display:none!important}
 #ld .gr,#ld .nap i{position:absolute;inset:-128px;pointer-events:none;animation:gr .8s steps(1) infinite}
 #ld .gr{opacity:.06}
 #ld .nap{position:absolute;inset:0;overflow:hidden;opacity:.34;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 42%,#000);mask-image:linear-gradient(transparent 42%,#000)}
 @keyframes gr{0%{transform:translate(0,0)}12%{transform:translate(-61px,37px)}25%{transform:translate(43px,-72px)}37%{transform:translate(-24px,-49px)}50%{transform:translate(77px,58px)}62%{transform:translate(-88px,-13px)}75%{transform:translate(19px,81px)}87%{transform:translate(66px,-31px)}}
-#ld .lb{position:absolute;left:50%;bottom:max(34px,env(safe-area-inset-bottom));width:132px;height:3px;margin-left:-66px;border-radius:2px;background:rgba(255,238,220,.2);overflow:hidden}
-#ld .lb i{position:absolute;inset:0;border-radius:2px;background:#ffe9d2;transform:translateX(-100%);transition:transform .3s ease}
+#ld .lb{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));width:96px;height:2px;margin-left:-48px;border-radius:1px;background:rgba(243,233,220,.16);overflow:hidden;animation:ld-in 1.2s ease 1s both}
+#ld .lb i{position:absolute;inset:0;border-radius:1px;background:rgba(243,233,220,.7);transform:translateX(-100%);transition:transform .3s ease}
 #ld.off{opacity:0;pointer-events:none}
+#st:has(#ld:not(.off)){background:#000}   /* or the board's ground shows as a hair round the frame's corners */
 #ld.off .gr,#ld.off .nap i{animation:none}
 @media (prefers-reduced-motion:reduce){#ld .gr,#ld .nap i{animation:none}}
 /* the keys: a bar at the frame's foot, its corners drawn from the frame's (28 − 6 = 22), the keys' from the bar's (22 − 6 = 16) */
@@ -52,19 +60,19 @@ html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transpare
     <button type="button" data-k="knight" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 17h9M7 17l.6-3.5c-1.6-.9-2.1-2.6-1.3-4.3L9 5l3.5 1.2c1.7.6 2.6 2.4 2 4.1L13.6 14 14 17M9.5 8.2h.01"/></svg>Knight</button>
     <button type="button" data-k="film" aria-label="Loading film"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 3h7v14h-7zM9 8l3 2-3 2z"/></svg>Film</button>
   </div>
-  <div id="ld" role="progressbar" aria-label="Loading the board"><video src="film/film.mp4" poster="film/poster.webp" muted autoplay playsinline preload="auto" disablepictureinpicture></video><i class="gr"></i><span class="nap"><i></i></span><span class="lb"><i></i></span></div>
+  <div id="ld" role="progressbar" aria-label="Loading the board"><div class="fm"><video src="film/film.mp4" poster="film/poster.webp" muted playsinline preload="auto" disablepictureinpicture></video><i class="gr"></i><span class="nap"><i></i></span></div><p class="tt">Red Queen</p><span class="lb"><i></i></span></div>
 </div>
 <script src="vvv.js"></script>
 <script>{const v = VVV.mountVvv(document.body, {fit: "tall"}); v.frame.append(document.getElementById("st")); v.frame.style.overflow = "hidden";}</script>
 <script type="module">
 import {haptic} from './haptic.js';
 const st = document.getElementById('st');
-// the loading film: up from the first paint, its bar on the board's real count. It plays once to its end, holds its last
+// the loading film: fades in from black at the first paint and starts as it comes up, its bar on the board's real count. It plays once to its end, holds its last
 // picture while the board is still loading, and lifts when both are done. The Film key plays it again; a tap sends it off
 const ld = document.getElementById('ld'), film = ld.querySelector('video'), fill = ld.querySelector('.lb i');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let real = 0, ready = false;
 film.muted = true; const roll = () => calm || film.ended ? film.pause() : film.play().catch(() => {});   // on battery saver iOS holds the film: its first frame stands, and the first touch starts it
-if (calm) film.removeAttribute('autoplay'); roll(); addEventListener('touchend', () => {if (!ld.classList.contains('off')) roll()}, {passive: true});
+let begun = calm; const begin = () => {begun = true; if (!ld.classList.contains('off')) roll()}; setTimeout(begin, 500); addEventListener('touchend', () => {if (!ld.classList.contains('off')) roll()}, {passive: true});
 {const c = document.createElement('canvas'), n = 256; c.width = c.height = n; const x = c.getContext('2d'), d = x.createImageData(n, n);
  const lay = (el, dark, light) => {for (let i = 0; i < d.data.length; i += 4) {const v = Math.random() + Math.random() - 1; d.data.set(v > 0 ? light : dark, i); d.data[i + 3] = Math.abs(v) * 255}
   x.putImageData(d, 0, 0); ld.querySelector(el).style.background = `url(${c.toDataURL()}) 0 0/128px`};
@@ -73,12 +81,12 @@ const bar = p => {real = Math.max(real, p); fill.style.transform = `translateX($
 document.addEventListener('rq-progress', e => bar(.95 * e.detail));
 const lift = () => {ld.classList.add('off'); setTimeout(() => {if (ld.classList.contains('off')) film.pause()}, 700)};
 // a film that never started (battery saver, no motion wanted, a file that failed) holds nobody up
-const through = () => film.ended || film.error || film.paused;
+const through = () => begun && (film.ended || film.error || film.paused);
 film.addEventListener('ended', () => setTimeout(() => {if (ready) lift()}, 250));
-document.addEventListener('rq-studio', () => {bar(1); ready = true; setTimeout(() => {if (through()) lift()}, 400)});
+document.addEventListener('rq-studio', () => {bar(1); ready = true; setTimeout(() => {if (through()) lift()}, 900)});
 ld.addEventListener('click', () => {if (ready) lift()});
 for (const b of document.querySelectorAll('.bar button')) b.addEventListener('click', () => {
-  if (b.dataset.k === 'film') {haptic(8); film.currentTime = 0; ld.classList.remove('off'); if (!calm) film.play().catch(() => {}); return}
+  if (b.dataset.k === 'film') {haptic(8); film.currentTime = 0; film.pause(); ld.classList.remove('off'); for (const e of ld.querySelectorAll('.fm,.tt,.lb')) {e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''} if (!calm) setTimeout(() => {if (!ld.classList.contains('off')) film.play().catch(() => {})}, 500); return}
   const s = window.__rqStudio; if (!s) return;
   haptic(8); b.setAttribute('aria-pressed', String(s.set(b.dataset.k)));
 });
