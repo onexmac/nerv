@@ -1193,14 +1193,16 @@ html:not([data-cheat]) #eva{display:none}
 .duel.lesson .d-lesson{display:block;position:absolute;left:16px;right:16px;top:calc(var(--sat) + 31px);z-index:0;pointer-events:none}   /* under the board: it turns over the words, never they over it (Marcos, 23 Dec, lesson 21) */
 .duel.lesson .d-lesson .say{display:block}
 .d-lesson .d-count{font:500 12px/1 var(--ui);letter-spacing:.16em;color:var(--mute)}
-.duel.lesson .d-stage{top:calc(var(--sat) + 170px)}
+/* the board as big as in a game, moved down for the words: its foot goes under the bar (Marcos, 23 Dec: "don't reduce the size
+   of the board lower it, we aren't playing with the bottom part anyway"), so no lesson starts with a piece on rank 1 */
+.duel.lesson .d-stage{top:calc(var(--sat) + 170px);bottom:6px}
 .duel.lesson #dBarB,.duel.lesson .d-pause,.duel.lesson .d-them{display:none}
 /* their tiles in the box: the tall tray lying on its side, as Red Chess's, two columns wide */
 .tile.dl-tile{grid-column:span 2}
 .dl-tile b small{letter-spacing:.08em}
 .d-lesson{transition:opacity .25s ease}
-/* a lesson gone wrong: the key is a red Retry, as under the small boards */
-.duel.lesson .d-bar.on.fail .d-clock{background:var(--crimson);color:var(--on-crimson);box-shadow:none}
+/* the lesson learnt or gone wrong: Next and Retry are red, as under the small boards */
+.duel.lesson .d-bar.on .d-clock{background:var(--crimson);color:var(--on-crimson);box-shadow:none}
 /* and it comes and goes with the board, never left lying over the box */
 .duel.lesson.flying .d-lesson,.duel.lesson.sliding .d-lesson{opacity:0}
 /* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status

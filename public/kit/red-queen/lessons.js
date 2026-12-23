@@ -47,7 +47,9 @@ const home=L('Crown and home, never onto a watched square.','Coroná y a casa, s
 const first=(s,es)=>L(`The ${s} still watches your pawn’s way. Deal with it first.`,`${es} sigue vigilando el camino de tu peón. Primero ocupate de eso.`);
 
 
-// How to Red Queen, twenty boards on this tray (the four of Red Chess follow on the tall one, duel-lessons.js): only
+// How to Red Queen, sixteen boards on this tray and the four of the full board on the tall one (duel-lessons.js), twenty
+// in all (Marcos, 23 Dec: "we still have 24 lessons when we should have 16+4 (20)"; what left taught again what another
+// board teaches: Stuck, Now, Past the crack, Three pawns): only
 // what this game adds to chess or changes in it (Marcos, 21 Dec: "How to red queen teaches the things we do that mixed
 // up the game like the 01 puzzle of pawn gets there and then the goal of red square"). The pawn is the hero; it crowns
 // into the red queen, who wins on the red square. First boards where black stands and takes only what you leave it,
@@ -99,16 +101,6 @@ const redQueen=[
   frames:[
    {say:L('A black rook sits on the red square. Win it back, never onto a watched square.','Una torre negra ocupa la casilla roja. Recuperala, sin pisar una casilla vigilada.'),safe:true},
   ]},
- {...base,key:'H9',name:'Stuck',es:'Trabado',goal:ix('b1'),start:pos({a2:'#',b2:'b',d2:'R',a1:'*'},T01),par:5,worth:8,
-  line:mv('a1-b2 b2-b3 b3-b4 b4-b5 b5-b1'),
-  frames:[
-   {say:L('A stone again. Get your pawn moving.','Otra vez una piedra. Poné en marcha a tu peón.'),
-    want:b=>!b.includes('b'),only:mv('a1-b2'),
-    no:by({R:(b,f,t)=>t===ix('b2')?L('Take it with the rook and your pawn is stuck: a stone ahead and nothing left to take.','Si lo comés con la torre, tu peón queda trabado: piedra adelante y nada para comer.'):L('Your pawn still has nowhere to go.','Tu peón sigue sin adónde ir.')})},
-   {say:L('Up the b-file, crown, and home.','Subí por la columna b, coroná, y a casa.')},
-  ],
-  // the bishop gone and the pawn still home: the rook took it, and nothing will ever move the pawn (game.js jammed)
-  jam:{when:b=>!b.includes('b')&&b[ix('a1')]==='*',say:L('The rook took what your pawn needed: a stone ahead, and nothing left for it to take.','La torre se comió lo que tu peón necesitaba: una piedra adelante, y nada más para comer.')}},
  {...base,key:'R0',name:'Over the stones',es:'Sobre las piedras',goal:ix('b1'),start:pos({c3:'#',d4:'r',b2:'B',c2:'N',a1:'*'},T01),par:6,worth:11,
   line:mv('c2-d4 a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),
   frames:[
@@ -170,13 +162,6 @@ const redQueen=[
    {say:{en:'He is a chess king: he is never taken, and he never steps where you watch. Checkmate him: check him with every square round him watched. Your queen does it in one.',es:'Es un rey de ajedrez: nunca se lo comen y nunca pisa donde vigilás. Dale mate: jaque con todas las casillas a su alrededor vigiladas. Tu reina lo hace en una.'},
     only:[[7,5]],no:{en:'Not mate, so he moves on. Look for the check that leaves him no square, or go Back.',es:'No fue mate, y él se mueve. Buscá el jaque que no le deje ninguna casilla, o volvé Atrás.'}},
   ]},
- {...base,key:'R8',react:true,name:'Now',es:'Ya',goal:-1,king:true,start:'k..N..*..R......____',par:1,worth:8,
-  line:[[9,8]],
-  frames:[
-   {say:L('The crimson king again. Checkmate him now: one move does it.','Otra vez el rey carmesí. Dale mate ya: una jugada alcanza.'),
-    only:[[9,8]],
-    no:L('He got away. Look for the check that leaves him no square, or go Back.','Se escapó. Buscá el jaque que no le deje ninguna casilla, o volvé Atrás.')},
-  ]},
  // black answers this one (Marcos, 20 Dec: "If queen takes first the knight eats her, but she has to be in a position that
  // if pawn takes which is what we want, the rook taking the queen will put him diagonal to the pawn, so pawn has to take
  // again"): the queen stands where the rook takes her and lands on the pawn's next capture; she can reach the knight, as
@@ -192,21 +177,10 @@ const redQueen=[
     want:b=>!b.includes('r'),only:mv('b2-c3')},
    {say:L('Up the c-file, crown, and home to c1.','Subí por la columna c, coroná, y a casa en c1.'),safe:true},
   ]},
- {...base,key:'R4',react:true,name:'Past the crack',es:'Pasá la rajadura',goal:ix('b1'),start:pos({a1:'*'},T01),rise:[[ix('a2'),1]],par:5,worth:0,
-  line:mv('a1-a3 a3-a4 a4-a5 a5-b4 b4-b1'),
-  frames:[
-   {say:L('The crack on a2 rises as your first move lands. Get past it.','La rajadura de a2 sube al caer tu primera jugada. Pasala.'),want:b=>b[16]!=='*'},
-   {say:L('Past. Crown and home.','Pasaste. Coroná y a casa.')},
-  ]},
  {...base,key:'R5',react:true,name:'Two pawns',es:'Dos peones',goal:ix('b1'),tray:'021',start:pos({a1:'*',c1:'*',a3:'#'},'d1'),par:5,worth:1,
   line:mv('c1-c3 c3-c4 c4-c5 c5-c2 c2-b1'),
   frames:[
    {say:L('Two pawns, one red square: one red queen home wins.','Dos peones, una casilla roja: con una reina roja en casa ganás.')},
-  ]},
- {...base,key:'R6',react:true,name:'Three pawns',es:'Tres peones',goal:ix('b1'),tray:'0231',start:pos({a1:'*',c1:'*',d1:'*',a2:'#',c3:'#'}),par:5,worth:2,
-  line:mv('d1-d3 d3-d4 d4-d5 d5-b3 b3-b1'),
-  frames:[
-   {say:L('Three pawns. Win in five moves.','Tres peones. Ganá en cinco jugadas.')},
   ]},
  {...base,key:'L9',react:true,name:'Stars',es:'Estrellas',goal:17,start:'.......r.......R*.__',par:6,worth:10,
   line:[[15,7],[16,8],[8,4],[4,0],[0,5],[5,17]],

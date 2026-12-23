@@ -2,9 +2,12 @@
 // Each lesson (public/kit/red-queen/duel-lessons.js) is played through its line by Red Chess's own rules (tall-rules.js),
 // as tall.js plays it: white's move must be legal and inside its frame's only; black's must be the answer the frame
 // gives (duel-lessons answer); frames are passed in turn (a frame asking for a tap is passed by tapping the piece the
-// next move starts from), and the line must end the lesson: the last frame's want, or a win for white.
+// next move starts from), and the line must end the lesson: the last frame's want, or a win for white. A free lesson has
+// no line: whatever white plays first, black must do what the frame hunts for, and from there twenty games a first move, of any
+// moves at all may never stick or be lost, and a king walked straight up must get there. No piece starts on rank 1, which
+// the bar covers.
 import {initial, legal, play, result, sq} from '../../../public/kit/red-queen/tall-rules.js';
-import {duels, refusal, answer} from '../../../public/kit/red-queen/duel-lessons.js';
+import {duels, refusal, answer, reply} from '../../../public/kit/red-queen/duel-lessons.js';
 
 let bad = 0;
 const fail = (d, why) => {bad++; console.log(`✗ ${d.key} ${d.name}: ${why}`)};
@@ -16,6 +19,30 @@ for (const d of duels) {
   const tapped = () => [...s.b].some((t, i) => /[A-Z]/.test(t) && d.frames[k].want(s, {selected: i}));
   const pass = ctx => {while (!last() && d.frames[k].want && (d.frames[k].want(s, ctx) || ctx.selected >= 0 && tapped())) {k++; used = 0}};
   if (s.b.length !== 36) {fail(d, 'start is not 36 squares'); continue}
+  if (/[^.]/.test(s.b.slice(32))) fail(d, 'a piece starts on rank 1, under the bar');
+  if (d.free) {
+    const f0 = d.frames[0], f1 = d.frames[1], end = x => f1.want(x) || result(x)?.win === 'w'; let firsts = 0, most = 0;
+    for (const m of legal(s)) {
+      firsts++; const a = play(s, m), r = reply(f0, a), b = r && play(a, r);
+      if (!b || !f0.want(b)) {fail(d, `after ${name([m.from, m.to])} black does not bring the king about (${r && name([r.from, r.to])})`); continue}
+      // the king straight up, whatever black does
+      let w = b, t = 1; while (!end(w) && t < 30) {
+        const K = w.b.indexOf('K'), up = legal(w, K).sort((x, y) => (x.to >> 2) - (y.to >> 2))[0]; if (!up) {fail(d, `the king has no move after ${name([m.from, m.to])}`); break}
+        w = play(w, up); t++; if (end(w)) break; const q = reply(f1, w); w = q ? play(w, q) : {...w, side: 'w'};
+      }
+      if (!end(w)) fail(d, `the king cannot get up after ${name([m.from, m.to])}`); most = Math.max(most, t);
+      for (let g = 0; g < 20; g++) {
+        let z = b, n = 0; while (!end(z) && n < 80) {
+          const ms = legal(z); if (!ms.length) {fail(d, 'white is left without a move'); break}
+          if (!z.b.includes('K')) {fail(d, 'the king is gone'); break}
+          z = play(z, ms[Math.floor(Math.random() * ms.length)]); n++; if (end(z)) break; const q = reply(f1, z); z = q ? play(z, q) : {...z, side: 'w'};
+          if (result(z)?.win === 'b') {fail(d, 'black wins the lesson'); break}
+        }
+      }
+    }
+    if (!bad) console.log(`✓ ${d.key} ${d.name}: free, ${firsts} first moves all bring the king about, crowned in ${most} moves at most going straight up`);
+    continue;
+  }
   const line = [...d.line];
   while (line.length && !done) {
     const m = line.shift();
