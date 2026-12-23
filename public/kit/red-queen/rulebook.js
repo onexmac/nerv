@@ -537,7 +537,7 @@ const cardOf = t => (t || document).querySelector('.rq-card');
   // as the flight's while it arrives, not on the tap
   const lay = () => {const c = cardOf(); if (c && !c._laid) {c._laid = true; fronts.lay(c); deep?.prime(c)}};
   lay();
-  try {deep = m.shelf3d({frame: rs, scroller: $('settings'), fronts, can: () => !open && !busy && !rs.classList.contains('book-on')})} catch (err) {console.warn('book in depth: shelf', err?.message || err)}
+  try {deep = m.shelf3d({frame: rs, scroller: $('settings'), fronts, carryShadow: true, can: () => !open && !busy && !rs.classList.contains('book-on')})} catch (err) {console.warn('book in depth: shelf', err?.message || err)}
   deep?.prime(cardOf());
   warm();
 })().catch(e => console.warn('book in depth', e));
@@ -572,6 +572,11 @@ const openS = new Clock(0, k => {
   shadeIn(B.shade.toFixed(3));
   const sx = w / o.w, sy = hh / o.h, body = `${turn} translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale3d(${sx.toFixed(4)},${sy.toFixed(4)},${sy.toFixed(4)})`;
   for (const l of o.lids) {l.style.transform = body; l.style.setProperty('--up', t.toFixed(3))}
+  // its shadow goes with it, up and down (style.css; the book in depth throws its own the same way): Marcos, 23 Dec:
+  // "Rulebook still has a shadow flicker when I try to open it"
+  o.lids[0].style.setProperty('--lift', B.up.toFixed(3)); o.lids[0].style.setProperty('--sh', (1 - B.shade).toFixed(3));
+  // the page is under the board until the board moves: unseen, or its corners stand out past the board's rounded ones
+  bk.style.visibility = deg < .5 ? 'hidden' : '';
   const rad = deg * Math.PI / 180;
   o.leaf.style.transform = `rotateX(${deg.toFixed(2)}deg)`;
   o.fly.style.transform = `translateZ(calc(.2px - var(--b))) rotateX(${(175 * curl).toFixed(2)}deg)`;
@@ -589,7 +594,7 @@ const openS = new Clock(0, k => {
     console.warn('rulebook: painted flight'); try {o.fl.end()} catch {} o.fl = null; for (const l of lifts) l.classList.remove('b3fly');
   }
   o.at = now;
-  if (o.fl) try {o.fl.frame({ms: B.e, x, y, w, h: hh, ow: o.w, oh: o.h, W: o.W, H: o.H, tip, yaw, deg, curl, sheets: []})} catch (err) {
+  if (o.fl) try {o.fl.frame({ms: B.e, x, y, w, h: hh, ow: o.w, oh: o.h, W: o.W, H: o.H, tip, yaw, deg, curl, sheets: [], lift: B.up, shade: B.shade})} catch (err) {
     console.warn('book in depth: frame', err?.message || err); try {o.fl.end()} catch {} o.fl = null; for (const l of lifts) l.classList.remove('b3fly');
   }
 });
@@ -617,7 +622,7 @@ function takeUp(card) {
     bkc.append(body, leaf); bkc.classList.remove('up'); leaf.style.transform = '';
     for (const l of lids) l.remove();
     fl?.end(); for (const l of lifts) l.classList.remove('b3fly');
-    op = null; bk.classList.remove('carried'); bk.style.transformOrigin = bk.style.clipPath = bk.style.transform = '';
+    op = null; bk.classList.remove('carried'); bk.style.transformOrigin = bk.style.clipPath = bk.style.transform = bk.style.visibility = '';
   };
 }
 

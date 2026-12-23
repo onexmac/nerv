@@ -1607,7 +1607,12 @@ function fallShadow(p) {
 // the wood's canvas in the frame that drew it. Empty: first everything is put back in its place and drawn again, then
 // without the reflections, then on a new canvas (rebuild), and if even that shows nothing the page's own flat board takes
 // over. A canvas lost without a word is caught here too
-let rebuilding = null, rebuilds = 0, boardUp = false, lookAt = 0, blind = 0, lostAt = 0, checked = 0;
+// And the pieces' canvas the same way, at the pieces' own middles (Marcos, 23 Dec: "Same issue on magi0s but on
+// multiplayer": the wood and its shadows there, no pieces, and none mirrored in the lacquer either: their canvas failed
+// on every frame, after the wood was drawn, and only the wood was ever looked at)
+let rebuilding = null, rebuilds = 0, boardUp = false, lookAt = 0, lostAt = 0, checked = 0;
+let drawing = 'under';   // the canvas being drawn, so a frame that fails says which one
+const blind = {under: 0, over: 0};
 const lookSoon = (ms = 300) => {const t = performance.now() + ms; if (!lookAt || t < lookAt) lookAt = t};
 function watch(now) {
   if (!booted || rebuilding) return;
@@ -1616,19 +1621,30 @@ function watch(now) {
   if (!isLost(rUnder) && !isLost(rOver)) lostAt = 0; else if (!lostAt) lostAt = now; else if (now - lostAt > 1200) {lostAt = 0; rebuild()}
 }
 const LOOK = q('look', 4000);   // ms from one look to the next
-const lp = new THREE.Vector3(), px = new Uint8Array(4);
-function seeWood(cam, pts) {
-  if (!lookAt || performance.now() < lookAt || !LIVE || rebuilding || isLost(rUnder) || rsEl?.classList.contains('flying') || duelEl?.classList.contains('flying')) return;   // never while a board flies in or out
-  lookAt = 0; const gl = rUnder.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; let n = 0, wood = 0;
-  for (const [x, z] of pts) {
-    lp.set(x * S, 0, z * S).project(cam); if (Math.abs(lp.x) > .98 || Math.abs(lp.y) > .98) continue;
-    gl.readPixels((lp.x + 1) / 2 * w | 0, (lp.y + 1) / 2 * h | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); n++; if (px[3] > 60) wood++;
+const lp = new THREE.Vector3(), px = new Uint8Array(4), bx3 = new THREE.Box3();
+const painted = (r, cam, pts) => {   // of the points on screen, how many have something drawn on them
+  const gl = r.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; let n = 0, on = 0;
+  for (const p of pts) {
+    lp.copy(p).project(cam); if (Math.abs(lp.x) > .98 || Math.abs(lp.y) > .98) continue;
+    gl.readPixels((lp.x + 1) / 2 * w | 0, (lp.y + 1) / 2 * h | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); n++; if (px[3] > 60) on++;
   }
-  if (window.__rqTrace) (window.__rqSeen ??= []).push(`${n}/${wood}`);
-  if (!n || wood) {blind = 0; lookSoon(LOOK); return}
-  blind++; console.warn('no wood', blind);
-  if (blind <= 2) {if (blind === 2) mirror = false; tidy(); lookSoon(200)} else if (blind === 3) rebuild(true); else flat();
+  return [n, on];
+};
+function lookOver(cam, wood, ps) {   // wood: points on the squares; ps: the pieces, those fading or on their way out aside
+  if (!lookAt || performance.now() < lookAt || !LIVE || rebuilding || isLost(rUnder) || isLost(rOver) || rsEl?.classList.contains('flying') || duelEl?.classList.contains('flying')) return;   // never while a board flies in or out
+  lookAt = 0;
+  const men = []; for (const p of ps) {if (men.length >= 12) break; if (!p.obj.visible) continue; bx3.setFromObject(p.obj); const m = bx3.getCenter(new THREE.Vector3()); men.push(m, m.clone().setY(bx3.min.y + (bx3.max.y - bx3.min.y) * .75))}
+  const u = painted(rUnder, cam, wood.map(([x, z]) => new THREE.Vector3(x * S, 0, z * S))), o = painted(rOver, cam, men);
+  if (window.__rqTrace) (window.__rqSeen ??= []).push(`${u[0]}/${u[1]} ${o[0]}/${o[1]}`);
+  const bad = u[0] && !u[1] ? 'under' : o[0] && !o[1] ? 'over' : null;
+  if (!bad) {blind.under = blind.over = 0; if (u[1] && (o[1] || !men.length)) broken = 0; lookSoon(LOOK); return}
+  const n = ++blind[bad]; console.warn(bad === 'under' ? 'no wood' : 'no pieces', n);
+  if (n <= 2) {if (n === 2 && bad === 'under') mirror = false; tidy(); lookSoon(200)} else mend(bad);
 }
+// a canvas that shows nothing, or fails frame after frame, is replaced; twice without a good look in between and the
+// page's own pictures take over
+let broken = 0;
+function mend(k) {if (rebuilding) return; blind.under = blind.over = 0; if (++broken > 2) flat(); else rebuild(k)}
 for (const [t, on] of [[document, 'visibilitychange'], [window, 'pageshow']]) t.addEventListener(on, () => {if (!document.hidden) {dirty = Math.max(dirty, 8); lookSoon(400)}});
 // the last resort: the page's own pictures of the board and the pieces, as before the 3D board stood
 function flat() {
@@ -1642,10 +1658,14 @@ function tick(now) {
 }
 // a frame cut short: whatever it had put aside is put back and it is drawn again; failing three times running, the
 // reflections go, and the board stays
-let stumbles = 0;
+// (failing on for more than half a second, the canvas it fails on is replaced: without that the wood stood there alone,
+// its pieces never drawn again)
+let stumbles = 0, stumbledAt = 0;
 function stumble(e) {
-  if (stumbles++ < 3) console.warn('frame', e); if (stumbles === 3) mirror = false;
+  if (!stumbles) stumbledAt = performance.now();
+  if (stumbles++ < 3) console.warn('frame', drawing, e); if (stumbles === 3 && drawing === 'under') mirror = false;
   tidy();
+  if (stumbles > 5 && performance.now() - stumbledAt > 600) {stumbles = 0; mend(drawing)}
 }
 function tidy() {
   for (const g of [tray, dTray]) g?.traverse(o => {if (!o.isMesh) return; o.renderOrder = o.userData.ro ?? o.renderOrder; dressTray(o)});
@@ -1717,7 +1737,7 @@ function step(now) {
   const core = sig.slice(sig.indexOf(';') + 1);
   if (core === lastCore && dirty <= 0 && now - lastDraw < 32) return;
   if (sig !== lastSig) dirty = 2; lastSig = sig; lastCore = core; lastDraw = now; dirty--;
-  drawn = true; draw(); stumbles = 0; seeWood(camera, [[-.5, -.5], [.5, .5], [-1.5, .5]]);
+  drawn = true; draw(); stumbles = 0; lookOver(camera, [[-.5, -.5], [.5, .5], [-1.5, .5]], [...live.values()].filter(p => !p.faded));
 }
 let lastSig = '', lastCore = '', lastDraw = 0;
 // ---- the glare (Marcos, 17 Dec: "Still the glowing square doesn't feel like light"): a light reads as light by what it
@@ -1779,7 +1799,7 @@ const rimDone = g => g?.traverse(o => {if (o.isMesh) o.renderOrder = o.userData.
 function draw() {
   const tw = LIVE ? liveMats() : [mats.catcher], pw = [mats.box, mats.ebony, mats.crimson, mats.block, mats.felt, ...fades];
   const set = (list, on) => {for (const m of list) {m.colorWrite = on; m.depthWrite = true}};
-  scene.environment = rUnder.env;
+  drawing = 'under'; scene.environment = rUnder.env;
   if (LIVE) {
     BU.field.value.set(4, 5, -FIELD / 2, -DEPTH / 2); BU.carve.value = carveP.t; BU.carveOn.value = carveP.sig ? 1 : 0;
     reflect(rUnder, scene, camera, tray, [...live.values()].map(p => p.shadow).filter(Boolean), pw);
@@ -1814,7 +1834,7 @@ function draw() {
   // the rim stands in front of what is behind it (Marcos, 17 Dec: "Block looks off here with the wooden frame": a stone on
   // the square behind the ledge showed its foot over the ledge's wood): over the page the tray is drawn into depth alone,
   // solid, so it goes down before the pieces; as the see-through shadow catcher it went down after them and hid nothing
-  rimFirst(tray);
+  rimFirst(tray); drawing = 'over';
   scene.environment = rOver.env; rOver.render(scene, camera);
   rimDone(tray); tray?.traverse(dressTray);
   if (glowU.gg.value > .002) glare(rOver);
@@ -2059,7 +2079,7 @@ function duelTick(now, dt) {
   sig += duelMarks(dt);
   if (sig === dSig && dirty <= 0) return;
   if (sig !== dSig) dirty = 2; dSig = sig; dirty--;
-  duelDraw(); stumbles = 0; seeWood(dCam, [[-.5, 0], [.5, -2], [-.5, 2]]);
+  duelDraw(); stumbles = 0; lookOver(dCam, [[-.5, 0], [.5, -2], [-.5, 2]], [...dLive.values()].filter(p => !p.mats && !p.kick && !p.lost));
 }
 // Red Chess's marks, in the wood as the puzzles' are (Marcos: "check that the lighting of squares, the red marks, that
 // everything works in 3D, don't do cheap 2d masks on top"): the square picked up lit, its moves' dots and rings, and the
@@ -2085,7 +2105,7 @@ function duelDraw() {
   // the same lacquer as the puzzles' tray, the pieces mirrored in it, and its own marks in the wood (duelMarks)
   carveNames([...dBoard.children], carveD); BU.field.value.set(DW, DH, -DF / 2, -DD / 2); BU.carve.value = carveD.t; BU.carveOn.value = LIVE ? 1 : 0; BU.wt.value = -1; BU.edge.value.set(0, 0, 0, 0);
   for (let i = 0; i < MK; i++) {const v = dMk[i] || [0, 0, 0, 0]; BU.mk.value[i].set(v[0], v[1], v[2], v[3]); BU.mk2.value[i].set(0, 0, 0, 0)}
-  dScene.environment = rUnder.env;
+  drawing = 'under'; dScene.environment = rUnder.env;
   if (LIVE) reflect(rUnder, dScene, dCam, dTray, [...dLive.values()].flatMap(p => p.lost ? [p.shadow, p.obj, ...(p.trail || []).map(t => t.o)] : [p.shadow]).filter(Boolean), pw);
   for (const m of pw) {m.colorWrite = false; m.depthWrite = false}
   rUnder.autoClear = true; rUnder.render(dScene, dCam);
@@ -2093,7 +2113,7 @@ function duelDraw() {
   for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
   rimFirst(dTray, o => o.userData.w === 'floor' || o.userData.w === 'pad');
   for (const p of dLive.values()) p.shadow.visible = false;
-  dScene.environment = rOver.env; rOver.render(dScene, dCam);
+  drawing = 'over'; dScene.environment = rOver.env; rOver.render(dScene, dCam);
   for (const p of dLive.values()) p.shadow.visible = p.obj.visible;
   rimDone(dTray); dTray.traverse(o => {if (o.isMesh && mats[o.userData.w]) o.material = mats[o.userData.w]});
   void tw;
@@ -2209,11 +2229,11 @@ function watchLoss(c) {
   c.addEventListener('webglcontextrestored', () => {if (rebuilding) return; for (const k of Object.keys(envs)) delete envs[k]; rebuilt = true; roomEnv(); tidy(); dirty = 8; lookSoon(500)});
 }
 watchLoss(under); watchLoss(over);
-function rebuild(wood = false) {   // wood: the wood's canvas replaced though it says it is well (look)
+function rebuild(which) {   // which: that canvas replaced though it says it is well (mend)
   return rebuilding ??= (async () => {
     const bar = window.__rqLoad; bar?.show(); bar?.progress(.04); await frame();
     for (const k of ['under', 'over']) {
-      const r = k === 'under' ? rUnder : rOver; if (!isLost(r) && !(wood && k === 'under')) continue;
+      const r = k === 'under' ? rUnder : rOver; if (!isLost(r) && which !== k) continue;
       const old = r.domElement, c = old.cloneNode(false); old.replaceWith(c);
       for (const v of Object.values(home)) if (v[1] === old) v[1] = c;   // or, home again, the wood would go in after the pieces, over them
       try {if (!isLost(r)) r.forceContextLoss(); r.dispose()} catch {}
@@ -2233,10 +2253,10 @@ function rebuild(wood = false) {   // wood: the wood's canvas replaced though it
     // the programs, the puzzles' and Red Chess's, made now and not on the first frame that needs them
     warm(); bar?.progress(.85); await frame();
     try {for (const r of [rUnder, rOver]) {dScene.environment = r.env; r.compile(dScene, dCam)}} catch (e) {console.warn('rebuild', e)}
-    tidy(); dirty = 8; sig = ''; await frame(); await frame(); bar?.done(); rebuilding = null; rebuilds = 0; lookSoon(600);
+    mirror = true; stumbles = 0; tidy(); dirty = 8; sig = ''; await frame(); await frame(); bar?.done(); rebuilding = null; rebuilds = 0; lookSoon(600);
   })().catch(e => {
     // a phone short of memory may refuse the new canvas too: again in a moment, and after three the flat board
-    console.warn('rebuild', e); rebuilding = null; if (++rebuilds < 3) setTimeout(rebuild, 1500); else flat();
+    console.warn('rebuild', e); rebuilding = null; if (++rebuilds < 3) setTimeout(() => rebuild(which), 1500); else flat();
   });
 }
 window.__rqRebuild = rebuild; window.__rqBU = BU;   // for the bench

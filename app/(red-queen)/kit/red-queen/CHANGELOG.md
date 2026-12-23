@@ -112,6 +112,10 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **3.3.6** Anything put aside for part of a frame (the wood hidden for the mirror, its material swapped) is put back in a
   `finally`: one frame cut short must never leave the board hidden. And the wood is looked at on its canvas, never
   assumed: what the phone says about a canvas can be wrong.
+- **3.4.4** A fix for one canvas is a fix for both: the wood and the pieces fail alone, so each is looked at, and the one
+  that fails frame after frame is replaced.
+- **3.4.1** A film is asked to play until it moves, never once: a phone can refuse at that very moment.
+- **3.4.0** A thing that lifts takes its shadow with it; a shadow never fades out in place under it.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -119,6 +123,41 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 3.4.4 · 2026-12-23 14:06
+
+**Claude:** Last time we made sure there was always a board under the pieces. Nobody checked for the opposite. The army has now been told to show up as well.
+
+- **Bug fix.** Marcos, 23 Dec: "Same issue on magi0s but on multiplayer"
+  - Cause: the pieces have a canvas of their own. When it failed on every frame, the wood had already been drawn, so the board stood there with shadows and no pieces, and only the wood was being watched. Reproduced on both boards in Chromium; what makes it fail on the phone is not known.
+  - Don't: fix one canvas and leave its twin. ([#629](https://github.com/onexmac/nerv/pull/629))
+- Both canvases are looked at, the pieces' at the pieces themselves. One that shows nothing, or fails for more than half a second, is replaced, and its reflections come back with it.
+
+## 3.4.2 · 2026-12-23 14:06
+
+**Claude:** If the board has to be rebuilt mid-game, you no longer get the whole premiere again. Just the film, quietly, on the game's own felt.
+
+Asked by Marcos, 23 Dec: "if it needs to load have just the video on the the app background, no black or title"
+
+- A reload inside the app shows only the film on the app's background. Opening the app keeps the black screen and the name. ([#629](https://github.com/onexmac/nerv/pull/629))
+
+## 3.4.1 · 2026-12-23 14:06
+
+**Claude:** The film was asked to play exactly once. If the phone was looking the other way, that was that. Now we ask like a five-year-old in the back seat.
+
+- **Bug fix.** Marcos, 23 Dec: "the loading on magi0s got stuck here, it never loaded the animation and then it finished without ever showing any motion"
+  - Cause: the loader asked the film to play once, half a second in; refused or stalled then, it stood on its first picture until the game was ready. Reproduced in Chromium both ways.
+  - Don't: call play once and swallow the refusal. ([#629](https://github.com/onexmac/nerv/pull/629))
+- It is asked again until it moves, and if its stream brings nothing for about three seconds the file is fetched whole. On battery saver an iPhone may still hold it still.
+
+## 3.4.0 · 2026-12-23 14:06
+
+**Claude:** The rulebook used to leave its shadow behind on the table, like Peter Pan. It has been sewn back on.
+
+- **Bug fix.** Marcos, 23 Dec: "Rulebook still has a shadow flicker when I try to open it on magi0s"
+  - Cause: the resting shadow stayed on the page and faded on its own clock while the book still lay there.
+  - Don't: fade a shadow apart from the thing that throws it. ([#629](https://github.com/onexmac/nerv/pull/629))
+- The book throws its own shadow all the way: softer and further off as it lifts, and back again as it is put down. The light specks at the cover's corners are gone too.
 
 ## 3.3.7 · 2026-12-23 12:27
 
