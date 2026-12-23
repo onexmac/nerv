@@ -1120,7 +1120,10 @@ $('box').addEventListener('click',e=>{
  const shut=!s.classList.contains('closed')&&!folds.get(ch);folds.set(ch,shut);
  b.closest('.chap').classList.toggle('shut',shut);b.setAttribute('aria-expanded',String(!shut));
  snd.key(shut?'close':'open',ch);haptic(8);const closing=[];
- if(!shut)for(const o of $('box').querySelectorAll('.sect[data-ch]'))if(o!==s&&!folds.get(+o.dataset.ch))closing.push(o);
+ // only a set that is open folds: one never touched since coming home has no word of its own in folds, and asked there it
+ // was taken for open, so the first tap threw every folded set open for a frame (Marcos, 22 Dec: "the first time I do this,
+ // it janks the scroll")
+ if(!shut)for(const o of $('box').querySelectorAll('.sect[data-ch]'))if(o!==s&&!shutOf(+o.dataset.ch))closing.push(o);
  let T=foldSet(s,shut);
  if(!shut){
   // the one open before folds, quietly
