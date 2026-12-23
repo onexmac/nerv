@@ -34,7 +34,7 @@ function makeSpin(cv, calm, up) {
   let id = 0, timer = 0, back = false; shot(0, false);
   const turn = () => {let t0 = 0; const step = now => {t0 ||= now; const t = (now - t0) / 1000; shot(Math.min(t, TURN), back); if (t < TURN) id = requestAnimationFrame(step); else {back = !back; if (!back) up?.(); rest()}}; id = requestAnimationFrame(step)};
   const rest = () => {timer = setTimeout(turn, 1000 * STAY[back ? 1 : 0])};
-  return {shot, TURN, start: () => {cancelAnimationFrame(id); clearTimeout(timer); back = false; shot(0, false); rest()}, stop: () => {cancelAnimationFrame(id); clearTimeout(timer)}};
+  return {shot, TURN, start: () => {cancelAnimationFrame(id); clearTimeout(timer); back = false; shot(0, false); rest()}, stop: () => {cancelAnimationFrame(id); clearTimeout(timer)}, rest: () => {cancelAnimationFrame(id); clearTimeout(timer); back = false; shot(0, false)}};
 }
 
 if (typeof document === 'undefined') {let spin; onmessage = e => {if (e.data.canvas) spin = makeSpin(e.data.canvas, e.data.calm, () => postMessage('queen')); else spin[e.data]()}}

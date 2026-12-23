@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Red Queen · eva05</title>
 <!-- the title's own letters and nothing else, a couple of kilobytes, so the loading screen never waits on a font -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@40,400&text=Red%20Quen&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,40,400;1,40,400&text=Red%20QuenChckyoritagn&display=block">
 <!-- eva05 (Marcos, 21 Dec): the board alone, to turn round and look at. The game's own 3D scene (scene3d.js) in its
      studio mode (window.RQ_STUDIO): the same tray, woods, lacquer, reflections, marks and pieces. The page under it
      holds only what the scene reads (#board, #kicks and the two canvases) and the keys. -->
 <script>window.RQ_STUDIO = true</script>
 <style>
-:root{--serif:"Newsreader",Georgia,serif;--bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--on:#3b2a1d;--on-ink:#f6eee0;--frame:#000;
+:root{--serif:"Newsreader",Georgia,serif;--bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--on:#3b2a1d;--on-ink:#f6eee0;--frame:#000;--crimson:#e2553a;
  --ui:ui-sans-serif,-apple-system,"SF Pro Text",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#1d2731;--panel:#27333f;--ink:#e4e9ee;--mute:#8794a2;--line:#364452;--key:#33414f;--on:#e4e9ee;--on-ink:#1d2731}}
 html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transparent}
@@ -19,17 +19,34 @@ html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transpare
 .board-shell{position:absolute;inset:0}
 #glUnder{position:absolute;inset:0;width:100%;height:100%;display:block}
 #glOver,#board,#kicks{display:none}
-/* the loading screen's trial (Marcos, 23 Dec: "remove the video and have the queen spin blur into a pawn and the roll again
-   into a queen after a bit, in a loop"): the paper queen alone on black, over the name; the film went to the game */
+/* the loading screen when the connection drops (Marcos, 23 Dec: "when there's an issue after the video fades in we start the
+   shaky queen and tell in red above check your internet or try again"): the game's film plays, the drop fades it out, and
+   the queen that stood on it, the same one, starts spinning into a pawn and back under the red line. The drop here is
+   acted (DROP); a board that really fails to come does the same */
 #ld{position:absolute;inset:0;z-index:3;overflow:hidden;background:#000;transition:opacity .7s ease;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30px;box-sizing:border-box}
 /* she stands where she stood on the film, and as big (Marcos, 23 Dec: "The icon has to be in the same position and same size
-   as the queen from the video load"): the film's own box, empty, measures it, as style.css's .ld-film and .ld-q do. The
+   as the queen from the video load"): the film's own box measures it, as style.css's .ld-film and .ld-q do. The
    canvas is 120 by 100 of her units, the 20 for her blur */
 #ld .fm{position:relative;flex:none;height:min(108cqw,54cqh,520px);aspect-ratio:450/1058}
-#ld canvas{position:absolute;left:50%;top:90.3%;height:8%;aspect-ratio:1.2;translate:-50% -50%;animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .1s both}
-#ld .tt{margin:44px 0 0;font:400 28px/1 var(--serif);letter-spacing:-.015em;color:#f3e9dc;white-space:nowrap;animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .5s both}
+#ld canvas{position:absolute;left:50%;top:90.3%;height:8%;aspect-ratio:1.2;translate:-50% -50%;pointer-events:none;animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .7s backwards}
+#ld .vd{position:absolute;inset:0;overflow:hidden;border-radius:8px;background:#000 url(film/poster.webp) center/cover;animation:ld-in 1.4s cubic-bezier(.3,0,.3,1) .1s backwards;transition:opacity 1.2s cubic-bezier(.45,0,.55,1)}
+#ld.down .vd,#ld.again .vd{opacity:0}
+#ld video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#ld video::-webkit-media-controls,#ld video::-webkit-media-controls-start-playback-button{display:none!important}
+#ld .gr,#ld .nap i{position:absolute;inset:-128px;pointer-events:none;animation:gr .8s steps(1) infinite}
+#ld .gr{opacity:.06}
+#ld .nap{position:absolute;inset:0;overflow:hidden;opacity:.34;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 42%,#000);mask-image:linear-gradient(transparent 42%,#000)}
+@keyframes gr{0%{transform:translate(0,0)}12%{transform:translate(-61px,37px)}25%{transform:translate(43px,-72px)}37%{transform:translate(-24px,-49px)}50%{transform:translate(77px,58px)}62%{transform:translate(-88px,-13px)}75%{transform:translate(19px,81px)}87%{transform:translate(66px,-31px)}}
+@media (prefers-reduced-motion:reduce){#ld .gr,#ld .nap i{animation:none}}
+/* the red line, a key: it stands 24 px over her crown (13.7% is the crown's top in the film's box), its own room to be
+   tapped round it. It comes once the film is gone, and leaves faster */
+#ld .no{position:absolute;left:50%;bottom:calc(13.7% + 10px);translate:-50% 0;border:0;margin:0;padding:14px 16px;background:none;font:italic 400 18px/1.1 var(--serif);color:var(--crimson);white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+#ld .no u{text-decoration-thickness:1px;text-underline-offset:3px}
+#ld.down .no{opacity:1;visibility:visible;transition:opacity .8s ease 1s,visibility 0s 1s}
+#ld.down .lb{opacity:0}
+#ld .tt{margin:44px 0 0;font:400 28px/1 var(--serif);letter-spacing:-.015em;color:#f3e9dc;white-space:nowrap;animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .5s backwards}
 @keyframes ld-in{from{opacity:0}}
-#ld .lb{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));width:56px;height:2px;margin-left:-28px;border-radius:1px;background:rgba(243,233,220,.16);overflow:hidden;animation:ld-in 1.2s ease 1s both}
+#ld .lb{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));width:56px;height:2px;margin-left:-28px;border-radius:1px;background:rgba(243,233,220,.16);overflow:hidden;animation:ld-in 1.2s ease 1s backwards;transition:opacity .6s ease}
 #ld .lb i{position:absolute;inset:0;border-radius:1px;background:rgba(243,233,220,.7);transform:translateX(-100%);transition:transform .3s ease}
 #ld.off{opacity:0;pointer-events:none}
 #st:has(#ld:not(.off)){background:#000}   /* or the board's ground shows as a hair round the frame's corners */
@@ -51,38 +68,49 @@ html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transpare
     <button type="button" data-k="knight" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 17h9M7 17l.6-3.5c-1.6-.9-2.1-2.6-1.3-4.3L9 5l3.5 1.2c1.7.6 2.6 2.4 2 4.1L13.6 14 14 17M9.5 8.2h.01"/></svg>Knight</button>
     <button type="button" data-k="load" aria-label="Loading screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 10a5.5 5.5 0 1 1-1.7-4M14 2.8V6h-3.2"/></svg>Load</button>
   </div>
-  <div id="ld" role="progressbar" aria-label="Loading the board"><div class="fm"><canvas width="240" height="200" aria-hidden="true"></canvas></div><p class="tt">Red Queen</p><span class="lb"><i></i></span></div>
+  <div id="ld" role="progressbar" aria-label="Loading the board"><div class="fm"><div class="vd"><video src="film/film.mp4" poster="film/poster.webp" muted playsinline preload="auto" disablepictureinpicture></video><i class="gr"></i><span class="nap"><i></i></span></div><button type="button" class="no" aria-live="polite">Check your internet or <u>try again</u></button><canvas width="240" height="200" aria-hidden="true"></canvas></div><p class="tt">Red Queen</p><span class="lb"><i></i></span></div>
 </div>
 <script src="vvv.js"></script><script src="spin.js"></script>
 <script>{const v = VVV.mountVvv(document.body, {fit: "tall"}); v.frame.append(document.getElementById("st")); v.frame.style.overflow = "hidden";}</script>
 <script type="module">
 import {haptic} from './haptic.js';
 const st = document.getElementById('st');
-// the loading screen: the queen turns up into a blur and comes out of it a pawn, stands a moment, and turns back into the
-// queen, for as long as the board takes. It lifts with the queen up; the Load key brings it back and leaves it running,
-// and a tap sends it off
-const ld = document.getElementById('ld'), fill = ld.querySelector('.lb i'), cv = ld.querySelector('canvas');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let real = 0, ready = false, kept = false;
+// the loading screen: the film, then the drop. She spins under the red line until it is tapped, and goes on spinning while
+// the board is asked for again; it lifts with her standing as a queen. The Load key plays it all once more
+const DROP = 4500;   // the acted drop, so long after the start
+const ld = document.getElementById('ld'), film = ld.querySelector('video'), no = ld.querySelector('.no'), fill = ld.querySelector('.lb i'), cv = ld.querySelector('canvas');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let real = 0, ready = false, state = 'film', drop = 0;   // film, down, again
+{const c = document.createElement('canvas'), n = 256; c.width = c.height = n; const x = c.getContext('2d'), d = x.createImageData(n, n);
+ const lay = (el, dark, light) => {for (let i = 0; i < d.data.length; i += 4) {const v = Math.random() + Math.random() - 1; d.data.set(v > 0 ? light : dark, i); d.data[i + 3] = Math.abs(v) * 255}
+  x.putImageData(d, 0, 0); ld.querySelector(el).style.background = `url(${c.toDataURL()}) 0 0/128px`};
+ lay('.gr', [0, 0, 0], [255, 255, 255]); lay('.nap i', [56, 5, 5], [255, 184, 163])}
 const spin = (() => {
   let up = () => {};
   try {if (cv.transferControlToOffscreen && window.Worker) {const w = new Worker('spin.js'), canvas = cv.transferControlToOffscreen(); w.onmessage = () => up(); w.postMessage({canvas, calm}, [canvas]);
-    return {start: () => w.postMessage('start'), stop: () => w.postMessage('stop'), onQueen: f => {up = f}, worker: true}}} catch (e) {console.warn('spin', e)}
+    return {start: () => w.postMessage('start'), stop: () => w.postMessage('stop'), rest: () => w.postMessage('rest'), onQueen: f => {up = f}, worker: true}}} catch (e) {console.warn('spin', e)}
   return {...makeSpin(cv, calm, () => up()), onQueen: f => {up = f}};
 })();
 window.__spin = spin;
-spin.start();
-const bar = p => {real = Math.max(real, p); fill.style.transform = `translateX(${real * 100 - 100}%)`; ld.setAttribute('aria-valuenow', Math.round(real * 100))};
+const bar = p => {real = Math.max(real, p); const shown = state === 'again' ? real : Math.min(real, .4);   // what was in when it dropped
+  fill.style.transform = `translateX(${shown * 100 - 100}%)`; ld.setAttribute('aria-valuenow', Math.round(shown * 100))};
 document.addEventListener('rq-progress', e => bar(.95 * e.detail));
-const lift = () => {ld.classList.add('off'); setTimeout(() => {if (ld.classList.contains('off')) spin.stop()}, 700)};
-spin.onQueen(() => {if (ready && !kept && !ld.classList.contains('off')) {spin.stop(); setTimeout(lift, 700)}});   // she is back up: a moment, then the board
-document.addEventListener('rq-studio', () => {bar(1); ready = true});
-ld.addEventListener('click', () => {if (ready) lift()});
+const off = () => ld.classList.contains('off'), set = k => {state = k; ld.classList.toggle('down', k === 'down'); ld.classList.toggle('again', k === 'again'); bar(0)};
+const roll = () => {if (!calm && !off() && state === 'film') film.play().catch(() => {})};
+const down = () => {clearTimeout(drop); if (state === 'film') {setTimeout(() => {if (state !== 'film') film.pause()}, 1200); spin.start()} set('down')};
+const play = () => {clearTimeout(drop); spin.rest(); film.pause(); film.currentTime = 0; set('film'); setTimeout(roll, 500); drop = setTimeout(down, DROP)};
+const lift = () => {ld.classList.add('off'); setTimeout(() => {if (off()) {spin.stop(); film.pause()}}, 700)};
+spin.onQueen(() => {if (ready && state === 'again' && !off()) {spin.stop(); setTimeout(lift, 700)}});   // she is back up: a moment, then the board
+document.addEventListener('rq-studio', () => {ready = true; bar(1)});
+let lost = false; document.getElementById('scene').addEventListener('error', () => {lost = true; down()});   // the board that really didn't come
+no.addEventListener('click', e => {e.stopPropagation(); haptic(8); if (lost) return location.reload(); set('again'); if (navigator.onLine === false) drop = setTimeout(down, 2000)});
+addEventListener('touchend', roll, {passive: true});   // on battery saver iOS holds the film until a touch
+play();
 for (const b of document.querySelectorAll('.bar button')) b.addEventListener('click', () => {
-  if (b.dataset.k === 'load') {haptic(8); kept = true; for (const e of ld.querySelectorAll('canvas,.tt,.lb')) {e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''} ld.classList.remove('off'); spin.start(); return}
+  if (b.dataset.k === 'load') {haptic(8); for (const e of ld.querySelectorAll('.vd,canvas,.tt,.lb')) {e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''} ld.classList.remove('off'); play(); return}
   const s = window.__rqStudio; if (!s) return;
   haptic(8); b.setAttribute('aria-pressed', String(s.set(b.dataset.k)));
 });
 </script>
-<script src="scene3d.js" type="module"></script>
+<script id="scene" src="scene3d.js" type="module"></script>
 </body>
 </html>
