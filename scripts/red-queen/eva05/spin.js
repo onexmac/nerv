@@ -21,12 +21,12 @@ function makeSpin(cv, calm, up) {
   const pawnUp = (lean, tall) => {start(); stand(lean, tall); ball(50, 29, 11.5); solid(pawn)};
   // One frame is what a shutter open that long would have seen: the piece as it stood at many moments, laid over one
   // another. So the blur is the turning itself, and it is gone when the turning is
-  const TURN = 1.5, STAY = [1.5, 1.1], OPEN = .05, ROUNDS = 3 * 2 * Math.PI;
+  const TURN = 1.5, STAY = [1.5, 1.1], OPEN = .05, ROUNDS = 3 * 2 * Math.PI, LEAN = .15;   // LEAN: how far she rocks, twice the first try's (Marcos, 23 Dec: "let's make the Queen shake a bit more")
   const shot = (t, back) => {   // t: seconds into a turn; back: the pawn going up into the queen
     // a moment every 3 degrees or so
     const moving = t > 0 && t < TURN, N = moving && !calm ? Math.max(2, Math.ceil(ROUNDS * (sm(t / TURN) - sm(Math.max(0, t - OPEN) / TURN)) / .05)) : 1; cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < N; i++) {const s = Math.min(TURN, Math.max(0, t - (N > 1 ? OPEN * i / (N - 1) : 0))) / TURN, e = sm(s), m0 = sm((s - .39) / .22), m = back ? 1 - m0 : m0;
-      const a = calm ? 0 : ROUNDS * e, lean = calm ? 0 : .075 * Math.sin(Math.PI * s) ** 2 * Math.sin(a), H = 82 - 8 * m;   // it rocks on its foot as it goes round, like a top
+      const a = calm ? 0 : ROUNDS * e, lean = calm ? 0 : LEAN * Math.sin(Math.PI * s) * Math.sin(a), H = 82 - 8 * m;   // it rocks on its foot as it goes round, like a top
       if (m < 1) {queen(a, lean, H / 82, 1 - .5 * m); cx.globalAlpha = (1 - m) / N; cx.drawImage(one, 0, 0)}
       if (m > 0) {pawnUp(lean, H / 74); cx.globalAlpha = m / N; cx.drawImage(one, 0, 0)}}
     cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-in'; cx.fillStyle = INK; cx.fillRect(0, 0, cv.width, cv.height);   // many thin layers round off to a yellower white: only their cover is kept
@@ -34,7 +34,7 @@ function makeSpin(cv, calm, up) {
   let id = 0, timer = 0, back = false; shot(0, false);
   const turn = () => {let t0 = 0; const step = now => {t0 ||= now; const t = (now - t0) / 1000; shot(Math.min(t, TURN), back); if (t < TURN) id = requestAnimationFrame(step); else {back = !back; if (!back) up?.(); rest()}}; id = requestAnimationFrame(step)};
   const rest = () => {timer = setTimeout(turn, 1000 * STAY[back ? 1 : 0])};
-  return {shot, TURN, start: () => {cancelAnimationFrame(id); clearTimeout(timer); back = false; shot(0, false); rest()}, stop: () => {cancelAnimationFrame(id); clearTimeout(timer)}};
+  return {shot, TURN, start: () => {cancelAnimationFrame(id); clearTimeout(timer); back = false; shot(0, false); rest()}, stop: () => {cancelAnimationFrame(id); clearTimeout(timer)}, rest: () => {cancelAnimationFrame(id); clearTimeout(timer); back = false; shot(0, false)}};
 }
 
 if (typeof document === 'undefined') {let spin; onmessage = e => {if (e.data.canvas) spin = makeSpin(e.data.canvas, e.data.calm, () => postMessage('queen')); else spin[e.data]()}}

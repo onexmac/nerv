@@ -260,7 +260,11 @@ const glowC = {value: new THREE.Color(1, .55, .36)};
 // frame runs from oxblood (77 25 15) to a pinkish tan (191 127 99), never to orange; its squares stay one calm brown
 // (132 66 37 to 160 89 65) wherever they lie, so they take under half the sweep (fsq); its maple is a warm cream (244 205 160)
 const fadeT = {value: new THREE.Vector2()}, fadeV = {value: new THREE.Vector3(0, sinE, cosE)};
-const leanFade = () => fadeT.value.set(-tilt.x * Math.tan(24 * Math.PI / 180), -tilt.y * Math.tan(18 * Math.PI / 180));
+// A turned wood throws its highlight twice as far as it turns, so at the window's full turn the blonde crossed the whole
+// board (Marcos, 23 Dec: "Gradient glare highlight on the board shouldn't move that much on accelerometer it becomes too
+// distracting"): it goes the same way as the shadows, LEAN of their turn
+const LEAN = q('ln', .3);
+const leanFade = () => fadeT.value.set(-tilt.x * Math.tan(24 * LEAN * Math.PI / 180), -tilt.y * Math.tan(18 * LEAN * Math.PI / 180));
 const FADE = `uniform vec2 fadeT; uniform vec3 fadeV;
   vec3 fadeWood(vec3 p, float g, float amt) {
     vec3 V = isOrthographic ? fadeV : normalize(cameraPosition - p);
