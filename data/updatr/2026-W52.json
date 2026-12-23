@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 52,
   "date": "2026-12-22",
-  "updatedAt": "2026-12-22T18:02:27.318Z",
+  "updatedAt": "2026-12-23T00:01:57.537Z",
   "isSample": false,
   "items": [
     {
@@ -48,6 +48,165 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-6-game-awards-reveals-we-re-still-obsess",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "6 Game Awards Reveals We’re Still Obsessed With 2 Weeks Later",
+      "dek": "This month brought players an overwhelming number of upcoming games to keep track of.",
+      "body": [
+        "This month brought players an overwhelming number of upcoming games to keep track of. The Game Awards , and surrounding livestreams like Day of the Devs, positively spoiled us with promising games across multiple genres. Heavy hitters like The Witcher 4 and Star Wars: Knights of the Old Republic Remake were the biggest headlines, but some of the most exciting games came from the indie side."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/wishlister-dec-22",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-kids-attacking.jpg",
+      "added": "2026-12-22",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-kids-attacking.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-child-and-adult.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/the-fall-of-sil-myrrha-character-on-ground.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/ovates-of-the-wheel-thorny-monster.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/hoot-owl-wine-bottles.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/salt-and-sacrilege-combat.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/chums-clown-fish.jpeg"
+      ],
+      "nodes": [
+        "games",
+        "game-awards",
+        "knights-of-the-old-republic",
+        "the-witcher-4",
+        "star-wars",
+        "remake",
+        "indie"
+      ]
+    },
+    {
+      "id": "rdr-rockstar-reveals-it-tried-to-have-gta-6",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Rockstar Reveals It Tried to Have GTA 6's Endgame Extend Past the Final Mission, but It Wasn't Working",
+      "dek": "Spoilers for GTA 6 are contained in the article below.",
+      "body": [
+        "Rockstar Games attempted to have GTA 6's endgame take place after the events of the main story, but felt it wasn't working.",
+        "One of the biggest criticisms of GTA 6 revolves around its endgame. Some feel like there isn't enough to do, money becomes a bit pointless, and perhaps most importantly, it feels a bit jarring. Unlike other Rockstar titles where the endgame is more of an epilogue, set after the events of the final mission, GTA 6 returns Jason and Lucia just prior to them entering Abe's office to make their…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "reveal"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/rockstar-reveals-it-tried-to-have-gta-6s-endgame-extend-past-the-final-mission-but-it-wasnt-working",
+      "image": "https://assets-prd.ignimgs.com/2026/12/22/gta-6-jason-bruised-1797971760039.jpg",
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.493,
+        "y": 0.064
+      },
+      "nodes": [
+        "games",
+        "gta-6"
+      ]
+    },
+    {
+      "id": "rdr-trigun-stampede-composer-responds-after",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Trigun Stampede Composer Responds After James Marsden Reveals His Love for the Anime Series",
+      "dek": "James Marsden is a self-professed anime fan, citing Trigun Stampede as one of his top three series during a Doomsday press junket that…",
+      "body": [
+        "Avengers: Doomsday is a hot topic right now, and it’s not hard to see why; the latest Marvel movie is packed full of fan-favorite characters, notably featuring the return of Rebecca Romijn as Mystique, Alan Cumming as Nightcrawler, and James Marsden as Cyclops. Despite early negative reviews , fans largely seem to have loved the superhero flick, helping it score the biggest domestic opening weekend in history.",
+        "Marsden joined his fellow cast members for a press junket ahead of the film’s December 18 debut, where he…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "reveal"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/trigun-stampede-composer-responds-after-james-marsden-reveals-his-love-for-the-anime-series",
+      "image": "https://assets-prd.ignimgs.com/2026/12/22/james-marsden-loves-trigun-stampede-1797965238666.jpg",
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.671,
+        "y": 0.204
+      },
+      "nodes": [
+        "games",
+        "avengers-doomsday",
+        "superhero",
+        "review"
+      ]
+    },
+    {
+      "id": "rdr-simple-tools-impossible-creations",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Simple Tools, Impossible Creations",
+      "dek": "This article originally appeared in XBOX – The 25th Anniversary Magazine .",
+      "body": [
+        "This article originally appeared in XBOX – The 25th Anniversary Magazine . You can see the original article, and so much more, right here .",
+        "Many XBOX games allow you to create within them. Building maps, inventing modes, designing liveries, and birthing entire worlds are all possible.",
+        "But sometimes, players push things further than even the developers themselves could have expected. Using simple toolsets, our studios have seen things they never would have imagined – let’s celebrate a few of them."
+      ],
+      "date": "2026-12-22",
+      "source": "Xbox Wire",
+      "url": "https://news.xbox.com/en-us/2026/12/22/simple-tools-impossible-creations",
+      "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Minecraft-Option-A-8fb5f8a273d1b3782627-1024x438.jpg",
+      "added": "2026-12-22",
+      "photos": [
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Minecraft-Option-A-8fb5f8a273d1b3782627-1024x438.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/06/CustomSeas_UnBranded_S20_KeyArt_1080-d888660df6a9cdc6b594.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Forza-Horizon-54c672abbfe288d43a11.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Flight-Sim-f205b55ff7b1ea525183.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Halo-Infection-780208b1161cdf5c513f.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Xelzaz-4569d073e5db9299fd5b.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Machine-1efe7832f17d8d26fd44.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Grounded-1-e832f3b9388d4f42ca35.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Grounded-2-a70c96b17b506cbc2bb7.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/World-of-Warcraft-d7cbe1d804759a5be550.jpg"
+      ],
+      "nodes": [
+        "games",
+        "studios"
+      ]
+    },
+    {
+      "id": "rdr-10-playstation-ps-plus-classics-added-in",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "10 PlayStation PS Plus Classics added in 2026 worth revisiting",
+      "dek": "The PlayStation Plus Classics Catalog is brimming with big names, hidden gems, and timeless classics – and 2026’s inclusions have only…",
+      "body": [
+        "The PlayStation Plus Classics Catalog is brimming with big names, hidden gems, and timeless classics – and 2026’s inclusions have only added to that growing number. As we shuffle towards the end of the year, it’s the perfect time to highlight some of the timeless games available to PlayStation Plus Premium members that you might have missed or should revisit. Read on to ensure there’s never a dull moment during your holiday period.",
+        "It might seem strange to think that there’s only been three Dino Crisis games (and…"
+      ],
+      "date": "2026-12-22",
+      "source": "PlayStation Blog",
+      "url": "https://blog.playstation.com/2026/12/22/10-playstation-ps-plus-classics-added-in-2026-worth-revisiting",
+      "image": "https://blog.playstation.com/tachyon/2048/12/067af3080d36c9721dc568a200501263d41f0e33.jpg",
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.484,
+        "y": 0.177
+      },
+      "nodes": [
+        "games",
+        "ps-plus"
+      ]
+    },
     {
       "id": "rdr-the-pitt-season-3-s-official-trailer-add",
       "franchise": "radar",
@@ -124,7 +283,6 @@
         "x": 0.561,
         "y": 0.074
       },
-      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "games",
         "blizzard"
@@ -150,7 +308,6 @@
       "url": "https://ign.com/articles/the-first-ever-nitrate-games-indie-showcase-to-debut-in-march-2027",
       "image": "https://assets-prd.ignimgs.com/2026/12/21/nitrate-1797864713005.png",
       "added": "2026-12-22",
-      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "games",
         "indie",
@@ -373,6 +530,10 @@
       "url": "https://ign.com/articles/openai-ai-agent-marriage-family-created-video-game",
       "image": "https://assets-prd.ignimgs.com/2026/12/21/gettyimages-2309357535-1797857716738.jpg",
       "added": "2026-12-22",
+      "photos": [
+        "https://assets-prd.ignimgs.com/2026/12/21/gettyimages-2309357535-1797857716738.jpg",
+        "https://assets-prd.ignimgs.com/2026/12/21/gettyimages-2309357535-1797857681827.jpg?width=3936&format=jpg&auto=webp&quality=80"
+      ],
       "focus": {
         "x": 0.423,
         "y": 0.23
@@ -407,7 +568,6 @@
         "thumb": "https://i.ytimg.com/vi/KkJ7-I_JqGc/maxresdefault.jpg"
       },
       "added": "2026-12-22",
-      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "games",
         "fortnite",
@@ -442,11 +602,465 @@
         "x": 0.775,
         "y": 0.312
       },
-      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "collab",
         "games",
         "new-character"
+      ]
+    },
+    {
+      "id": "rdr-destiny-rising-is-shutting-down-less-tha",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Destiny: Rising Is Shutting Down Less Than Two Years After Launch",
+      "dek": "It's the end of the road for Destiny: Rising , the live-service mobile spin-off of Bungie's sci-fi shooter.",
+      "body": [
+        "It's the end of the road for Destiny: Rising , the live-service mobile spin-off of Bungie's sci-fi shooter. Announced via an in-game notice, developer NetEase Games says that the game will officially \"cease operations\" in February 2027.",
+        "\"Today, we regret to announce that Destiny: Rising will officially cease operations on February 21, 2027,\" NetEase wrote. \"At the start of this journey, we set out alongside all of you Lightbearers from the Old City Library, traversing Haven, Jiangshi Metro, and the Red Sea…"
+      ],
+      "date": "2026-12-21",
+      "when": "2026-12-20",
+      "tags": [
+        "looter shooter",
+        "release"
+      ],
+      "source": "GameSpot",
+      "url": "https://gamespot.com/articles/destiny-rising-is-shutting-down-less-than-two-years-after-launch",
+      "image": "https://www.gamespot.com/wp-content/uploads/original/1597/15976769/4557781-destiny-rising_2024_10-14-24_001.jpg?w=1280",
+      "random": true,
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.373,
+        "y": 0.316
+      },
+      "nodes": [
+        "games",
+        "bungie",
+        "mobile",
+        "sci-fi"
+      ]
+    },
+    {
+      "id": "rdr-navinosuke-the-yo-kai-buster-demo-for-pc",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Navinosuke: The Yo-kai Buster demo for PC launches January 7, 2027",
+      "dek": "Publisher Happinet Corporation [56 articles]\" href=\"https://www.gematsu.com/companies/happinet-corporation\">Happinet and developer…",
+      "body": [
+        "The demo will let users play through the entirety of the first chapter. While the build itself is still in development, the goal is to gather feedback to further polish the game.",
+        "Navinosuke: The Yo-kai Buster is due out for Switch and PC via Steam in 2027. Read more here ."
+      ],
+      "date": "2026-12-21",
+      "when": "2027-01-07",
+      "tags": [
+        "release",
+        "demo"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/navinosuke-the-yo-kai-buster-demo-for-pc-launches-january-7-2027",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Navinosuke-Demo_12-21-26.jpg",
+      "random": true,
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.861,
+        "y": 0.403
+      },
+      "nodes": [
+        "games",
+        "demo",
+        "switch"
+      ]
+    },
+    {
+      "id": "rdr-from-slay-the-spire-2-to-fields-of-mistr",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "From Slay the Spire 2 to Fields of Mistria 1.0, 2026 has been a victory lap for Steam Early Access",
+      "dek": "13 years after its debut on Steam, Early Access has become a routine and deeply embedded part of the game development process.",
+      "body": [
+        "13 years after its debut on Steam, Early Access has become a routine and deeply embedded part of the game development process. It has also produced some of the most popular games in the world, and there is no better example of this new status quo than the past year. From the multimillion-selling Early Access debuts of Slay the Spire 2 and Subnautica 2 to the long-awaited full releases of Palworld and Valheim, some of 2026's biggest successes illustrate just how integral Early Access has become to the game industry."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "release"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/from-slay-the-spire-2-to-fields-of-mistria-1-0-2026-has-been-a-victory-lap-for-steam-early-access",
+      "image": "https://cdn.mos.cms.futurecdn.net/QGCW3PX73FNFqEiqZkXNUT-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-22",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/QGCW3PX73FNFqEiqZkXNUT-1920-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/aCvPmeGAeuchjBNYC8S5Gi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/fRwZ9trRsqfACq9gK5AmH6-1600-80.jpg"
+      ],
+      "nodes": [
+        "games",
+        "slay-the-spire",
+        "early-access",
+        "subnautica-2",
+        "palworld"
+      ]
+    },
+    {
+      "id": "rdr-you-re-all-being-too-nice-in-exodus-demo",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "You're all being too nice in Exodus' demo",
+      "dek": "Exodus is an upcoming RPG made by former BioWare devs and openly inspired by Mass Effect .",
+      "body": [
+        "Exodus is an upcoming RPG made by former BioWare devs and openly inspired by Mass Effect . Like BioWare's sci-fi adventure, Exodus has its own morality system where making choices will define protagonist Jun's alignment as either a goody two-shoes Paladin or a cool, sexy horrid, evil Immortal.",
+        "Developer Archetype Entertainment recently shared some player stats from the demo it released earlier this month, charting the various decisions players made (via IGN ). And look, I know it's the festive season and glad…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "demo"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/rpg/youre-all-being-too-nice-in-exodus-demo",
+      "image": "https://cdn.mos.cms.futurecdn.net/kcSfHbRAR4G3mSuxcTAmR7-1920-80.jpg",
+      "video": {
+        "id": "9TgTLJXoD_o",
+        "kind": "video",
+        "title": "Mass Effect 2 - Renegade Interrupt Compilation",
+        "by": "Marz311",
+        "thumb": "https://i.ytimg.com/vi/9TgTLJXoD_o/maxresdefault.jpg"
+      },
+      "random": true,
+      "added": "2026-12-22",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/kcSfHbRAR4G3mSuxcTAmR7-1920-80.jpg",
+        "https://img.youtube.com/vi/jgs0-gmWDL4/maxresdefault.jpg"
+      ],
+      "focus": {
+        "x": 0.496,
+        "y": 0.155
+      },
+      "nodes": [
+        "games",
+        "exodus",
+        "demo",
+        "adventure",
+        "sci-fi",
+        "season"
+      ]
+    },
+    {
+      "id": "rdr-linux-7-4-launches-with-hdmi-2-1-support",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Linux 7.4 launches with HDMI 2.1 support for AMD graphics cards",
+      "dek": "With the new Linux 7.4 kernel update this week, some AMD GPUs will be able to offer higher resolutions and refresh rates over HDMI 2.1.",
+      "body": [
+        "With the new Linux 7.4 kernel update this week, some AMD GPUs will be able to offer higher resolutions and refresh rates over HDMI 2.1. As Phoronix reports, now that AMD's open-source GPU driver has VRR and Auto Low Latency Mode (ALLM), the support for HDMI 2.1 Fixed Rate Link that arrived in Linux 7.2 earlier this year can be enabled by default.",
+        "This week's kernel update also introduces support for a few Snapdragon X2 Elite laptops including the ASUS Zenbook A14 , Lenovo Yoga Slim 7x Gen11, and HP EliteBook X G2q…"
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "release"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/tech/1060564/linux-7-4-amd-hdmi-2-1",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/08/268581_Steam_Machine_AKrales_0443.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "random": true,
+      "added": "2026-12-22",
+      "nodes": [
+        "games"
+      ]
+    },
+    {
+      "id": "rdr-after-cancelling-its-planned-demo-over-a",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "After cancelling its planned demo over AI cloning fears, Drunken Goddess Reflux sells more than 3 million copies in just 2 weeks",
+      "dek": "It's been quite a journey for Drunken Goddess Reflux , the demonic Russian roulette drinking game that launched on Steam earlier this…",
+      "body": [
+        "It's been quite a journey for Drunken Goddess Reflux , the demonic Russian roulette drinking game that launched on Steam earlier this month, but the ending seems to be happy. Developer Fuyuki Hayashi announced on Steam today that just two weeks after launch, the game has sold more than three million copies.",
+        "This is especially notable because of that \"journey\" I mentioned. Alliance Arts had planned to release a demo for Drunken Goddess Reflux on October 19, but cancelled it at the last minute over worries that…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "demo"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/strategy/after-cancelling-its-planned-demo-over-ai-cloning-fears-drunken-goddess-reflux-sells-more-than-3-million-copies-in-just-2-weeks",
+      "image": "https://cdn.mos.cms.futurecdn.net/G85b2Jnz7HEX5JKQ75RkuD-1920-80.png",
+      "random": true,
+      "added": "2026-12-22",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/G85b2Jnz7HEX5JKQ75RkuD-1920-80.png",
+        "https://img.youtube.com/vi/ObeBlUXIzqM/maxresdefault.jpg"
+      ],
+      "nodes": [
+        "games",
+        "drunken-goddess-reflux",
+        "demo"
+      ]
+    },
+    {
+      "id": "rdr-ssx-tricky-meets-jet-set-radio-in-this-f",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "SSX Tricky meets Jet Set Radio in this free demo snowboarder that has me vibing with its Y2K style and boppy soundtrack",
+      "dek": "Some days I yearn for simpler times, when I could just put in a PS1 disc and vibe out to a bopping Y2K-style drum and bass jungle…",
+      "body": [
+        "Some days I yearn for simpler times, when I could just put in a PS1 disc and vibe out to a bopping Y2K-style drum and bass jungle soundtrack while vibrant colors and blocky shapes filled my screen. Hyperyuki: Snowboard Syndicate might not come on a CD within a jewel case, but its free demo ticks all the other boxes – the SSX Tricky spirit is going strong as I bask in Jet Set Radio levels of bright vibes as I pop funky tricks. I can even do so as a kaiju."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "demo"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/racing/hyperyuki-snowboard-syndicate-preview-ssx-tricky-meets-jet-set-radio",
+      "image": "https://cdn.mos.cms.futurecdn.net/tjM2Bf4QXFReXd7E5tUmRF-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-22",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/tjM2Bf4QXFReXd7E5tUmRF-1920-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/v3qGVTJ8LNNgyJQyuy6fc9-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/sQqCTkFhFcaX8BwHZBYZM9-1600-80.jpg"
+      ],
+      "nodes": [
+        "games",
+        "demo",
+        "kaiju"
+      ]
+    },
+    {
+      "id": "rdr-megabonk-s-secretive-creator-revealed-to",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Megabonk's secretive creator revealed to be YouTuber DaniDev, who made the action roguelike to prove that his games aren't popular because he is",
+      "dek": "Megabonk was the surprise Steam sensation of last autumn, a Vampire Survivors clone that augmented poncle's design with 3D levels and…",
+      "body": [
+        "Megabonk was the surprise Steam sensation of last autumn, a Vampire Survivors clone that augmented poncle's design with 3D levels and skateboarding skeletons. Arriving out of nowhere, it sold a million copies within two weeks of launch, with its mysterious solo developer vedinad saying \"I'll be eating spaghetti with EXTRA sauce tonight.\"",
+        "But Megabonk's developer is no longer mysterious, as vedinad has revealed himself to be none other than popular YouTuber DaniDev . Honestly, we probably should have figured that…"
+      ],
+      "date": "2026-12-20",
+      "tags": [
+        "reveal"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/roguelike/megabonks-secretive-creator-revealed-to-be-youtuber-danidev-who-made-the-action-roguelike-to-prove-that-his-games-arent-popular-because-he-is",
+      "image": "https://cdn.mos.cms.futurecdn.net/48BpkAiiiMwcokqnQauHvN-1920-80.jpg",
+      "video": {
+        "id": "-sGBeJfB8MU",
+        "kind": "video",
+        "title": "I Secretly Made a Viral Game",
+        "by": "Dani",
+        "thumb": "https://i.ytimg.com/vi/-sGBeJfB8MU/maxresdefault.jpg"
+      },
+      "random": true,
+      "added": "2026-12-22",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/48BpkAiiiMwcokqnQauHvN-1920-80.jpg",
+        "https://img.youtube.com/vi/-sGBeJfB8MU/maxresdefault.jpg"
+      ],
+      "nodes": [
+        "games",
+        "roguelike"
+      ]
+    },
+    {
+      "id": "rdr-months-after-destiny-2-s-final-content-u",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 1,
+      "title": "Months after Destiny 2's final content update, Destiny: Rising is shutting down",
+      "dek": "Destiny Rising – the mobile game collab between Bungie and NetEase – is set to shut down in February, less than two years after it launched.",
+      "body": [
+        "This was announced via a notification within the app , which reads: \"Dear Lightbearers, Today, we regret to announce that Destiny: Rising will officially cease operations on February 21, 2027.\"",
+        "Earlier today, the game removed in-game top-ups and new user registrations, while supposedly removing the app from all platforms, though at the time of writing, it's still visible on both the iOS App Store and the Google Play Store.",
+        "Destiny: Rising launched back in August of 2025 and is a prequel to the original shooter,…"
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "update"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/destiny/months-after-destiny-2s-final-content-update-destiny-rising-is-shutting-down-and-is-already-impossible-for-new-users-to-play",
+      "image": "https://cdn.mos.cms.futurecdn.net/KSmNuDbfp3LBbpYJy3mGaN-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-22",
+      "nodes": [
+        "games",
+        "bungie",
+        "collab",
+        "mobile"
+      ]
+    },
+    {
+      "id": "rdr-white-album2-visual-enhanced-announced-f",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "WHITE ALBUM2 Visual Enhanced announced for Switch, PC",
+      "dek": "AQUAPLUS [229 articles]\" href=\"https://www.gematsu.com/companies/yukes/aquaplus\">AQUAPLUS has announced WHITE ALBUM2 Visual Enhanced [1…",
+      "body": [
+        "AQUAPLUS [229 articles]\" href=\"https://www.gematsu.com/companies/yukes/aquaplus\">AQUAPLUS has announced WHITE ALBUM2 Visual Enhanced [1 article]\" href=\"https://www.gematsu.com/games/white-album2-visual-enhanced\">WHITE ALBUM2 Visual Enhanced , an updated and enhanced version of its acclaimed romance visual novel, the latest issue of Weekly Famitsu reveals. It will launch for Switch [19,485 articles]\" href=\"https://www.gematsu.com/platforms/nintendo/switch\">Switch in Japan, and PC [28,359 articles]\"…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/white-album2-visual-enhanced-announced-for-switch-pc",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_001.jpg",
+      "random": true,
+      "added": "2026-12-22",
+      "photos": [
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_001.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_002.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_003.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_004.jpg"
+      ],
+      "nodes": [
+        "games",
+        "switch",
+        "romance",
+        "japan"
+      ]
+    },
+    {
+      "id": "rdr-the-witcher-4-uses-all-the-lessons-learn",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 1,
+      "title": "The Witcher 4 uses \"all the lessons learned\" from Cyberpunk 2077, The Witcher 3, and their DLC",
+      "dek": "The devs at CD Projekt Red are knee-deep in The Witcher 4 right now, and the upcoming sequel will combine insight from all their major…",
+      "body": [
+        "The devs at CD Projekt Red are knee-deep in The Witcher 4 right now, and the upcoming sequel will combine insight from all their major releases to date. In particular, the new game is drawing on what was learned from Cyberpunk 2077 and The Witcher 3 's latest expansion, Songs of the Past.",
+        "Sebastian Kalemba, game director on The Witcher 4, talks about the internal influences on the blockbuster release with Game Informer. \"Modernizing The Witcher has the lessons that we took from Cyberpunk [2077],\" he explains ."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "update"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/the-witcher/the-witcher-4-uses-all-the-lessons-learned-from-cyberpunk-2077-the-witcher-3-and-all-their-expansions-cd-projekt-red-lead-says",
+      "image": "https://cdn.mos.cms.futurecdn.net/QLRwpfkKXBcoJ55z5aEJn8-1920-80.png",
+      "random": true,
+      "added": "2026-12-22",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/QLRwpfkKXBcoJ55z5aEJn8-1920-80.png",
+        "https://img.youtube.com/vi/9m71sMCwWFU/maxresdefault.jpg"
+      ],
+      "focus": {
+        "x": 0.48,
+        "y": 0.162
+      },
+      "nodes": [
+        "games",
+        "cyberpunk-2077",
+        "the-witcher-4"
+      ]
+    },
+    {
+      "id": "rdr-monsterest-launches-in-early-access-on-f",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Monsterest launches in Early Access on February 16, 2027",
+      "dek": "Cozy monster inn management game Monsterest [1 article]\" href=\"https://www.gematsu.com/games/monsterest\">Monsterest will launch in Early…",
+      "body": [
+        "Cozy monster inn management game Monsterest [1 article]\" href=\"https://www.gematsu.com/games/monsterest\">Monsterest will launch in Early Access for PC [28,359 articles]\" href=\"https://www.gematsu.com/platforms/pc\">PC via Steam on February 16, 2027, South Korean developer Sile [1 article]\" href=\"https://www.gematsu.com/companies/sile\">Sile announced . It will support English, Japanese, and Korean language options.",
+        "The Early Access version will feature the core experience of running and inn and building relationships…"
+      ],
+      "date": "2026-12-21",
+      "when": "2027-02-16",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/monsterest-launches-in-early-access-on-february-16-2027",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Monsterest-Date-EA_12-21-26.jpg",
+      "random": true,
+      "added": "2026-12-22",
+      "nodes": [
+        "games",
+        "early-access",
+        "cozy"
+      ]
+    },
+    {
+      "id": "rdr-silksong-patch-finally-nerfs-one-of-act",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 1,
+      "title": "Silksong patch finally nerfs one of Act 3's hardest bosses and makes a much-needed change to crests",
+      "dek": "There's a new Hollow Knight: Silksong update for those playing on Steam's public beta branch, and if you've been having trouble with one…",
+      "body": [
+        "There's a new Hollow Knight: Silksong update for those playing on Steam's public beta branch, and if you've been having trouble with one particular boss, it may just take the edge off the battle for you. Besides that, there are helpful changes to acquiring new crests, fighting Plasmalax, and more.",
+        "There are a few aggravating encounters in Silksong, including Trobbio, the Last Judge, and Lost Lace. Karmelita's in the mix for the worst, but the latest patch helps slow her down, because it stops her from using her…"
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "update"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/action/silksong-patch-finally-nerfs-one-of-act-3s-hardest-bosses-and-makes-a-quality-of-life-change-that-really-should-have-been-there-from-the-start",
+      "image": "https://cdn.mos.cms.futurecdn.net/5G2jJbkbM58xVXDkeebGp6-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-22",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/5G2jJbkbM58xVXDkeebGp6-1920-80.jpg",
+        "https://img.youtube.com/vi/7hj4g173FhM/maxresdefault.jpg"
+      ],
+      "nodes": [
+        "games",
+        "hollow-knight-silksong",
+        "beta"
+      ]
+    },
+    {
+      "id": "rdr-saturday-am-battle-manga-adds-ps5-versio",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Saturday AM: Battle Manga adds PS5 version, launches in 2027",
+      "dek": "Two-versus-two tag-team fighting game Saturday AM: Battle Manga [4 articles]\"…",
+      "body": [
+        "Two-versus-two tag-team fighting game Saturday AM: Battle Manga [4 articles]\" href=\"https://www.gematsu.com/games/saturday-am-battle-manga\">Saturday AM: Battle Manga will launch for PS5 [13,755 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 and PC [28,359 articles]\" href=\"https://www.gematsu.com/platforms/pc\">PC via Steam in 2027, developer Son Studios [7 articles]\" href=\"https://www.gematsu.com/companies/son-studios\">Son Studios announced. The PlayStation 5 version is newly…"
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/saturday-am-battle-manga-adds-ps5-version-launches-in-2027",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Saturday-AM-PS5_12-21-26.jpg",
+      "random": true,
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.134,
+        "y": 0.374
+      },
+      "nodes": [
+        "games",
+        "fighting-game",
+        "studios"
       ]
     },
     {
@@ -518,12 +1132,259 @@
         "x": 0.511,
         "y": 0.264
       },
-      "away": "2026-12-22T18:02:20.312Z",
       "nodes": [
         "games",
         "trailer",
         "horror"
       ]
+    },
+    {
+      "id": "trl-dez-mil-10-000",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Dez Mil (10,000) – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Deep in enemy territory, fight your way out of the wilderness before the whole zone is incinerated. Raise a warband from whatever the wilds offer, keep your troops fed, and cut through whole armies and nightmarish monsters in this intense action roguelike where every run leads to something new!",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=AquT3egkvJ0",
+      "image": "https://i.ytimg.com/vi/AquT3egkvJ0/maxresdefault.jpg",
+      "video": {
+        "id": "AquT3egkvJ0",
+        "kind": "video",
+        "title": "Dez Mil (10,000) - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/AquT3egkvJ0/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.864,
+        "y": 0.276
+      }
+    },
+    {
+      "id": "trl-digimon-worlds-best-picks-commemorative",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Digimon: World's Best Picks – Commemorative Trailer",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "\"Digimon: The World’s Best Picks\" Commemorative Trailer for the 4 Classic Series is here! Remastered versions of the best fan-voted episodes from 4 Digimon anime series will be streaming on the Toei Animation YouTube Channel, starting with Digimon Adventure! Featuring iconic and nostalgic scenes from Digimon Adventure, Digimon Tamers, Digimon Adventure 02, and Digimon Frontier!",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=KChKdPr0Puo",
+      "image": "https://i.ytimg.com/vi/KChKdPr0Puo/maxresdefault.jpg",
+      "video": {
+        "id": "KChKdPr0Puo",
+        "kind": "video",
+        "title": "Digimon: World's Best Picks - Official Commemorative Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/KChKdPr0Puo/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-fortnite-x-smiling-friends",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Fortnite x Smiling Friends – Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "body": [
+        "'Let's go out there and make people smile!' Check out the Fortnite x Smiling Friends trailer for this collaboration, as the Smiling Friends arrive in the battle royale game tonight, December 22, 2026.",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=bW8b26CxEDA",
+      "image": "https://i.ytimg.com/vi/bW8b26CxEDA/maxresdefault.jpg",
+      "video": {
+        "id": "bW8b26CxEDA",
+        "kind": "video",
+        "title": "Fortnite x Smiling Friends - Official Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/bW8b26CxEDA/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-god-save-birmingham-publisher-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "God Save Birmingham – Publisher Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "God Save Birmingham will be published by Digital Revolver.",
+        "God Save Birmingham is a physics-driven zombie survival simulator set in medieval Birmingham, England. As the town’s only survivor, you must scramble to fulfill your everyday needs, while avoiding the grasping hands and rotten teeth of your former friends and neighbors.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=0kNC8XrdWgE",
+      "image": "https://i.ytimg.com/vi/0kNC8XrdWgE/maxresdefault.jpg",
+      "video": {
+        "id": "0kNC8XrdWgE",
+        "kind": "video",
+        "title": "God Save Birmingham - Official Publisher Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/0kNC8XrdWgE/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.729,
+        "y": 0.198
+      }
+    },
+    {
+      "id": "trl-house-of-elites-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "House of Elites – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "House of Elites is a grounded real-time strategy game set in a richly detailed, medieval-inspired world, featuring intricate castle and city building, brutal combat and siege warfare, complex economic management, and political power struggles.",
+        "Rise from a displaced nobleman to a powerful medieval lord. Establish profitable businesses, fortify your lands, and raise a loyal army. Maintain order across your domain, suppress opposition, expand your territory, and challenge rival lords in brutal battles and devastating sieges. Every decision shapes your rise to power. How you wield it is entirely up to you.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=seR8m0bFlq8",
+      "image": "https://i.ytimg.com/vi/seR8m0bFlq8/maxresdefault.jpg",
+      "video": {
+        "id": "seR8m0bFlq8",
+        "kind": "video",
+        "title": "House of Elites - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/seR8m0bFlq8/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-legend-zelda-movie",
+      "franchise": "film",
+      "kind": "movie",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "THE LEGEND OF ZELDA – Movie Trailer",
+      "dek": "Trailer from Sony Pictures's channel.",
+      "body": [
+        "Check out the official trailer for The Legend of Zelda movie, in theatres April 30, 2027.",
+        "That is Sony Pictures's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "when": "2027-04-30",
+      "tags": [
+        "trailer",
+        "film"
+      ],
+      "source": "Sony Pictures",
+      "url": "https://www.youtube.com/watch?v=yW3DHx51x-o",
+      "image": "https://i.ytimg.com/vi/yW3DHx51x-o/maxresdefault.jpg",
+      "video": {
+        "id": "yW3DHx51x-o",
+        "kind": "video",
+        "title": "THE LEGEND OF ZELDA - Official Movie Trailer | In Theatres April 30, 2027 (4K)",
+        "by": "Sony Pictures Entertainment",
+        "thumb": "https://i.ytimg.com/vi/yW3DHx51x-o/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.708,
+        "y": 0.356
+      }
+    },
+    {
+      "id": "trl-naruto-card-game-reveal",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "NARUTO CARD GAME – New Reveal Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "body": [
+        "The strategic card game where Ninjutsu and mind games clash! NARUTO CARD GAME launches worldwide on June 25, 2027!",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer",
+        "reveal"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=nyH5upWp5-c",
+      "image": "https://i.ytimg.com/vi/nyH5upWp5-c/maxresdefault.jpg",
+      "video": {
+        "id": "nyH5upWp5-c",
+        "kind": "video",
+        "title": "NARUTO CARD GAME - Official New Reveal Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/nyH5upWp5-c/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-pragmata-cup-noodles-pack",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Pragmata – Cup Noodles Pack Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "body": [
+        "Check out the latest trailer for Pragmata to see what to expect from the Nissin Cup Noodles pack collaboration, which features skins featuring the iconic ramen brand. Pragmata is available now on PlayStation 5 (PS5), Xbox Series X/S, Nintendo Switch 2, and Steam. The Cup Noodles pack is available to download now.",
+        "Pragmata is an all-new science fiction action-adventure with its own unique hacking twist! It is the near future, and protagonists Hugh and his android companion Diana, must work together as they make their way through the cold lunar research station.",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=gLswxlE4pnY",
+      "image": "https://i.ytimg.com/vi/gLswxlE4pnY/maxresdefault.jpg",
+      "video": {
+        "id": "gLswxlE4pnY",
+        "kind": "video",
+        "title": "Pragmata - Official Cup Noodles Pack Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/gLswxlE4pnY/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.739,
+        "y": 0.107
+      }
     },
     {
       "id": "trl-avatar-legends-fighting-game-patch-5-feature",
@@ -613,6 +1474,68 @@
       "reel": true
     },
     {
+      "id": "trl-exorcist-martyrs-2-scarlett-johansson-jacobi",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "The Exorcist: Martyrs – Trailer #2 (2027) Scarlett Johansson, Jacobi Jupe, Sasha Calle",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "They're all connected. Check out the new trailer for The Exorcist: Martyrs, an upcoming horror movie starring Scarlett Johansson, Chiwetel Ejiofor, Sasha Calle, Diane Lane, Jacobi Jupe, Scoot McNairy, Gil Bellows, Laurence Fishburne, and John Leguizamo.",
+        "Thirteen years ago, New York City detective Julie Miller (Johansson) ended the terror reign of satanic serial killer Father Sunday. The case made her a hero, and she has thrown herself into her work ever since. Now a new killer scrawls her name in an altar boy’s blood on the walls of a church crypt, dragging her back into the darkness she believed she had buried with him.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=KE6pgnJ_i1Y",
+      "image": "https://i.ytimg.com/vi/KE6pgnJ_i1Y/maxresdefault.jpg",
+      "video": {
+        "id": "KE6pgnJ_i1Y",
+        "kind": "video",
+        "title": "The Exorcist: Martyrs - Official Trailer #2 (2027) Scarlett Johansson, Jacobi Jupe, Sasha Calle",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/KE6pgnJ_i1Y/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.813,
+        "y": 0.211
+      }
+    },
+    {
+      "id": "trl-finger-parkour-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Finger Parkour – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Somehow we all invented the same game as kids. Now it’s real! Race your fingers between escalators and along stair railings in this high-speed rhythm parkour game. Dodge to the beat, smash through obstacles and keep beating your best score!",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=XjzOWy8x1A4",
+      "image": "https://i.ytimg.com/vi/XjzOWy8x1A4/maxresdefault.jpg",
+      "video": {
+        "id": "XjzOWy8x1A4",
+        "kind": "video",
+        "title": "Finger Parkour - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/XjzOWy8x1A4/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-fortnite-holiday-special-ft-kim-kardashian",
       "franchise": "radar",
       "kind": "game",
@@ -645,6 +1568,36 @@
       }
     },
     {
+      "id": "trl-ghosts-of-mountain-pass-demo-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Ghosts of the Mountain Pass – Demo Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "The demo of Ghosts of the Mountain will launch on 7 April 2027.",
+        "Ghosts of the Mountain Pass is a single-player racing RPG set on the Italian Riviera at the tail end of the 1990s. Challenge local rivals in head-to-head duels, build your car part by part, and uncover the story of a race that ended decades ago, but never quite died.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=4zR-2WOXtX4",
+      "image": "https://i.ytimg.com/vi/4zR-2WOXtX4/maxresdefault.jpg",
+      "video": {
+        "id": "4zR-2WOXtX4",
+        "kind": "video",
+        "title": "Ghosts of the Mountain Pass - Official Demo Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/4zR-2WOXtX4/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-godzilla-destroy-all-monsters-melee-remaster",
       "franchise": "radar",
       "kind": "game",
@@ -671,6 +1624,39 @@
         "thumb": "https://i.ytimg.com/vi/rCrxsnYVApM/maxresdefault.jpg"
       },
       "reel": true
+    },
+    {
+      "id": "trl-hellcat-crisis-bunny-warfare-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Hellcat Crisis: Bunny Warfare – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Hellcat Crisis: Bunny Warfare is a 2.5D FPS that blends classic visuals with modern controls, delivering fast-paced gunfights featuring anime-style characters. Step into the shoes of a bunny girl taking on terrorists and uncover the truth behind the cruise ship hijacking!",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=ZRmutmrp3PE",
+      "image": "https://i.ytimg.com/vi/ZRmutmrp3PE/maxresdefault.jpg",
+      "video": {
+        "id": "ZRmutmrp3PE",
+        "kind": "video",
+        "title": "Hellcat Crisis: Bunny Warfare - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/ZRmutmrp3PE/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.243,
+        "y": 0.211
+      }
     },
     {
       "id": "trl-mashle-magic-muscles-tri-magicathlon-divine",
@@ -700,6 +1686,35 @@
         "title": "MASHLE: MAGIC AND MUSCLES The Tri-Magicathlon Divine Visionary Final Exam Arc | Official Trailer 3",
         "by": "Crunchyroll",
         "thumb": "https://i.ytimg.com/vi/wjrwflD0mSw/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-not-alone-final-timothee-chalamet-selena-gom",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Not Alone – Final Trailer (2027) Timothée Chalamet, Selena Gomez, Diane Morgan",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Check out the final trailer for Not Alone, an upcoming animated film from Illumination. Not Alone stars Timothée Chalamet, Selena Gomez, Brett Goldstein, Rob Brydon, Jamie Demetriou, Diane Morgan, Allison Janney, and Lamorne Morris.",
+        "Timothée Chalamet (Marty Supreme, Dune films) stars as Joe, an introverted rocket engineer who lives a quiet life alone. Co-starring with Chalamet is Selena Gomez, who plays a brilliant astro-botanist who is developing the world’s first-ever plant-fueled rocket.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=hwiIG7dgICw",
+      "image": "https://i.ytimg.com/vi/hwiIG7dgICw/maxresdefault.jpg",
+      "video": {
+        "id": "hwiIG7dgICw",
+        "kind": "video",
+        "title": "Not Alone - Official Final Trailer (2027) Timothée Chalamet, Selena Gomez, Diane Morgan",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/hwiIG7dgICw/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -798,6 +1813,35 @@
       "reel": true
     },
     {
+      "id": "trl-so-much-tea-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "So Much Tea – Announcement Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Step into the colorful world of So Much Tea and learn about the gameplay features of this upcoming cozy first-person sim game. Harvest over 1,000,000+ tea leaves in So Much Tea. Pick leaves by hand, dry and sort them, and sell tea to spirits. Recruit animal helpers, build conveyors, and make your way up the mountain to the Great Tea Temple. So Much Tea will be available on PC.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=k5JiiI1HlTg",
+      "image": "https://i.ytimg.com/vi/k5JiiI1HlTg/maxresdefault.jpg",
+      "video": {
+        "id": "k5JiiI1HlTg",
+        "kind": "video",
+        "title": "So Much Tea - Official Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/k5JiiI1HlTg/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-steel-bounty-early-access-release-date-tease",
       "franchise": "radar",
       "kind": "game",
@@ -824,6 +1868,35 @@
         "title": "Steel Bounty - Official Early Access Release Date Teaser Trailer",
         "by": "IGN",
         "thumb": "https://i.ytimg.com/vi/FWCat-9bwQM/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-wrap-it-up-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Wrap It Up – Announcement Trailer",
+      "dek": "Trailer from GameTrailers' channel; the same one is on Indie Games Hub.",
+      "body": [
+        "Take a look at the announcement trailer for Wrap It Up, an upcoming bodyshop/car sticker job simulator game. Inspired by the oddly satisfying world of vinyl wrapping and decal application, Wrap It Up combines hands-on craftsmanship with creative freedom. Players start in a humble garage and work their way towards running a professional wrapping business, unlocking new tools, materials and finishes along the way.",
+        "That is GameTrailers' own description of the video. The same trailer is on Indie Games Hub too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=vDuf1zVh_dI",
+      "image": "https://i.ytimg.com/vi/vDuf1zVh_dI/maxresdefault.jpg",
+      "video": {
+        "id": "vDuf1zVh_dI",
+        "kind": "video",
+        "title": "Wrap It Up - Official Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/vDuf1zVh_dI/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -925,6 +1998,39 @@
       "reel": true
     },
     {
+      "id": "sht-caustic-lullaby-vandal-marathon",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Caustic Lullaby Vandal – Marathon",
+      "dek": "Short from Marathon's channel.",
+      "body": [
+        "Welcome to the revolution. It's gonna get messy!",
+        "Caustic Lullaby Vandal is available now.",
+        "From Marathon's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "short"
+      ],
+      "source": "Marathon",
+      "url": "https://www.youtube.com/shorts/Auta-gHgQBw",
+      "image": "https://i.ytimg.com/vi/Auta-gHgQBw/oar2.jpg",
+      "video": {
+        "id": "Auta-gHgQBw",
+        "kind": "short",
+        "title": "Caustic Lullaby Vandal | Marathon",
+        "by": "Marathon",
+        "thumb": "https://i.ytimg.com/vi/Auta-gHgQBw/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.473,
+        "y": 0.148
+      }
+    },
+    {
       "id": "sht-ranked-returns-marathon",
       "franchise": "radar",
       "kind": "game",
@@ -1020,6 +2126,352 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-elle-the-legend-of-zelda-movie-everything-we-know-so",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Legend of Zelda Movie: Everything We Know So Far",
+      "dek": "The Legend of Zelda is the latest title in Nintendo’s catalog to receive a movie adaptation.",
+      "body": [
+        "The Legend of Zelda is the latest title in Nintendo’s catalog to receive a movie adaptation. The game—which follows Link as he embarks on a series of challenges to save Princess Zelda and defeat Hyrule’s evil villain, Ganon—is coming to life on the big screen in 2027.Though details about the project’s plot have been kept under wraps, a few official updates have rolled out as the movie’s premiere date draws closer. Here’s everything we know about the Legend of Zelda live-action movie so far.Who is in the cast?In July 2025, The Legend of Zelda video game designer and producer Shigeru Miyamoto confirmed that Bo Bragason and Benjamin Evan Ainsworth will play Zelda and Link, respectively.“I am pleased to announce that for the live-action film of The Legend of Zelda, Zelda will be played by Bo Bragason-san, and Link by Benjamin Evan Ainsworth-san,” Miyamoto wrote on X. “I am very much looking forward to seeing both of them on the big screen.”Deadline revealed on August 6 that Uli Latukefu will play Ganondorf, “a powerful warlock king driven to dominate protagonists Link and Princess Zelda’s kingdom of Hyrule.” Severance’s Dichen Lachman and The Handmaid’s Tale’s Yvonne Strahovski are set to appear in the film, in addition to Sam Neill, who filmed his part in the movie before his passing on July 13.On August 7, Deadline revealed that Lydia Peckham will have a role in the movie, though the details of her role are currently under wraps.What has the cast said about filming The Legend of Zelda?In a July 2026 interview with Decider, Ainsworth shared that starring as Link in The Legend of Zelda movie and as Daeron Targaryen in House of the Dragon feels like two sides of the same coin.“I was like, ‘What are the chances that these two roles are both fantasy, green tunics with swords?’ But yeah, no, it’s funny,” he said, noting that there are “similarities between the two” projects.Ainsworth added, “The scale, yet like the immense detail, despite how large things feel. You know, both very inviting and welcoming sets to join and be a part of. And two characters which have reputations amongst the fans and the audiences, and I think both would have been all the more scary to take on if it weren’t for how welcoming people were.” He also revealed that he’s been embraced by both fanbases and shouted out the fans for “how lovely they’ve been.”In an August 2026 interview with Teen Vogue, Bragason said that “entering Zelda was a very...a new world, which I love.” She added, “I love stepping into something that I have no idea what exactly is going to happen.”She compared Zelda to her Sterling Point character Oona, saying, “It’s polar opposite character-wise, but there’s always a little bit of myself within each character, I’d say.”Has the movie finished filming yet?Yes. The Hollywood Reporter confirmed that The Legend of Zelda film finished shooting in April 2026.When will the movie be released?The film will be released on April 30, 2027, a week earlier than originally scheduled.Miyamoto shared the update on X in May 2026 and added, “The team is working hard to deliver the film to everyone as soon as possible. There’s less than a year to go until release, so thank you for waiting.”Nintendo America also confirmed the April 30 release date and revealed that the movie’s official title will be The Legend of Zelda.Can I see a sneak peek?First-look images from the movie arrived in November 2025. In them, Bragason and Ainsworth step into their Zelda and Link costumes and walk through Hyrule together.Is there a trailer?The official trailer arrived on December 22. In the clip, fans get a true look at the world of Hyrule, the Hyrule castle, and the series of magical creatures that inhabit the land, from koroks to floating fairies. But the lush surroundings of Hyrule are in danger as a dark presence threatens to attack.“The world as we know it is changing,” the narrator says cut between a scene of Princess Zelda and Link looking out at the blood moon, hinting at…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "style",
+        "magazine",
+        "games"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/movies-tv/a73378733/the-legend-of-zelda-movie-news-date-cast",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/15b4a731-ebbe-40a3-a9e1-ca477453b823.png",
+      "added": "2026-12-22",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/15b4a731-ebbe-40a3-a9e1-ca477453b823.png",
+        "https://hips.hearstapps.com/hmg-prod/images/75b4f8a7-547c-4f6f-a37c-6fa7e6307beb.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/96ad9896-62c7-46bd-911d-e6f82865a905.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/31226a47-4839-4bbf-882b-09c2f6220479.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/5b4c05f1-9c0c-4f97-9681-ae5c85681a99/thumb_1920x1080.0000001.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/bc4d6795-23fc-410a-b935-0fae696ea987.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/the-lord-of-the-rings-the-rings-of-power-amazon-mgm-lotr-s2-ut-221025-00250-r2-3000-66ccef5a71e34.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/319dffc0-1041-4877-baae-01381b12faea.png?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.58,
+        "y": 0.292
+      },
+      "nodes": [
+        "style",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-pagesix-8emc6vd7-ms",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Jennifer Lawrence & Emma Stone’s friendship is matching each other’s freak",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Jennifer Lawrence and Emma Stone’s friendship is quite literally the definition of matching each other’s freak.🤣",
+        "📹: Youtube/ \"Good Hang with Amy Poehler\" 📸: Getty",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/8eMC6Vd7-Ms",
+      "image": "https://i.ytimg.com/vi/8eMC6Vd7-Ms/oar2.jpg",
+      "video": {
+        "id": "8eMC6Vd7-Ms",
+        "kind": "short",
+        "title": "Jennifer Lawrence & Emma Stone’s friendship is matching each other’s freak #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/8eMC6Vd7-Ms/oar2.jpg"
+      },
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.576,
+        "y": 0.329
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-ft-tuodrojmc_q",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Did Roman Abramovich help Russia build a money-laundering network? – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "How Roman Abramovich, one of Russia's richest men and former Chelsea FC owner, played a crucial role in A7, a money-laundering enterprise that is Russia's main foreign payments channel. ⁠",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/TuODrOJmc_Q",
+      "image": "https://i.ytimg.com/vi/TuODrOJmc_Q/oar2.jpg",
+      "video": {
+        "id": "TuODrOJmc_Q",
+        "kind": "short",
+        "title": "Did Roman Abramovich help Russia build a money-laundering network? | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/TuODrOJmc_Q/oar2.jpg"
+      },
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.503,
+        "y": 0.252
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-verge-gvotcombjzm",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Did AirPods kill the headphone jack?",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "Did AirPods kill the headphone jack? Today on The Vergecast, we’re taking a deep dive into the venerable 3.5mm headphone jack. Listen wherever you get your podcasts or watch the full episode on YouTube.",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/GVotcOMbJZM",
+      "image": "https://i.ytimg.com/vi/GVotcOMbJZM/oar2.jpg",
+      "video": {
+        "id": "GVotcOMbJZM",
+        "kind": "short",
+        "title": "Did AirPods kill the headphone jack? #Vergecast",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/GVotcOMbJZM/oar2.jpg"
+      },
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.595,
+        "y": 0.343
+      },
+      "nodes": [
+        "tech",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-vanityfair-f5ginzefq3k",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "\"Florence Pugh is one of the best actresses I ever worked with.\"",
+      "dek": "Short from Vanity Fair's channel.",
+      "body": [
+        "Denis Villeneuve shares why Florence Pugh’s performance brought a beautiful vulnerability and subtle emotion to her role in Dune: Part Two.",
+        "ABOUT VANITY FAIR: Arts and entertainment, business and media, politics, and world affairs—Vanity Fair’s features and exclusive videos capture the people, places, and ideas that define modern culture.",
+        "From Vanity Fair's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Vanity Fair",
+      "url": "https://www.youtube.com/shorts/f5GInZeFQ3k",
+      "image": "https://i.ytimg.com/vi/f5GInZeFQ3k/oar2.jpg",
+      "video": {
+        "id": "f5GInZeFQ3k",
+        "kind": "short",
+        "title": "\"Florence Pugh is one of the best actresses I ever worked with.\"",
+        "by": "Vanity Fair",
+        "thumb": "https://i.ytimg.com/vi/f5GInZeFQ3k/oar2.jpg"
+      },
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.535,
+        "y": 0.347
+      },
+      "nodes": [
+        "culture",
+        "florence-pugh",
+        "politics",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-q7kq6wfcgts",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "'The Hunting Wives’ Karaoke Playlist You Didn’t Know You Needed",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "Manifesting more episodes of with this unofficial playlist.",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/Q7kq6wFCgTs",
+      "image": "https://i.ytimg.com/vi/Q7kq6wFCgTs/oar2.jpg",
+      "video": {
+        "id": "Q7kq6wFCgTs",
+        "kind": "short",
+        "title": "'The Hunting Wives’ Karaoke Playlist You Didn’t Know You Needed",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/Q7kq6wFCgTs/oar2.jpg"
+      },
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.52,
+        "y": 0.474
+      },
+      "nodes": [
+        "style",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-variety-z0llxul7tdy",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Curry Barker is shocked to learn that Chris Rock is 61 during their chat.",
+      "dek": "Short from Variety's channel.",
+      "body": [
+        "From Variety's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Variety",
+      "url": "https://www.youtube.com/shorts/Z0llxul7tDY",
+      "image": "https://i.ytimg.com/vi/Z0llxul7tDY/oar2.jpg",
+      "video": {
+        "id": "Z0llxul7tDY",
+        "kind": "short",
+        "title": "Curry Barker is shocked to learn that Chris Rock is 61 during their #Directorsondirectors chat.",
+        "by": "Variety",
+        "thumb": "https://i.ytimg.com/vi/Z0llxul7tDY/oar2.jpg"
+      },
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.455,
+        "y": 0.19
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-elle-twd6wjiwgwa",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "'Emily in Paris’ Lucien Laviscount spent a night in a Mexican jail?!",
+      "dek": "Short from ELLE's channel.",
+      "body": [
+        "Emily in Paris star Lucien Laviscount claims he spent a night in a Mexican jail, got drunk with Morgan Freeman, and worked in a bakery 🍞 Lucas Bravo and Ashley Park grill him on every detail, from his cellmate Carlos to Morgan Freeman’s drink order 😂 Which one is the lie? Watch to the end, then drop your guess 👇",
+        "From ELLE’s Where Is the Lie? with the cast of Emily in Paris. Watch the full episode on the ELLE channel. Emily in Paris season 6 premieres December 24 on Netflix.",
+        "From ELLE's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "ELLE",
+      "url": "https://www.youtube.com/shorts/twD6WjIwgwA",
+      "image": "https://i.ytimg.com/vi/twD6WjIwgwA/oar2.jpg",
+      "video": {
+        "id": "twD6WjIwgwA",
+        "kind": "short",
+        "title": "'Emily in Paris’ Lucien Laviscount spent a night in a Mexican jail?! 😳",
+        "by": "ELLE",
+        "thumb": "https://i.ytimg.com/vi/twD6WjIwgwA/oar2.jpg"
+      },
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.6,
+        "y": 0.246
+      },
+      "nodes": [
+        "style",
+        "netflix",
+        "season",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-wired-j274cw8eupk",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "What Happened To Anonymous?",
+      "dek": "Short from WIRED's channel.",
+      "body": [
+        "Former NSA hacker Kyle Hanslovan joins WIRED to answer the internet’s burning cyber defense questions. What happened to hacking groups like Anonymous? Can a computer be hacked without being connected to the internet? Why doesn’t the US hack Russia back? Answers to these questions and many more await on Cyber Defense Support.",
+        "From WIRED's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "WIRED",
+      "url": "https://www.youtube.com/shorts/j274cW8eUpk",
+      "image": "https://i.ytimg.com/vi/j274cW8eUpk/oar2.jpg",
+      "video": {
+        "id": "j274cW8eUpk",
+        "kind": "short",
+        "title": "What Happened To Anonymous?",
+        "by": "WIRED",
+        "thumb": "https://i.ytimg.com/vi/j274cW8eUpk/oar2.jpg"
+      },
+      "added": "2026-12-22",
+      "focus": {
+        "x": 0.606,
+        "y": 0.21
+      },
+      "nodes": [
+        "tech",
+        "short",
+        "wired"
+      ]
     },
     {
       "id": "mag-verge-hypxe2fet7y",
@@ -2193,6 +3645,186 @@
       ]
     },
     {
+      "id": "ps-elle-2026-was-the-year-of-expressive-shoes",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "2026 Was the Year of Expressive Shoes",
+      "dek": "2026 was fully the year of the shoe. But fashion didn’t just devote itself to any old regular footwear.",
+      "body": [
+        "2026 was fully the year of the shoe. But fashion didn’t just devote itself to any old regular footwear. Think: Schiaparelli’s faux taxidermy kitten heels, Prada’s Victorian-esque distressed crystal boots, or the Matthieu Blazy-designed Chanel-mania ponyhair logo flats that dominated social media in early 2026. This was truly the year we collectively said goodbye to the basic black boot and banished the white sneaker in favor of totally over-the-top, personal expression through shoes on the runway and otherwise.",
+        "It bags may have defined eras of fashion culture in the past, but it now feels like fancy footwear has usurped that. It’s no surprise that the most shocking and awe-inspiring celebrity red carpet dressing moment in 2026 had a lot to do with shoes too. As Zendaya graced the premiere of Dune: Part Three in the Alexander McQueen “Plato’s Atlantis” finale look , she strutted across the room in the iconic Armadillo boots that almost anyone who has ever loved fashion has dreamed about. The method dressing ensemble on its own was sheer fashion fantasy, but the addition of the surreally sculpted heels, with their curved shape and lethal heel, made it next-level. It was the perfect ending for a year defined by expressive shoes.",
+        "2026’s shoe obsession makes sense: We’ve been living in weird times with the overarching theme being uncertainty for many. A pair of definable and deliberate anything-but-bland heels feels like a physical manifestation of joy. “Most clothes, you take them off and they just crumple onto the ground like the discarded snakeskin, but shoes and bags are like little sculptures,” Valerie Steele, director and chief curator of the Museum at the Fashion Institute of Technology, told ELLE earlier this year."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74750465/expressive-shoes-trend-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/2f15b24f-7ea4-4079-9847-50a71dd9a44d.jpg?resize=1600:*",
+      "added": "2026-12-22",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/2f15b24f-7ea4-4079-9847-50a71dd9a44d.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/a69db757-d897-4f0b-ae91-db56bec77866.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/da4c8925-1954-404f-a11e-bc96b385b87d.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/e8882381-2005-4d5e-a150-b455eda4a974.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c7944832-df07-4ef9-8884-4faf09397a94.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b8cb5ed6-e82a-4150-8631-e5a820445adc.jpg?resize=1600:*"
+      ],
+      "nodes": [
+        "photoshoot",
+        "people",
+        "prada"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-the-non-boring-holiday-outfits-that-earn-me-best",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "The Non-Boring Holiday Outfits That Earn Me Best-Dressed at Every Party",
+      "dek": "Every December, holiday dressing seems to come down to the same three options: red velvet, a sequin mini, or the little black dress you've worn to every party since 2019.",
+      "body": [
+        "Every December, holiday dressing seems to come down to the same three options: red velvet, a sequin mini, or the little black dress you've worn to every party since 2019. All of those are fine, and I've certainly been guilty of relying on them too. But since leaning into a more maximalist style over the last few years, I've started taking a less strict approach to this season.",
+        "That's especially true when I'm the host—whether for a dinner party, my annual themed Halloween gathering, or the upcoming holidays in my new place. When it's your party, you set the tone, and your guests take their cue from you. So this year, I'm not dressing like a guest at my own event. My outfit is part of the decor.",
+        "The holidays are already the most over-the-top season of the year: twinkle lights, sugar plum fairies, glitter on everything. Your outfit might as well join in, and Selkie is the perfect place to start. Its whimsical corsets and fairy-like dresses feel straight out of a storybook, in the best way. This season, I'm hyperfixated on military-style jackets (and even dresses) that look like they marched straight out of The Nutcracker , brass buttons and all. I build my Halloween party around a costume every year, so why should the holidays be any less theatrical?"
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/holiday-outfits-2026-april-lockhart",
+      "image": "https://cdn.mos.cms.futurecdn.net/ujNTP5EViVnm7ggb27mY5c-1600-80.jpg",
+      "added": "2026-12-22",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/ujNTP5EViVnm7ggb27mY5c-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/9vw3YzvRQiUQPwv653PG7Q-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/NKYXFVwZRpcLGqzUT7fdTA-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/2SxhYg7ejHUmKugFtAVeJB-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/9zq4TFzujMJZQ4JazhHRZF-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Tge9MoaYofqJcucv8bHRwE-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/Z4MoqjegzQTeT88VPD87YL-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/64oTecy4ephXrPyt85LSxW-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/VxdbRvymvDZBw7nobPTuZd-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/nP66vRi55YSwDCi3Hvbn6i-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/gWsu52YjXntR4sRgrd6pU-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/Bz8pHKZrcPZNsQ9YC6bk9K-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/EYcr9kaVw4UW8LVEGYaJsN-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/R7Ph8Z23H8KEgRgZB9iH4R-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/AncSPeCNdpct9bMgfveqNR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/2shCejFA7f5tsTA4cuhS7S-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/bGwrygk8XoMEkP9pEEvmeS-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/MFLMSGqHqFzpisQqGZwUFT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ZzJH5BgzbX7cHEBLPZwrpm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Utc2Kkb8p3dK3PC772aMUZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/hogGXwH7xg5NncRmmFhrVc-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/744h5saChwBx7GiKjqutgF-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/v4My4QFuqqkBKGgxJXLEyK-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/u78X8gJPabU84DaroreESj-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.507,
+        "y": 0.317
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "season"
+      ]
+    },
+    {
+      "id": "ps-mcmx-bvlgari-eclettica-los-looks-y-joyas-que-destacar",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Bvlgari Eclettica: Los looks y joyas que destacaron en la gala de Dubái",
+      "dek": "La alta joyería de Bvlgari tomó Dubái con Eclettica 2026 , una celebración del arte, la creatividad y la excelencia artesanal de la Maison italiana.",
+      "body": [
+        "La alta joyería de Bvlgari tomó Dubái con Eclettica 2026 , una celebración del arte, la creatividad y la excelencia artesanal de la Maison italiana. La gala reunió a algunas de sus embajadoras y amigas, entre ellas Lisa Manobal, Carmen Bsaibes, Amira Al Zuhair y Pia Jauncey , quienes se convirtieron en protagonistas de una noche donde las piedras preciosas y la moda compartieron escenario.",
+        "Desde vestidos románticos de encaje hasta siluetas arquitectónicas y diseños minimalistas, cada invitada presentó una interpretación distinta del universo Bvlgari. Diamantes, esmeraldas colombianas, tanzanitas y morganitas fueron parte de una selección de alta joyería que acompañó cuatro looks con personalidades propias. Estos son los estilismos y las piezas que destacaron en la gala Eclettica 2026 en Dubái.",
+        "Lisa apostó por una estética romántica con un vestido en tono rosa coral, cubierto de encaje y con una silueta que se prolongaba en una delicada cola . El diseño combinó un escote palabra de honor con un corset de marcada textura, mientras que una delicada malla cubría los hombros y los brazos, creando un contraste entre la estructura del cuerpo y la transparencia de las mangas."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire México",
+      "url": "https://marieclaire.com.mx/bvlgari-eclettica-2026-looks",
+      "image": "https://marieclaire.com.mx/wp-content/uploads/2026/12/bvlgari-eclettica-2026-looks-4.jpg",
+      "added": "2026-12-22",
+      "photos": [
+        "https://marieclaire.com.mx/wp-content/uploads/2026/12/bvlgari-eclettica-2026-looks-4.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/12/bvlgari-eclettica-2026-looks-1.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/12/bvlgari-eclettica-2026-looks-3.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/12/bvlgari-eclettica-2026-looks.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/12/bvlgari-eclettica-2026-looks-2.jpg"
+      ],
+      "focus": {
+        "x": 0.488,
+        "y": 0.163
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-elle-skirt-pants-are-here-to-transform-your-winter-ou",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Skirt Pants Are Here to Transform Your Winter Outfits",
+      "dek": "Every item on this page was chosen by an ELLE editor.",
+      "body": [
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "Skirt pants, skants, peplum pants: call them what you will, but these hybrid trousers have been everywhere in recent street style scenes and on the runway. For fall/winter 2026, Zomer, Area, Zankov, and Zimmerman experimented with pants that had skirt-like features. And then again, for the spring/summer 2027 collections, Kiko Kostandinov , Cecilie Bahnsen, Coach, TWP, and others also pushed the limits of what pants can be when combined with a skirt.",
+        "They may seem adventurous, but the skirt-pant is actually one of the most easy-to-wear, one-and-done wardrobe statement pieces that offer a little bit of pizzazz during the cooler months. They convey an instant dose of drama and pair with almost any blouse, sweater, or turtleneck. With a cropped coat, structured blazer, or a bomber jacket, they are an alternative to wearing one’s outerwear as the entire outfit and give you a new kind of bottom-first approach to getting dressed in winter."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74750115/best-skirt-pants-trend",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/fd2c9f43-4dc9-4c44-b565-a3ce5687e768.jpeg?resize=1600:*",
+      "added": "2026-12-22",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/fd2c9f43-4dc9-4c44-b565-a3ce5687e768.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c2d6d3b5-45ff-4c2c-ab41-f0ae484a97c5.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/29f6d506-7c52-46c0-b661-ab9572a6839d.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/db81418a-f557-4144-9d81-c757810f3cd1.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/ab844875-abf9-47ac-9351-5cd4eac35503/948d7598-57e0-493a-8f91-adcfeb4a60c0.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/8067320b-069b-47f4-a7a6-163d51365902/8964f08d-f5d8-4a73-8d05-7afaf92cb99a.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/f9c6fcb4-60a9-4c79-9cfa-147096f5c07f/0989a348-d0a4-49a4-945e-c37c061f1dd8.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/e8d57360-8f3a-49bf-8c4b-fc47bc73261b/751a6c44-5dfe-4acc-bfaa-7e74bdb982d6.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/15feb6db-eb5e-469c-8d70-b08df342cb16/e06ce652-d61c-4d58-b775-b96e98dc6ae3.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/221ac950-44d3-4c95-a8a6-64abfdd5463c/c630b7c3-442f-459a-a690-e4365e74c205.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/eb076855-5a68-4af7-a3fb-2bc737afa7fe.jpeg?resize=1600:*",
+        "https://vader-prod.s3.amazonaws.com/product-images/ab844875-abf9-47ac-9351-5cd4eac35503/948d7598-57e0-493a-8f91-adcfeb4a60c0.jpeg",
+        "https://cdn.modaoperandi.com/assets/images/products/1027597/672707/large_bottega-veneta-olive-wool-chevron-asymmetric-pantskirt.jpg?_v=0",
+        "https://vader-prod.s3.amazonaws.com/product-images/8067320b-069b-47f4-a7a6-163d51365902/8964f08d-f5d8-4a73-8d05-7afaf92cb99a.jpeg",
+        "https://cdn.modaoperandi.com/assets/images/products/1092515/743440/large_birrot-burgundy-lay2-skirt-trouser.jpg?_v=1784638730"
+      ],
+      "focus": {
+        "x": 0.418,
+        "y": 0.141
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
       "id": "ps-elle-taylor-swift-s-look-at-travis-kelce-s-pre-christ",
       "franchise": "shoots",
       "kind": "shoot",
@@ -2564,5 +4196,21 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "refresh"
+  "run": "full",
+  "cover": {
+    "item": "rdr-monsterest-launches-in-early-access-on-f",
+    "clip": "/kit/updatr/covers/2026-W52-12-22.mp4",
+    "still": "/kit/updatr/covers/2026-W52-12-22.jpg",
+    "day": "2026-12-22",
+    "name": "Main - English (Dec 2026)",
+    "source": "Steam",
+    "url": "https://store.steampowered.com/app/2895410/",
+    "trailer": 257577262
+  },
+  "led": [
+    "rdr-monsterest-launches-in-early-access-on-f"
+  ],
+  "shown": [
+    257577262
+  ]
 }
