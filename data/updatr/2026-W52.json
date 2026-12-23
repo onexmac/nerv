@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 52,
   "date": "2026-12-23",
-  "updatedAt": "2026-12-23T11:02:07.057Z",
+  "updatedAt": "2026-12-23T18:02:14.039Z",
   "isSample": false,
   "items": [
     {
@@ -110,6 +110,7 @@
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/salt-and-sacrilege-combat.jpg",
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/chums-clown-fish.jpeg"
       ],
+      "away": "2026-12-23T18:02:08.170Z",
       "nodes": [
         "games",
         "game-awards",
@@ -643,6 +644,43 @@
       ]
     },
     {
+      "id": "rdr-first-trailer-for-obsession-director-cur",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "First trailer for Obsession director Curry Barker's new horror comedy is big on scares, light on laughs",
+      "dek": "The first trailer for Obsession director Curry Barker's new movie Anything But Ghosts is here, and it looks wildly different to his…",
+      "body": [
+        "It stars Barker as Mouse and Cooper Tomlinson as Eddy, two paranormal investigators who end up dealing with real ghosts on their latest job. The horror comedy has been described as if \"Key and Peele walked into Hereditary,\" and you can really get that vibe from this first trailer, which keeps the scares coming even with the lighter tone.",
+        "The movie is also star-studded, featuring actors like Bryce Dallas Howard, Aaron Paul, Matthew Lillard, and David Harbour, but we only catch a glimpse of some of these names in the…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer",
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/entertainment/horror-movies/anything-but-ghosts-trailer",
+      "image": "https://cdn.mos.cms.futurecdn.net/TqMh5JbRp68afGVyoHUTUh-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/TqMh5JbRp68afGVyoHUTUh-1920-80.jpg",
+        "https://img.youtube.com/vi/JMTkTcE9eeI/maxresdefault.jpg"
+      ],
+      "focus": {
+        "x": 0.498,
+        "y": 0.276
+      },
+      "nodes": [
+        "games",
+        "trailer",
+        "horror",
+        "actors"
+      ]
+    },
+    {
       "id": "rdr-sonic-racing-crossworlds-dlc-evangelion",
       "franchise": "radar",
       "kind": "game",
@@ -702,6 +740,7 @@
         "x": 0.559,
         "y": 0.398
       },
+      "away": "2026-12-23T18:02:08.170Z",
       "nodes": [
         "games",
         "trailer",
@@ -5290,7 +5329,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "morning",
+  "run": "refresh",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f"
   ],
