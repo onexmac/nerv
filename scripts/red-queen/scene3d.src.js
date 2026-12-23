@@ -1231,9 +1231,9 @@ function place(fig, p, dt, mode) {
     const cs = getComputedStyle(fig); yaw = (parseFloat(cs.getPropertyValue('--spin')) || 0) * 2 * Math.PI; blur = parseFloat(cs.getPropertyValue('--blur')) || 0;
   } else if (cell?.classList.contains('hop')) {
     // on her way to the red square (game.js crownWin): how high, off her own curve, the rest of what the page moved her is way
-    // (squash and lean are the piece's own here, in the board's space: --sq, --lean, toward where she is going)
+    // (squash and lean are the piece's own here, in the board's space: --hopsq, --lean, toward where she is going)
     const cs = getComputedStyle(fig), num = n => parseFloat(cs.getPropertyValue(n)) || 0, st = n => parseFloat(cell.style.getPropertyValue(n)) || 0;
-    h = Math.max(0, num('--hop')) * st('--hh') / (scale * cosE); sc = 1; roll = 0; sq = num('--sq') || 1; lean = num('--lean') * Math.PI / 180;
+    h = Math.max(0, num('--hop')) * st('--hh') / (scale * cosE); sc = 1; roll = 0; sq = num('--hopsq') || 1; lean = num('--lean') * Math.PI / 180;
     const dx = st('--mx'), dz = st('--my') / sinE, D = Math.hypot(dx, dz) || 1; way = [dx / D, dz / D];
   } else if (mode === 'flying' && cell?.classList.contains('kicked')) {
     // a piece knocked off is thrown in the board's own space, not read back off the page (Marcos, 21 Dec: "This hit still
