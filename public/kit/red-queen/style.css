@@ -806,6 +806,10 @@ html:not([data-cheat]) #eva{display:none}
 .duel.flying{z-index:2}.duel.flying .d-shell{will-change:transform,opacity}
 /* and the shadow it throws fades out before its canvas ends, or the canvas shows as a box round the board */
 .duel.flying .d-gl{-webkit-mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000),linear-gradient(#0000 14.5%,#000 20%,#000 80.5%,#0000 87%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000),linear-gradient(#0000 14.5%,#000 20%,#000 80.5%,#0000 87%);mask-composite:intersect}
+/* sliding in from the right the same edges cross the screen: faded the same way, and let out again as the board settles */
+@property --rimfade{syntax:'<number>';inherits:false;initial-value:1}
+.duel.slid .d-gl{--rimfade:1;transition:--rimfade .45s ease;-webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/var(--rimfade)),#000 11%,#000 89%,rgb(0 0 0/var(--rimfade))),linear-gradient(rgb(0 0 0/var(--rimfade)) 14.5%,#000 20%,#000 80.5%,rgb(0 0 0/var(--rimfade)) 87%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,rgb(0 0 0/var(--rimfade)),#000 11%,#000 89%,rgb(0 0 0/var(--rimfade))),linear-gradient(rgb(0 0 0/var(--rimfade)) 14.5%,#000 20%,#000 80.5%,rgb(0 0 0/var(--rimfade)) 87%);mask-composite:intersect}
+.duel.slid.sliding .d-gl{--rimfade:0;transition:none}
 .rs .top,#bar{transition:opacity .25s ease}
 .rs.duel-on .top,.rs.duel-on #bar{opacity:0;pointer-events:none}
 .rs.duel-on #home{pointer-events:none}
@@ -1176,7 +1180,7 @@ html:not([data-cheat]) #eva{display:none}
 .d-lesson{transition:opacity .25s ease}
 .duel.lesson.promo .d-lesson{opacity:0}
 /* and it comes and goes with the board, never left lying over the box */
-.duel.lesson.flying .d-lesson{opacity:0}
+.duel.lesson.flying .d-lesson,.duel.lesson.sliding .d-lesson{opacity:0}
 /* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status
    bar, their own --sat keeping what they hold below it (Marcos, 20 Dec, the rulebook: "Above the book it looks like this"; "look how much margin the page has above":
    the box showed in a strip over the page, and the page's top margin counted the status bar twice) */

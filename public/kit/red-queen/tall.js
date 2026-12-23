@@ -542,6 +542,30 @@ document.addEventListener('rq-duel', async e => {
   shell.style.opacity = ''; (await fly(false))();
   duel.classList.add('live');
 });
+// from the last 4×5 lesson (game.js toDuel): in from the right, upright and in place from the first, on the slide a
+// puzzle's board has, its pieces landing one after another as it settles (game.js come, pop)
+document.addEventListener('rq-duel-in', async e => {
+  if (!duel.hidden) return;
+  tile = e.detail.tile; fresh(); view = 0; setTurn(0); restack(); duel.classList.remove('far'); lessonStart(+tile.dataset.dl);
+  busy = true;   // nothing is played, and nothing closed, until it stands
+  bars.w.classList.add('away'); bars.b.classList.add('away'); setTimeout(() => {bars.w.classList.remove('away'); bars.b.classList.remove('away')}, reduce.matches ? 0 : 280);
+  duel.hidden = false; duel.classList.remove('live'); duel.classList.add('slid', 'sliding'); void duel.offsetWidth; rs.classList.add('duel-on'); fit(); snd.duck(.6);
+  if (!reduce.matches) {
+    // the pieces hidden and the 3D board drawn before it sets off
+    const row = [...els.values()].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || b.getBoundingClientRect().left - a.getBoundingClientRect().left);
+    for (const el of row) {el.style.transition = 'none'; el.style.opacity = 0}
+    shell.style.opacity = 0; for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r)); shell.style.opacity = '';
+    const run = shell.animate([{transform: `translateX(${innerWidth}px)`}, {transform: 'translateX(0)'}], {duration: 640, easing: 'cubic-bezier(.22,1.12,.4,1)'});
+    setTimeout(() => {
+      duel.classList.remove('sliding'); snd.gather();
+      row.forEach((el, k) => {el.style.opacity = ''; el.animate([{scale: .25, opacity: 0}, {opacity: 1, offset: .4}, {scale: 1, opacity: 1}], {duration: 500, delay: Math.min(k, 6) * 55, easing: 'cubic-bezier(.3,1.55,.5,1)', fill: 'backwards'})});
+    }, 340);
+    await Promise.race([run.finished.catch(() => {}), new Promise(r => setTimeout(r, 2100))]);
+    await new Promise(r => setTimeout(r, Math.max(0, 340 - 640 + Math.min(row.length, 7) * 55 + 520)));
+  }
+  for (const el of els.values()) el.style.transition = '';
+  duel.classList.remove('slid', 'sliding'); e.detail.under(); duel.classList.add('live'); busy = false;
+});
 async function leave() {
   if (busy && !lz?.done) return; busy = true;
   const was = lz; if (was) clearTimeout(lz.noT);

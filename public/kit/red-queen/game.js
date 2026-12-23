@@ -1237,12 +1237,16 @@ document.addEventListener('rq-learnt',e=>{const k=e.detail;saved.best[k]=100;sav
 // after the last of them, puzzle 001, out of its tile as from the box
 document.addEventListener('rq-first',()=>{if(view==='home')titleFromHome(L)});
 const duelLesson=()=>{saved.duelLast=true;keep()};
-// Next on the set's last 4×5 lesson: the board home to its tile, then the first Red Chess lesson out of its own
-function toDuel(){
- fly(true,index);
- const go=()=>{if(rs.classList.contains('flying')||view!=='home'){requestAnimationFrame(go);return}
-  const t=$('box').querySelector('.tile[data-dl="0"]');if(t){duelLesson();snd.fly();document.dispatchEvent(new CustomEvent('rq-duel',{detail:t}))}};
- requestAnimationFrame(go);
+// Next on the set's last 4×5 lesson: the full board comes in from the right already upright, as the next puzzle's does, no
+// trip home and no turn (Marcos, 23 Dec: "don't turn the big board, just have it come in from the right already in place
+// like a puzzle board"). It covers this page first; once it stands, the box is laid under it, where closing it goes back
+// to (tall.js, rq-duel-in). off puts this page's own board, still off to the left, back in its place
+function toDuel(off){
+ const tile=$('box').querySelector('.tile[data-dl="0"]');duelLesson();undock();
+ document.dispatchEvent(new CustomEvent('rq-duel-in',{detail:{tile,under(){
+  const home=$('home');hideResult();unflood();$('play').hidden=true;home.hidden=false;view='home';off();busy=false;
+  if(arrive())shelf();pageOf(null);land();const top=document.querySelector('.top');top.style.transition='none';top.style.translate=`0 ${-home.scrollTop}px`;tally();
+ }}}));
 }
 // The board and the book left the box's foot (Marcos, 22 Dec): the board is behind its key in the footer (tall.js), the
 // book lies over the settings, under their title and its line (Marcos, 22 Dec: "Settings --- Rulebook"; rulebook.js)
@@ -1554,11 +1558,11 @@ let leaving=false;
 function leave(then,next=true,dir=1,wait=140,titled=false){
  leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
  const land=()=>{leaving=false;$('lesson').classList.remove('out')};
- if(reduce.matches){setTimeout(()=>{if(titled){leaving=false;stage(then);titleIn();return}land();then()},260);return}
+ if(reduce.matches){setTimeout(()=>{if(titled){leaving=false;stage(then);titleIn();return}if(!next){then(land);return}land();then()},260);return}
  const W=innerWidth*dir;
  const out=shell.animate([{transform:'translateX(0)'},{transform:`translateX(${-W}px)`}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
  out.onfinish=()=>{
-  if(!next){then();out.cancel();land();return}
+  if(!next){then(()=>{out.cancel();land()});return}
   if(titled){stage(then);out.cancel();leaving=false;titleIn();return}
   shell.classList.add('bare');holdGather=true;then();holdGather=false;
   come(W,dir,land);out.cancel();
