@@ -24,7 +24,7 @@ let html = fs.readFileSync(path.join(src, "index.html"), "utf8");
 }
 if (kind !== "app") {
   html = html.replace("<title>Red Queen</title>", `<title>Red Queen · ${kind}</title>`);
-  html = html.replace('<html lang="en"', '<html lang="en" data-lab');   // Eva's key shows only in a lab (style.css)
+  html = html.replace('<html lang="en"', `<html lang="en" data-lab${kind === "eva01" ? " data-cheat" : ""}`);   // the Cheat key is eva01's alone (style.css)
   if (start) html = html.replace("<head>", `<head><script>window.RQ_START=${(+start - 1) | 0}</script>`);
   // eva04 (21 Dec) is the game with the board's frame in maple, to try it (scene3d's LIGHT_FRAME)
   // eva01's bench (21 Dec): every set through Grandmaster open (game.js openTo)

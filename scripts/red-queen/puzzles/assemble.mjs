@@ -51,7 +51,8 @@ const D0 = x => x.forced + .4 * x.nar + (isMat(x) ? .6 * Math.min(x.stake || 0, 
 // above (20 Dec: by the guess Bobby's set came out easier than Magnus's once the players had played them)
 const RK = process.env.RANKS ? JSON.parse(readFileSync(process.env.RANKS, 'utf8')) : {};
 const D = x => RK[x.start + (x.rise?.length ? JSON.stringify(x.rise) : '')] ?? D0(x);
-// the first puzzle stays as it was (Marcos, 19 Dec: "The first puzzle is perfect")
+// Kinder is written over by kinder.mjs since 22 Dec (Marcos: "Replace. Specially the first one"): run it after this one,
+// then reline.mjs --check. Until then the first puzzle stayed as it was (19 Dec: "The first puzzle is perfect")
 const FIRST = {n: 4, rows: 5, hero: 'P', forward: [0, -1], goal: 17, start: '...#.##......#..*.__'};
 // black defends from the whole game's table, built on the phone as the puzzle opens: a puzzle with black keeps that
 // game small enough to build in a couple of seconds where the theme has enough of them

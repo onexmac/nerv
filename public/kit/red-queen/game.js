@@ -50,6 +50,14 @@ for(const k of ['black-r','black-n','black-b','black-q'])new Image().src=art(k);
 const KEY='red-queen-v5';   // v5: the 200 puzzles (18 Dec); the old nine's scores sat at other numbers
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return {}}})();
 saved.best??={};saved.stars3??={};saved.marks??={};
+// Kinder's twenty changed on 22 Dec (Marcos: "Replace. Specially the first one"; scripts/red-queen/puzzles/kinder.mjs):
+// the eight that stayed take their stars and bookmarks to their new places, once; the twelve new ones start with none
+if(!saved.kinder){
+ const to={1:19,6:3,7:6,10:8,12:9,13:10,14:11,15:12};
+ for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)if(!(+i<20))now[i]=was[i];else if(to[i]!=null)now[to[i]]=was[i];saved[k]=now}
+ if(typeof saved.at==='number'&&saved.at<20)saved.at=to[saved.at]??0;
+ saved.kinder=1;
+}
 // the secret chapter (Marcos, 19 Dec: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer
 // set"): out of the box until every puzzle before it has three stars; always there in the labs
 const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
@@ -59,7 +67,7 @@ const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
 // eva01's bench (Marcos, 21 Dec: "Unlock grandmaster in eva01"): every set up to the one it names (RQ_OPEN, set only by
 // the lab's build) is open and shown, to be played in any order; the app never sets it
 const openTo=(()=>{const c=window.RQ_OPEN&&chapters?.findIndex(c=>c.name===window.RQ_OPEN);return c>=0?puzzles.findLastIndex(q=>q.chapter===c):-1})();
-const locked=i=>i>L&&i>openTo&&!saved.best[sk(i-1)];
+const locked=i=>i>L&&i>openTo&&!saved.best[sk(i-1)]&&!saved.best[sk(i)];   // and one already solved never shuts again
 const lab=()=>document.documentElement.hasAttribute('data-lab');
 // the masters' sets after it open one after another (Marcos, 20 Dec: "Capablanca, Kasparov, Magnus, Bobby. In this
 // order, Bobby is last"): each secret chapter shows once every puzzle before it has three stars
@@ -1403,33 +1411,41 @@ $('reset').onclick=e=>{if(view==='play'&&failTo>=0){snd.key('close');reload();re
  key.addEventListener('pointerup',up);key.addEventListener('pointercancel',up);
  window.resetGlyph=()=>slide.classList.toggle('start',atStart()&&view==='play');
 }
-// Eva (Marcos, 17 Dec: "shows me the next step in the puzzle from the current one"): the first move of your best line
+// Cheat, eva01's own key (Marcos, 22 Dec: "this button only exists on eva01. Lets change its name to cheat"; it was Eva
+// until then; 17 Dec: "shows me the next step in the puzzle from the current one"): the first move of your best line
 // from here (the most material, then the fewest moves), worked out off the page's thread and shown on the board.
 let evaWorker=null,evaText='',evaTimer;
 // black answers at once: it plays as a chess player (black.js), with no solved table to build first (Marcos, 19 Dec)
 const ready=()=>true;
 function whenReady(fn){fn()}
 function defend(){}
+// the puzzle's stored answer, trusted only while it wins against black as it plays: an old one walked puzzle 4 into losing
+// its pawn (Marcos, 22 Dec: "Puzzle 4 is broken. Even your quick Eva button can't solve it")
+let lineOf=null,lineWins=false;
 function onLine(at){
  if(!p.line)return null;let b=p.start;
+ if(lineOf!==p){lineOf=p;let e=b;lineWins=p.line.every(([f,to],k)=>{if(solved(e,p)||!moves(e,p,f).includes(to))return false;e=turn(e,f,to,p,k+1);return true})&&solved(e,p)}
+ if(!lineWins)return null;
  for(let k=0;k<p.line.length;k++){if(b===at&&k===count)return {move:p.line[k],left:p.line.length-k};b=turn(b,p.line[k][0],p.line[k][1],p,k+1)}
  return null;
 }
 $('eva').onclick=async()=>{
  if(view!=='play'||busy||ending||lz||solved(state,p)||$('eva').classList.contains('busy'))return;snd.eva();
- const at=state,puzzle=index;$('eva').classList.add('busy');evaText=t('Eva is looking…');tally();
+ const at=state,puzzle=index;$('eva').classList.add('busy');evaText=t('Looking…');tally();
  // on the puzzle's own best line the answer is already known: no waiting
  const known=onLine(at);
+ const here=()=>import('./solve.js').then(({material})=>{const r=material(at,{...p,count0:count},900000);return r&&r.path.length?{move:r.path[0],left:r.moves}:{move:null}});
  const answer=known||await new Promise(res=>{
-  try{evaWorker??=new Worker(new URL('./hint-worker.js',import.meta.url),{type:'module'});evaWorker.onmessage=m=>res(m.data);evaWorker.onerror=()=>res(null);evaWorker.postMessage({start:at,p:{...p,count0:count},table:null})}
-  catch{import('./solve.js').then(({material})=>{const r=material(at,{...p,count0:count},900000);res(r&&r.path.length?{move:r.path[0],left:r.moves}:{move:null})})}
+  try{evaWorker??=new Worker(new URL('./hint-worker.js',import.meta.url),{type:'module'});evaWorker.onmessage=m=>res(m.data);evaWorker.onerror=()=>{evaWorker=null;here().then(res,()=>res(null))};   // no worker where the page is framed: worked out here
+   evaWorker.postMessage({start:at,p:{...p,count0:count},table:null})}
+  catch{here().then(res,()=>res(null))}
  });
  $('eva').classList.remove('busy');
  if(state!==at||index!==puzzle){evaText='';tally();return}
  clearTimeout(evaTimer);
- if(!answer||!answer.move){evaText=t('Eva · no way through · undo');tally();evaTimer=setTimeout(()=>{evaText='';tally()},3200);return}
+ if(!answer||!answer.move){evaText=t('Cheat · no way through · undo');tally();evaTimer=setTimeout(()=>{evaText='';tally()},3200);return}
  const [f,to]=answer.move,pc=state[f]==='*'?'P':state[f]==='@'?'Q':state[f];
- evaText=`Eva · ${pc}${square(f,p)}→${square(to,p)} · `+tt(`${answer.left} left`,`faltan ${answer.left}`);
+ evaText=`${t('Cheat')} · ${pc}${square(f,p)}→${square(to,p)} · `+tt(`${answer.left} left`,`faltan ${answer.left}`);
  if(!log.active())log.begin(index+1,state);log.turn({n:count,eva:`${pc}${square(f,p)}-${square(to,p)}`,left:answer.left});
  // and plays it (Marcos, 17 Dec: "pressing Eva button should do the move"): the two squares light, then the piece goes
  render();board.children[f]?.classList.add('hint-from');board.children[to]?.classList.add('hint-to');busy=true;
