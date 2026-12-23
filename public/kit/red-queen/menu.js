@@ -58,7 +58,8 @@ function key(p) {
   at = p; for (const k in KEYS) {const el = $(KEYS[k][0]); if (k === p) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current')}
 }
 function go(to) {
-  if (to === at) {elOf(to).scrollTo({top: 0, behavior: reduce.matches ? 'auto' : 'smooth'}); return}
+  if (to === at) {const c = to === 'box' && home.querySelector('.cover'), top = c && home.scrollTop < 40 ? c.offsetHeight : 0;   // eva04: from the one diagram to the sets, and back
+    elOf(to).scrollTo({top, behavior: reduce.matches ? 'auto' : 'smooth'}); return}
   key(to); slide(KEYS[to][1]); still();
   if (reduce.matches) {lay(to); return}
   if (to === shown) return;   // turned back before the page had left

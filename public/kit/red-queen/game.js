@@ -377,7 +377,9 @@ function open(i){
  // it, and the board's fade during the flight hides the page's copy but not the canvas's, so a piece at rest for the
  // frame or two before its gathering showed there and then vanished to fly in (Marcos, 20 Dec: "There's a small glitch
  // in the pawn when it starts puzzle 01"). gather lifts it as the pieces set off.
- if(holdGather){busy=true;board.parentElement.classList.add('bare')}else if(window.__rqIn)gather();else{busy=true;board.parentElement.classList.add('bare');document.addEventListener('rq-reveal',()=>{if(p===puzzles[i])gather()},{once:true})}
+ // (opening on main, the board out of sight has no entrance to play: it kept the game busy for its first second and a
+ // half, and a tap on a tile then changed the page by a fade instead of the flight)
+ if(holdGather){busy=true;board.parentElement.classList.add('bare')}else if(window.__rqIn)gather();else{busy=true;board.parentElement.classList.add('bare');document.addEventListener('rq-reveal',()=>{if(p!==puzzles[i])return;if(view==='play')gather();else busy=false},{once:true})}
 }
 // over the board, the name of the set being played (Marcos, 22 Dec: "instead of red queen on top have it read the name of
 // the current set"); on to another set while it shows, the old name fades out and the new one in
@@ -1106,6 +1108,32 @@ function reach(){
  const n=shown(),k=puzzles.slice(0,n).findIndex((_,i)=>locked(i)&&!saved.best[sk(i)]);if(k<0)return n;
  let e=k+1;while(e<n&&!newRow(puzzles[e],puzzles[e-1],e))e++;return e;
 }
+// eva04's trial (Marcos, 23 Dec: "can we try starting with a single puzzle diagram that opens into our 3d board"): main
+// opens on one diagram, the puzzle in hand, alone on the screen, where its 3D board will stand and a little smaller; a
+// tap and it is the board. The sets are under it, a scroll away. The lab's page asks for it (RQ_COVER)
+const cover=window.RQ_COVER?Object.assign(document.createElement('div'),{className:'cover'}):null;
+if(cover)$('home').prepend(cover);
+function coverIn(){
+ if(!cover)return;const c=chapters[puzzles[index].chapter];
+ cover.innerHTML=`<h2 data-t="${c.name}">${t(c.name)}</h2>${tileFor(puzzles[index],index)}<button class="cov-all" type="button">${tt('All puzzles','Todos los problemas')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>`;
+ coverAt();
+}
+// where the board stands, read off the board's own page, laid out unseen for a moment
+function coverAt(){
+ const home=$('home'),play=$('play'),was=play.hidden;if(!cover||home.hidden||home.classList.contains('marks'))return;
+ play.style.visibility='hidden';play.hidden=false;const A=shell.getBoundingClientRect(),h=home.getBoundingClientRect(),b=$('bar').getBoundingClientRect();
+ play.hidden=was;play.style.visibility='';if(!A.width)return;
+ const w=A.width*.86,set=(k,v)=>cover.style.setProperty(k,v.toFixed(1)+'px');
+ set('--cw',w);set('--cy',A.top+A.height/2-h.top-w/.8263/2);set('--ch',h.height);set('--cb',h.bottom-b.top);
+}
+if(cover){
+ cover.addEventListener('click',e=>{
+  if(e.target.closest('.cov-all')){snd.key('open');$('home').scrollTo({top:cover.offsetHeight,behavior:reduce.matches?'auto':'smooth'});return}
+  if(!e.target.closest('.tile')||rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;fromBm=false;fromCover=true;fly(false,index)});
+ cover.addEventListener('pointerdown',e=>e.target.closest('.tile')?.classList.add('press'));
+ for(const ev of ['pointerup','pointercancel','pointerleave'])cover.addEventListener(ev,()=>cover.querySelector('.tile')?.classList.remove('press'));
+ addEventListener('resize',coverAt);addEventListener('rq-lang',coverIn);
+}
 function shelf(){
  // bookmarked puzzles keep a shelf of their own at the top of the box (Marcos, 19 Dec: "bookmarked puzzles go into the
  // puzzle box"), the same tiles, carried there by their own copies
@@ -1122,7 +1150,7 @@ function shelf(){
    +`<div class="sect${shut?' closed shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
   const th=newRow(q,was,i)&&!plain(q)&&rowName(prevRow(i)||{})!==rowName(q)?`<div class="th" data-t="${rowName(q)}">${t(rowName(q))}</div>`:'';
   html.set(q.chapter,(html.get(q.chapter)||'')+ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():''))});
- $('box').innerHTML=[...html.keys()].sort((a,b)=>a-b).map(c=>html.get(c)+'</div></div>').join('')+shelfOf;marksLine();
+ coverIn();$('box').innerHTML=[...html.keys()].sort((a,b)=>a-b).map(c=>html.get(c)+'</div></div>').join('')+shelfOf;marksLine();
 }
 // The most recent set is the one played last, a two-player lesson counting for the set it is in. Coming home it is set
 // anew (arrive): open, in its own place (land brings it into view), the others folded under their headers (Marcos, 22 Dec: "Have only one set
@@ -1136,7 +1164,7 @@ function arrive(){
 // where main stands on coming home: at its very top, title and how-tos in view, as long as the open set's first boards
 // show there; a set too far down for that has its header at the top of the screen, as when it is opened by hand
 function land(){
- const home=$('home');home.scrollTop=0;const s=$('box').querySelector('.sect:not(.closed)'),tile=s?.querySelector('.tile');if(!tile?.offsetParent)return;
+ const home=$('home');home.scrollTop=0;if(cover)return;const s=$('box').querySelector('.sect:not(.closed)'),tile=s?.querySelector('.tile');if(!tile?.offsetParent)return;
  const h=home.getBoundingClientRect();if(tile.getBoundingClientRect().bottom>h.bottom-120)home.scrollTop=s.previousElementSibling.getBoundingClientRect().top-h.top-8}
 // the two-player board put away (tall.js): main again, at its top, whichever page it was opened from (Marcos, 22 Dec:
 // "When closing the red queen board it goes back to main")
@@ -1318,20 +1346,22 @@ const sstep=(a,b,t)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-
 const OUT={move:under(14,.7),tip:under(12,.62),end:.8},HOME={pop:.13,move:crit(13),tip:crit(12),end:.79};
 // the box scrolled just enough for a tile to stand clear of the header and the bar
 function seat(tile){
- const home=$('home');if(!tile)return;const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
+ const home=$('home');if(!tile||cover)return;const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
  if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top;
 }
 function fly(toHome,i){
  snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
- if(reduce.matches||busy&&!toHome){if(toHome){arrive();shelf();show('home');land()}else{open(i);show('play')}return}
+ if(reduce.matches||busy&&!toHome){if(toHome){arrive();shelf();show('home');land();if(cover)setTimeout(()=>{coverAt();land()},reduce.matches?0:200)}else{open(i);show('play')}return}
  clearTimeout(eatTimer);for(const c of board.querySelectorAll('.arrive'))c.classList.remove('arrive');
  if(toHome){arrive();shelf()}
  home.hidden=false;play.hidden=false;home.classList.remove('out');play.classList.remove('out');
- const tile=(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile?.querySelector('.mini');
+ if(toHome)coverAt();
+ const tile=(cover&&!fromBm&&(toHome||fromCover)&&cover.querySelector('.tile'))||(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile?.querySelector('.mini');
  // no tile to fly from or to (the box drawn again under a flight already on its way, a tap on it mid-flight): the page
  // just changes, as with reduced motion
+ fromCover=false;
  if(!tile){if(toHome)show('home');else{open(i);show('play')}return}
  if(toHome){pageOf(tile);if(!tile.classList.contains('bm'))land();seat(tile)}
  // out of its tile a puzzle always starts from its beginning: nothing of a game left half way, or won, is kept (Marcos,
@@ -1342,8 +1372,8 @@ function fly(toHome,i){
  if(toHome){$('flood').classList.add('leave');if($('bar').classList.contains('open'))hideResult()}
  busy=true;tile.classList.add('hold');
  shell.style.transition='none';mini.style.transition='none';
- const A=shell.getBoundingClientRect(),B=mini.getBoundingClientRect(),sc=Math.min(B.width/A.width,B.height/A.height);
- const dx=B.left+B.width/2-A.left-A.width/2,dy=B.top+B.height/2-A.top-A.height/2;
+ const A=shell.getBoundingClientRect(),B=mini.getBoundingClientRect(),sc=Math.min(B.width/A.width/.9953,B.height/A.height);
+ const dx=B.left+B.width/2-A.left-A.width/2;
  // the 3D board tips only once it stands in 3D; before that the flat render flies as it did
  const tips=document.documentElement.classList.contains('relit');
  const S=toHome?HOME:OUT,T=S.end*1000;
@@ -1368,9 +1398,12 @@ function fly(toHome,i){
  // the shell is cut round the tray as played, so the point it turns about sits above the shell's middle by half the
  // foot less the rim, seen at the played angle (OFF); the tray is .9953 of the shell's width, and so is the drawing
  const OFF=(FOOT-UP)/2*Math.cos(E);
+ // and in the tile the drawing lies exactly at its own place, the board over it (LOW), so nothing snaps as it lands: a
+ // pixel in the box, but four on a diagram as big as the board
+ const LOW=OFF*A.width*sc*.9953/TW,dy=B.top+B.height/2-A.top-A.height/2+LOW;
  const put=t=>{const f=at(t),s=(1+(sc-1)*f.p)*f.k,a=E+(tips?f.tip:0)*(Math.PI/2-E),u=A.width*s*.9953/TW,m=u*TW/Bw;
   shell.style.translate=`${dx*f.p}px ${dy*f.p}px`;shell.style.scale=s;
-  mini.style.translate=`${-dx*(1-f.p)}px ${-dy*(1-f.p)-(OFF+UP*Math.cos(a))*u}px`;mini.style.scale=`${m} ${m*Math.sin(a)}`;
+  mini.style.translate=`${-dx*(1-f.p)}px ${-dy*(1-f.p)+LOW-(OFF+UP*Math.cos(a))*u}px`;mini.style.scale=`${m} ${m*Math.sin(a)}`;
   {const k=Math.cos(a)*u/(m*Math.sin(a));mini.style.setProperty('--face',`${((UP+FOOT-.035)*k).toFixed(2)}px`);mini.style.setProperty('--well',`${(UP*k).toFixed(2)}px`)}
   const o=window.__rqFlyOp;shell.style.opacity=o?o[0]:f.op;mini.style.opacity=o?o[1]:f.mop;shell.style.setProperty('--tip',tips?f.tip:0)};   // __rqFlyOp: a test's fixed share
  let t0=null;
@@ -1401,7 +1434,7 @@ $('box').addEventListener('scroll',()=>{for(const t of $('box').querySelectorAll
 // a long press on a tile bookmarks it, or takes the bookmark off (Marcos, 19 Dec: "Long pressing puzzles on main
 // bookmarks then and remove bookmark"): the ribbon drops or lifts, and the shelf at the top gains or gives up the tile
 // with the pressed one held where it is (zero jerks)
-let fromBm=false,holdT=0,held=false,hx=0,hy=0;
+let fromBm=false,fromCover=false,holdT=0,held=false,hx=0,hy=0;
 function setMark(i,on){
  if(on)saved.marks[sk(i)]=true;else delete saved.marks[sk(i)];keep();
  if(i===index){$('mark').setAttribute('aria-pressed',on);$('mark').classList.remove('pop');void $('mark').offsetWidth;$('mark').classList.add('pop')}
@@ -1657,6 +1690,8 @@ if(lab()){
  addEventListener('error',e=>say(e.error||e.message));addEventListener('unhandledrejection',e=>say(e.reason));
  const w=console.warn.bind(console);console.warn=(...a)=>{w(...a);say(...a)};
 }
+// on eva04's cover a puzzle already solved gives its place to the next one still to solve
+if(cover)while(saved.best[sk(index)]&&index+1<shown())index++;
 open(index);
 // the game opens on the box, at its top, the most recent set under the title (Marcos, 20 Dec: "Game now starts on main";
 // 22 Dec: "Main always have in the top row the most recent one"). A lab opening on its own start (RQ_START) goes straight

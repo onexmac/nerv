@@ -26,10 +26,11 @@ if (kind !== "app") {
   html = html.replace("<title>Red Queen</title>", `<title>Red Queen · ${kind}</title>`);
   html = html.replace('<html lang="en"', `<html lang="en" data-lab${kind === "eva01" ? " data-cheat" : ""}`);   // the Cheat key is eva01's alone (style.css)
   if (start) html = html.replace("<head>", `<head><script>window.RQ_START=${(+start - 1) | 0}</script>`);
-  // eva04 (21 Dec) is the game with the board's frame in maple, to try it (scene3d's LIGHT_FRAME)
+  // eva04 (23 Dec) opens on one puzzle's diagram, which becomes the 3D board (game.js coverIn). Its trial before, the
+  // frame in maple (RQ_FRAME='light'), was turned down
   // eva01's bench (21 Dec): every set through Grandmaster open (game.js openTo)
   if (kind === "eva01") html = html.replace("<head>", `<head><script>window.RQ_OPEN='Grandmaster'</script>`);
-  if (kind === "eva04") html = html.replace("<head>", `<head><script>window.RQ_FRAME='light'</script>`);
+  if (kind === "eva04") html = html.replace("<head>", `<head><script>window.RQ_COVER=1</script>`);
 }
 fs.writeFileSync(path.join(out, "index.html"), html);
 // eva00 (21 Dec) is the board live: its tray is cut in the scene, so the tray's renders stay home (and the artifact

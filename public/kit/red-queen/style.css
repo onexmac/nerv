@@ -1186,3 +1186,21 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
 #next{position:relative;isolation:isolate}
 #next .glint{position:absolute;inset:-2px;pointer-events:none;z-index:1;opacity:0;transform:translateX(-120%);
  background:linear-gradient(105deg,transparent 22%,rgba(255,255,255,.08) 34%,rgba(255,255,255,.5) 47%,rgba(255,255,255,.16) 55%,transparent 68%)}
+
+/* eva04's trial: main opens on one diagram (game.js coverIn): the set's name over it, its number and stars under it, the
+   way down to the sets at the foot. --cy, --cw: where the 3D board stands */
+.cover{position:relative;height:calc(var(--ch,100svh) - var(--top-h,31px) - var(--sat,env(safe-area-inset-top,0px)));margin:0 -16px}
+.cover{--up:calc(var(--top-h,31px) + var(--sat,env(safe-area-inset-top,0px)))}
+.cover .tile{position:absolute;left:50%;top:calc(var(--cy) - var(--up));width:var(--cw);translate:-50% 0;gap:14px}
+.cover .tile .mini{outline:0}
+.cover .tile b{font-size:26px;padding:0 4px}
+.cover .tile b small{font-size:20px;letter-spacing:.04em}
+.cover h2{position:absolute;left:16px;right:16px;bottom:calc(100% - var(--cy) + var(--up) + 20px);margin:0;text-align:center;font:400 clamp(28px,9vw,40px)/1.05 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+.cov-all{position:absolute;left:50%;bottom:calc(var(--cb) + 6px);translate:-50% 0;height:44px;padding:0 14px;display:flex;align-items:center;gap:6px;font:italic 400 17px/1 var(--serif);color:var(--mute);white-space:nowrap}
+.cov-all svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#home.marks .cover{display:none}
+.rs.pre-home #home .cover>:not(.tile){opacity:0}
+.rs.to-home #home .cover>:not(.tile){animation:label-in .35s .12s both}
+.rs.to-play #home .cover>:not(.tile){transition:opacity .25s;opacity:0}
+.cover .tile.locked .mini{opacity:1;filter:none}.cover .tile.locked b{opacity:1}   /* the one in hand is never dimmed */
+@media(max-height:620px){.cover .tile{gap:8px}.cover .tile b{font-size:20px}.cover .tile b small{font-size:16px}.cov-all{height:30px;bottom:calc(var(--cb) + 2px)}}
