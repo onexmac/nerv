@@ -523,6 +523,11 @@ html:not([data-cheat]) #eva{display:none}
 .ld-nap{position:absolute;inset:0;overflow:hidden;opacity:.34;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 42%,#000);mask-image:linear-gradient(transparent 42%,#000)}
 @keyframes ld-gr{0%{transform:translate(0,0)}12%{transform:translate(-61px,37px)}25%{transform:translate(43px,-72px)}37%{transform:translate(-24px,-49px)}50%{transform:translate(77px,58px)}62%{transform:translate(-88px,-13px)}75%{transform:translate(19px,81px)}87%{transform:translate(66px,-31px)}}
 .ld-line{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));width:56px;height:2px;margin-left:-28px;border-radius:1px;background:rgba(243,233,220,.16);overflow:hidden;animation:ld-in 1.2s ease 1s both}
+/* again, inside the app, when the board has to be built anew: the film alone on the app's ground (Marcos, 23 Dec: "just
+   the video on the app background, no black or title"), in the frame as any page of it is */
+.ld-again{position:absolute;z-index:200;padding-bottom:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto}
+.ld-again>:not(.ld-film),.ld-again .ld-q{display:none}
+.ld-again .ld-film{animation-duration:.4s;animation-delay:0s}
 .ld-line i{position:absolute;inset:0;border-radius:1px;background:rgba(243,233,220,.7);transform:translateX(-100%);transition:transform .3s ease}
 @media(prefers-reduced-motion:reduce){.ld-gr,.ld-nap i{animation:none}}
 /* the version and its list of changes (changes.js). The sheet sits a gutter in from the frame, so its corners are the
@@ -1014,6 +1019,10 @@ html:not([data-cheat]) #eva{display:none}
 .rb-stage:has(.carried){perspective:none}
 .rb-bk.carried>.rb-back,.rb-bk.carried>.rb-edge,.rb-bk.carried>.rb-lid{visibility:hidden}
 .rb-bk{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d}
+/* the painted book's shadow in flight, for a phone the book in depth is too slow on: it goes with the book, wider and
+   fainter as it comes up (--lift), and out as the page's ground comes in (--sh) */
+.rq-lift.under>.bk-lid::before{content:"";position:absolute;inset:0;border-radius:3px 3px 5px 5px;transform:translateZ(calc(-1*var(--T)));opacity:var(--sh,1);
+ box-shadow:0 0 calc(1.5px + 6px*var(--lift,0)) rgba(0,0,0,calc(.7 - .5*var(--lift,0))),calc(4px + 8px*var(--lift,0)) calc(7px + 14px*var(--lift,0)) calc(10px + 18px*var(--lift,0)) rgba(0,0,0,calc(.36 - .1*var(--lift,0))),calc(9px + 10px*var(--lift,0)) calc(16px + 18px*var(--lift,0)) calc(28px + 16px*var(--lift,0)) rgba(0,0,0,calc(.3 - .1*var(--lift,0)))}
 .rb-back{position:absolute;inset:0;border-radius:var(--r,0);background:linear-gradient(140deg,var(--cloth),var(--cloth-lo) 80%);
  box-shadow:0 18px 40px color-mix(in srgb,var(--drop) 55%,transparent),0 4px 10px color-mix(in srgb,var(--drop) 40%,transparent)}
 .rb-edge{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(0deg,#efe6d2 0 1px,#d6c9ae 1px 2px)}

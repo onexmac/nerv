@@ -41,6 +41,18 @@ var iv=setInterval(paint,120);paint();
 // on battery saver iOS holds a film: its first frame stands, and a touch starts it
 function roll(){if(calm||gone||!begun||v.ended||D.hidden)return;var p=v.play();if(p&&p.catch)p.catch(function(){})}
 setTimeout(function(){begun=true;roll()},500);addEventListener('touchend',roll,{passive:true});
+// and it is looked after while it is up (Marcos, 23 Dec: "the loading ... got stuck here, it never loaded the animation
+// and then it finished without ever showing any motion"): it was asked to play once, and a phone that refused or stalled
+// just then was never asked again. Not moving, it is asked every .4 s; with nothing to play after 3 s, its stream is let
+// go and the file fetched whole
+var tAt=-1,idle=0,own=false,tv=0;
+function tend(){if(calm||!begun||D.hidden||v.ended){idle=0;return}
+ if(v.currentTime!==tAt){tAt=v.currentTime;idle=0;return}
+ idle++;if(v.src||v.getAttribute('src'))play();
+ if(idle>=8&&v.readyState<3&&!own){own=true;idle=0;var u=v.getAttribute('src');v.removeAttribute('src');v.load();
+  fetch(u).then(function(a){if(!a.ok)throw 0;return a.blob()}).then(function(b){v.src=URL.createObjectURL(b)}).catch(function(){v.src=u}).then(function(){v.load();tAt=-1;play()})}}
+function play(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+function watch(){clearInterval(tv);tAt=-1;idle=0;tv=setInterval(tend,400)}watch();
 function near(x){x=x<0?0:x>1?1:x;return x*x*(3-2*x)}
 // the speed: up over .7 s once the game is ready, back to its own over the last 1.8 s before the mate, in small steps
 function pace(){if(gone||!ready)return;var t=v.currentTime,w=t>=MATE?1:1+(TOP-1)*near((performance.now()-readyAt)/700)*near((MATE-t)/1.8);
@@ -51,7 +63,7 @@ function dusk(){if(v.currentTime>=MATE&&v.playbackRate!==1)v.playbackRate=1;   /
 v.addEventListener('timeupdate',dusk);
 v.addEventListener('ended',function(){setTimeout(function(){if(ready)out()},250)});
 function lift(){R.classList.add('rq-in');window.__rqIn=true;D.dispatchEvent(new CustomEvent('rq-reveal'));away()}
-function away(){setTimeout(function(){if(R.classList.contains('rq-in')){g.hidden=true;v.pause()}},800)}
+function away(){setTimeout(function(){if(R.classList.contains('rq-in')){g.hidden=true;clearInterval(tv);v.pause()}},800)}
 function out(){if(gone)return;gone=true;clearInterval(iv);try{localStorage.setItem(KEY,'1')}catch(e){}lift()}
 // the game is there. A film that isn't running (battery saver, no motion wanted, a file that failed or stalls) holds
 // nobody up, and one behind another app waits for the player to be back
@@ -66,10 +78,11 @@ D.addEventListener('rq-ready',there);
 var last=t0;D.addEventListener('rq-progress',function(e){last=performance.now();real=Math.max(real,.95*e.detail);paint()});
 D.addEventListener('visibilitychange',function(){last=performance.now();roll()});
 var stall=setInterval(function(){if(ready)clearInterval(stall);else if(performance.now()-last>60000){clearInterval(stall);seen=true;there()}},1000);
-// the same screen again when the board has to be built anew (scene3d.js, a canvas iOS took back): up on black at once,
-// its line following the rebuild, off as soon as the board stands
-window.__rqLoad={show:function(){g.hidden=false;g.classList.remove('ld-dusk');shown=real=0;f.style.transition='none';f.style.transform='translateX(-100%)';void f.offsetWidth;f.style.transition='';R.classList.remove('rq-in');
-  try{v.playbackRate=1;v.currentTime=0;if(!calm){var p=v.play();if(p&&p.catch)p.catch(function(){})}}catch(e){}},
+// again when the board has to be built anew (scene3d.js, a canvas iOS took back), but inside the app: the film alone on
+// the app's own ground, within its frame, no black, no name (Marcos, 23 Dec: "if it needs to load have just the video on
+// the app background, no black or title"), off as soon as the board stands
+window.__rqLoad={show:function(){var rs=D.getElementById('rs');if(rs&&g.parentNode!==rs.parentNode)rs.parentNode.appendChild(g);g.classList.add('ld-again');g.hidden=false;g.classList.remove('ld-dusk');shown=real=0;f.style.transition='none';f.style.transform='translateX(-100%)';void f.offsetWidth;f.style.transition='';R.classList.remove('rq-in');
+  try{v.playbackRate=1;v.currentTime=0;if(!calm)play()}catch(e){}watch()},
  progress:function(p){real=Math.max(real,p);shown=real;f.style.transform='translateX('+(shown*100-100)+'%)'},
  done:function(){real=shown=1;f.style.transform='translateX(0)';setTimeout(function(){R.classList.add('rq-in');away()},400)}};
 })();
