@@ -713,7 +713,7 @@
    "born": "2026-12-10",
    "by": "model",
    "from": "mag-id-vkoxh6sskk4",
-   "n": 3
+   "n": 4
   },
   "band-management": {
    "name": "band management",
@@ -910,7 +910,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 15
+   "n": 16
   },
   "brand": {
    "name": "brand",
@@ -929,7 +929,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-verge-8mm8qv7la94",
-   "n": 26
+   "n": 27
   },
   "bre-tiesi": {
    "name": "Bre Tiesi",
@@ -1005,7 +1005,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 47
+   "n": 50
   },
   "business-news": {
    "name": "business news",
@@ -1076,7 +1076,7 @@
    "born": "2026-12-11",
    "by": "model",
    "from": "rdr-resident-evil-requiem-producer-confirms",
-   "n": 10
+   "n": 11
   },
   "cats": {
    "name": "cats",
@@ -1382,7 +1382,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-the-most-requested-online-co-op-feature",
-   "n": 47
+   "n": 48
   },
   "control-resonant": {
    "name": "CONTROL Resonant",
@@ -1553,7 +1553,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 98
+   "n": 103
   },
   "cyberpunk-2077": {
    "name": "Cyberpunk 2077",
@@ -1608,7 +1608,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-salt-and-sacrilege-announced-coming-to-p",
-   "n": 53
+   "n": 55
   },
   "dark-energy": {
    "name": "dark energy",
@@ -1854,7 +1854,7 @@
    "born": "2026-12-14",
    "by": "model",
    "from": "ps-elle-foot-lingerie-is-the-new-side-boob",
-   "n": 1
+   "n": 2
   },
   "divinity": {
    "name": "Divinity",
@@ -1920,7 +1920,7 @@
    "born": "2026-12-13",
    "by": "model",
    "from": "mag-vox-the-meat-industry-is-finally-getting-an-alternat",
-   "n": 6
+   "n": 7
   },
   "drake": {
    "name": "Drake",
@@ -1976,7 +1976,7 @@
    "born": "2026-12-10",
    "by": "model",
    "from": "mag-pagesix-pqrbuue7t9u",
-   "n": 24
+   "n": 25
   },
   "dungeons-of-dusk": {
    "name": "Dungeons of DUSK",
@@ -2069,7 +2069,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "rdr-fortnite-officially-reveals-winterfest-2",
-   "n": 11
+   "n": 12
   },
   "escape-the-backrooms": {
    "name": "Escape the Backrooms",
@@ -2650,7 +2650,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 422
+   "n": 427
   },
   "george-clooney": {
    "name": "George Clooney",
@@ -2999,7 +2999,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "rdr-payday-aces-high-coming-to-ps-vr2-in-ear",
-   "n": 2
+   "n": 3
   },
   "helmut-newton": {
    "name": "Helmut Newton",
@@ -3033,7 +3033,7 @@
    "born": "2026-12-13",
    "by": "model",
    "from": "ps-marieclaire-kim-kardashian-s-tiny-herme-s-kelly-comes-with-a",
-   "n": 1
+   "n": 2
   },
   "hexworks": {
    "name": "Hexworks",
@@ -3087,7 +3087,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-fourteen-years-of-flames-reveal-trailer",
-   "n": 27
+   "n": 28
   },
   "hollow-knight-silksong": {
    "name": "Hollow Knight: Silksong",
@@ -3104,7 +3104,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "rdr-hollow-knight-silksong-player-counts-exp",
-   "n": 8
+   "n": 9
   },
   "hollywood": {
    "name": "Hollywood",
@@ -3121,7 +3121,7 @@
    "born": "2026-12-13",
    "by": "model",
    "from": "mag-variety-b4xskpvkege",
-   "n": 5
+   "n": 6
   },
   "honkai-star-rail": {
    "name": "Honkai: Star Rail",
@@ -3156,7 +3156,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-persona-6-trailer-hopes-hit-high-as-stea",
-   "n": 33
+   "n": 34
   },
   "hoyoverse": {
    "name": "HoYoverse",
@@ -3186,7 +3186,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 76
+   "n": 81
   },
   "inde-navarette": {
    "name": "Inde Navarette",
@@ -3254,7 +3254,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 85
+   "n": 86
   },
   "invincible": {
    "name": "Invincible",
@@ -5021,7 +5021,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 125
+   "n": 133
   },
   "persona-4-revival": {
    "name": "Persona 4 Revival",
@@ -5089,7 +5089,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 109
+   "n": 114
   },
   "physics": {
    "name": "physics",
@@ -5552,7 +5552,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-gran-turismo-7-spec-iv-part-2-launches-t",
-   "n": 14
+   "n": 15
   },
   "raiden-fighters-remix-collection": {
    "name": "Raiden Fighters Remix Collection",
@@ -5689,7 +5689,7 @@
    "born": "2026-12-10",
    "by": "model",
    "from": "rdr-resident-evil-requiem-producer-confirms",
-   "n": 2
+   "n": 3
   },
   "resident-evil-veronica": {
    "name": "Resident Evil Veronica",
@@ -5740,7 +5740,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 44
+   "n": 45
   },
   "rhythm-adventure": {
    "name": "rhythm adventure",
@@ -5890,7 +5890,7 @@
    "born": "2026-12-10",
    "by": "model",
    "from": "rdr-rizz-dungeon-skeleton-key-to-my-heart-la",
-   "n": 26
+   "n": 27
   },
   "romance-of-the-three-kingdoms-xv": {
    "name": "Romance of the Three Kingdoms XV",
@@ -6114,7 +6114,7 @@
    "born": "2026-12-10",
    "by": "model",
    "from": "mag-pagesix-pqrbuue7t9u",
-   "n": 50
+   "n": 51
   },
   "science": {
    "name": "science",
@@ -6150,7 +6150,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 85
+   "n": 90
   },
   "sebastian-stan": {
    "name": "Sebastian Stan",
@@ -6233,7 +6233,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-pagesix-bnoqkokwwts",
-   "n": 128
+   "n": 135
   },
   "shrek-5": {
    "name": "Shrek 5",
@@ -6661,7 +6661,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 47
+   "n": 53
   },
   "subnautica-2": {
    "name": "Subnautica 2",
@@ -6749,7 +6749,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "rdr-for-the-stars-the-game-awards-2026-trail",
-   "n": 14
+   "n": 15
   },
   "survival-horror": {
    "name": "survival horror",
@@ -6780,7 +6780,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-gunny-ascend-launches-february-11-2027-f",
-   "n": 58
+   "n": 59
   },
   "switch-2": {
    "name": "Switch 2",
@@ -6797,7 +6797,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-mr-records-launches-march-25-2027",
-   "n": 41
+   "n": 42
   },
   "sword-and-fairy-4": {
    "name": "Sword & Fairy 4",
@@ -6966,7 +6966,7 @@
    "born": "2026-12-15",
    "by": "model",
    "from": "rdr-silksong-patched-after-sea-of-sorrow-dlc",
-   "n": 4
+   "n": 5
   },
   "tech": {
    "name": "tech",
@@ -6980,7 +6980,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 107
+   "n": 113
   },
   "tense": {
    "name": "tense",
@@ -7309,7 +7309,7 @@
    "born": "2026-12-10",
    "by": "model",
    "from": "mag-pagesix-pqrbuue7t9u",
-   "n": 11
+   "n": 12
   },
   "tohsaka-rin": {
    "name": "Tohsaka Rin",
@@ -7360,7 +7360,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 114
+   "n": 115
   },
   "trend": {
    "name": "trend",
@@ -7382,7 +7382,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "ps-elle-2026-was-the-year-of-the-personality-coat",
-   "n": 45
+   "n": 48
   },
   "tv": {
    "name": "tv",
@@ -7635,7 +7635,7 @@
    "born": "2026-12-16",
    "by": "model",
    "from": "rdr-willem-dafoe-reveals-what-keeps-drawing",
-   "n": 1
+   "n": 2
   },
   "wheelmates": {
    "name": "WheelMates",
@@ -7855,7 +7855,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-talaka-launches-january-21-2027",
-   "n": 67
+   "n": 69
   },
   "xplorite": {
    "name": "Xplorite",

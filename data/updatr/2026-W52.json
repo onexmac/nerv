@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "year": 2026,
   "week": 52,
-  "date": "2026-12-22",
-  "updatedAt": "2026-12-23T00:01:57.537Z",
+  "date": "2026-12-23",
+  "updatedAt": "2026-12-23T11:02:07.057Z",
   "isSample": false,
   "items": [
     {
@@ -48,6 +48,40 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-inside-echoes-of-spencer-with-resident-e",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Inside Echoes of Spencer with Resident Evil Requiem’s producer, pre-orders live today",
+      "dek": "Hi everyone! I’m Karim Chaoui, Senior Manager, Brand Marketing at Capcom.",
+      "body": [
+        "Hi everyone! I’m Karim Chaoui, Senior Manager, Brand Marketing at Capcom. I recently sat down with Masato Kumazawa, producer of Resident Evil Requiem, to discuss the upcoming story DLC, spotlighting our new protagonist Canine, and what players can expect when they return to the ruins of Raccoon City.",
+        "Why was Canine the right character to lead this story instead of a familiar series icon like Leon?",
+        "We had actually wanted to explore the Hound Wolf Squad in greater depth ever since their first appearance in Resident…"
+      ],
+      "date": "2026-12-22",
+      "source": "PlayStation Blog",
+      "url": "https://blog.playstation.com/2026/12/22/inside-echoes-of-spencer-with-resident-evil-requiems-producer-pre-orders-live-today",
+      "image": "https://live.staticflickr.com/65535/55722384702_77ea064be7_4k.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://live.staticflickr.com/65535/55722384702_77ea064be7_4k.jpg",
+        "https://blog.playstation.com/tachyon/2026/12/fd718e7091015c057881ec46f667e4a5716a9f5d.jpg?resize=1088%2C612&crop_strategy=smart&zoom=1",
+        "https://live.staticflickr.com/65535/55723355456_0e1c3843e1_4k.jpg"
+      ],
+      "focus": {
+        "x": 0.492,
+        "y": 0.239
+      },
+      "nodes": [
+        "games",
+        "resident-evil-requiem",
+        "capcom",
+        "brand"
+      ]
+    },
     {
       "id": "rdr-6-game-awards-reveals-we-re-still-obsess",
       "franchise": "radar",
@@ -609,6 +643,130 @@
       ]
     },
     {
+      "id": "rdr-sonic-racing-crossworlds-dlc-evangelion",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Sonic Racing: CrossWorlds DLC ‘EVANGELION Pack’ launches January 13, 2027",
+      "dek": "Sonic Racing: CrossWorlds [36 articles]\" href=\"https://www.gematsu.com/games/sonic-racing-crossworlds\">Sonic Racing: CrossWorlds…",
+      "body": [
+        "Sonic Racing: CrossWorlds [36 articles]\" href=\"https://www.gematsu.com/games/sonic-racing-crossworlds\">Sonic Racing: CrossWorlds downloadable content “ EVANGELION Pack” will launch on January 13, 2027, SEGA [2,806 articles]\" href=\"https://www.gematsu.com/companies/sega\">SEGA announced. It will also be available as part of the $29.99 Season Pass Two.",
+        "Sonic Racing: CrossWorlds is available now for PS5 [13,756 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 , Xbox Series [10,478…"
+      ],
+      "date": "2026-12-22",
+      "when": "2027-01-13",
+      "tags": [
+        "racing",
+        "release",
+        "update"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/sonic-racing-crossworlds-dlc-evangelion-pack-launches-january-13-2027",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Sonic-Racing-Evangelion_12-22-26.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.477,
+        "y": 0.126
+      },
+      "nodes": [
+        "games",
+        "racing",
+        "xbox-series",
+        "season"
+      ]
+    },
+    {
+      "id": "rdr-danganronpa-2-2-characters-trailer",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Danganronpa 2×2 ‘Characters’ trailer",
+      "dek": "Publisher Spike Chunsoft [925 articles]\" href=\"https://www.gematsu.com/companies/kadokawa-corporation/spike-chunsoft\">Spike Chunsoft and…",
+      "body": [
+        "Danganronpa 2×2 is due out for PS5 [13,757 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 , Xbox Series [10,479 articles]\" href=\"https://www.gematsu.com/platforms/xbox/xbox-series\">Xbox Series , Switch 2 [2,355 articles]\" href=\"https://www.gematsu.com/platforms/nintendo/switch-2\">Switch 2 , Switch [19,487 articles]\" href=\"https://www.gematsu.com/platforms/nintendo/switch\">Switch , and PC [28,361 articles]\" href=\"https://www.gematsu.com/platforms/pc\">PC via Steam and Epic Games…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer",
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/danganronpa-2x2-characters-trailer",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Danganronpa-2x2-PV_12-22-26.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.559,
+        "y": 0.398
+      },
+      "nodes": [
+        "games",
+        "trailer",
+        "xbox-series",
+        "switch-2",
+        "switch",
+        "epic"
+      ]
+    },
+    {
+      "id": "rdr-ex-mass-effect-5-dev-reveals-early-foota",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Ex-Mass Effect 5 dev reveals early footage of BioWare's canceled sci-fi RPG",
+      "dek": "We'll never know how Mass Effect 5 might've looked if BioWare hadn't been shut down, but the occasional drip of the team's ideas gives…",
+      "body": [
+        "We'll never know how Mass Effect 5 might've looked if BioWare hadn't been shut down, but the occasional drip of the team's ideas gives us some insight. The latest tidbit comes from someone who was involved in the combat design, who posted a couple of short clips on social media demonstrating where the sci-fi RPG was at.",
+        "Over on Twitter ( spotted by Kotaku ), Charles Icay, a former senior animator on Mass Effect: Universe (the apparent proper name for Mass Effect 5), shared two brief snippets of \"prototype work\"…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "short",
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/mass-effect/ex-mass-effect-5-dev-reveals-early-footage-of-biowares-canceled-sci-fi-rpg-showing-combat-that-feels-like-gears-of-war-meets-spider-man",
+      "image": "https://cdn.mos.cms.futurecdn.net/QcEcFVVmnHbQcgtUmWqnSS-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "nodes": [
+        "games",
+        "sci-fi",
+        "short"
+      ]
+    },
+    {
+      "id": "rdr-hollow-knight-silksong-free-expansion-st",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Hollow Knight: Silksong free expansion ‘Steelslayer’ announced",
+      "dek": "Team Cherry [22 articles]\" href=\"https://www.gematsu.com/companies/team-cherry\">Team Cherry has announced Hollow Knight: Silksong [12…",
+      "body": [
+        "“The sleeping blades have woken, and they’re bringing with them all the exciting stuff you’d expect—new lethal boss fights, new tools to expand your arsenal, awesome new music from Chris, and more!” Team Cherry said. “Leading the deadly unit is a very important character in the Hollow Knight [12 articles]\" href=\"https://www.gematsu.com/games/hollow-knight\">Hollow Knight universe: Steel Assassin Sharpe—a Kickstarter backer character originally conceived by Jaspal Boodram. Sharpe’s squad, and the whole ‘Steelslayer’…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "reveal",
+        "update"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/hollow-knight-silksong-free-expansion-steelslayer-announced",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Steelslayer-Ann_12-23-26.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "nodes": [
+        "games",
+        "hollow-knight-silksong",
+        "team-cherry"
+      ]
+    },
+    {
       "id": "rdr-destiny-rising-is-shutting-down-less-tha",
       "franchise": "radar",
       "kind": "game",
@@ -1139,66 +1297,6 @@
       ]
     },
     {
-      "id": "trl-dez-mil-10-000",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Dez Mil (10,000) – Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Deep in enemy territory, fight your way out of the wilderness before the whole zone is incinerated. Raise a warband from whatever the wilds offer, keep your troops fed, and cut through whole armies and nightmarish monsters in this intense action roguelike where every run leads to something new!",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=AquT3egkvJ0",
-      "image": "https://i.ytimg.com/vi/AquT3egkvJ0/maxresdefault.jpg",
-      "video": {
-        "id": "AquT3egkvJ0",
-        "kind": "video",
-        "title": "Dez Mil (10,000) - Official Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/AquT3egkvJ0/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.864,
-        "y": 0.276
-      }
-    },
-    {
-      "id": "trl-digimon-worlds-best-picks-commemorative",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Digimon: World's Best Picks – Commemorative Trailer",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "\"Digimon: The World’s Best Picks\" Commemorative Trailer for the 4 Classic Series is here! Remastered versions of the best fan-voted episodes from 4 Digimon anime series will be streaming on the Toei Animation YouTube Channel, starting with Digimon Adventure! Featuring iconic and nostalgic scenes from Digimon Adventure, Digimon Tamers, Digimon Adventure 02, and Digimon Frontier!",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=KChKdPr0Puo",
-      "image": "https://i.ytimg.com/vi/KChKdPr0Puo/maxresdefault.jpg",
-      "video": {
-        "id": "KChKdPr0Puo",
-        "kind": "video",
-        "title": "Digimon: World's Best Picks - Official Commemorative Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/KChKdPr0Puo/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-fortnite-x-smiling-friends",
       "franchise": "radar",
       "kind": "game",
@@ -1223,70 +1321,6 @@
         "title": "Fortnite x Smiling Friends - Official Trailer",
         "by": "IGN",
         "thumb": "https://i.ytimg.com/vi/bW8b26CxEDA/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-god-save-birmingham-publisher-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "God Save Birmingham – Publisher Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "God Save Birmingham will be published by Digital Revolver.",
-        "God Save Birmingham is a physics-driven zombie survival simulator set in medieval Birmingham, England. As the town’s only survivor, you must scramble to fulfill your everyday needs, while avoiding the grasping hands and rotten teeth of your former friends and neighbors.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=0kNC8XrdWgE",
-      "image": "https://i.ytimg.com/vi/0kNC8XrdWgE/maxresdefault.jpg",
-      "video": {
-        "id": "0kNC8XrdWgE",
-        "kind": "video",
-        "title": "God Save Birmingham - Official Publisher Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/0kNC8XrdWgE/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.729,
-        "y": 0.198
-      }
-    },
-    {
-      "id": "trl-house-of-elites-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "House of Elites – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "House of Elites is a grounded real-time strategy game set in a richly detailed, medieval-inspired world, featuring intricate castle and city building, brutal combat and siege warfare, complex economic management, and political power struggles.",
-        "Rise from a displaced nobleman to a powerful medieval lord. Establish profitable businesses, fortify your lands, and raise a loyal army. Maintain order across your domain, suppress opposition, expand your territory, and challenge rival lords in brutal battles and devastating sieges. Every decision shapes your rise to power. How you wield it is entirely up to you.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=seR8m0bFlq8",
-      "image": "https://i.ytimg.com/vi/seR8m0bFlq8/maxresdefault.jpg",
-      "video": {
-        "id": "seR8m0bFlq8",
-        "kind": "video",
-        "title": "House of Elites - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/seR8m0bFlq8/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -1474,68 +1508,6 @@
       "reel": true
     },
     {
-      "id": "trl-exorcist-martyrs-2-scarlett-johansson-jacobi",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "The Exorcist: Martyrs – Trailer #2 (2027) Scarlett Johansson, Jacobi Jupe, Sasha Calle",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "They're all connected. Check out the new trailer for The Exorcist: Martyrs, an upcoming horror movie starring Scarlett Johansson, Chiwetel Ejiofor, Sasha Calle, Diane Lane, Jacobi Jupe, Scoot McNairy, Gil Bellows, Laurence Fishburne, and John Leguizamo.",
-        "Thirteen years ago, New York City detective Julie Miller (Johansson) ended the terror reign of satanic serial killer Father Sunday. The case made her a hero, and she has thrown herself into her work ever since. Now a new killer scrawls her name in an altar boy’s blood on the walls of a church crypt, dragging her back into the darkness she believed she had buried with him.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=KE6pgnJ_i1Y",
-      "image": "https://i.ytimg.com/vi/KE6pgnJ_i1Y/maxresdefault.jpg",
-      "video": {
-        "id": "KE6pgnJ_i1Y",
-        "kind": "video",
-        "title": "The Exorcist: Martyrs - Official Trailer #2 (2027) Scarlett Johansson, Jacobi Jupe, Sasha Calle",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/KE6pgnJ_i1Y/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.813,
-        "y": 0.211
-      }
-    },
-    {
-      "id": "trl-finger-parkour-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Finger Parkour – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Somehow we all invented the same game as kids. Now it’s real! Race your fingers between escalators and along stair railings in this high-speed rhythm parkour game. Dodge to the beat, smash through obstacles and keep beating your best score!",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=XjzOWy8x1A4",
-      "image": "https://i.ytimg.com/vi/XjzOWy8x1A4/maxresdefault.jpg",
-      "video": {
-        "id": "XjzOWy8x1A4",
-        "kind": "video",
-        "title": "Finger Parkour - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/XjzOWy8x1A4/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-fortnite-holiday-special-ft-kim-kardashian",
       "franchise": "radar",
       "kind": "game",
@@ -1568,36 +1540,6 @@
       }
     },
     {
-      "id": "trl-ghosts-of-mountain-pass-demo-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Ghosts of the Mountain Pass – Demo Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "The demo of Ghosts of the Mountain will launch on 7 April 2027.",
-        "Ghosts of the Mountain Pass is a single-player racing RPG set on the Italian Riviera at the tail end of the 1990s. Challenge local rivals in head-to-head duels, build your car part by part, and uncover the story of a race that ended decades ago, but never quite died.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=4zR-2WOXtX4",
-      "image": "https://i.ytimg.com/vi/4zR-2WOXtX4/maxresdefault.jpg",
-      "video": {
-        "id": "4zR-2WOXtX4",
-        "kind": "video",
-        "title": "Ghosts of the Mountain Pass - Official Demo Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/4zR-2WOXtX4/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-godzilla-destroy-all-monsters-melee-remaster",
       "franchise": "radar",
       "kind": "game",
@@ -1624,39 +1566,6 @@
         "thumb": "https://i.ytimg.com/vi/rCrxsnYVApM/maxresdefault.jpg"
       },
       "reel": true
-    },
-    {
-      "id": "trl-hellcat-crisis-bunny-warfare-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Hellcat Crisis: Bunny Warfare – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Hellcat Crisis: Bunny Warfare is a 2.5D FPS that blends classic visuals with modern controls, delivering fast-paced gunfights featuring anime-style characters. Step into the shoes of a bunny girl taking on terrorists and uncover the truth behind the cruise ship hijacking!",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=ZRmutmrp3PE",
-      "image": "https://i.ytimg.com/vi/ZRmutmrp3PE/maxresdefault.jpg",
-      "video": {
-        "id": "ZRmutmrp3PE",
-        "kind": "video",
-        "title": "Hellcat Crisis: Bunny Warfare - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/ZRmutmrp3PE/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.243,
-        "y": 0.211
-      }
     },
     {
       "id": "trl-mashle-magic-muscles-tri-magicathlon-divine",
@@ -1686,35 +1595,6 @@
         "title": "MASHLE: MAGIC AND MUSCLES The Tri-Magicathlon Divine Visionary Final Exam Arc | Official Trailer 3",
         "by": "Crunchyroll",
         "thumb": "https://i.ytimg.com/vi/wjrwflD0mSw/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-not-alone-final-timothee-chalamet-selena-gom",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Not Alone – Final Trailer (2027) Timothée Chalamet, Selena Gomez, Diane Morgan",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "Check out the final trailer for Not Alone, an upcoming animated film from Illumination. Not Alone stars Timothée Chalamet, Selena Gomez, Brett Goldstein, Rob Brydon, Jamie Demetriou, Diane Morgan, Allison Janney, and Lamorne Morris.",
-        "Timothée Chalamet (Marty Supreme, Dune films) stars as Joe, an introverted rocket engineer who lives a quiet life alone. Co-starring with Chalamet is Selena Gomez, who plays a brilliant astro-botanist who is developing the world’s first-ever plant-fueled rocket.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=hwiIG7dgICw",
-      "image": "https://i.ytimg.com/vi/hwiIG7dgICw/maxresdefault.jpg",
-      "video": {
-        "id": "hwiIG7dgICw",
-        "kind": "video",
-        "title": "Not Alone - Official Final Trailer (2027) Timothée Chalamet, Selena Gomez, Diane Morgan",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/hwiIG7dgICw/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -1809,35 +1689,6 @@
         "title": "Risen Isles - Official Announcement Trailer",
         "by": "Indie Games Hub",
         "thumb": "https://i.ytimg.com/vi/4OnbG-NbDdg/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-so-much-tea-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "So Much Tea – Announcement Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
-      "body": [
-        "Step into the colorful world of So Much Tea and learn about the gameplay features of this upcoming cozy first-person sim game. Harvest over 1,000,000+ tea leaves in So Much Tea. Pick leaves by hand, dry and sort them, and sell tea to spirits. Recruit animal helpers, build conveyors, and make your way up the mountain to the Great Tea Temple. So Much Tea will be available on PC.",
-        "That is GameTrailers' own description of the video."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=k5JiiI1HlTg",
-      "image": "https://i.ytimg.com/vi/k5JiiI1HlTg/maxresdefault.jpg",
-      "video": {
-        "id": "k5JiiI1HlTg",
-        "kind": "video",
-        "title": "So Much Tea - Official Announcement Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/k5JiiI1HlTg/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -2126,6 +1977,998 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-pagesix-uabdrqaz1um",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Richard Portnow dies by suicide at 79: See the 'Sopranos' actor through the years",
+      "dek": "From Page Six's channel.",
+      "body": [
+        "Friends of the late “Sopranos” alum Richard Portnow were reportedly concerned about him in the weeks leading up to his death. According to TMZ, people close to the actor were noticing he was struggling, and increasingly withdrawing from social plans. Portnow died at his West Hollywood home this week from a self-inflicted injury, TMZ reported Monday. He was 79. Watch the video to see the actor throughout the years.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "That is Page Six's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/watch?v=UABdRQAz1uM",
+      "image": "https://i.ytimg.com/vi/UABdRQAz1uM/maxresdefault.jpg",
+      "video": {
+        "id": "UABdRQAz1uM",
+        "kind": "video",
+        "title": "Richard Portnow dies by suicide at 79: See the 'Sopranos' actor through the years",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/UABdRQAz1uM/maxresdefault.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.533,
+        "y": 0.117
+      },
+      "nodes": [
+        "culture",
+        "hollywood"
+      ]
+    },
+    {
+      "id": "mag-insideedition-bvbzqn6sir0",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Delivery Driver Helps Keep Barbie Christmas Present A Surprise",
+      "dek": "From Inside Edition's channel.",
+      "body": [
+        "Amazon driver Ricky Gahlan delivered a Barbie Dreamhouse, but didn’t want to ruin the surprise for 5-year-old Tatum Rice answering the door. With Christmas still days away, Ricky kept coy and asked her to get her parents. But little Tatum was onto him. Tatum, still in the dark about the Christmas present, spoke with Inside Edition. Her dad couldn’t be more grateful, and Christmas hero Ricky says he has no regrets.",
+        "That is Inside Edition's own description of the video."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/watch?v=bvBzqn6sir0",
+      "image": "https://i.ytimg.com/vi/bvBzqn6sir0/maxresdefault.jpg",
+      "video": {
+        "id": "bvBzqn6sir0",
+        "kind": "video",
+        "title": "Delivery Driver Helps Keep Barbie Christmas Present A Surprise",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/bvBzqn6sir0/maxresdefault.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.484,
+        "y": 0.408
+      },
+      "nodes": [
+        "culture",
+        "dark"
+      ]
+    },
+    {
+      "id": "mag-elle-77pehycxtse",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Lily-Rose Depp Wants to Steal from Troye Sivan’s Closet – Clothes of Our Lives – ELLE",
+      "dek": "From ELLE's channel.",
+      "body": [
+        "Lily-Rose Depp has always been a Chanel girl. In this episode of ‘Clothes of Our Lives,’ the ‘Werwulf’ actor sits down with ELLE to reflect on her many looks, from her first-ever runway show at 16 years old to the red carpet premiere of her hit film, ‘Nosferatu.’ Watch as our February cover star looks back on her custom Chanel gown from her Met Gala debut, the famous red robe from the opening scene of ‘The Idol,’…",
+        "ELLE brings you fashion trends, celebrity interviews, beauty tutorials, red carpet style, and pop culture from the world’s biggest stars and designers.",
+        "That is ELLE's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "style",
+        "video"
+      ],
+      "source": "ELLE",
+      "url": "https://www.youtube.com/watch?v=77peHyCXtsE",
+      "image": "https://i.ytimg.com/vi/77peHyCXtsE/maxresdefault.jpg",
+      "video": {
+        "id": "77peHyCXtsE",
+        "kind": "video",
+        "title": "Lily-Rose Depp Wants to Steal from Troye Sivan’s Closet | Clothes of Our Lives | ELLE",
+        "by": "ELLE",
+        "thumb": "https://i.ytimg.com/vi/77peHyCXtsE/maxresdefault.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.653,
+        "y": 0.176
+      },
+      "nodes": [
+        "style",
+        "interview",
+        "werwulf",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-wmag-x5mjevdolui",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Bowen Yang Explores ASMR – W Magazine",
+      "dek": "From W Magazine's channel.",
+      "body": [
+        "From W Magazine's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "style",
+        "video"
+      ],
+      "source": "W Magazine",
+      "url": "https://www.youtube.com/watch?v=x5mJEvdOLUI",
+      "image": "https://i.ytimg.com/vi/x5mJEvdOLUI/maxresdefault.jpg",
+      "video": {
+        "id": "x5mJEvdOLUI",
+        "kind": "video",
+        "title": "Bowen Yang Explores ASMR | W Magazine",
+        "by": "W Magazine",
+        "thumb": "https://i.ytimg.com/vi/x5mJEvdOLUI/maxresdefault.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.475,
+        "y": 0.156
+      },
+      "nodes": [
+        "style"
+      ]
+    },
+    {
+      "id": "mag-variety-z4tauyjkjbs",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "How 'Dune: Part 3’ Cinematographer Linus Sandgren Shot a Battle Scene Using Massive LED Screens",
+      "dek": "From Variety's channel.",
+      "body": [
+        "Linus Sandgren, the Oscar-winning cinematographer of 'Dune: Part Three,' breaks down the different film formats and lighting techniques he used to help bring Denis Villeneuve's trilogy to a triumphant close.",
+        "That is Variety's own description of the video."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Variety",
+      "url": "https://www.youtube.com/watch?v=Z4taUYjKjbs",
+      "image": "https://i.ytimg.com/vi/Z4taUYjKjbs/maxresdefault.jpg",
+      "video": {
+        "id": "Z4taUYjKjbs",
+        "kind": "video",
+        "title": "How 'Dune: Part 3’ Cinematographer Linus Sandgren Shot a Battle Scene Using Massive LED Screens",
+        "by": "Variety",
+        "thumb": "https://i.ytimg.com/vi/Z4taUYjKjbs/maxresdefault.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.449,
+        "y": 0.251
+      },
+      "nodes": [
+        "culture",
+        "dune-part-three"
+      ]
+    },
+    {
+      "id": "mag-verge-grammarly-settles-lawsuit-from-authors-over-its",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Grammarly settles lawsuit from authors over its AI ‘expert review’ feature",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Superhuman agreed to pay at least $3 million to the experts whose names it slapped on AI writing advice.",
+        "Superhuman agreed to pay at least $3 million to the experts whose names it slapped on AI writing advice.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Grammarly parent company Superhuman has agreed to pay $3 million to $3.5 million to settle a lawsuit over its “Expert Review” AI feature that used the names of Verge staff members and other experts without permission. Journalist Julia Angwin filed the class-action lawsuit earlier this year, alleging Superhuman violated the privacy and publicity rights of the experts who appeared in the feature and broke likeness protection laws in New York and California. Grammarly disabled Expert Review in March, following The Verge ’s reporting.",
+        "Superhuman CEO Shishir Mehrotra acknowledged the settlement in a statement to The Verge , saying:",
+        "“We’ve agreed to settle the case, and we’re grateful to the experts who raised concerns about Expert Review. We took the feature down last March, before the lawsuit was filed, to rethink our approach and give experts meaningful control over whether and how they’re represented. This agreement formalizes that commitment: if we introduce a similar feature in the future, experts can opt in, and we’ll agree on compensation in advance. We’re also establishing an advisory panel of experts to help guide how we involve them in future products. Experts should have a say in how they’re represented, and we’ll hold ourselves to that.”",
+        "Peter Romer-Friedman, a lawyer representing Angwin and the other plaintiffs, said in a post on LinkedIn that the settlement amount is over 4.5 times more than the revenue Superhuman earned from Expert Review while it was still available on Grammarly. Superhuman CEO Shishir Mehrotra said on Decoder earlier this year that Expert Review was a “bad feature” and “had very little usage.”",
+        "The settlement also requires Superhuman to “implement groundbreaking programmatic policies that address the lawsuit’s core concerns,” as Romer-Friedman notes:"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/ai-artificial-intelligence/1061790/grammarly-expert-review-ai-lawsuit-settlement",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/03/grammr-crop.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-23",
+      "nodes": [
+        "tech",
+        "review"
+      ]
+    },
+    {
+      "id": "mag-verge-google-admits-ai-search-is-making-far-fewer-peop",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Google admits AI search is making ‘far fewer people’ visit websites",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "In a now-removed blog post, Google said the ‘contract between websites and crawlers’ is ‘breaking.’",
+        "In a now-removed blog post, Google said the ‘contract between websites and crawlers’ is ‘breaking.’",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Google has acknowledged that AI search features are actively reducing traffic to the publishers and websites they’re sourcing information from. In a now-deleted Google Cloud blog post, published on December 15th and spotted by Search Engine Roundtable , Google representatives Vinod Muralidhar and Mike Hansen said that “far fewer people” are clicking through to the sources cited by AI answer engines, and that most websites were never built to handle this scenario.",
+        "For twenty-five years, the contract between websites and crawlers was simple: a bot indexes your HTML, ranks it against competitors, and hands a human ten blue links to click. That was SEO.",
+        "That contract is breaking. AI answer engines, the LLM-powered assistants and search experiences now mediating a growing share of how people find information, don’t crawl to build an index of links. They ingest page content directly, summarize it, and hand the user one answer. Far fewer people click through to see the source. If those crawlers can’t parse your page, your product or your content doesn’t make it into the response. There’s no ranking penalty to notice. You’re just absent.",
+        "This follows the search giant repeatedly denying the legitimacy of Google Zero, which refers to a future in which Google tools like AI Overviews, AI Mode, and Gemini replace the click-through traffic that many websites depend on. While admitting last year that the open web is in “rapid decline,” Google Search head Liz Reid also claimed that search engine traffic has remained “ relatively stable .” In a Decoder interview last month, Google CEO Sundar Pichai said he “very much” disagrees that Google Zero is real, and that “It hasn’t happened in the last many years.”",
+        "In a statement to The Verge , Google spokesperson Laura Wheeler said the blog post that seemingly acknowledged Google Zero was deleted to avoid confusing Search users:"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/tech/1060907/google-admits-ai-reducing-search-traffic-websites",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/25842654/STK093_GOOGLE_E.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-23",
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-anthropic-piloting-a-speed-limit-on-ai-self-improvement",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Piloting a speed limit on AI self-improvement",
+      "dek": "On November 30, we announced a small step toward a “speed limit” on using AI to build more advanced AI.",
+      "body": [
+        "On November 30, we announced a small step toward a “speed limit” on using AI to build more advanced AI. As a pilot, we would adopt a 14-day waiting period, during which a new frontier model could be used for safety work but not capabilities research. We recently completed our first waiting period and are sharing what we learned.",
+        "This pilot is part of a broader effort to keep humans in the loop as AI takes on more of its own development. The more capable AI models become at AI research and development, the faster they can build better models, creating a feedback loop called recursive self-improvement , or RSI. Left unchecked, this process could yield ever more capable models faster than humans can verify that they are safe. In time, it could enable AI to build new models entirely without human involvement or understanding.",
+        "The faster each model follows the last, the less time there may be to catch problems. A flaw could pass unnoticed from one generation to the next, leaving us with systems that are at once more powerful and harder to correct or control. A waiting period creates deliberate space for human oversight as AI research speeds up. Even a short delay gives us more time to study a new model before using it to improve the next.",
+        "Implementing this delay, however, isn’t straightforward. Capabilities research and safety work can be hard to tell apart, as they involve similar tasks and teams. If we restrict access to a new model too broadly, we could slow the very work that a waiting period aims to make time for. For this pilot, we designed a policy to separate the two and a process to put it into practice.",
+        "The waiting period met its core goals. Our preliminary results suggest that 0.3% of the new model’s usage went directly to the types of capabilities research we set out to pause, compared with roughly 12% for our previous frontier model in the first 14 days of its use. We plan to keep improving our approach, and we hope our experience helps other AI developers considering similar waiting periods and policymakers considering writing them into law.",
+        "On December 3, we finished training a new model, which we’ll call Model 8. We had committed to a waiting period for any model that “advances the frontier of capabilities,” but at first we weren’t sure Model 8 met that bar. In most early evaluations, it was no more capable overall than Model 7, an internal model described in our December risk update . But it was slightly better at machine learning research and substantially better at writing kernels (the code that runs models on AI chips). Under this uncertainty, because both skills are key to building new models, we erred on the side of restraint and started the 14-day waiting period. 1"
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "Anthropic",
+      "url": "https://anthropic.com/news/piloting-a-speed-limit",
+      "image": "https://assets.claude.com/8071af690b0b53f9a4e61c0aedd036d206934608.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://assets.claude.com/8071af690b0b53f9a4e61c0aedd036d206934608.jpg",
+        "https://assets.claude.com/adcbf66d12375943bbea42264bb827ad5a1e7b38.jpg?w=2560&q=70&fm=webp&fit=max"
+      ],
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-gq-were-you-duped-by-ai-this-year-too",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Were You Duped by AI This Year Too?",
+      "dek": "A baby babbling at a dog. An elderly woman asking for weed.",
+      "body": [
+        "A baby babbling at a dog. An elderly woman asking for weed. Paparazzi photos of Addison Rae . Security camera footage of rabbits sneaking onto a backyard trampoline. A runway-model-hot comedian doing a set. A mother monologuing about the pains of motherhood. Award-winning books.",
+        "Outside of smoothing our brains, and the time wasted watching them, these aren’t exactly the kind of thing inflaming our deepest paranoias and existential fears about the future. And yet: They all fooled people—smart, intelligent people; people who should and usually do know better—into believing they were authentically human when they definitely weren’t. They were generated by AI.",
+        "Duped. Fooled. Conned. Hoodwinked and hornswoggled, suckered and snookered, taken for a goddamn ride, got played, got got . Call it whatever you will, but the fact is: 2026 was the first year in history in which (whether they admitted it or not) the most discerning, intelligent, digitally savvy people you know mistook something generated by AI for reality. Or mistook something generated by AI for something generated by a human .",
+        "This year was different. Boomers and maybe even some Gen-X’ers have been getting yoked by dumb shit on the internet since the days of dial-up and AOL chain-mail. And of course, regardless of generation, the gullible are gonna (be) gullible, and it’s true that a sucker is born every minute. What’s new this time is that we’re all being reborn as suckers, every minute.",
+        "Maybe it even happened to you. And if it didn’t happen to you—assuming you know for a fact that it didn’t happen to you, and are you absolutely sure it didn’t? —it probably happened to someone you know. And you can’t fault them for it. Faulting them for it is a terrible idea, in fact, because it ignores the crucial upshot here, which is: The rapid pace of accelerating technological advancements, attenuating the ability to discern reality from fiction among even the most media-literate, culturally astute people on this planet.",
+        "It’s one thing if this kind of error is only happening to your parents, and their parents—the internet’s version of perpetual country bumpkins, the technologically hapless cohorts lacking the judgement and discernment of people who grew up with the internet and thus, a developed sixth sense about its most synthetic forms of bullshit. But no, not this time."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "GQ",
+      "url": "https://gq.com/story/the-year-we-got-duped-by-ai",
+      "image": "https://media.gq.com/photos/6b244e0d9eb1cdbe37d61470/master/pass/GQ26_Duped%20by%20Ai%207-2.jpg",
+      "added": "2026-12-23",
+      "nodes": [
+        "style"
+      ]
+    },
+    {
+      "id": "mag-fastco-barnes-noble-store-openings-60-new-locations-in",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Barnes & Noble store openings: 60 new locations in 2026 mark third year of growth. Here’s what the bookstore has planned for 2027",
+      "dek": "Barnes & Noble is on target to meet its goal of opening 60 stores in 2026—making it the company’s third-straight year of growth.",
+      "body": [
+        "Barnes & Noble is on target to meet its goal of opening 60 stores in 2026—making it the company’s third-straight year of growth.",
+        "The bookstore tells Fast Company this year it “opened 59 stores to date, with one more to open on December 30, assuming inspections are passed—plus two independent Joseph-Beth Bookseller stores in Ohio and Kentucky.”",
+        "It’s part of a multiyear comeback for the brick-and-mortar chain. Barnes & Noble saw a sales peak in 2008 , followed by more than a decade of shuttering locations (ultimately closing 150 storefronts). Then, in 2019, the U.K.’s Elliott Advisors acquired Barnes & Noble and took the company private, as Fast Company previously reported. By 2023, the bookseller started ramping up again.",
+        "A look at the numbers from Fast Company ’s reporting shows that in 2023, the chain added around 30 new stores, followed by 57 in 2024. In 2025, the company opened what was then a record 58 new Barnes & Noble stores, on top of acquiring the Books Inc. store chain of nine locations. It’s closing out 2026 with 60 new storefronts, plus two more from independent bookseller Joseph-Beth.",
+        "Amid the growth, a spokesperson for Barnes & Noble explains, “We do have a small amount of store closures every year. This is down to leases coming to an end and the landlord choosing not to renew. When that happens, we look to relocate as soon as a suitable property becomes…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "business",
+        "magazine"
+      ],
+      "source": "Fast Company",
+      "url": "https://fastcompany.com/91658197/barnes-noble-store-openings-60-new-locations-in-2026-marks-third-year-of-growth-heres-what-the-bookstore-has-planned-for-2027",
+      "image": "https://images.fastcompany.com/image/upload/w_1280,q_auto,f_auto,fl_lossy/f_webp,q_auto,c_fit/wp-cms-2/2026/12/p-1-91658197-barnes-noble-to-open-bookstores.jpg",
+      "added": "2026-12-23",
+      "nodes": [
+        "business"
+      ]
+    },
+    {
+      "id": "mag-fastco-the-biggest-mistake-companies-make-with-rto",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The biggest mistake companies make with RTO",
+      "dek": "Below, Natalia Emanuel and Emma Harrington share five key insights from their new book, In Person: How Working Together Fuels Creativity, Productivity , and Growth .",
+      "body": [
+        "Below, Natalia Emanuel and Emma Harrington share five key insights from their new book, In Person: How Working Together Fuels Creativity, Productivity , and Growth .",
+        "Natalia and Emma are economists whose research explores how remote and in-person work affect productivity, collaboration, and the well-being of employees and employers. Natalia is a research economist at the NY Federal Reserve Bank, and Emma is a professor of economics at the University of Virginia.",
+        "The debate over remote versus in-person work misses the point. What matters is not where people work, but how they work together. The best workplaces make room for the focus and flexibility of remote work while bringing people together for what is better face-to-face.",
+        "Listen to the audio version of this Book Bite—read by Natalia and Emma—in the Next Big Idea App , or buy the book .",
+        "In the 1990s, Pixar’s campus featured unremarkable office buildings. A busy road separated the buildings—on one side worked the writers, and on the other the animators. This did not make connection between the two departments easy. But Steve Jobs , then the CEO of Pixar, wanted lots of connection. So he purchased a 15-acre plot with plenty of room to house all employees.",
+        "Even with everyone sharing a building, Jobs knew people would need an incentive to get up from their desks, out of…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "business",
+        "magazine"
+      ],
+      "source": "Fast Company",
+      "url": "https://fastcompany.com/91647799/the-biggest-mistake-companies-make-with-rto",
+      "image": "https://images.fastcompany.com/image/upload/w_1280,q_auto,f_auto,fl_lossy/f_webp,q_auto,c_fit/wp-cms-2/2026/12/p-91647799-mistakes-made-when-bringing-employees-back-to-the-office.jpg",
+      "added": "2026-12-23",
+      "nodes": [
+        "business"
+      ]
+    },
+    {
+      "id": "mag-deepmind-bringing-real-time-security-oversight-to-ai-agen",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Bringing real-time security oversight to AI agents",
+      "dek": "Securing agent actions by combining AI reasoning, classic security rules, and Google security ecosystem tools",
+      "body": [
+        "Securing agent actions by combining AI reasoning, classic security rules, and Google security ecosystem tools",
+        "Unlike traditional chatbots, autonomous AI agents take real actions—running commands, reading external content, and accessing files across multi-step workflows. That creates a new attack surface: adversaries can hide malicious instructions inside ordinary content an agent encounters, such as a web page, document, or code repository, tricking it into misusing its own permissions to exfiltrate data or run unauthorized code.",
+        "Because static security rules struggle with open-ended tasks and standalone AI monitors can themselves be fooled, defending agents calls for a hybrid approach—pairing rule-based code and security tools with selective AI reasoning.",
+        "That’s why today we’re sharing an early assessment of Google DeepMind’s built-in security oversight agent, along with a technical white paper that describes how it defends against prompt injection attacks.",
+        "Working alongside Google DeepMind’s existing model-level and system-level safeguards, our security oversight agent is an active defense that governs what an autonomous agent does before it acts—inspecting real actions across multi-step workflows rather than just checking prompts and outputs.",
+        "Routine work passes silently, detected threats are designed to be blocked automatically, and high-stakes moves—like sending data to an unfamiliar site or deleting unsaved work—are designed to pause for approval or stop outright.",
+        "It already protects tens of millions of live internal developer actions at Google, and we’ve begun an initial rollout for individuals in Google Antigravity’s Auto mode —starting with key actions like running commands and accessing web links—as well as for code execution in the Gemini app.",
+        "Across live deployment, adversarial testing, and third-party evaluations, the security oversight agent cuts successful attacks while keeping workflows moving:",
+        "Even before introducing this security oversight agent, Google had already built a range of defense-in-depth protections for AI agents, guided by our AI Control Roadmap. Across our agentic systems, those layers include model-level safeguards, AI-based monitoring across multiple layers, isolation and sandboxing, data loss prevention policies, and identity and access controls—tailored to each product's architecture.",
+        "This work advances one specific layer of that stack. As the results above show, it strengthens our ability to help detect and block risky agent actions while reducing unnecessary interruptions—bringing us closer to autonomous agents people can rely on safely while keeping humans in control."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "tech",
+        "magazine"
+      ],
+      "source": "Google DeepMind",
+      "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+      "image": "https://lh3.googleusercontent.com/ZhM8IQLqznSEvNgPz5cIS2Y8XdnM8v8VvXVpNyuyVQPm0uEnw4t1nJL6CN2Z2lkL4lRbnvCu7PaHQ789CKLIU87IINwXApI9c25vTQCgracm9nPIrw=w528-h297-n-nu-rw-lo",
+      "added": "2026-12-23",
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-bookriot-the-best-book-club-books-of-the-year",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Best Book Club Books of the Year",
+      "dek": "The best book club books of the year I’ve gathered below are among the buzziest and most talked about books that invite the most conversation.",
+      "body": [
+        "The best book club books of the year I’ve gathered below are among the buzziest and most talked about books that invite the most conversation. There’s a mix of genres—from literary ficiton to romance, to historical fiction and beyond—as well as a few nonfiction titles. Many of these have shown up on online book clubs, bestseller lists, best-of-the-year-lists, and more. But most importantly, as I mentioned before, they are books that will have you analyzing the past and the present well into the day.",
+        "Below are two books that I believe could both be labeled as “The Book of the Year,” depending on how you view it. One qualifies because of bestsellers lists, while the other because of industry buzz. The other titles include an epic story of queerness in Jamaica, the latest from the Queen of Black Horror, haunting Latine historical fiction, and more.",
+        "There have been a few trad wife books that have come out the last couple of years, but this one seems to have captured everyone’s attention the most. I’d even go as far as to cal lit 2026’s Book of the Year, based on buzz and ubiquity alone. For the uninitiated, the debut novel skewers the entire concept of a “trad wife influencer” with a trippy twist. Natalie is a trad wife influencer who wakes up one morning to find herself somehow transported to the 1800s, when all of the trad wifery she performs would have last been relevant. Now, she really has to make things from scratch and work like a dog all day. But she doesn’t know how she got there, and she’s desperate to escape. —Erica Ezeifedi",
+        "Jones’s newest was an instant success, selected for Oprah’s Book Club before rocketing up the bestseller list and winning a Kirkus Prize. Her historical fiction follows two young Black women, cradle friends with tragic and complicated family histories, whose paths diverge. The contrast between Vernice’s journey into an HBCU and affluent circles and Annie’s hardscrabble quest to find her estranged mother exemplifies how different and yet alike the experience of being a Black woman coming of age in the American South can look. This story is a powerful study of a point in history where Black Americans strove for success while Jim Crow tried to beat them down. —S. Zainab Williams",
+        "In Bad Words , you’ll get to meet author Parker Navarro, who thought his debut novel would take him places—until critic Selina Chan reviewed it. As you can imagine, things didn’t go as planned for him."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "Book Riot",
+      "url": "https://bookriot.com/best-book-club-books-of-the-year-2026",
+      "image": "https://bookriot.com/wp-content/uploads/2026/12/people-and-things-2026-12-21T184639.166.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://bookriot.com/wp-content/uploads/2026/12/people-and-things-2026-12-21T184639.166.jpg",
+        "https://bookriot.com/wp-content/uploads/2025/11/Kin-Tayari-Jones-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/08/Bad-Words-Rioghnach-Robinson-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/04/mazywood.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/07/The-Disappearers-Marlon-James-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/06/the-true-confessions-of-first-lady-freeman.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/06/Muneca-cover-1.jpg",
+        "https://bookriot.com/wp-content/uploads/2025/12/Burn-Down-Masters-House-A-Novel-Clay-Cane-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/04/Backtalker-An-American-Memoir-Kimberle-Williams-Crenshaw-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/06/Charity-and-Sylvia-cover.jpg"
+      ],
+      "buy": {
+        "https://bookriot.com/cdn-cgi/image/format=auto,quality=60,fit=scale-down,metadata=none,width=320/wp-content/uploads/2026/06/Yesteryear-A-GMA-Book-Club-Pick-A-Novel-cover-4-300x0.jpg": "https://www.amazon.com/dp/B0HD8BG87F",
+        "https://bookriot.com/wp-content/uploads/2025/11/Kin-Tayari-Jones-cover.jpg": "https://www.amazon.com/dp/0525659188",
+        "https://bookriot.com/wp-content/uploads/2026/08/Bad-Words-Rioghnach-Robinson-cover.jpg": "https://www.amazon.com/dp/1250431298",
+        "https://bookriot.com/wp-content/uploads/2026/04/mazywood.jpg": "https://www.amazon.com/dp/1835419348",
+        "https://bookriot.com/wp-content/uploads/2026/07/The-Disappearers-Marlon-James-cover.jpg": "https://www.amazon.com/dp/0241714419",
+        "https://bookriot.com/wp-content/uploads/2026/06/the-true-confessions-of-first-lady-freeman.jpg": "https://www.amazon.com/dp/3565866640",
+        "https://bookriot.com/wp-content/uploads/2026/06/Muneca-cover-1.jpg": "https://www.amazon.com/dp/B0FPKYNSYW",
+        "https://bookriot.com/wp-content/uploads/2025/12/Burn-Down-Masters-House-A-Novel-Clay-Cane-cover.jpg": "https://www.amazon.com/dp/1496759141",
+        "https://bookriot.com/wp-content/uploads/2025/08/London-Falling-by-Patrick-Radden-Keefe.jpg": "https://www.amazon.com/dp/B0FH1N9QSC",
+        "https://bookriot.com/wp-content/uploads/2026/04/Backtalker-An-American-Memoir-Kimberle-Williams-Crenshaw-cover.jpg": "https://www.amazon.com/dp/1982181001",
+        "https://bookriot.com/wp-content/uploads/2026/06/Charity-and-Sylvia-cover.jpg": "https://www.amazon.com/dp/1770468382"
+      },
+      "shelf": {
+        "https://bookriot.com/cdn-cgi/image/format=auto,quality=60,fit=scale-down,metadata=none,width=320/wp-content/uploads/2026/06/Yesteryear-A-GMA-Book-Club-Pick-A-Novel-cover-4-300x0.jpg": {
+          "title": "Yesteryear",
+          "author": "Caro Claire Burke"
+        },
+        "https://bookriot.com/wp-content/uploads/2025/11/Kin-Tayari-Jones-cover.jpg": {
+          "title": "Kin",
+          "author": "Tayari Jones"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/08/Bad-Words-Rioghnach-Robinson-cover.jpg": {
+          "title": "Bad Words",
+          "author": "Ríoghnach Robinson"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/04/mazywood.jpg": {
+          "title": "Mazywood",
+          "author": "Tananarive Due"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/07/The-Disappearers-Marlon-James-cover.jpg": {
+          "title": "The Disappearers",
+          "author": "Marlon James"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/06/the-true-confessions-of-first-lady-freeman.jpg": {
+          "title": "The True Confessions of First Lady Freeman",
+          "author": "Deesha Philyaw"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/06/Muneca-cover-1.jpg": {
+          "title": "Muñeca",
+          "author": "Cynthia Gómez"
+        },
+        "https://bookriot.com/wp-content/uploads/2025/12/Burn-Down-Masters-House-A-Novel-Clay-Cane-cover.jpg": {
+          "title": "Burn Down Master’s House",
+          "author": "Clay Cane"
+        },
+        "https://bookriot.com/wp-content/uploads/2025/08/London-Falling-by-Patrick-Radden-Keefe.jpg": {
+          "title": "London Falling",
+          "author": "Patrick Radden Keefe"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/04/Backtalker-An-American-Memoir-Kimberle-Williams-Crenshaw-cover.jpg": {
+          "title": "Backtalker: An American Memoir",
+          "author": "Kimberlé Williams Crenshaw"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/06/Charity-and-Sylvia-cover.jpg": {
+          "title": "Charity and Sylvia",
+          "author": "Tillie Walden"
+        }
+      },
+      "focus": {
+        "x": 0.534,
+        "y": 0.202
+      },
+      "nodes": [
+        "books",
+        "people",
+        "historical",
+        "romance"
+      ]
+    },
+    {
+      "id": "mag-vox-trump-s-red-cross-heist-briefly-explained",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Trump’s Red Cross heist, briefly explained",
+      "dek": "This story appeared in The Logoff, a daily newsletter that helps you stay informed about the Trump administration without letting political news take over your life.",
+      "body": [
+        "This story appeared in The Logoff, a daily newsletter that helps you stay informed about the Trump administration without letting political news take over your life. Subscribe here.",
+        "Welcome to The Logoff: President Donald Trump is trying to sell a city block near the White House to his own presidential library at a bargain-bin price.",
+        "What’s happening? On Monday evening, the Washington Post reported that Trump was going through with plans to sell the Red Cross’s historic national headquarters, directly across from the White House campus, to the Trump Presidential Library Foundation.",
+        "The sale price, according to the Post, is just $25 million, about a quarter of the property’s assessed value. The transaction is also unusual in a number of other ways: It was never publicly put up for sale, and no other bidders were considered, “as the federal government is generally required to do,” the Post reports. The Red Cross has said it was neither consulted nor informed about the sale.",
+        "There’s also the matter of federal law: The building does belong to the government and not to the Red Cross, but Congress established in 1913 that the building “shall be used as the permanent headquarters of the American Red Cross.”",
+        "Is this legal? We’re going to find out, but it seems like the answer is no, for all of the reasons outlined above.",
+        "The sale won’t close for 90 days, which gives congressional Democrats, who will be in the majority starting on January 3, plenty of time to contest it (as they have said that they plan to). The sale could also face other legal challenges.",
+        "What does Trump want to do with it? On Tuesday, Trump posted that the “main purpose” of the purchase was “to make it a part of the adjoining White House Complex and Facility.”",
+        "If that’s true, however, it’s unclear why selling the building to his library foundation, a private nonprofit, would be necessary — and he has previously suggested that the Red Cross building could be used instead as “the Trump library museum,” fulfilling his desire for another permanent monument to himself in the heart of DC.",
+        "I learned a lot about the economics of Big Cookie from this New York magazine story, which chronicles the downfall of the Chip City chain and the woes of another viral cookie company, Crumbl (and which you can read with a gift link here).",
+        "Plus, two more gift links to some of Vox’s best coverage of 2026:",
+        "* From Adam Clark Estes, on how to take breaks better and rebuild your fraying attention span"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/the-logoff-newsletter-trump/515379/trump-red-cross-headquarters-presidential-library-foundation",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-2311225488.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-23",
+      "nodes": [
+        "ideas",
+        "heist",
+        "donald-trump"
+      ]
+    },
+    {
+      "id": "mag-atlantic-welcome-to-the-era-of-cyberstress",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Welcome to the Era of Cyberstress",
+      "dek": "If you’ve been reading the news, you might feel like the infrastructure of everyday life is under siege, and starting to crumble.",
+      "body": [
+        "If you’ve been reading the news, you might feel like the infrastructure of everyday life is under siege, and starting to crumble. Banks, hospitals, and libraries are being hacked. Refrigerators in grocery stores across Europe are being hijacked and cranked to sweltering temperatures, spoiling massive quantities of food. In dozens of U.S. states, payroll, benefits, health care, and other services have been disrupted by cyberattacks; agencies on the cutting edge of cyberwarfare, including the FBI and CIA, have reportedly been breached. Even Timothée Chalamet used the final moments of the most recent Saturday Night Live to beg for AI guardrails because, as he put it, “we don’t all want to fucking die.”",
+        "You’d be forgiven for freaking out, at least a little bit. What if you can’t access your bank account on rent day? Or Microsoft Outlook goes down? Or the power goes out? Influencers, government officials, executives, and your uncle at the holiday reunion are all talking about it. In a recent poll , some 90 percent of American adults were at least somewhat concerned about a hack of financial institutions, the power grid, health-care organizations, and government services such as Social Security. Another found that 77 percent of registered voters said cyberattacks are a major threat to the stability of the U.S.—higher than China, Russia, climate change, or any other issue…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/technology/2026/12/cyberattacks-and-cyberstress/689905",
+      "image": "https://cdn.theatlantic.com/thumbor/OLO4yTIQaleWSWY3QWeVs8jeGhQ=/0x0:1080x607/media/img/mt/2026/12/Cybersecurity_fears_preview/original.gif",
+      "added": "2026-12-23",
+      "nodes": [
+        "ideas",
+        "timothee-chalamet"
+      ]
+    },
+    {
+      "id": "mag-wip-the-fall-and-rise-of-the-american-boarding-house",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The fall and rise of the American boarding house",
+      "dek": "On the 28th of February 1910, a critically ill railroad machinist named Edmond Burke Garwood entered the hospital in Norfolk, Virginia.",
+      "body": [
+        "On the 28th of February 1910, a critically ill railroad machinist named Edmond Burke Garwood entered the hospital in Norfolk, Virginia. A serious ear infection had spread to his mastoid bone. After two futile operations, Garwood died of bacterial meningitis on the 16th of March at the age of 44.",
+        "Back home in North Carolina, Garwood left a thirty-year-old widow, Mary, and six children, including my future grandmother. A son from a previous marriage was already working as a machinist’s apprentice, but the rest were much younger, ranging in age from one to eleven. Whatever life insurance or savings Burke may have left, the family needed an eventual source of steady income. In 1910, that presented a problem. A widow with a bunch of young kids and no professional training had few options, especially if she wanted to maintain middle-class respectability.",
+        "For Mary, as for many widows, the answer lay in applying her domestic skills to the housing market. ‘Any sensible woman who is a careful housekeeper and understands cooking can make a success of keeping boarders’, wrote Laurine Marion Krag, a veteran boarding house keeper, in a 1906 Ladies’ Home Journal article. Running a boarding house required hard work, attention to detail, and careful financial management, ‘the same sort of single-minded and enthusiastic application that is demanded by permanent successm in any business’. For a mother, keeping boarders offered a promising path forward. ‘She can give her children a good education, lay aside a snug little sum, and at the same time keep up something of a home-life’, Krag wrote.",
+        "Mary moved to Atlanta, then as now the ever-growing capital of the New South. She rented a large home once occupied by a prominent local judge, following the common pattern in which older mansions evolved into multifamily housing. With ten rooms and two baths, the house offered enough space both for her family and paying boarders. The 1920 census shows that residents included Mary, her four unmarried children, her eldest daughter and son-in-law, and four households of boarders: two widows, each with a working adult daughter; a married couple and their little girl; and a pair of sisters. Their occupations represented a cross section of the urban middle class: dressmaker, comptometer – calculating machine – operator, accountant, chemist, department store saleswoman, stenographer. The widows might remain lodgers for the rest of their lives, but for most of the others renting a room provided an affordable option for a limited phase."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Works in Progress",
+      "url": "https://worksinprogress.co/issue/the-fall-and-rise-of-the-american-boarding-house",
+      "image": "https://assets.worksinprogress.co/wp-content/uploads/2026/12/American_Boarding-House_Feature_Image_02-scaled.jpg",
+      "added": "2026-12-23",
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-bigthink-the-strongest-evidence-against-dark-matter-just",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The strongest evidence against dark matter just evaporated",
+      "dek": "Credit : ESA/Hubble & NASA and N. Grogin (STScI); Acknowledgement: Judy Schmidt",
+      "body": [
+        "Credit : ESA/Hubble & NASA and N. Grogin (STScI); Acknowledgement: Judy Schmidt",
+        "Even if we combine everything we know about all the normal matter in the Universe — stars, planets, gas, dust, black holes, plasma, and more — the cosmos just doesn’t add up. If you only include that normal matter, and calculate what we expect to happen under our theory of gravity, all sorts of phenomena display a mismatch between theory and observation. Individual galaxies have their stars and gas revolving too quickly the farther you get from the galactic center. Galaxies within galaxy clusters are flying around at speeds that are too great for the galaxy cluster’s mass, even if you include the intracluster gas. Gravitational lensing produces signals that are far too great in magnitude to explain even with all the normal matter that’s present added together. And the observed large-scale clustering of galaxies across space and time doesn’t match our theoretical predictions.",
+        "There are two ways to approach these (and other) puzzles. One is the most common and most successful way: to add a new ingredient to account for all of these mismatches in one fell swoop. By adding dark matter, all of these puzzles evaporate, and observations fall into line with what’s predicted, from the fluctuations in the cosmic microwave background to observations of internal motions of galaxies and everything in between. Most scientists have moved on from asking if dark matter is real to asking the deeper questions about dark matter’s nature .",
+        "However, there are those who remain unconvinced about dark matter’s existence, and they devote themselves toward pushing an alternative approach: where the laws of gravity are modified instead. One particular modification, MOND (MOdified Newtonian Dynamics), has been very successful at explaining the internal motions of galaxies, although additional modifications are needed to explain what occurs on larger cosmic scales. Recently, MOND supporters have pointed to the gravitational effects on the extreme outskirts of isolated galaxies as evidence for MOND and against dark matter: a bold assertion that would be profound if it were true. However, a new analysis has just demonstrated a fatal flaw with that work , causing what some have been promoting as the strongest evidence against dark matter to simply evaporate. Here’s what the science is all about.",
+        "If the Universe is full of dark matter, then the way galaxy formation should work is as follows.",
+        "In rich and complex environments, such as within galaxy clusters and galaxy groups, many galaxies exist in close proximity to one another, and so there are large, invisible dark matter halos that overlap. This will keep the gravitational potential high even at great distances."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/starts-with-a-bang/evidence-against-dark-matter-evaporated",
+      "image": "https://bigthink.com/wp-content/uploads/2023/06/loneliest.jpg?quality=85&w=640",
+      "added": "2026-12-23",
+      "photos": [
+        "https://bigthink.com/wp-content/uploads/2023/06/loneliest.jpg?quality=85&w=640",
+        "https://bigthink.com/wp-content/uploads/2021/11/https___specials-images.forbesimg.com_imageserve_5f56ce6f49043e937d1c3ac0_According-to-models-and-simulations-all-galaxies-should-be-embedded-in-dark-matter_960x0.jpg",
+        "https://bigthink.com/wp-content/uploads/2022/10/Rotation_curve_of_spiral_galaxy_Messier_33_Triangulum.png",
+        "https://bigthink.com/wp-content/uploads/2023/02/Shapenoise.jpg",
+        "https://bigthink.com/wp-content/uploads/2026/12/mistelereview.jpg",
+        "https://bigthink.com/wp-content/uploads/2025/05/COSMOS_3D_dark_matter_map.jpg",
+        "https://bigthink.com/wp-content/uploads/2022/04/also-unseen-hd2.jpg",
+        "https://bigthink.com/wp-content/uploads/2026/12/HZoEFE-aEAAqx3R-e1797926685404.jpg",
+        "https://bigthink.com/wp-content/uploads/2026/12/HZoEF5RbMAAJF5_-e1797926397499.jpg"
+      ],
+      "nodes": [
+        "ideas",
+        "people",
+        "dark"
+      ]
+    },
+    {
+      "id": "mag-atlantic-the-japanese-children-s-book-you-ll-want-to-read",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Japanese Children’s Book You’ll Want to Read",
+      "dek": "On the morning of November 27, 1922, the writer Kenji Miyazawa went in search of snow.",
+      "body": [
+        "On the morning of November 27, 1922, the writer Kenji Miyazawa went in search of snow. The weather in the small Japanese city of Hanamaki was miserable, all sleet and darkness, but he was on a mission on behalf of his beloved sister Toshiko, who was dying of tuberculosis. As Miyazawa recorded in one of the three poems he wrote that same day, Toshi had asked “for a bowl of clean snow,” and so he spent the last hours of his sister’s life ranging wildly “like a crooked bullet,” scouring the puddles and pine branches for something pure and white to bring back to her sickroom. This experience must have been a desperate one, riddled with a kind of preemptive grief. Yet “The Morning of the Last Farewell” still makes room for the sublime. “From that terrifying, disturbed sky,” he thinks, rice bowl in hand, “this beautiful snow has come.”",
+        "This combination of loss, loneliness, and wonder would mark Miyazawa’s work for the rest of his short life. By the time of his own death at age 37 from tuberculosis-related complications, in 1933, Miyazawa had written dozens of poems, as well as many folktale-inspired stories and a handful of short novels for children. His work dealt frequently with the cruelties and consolations of life in a world where all creatures, without exception, are destined to suffer and pass away. His novella Night on the Galactic Railroad , a beloved classic of Japanese…"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/books/2026/12/kenji-miyazawa-night-galactic-railroad-children/689890",
+      "image": "https://cdn.theatlantic.com/thumbor/pH0d6sYiuLR5LkpiCBIaJGRnG5s=/media/img/mt/2026/12/Joey_Han_Atlantic_Miyazawa_Stars_final/original.jpg",
+      "added": "2026-12-23",
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-maxim-a-007-first-light-sequel-is-officially-happening",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "A ‘007 First Light’ Sequel Is Officially Happening",
+      "dek": "The follow-up to one of the best Bond games of all time will continue an original story unrelated to Robert Pattinson’s upcoming movies.",
+      "body": [
+        "The follow-up to one of the best Bond games of all time will continue an original story unrelated to Robert Pattinson’s upcoming movies.",
+        "James Bond will return… to your console. Following the critical and financial success of 007 First Light , IO Interactive is capitalizing on their biggest name and fastest-selling game in announcing that a sequel is officially in development.",
+        "First Light was a triumph by any standard. Beyond sales, the title reinvigorated the idea of Bond in video games, generating buzz and acclaim not seen since Nintendo 64’s GoldenEye . While prior 007 games tried to chase GoldenEye’s success with the same first-person shooter formula, First Light bucked the trend with third-person action, sprawling levels, and an unprecedented freedom in how you approach and explore each mission.",
+        "The results resonated with fans and, since launching on PS5, Xbox, and PC back in May, 007 First Light has sold over 5 million copies, making it IO Interactive’s highest-rated and fastest-selling game ever. IO isn’t done with First Light either. Episodic DLC content kicks off this February with Crown of Aleph , a new episode featuring Doja Cat.",
+        "Now, following news of Robert Pattinson’s turn as 007 , IO Interactive is making sure fans know that more Bond is on the way, promising an upcoming sequel to 007 First Light that builds on the original’s foundations with more globe-trotting, cinematic action.",
+        "Details are sparse at the moment, but it’s been confirmed that Pattinson’s upcoming role as Bond will be separate from his video game counterpart, despite Amazon owning the rights to both. The dream of another movie-based plot in a 007 video game may be dead for the time being, but considering that such a crossover hasn’t found success since GoldenEye , perhaps that’s for the best.",
+        "In the meantime, we’ll wait for Amazon MGM to deliver details on both fronts: movie and game. Release dates, titles, supporting cast, and plot have yet to be revealed for either. The pistol Pattinson’s Bond will carry, though, has been revealed ."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "magazine",
+        "games"
+      ],
+      "source": "Maxim",
+      "url": "https://maxim.com/entertainment/a-007-first-light-sequel-is-officially-happening",
+      "image": "https://www.maxim.com/wp-content/uploads/2026/05/007FirstLight_KeyArt_Logo_16x9_3840x2160-scaled.png",
+      "added": "2026-12-23",
+      "photos": [
+        "https://www.maxim.com/wp-content/uploads/2026/05/007FirstLight_KeyArt_Logo_16x9_3840x2160-scaled.png",
+        "https://www.maxim.com/wp-content/uploads/2026/05/007FirstLight_Screenshots_10.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/imgi_1_edition-key-art_1500.jpeg",
+        "https://www.maxim.com/wp-content/uploads/2026/11/Robert-Pattinson-Walther-PDP-Promo.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/05/007FirstLight_Screenshots_04.png"
+      ],
+      "focus": {
+        "x": 0.495,
+        "y": 0.202
+      },
+      "nodes": [
+        "style",
+        "console"
+      ]
+    },
+    {
+      "id": "mag-wired-best-dell-laptops-and-monitors-2026",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Best Dell Laptops and Monitors (2026)",
+      "dek": "But the sheer volume of Dell products can be staggering, and finding the best option for your needs can be tricky.",
+      "body": [
+        "But the sheer volume of Dell products can be staggering, and finding the best option for your needs can be tricky. Here are my favorite products, based on my own testing and the latest pricing.",
+        "Also check out my other recommendations, such as Best Laptops, Best Gaming Laptops, Best Cheap Laptops, and Best Monitors.",
+        "The Dell XPS 13 is the best product the company currently offers. It arrived at a time when laptop prices were rising sharply due to the memory shortage. The Dell XPS 13 is an affordable laptop that makes cuts where it matters without sacrificing the quality no one wants to compromise on. You might say the starting configuration of 8 GB of RAM and 256 GB of storage is a detriment, but I like that it gives people a choice—especially when comparing directly to the MacBook Neo. The strength of the XPS 13 is that you can upgrade the memory, storage, and chip inside while still staying within budget.",
+        "There have also been some excellent discounts on it over the past few months. The base configuration sometimes drops to $600 (as it is at the time of writing), and I’ve also seen the 16-GB model with 512 GB of storage go for $700, which is an absolutely killer deal.",
+        "Most people probably don’t realize you can get a 4K monitor of this quality for under $300. That’s why the Dell 27 Plus 4K sits at the top of my recommendations as the monitor most people should buy. The image quality is great, and the simple design of the stand looks clean in a home office setting. The only real thing it’s missing is extra USB ports. The good news is that Dell offers a version (S2725QC) with a built-in USB hub for a small upcharge.",
+        "At this point, OLED monitors have largely expanded into gaming monitors. That’s beginning to change, but OLED remains a rarity in the world of home office or workplace monitors. The Dell 32 Plus 4K QD-OLED is one of the primary exceptions. It’s fairly affordable, has a nice set of speakers, and delivers the glorious contrast only OLED can provide. So, whether it’s for content creators or people who just want to watch movies on their monitor, the Dell 32 Plus QD-OLED is a unique monitor.",
+        "Alienware is Dell’s gaming brand, consisting of laptops, desktops, monitors, and accessories. More than just gaming variants of other Dell products, Alienware has its own distinctive product development team within the company, which Dell acquired in 2006."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "tech",
+        "magazine",
+        "games"
+      ],
+      "source": "WIRED",
+      "url": "https://wired.com/story/best-dell-laptops-and-monitors",
+      "image": "https://media.wired.com/photos/6b298d398cb604c47e6d621f/master/pass/dell%2027%20plus%204k%2002.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://media.wired.com/photos/6b298d398cb604c47e6d621f/master/pass/dell%2027%20plus%204k%2002.jpg",
+        "https://media.wired.com/photos/6a7e5b4c8a0e88de0683c4e8/master/w_1600,c_limit/xps13-02-source-luke-larsen.jpg",
+        "https://media.wired.com/photos/6a7e5b51b886dd4408140fe3/master/w_1600,c_limit/xps13-06-source-luke-larsen.jpg",
+        "https://media.wired.com/photos/6a7e5b43495ea0f11c8683bf/master/w_1600,c_limit/xps13-05-source-luke-larsen.jpg",
+        "https://media.wired.com/photos/6a7e5b4826ef7ecfbdd4f80d/master/w_1600,c_limit/xps13-04-source-luke-larsen.jpg",
+        "https://media.wired.com/photos/68c4c8034aac81440d3a5226/master/w_1600,c_limit/dell%2027%20plus%204k%2002%20source%20luke%20larsen.png",
+        "https://media.wired.com/photos/68c4c8144c165e0595ae1c4f/master/w_1600,c_limit/dell%2027%20plus%204k%2003%20source%20luke%20larsen.png",
+        "https://media.wired.com/photos/68c4c7f20682c34a6bd1466e/master/w_1600,c_limit/dell%2027%20plus%204k%2005%20source%20luke%20larsen.png",
+        "https://media.wired.com/photos/68c4c8140682c34a6bd14670/master/w_1600,c_limit/dell%2027%20plus%204k%2004%20source%20luke%20larsen.png",
+        "https://media.wired.com/photos/685060b9e46fc92c73b35851/master/w_1600,c_limit/Dell%2032%20Plus%20QD-OLED%20monitor_Luke%20Larsen.png",
+        "https://media.wired.com/photos/685060b7cf570e8b60a0429d/master/w_1600,c_limit/Dell%2032%20Plus%20QD-OLED%20monitor%203_Luke%20Larsen.png",
+        "https://media.wired.com/photos/685060b89eed5b6ffd207f1c/master/w_1600,c_limit/Dell%2032%20Plus%20QD-OLED%20monitor%207_Luke%20Larsen.png"
+      ],
+      "nodes": [
+        "tech",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-ft-et32w2hxi5y",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "The best films of 2026 – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Game-changing documentaries rubbed shoulders with Gen-Z-friendly horror and a piercing film about Russia. The FT's chief film critic Danny Leigh shares his picks of this year's best films.",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/Et32W2hxI5Y",
+      "image": "https://i.ytimg.com/vi/Et32W2hxI5Y/oar2.jpg",
+      "video": {
+        "id": "Et32W2hxI5Y",
+        "kind": "short",
+        "title": "The best films of 2026 | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/Et32W2hxI5Y/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.529,
+        "y": 0.234
+      },
+      "nodes": [
+        "business",
+        "horror",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-verge--ybjalotk30",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "What tech defined 2026?",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "What tech defined 2026? The Verge’s Hayden Field makes the case for Meta Muse. We asked our reporters to pick the tech that defined the year and defend their picks in a roundtable.",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/-ybJALoTk30",
+      "image": "https://i.ytimg.com/vi/-ybJALoTk30/oar2.jpg",
+      "video": {
+        "id": "-ybJALoTk30",
+        "kind": "short",
+        "title": "What tech defined 2026?",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/-ybJALoTk30/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.477,
+        "y": 0.219
+      },
+      "nodes": [
+        "tech",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-cosmo-ixvlye4qcsi",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Lily Collins' Old Cosmo Column Has a Very 'Emily in Paris' Twist",
+      "dek": "Short from Cosmopolitan's channel.",
+      "body": [
+        "Fun fact: Lily Collins used to have a column in CosmoGirl! 📝 Ashley Park had no idea and needs someone to dig it up immediately. Lily wrote for readers in one country about what life was like living in another, and it sounds a lot like a certain character she'd go on to play.",
+        "Watch the full Cosmo Goes Deep with Lily Collins and Ashley Park on our channel! 🇫🇷",
+        "From Cosmopolitan's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://www.youtube.com/shorts/ixvLyE4qCSI",
+      "image": "https://i.ytimg.com/vi/ixvLyE4qCSI/oar2.jpg",
+      "video": {
+        "id": "ixvLyE4qCSI",
+        "kind": "short",
+        "title": "Lily Collins' Old Cosmo Column Has a Very 'Emily in Paris' Twist 📝",
+        "by": "Cosmopolitan",
+        "thumb": "https://i.ytimg.com/vi/ixvLyE4qCSI/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.524,
+        "y": 0.181
+      },
+      "nodes": [
+        "style",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-pagesix-obrtir-o55o",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Well, of course Carrie Bradshaw smells “magical!”",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Well, of course Carrie Bradshaw smells “magical!” AnnaSophia Robb gushed over Sarah Jessica Parker, revealing that she left her a sweet note before filming “The Carrie Diaries” (which, she added, smelled “really good”).",
+        "📹: Youtube/ \"Not Skinny But Not Fat\": 📸: Gregory Pace/BEI",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/oBRTiR-o55o",
+      "image": "https://i.ytimg.com/vi/oBRTiR-o55o/oar2.jpg",
+      "video": {
+        "id": "oBRTiR-o55o",
+        "kind": "short",
+        "title": "Well, of course Carrie Bradshaw smells “magical!” #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/oBRTiR-o55o/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.538,
+        "y": 0.367
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-variety-2itxqhjxh80",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Sara Boustany on adjusting to fame & queer Arab representation",
+      "dek": "Short from Variety's channel.",
+      "body": [
+        "From Variety's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Variety",
+      "url": "https://www.youtube.com/shorts/2ITxqHJXH80",
+      "image": "https://i.ytimg.com/vi/2ITxqHJXH80/oar2.jpg",
+      "video": {
+        "id": "2ITxqHJXH80",
+        "kind": "short",
+        "title": "Sara Boustany on adjusting to fame & queer Arab representation",
+        "by": "Variety",
+        "thumb": "https://i.ytimg.com/vi/2ITxqHJXH80/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.491,
+        "y": 0.161
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-agfzu74leyu",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Brittany Snow and Malin Åkerman Are Ready for ‘The Traitors’",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "Do you think , , or their characters would do better on ? At the link in our bio, watch the latest episode of to hear what they had to say",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/aGfZu74leyU",
+      "image": "https://i.ytimg.com/vi/aGfZu74leyU/oar2.jpg",
+      "video": {
+        "id": "aGfZu74leyU",
+        "kind": "short",
+        "title": "Brittany Snow and Malin Åkerman Are Ready for ‘The Traitors’",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/aGfZu74leyU/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.457,
+        "y": 0.207
+      },
+      "nodes": [
+        "style",
+        "short",
+        "trend"
+      ]
     },
     {
       "id": "mag-elle-the-legend-of-zelda-movie-everything-we-know-so",
@@ -3645,6 +4488,257 @@
       ]
     },
     {
+      "id": "ps-ellemx-7-formas-de-llevar-el-cuello-de-tortuga-este-inv",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "7 formas de llevar el cuello de tortuga este invierno",
+      "dek": "El cuello de tortuga es uno de esos básicos que aparecen cada invierno y que, aunque nunca desaparecen del todo, encuentran nuevas formas de llevarse cada temporada.",
+      "body": [
+        "El cuello de tortuga es uno de esos básicos que aparecen cada invierno y que, aunque nunca desaparecen del todo, encuentran nuevas formas de llevarse cada temporada. Aquí te dejamos 7 maneras de combinarlo para salir de la fórmula clásica de cuello de tortuga y jeans.",
+        "Con traje: Cambia la camisa y la corbata por un cuello de tortuga. El resultado sigue siendo igual de formal, pero con un aire mucho más relajado.",
+        "Con mezclilla, y más mezclilla: Chamarra de mezclilla, jeans y cuello de tortuga. Una combinación que nunca falla y que puedes llevar tal cual o darle un giro western con una chamarra de flecos."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE México",
+      "url": "https://elle.mx/moda/2026/12/22/7-formas-de-llevar-el-cuello-de-tortuga-este-invierno",
+      "image": "https://cdn-3.expansion.mx/dims4/default/69ca298/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F0d%2F81%2F53bed2c042a0a674e19dbcf076e9%2Fmilano-m-str-f26-0076.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://cdn-3.expansion.mx/dims4/default/69ca298/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F0d%2F81%2F53bed2c042a0a674e19dbcf076e9%2Fmilano-m-str-f26-0076.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/5e88b4a/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F6c%2Fdc%2F014f98cf46f2885f11363d433bb2%2Fmilano-m-str-f26-0061.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/06a86a8/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F34%2Fa5%2F6d4f919c4c27b186779cf4718bc3%2Fparis-m-str-f26-0321.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/45b2120/2147483647/strip/true/crop/2575x3861+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fbc%2Fdb%2F6b2fbe224015a84f8152e7efc4ab%2Fparis-m-str-f26-0047.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/db9b15b/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F79%2F82%2Fec5b31e74e53b4df93ce42ec1cf6%2Fparis-m-str-f26-1051.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/8bb2787/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F9a%2F21%2Fa1338b16478d8092e36ed312399c%2Fparis-m-str-f26-1589.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/e0ad2d6/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fc7%2Fb9%2F4f4f338e4a09a183d638448d5bab%2Fparis-m-str-f26-1445.jpg"
+      ],
+      "focus": {
+        "x": 0.504,
+        "y": 0.151
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-elle-the-winter-western-trend-is-here-to-spice-up-you",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "The Winter Western Trend Is Here to Spice Up Your Cold-Weather Wardrobe",
+      "dek": "Every item on this page was chosen by an ELLE editor.",
+      "body": [
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "Medallion belts , statement hats, and big, bold jewelry: These are a few of the traditional Western fashionista’s favorite things. In recent seasons, the Western aesthetic has been featured throughout the runways in many different ways. If anything, it’s proven that the style is here to stay, but it’s also clearly evolving. And it’s never looked better for winter.",
+        "Case in point? The fact that labels including Chloé, Fendi, and Rabanne injected a little bit of Western Americana into their recent winter collections, alongside household names like Nili Lotan and Ralph Lauren who have been utilizing the codes (so deeply connected to each designer’s own personal style) for decades."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74734667/how-to-style-western-winter-outfits",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/f22ada2b-d8f9-4f60-a51c-c383a096e161.jpg?resize=1600:*",
+      "added": "2026-12-23",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/f22ada2b-d8f9-4f60-a51c-c383a096e161.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c8cf2749-01c6-4738-aed7-adcbd659786e.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/89e58f4a-c65a-41ee-a1b6-8854c8283f5d.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/d343616f-c403-4d41-b248-2c157eb0a760.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/16f4eaf4-81d6-4151-923c-21b10b9a6405.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6fbbd78a-4144-4b39-91a3-7e2d8000f95f.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/aec90336-6037-41ad-9d8c-462d6e0a0114/f73f9d9a-bdf7-4a5b-b412-55be94f6cfbc.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/6727ee9c-7ed7-43c6-bbba-3ad5847153c0/ecaf3023-4b0f-4d18-a99d-6d28606024f4.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/c3c22c53-4242-494e-9c20-a1a9a2e7954b/11ad010e-6cdd-4891-bff9-ada660a2259e.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/3dcae96e-9544-4c41-a3c9-e4250351f8d8/33f23994-dbc2-4a6c-a8f5-98a862e3d122.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/55557332-5b30-41df-b8f3-5c62a2436ea5/c47f65bd-12cc-4394-8825-a25833bdc95f.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/8912621e-ea42-4d11-b254-1c05d3ed2925/2a5adf45-469e-49f7-9379-7b879dee96ad.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/80f5d861-b431-4826-a1fb-dd5373e4ab99.jpg?resize=1600:*",
+        "https://vader-prod.s3.amazonaws.com/product-images/aec90336-6037-41ad-9d8c-462d6e0a0114/f73f9d9a-bdf7-4a5b-b412-55be94f6cfbc.jpeg",
+        "https://cdn.modaoperandi.com/assets/images/products/1041804/688255/large_christian-louboutin-silver-bootytiag-100-clf-vintage-rete-sp-lin.jpg?_v=0",
+        "https://vader-prod.s3.amazonaws.com/product-images/6727ee9c-7ed7-43c6-bbba-3ad5847153c0/ecaf3023-4b0f-4d18-a99d-6d28606024f4.jpeg",
+        "https://cdn.modaoperandi.com/assets/images/products/1126671/780545/large_joie-digiovanni-multi-western-night-horse-necklace.jpg?_v=1796768307"
+      ],
+      "focus": {
+        "x": 0.511,
+        "y": 0.127
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "trend",
+        "season"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-i-asked-london-girls-for-their-holiday-dressing",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "I Asked London Girls for Their Holiday Dressing Hacks—Here's How to Copy Them",
+      "dek": "This year, I'm spending the holiday season in the Midwest, where denim is dressy and ugly Christmas sweaters are crucial to winter survival kits.",
+      "body": [
+        "This year, I'm spending the holiday season in the Midwest, where denim is dressy and ugly Christmas sweaters are crucial to winter survival kits. That's not to say I'm watering down my holiday wardrobe. Instead, I'm stuffing my suitcase with party looks beloved by the locals of London, my dream Christmas destination (thanks to The Holiday ). So, to bring the British style spirit to my neck of the woods, I reached out to the coolest London girls I know.",
+        "For content creator Kate Hutchins , living in London has given her the confidence to be more adventurous during the holidays. \"I love that you never really feel overdressed here,\" she tells Marie Claire . \"Compared to other fashion cities, London feels a little less prescriptive, with more emphasis on individuality and self-expression.\" While each neighborhood has its own distinct aesthetic, \" London girls are quite instinctive in the way we dress, combining timeless staples with pieces that reflect our personalities.\"",
+        "To copy London girl-approved holiday closets this Christmas and New Year's Eve , read on."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/winter-fashion/london-girl-holiday-party-dressing-tips-winter-2026",
+      "image": "https://cdn.mos.cms.futurecdn.net/BHpoCBuGLZgWt2ho6yPgFb-1600-80.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/BHpoCBuGLZgWt2ho6yPgFb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qSkXSMskxeGwDHHDkffwFX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/N2HzAKMcLCaHXMf8khUJz4-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/C6wbXNCQ2snNF9APKvgGbg-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/WJCGyUs2onPv5Fk7EYv37K-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/EQeLTfqcJfJBQsEHkp7X9g-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/umrWvZr5TCv5nEPqUinPj7-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/YQHEcYdqViASUR8RDCTADc-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/FM6XY66uBNPgHPrTzYD4nW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/VkfZXJTgsXSiWgFVBT2dWX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/PvDkhBSBi8MhH8cLLP9mGj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ReTCfBDn6Sd7boBZYE8jfM-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/S8iozV5QAsDWkvGBkH6re5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/s9PwRXTv46JcgHWhLgnsB8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Jn4tsC7k97oehiPrphSPUL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3a2i2NwbuhfcgoC8f3LLk7-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/QFpQetATSf7eGtAYCmTXuW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/yhzVkHdaSCr3qYZfna6RBP-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/BwY9AXoeZhn3q2wh7XHxtU-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ZiauGSwyf6sWN4UwHExH2Y-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/BSKp6Pd5rVihqH4ENUY88o-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/St4qVcRpHWBamfGL6LMxn5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/JYZttujgahPty85dVrFoz7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/wpNEj6SoGkFExwSg9K6hEZ-1600-80.png"
+      ],
+      "focus": {
+        "x": 0.498,
+        "y": 0.094
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "survival",
+        "season"
+      ]
+    },
+    {
+      "id": "ps-elle-the-creative-director-shake-up-who-s-in-who-s-ou",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "The Creative Director Shake-Up: Who’s In, Who’s Out, and What Comes Next?",
+      "dek": "From Martine Rose at Balenciaga to Pieter Mulier at Versace, these are the designer debuts to know.",
+      "body": [
+        "From Martine Rose at Balenciaga to Pieter Mulier at Versace, these are the designer debuts to know.",
+        "A new year means many things: fresh starts, lofty resolutions, and, in fashion, a new round of designer debuts. The past several seasons have been headlined by major creative shake-ups— Matthieu Blazy at Chanel , Jonathan Anderson at Dior , Demna at Gucci —and 2027 is shaping up to be no different. Over the past 12 months alone, some of fashion’s biggest houses have appointed new designers and said goodbye to others, setting the stage for a year of first collections and fresh points of view.",
+        "Among the most anticipated showings are Martine Rose at Balenciaga , Grace Wales Bonner at Hermès menswear , and Dario Vitale at Emporio Armani . They’re designers beloved by the fashion set, whose clothes have shaped the conversation about how people want to dress—even if their names may be less familiar to the average shopper. Then there’s Pieter Mulier , who gave Alaïa a new cultural charge, and Olivier Rousteing , both of whom are set to take the reins at Versace and Rabanne, respectively."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/a74643606/creative-director-shakeup-2027",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/b58efcea-70a0-4106-8756-e0d8945df3e3.jpg?resize=1600:*",
+      "added": "2026-12-23",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/b58efcea-70a0-4106-8756-e0d8945df3e3.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4e9434ac-06c4-490d-8563-fb6efcd49c7e.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b7e493f5-032e-4359-b88b-850de3bbc29a.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/fb375d3c-3ce0-4efc-8531-a60e7e3691a7.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/8ac616d5-c73b-4c35-8aac-be7899a47fb1.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.494,
+        "y": 0.145
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "balenciaga",
+        "hermes",
+        "season",
+        "dior"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-fashion-girls-are-ditching-holiday-dresses-for-t",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Fashion Girls Are Ditching Holiday Dresses for This Unexpected Item",
+      "dek": "By the second week of December, getting dressed for yet another holiday party can start to feel like a sartorial Groundhog Day.",
+      "body": [
+        "By the second week of December, getting dressed for yet another holiday party can start to feel like a sartorial Groundhog Day. There's the little black dress, the velvet suit, the sequin skirt—and only so many ways to make each outfit feel different from the one you wore to last week's cocktail event. This season, though, the piece I've been most excited to add to my holiday wardrobe isn't particularly festive at all: a necktie .",
+        "Once a fixture of the corporate Wall Street uniform, the tie has become one of fashion's more playful accessories. Ever since Anthony Vaccarello sent models including Bella Hadid down Saint Laurent's Spring 2025 runway in oversized, boardroom-ready tailoring, fashion's fascination with traditional menswear has only intensified. Now, designers are doing some of the styling legwork for us, offering button-downs that come equipped with coordinating ties. (Though you can always buy or borrow a tie to wear with your own shirt.)",
+        "What appeals to me most about the combination is that it can be worn outside the confines of a three-piece suit. There's something unexpectedly glamorous about juxtaposing the primness of a button-up and tie with the decadence of a holiday sequin skirt. Plus, it's considerably easier to justify buying a new shirt you can wear year-round than another party dress destined to spend eleven months of the year in the closet."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/celebrity-style/shirt-tie-holiday-dressing-trend",
+      "image": "https://cdn.mos.cms.futurecdn.net/uEFhgi65mZTzRk92xKaE67-1600-80.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/uEFhgi65mZTzRk92xKaE67-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/x6v94nDCwrnabuwZh4VPbG-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ygqHdmEcBLQNLrAtFaixRV-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/8eQiWiytZkQWfgSnD3uvt-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/8T4RLhLbrrg2Awrt7N435L-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TPG3VhfsGmuEtg7CjxHkEM-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/BqkfF4Vx2epQnwbx8k2H3g-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/LvQHMu94pcF7Co7zqvtNAB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/SvG4Avqzsmdp9auSMJouVi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TBHmJZEMMAwLugzarDQ8S7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/bV7dGmjpNTWoN4ZdBL59GC-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/cA5aVxCfn6dtxrrQdzRG8e-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/kLWCsbxQk2VH6CmmYhr28K-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TKhoSLJ3voqsWY5pyGujKP-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/UYHtkfiK98S2nGGVz82UH4-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ndCd68A9feEUJ5UkarNs8K-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/bRvrgm8CLEj4xYVHKtfPtR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TCWNsCF6qVhCs64Ct274DX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/iPBXM8db2QjeWgSG3mz27h-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ab95LtmjRZYsCctaDjGLbZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/miNd2F8WibNqzArAfSdTwb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/iWN66iwqTzyHrwpqQFJucm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/F7BmAnNmtxtxvxC7pYkK6e-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Ndo2Ma7s8hCZitNdzcQjzf-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.503,
+        "y": 0.116
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "season"
+      ]
+    },
+    {
       "id": "ps-elle-2026-was-the-year-of-expressive-shoes",
       "franchise": "shoots",
       "kind": "shoot",
@@ -4196,17 +5290,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "full",
-  "cover": {
-    "item": "rdr-monsterest-launches-in-early-access-on-f",
-    "clip": "/kit/updatr/covers/2026-W52-12-22.mp4",
-    "still": "/kit/updatr/covers/2026-W52-12-22.jpg",
-    "day": "2026-12-22",
-    "name": "Main - English (Dec 2026)",
-    "source": "Steam",
-    "url": "https://store.steampowered.com/app/2895410/",
-    "trailer": 257577262
-  },
+  "run": "morning",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f"
   ],
