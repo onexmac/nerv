@@ -889,18 +889,31 @@ function carveFrom(names, cv) {
   names.forEach((n, i) => {if (!n) return; const ledge = n.endsWith('_'); x.fillText(n.replace('_', ''), (i % cols + 1) * P - P * .07, (Math.floor(i / cols) + 1) * P - P * (ledge ? .2 : .07))});
   cv.t.needsUpdate = true;
 }
+// the light in a due block's seam comes and goes (Marcos, 23 Dec: "have the light glow On and off, and after 4 seconds it
+// speeds up more like a blinking (just two speeds, glow, and blink), not blinking fast"): two slow swells, 2 s each, up
+// from the dark and back; from there it blinks, once a second, each time coming on and going off quickly but never in one
+// frame. The glow ends dark, where the blink starts, so the change of pace has no jump. Every due block together, counted
+// from the turn it came due. With no motion wanted the light stays on
+const GLOW = {T: 2, n: 2}, BLINK = {T: 1, on: .5, edge: .13}; let dueT = 0;
+function seamLight(now) {
+  if (reduce.matches) return 1; dueT ||= now; const s = (now - dueT) / 1000;
+  if (s < GLOW.T * GLOW.n) return .5 - .5 * Math.cos(s / GLOW.T * 2 * Math.PI);
+  const u = ((s - GLOW.T * GLOW.n) % BLINK.T) / BLINK.T, st = x => {x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x)};
+  return st(u / BLINK.edge) * (1 - st((u - BLINK.on) / BLINK.edge));
+}
 function readMarks(now, dt) {
   const cells = [...board.children].filter(c => !c.classList.contains('laid')), shell2 = board.parentElement, k = 1 - Math.exp(-dt / .09);
   carveNames(cells, carveP, board.dataset.p);
   const toGoal = shell2.classList.contains('to-goal'), flash = pulse(now / 1000, 1.8, .14, .3, .72);
   let moving = false, s = '';
+  const due = cells.some(c => c.classList.contains('due')) && !shell2.closest('.flying'), seam = due ? seamLight(now) : (dueT = 0);   // the count starts once the board is in its place
   for (let i = 0; i < MK; i++) {
     const c = cells[i], v = mkNow[i], cl = c?.classList;
     const has = n => !!cl?.contains(n);
     const lit = has('selected') || has('hint-from') ? 1 : has('drop-target') ? 1.2 : has('crew') ? .6 : has('hint-to') ? pulse(now / 1000, 1.1, .5, .5, 1) : 0;
     const thr = has('threatened') ? 1 : has('watcher') ? .8 : 0;
     const legal = has('legal'), kind = legal ? (has('take') ? 3 : 1) + (has('risk') ? 1 : 0) : v[3];
-    const want = [lit, thr, legal ? 1 : 0, kind, has('drop-blocked') ? 1 : 0, toGoal && has('goal') ? flash : 0, has('kgoal') ? 1 : 0, has('due') ? 1 : has('riser') ? .5 : 0];
+    const want = [lit, thr, legal ? 1 : 0, kind, has('drop-blocked') ? 1 : 0, toGoal && has('goal') ? flash : 0, has('kgoal') ? 1 : 0, has('due') ? .5 + .5 * seam : has('riser') ? .5 : 0];
     for (let j = 0; j < 8; j++) {
       if (j === 3) {v[3] = kind; continue}
       const d = want[j] - v[j]; if (Math.abs(d) > .004) {v[j] += j === 5 ? d : d * k; moving = true} else v[j] = want[j];
@@ -986,9 +999,10 @@ const blurInto = (r, from, to, k) => {
 // r the renderer, sc the scene, cam the eye; tray: the board's group (its squares are the lower mirror's own wood, its
 // frame stands over that mirror); hide: what never shows in the coat (the pieces' contact shadows); show: the pieces'
 // materials, written while the mirror is drawn
+let mirror = true;   // off once it has failed for good: the board without its reflections, never no board
 function reflect(r, sc, cam, tray, hide, show) {
   BU.reflOn.value = 0; BU.rL0.value = BU.rL1.value = BU.rL2.value = BU.rLH.value = null;   // never sampled while drawn into
-  if (!REFL || !tray) return;
+  if (!REFL || !mirror || !tray) return;
   r.getDrawingBufferSize(rSize);
   const dv = REFL >= 2 ? 2 : 3, w = Math.max(1, Math.round(rSize.x / dv)), h = Math.max(1, Math.round(rSize.y / dv)), W = 2 * w + GAP;
   if (rC0.width !== W || rC0.height !== h) {
@@ -1001,6 +1015,11 @@ function reflect(r, sc, cam, tray, hide, show) {
   const wood = []; tray.traverse(o => {if (o.isMesh) wood.push([o, o.visible])});
   for (const m of show) {m.colorWrite = true; m.depthWrite = true}
   const au = r.shadowMap.autoUpdate, clear = new THREE.Color(), ca = r.getClearAlpha(), ov = sc.overrideMaterial; r.getClearColor(clear);
+  // the wood is hidden for the pass and must come back whatever happens in it: one frame cut short here left it hidden for
+  // good, and the pieces stood on bare paper (Marcos, 23 Dec: "sometimes the boards don't load up and we end up seeing
+  // just the pieces")
+  let whole = false;
+  try {
   r.shadowMap.autoUpdate = false; r.setClearColor(0, 0);
   for (const rt of [rC0, rH0]) {r.setRenderTarget(rt); r.clear()}
   // the squares' plane (left), then the rim's (right)
@@ -1014,12 +1033,18 @@ function reflect(r, sc, cam, tray, hide, show) {
   });
   sc.overrideMaterial = ov;
   for (const rt of [rC0, rH0]) {rt.viewport.set(0, 0, W, h); rt.scissor.set(0, 0, W, h); rt.scissorTest = false}
-  for (const [o, vis] of wood) o.visible = vis;
-  hide.forEach((o, i) => o.visible = was[i]);
   // blurred: a half-size level, a quarter-size one blurred twice; the height only wide
   blurInto(r, rC0, rC1, 1.2); blurInto(r, rC1, rC2, 1.4); blurInto(r, rC2, rC2, 2.2);
   blurInto(r, rH0, rH2, 1.6); blurInto(r, rH2, rH2, 2.2);
-  r.setRenderTarget(null); r.setClearColor(clear, ca); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = true;
+  whole = true;
+  } finally {
+    sc.overrideMaterial = ov;
+    for (const rt of [rC0, rH0]) {rt.viewport.set(0, 0, W, h); rt.scissor.set(0, 0, W, h); rt.scissorTest = false}
+    for (const [o, vis] of wood) o.visible = vis;
+    hide.forEach((o, i) => o.visible = was[i]);
+    r.setRenderTarget(null); r.setClearColor(clear, ca); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = true;
+  }
+  if (!whole) return;
   BU.rL0.value = rC0.texture; BU.rL1.value = rC1.texture; BU.rL2.value = rC2.texture; BU.rLH.value = rH2.texture; BU.reflOn.value = 1;
 }
 
@@ -1143,7 +1168,8 @@ let scale = 1, origin = [0, 0];
 let tip = 0; const pivot = new THREE.Vector3(), turn = new THREE.Quaternion(), AX = new THREE.Vector3(1, 0, 0);
 function frameCamera(now) {
   const b = board.getBoundingClientRect(), c = under.getBoundingClientRect();
-  if (!b.width || !c.width) return false;
+  if (!b.width || !c.width) {boardUp = false; return false}
+  if (!boardUp) {boardUp = true; dirty = Math.max(dirty, 4); lookSoon(300)}
   scale = b.width / FIELD; origin = [b.left + b.width / 2, b.top + b.height / 2];
   const cx = c.left + c.width / 2, cy = c.top + c.height / 2, tx = (cx - origin[0]) / scale, tz = (cy - origin[1]) / (scale * sinE);
   Object.assign(playCam, {left: -c.width / 2 / scale, right: c.width / 2 / scale, top: c.height / 2 / scale, bottom: -c.height / 2 / scale});
@@ -1207,6 +1233,96 @@ const WOB = {g: 120, min: .06, k: .3};
 const reachOf = k => {const sh = shapeOf(k); return sh.B ? Math.max(...sh.B.rings.map(r => r[1])) * .92 : .4};
 const heightOf = k => shapeOf(k).h || 1;
 const KV = {c: new THREE.Vector3(), m: new THREE.Vector3(), f: new THREE.Vector3(), ax: new THREE.Vector3(), y: new THREE.Vector3(0, 1, 0), qy: new THREE.Quaternion(), qt: new THREE.Quaternion()};
+// a piece brushed rocks on the rim of its foot (place, duelTick): the piece tilted, and by how much this frame
+function rocked(p, sc, dt) {
+  const w = p.wob; if (!w) return 0;
+  // never the same (Marcos, 21 Dec: "Physics wobble never the same"): it is a body rocking on the rim of its foot,
+  // its weight's centre at its own height and the rim at its own reach, so a tall narrow piece rocks slower and a
+  // squat one quicker; it lands back on its foot losing a part of its swing that differs each time, and the side
+  // it rocks to drifts round the rim a little, as a piece settling does
+  const rim = reachOf(p.k) * sc, L = Math.hypot(rim, w.c), al = Math.atan2(rim, w.c);
+  for (let n = Math.max(1, Math.ceil(dt / .004)), h2 = dt / n; n--;) {
+    w.om += -WOB.g * (rim * Math.cos(w.th) - w.c * Math.sin(w.th)) / (1.33 * L * L) * h2; w.th += w.om * h2;
+    if (w.th <= 0 && w.om < 0) {w.th = 0; w.om = -w.om * w.e; w.e = Math.max(.15, w.e - .05); if (w.om < .25) {w.om = 0; w.rest = true}}
+    if (w.th > al * .7) {w.th = al * .7; w.om = Math.min(0, w.om)}
+    const turn = w.spin * h2; w.d = [w.d[0] * Math.cos(turn) - w.d[1] * Math.sin(turn), w.d[0] * Math.sin(turn) + w.d[1] * Math.cos(turn)];
+  }
+  if (w.rest) p.wob = null;
+  const wob = w.th;
+  KV.qt.setFromAxisAngle(KV.ax.set(w.d[1], 0, -w.d[0]), wob); p.obj.quaternion.premultiply(KV.qt);
+  // the turn is about the rim on the far side, so the foot lifts off the wood on the near side and the rim stays put
+  const pv = KV.m.set(w.d[0] * rim, 0, w.d[1] * rim), q = KV.f.copy(pv).negate().applyQuaternion(KV.qt).add(pv);
+  p.obj.position.add(q);
+  if (window.__rqTrace) (window.__rqWob ??= []).push([p.key, +(wob * 180 / Math.PI).toFixed(1)]);
+  return wob;
+}
+// a piece knocked off, this frame of its flight, on the puzzles' board or Red Queen's (duelTick): how long since it was touched
+function thrown(p, yaw) {
+  // two pieces never pass into each other (Marcos, 21 Dec: "When one piece takes the other this one cannot overlay the
+  // 3d boundary, both pieces have volume and surface"), and nothing snaps (Marcos, 21 Dec: "The snap is in the
+  // attacking and defending pieces"): the taken piece stands until the taker's body touches its own, and from that
+  // touch it is pushed, carried ahead of the taker at the taker's own speed, never struck off faster nor shoved aside.
+  // As the taker eases to its stop the taken piece keeps the speed it was carried at and goes on alone. It goes out the way the taker came, a little to one side or the other
+  // each time (Marcos, 21 Dec: "oppose from the direction of the upcoming piece"). A taker sliding in (game.js eat) is
+  // placed this frame before it; one coming down from the hand (commit), last frame
+  const k = p.kick, now2 = performance.now() / 1000;
+  // up off the wood it keeps the speed it was carried at, as anything in the air does: never slowed, never sped up
+  // on the same clock as its arc, so a slow frame never leaves the two apart
+  const kdt = Math.max(0, now2 - (k.last ?? now2)); k.last = now2;
+  if (k.t0 != null) k.s += k.u * Math.max(0, Math.min(kdt, KICK.T - (now2 - kdt - k.t0)));
+  for (const g of [...goers, ...goersWere.filter(g => g.p.hand)]) {
+    if (g.h > heightOf(p.k) * .92) continue;
+    const touch = reachOf(p.k) + reachOf(g.p.k) * g.p.obj.scale.x, along = (g.x - k.x0) * k.d[0] + (g.z - k.z0) * k.d[1];
+    const side = Math.abs((g.x - k.x0) * k.d[1] - (g.z - k.z0) * k.d[0]);
+    if (side > touch || along + touch <= k.s) continue;
+    k.s = along + touch; k.u = Math.max(k.u, Math.min(k.V * 3, g.v[0] * k.d[0] + g.v[1] * k.d[1]));   // the length of the tall board in one slide would throw it out of sight
+    if (k.t0 == null) k.t0 = now2;
+  }
+  const t = k.t0 == null ? 0 : Math.max(0, Math.min(KICK.T, now2 - k.t0)), go = k.s;
+  k.off ??= [0, 0]; k.lv ??= [0, 0]; k.hit ??= new Set();
+  // a brush sends it off to the side on a velocity of its own, given once and dying away, never a shove in a frame
+  k.off[0] += k.lv[0] * kdt; k.off[1] += k.lv[1] * kdt; const fadeLv = Math.exp(-kdt / .25); k.lv[0] *= fadeLv; k.lv[1] *= fadeLv;
+  const hh = Math.max(0, KICK.up * t - KICK.g / 2 * t * t), c = KV.c.fromArray(shapeOf(p.k).com || [0, shapeOf(p.k).h / 2, 0]);
+  KV.qy.setFromAxisAngle(KV.y, yaw); KV.qt.setFromAxisAngle(KV.ax.set(k.d[1], 0, -k.d[0]), k.spin * t / KICK.T).multiply(KV.qy);
+  // turned about its middle, not its foot: the foot goes where the middle's arc puts it
+  const m = KV.m.copy(c).applyQuaternion(KV.qy), f = KV.f.copy(c).applyQuaternion(KV.qt);
+  // a piece standing in its way is brushed, never gone through: the thrown one slides off it, and it rocks (above)
+  // by how deep the brush was; a thrown piece already up over its head flies on over it
+  if (k.t0 != null) for (const st of standers) {
+    if (Math.min(hh, k.hwas ?? 0) > heightOf(st.p.k) * st.p.obj.scale.x * .55 || k.hit.has(st.p)) continue;
+    const touch = reachOf(p.k) * 1.05 + reachOf(st.p.k) * st.p.obj.scale.x, bx = k.x0 + k.d[0] * go + k.off[0], bz = k.z0 + k.d[1] * go + k.off[1];
+    // swept, not sampled: the nearest the thrown piece came to it since the last frame, so a long frame (a phone
+    // stalling, a slow GPU) never carries it through a piece it should have brushed
+    const [px0, pz0] = k.was || [k.x0, k.z0], sx = bx - px0, sz = bz - pz0, sl = sx * sx + sz * sz;
+    const u = sl > 1e-9 ? Math.max(0, Math.min(1, ((st.x - px0) * sx + (st.z - pz0) * sz) / sl)) : 1;
+    const rx = px0 + sx * u - st.x, rz = pz0 + sz * u - st.z, dd = Math.hypot(rx, rz);
+    if (dd >= touch || dd < 1e-4) continue;
+    // how hard: how deep the brush and how fast the thrown piece goes, to a tilt it would reach, a little more or less
+    // each time, and never past the most its foot can take back; from it, the swing it is given, by its own weight
+    const was = st.p.wob;
+    if (!was || was.th < .01 && was.om <= 0) {
+      const sc2 = st.p.obj.scale.x, sh = shapeOf(st.p.k), c = ((sh.com ? sh.com[1] : sh.h / 2) - (sh.y0 || 0)) * sc2;
+      const rim = reachOf(st.p.k) * sc2, L = Math.hypot(rim, c), al = Math.atan2(rim, c);
+      const deep = (touch - dd) / touch, fast = Math.min(1.4, Math.max(.6, k.u / k.V * .8));
+      const thm = Math.min(al * .4, al * (WOB.min + WOB.k * deep) * fast * (.75 + Math.random() * .5));
+      const om = Math.sqrt(2 * WOB.g * L * (Math.cos(al - thm) - Math.cos(al)) / (1.33 * L * L)), j = (Math.random() * 2 - 1) * .2;
+      const dx0 = -rx / dd, dz0 = -rz / dd;
+      st.p.wob = {th: 0, om, c, e: .35 + Math.random() * .25, spin: (Math.random() * 2 - 1) * 1.2,
+        d: [dx0 * Math.cos(j) - dz0 * Math.sin(j), dx0 * Math.sin(j) + dz0 * Math.cos(j)]};
+    }
+    // a glancing blow: it is turned off along the line from the standing piece's middle, by how deep and how fast
+    // to the side, across its way, and a little slower for what it gave the other: never back, never stopped dead
+    if (window.__rqTrace) window.__rqWobN = (window.__rqWobN || 0) + 1;
+    k.hit.add(st.p); const kick2 = k.u * (.3 + .4 * (touch - dd) / touch), ex = rx / dd, ez = rz / dd, dot = ex * k.d[0] + ez * k.d[1];
+    let lx = ex - dot * k.d[0], lz = ez - dot * k.d[1], ll = Math.hypot(lx, lz);
+    if (ll < .2) {const sg = Math.random() < .5 ? -1 : 1; lx = k.d[1] * sg; lz = -k.d[0] * sg; ll = 1}
+    k.lv[0] += lx / ll * kick2; k.lv[1] += lz / ll * kick2; k.u *= .85;
+  }
+  if (k.t0 != null) {k.was = [k.x0 + k.d[0] * go + k.off[0], k.z0 + k.d[1] * go + k.off[1]]; k.hwas = hh}
+  p.obj.position.set(k.x0 + k.d[0] * go + k.off[0] + m.x - f.x, hh + m.y - f.y, k.z0 + k.d[1] * go + k.off[1] + m.z - f.z);
+  p.obj.quaternion.copy(KV.qt); p.obj.scale.setScalar(1);
+  return t;
+}
 function place(fig, p, dt, mode) {
   const ft = fig.querySelector('.ft')?.getBoundingClientRect(), tp = fig.querySelector('.tp')?.getBoundingClientRect();
   if (!ft || !tp) return;
@@ -1304,98 +1420,15 @@ function place(fig, p, dt, mode) {
   // the copy brushing its hidden self is what snapped it aside (Marcos, 21 Dec: "There's like a weird snap when a piece takes")
   if (mode === 'board' && !down && !fig.classList.contains('going') && h < .01 && op > .5) {
     standers.push({p, x, z});
-    const w = p.wob;
-    if (w) {
-      // never the same (Marcos, 21 Dec: "Physics wobble never the same"): it is a body rocking on the rim of its foot,
-      // its weight's centre at its own height and the rim at its own reach, so a tall narrow piece rocks slower and a
-      // squat one quicker; it lands back on its foot losing a part of its swing that differs each time, and the side
-      // it rocks to drifts round the rim a little, as a piece settling does
-      const rim = reachOf(p.k) * sc, L = Math.hypot(rim, w.c), al = Math.atan2(rim, w.c);
-      for (let n = Math.max(1, Math.ceil(dt / .004)), h2 = dt / n; n--;) {
-        w.om += -WOB.g * (rim * Math.cos(w.th) - w.c * Math.sin(w.th)) / (1.33 * L * L) * h2; w.th += w.om * h2;
-        if (w.th <= 0 && w.om < 0) {w.th = 0; w.om = -w.om * w.e; w.e = Math.max(.15, w.e - .05); if (w.om < .25) {w.om = 0; w.rest = true}}
-        if (w.th > al * .7) {w.th = al * .7; w.om = Math.min(0, w.om)}
-        const turn = w.spin * h2; w.d = [w.d[0] * Math.cos(turn) - w.d[1] * Math.sin(turn), w.d[0] * Math.sin(turn) + w.d[1] * Math.cos(turn)];
-      }
-      if (w.rest) p.wob = null;
-      wob = w.th;
-      KV.qt.setFromAxisAngle(KV.ax.set(w.d[1], 0, -w.d[0]), wob); p.obj.quaternion.premultiply(KV.qt);
-      // the turn is about the rim on the far side, so the foot lifts off the wood on the near side and the rim stays put
-      const pv = KV.m.set(w.d[0] * rim, 0, w.d[1] * rim), q = KV.f.copy(pv).negate().applyQuaternion(KV.qt).add(pv);
-      p.obj.position.add(q);
-      if (window.__rqTrace) (window.__rqWob ??= []).push([p.key, +(wob * 180 / Math.PI).toFixed(1)]);
-    }
+    wob = rocked(p, sc, dt);
   } else p.wob = null;
   // a piece on its way to take (sliding, or in the hand): where it is and how fast it goes, for the one it takes (above)
   if (fig.classList.contains('going') || mode === 'hand') {
-    const o = p.obj.position, v = p.goAt && dt > 0 ? [(o.x - p.goAt[0]) / dt, (o.z - p.goAt[1]) / dt] : [0, 0];
-    p.goAt = [o.x, o.z]; goers.push({p, x: o.x, z: o.z, h: o.y, v, t: performance.now() / 1000}); frameDt = dt || frameDt;
+    const o = p.obj.position, gt = performance.now() / 1000, gd = p.goAt ? gt - p.goAt[2] : 0, v = gd > 0 ? [(o.x - p.goAt[0]) / gd, (o.z - p.goAt[1]) / gd] : [0, 0];
+    p.goAt = [o.x, o.z, gt]; goers.push({p, x: o.x, z: o.z, h: o.y, v, t: performance.now() / 1000}); frameDt = dt || frameDt;
   } else p.goAt = null;
   let kt = -1;
-  if (p.kick) {
-    // two pieces never pass into each other (Marcos, 21 Dec: "When one piece takes the other this one cannot overlay the
-    // 3d boundary, both pieces have volume and surface"), and nothing snaps (Marcos, 21 Dec: "The snap is in the
-    // attacking and defending pieces"): the taken piece stands until the taker's body touches its own, and from that
-    // touch it is pushed, carried ahead of the taker at the taker's own speed, never struck off faster nor shoved aside.
-    // As the taker eases to its stop the taken piece keeps the speed it was carried at and goes on alone. It goes out the way the taker came, a little to one side or the other
-    // each time (Marcos, 21 Dec: "oppose from the direction of the upcoming piece"). A taker sliding in (game.js eat) is
-    // placed this frame before it; one coming down from the hand (commit), last frame
-    const k = p.kick, now2 = performance.now() / 1000;
-    // up off the wood it keeps the speed it was carried at, as anything in the air does: never slowed, never sped up
-    // on the same clock as its arc, so a slow frame never leaves the two apart
-    const kdt = Math.max(0, now2 - (k.last ?? now2)); k.last = now2;
-    if (k.t0 != null) k.s += k.u * Math.max(0, Math.min(kdt, KICK.T - (now2 - kdt - k.t0)));
-    for (const g of [...goers, ...goersWere.filter(g => g.p.hand)]) {
-      if (g.h > heightOf(p.k) * .92) continue;
-      const touch = reachOf(p.k) + reachOf(g.p.k) * g.p.obj.scale.x, along = (g.x - k.x0) * k.d[0] + (g.z - k.z0) * k.d[1];
-      const side = Math.abs((g.x - k.x0) * k.d[1] - (g.z - k.z0) * k.d[0]);
-      if (side > touch || along + touch <= k.s) continue;
-      k.s = along + touch; k.u = Math.max(k.u, g.v[0] * k.d[0] + g.v[1] * k.d[1]); if (k.t0 == null) k.t0 = now2;
-    }
-    const t = kt = k.t0 == null ? 0 : Math.max(0, Math.min(KICK.T, now2 - k.t0)), go = k.s;
-    k.off ??= [0, 0]; k.lv ??= [0, 0]; k.hit ??= new Set();
-    // a brush sends it off to the side on a velocity of its own, given once and dying away, never a shove in a frame
-    k.off[0] += k.lv[0] * kdt; k.off[1] += k.lv[1] * kdt; const fadeLv = Math.exp(-kdt / .25); k.lv[0] *= fadeLv; k.lv[1] *= fadeLv;
-    const hh = Math.max(0, KICK.up * t - KICK.g / 2 * t * t), c = KV.c.fromArray(shapeOf(p.k).com || [0, shapeOf(p.k).h / 2, 0]);
-    KV.qy.setFromAxisAngle(KV.y, yaw); KV.qt.setFromAxisAngle(KV.ax.set(k.d[1], 0, -k.d[0]), k.spin * t / KICK.T).multiply(KV.qy);
-    // turned about its middle, not its foot: the foot goes where the middle's arc puts it
-    const m = KV.m.copy(c).applyQuaternion(KV.qy), f = KV.f.copy(c).applyQuaternion(KV.qt);
-    // a piece standing in its way is brushed, never gone through: the thrown one slides off it, and it rocks (above)
-    // by how deep the brush was; a thrown piece already up over its head flies on over it
-    if (k.t0 != null) for (const st of standers) {
-      if (Math.min(hh, k.hwas ?? 0) > heightOf(st.p.k) * st.p.obj.scale.x * .55 || k.hit.has(st.p)) continue;
-      const touch = reachOf(p.k) * 1.05 + reachOf(st.p.k) * st.p.obj.scale.x, bx = k.x0 + k.d[0] * go + k.off[0], bz = k.z0 + k.d[1] * go + k.off[1];
-      // swept, not sampled: the nearest the thrown piece came to it since the last frame, so a long frame (a phone
-      // stalling, a slow GPU) never carries it through a piece it should have brushed
-      const [px0, pz0] = k.was || [k.x0, k.z0], sx = bx - px0, sz = bz - pz0, sl = sx * sx + sz * sz;
-      const u = sl > 1e-9 ? Math.max(0, Math.min(1, ((st.x - px0) * sx + (st.z - pz0) * sz) / sl)) : 1;
-      const rx = px0 + sx * u - st.x, rz = pz0 + sz * u - st.z, dd = Math.hypot(rx, rz);
-      if (dd >= touch || dd < 1e-4) continue;
-      // how hard: how deep the brush and how fast the thrown piece goes, to a tilt it would reach, a little more or less
-      // each time, and never past the most its foot can take back; from it, the swing it is given, by its own weight
-      const was = st.p.wob;
-      if (!was || was.th < .01 && was.om <= 0) {
-        const sc2 = st.p.obj.scale.x, sh = shapeOf(st.p.k), c = ((sh.com ? sh.com[1] : sh.h / 2) - (sh.y0 || 0)) * sc2;
-        const rim = reachOf(st.p.k) * sc2, L = Math.hypot(rim, c), al = Math.atan2(rim, c);
-        const deep = (touch - dd) / touch, fast = Math.min(1.4, Math.max(.6, k.u / k.V * .8));
-        const thm = Math.min(al * .4, al * (WOB.min + WOB.k * deep) * fast * (.75 + Math.random() * .5));
-        const om = Math.sqrt(2 * WOB.g * L * (Math.cos(al - thm) - Math.cos(al)) / (1.33 * L * L)), j = (Math.random() * 2 - 1) * .2;
-        const dx0 = -rx / dd, dz0 = -rz / dd;
-        st.p.wob = {th: 0, om, c, e: .35 + Math.random() * .25, spin: (Math.random() * 2 - 1) * 1.2,
-          d: [dx0 * Math.cos(j) - dz0 * Math.sin(j), dx0 * Math.sin(j) + dz0 * Math.cos(j)]};
-      }
-      // a glancing blow: it is turned off along the line from the standing piece's middle, by how deep and how fast
-      // to the side, across its way, and a little slower for what it gave the other: never back, never stopped dead
-      if (window.__rqTrace) window.__rqWobN = (window.__rqWobN || 0) + 1;
-      k.hit.add(st.p); const kick2 = k.u * (.3 + .4 * (touch - dd) / touch), ex = rx / dd, ez = rz / dd, dot = ex * k.d[0] + ez * k.d[1];
-      let lx = ex - dot * k.d[0], lz = ez - dot * k.d[1], ll = Math.hypot(lx, lz);
-      if (ll < .2) {const sg = Math.random() < .5 ? -1 : 1; lx = k.d[1] * sg; lz = -k.d[0] * sg; ll = 1}
-      k.lv[0] += lx / ll * kick2; k.lv[1] += lz / ll * kick2; k.u *= .85;
-    }
-    if (k.t0 != null) {k.was = [k.x0 + k.d[0] * go + k.off[0], k.z0 + k.d[1] * go + k.off[1]]; k.hwas = hh}
-    p.obj.position.set(k.x0 + k.d[0] * go + k.off[0] + m.x - f.x, hh + m.y - f.y, k.z0 + k.d[1] * go + k.off[1] + m.z - f.z);
-    p.obj.quaternion.copy(KV.qt); p.obj.scale.setScalar(1);
-  }
+  if (p.kick) kt = thrown(p, yaw);
   if (down && !p.fall) {
     // where it goes down (game.js fallDir), and, drawn again lying there, where it came to rest
     const i = +cell.dataset.i, was = restAt.get(i);
@@ -1492,7 +1525,7 @@ function physRun(H, all, boxes, dt) {
   // what stands, this frame: the blocks as boxes, the pieces as their outlines
   W.boxes.length = P.fixed; W.statics.length = 0;
   for (const p of all) {
-    if (!p.obj.visible || p.hand || p.fall) continue;
+    if (!p.obj.visible || p.hand || p.fall || p.kick) continue;
     const at = p.obj.position;
     if (p.k === 'block') {const sh = shapeOf('block'), sc = p.obj.scale; W.boxes.push(box([at.x + sh.lo.x * sc.x, at.y + sh.lo.y * sc.y, at.z + sh.lo.z * sc.z], [at.x + sh.hi.x * sc.x, at.y + sh.hi.y * sc.y, at.z + sh.hi.z * sc.z]))}
     else if (p.royal) {
@@ -1568,9 +1601,61 @@ function fallShadow(p) {
   p.shadow.scale.set(.7 + len * .85, 1, .7 * (1 - .3 * k)); p.shadow.visible = p.obj.visible && p.obj.position.y < .6;
 }
 
+// ---- the wood, looked at (Marcos, 23 Dec: "sometimes the boards don't load up and we end up seeing just the pieces"). The
+// wood and the pieces are two canvases, so one can fail alone, and a phone does not always say so. Shortly after a board
+// comes up, when the app comes back from behind another, and every few seconds, three points on the squares are read off
+// the wood's canvas in the frame that drew it. Empty: first everything is put back in its place and drawn again, then
+// without the reflections, then on a new canvas (rebuild), and if even that shows nothing the page's own flat board takes
+// over. A canvas lost without a word is caught here too
+let rebuilding = null, rebuilds = 0, boardUp = false, lookAt = 0, blind = 0, lostAt = 0, checked = 0;
+const lookSoon = (ms = 300) => {const t = performance.now() + ms; if (!lookAt || t < lookAt) lookAt = t};
+function watch(now) {
+  if (!booted || rebuilding) return;
+  if (lookAt && performance.now() >= lookAt) dirty = Math.max(dirty, 1);
+  if (now - checked < 700) return; checked = now;
+  if (!isLost(rUnder) && !isLost(rOver)) lostAt = 0; else if (!lostAt) lostAt = now; else if (now - lostAt > 1200) {lostAt = 0; rebuild()}
+}
+const LOOK = q('look', 4000);   // ms from one look to the next
+const lp = new THREE.Vector3(), px = new Uint8Array(4);
+function seeWood(cam, pts) {
+  if (!lookAt || performance.now() < lookAt || !LIVE || rebuilding || isLost(rUnder) || rsEl?.classList.contains('flying') || duelEl?.classList.contains('flying')) return;   // never while a board flies in or out
+  lookAt = 0; const gl = rUnder.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; let n = 0, wood = 0;
+  for (const [x, z] of pts) {
+    lp.set(x * S, 0, z * S).project(cam); if (Math.abs(lp.x) > .98 || Math.abs(lp.y) > .98) continue;
+    gl.readPixels((lp.x + 1) / 2 * w | 0, (lp.y + 1) / 2 * h | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); n++; if (px[3] > 60) wood++;
+  }
+  if (window.__rqTrace) (window.__rqSeen ??= []).push(`${n}/${wood}`);
+  if (!n || wood) {blind = 0; lookSoon(LOOK); return}
+  blind++; console.warn('no wood', blind);
+  if (blind <= 2) {if (blind === 2) mirror = false; tidy(); lookSoon(200)} else if (blind === 3) rebuild(true); else flat();
+}
+for (const [t, on] of [[document, 'visibilitychange'], [window, 'pageshow']]) t.addEventListener(on, () => {if (!document.hidden) {dirty = Math.max(dirty, 8); lookSoon(400)}});
+// the last resort: the page's own pictures of the board and the pieces, as before the 3D board stood
+function flat() {
+  booted = false; if (lent) duelOff(); window.__rqLoad?.done?.();
+  document.documentElement.classList.remove('three', 'relit', 'relit-win', 'live', 'duel3d');
+}
 let booted = false, drawn = false, dDrawn = false;   // drawn: each board has been drawn for real (ahead, below)
 function tick(now) {
   requestAnimationFrame(tick);
+  try {step(now)} catch (e) {stumble(e)}
+}
+// a frame cut short: whatever it had put aside is put back and it is drawn again; failing three times running, the
+// reflections go, and the board stays
+let stumbles = 0;
+function stumble(e) {
+  if (stumbles++ < 3) console.warn('frame', e); if (stumbles === 3) mirror = false;
+  tidy();
+}
+function tidy() {
+  for (const g of [tray, dTray]) g?.traverse(o => {if (!o.isMesh) return; o.renderOrder = o.userData.ro ?? o.renderOrder; dressTray(o)});
+  for (const m of [...liveMats(), ...Object.values(mats)]) for (const x of [].concat(m)) if (x?.isMaterial) x.colorWrite = true;
+  for (const m of [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.block, mats.felt]) if (m) m.depthWrite = true;
+  for (const r of [rUnder, rOver]) try {r.setRenderTarget(null); r.autoClear = true} catch {}
+  scene.overrideMaterial = dScene.overrideMaterial = null; dirty = 6; lastSig = ''; dSig = '';
+}
+function step(now) {
+  watch(now);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (STUDIO) {if (booted && tray) studioTick(now, dt); return}
   if (booted && duelOn()) {lean(dt); duelTick(now, dt); return}
@@ -1632,7 +1717,7 @@ function tick(now) {
   const core = sig.slice(sig.indexOf(';') + 1);
   if (core === lastCore && dirty <= 0 && now - lastDraw < 32) return;
   if (sig !== lastSig) dirty = 2; lastSig = sig; lastCore = core; lastDraw = now; dirty--;
-  drawn = true; draw();
+  drawn = true; draw(); stumbles = 0; seeWood(camera, [[-.5, -.5], [.5, .5], [-1.5, .5]]);
 }
 let lastSig = '', lastCore = '', lastDraw = 0;
 // ---- the glare (Marcos, 17 Dec: "Still the glowing square doesn't feel like light"): a light reads as light by what it
@@ -1867,10 +1952,10 @@ function lend(on) {
   dirty = 8;
 }
 let lent = false, dSig = '';
-const sv = new THREE.Vector3();
+const sv = new THREE.Vector3(), at0 = k => performance.now() / 1000 >= k.wait;   // its taker never came (a pawn already on the square, picking what it becomes): it goes on its own
 function duelTick(now, dt) {
   if (!dTray) {dTray = tallTray(); dScene.add(dTray)}
-  if (!lent) {lent = true; dDrawn = true; lend(true); document.documentElement.classList.add('duel3d')}
+  if (!lent) {lookSoon(300); lent = true; dDrawn = true; lend(true); document.documentElement.classList.add('duel3d')}
   // the camera: the board's middle on the page's, its squares on the page's squares, seen from as high as the game says
   const sw = dShell.offsetWidth, shh = dShell.offsetHeight, cw = under.offsetWidth, ch = under.offsetHeight;
   if (!sw || !cw) return;
@@ -1888,7 +1973,7 @@ function duelTick(now, dt) {
   dScene.environmentIntensity = scene.environmentIntensity;
   let sig = `${el.toFixed(4)},${cw},${ch},${bx.toFixed(1)},${by.toFixed(1)},${Math.round(tilt.x * 160)},${Math.round(tilt.y * 160)};`;
   // the pieces, from where the game has laid them: each one's box in the page, its middle the middle of its square
-  const seen = new Set(), sinE2 = sc * sinE, ox = dMen.offsetLeft, oy = dMen.offsetTop;
+  const seen = new Set(), sinE2 = sc * sinE, ox = dMen.offsetLeft, oy = dMen.offsetTop, taken = []; goersWere = goers.splice(0); standers.length = 0;
   for (const el2 of dMen.children) {
     const letter = el2.dataset.p; if (!letter) continue;
     let p = dLive.get(el2); const was = p; if (p && p.letter !== letter) {dDrop(p); p = null}
@@ -1904,9 +1989,22 @@ function duelTick(now, dt) {
     // a lost piece on offer: lying on the table past the edge, where its box on the page looks to be; picked, it stands
     // up as it hops (--go, --hop) and spins off into its blur
     p.lost = el2.dataset.lie != null;
+    // taken, it is knocked off as on the puzzles' board (thrown), the way its taker came (tall.js knock: --kx, --kz, in
+    // squares): below, once every other piece has its place this frame (Marcos, 23 Dec: "after promotion the queen
+    // doesn't kick properly the promoted piece")
+    if (el2.classList.contains('kicked')) {
+      if (!p.kick) {
+        const kx = parseFloat(el2.style.getPropertyValue('--kx')) || 0, kz = parseFloat(el2.style.getPropertyValue('--kz')) || 0, D = Math.hypot(kx, kz) || 1;
+        const at = performance.now() / 1000, jit = (Math.random() * 2 - 1) * .3;
+        p.kick = {t0: null, at, wait: at + .5, x0: x, z0: z, jit, d: turnBy([kx / D, kz / D], jit), V: DF * .9 / KICK.T, s: 0, u: 0, spin: (200 + Math.random() * 80) * Math.PI / 180};
+        p.wob = null; p.obj.scale.setScalar(1);
+      }
+      const k = p.kick; if (k.t0 == null && at0(k)) {k.t0 = performance.now() / 1000; k.u = k.V * 1.3}
+      taken.push(p); continue;
+    }
     if (p.lost) {
       const op = +cs.opacity, L = lieOf(p.k, +el2.dataset.lie), go = parseFloat(fcs.getPropertyValue('--go')) || 0, up = parseFloat(fcs.getPropertyValue('--hop')) || 0;
-      const gz = (z * sinE - DT * Math.cos(el)) / Math.sin(el), drop = el2.classList.contains('chosen') ? 0 : (1 - op) * .3;
+      const gz = (z * sinE - DT * Math.cos(el)) / Math.sin(el), drop = 0;   // it has been lying there all along: it only comes into view
       lup.setFromAxisAngle(FWD, lean2); lq.setFromAxisAngle(UPV, L.yaw); lup.multiply(lq); lq.copy(L.quat).slerp(lup, go);
       p.obj.quaternion.setFromAxisAngle(UPV, spin * 2 * Math.PI).multiply(lq); p.obj.scale.setScalar(1);
       p.obj.position.set(x + L.at.x * (1 - go), -DT + L.at.y * (1 - go) + drop + up * PICK_HOP, gz + L.at.z * (1 - go));
@@ -1931,13 +2029,27 @@ function duelTick(now, dt) {
     if (!down) p.fall = null;
     if (!p.fall) {p.obj.position.set(x + jig, p.h + hop, z); p.obj.rotation.set(0, p.yaw + spin * 2 * Math.PI, rock + lean2); p.obj.scale.setScalar(scl)}
     if (down && !p.fall) {p.fall = fallFrom(el2, +el2.dataset.i); p.fall.now = el2.classList.contains('fallen')}
+    // moving, it may be the taker, and how fast it goes is what the one it takes is carried at; standing, it rocks if the
+    // one thrown brushes it
+    // (its speed on the clock its slide runs on, never the frame's clamped one: a stutter would launch what it takes)
+    const gt = performance.now() / 1000, gd = p.goAt ? gt - p.goAt[2] : 0, v = gd > 0 ? [(x - p.goAt[0]) / gd, (z - p.goAt[1]) / gd] : [0, 0]; p.goAt = [x, z, gt]; p.hand = held; let wob = 0;
+    if (!down && op > .5) {
+      if (held || Math.hypot(v[0], v[1]) > .02) {goers.push({p, x, z, h: p.h, v, t: now / 1000}); p.wob = null}
+      else if (p.h < .01 && spin === 0) {standers.push({p, x, z}); wob = rocked(p, scl, dt)}
+    }
     dFade(p, op * (1 - .4 * blur)); trail(p, blur, op, dScene); p.obj.visible = op > .02;   // in the blur it thins, its trail carrying the rest
     p.shadow.visible = op > .02;
     if (!p.fall) {
       p.shadow.position.set(x + jig, .003, z); p.shadow.rotation.y = 0;
       const bs = {p: .62, r: .7, b: .68, n: .7, q: .74, k: .74}[letter.toLowerCase()] || .7; p.shadow.scale.setScalar(bs * scl * Math.max(0, 1 - p.h / .3));
     }
-    sig += `${letter}${x.toFixed(3)},${z.toFixed(3)},${p.h.toFixed(3)},${spin.toFixed(2)},${rock.toFixed(3)},${op.toFixed(2)},${scl.toFixed(2)};`;
+    sig += `${letter}${x.toFixed(3)},${z.toFixed(3)},${p.h.toFixed(3)},${spin.toFixed(2)},${rock.toFixed(3)},${op.toFixed(2)},${scl.toFixed(2)},${wob.toFixed(4)};`;
+  }
+  for (const p of taken) {
+    const kt = thrown(p, p.yaw), op = kt < KICK.T * .3 ? 1 : Math.max(0, 1 - (kt - KICK.T * .3) / (KICK.T * .7)), o = p.obj.position;
+    if (window.__rqTrace) (window.__rqHit ??= []).push({t: now, kt, s: p.kick.s, u: p.kick.u, at: [o.x, o.y, o.z], op, near: Math.min(9, ...goers.map(g => Math.hypot(p.kick.x0 + p.kick.d[0] * p.kick.s - g.x, p.kick.z0 + p.kick.d[1] * p.kick.s - g.z) - reachOf(p.k) - reachOf(g.p.k)))});
+    dFade(p, op); p.obj.visible = op > .02; p.shadow.visible = op > .02; p.shadow.position.set(o.x, .003, o.z); p.shadow.rotation.y = 0;
+    p.shadow.scale.setScalar(Math.max(0, 1 - Math.max(0, o.y) / .3) * .7); sig += `K${kt.toFixed(3)},${p.kick.s.toFixed(3)};`;
   }
   for (const [e2, p] of dLive) if (!seen.has(e2)) {dDrop(p); dLive.delete(e2)}
   for (const p of physRun(DU, [...dLive.values()], () => trayBoxes(DF, DD, DRAIL, DRIM, DT), dt)) {
@@ -1947,7 +2059,7 @@ function duelTick(now, dt) {
   sig += duelMarks(dt);
   if (sig === dSig && dirty <= 0) return;
   if (sig !== dSig) dirty = 2; dSig = sig; dirty--;
-  duelDraw();
+  duelDraw(); stumbles = 0; seeWood(dCam, [[-.5, 0], [.5, -2], [-.5, 2]]);
 }
 // Red Chess's marks, in the wood as the puzzles' are (Marcos: "check that the lighting of squares, the red marks, that
 // everything works in 3D, don't do cheap 2d masks on top"): the square picked up lit, its moves' dots and rings, and the
@@ -2080,7 +2192,7 @@ track('pieces', ready).then(async () => {
   if (!LIVE) setTimeout(() => {for (const k of TRAYS.slice(FIRST)) relitOf(`${theme()}-${k}`, false)}, 4000);
   // the page's own pictures step aside once the board stands in 3D, drawn once already
   await frame(); await frame(); document.documentElement.classList.add('three'); await frame();
-}).catch(e => console.error('3D board did not load', e))
+}).catch(e => {console.error('3D board did not load', e); flat()})
   .finally(() => document.dispatchEvent(new CustomEvent('rq-ready')));
 requestAnimationFrame(tick);
 
@@ -2090,19 +2202,21 @@ requestAnimationFrame(tick);
 // one and the board is built again on it behind the loading screen, its bar filling as the room, the woods and the
 // programs go up (Marcos: "Remember to take advantage of the loading screen loading bar for this things")
 const isLost = r => {try {return r.getContext().isContextLost()} catch {return true}};
-let rebuilding = null;
 function watchLoss(c) {
   c.addEventListener('webglcontextlost', () => setTimeout(() => {if (isLost(rUnder) || isLost(rOver)) rebuild()}, 1200));
-  c.addEventListener('webglcontextrestored', () => {dirty = 8; lastSig = ''; dSig = ''});
+  // handed back, it is empty: the programs and the woods go up again by themselves, but not the room's light, which was
+  // made on the canvas itself (the wood came back darker)
+  c.addEventListener('webglcontextrestored', () => {if (rebuilding) return; for (const k of Object.keys(envs)) delete envs[k]; rebuilt = true; roomEnv(); tidy(); dirty = 8; lookSoon(500)});
 }
 watchLoss(under); watchLoss(over);
-function rebuild() {
+function rebuild(wood = false) {   // wood: the wood's canvas replaced though it says it is well (look)
   return rebuilding ??= (async () => {
     const bar = window.__rqLoad; bar?.show(); bar?.progress(.04); await frame();
     for (const k of ['under', 'over']) {
-      const r = k === 'under' ? rUnder : rOver; if (!isLost(r)) continue;
+      const r = k === 'under' ? rUnder : rOver; if (!isLost(r) && !(wood && k === 'under')) continue;
       const old = r.domElement, c = old.cloneNode(false); old.replaceWith(c);
-      try {r.dispose()} catch {}
+      for (const v of Object.values(home)) if (v[1] === old) v[1] = c;   // or, home again, the wood would go in after the pieces, over them
+      try {if (!isLost(r)) r.forceContextLoss(); r.dispose()} catch {}
       const nr = renderer(c); watchLoss(c); if (c.offsetWidth) nr.setSize(c.offsetWidth, c.offsetHeight, false);
       if (k === 'under') {rUnder = nr; under = c} else {rOver = nr; over = c}
     }
@@ -2119,9 +2233,11 @@ function rebuild() {
     // the programs, the puzzles' and Red Chess's, made now and not on the first frame that needs them
     warm(); bar?.progress(.85); await frame();
     try {for (const r of [rUnder, rOver]) {dScene.environment = r.env; r.compile(dScene, dCam)}} catch (e) {console.warn('rebuild', e)}
-    dirty = 8; lastSig = ''; dSig = ''; sig = '';
-    await frame(); await frame(); bar?.done(); rebuilding = null;
-  })();
+    tidy(); dirty = 8; sig = ''; await frame(); await frame(); bar?.done(); rebuilding = null; rebuilds = 0; lookSoon(600);
+  })().catch(e => {
+    // a phone short of memory may refuse the new canvas too: again in a moment, and after three the flat board
+    console.warn('rebuild', e); rebuilding = null; if (++rebuilds < 3) setTimeout(rebuild, 1500); else flat();
+  });
 }
 window.__rqRebuild = rebuild; window.__rqBU = BU;   // for the bench
 

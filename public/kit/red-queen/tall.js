@@ -146,7 +146,7 @@ function commit(m, picked = false) {
   if (!lz) {movedT = performance.now(); rec.move({ply: S.ply, side: mover, piece, from: sq(m.from), to: sq(m.to), took: S.took || undefined, promo: m.promo || undefined,
     kinged: S.kinged.length ? S.kinged.map(sq) : undefined, think: Math.round(movedT - handT), clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}, board: S.b})}
   if (lz) cells[m.to].classList.remove('watcher');
-  if (took) {const v = els.get(took); els.delete(took); v.classList.add('eaten'); setTimeout(() => v.remove(), 420); snd.kick?.(.05)}
+  if (took) {const v = els.get(took); els.delete(took); knock(v, m.from, m.to); snd.kick?.(.05)}
   ids[m.to] = ids[m.from]; ids[m.from] = 0;
   el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); place(el, m.to);
   sel = -1; moved = true; marks(); snd.down(mover === 'b'); haptic(8);
@@ -154,11 +154,31 @@ function commit(m, picked = false) {
   // last pawn as a king; each as the red queen comes in the puzzles, a spin into a blur and out of it
   if (m.promo) crown(el, m.promo, picked ? 0 : 360);
   for (const i of S.kinged) crown(els.get(ids[i]), S.b[i], 360);
-  if (lz) {if (!lz.black) lessonAfter(m); paintClocks(true); return}
+  if (lz) {if (!lz.black) lessonAfter(m, picked); paintClocks(true); return}
   clearTimeout(nudgeT); nudgeT = setTimeout(() => nudge(true), 2000);   // moved, and the clock not tapped: it flashes
   paintClocks(true);
   const r = result(S); if (r) setTimeout(() => end(r), m.promo || S.kinged.length ? 1500 : 420);
   else if (started) turnTo(mover === 'w' ? 'b' : 'w', true);
+}
+// a taken piece is knocked off the way its taker came, tumbling out past the rail and brushing what stands in its way, as
+// on the puzzles' board (scene3d thrown); with no 3D board, or no motion wanted, it fades where it stands. The taker
+// slides at one even ease while it does (.taker), so the two meet and part without a jerk
+function knock(v, from, to) {
+  const flies = !reduce.matches && document.documentElement.classList.contains('duel3d');
+  if (!flies) {v.classList.add('eaten'); setTimeout(() => v.remove(), 420); return}
+  v.style.setProperty('--kx', to % W - from % W); v.style.setProperty('--kz', ((to / W) | 0) - ((from / W) | 0)); v.classList.add('kicked');
+  setTimeout(() => v.remove(), 1400);
+  const el = els.get(ids[from]); if (el) {el.classList.add('taker'); setTimeout(() => el.classList.remove('taker'), 420)}
+}
+// the side that lost lays its pieces down one after another, each its own way, as the puzzles' do (game.js layDown)
+function layDown(side) {
+  let t = 0;
+  [...S.b].forEach((q, i) => {
+    if (q === '.' || !(side === 'w' ? white(q) : black(q))) return;
+    const el = els.get(ids[i]), S0 = S; if (!el) return;
+    mateT.push(setTimeout(() => {if (S !== S0 || !el.isConnected) return; el.style.setProperty('--fall', fallDir(i) + 'deg'); el.classList.add(reduce.matches ? 'fallen' : 'resign')}, t));
+    t += reduce.matches ? 0 : 110;
+  });
 }
 function crown(el, p, delay = 0) {
   if (!el) return;
@@ -181,7 +201,7 @@ function crown(el, p, delay = 0) {
 // picked stands up as it hops and spins into a blur, gone at its height, as the pawn spins into it ----------
 // The board goes down to near the middle of the screen, and they lie in the middle of the room it leaves (Marcos, 23
 // Dec: "Make more room, board should go down nearly at the middle")
-const LOST_GAP = 1.24, EDGE_AT = .45;   // squares, one piece to the next; the board's edge, of the screen from the far end
+const LOST_GAP = 1.24, EDGE_AT = .48;   // squares, one piece to the next; the board's edge, of the screen from the far end
 function layLost(ms) {
   if (!promo || promo.ms !== ms) return;   // left, or out of time, in between
   dropLost();
@@ -196,13 +216,30 @@ function layLost(ms) {
     el.type = 'button'; el.className = 'dp d-pick'; el.setAttribute('aria-label', t(NAME[p.toUpperCase()]));
     el.innerHTML = '<span class="shade"><img alt="" draggable="false"></span><span class="figure"><img alt="" draggable="false"></span>';
     pic(el, p); el.style.setProperty('--c', (W - 1) / 2 + off * LOST_GAP); el.style.setProperty('--r', w ? -at - .5 : H + at - .5);
-    el.style.setProperty('--pd', 180 + k * 80 + 'ms');
     el.dataset.lie = (w ? -90 : 90) + (k % 2 ? 1 : -1) * (42 + k * 3);   // heads away from the player, fallen this way and that
     men.append(el); return el;
   });
-  duel.dataset.mover = mover; void men.offsetWidth; duel.classList.add('promo'); haptic(8); snd.key('open');
+  duel.dataset.mover = mover; void men.offsetWidth; duel.classList.add('promo'); haptic(8); snd.key('open'); showLost(top + .3 * row, Math.min(1.2 * row, to - top - at * row - .35 * row), w);
 }
-const dropLost = () => {for (const x of men.querySelectorAll('.d-pick')) x.remove(); duel.classList.remove('promo')};
+// how much of each lost piece shows, by where the slide has it: nothing until it comes out from under what stands over the
+// board (the clock, a lesson's card), whole about a square further on, before it stops; going back, the same the other way
+let lostRun = 0;
+function showLost(top, room, w) {
+  const id = ++lostRun, step = () => {
+    const all = [...men.querySelectorAll('.d-pick')]; if (id !== lostRun || !all.length) return;
+    const d = duel.getBoundingClientRect();
+    for (const el of all) {
+      const r = el.getBoundingClientRect(), y = (r.top + r.bottom) / 2, u = Math.max(0, Math.min(1, ((w ? y - d.top : d.bottom - y) - top) / room));
+      el.style.opacity = u * u * (3 - 2 * u);
+    }
+    requestAnimationFrame(step);
+  };
+  step();
+}
+const dropLost = () => {lostRun++; for (const x of men.querySelectorAll('.d-pick')) x.remove(); duel.classList.remove('promo')};
+// the board going back up takes them along, out of view, and then they are gone
+const SLIDE = 1250;
+function closeLost() {const id = lostRun; duel.classList.remove('promo'); setTimeout(() => {if (id === lostRun) dropLost()}, reduce.matches ? 0 : SLIDE)}
 men.addEventListener('click', e => {
   const k = e.target.closest('.d-pick'); if (!k || !promo?.lost || promo.picked || paused || asking || over) return;
   const me = promo, m = me.ms.find(x => x.promo === k.dataset.p); me.picked = true;
@@ -211,7 +248,7 @@ men.addEventListener('click', e => {
   // it is at its height and going when the pawn starts its own spin, so one runs into the other
   setTimeout(() => {if (promo !== me) return; promo = null; commit(m, true)}, reduce.matches ? 0 : 430);
   // the board goes back once she is in place, coming down out of the spin
-  setTimeout(() => {if (!promo) {dropLost(); snd.key('close')}}, reduce.matches ? 200 : 1400);
+  setTimeout(() => {if (!promo) {closeLost(); snd.key('close')}}, reduce.matches ? 200 : 1400);
 });
 
 // ---------- the clocks ----------
@@ -224,8 +261,8 @@ function paintClocks(all = false) {
   // in a lesson the clock is no clock: its face says whose move it is, and once the lesson is learnt it is the key on
   if (lz) {
     const dt = bars.w.querySelector('.d-t');
-    dt.textContent = lz.done ? (lz.last ? tt('Puzzle 001', 'Problema 001') : t('Next')) : mover === 'w' ? t('White to move') : t('Black to move');
-    dt.classList.add('words'); bars.w.classList.toggle('on', lz.done); bars.w.classList.remove('low'); duel.classList.remove('idle'); return;
+    dt.textContent = lz.failed ? t('Retry') : lz.done ? (lz.last ? tt('Puzzle 001', 'Problema 001') : t('Next')) : mover === 'w' ? t('White to move') : t('Black to move');
+    dt.classList.add('words'); bars.w.classList.toggle('on', lz.done || lz.failed); bars.w.classList.toggle('fail', lz.failed); bars.w.classList.remove('low'); duel.classList.remove('idle'); return;
   }
   const key = [Math.ceil(clocks.w / 100), Math.ceil(clocks.b / 100), mover, moved, paused, started, ready, over].join();
   if (!all && key === shownT) return; shownT = key;
@@ -291,6 +328,7 @@ for (const [side, bar] of Object.entries(bars)) {
   clock.addEventListener('click', e => {
     if (lz) {
       if (side !== 'w' || busy) return;
+      if (lz.failed) {haptic(12); snd.key('open'); lessonStart(lz.n, true); return}
       if (lz.done) {haptic(12); snd.key('open'); lessonNext(); return}
       clock.classList.remove('nope'); void clock.offsetWidth; clock.classList.add('nope'); haptic([8, 60, 8]); return;
     }
@@ -617,7 +655,7 @@ async function leave() {
   if (was) {lz = null; duel.classList.remove('lesson'); bars.w.classList.remove('on'); if (was.toFirst) document.dispatchEvent(new CustomEvent('rq-first'))}
 }
 // for the bench: read the game, or lay a position to try (a promotion, an ending)
-window.__rqDuel = {get S() {return S}, get lesson() {return lz && {key: lz.d.key, k: lz.k, done: lz.done}}, get busy() {return busy}, get mover() {return mover}, get view() {return view}, tip: 0,
+window.__rqDuel = {get S() {return S}, get lesson() {return lz && {key: lz.d.key, k: lz.k, done: lz.done, failed: lz.failed}}, get busy() {return busy}, get mover() {return mover}, get view() {return view}, tip: 0,
   set(b, eaten = {w: '', b: ''}, side = 'w') {S = {...initial(), b, eaten, side, seen: {}}; mover = side; moved = false; sel = -1; clearTimeout(nudgeT); for (const x of Object.values(bars)) x.classList.remove('nudge'); ids.fill(0); els.clear(); men.textContent = ''; [...b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)}); marks()}};
 
 // ---------- How to Red Queen's last lessons, on this tray (duel-lessons.js; Marcos, 20 Dec: "8 in all including red
@@ -639,7 +677,7 @@ function sayIt(text, no = false) {
 function say() {
   if (!lz) return; clearTimeout(lz.noT);
   const w = lz.d.won, end = lz.last ? setEnd() : {en: 'On to the next lesson.', es: 'A la siguiente lección.'};
-  const s = lz.done ? {en: w.en + ' ' + end.en, es: w.es + ' ' + end.es} : frame().say;
+  const s = lz.done ? {en: w.en + ' ' + end.en, es: w.es + ' ' + end.es} : lz.failed ? frame().lost.say : frame().say;
   sayIt(tt(s.en, s.es));
   labelEl.textContent = `${t('Lesson')} ${lz.num} · ${t(lz.d.name)}`; countEl.textContent = `${lz.num} / ${lz.of}`;
 }
@@ -651,26 +689,28 @@ function refuse(no, from) {
 // wanted its square is marked instead
 let beckonT = 0;
 function beckon() {
-  clearTimeout(beckonT); const me = lz, k = lz.k, i = frame().take ?? -1;
+  // (`again`: only once the lesson has gone wrong, so the first time the choice is the player's)
+  clearTimeout(beckonT); const me = lz, k = lz.k, f0 = frame(), i = f0.take ?? (lz.again ? f0.again : -1) ?? -1;
   if (reduce.matches) {cells.forEach((c, j) => c.classList.toggle('watcher', j === i)); return}
   if (i < 0) return;
   const go = () => {
-    if (lz !== me || lz.k !== k || lz.done || duel.hidden) return;
+    if (lz !== me || lz.k !== k || lz.done || lz.failed || duel.hidden) return;
     const el = els.get(ids[i]); if (el && !busy && !moved && black(S.b[i]) && duel.classList.contains('live')) rock(el, 0, 1.15);
     beckonT = setTimeout(go, 2000);
   };
   beckonT = setTimeout(go, 1000);
 }
 function advance(ctx = {selected: -1}) {
-  if (!lz || lz.done) return;
+  if (!lz || lz.done || lz.failed) return;
   while (lz.k < lz.d.frames.length - 1 && frame().want?.(S, ctx)) {lz.k++; lz.used = 0; beckon()}
   say();
 }
 function lessonStart(n, anew = false) {
   const d = duels[n]; tile = document.querySelector(`#box .tile[data-dl="${n}"]`) || tile;
   if (rec.on()) rec.end({left: 'lesson'});
-  lz = {n, d, k: 0, used: 0, done: false, num: tile.dataset.n || String(n + 1).padStart(2, '0'), of: tile.dataset.of || '', last: n === duels.length - 1};
+  lz = {n, d, k: 0, used: 0, done: false, failed: false, again: !!(anew && lz?.failed && lz.n === n), num: tile.dataset.n || String(n + 1).padStart(2, '0'), of: tile.dataset.of || '', last: n === duels.length - 1};
   S = {...initial(), b: d.start, eaten: {...d.eaten}, side: 'w', seen: {}};
+  for (const x of mateT) clearTimeout(x); mateT = [];
   const old = [...els.values()];
   ids.fill(0); els.clear(); dropLost();
   if (anew) {for (const el of old) {el.classList.add('eaten'); setTimeout(() => el.remove(), 420)}} else men.textContent = '';
@@ -683,7 +723,7 @@ function lessonStart(n, anew = false) {
 }
 // after white's move: the lesson learnt, or black's scripted answer (the board turned to it in the first lesson), then
 // the frames move on
-function lessonAfter(m) {
+function lessonAfter(m, picked = false) {
   busy = true; clearTimeout(nudgeT);
   const me = lz;
   setTimeout(() => {
@@ -699,12 +739,22 @@ function lessonAfter(m) {
       moved = false; lz.black = true; commit(legal(S, a.m.from).find(x => x.to === a.m.to)); lz.black = false;
       setTimeout(() => {
         if (lz !== me) return;
+        if (frame().lost?.when(S)) {missed(); return}
         const back = () => {if (lz !== me) return; mover = 'w'; moved = false; busy = false; advance(); paintClocks(true)};
         if (turn) {turnTo('w'); setTimeout(back, 1000)} else back();
       }, S.kinged.length ? 1500 : 560);
     };
-    if (turn) {turnTo('b'); setTimeout(black, 1050)} else black();
+    if (turn) {turnTo('b'); setTimeout(black, 1050)} else setTimeout(black, picked && !reduce.matches ? SLIDE : 0);   // the board back in its place first
   }, m.promo || S.kinged.length ? 1500 : 460);
+}
+// the lesson gone wrong: it stops there, the card says why, and the key is a red Retry (as under the small boards, never
+// put back on a timer)
+function missed() {
+  lz.failed = true; clearTimeout(beckonT); over = {lesson: true}; busy = false; sel = -1; mover = 'w'; marks();
+  // and white's pieces go down, once the one taken has landed (Marcos, 23 Dec: "the pieces should fall after this, this
+  // is failed")
+  mateT.push(setTimeout(() => {if (lz?.failed) {snd.resign?.(); layDown('w')}}, reduce.matches ? 0 : 420));
+  haptic([8, 60, 8]); snd.key('nope'); say(); paintClocks(true);
 }
 function learnt() {
   lz.done = true; clearTimeout(beckonT); over = {lesson: true}; busy = false; sel = -1; marks();
