@@ -999,9 +999,10 @@ const blurInto = (r, from, to, k) => {
 // r the renderer, sc the scene, cam the eye; tray: the board's group (its squares are the lower mirror's own wood, its
 // frame stands over that mirror); hide: what never shows in the coat (the pieces' contact shadows); show: the pieces'
 // materials, written while the mirror is drawn
+let mirror = true;   // off once it has failed for good: the board without its reflections, never no board
 function reflect(r, sc, cam, tray, hide, show) {
   BU.reflOn.value = 0; BU.rL0.value = BU.rL1.value = BU.rL2.value = BU.rLH.value = null;   // never sampled while drawn into
-  if (!REFL || !tray) return;
+  if (!REFL || !mirror || !tray) return;
   r.getDrawingBufferSize(rSize);
   const dv = REFL >= 2 ? 2 : 3, w = Math.max(1, Math.round(rSize.x / dv)), h = Math.max(1, Math.round(rSize.y / dv)), W = 2 * w + GAP;
   if (rC0.width !== W || rC0.height !== h) {
@@ -1014,6 +1015,11 @@ function reflect(r, sc, cam, tray, hide, show) {
   const wood = []; tray.traverse(o => {if (o.isMesh) wood.push([o, o.visible])});
   for (const m of show) {m.colorWrite = true; m.depthWrite = true}
   const au = r.shadowMap.autoUpdate, clear = new THREE.Color(), ca = r.getClearAlpha(), ov = sc.overrideMaterial; r.getClearColor(clear);
+  // the wood is hidden for the pass and must come back whatever happens in it: one frame cut short here left it hidden for
+  // good, and the pieces stood on bare paper (Marcos, 23 Dec: "sometimes the boards don't load up and we end up seeing
+  // just the pieces")
+  let whole = false;
+  try {
   r.shadowMap.autoUpdate = false; r.setClearColor(0, 0);
   for (const rt of [rC0, rH0]) {r.setRenderTarget(rt); r.clear()}
   // the squares' plane (left), then the rim's (right)
@@ -1027,12 +1033,18 @@ function reflect(r, sc, cam, tray, hide, show) {
   });
   sc.overrideMaterial = ov;
   for (const rt of [rC0, rH0]) {rt.viewport.set(0, 0, W, h); rt.scissor.set(0, 0, W, h); rt.scissorTest = false}
-  for (const [o, vis] of wood) o.visible = vis;
-  hide.forEach((o, i) => o.visible = was[i]);
   // blurred: a half-size level, a quarter-size one blurred twice; the height only wide
   blurInto(r, rC0, rC1, 1.2); blurInto(r, rC1, rC2, 1.4); blurInto(r, rC2, rC2, 2.2);
   blurInto(r, rH0, rH2, 1.6); blurInto(r, rH2, rH2, 2.2);
-  r.setRenderTarget(null); r.setClearColor(clear, ca); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = true;
+  whole = true;
+  } finally {
+    sc.overrideMaterial = ov;
+    for (const rt of [rC0, rH0]) {rt.viewport.set(0, 0, W, h); rt.scissor.set(0, 0, W, h); rt.scissorTest = false}
+    for (const [o, vis] of wood) o.visible = vis;
+    hide.forEach((o, i) => o.visible = was[i]);
+    r.setRenderTarget(null); r.setClearColor(clear, ca); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = true;
+  }
+  if (!whole) return;
   BU.rL0.value = rC0.texture; BU.rL1.value = rC1.texture; BU.rL2.value = rC2.texture; BU.rLH.value = rH2.texture; BU.reflOn.value = 1;
 }
 
@@ -1156,7 +1168,8 @@ let scale = 1, origin = [0, 0];
 let tip = 0; const pivot = new THREE.Vector3(), turn = new THREE.Quaternion(), AX = new THREE.Vector3(1, 0, 0);
 function frameCamera(now) {
   const b = board.getBoundingClientRect(), c = under.getBoundingClientRect();
-  if (!b.width || !c.width) return false;
+  if (!b.width || !c.width) {boardUp = false; return false}
+  if (!boardUp) {boardUp = true; dirty = Math.max(dirty, 4); lookSoon(300)}
   scale = b.width / FIELD; origin = [b.left + b.width / 2, b.top + b.height / 2];
   const cx = c.left + c.width / 2, cy = c.top + c.height / 2, tx = (cx - origin[0]) / scale, tz = (cy - origin[1]) / (scale * sinE);
   Object.assign(playCam, {left: -c.width / 2 / scale, right: c.width / 2 / scale, top: c.height / 2 / scale, bottom: -c.height / 2 / scale});
@@ -1588,9 +1601,61 @@ function fallShadow(p) {
   p.shadow.scale.set(.7 + len * .85, 1, .7 * (1 - .3 * k)); p.shadow.visible = p.obj.visible && p.obj.position.y < .6;
 }
 
+// ---- the wood, looked at (Marcos, 23 Dec: "sometimes the boards don't load up and we end up seeing just the pieces"). The
+// wood and the pieces are two canvases, so one can fail alone, and a phone does not always say so. Shortly after a board
+// comes up, when the app comes back from behind another, and every few seconds, three points on the squares are read off
+// the wood's canvas in the frame that drew it. Empty: first everything is put back in its place and drawn again, then
+// without the reflections, then on a new canvas (rebuild), and if even that shows nothing the page's own flat board takes
+// over. A canvas lost without a word is caught here too
+let rebuilding = null, rebuilds = 0, boardUp = false, lookAt = 0, blind = 0, lostAt = 0, checked = 0;
+const lookSoon = (ms = 300) => {const t = performance.now() + ms; if (!lookAt || t < lookAt) lookAt = t};
+function watch(now) {
+  if (!booted || rebuilding) return;
+  if (lookAt && performance.now() >= lookAt) dirty = Math.max(dirty, 1);
+  if (now - checked < 700) return; checked = now;
+  if (!isLost(rUnder) && !isLost(rOver)) lostAt = 0; else if (!lostAt) lostAt = now; else if (now - lostAt > 1200) {lostAt = 0; rebuild()}
+}
+const LOOK = q('look', 4000);   // ms from one look to the next
+const lp = new THREE.Vector3(), px = new Uint8Array(4);
+function seeWood(cam, pts) {
+  if (!lookAt || performance.now() < lookAt || !LIVE || rebuilding || isLost(rUnder) || rsEl?.classList.contains('flying') || duelEl?.classList.contains('flying')) return;   // never while a board flies in or out
+  lookAt = 0; const gl = rUnder.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; let n = 0, wood = 0;
+  for (const [x, z] of pts) {
+    lp.set(x * S, 0, z * S).project(cam); if (Math.abs(lp.x) > .98 || Math.abs(lp.y) > .98) continue;
+    gl.readPixels((lp.x + 1) / 2 * w | 0, (lp.y + 1) / 2 * h | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); n++; if (px[3] > 60) wood++;
+  }
+  if (window.__rqTrace) (window.__rqSeen ??= []).push(`${n}/${wood}`);
+  if (!n || wood) {blind = 0; lookSoon(LOOK); return}
+  blind++; console.warn('no wood', blind);
+  if (blind <= 2) {if (blind === 2) mirror = false; tidy(); lookSoon(200)} else if (blind === 3) rebuild(true); else flat();
+}
+for (const [t, on] of [[document, 'visibilitychange'], [window, 'pageshow']]) t.addEventListener(on, () => {if (!document.hidden) {dirty = Math.max(dirty, 8); lookSoon(400)}});
+// the last resort: the page's own pictures of the board and the pieces, as before the 3D board stood
+function flat() {
+  booted = false; if (lent) duelOff(); window.__rqLoad?.done?.();
+  document.documentElement.classList.remove('three', 'relit', 'relit-win', 'live', 'duel3d');
+}
 let booted = false, drawn = false, dDrawn = false;   // drawn: each board has been drawn for real (ahead, below)
 function tick(now) {
   requestAnimationFrame(tick);
+  try {step(now)} catch (e) {stumble(e)}
+}
+// a frame cut short: whatever it had put aside is put back and it is drawn again; failing three times running, the
+// reflections go, and the board stays
+let stumbles = 0;
+function stumble(e) {
+  if (stumbles++ < 3) console.warn('frame', e); if (stumbles === 3) mirror = false;
+  tidy();
+}
+function tidy() {
+  for (const g of [tray, dTray]) g?.traverse(o => {if (!o.isMesh) return; o.renderOrder = o.userData.ro ?? o.renderOrder; dressTray(o)});
+  for (const m of [...liveMats(), ...Object.values(mats)]) for (const x of [].concat(m)) if (x?.isMaterial) x.colorWrite = true;
+  for (const m of [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.block, mats.felt]) if (m) m.depthWrite = true;
+  for (const r of [rUnder, rOver]) try {r.setRenderTarget(null); r.autoClear = true} catch {}
+  scene.overrideMaterial = dScene.overrideMaterial = null; dirty = 6; lastSig = ''; dSig = '';
+}
+function step(now) {
+  watch(now);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (STUDIO) {if (booted && tray) studioTick(now, dt); return}
   if (booted && duelOn()) {lean(dt); duelTick(now, dt); return}
@@ -1652,7 +1717,7 @@ function tick(now) {
   const core = sig.slice(sig.indexOf(';') + 1);
   if (core === lastCore && dirty <= 0 && now - lastDraw < 32) return;
   if (sig !== lastSig) dirty = 2; lastSig = sig; lastCore = core; lastDraw = now; dirty--;
-  drawn = true; draw();
+  drawn = true; draw(); stumbles = 0; seeWood(camera, [[-.5, -.5], [.5, .5], [-1.5, .5]]);
 }
 let lastSig = '', lastCore = '', lastDraw = 0;
 // ---- the glare (Marcos, 17 Dec: "Still the glowing square doesn't feel like light"): a light reads as light by what it
@@ -1890,7 +1955,7 @@ let lent = false, dSig = '';
 const sv = new THREE.Vector3(), at0 = k => performance.now() / 1000 >= k.wait;   // its taker never came (a pawn already on the square, picking what it becomes): it goes on its own
 function duelTick(now, dt) {
   if (!dTray) {dTray = tallTray(); dScene.add(dTray)}
-  if (!lent) {lent = true; dDrawn = true; lend(true); document.documentElement.classList.add('duel3d')}
+  if (!lent) {lookSoon(300); lent = true; dDrawn = true; lend(true); document.documentElement.classList.add('duel3d')}
   // the camera: the board's middle on the page's, its squares on the page's squares, seen from as high as the game says
   const sw = dShell.offsetWidth, shh = dShell.offsetHeight, cw = under.offsetWidth, ch = under.offsetHeight;
   if (!sw || !cw) return;
@@ -1994,7 +2059,7 @@ function duelTick(now, dt) {
   sig += duelMarks(dt);
   if (sig === dSig && dirty <= 0) return;
   if (sig !== dSig) dirty = 2; dSig = sig; dirty--;
-  duelDraw();
+  duelDraw(); stumbles = 0; seeWood(dCam, [[-.5, 0], [.5, -2], [-.5, 2]]);
 }
 // Red Chess's marks, in the wood as the puzzles' are (Marcos: "check that the lighting of squares, the red marks, that
 // everything works in 3D, don't do cheap 2d masks on top"): the square picked up lit, its moves' dots and rings, and the
@@ -2127,7 +2192,7 @@ track('pieces', ready).then(async () => {
   if (!LIVE) setTimeout(() => {for (const k of TRAYS.slice(FIRST)) relitOf(`${theme()}-${k}`, false)}, 4000);
   // the page's own pictures step aside once the board stands in 3D, drawn once already
   await frame(); await frame(); document.documentElement.classList.add('three'); await frame();
-}).catch(e => console.error('3D board did not load', e))
+}).catch(e => {console.error('3D board did not load', e); flat()})
   .finally(() => document.dispatchEvent(new CustomEvent('rq-ready')));
 requestAnimationFrame(tick);
 
@@ -2137,19 +2202,21 @@ requestAnimationFrame(tick);
 // one and the board is built again on it behind the loading screen, its bar filling as the room, the woods and the
 // programs go up (Marcos: "Remember to take advantage of the loading screen loading bar for this things")
 const isLost = r => {try {return r.getContext().isContextLost()} catch {return true}};
-let rebuilding = null;
 function watchLoss(c) {
   c.addEventListener('webglcontextlost', () => setTimeout(() => {if (isLost(rUnder) || isLost(rOver)) rebuild()}, 1200));
-  c.addEventListener('webglcontextrestored', () => {dirty = 8; lastSig = ''; dSig = ''});
+  // handed back, it is empty: the programs and the woods go up again by themselves, but not the room's light, which was
+  // made on the canvas itself (the wood came back darker)
+  c.addEventListener('webglcontextrestored', () => {if (rebuilding) return; for (const k of Object.keys(envs)) delete envs[k]; rebuilt = true; roomEnv(); tidy(); dirty = 8; lookSoon(500)});
 }
 watchLoss(under); watchLoss(over);
-function rebuild() {
+function rebuild(wood = false) {   // wood: the wood's canvas replaced though it says it is well (look)
   return rebuilding ??= (async () => {
     const bar = window.__rqLoad; bar?.show(); bar?.progress(.04); await frame();
     for (const k of ['under', 'over']) {
-      const r = k === 'under' ? rUnder : rOver; if (!isLost(r)) continue;
+      const r = k === 'under' ? rUnder : rOver; if (!isLost(r) && !(wood && k === 'under')) continue;
       const old = r.domElement, c = old.cloneNode(false); old.replaceWith(c);
-      try {r.dispose()} catch {}
+      for (const v of Object.values(home)) if (v[1] === old) v[1] = c;   // or, home again, the wood would go in after the pieces, over them
+      try {if (!isLost(r)) r.forceContextLoss(); r.dispose()} catch {}
       const nr = renderer(c); watchLoss(c); if (c.offsetWidth) nr.setSize(c.offsetWidth, c.offsetHeight, false);
       if (k === 'under') {rUnder = nr; under = c} else {rOver = nr; over = c}
     }
@@ -2166,9 +2233,11 @@ function rebuild() {
     // the programs, the puzzles' and Red Chess's, made now and not on the first frame that needs them
     warm(); bar?.progress(.85); await frame();
     try {for (const r of [rUnder, rOver]) {dScene.environment = r.env; r.compile(dScene, dCam)}} catch (e) {console.warn('rebuild', e)}
-    dirty = 8; lastSig = ''; dSig = ''; sig = '';
-    await frame(); await frame(); bar?.done(); rebuilding = null;
-  })();
+    tidy(); dirty = 8; sig = ''; await frame(); await frame(); bar?.done(); rebuilding = null; rebuilds = 0; lookSoon(600);
+  })().catch(e => {
+    // a phone short of memory may refuse the new canvas too: again in a moment, and after three the flat board
+    console.warn('rebuild', e); rebuilding = null; if (++rebuilds < 3) setTimeout(rebuild, 1500); else flat();
+  });
 }
 window.__rqRebuild = rebuild; window.__rqBU = BU;   // for the bench
 

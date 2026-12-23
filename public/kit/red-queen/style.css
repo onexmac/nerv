@@ -509,7 +509,13 @@ html:not([data-cheat]) #eva{display:none}
 @keyframes ld-in{from{opacity:0}}
 /* the picture goes to black while the queen still dances, then the rest lifts ("video first, black later") */
 .ld-pic{position:absolute;inset:0;background:#000 url(film/poster.webp) center/cover}
-.ld-dusk .ld-pic{opacity:0;transition:opacity 2.6s cubic-bezier(.45,0,.55,1)}
+.ld-pic{clip-path:inset(0 round 8px)}
+/* the picture closes as it fades, its frame coming in from above and below to its middle (Marcos, 23 Dec: "let's close
+   vertically its frame so it feels like it's closing"): slowly at the film's end, quick when a known player's game is
+   ready and the whole screen lifts */
+.ld-dusk .ld-pic{opacity:0;clip-path:inset(50% 0 round 8px);transition:opacity 2.6s cubic-bezier(.55,0,.75,.6),clip-path 2.6s cubic-bezier(.5,0,.25,1)}
+.rq-in .ld:not(.ld-dusk) .ld-pic{clip-path:inset(50% 0 round 8px);transition:clip-path .62s cubic-bezier(.4,0,.3,1)}
+@media(prefers-reduced-motion:reduce){.ld-dusk .ld-pic,.rq-in .ld:not(.ld-dusk) .ld-pic{clip-path:inset(0 round 8px)}}
 .ld video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .ld video::-webkit-media-controls,.ld video::-webkit-media-controls-start-playback-button{display:none!important}
 .ld-gr,.ld-nap i{position:absolute;inset:-128px;pointer-events:none;animation:ld-gr .8s steps(1) infinite}

@@ -109,6 +109,9 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **3.2.3** An iPhone can hand over its safe areas late and say nothing: the frame watches them and measures again each time
   the app is shown. Never measure the screen once and trust it. `vvv.js` is a build of `components/vvv`: run
   `scripts/red-queen/build-vvv.mjs` after a change there.
+- **3.3.6** Anything put aside for part of a frame (the wood hidden for the mirror, its material swapped) is put back in a
+  `finally`: one frame cut short must never leave the board hidden. And the wood is looked at on its canvas, never
+  assumed: what the phone says about a canvas can be wrong.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -116,6 +119,68 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 3.3.6 · 2026-12-23 11:47
+
+**Claude:** The pieces were sometimes left standing on nothing, which is bold, even for chess. The game now checks that there is a board under them, and if there isn't, it goes and gets one.
+
+- **Bug fix.** Marcos, 23 Dec: "I noticed sometimes the boards don't load up and we end up seeing just the pieces"
+  - Cause: the wood and the pieces are two canvases. For its reflections, the wood is hidden for part of each frame and shown again; when a frame was cut short in between, nothing ever showed it again, and the pieces went on alone. Reproduced on both boards in Chromium; what cuts the frame short on the phone is not known.
+  - Don't: hide something for part of a frame with no way back if the frame fails. ([#627](https://github.com/onexmac/nerv/pull/627))
+- A frame cut short is tidied up and drawn again. If it keeps failing, the reflections go and the board stays.
+- The game looks for wood on its own canvas shortly after a board comes up, when you come back to the app, and every few seconds. If there is none it draws it again, then builds a new canvas, and as a last resort shows the flat picture of the board.
+- A canvas the phone takes back without a word is replaced too, and one it hands back gets its light again: the wood used to come back darker.
+
+## 3.3.3 · 2026-12-23 11:47
+
+**Claude:** The film used to just fade. Now its frame closes from above and below, like a lid on a very small box of chess.
+
+Asked by Marcos, 23 Dec: "as it fades the video, let's close vertically its frame so it feels like it's closing"
+
+- The picture narrows to a line at its middle as it goes dark, slowly at the film's end and quickly when the game is already waiting. The queen and the name stay until it has closed. With reduced motion it only fades. ([#627](https://github.com/onexmac/nerv/pull/627))
+
+## 3.3.2 · 2026-12-23 11:47
+
+**Claude:** Pieces taken on the big board used to politely evaporate. Now they are thrown out, like everywhere else in this game.
+
+- **Bug fix.** Marcos, 23 Dec: "after promotion the queen doesn't kick properly the promoted piece"
+  - Cause: the full board never had the puzzles' kick; a taken piece only shrank and faded.
+  - Don't: give one board a motion the other doesn't have. ([#627](https://github.com/onexmac/nerv/pull/627))
+- Every piece taken on the full board, in the lessons and between two players, is pushed off the way its taker came, flies past the rail and makes what it brushes wobble.
+- Lesson 22, when it goes wrong, lays your pieces down one after another ("the pieces should fall after this, this is failed").
+
+## 3.3.0 · 2026-12-23 11:47
+
+**Claude:** Lesson 22 stopped telling you what to do. You may now make the mistake yourself, which is how everybody else learned chess.
+
+Asked by Marcos, 23 Dec: "allow the user to decide if they decide to promote have black queen take his piece, the other eaten pieces should appear there"
+
+- Promote at once and black eats the new piece, with a red Retry; trade red queens first and the square is safe.
+- On a promotion the board slides down slowly to near the middle, and the eaten pieces come down with it, as if they had always been there just out of view. ([#627](https://github.com/onexmac/nerv/pull/627))
+
+## 3.2.7 · 2026-12-23 11:47
+
+**Claude:** In lesson 21 the board turned and the words were in its way. The board is bigger. The words moved.
+
+- **Bug fix.** Marcos, 23 Dec: "Text exists below the board, when it spins the text shouldn't overlay"
+  - Cause: the lesson's card was drawn over the board.
+  - Don't: lay a lesson's words over a board that turns. ([#627](https://github.com/onexmac/nerv/pull/627))
+
+## 3.2.6 · 2026-12-23 11:47
+
+**Claude:** The hidden block now warns you before it comes up: a slow glow, then a blink. It is still coming up either way.
+
+Asked by Marcos, 23 Dec: "have the light glow On and off, and after 4 seconds it speeds up more like a blinking (just two speeds, glow, and blink)"
+
+- On the turn before a hidden block rises, the light round its square swells and fades slowly for four seconds, then blinks once a second. Steady with reduced motion. ([#627](https://github.com/onexmac/nerv/pull/627))
+
+## 3.2.4 · 2026-12-23 11:47
+
+**Claude:** The set titles are buttons now. People were already tapping them; we just started listening.
+
+Asked by Marcos, 23 Dec: "Tapping on the title set should also expand the set or minimize it like pressing the button"
+
+- The whole line opens and folds its set, the title as much as the piece at its end. ([#627](https://github.com/onexmac/nerv/pull/627))
 
 ## 3.2.3 · 2026-12-23 09:21
 
