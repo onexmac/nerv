@@ -5,6 +5,7 @@
 //   tall check <games>                      random games, for tall-check.mjs to compare with the game's own rules
 //   tall learn <seconds> <out> [net]        plays itself and learns; writes <out>.net and <out>-<minute>.net along the way
 //   tall match <netA|-> <netB|-> <games> <depth> [depthB]     A against B from the same openings, both sides ("-" counts material)
+//   tall odds <net> <X> <Y> <games> <depth>     itself against itself, one side starting without its X, the other without its Y (both ways round)
 //   tall show <net> <depth> [games]         games it plays against itself, move by move, and what it thinks a piece is worth
 #include "tall.hpp"
 #include <chrono>
@@ -121,11 +122,11 @@ float study(Net& N, Adam& A, const std::vector<Lesson>& book, int batches, float
   return loss / batches;
 }
 // A against B: pairs of games from the same few random first moves, each side once. A's wins, draws, losses
-std::array<int, 3> match(const Net* a, const Net* b, int games, int da, int db, unsigned seed = 1, Tally* tally = nullptr) {
+std::array<int, 3> match(const Net* a, const Net* b, int games, int da, int db, unsigned seed = 1, Tally* tally = nullptr, int oddA = 0, int oddB = 0) {
   int w = 0, d = 0, l = 0; long ww = 0, bb = 0, pl = 0;
 #pragma omp parallel for schedule(dynamic, 1) reduction(+ : w, d, l, ww, bb, pl)
   for (int i = 0; i < games; i++) {
-    Rng g(seed * 7919 + i / 2); Search A(a), B(b); A.salt = mix(i / 2 + 1); B.salt = mix(i / 2 + 1); Pos p = initial(); std::unordered_map<uint64_t, int> seen; std::vector<Move> ms; End end = ON; int first = 2 + g() % 4, ply = 0;
+    Rng g(seed * 7919 + i / 2); Search A(a), B(b); A.salt = mix(i / 2 + 1); B.salt = mix(i / 2 + 1); Pos p = initial(); for (int w = 0; w < 2; w++) if (int u = (w == i % 2) ? oddA : oddB) {p.b[find(p.b, u + 8 * w)] = 0; if (u >= N && u <= Q) p.eaten[w] |= 1 << u;} std::unordered_map<uint64_t, int> seen; std::vector<Move> ms; End end = ON; int first = 2 + g() % 4, ply = 0;
     for (; ply < 300; ply++) {moves(p, ms); int n = ++seen[boardKey(p)]; end = whole(p, n, ms); if (end != ON) break; Move m{}; bool aMoves = (p.turn == 0) == (i % 2 == 0);
       if (ply < first) m = ms[g() % ms.size()]; else (aMoves ? A : B).think(p, aMoves ? da : db, &m); for (Search* s : {&A, &B}) s->path.push_back(boardKey(p)); p = play(p, m); if (!p.quiet) A.path.clear(), B.path.clear();}
     pl += ply; if (end == WIN_W) ww++; if (end == WIN_B) bb++; if (end == ON || end == DRAW) d++; else if ((end == WIN_W) == (i % 2 == 0)) w++; else l++;
@@ -157,6 +158,8 @@ int main(int argc, char** v) {
   } else if (how == "match") {
     const Net *a = load(v[2]), *b = load(v[3]); int n = atoi(v[4]), d = atoi(v[5]), d2 = argc > 6 ? atoi(v[6]) : d; Tally t; auto m = match(a, b, n, d, d2, argc > 7 ? atoi(v[7]) : 1, &t); double s = (m[0] + m[1] / 2.) / n;
     printf("won %d drawn %d lost %d of %d: %.1f%%, %+.0f elo | white %ld black %ld, %.0f plies | %.0f s\n", m[0], m[1], m[2], n, 100 * s, s > 0 && s < 1 ? -400 * std::log10(1 / s - 1) : s ? 9999. : -9999., t.white, t.black, (double)t.plies / n, el());
+  } else if (how == "odds") {
+    const Net* a = load(v[2]); auto k = [](char c) {return int(strchr(LET, c) - LET);}; int n = atoi(v[5]); auto m = match(a, a, n, atoi(v[6]), atoi(v[6]), 1, nullptr, k(v[3][0]), k(v[4][0])); printf("without %s against without %s: %.1f%% (won %d drawn %d lost %d)\n", v[3], v[4], 100. * (m[0] + m[1] / 2.) / n, m[0], m[1], m[2]);
   } else if (how == "show") {
     const Net* a = load(v[2]); int d = atoi(v[3]), n = argc > 4 ? atoi(v[4]) : 1; Search s(a); s.tt.resize(1 << 20);
     {Pos p = initial(); Move m; float v0 = s.think(p, d, &m); printf("start: %+.3f, best %s\n", v0, name(m).c_str());}
