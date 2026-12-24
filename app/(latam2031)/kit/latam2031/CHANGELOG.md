@@ -13,7 +13,7 @@ Lessons:
 - The book names no publisher and no portal, on its title page or in its credits.
 - The mark is few lines: a white pawn cut out by hand and one black line round it that doesn't close.
 
-## 0.1.0 · 2026-12-24 01:30
+## 0.1.0 · 2026-12-24 01:54
 
 **Claude:** Two cousins, one chess game, and a pawn carved out of wood because the dog ate the real one. Nobody has told the dog.
 
