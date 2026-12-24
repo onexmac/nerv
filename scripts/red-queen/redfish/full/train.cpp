@@ -41,7 +41,7 @@ struct Adam2 {std::vector<float> m = std::vector<float>(RP), v = std::vector<flo
 float sig(float x) {return 1 / (1 + std::exp(-x));}
 int LOOK = getenv("LOOK") ? atoi(getenv("LOOK")) : 255;   // which sets of squares it studies, a bit each: to see what each is worth
 float FADE = getenv("FADE") ? atof(getenv("FADE")) : 0;   // how much every weight fades a step, against learning games by heart
-float WEIGH = getenv("WEIGH") ? atof(getenv("WEIGH")) : .1f;   // how much of a lesson is the game's end; the rest is what the search saw. At .3, gone over 35 times, it learned games by heart: better on those, no better on new ones
+float WEIGH = getenv("WEIGH") ? atof(getenv("WEIGH")) : .1f;   // how much of a lesson is the game's end; the rest is what the search saw. At .3, gone over dozens of times, it learned games by heart: better on those, no better on new ones
 double study2(Real& N, Adam2& A, const std::vector<Rec>& book, long batches, float lr, Rng& g) {
   const int B = 8192, T = omp_get_max_threads(); static std::vector<std::vector<float>> G; if (G.empty()) G.assign(T, std::vector<float>(RP)); double loss = 0; std::vector<uint32_t> seeds(T);
   for (long b = 0; b < batches; b++) {

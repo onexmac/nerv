@@ -23,10 +23,10 @@ result out of 100 (a pawn is worth 5 to 7, a knight 21 to 26), for 13-16, 9-12 a
 
 ## Why it was weak, and what changed
 
-- It learned games by heart: each position gone over some 35 times, with 30% of the lesson how that game ended. Its error was 0.0134 on
+- It learned games by heart: each position gone over dozens of times, with 30% of the lesson how that game ended. Its error was 0.0134 on
   games it had studied, 0.0153 on others. Now 10% and some 8 times.
 - It sees more: what pawns hit, what is hit twice, men under fire with nobody behind them, pawns no pawn can stop, guarded, side
   by side, alone.
 - Against the champion before, same games studied, 1,600 games each, 3,000 positions a move: old eyes studied right 59.7%, new eyes 63.7%, new eyes
-  studied longer 64.1%. The new eyes cost about a quarter of its speed.
+  studied longer 64.1%. The new eyes cost about 30% of its speed, so at equal time part of that gain goes back.
 - Always examine on unseen games (`train exam`): the error on studied ones said the opposite.
