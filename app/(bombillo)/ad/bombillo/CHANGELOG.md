@@ -29,7 +29,7 @@ Lo reportó Marcos, 24 dic: "Too much bounce now, doesn't feel Like it snaps int
 
 - La causa: en la 0.1.9 el resorte (280 y 14) se pasaba un 23 % y tardaba unos 0,7 segundos en quedarse quieto. Qué no hacer: bajar el freno para que rebote más; lo que se pierde es el encaje.
 - Ahora es el resorte por defecto de Rebound, la biblioteca de Facebook (40 y 7 en Origami, 230,2 y 22 aquí): se pasa un 4 % y queda en su lugar en unos 0,4 segundos. Los números exactos de los chat heads no son públicos.
-- El mismo resorte lo hace crecer en la mano, y mientras lo llevan sigue al dedo más de cerca, como antes de la 0.1.9. ([#__PR__](https://github.com/onexmac/nerv/pull/__PR__))
+- El mismo resorte lo hace crecer en la mano, y mientras lo llevan sigue al dedo más de cerca, como antes de la 0.1.9. ([#643](https://github.com/onexmac/nerv/pull/643))
 
 ## 0.1.9 · 2026-12-24 10:31
 
