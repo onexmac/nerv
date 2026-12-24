@@ -149,6 +149,12 @@
           "name": "AD evals",
           "description": "Cada app de Adelante contra lo que toda app tiene que cumplir: los rieles, corridos en cada build, y los permisos que esperan la API de datos",
           "code": "app/(ad-evals)/ad/evals"
+        },
+        {
+          "slug": "bombillo",
+          "name": "Etiquetas AD",
+          "description": "Etiquetas para tableros eléctricos, con ideas de interfaz para probar: la bodega de casas, los circuitos y Circui, el bombillo que ayuda",
+          "code": "app/(bombillo)/ad/bombillo"
         }
       ]
     }

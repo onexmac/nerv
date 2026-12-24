@@ -217,6 +217,24 @@ matched; when they differ, Updatr is the newer and better-tested one.
       empty thing that loses focus goes, whatever took the focus away.
     - Most stray carets came from taps on pointerup (Principles 6): every
       touch that stopped a scroll started a line.
+12. **Root to branch, on top, and back by the same path** (Marcos, 24 Dec, on
+    Etiquetas: "card opens obras and if we tap an obra that card opens into a
+    full screen from there ... going back the path is inverted").
+    - The thing touched becomes the page: a window with its place, corners and
+      colour grows to the whole screen, over the place it was in, which stays
+      still underneath. What is in both (the title) travels from one to the
+      other; the rest fades in as there is room.
+    - Back is the same motion inverted: the page folds into that same row,
+      found again where it is now, with the scroll as it was. If the row is
+      gone, the page just goes.
+    - Each page keeps how it was reached (`trail`), so a branch opened from a
+      branch goes back one at a time, and the back key names where it goes.
+    - Tabs are roots, side by side: the screen moves over, each keeps its
+      scroll, and nothing grows.
+    - Short and never in the way: 380 ms on `cubic-bezier(.32,.72,0,1)`; a tap
+      in the middle finishes it and is answered. Reduced motion changes at once.
+    - Code: `unfold`, `fold`, `navGrow` and `navText` in
+      `app/(bombillo)/ad/bombillo/bombillo.html`.
 
 ## Patterns and where they live
 
@@ -871,6 +889,23 @@ in the cross-fade.
 New app: give it a skeleton if it is ready in about 2 s on a slow network, a
 bar if it takes longer, and nothing if it brings its own loading. Measure the
 real screen for the bones; don't guess them.
+
+### A loading that brings its own drawing
+
+An app that draws something while it loads (Etiquetas: a pencil writing on a
+label) ties the drawing to the load, not to a clock (Marcos, 24 Dec: "the
+animation needs to be tied with the loading speed"):
+
+- Each answer that arrives moves the goal; between answers it creeps toward
+  the next one without reaching it, so it never stands still or lies.
+- With everything there it runs to the end in 260 ms at most, wherever it was,
+  and the app comes in. It never waits to finish its drawing.
+- A safety opens the app anyway (8 s).
+- Entrances follow the same rule: what is on screen can be touched from the
+  first frame, whatever is still arriving.
+- Try it slow and fast before showing it: `runSplash` and `loadStep` in
+  `app/(bombillo)/ad/bombillo/bombillo.html`, whose sample connection has
+  three speeds.
 
 ## Starting a new app
 
