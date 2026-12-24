@@ -24,7 +24,7 @@ let html = fs.readFileSync(path.join(src, "index.html"), "utf8");
 }
 if (kind !== "app") {
   html = html.replace("<title>Red Queen</title>", `<title>Red Queen · ${kind}</title>`);
-  html = html.replace('<html lang="en"', `<html lang="en" data-lab${kind === "eva01" ? " data-cheat" : ""}`);   // the Cheat key is eva01's alone (style.css)
+  html = html.replace('<html lang="en"', '<html lang="en" data-lab');
   if (start) html = html.replace("<head>", `<head><script>window.RQ_START=${(+start - 1) | 0}</script>`);
   // eva04 (23 Dec) opens on one puzzle's diagram, which becomes the 3D board (game.js coverIn). Its trial before, the
   // frame in maple (RQ_FRAME='light'), was turned down

@@ -611,6 +611,24 @@ document.addEventListener('rq-duel', async e => {
   shell.style.opacity = ''; (await fly(false))();
   duel.classList.add('live');
 });
+// a board coming in from the right, its pieces landing one after another as it settles; off, the slide that took the last
+// one away, let go once this one is drawn
+async function slideIn(off) {
+  if (reduce.matches) {off?.cancel(); duel.classList.remove('slid', 'sliding'); return}
+  // the pieces hidden and the 3D board drawn before it sets off
+  const row = [...els.values()].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || b.getBoundingClientRect().left - a.getBoundingClientRect().left);
+  for (const el of row) {el.style.transition = 'none'; el.style.opacity = 0}
+  shell.style.opacity = 0; for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r)); shell.style.opacity = ''; off?.cancel();
+  const run = shell.animate([{transform: `translateX(${innerWidth}px)`}, {transform: 'translateX(0)'}], {duration: 640, easing: 'cubic-bezier(.22,1.12,.4,1)'});
+  setTimeout(() => {
+    duel.classList.remove('sliding'); snd.gather();
+    row.forEach((el, k) => {el.style.opacity = ''; el.animate([{scale: .25, opacity: 0}, {opacity: 1, offset: .4}, {scale: 1, opacity: 1}], {duration: 500, delay: Math.min(k, 6) * 55, easing: 'cubic-bezier(.3,1.55,.5,1)', fill: 'backwards'})});
+  }, 340);
+  await Promise.race([run.finished.catch(() => {}), new Promise(r => setTimeout(r, 2100))]);
+  await new Promise(r => setTimeout(r, Math.max(0, 340 - 640 + Math.min(row.length, 7) * 55 + 520)));
+  for (const el of els.values()) el.style.transition = '';
+  duel.classList.remove('slid', 'sliding');
+}
 // from the last 4×5 lesson (game.js toDuel): in from the right, upright and in place from the first, on the slide a
 // puzzle's board has, its pieces landing one after another as it settles (game.js come, pop)
 document.addEventListener('rq-duel-in', async e => {
@@ -619,24 +637,12 @@ document.addEventListener('rq-duel-in', async e => {
   busy = true;   // nothing is played, and nothing closed, until it stands
   bars.w.classList.add('away'); bars.b.classList.add('away'); setTimeout(() => {bars.w.classList.remove('away'); bars.b.classList.remove('away')}, reduce.matches ? 0 : 280);
   duel.hidden = false; duel.classList.remove('live'); duel.classList.add('slid', 'sliding'); void duel.offsetWidth; rs.classList.add('duel-on'); fit(); snd.duck(.6);
-  if (!reduce.matches) {
-    // the pieces hidden and the 3D board drawn before it sets off
-    const row = [...els.values()].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || b.getBoundingClientRect().left - a.getBoundingClientRect().left);
-    for (const el of row) {el.style.transition = 'none'; el.style.opacity = 0}
-    shell.style.opacity = 0; for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r)); shell.style.opacity = '';
-    const run = shell.animate([{transform: `translateX(${innerWidth}px)`}, {transform: 'translateX(0)'}], {duration: 640, easing: 'cubic-bezier(.22,1.12,.4,1)'});
-    setTimeout(() => {
-      duel.classList.remove('sliding'); snd.gather();
-      row.forEach((el, k) => {el.style.opacity = ''; el.animate([{scale: .25, opacity: 0}, {opacity: 1, offset: .4}, {scale: 1, opacity: 1}], {duration: 500, delay: Math.min(k, 6) * 55, easing: 'cubic-bezier(.3,1.55,.5,1)', fill: 'backwards'})});
-    }, 340);
-    await Promise.race([run.finished.catch(() => {}), new Promise(r => setTimeout(r, 2100))]);
-    await new Promise(r => setTimeout(r, Math.max(0, 340 - 640 + Math.min(row.length, 7) * 55 + 520)));
-  }
-  for (const el of els.values()) el.style.transition = '';
-  duel.classList.remove('slid', 'sliding'); e.detail.under(); duel.classList.add('live'); busy = false;
+  await slideIn();
+  e.detail.under(); duel.classList.add('live'); busy = false;
 });
+let gliding = false;
 async function leave() {
-  if (busy && !lz?.done) return; busy = true;
+  if (gliding || busy && !lz?.done) return; busy = true;
   const was = lz; if (was) clearTimeout(lz.noT);
   if (!was && rec.on()) rec.end({left: true, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}});
   offer = null;
@@ -652,7 +658,7 @@ async function leave() {
   rs.classList.remove('duel-on');
   const landed = reduce.matches ? null : await fly(true);
   duel.hidden = true; landed?.(); busy = false; over = null; started = false; snd.duck(1);
-  if (was) {lz = null; duel.classList.remove('lesson'); bars.w.classList.remove('on'); if (was.toFirst) document.dispatchEvent(new CustomEvent('rq-first'))}
+  if (was) {lz = null; duel.classList.remove('lesson'); bars.w.classList.remove('on')}
 }
 // for the bench: read the game, or lay a position to try (a promotion, an ending)
 window.__rqDuel = {get S() {return S}, get lesson() {return lz && {key: lz.d.key, k: lz.k, done: lz.done, failed: lz.failed}}, get busy() {return busy}, get mover() {return mover}, get view() {return view}, tip: 0,
@@ -677,7 +683,7 @@ function sayIt(text, no = false) {
 function say() {
   if (!lz) return; clearTimeout(lz.noT);
   const w = lz.d.won, end = lz.last ? setEnd() : {en: 'On to the next lesson.', es: 'A la siguiente lección.'};
-  const s = lz.done ? {en: w.en + ' ' + end.en, es: w.es + ' ' + end.es} : lz.failed ? frame().lost.say : frame().say;
+  const s = lz.done ? {en: w.en + ' ' + end.en, es: w.es + ' ' + end.es} : lz.failed ? (typeof frame().lost.say === 'function' ? frame().lost.say(S) : frame().lost.say) : frame().say;
   sayIt(tt(s.en, s.es));
   labelEl.textContent = `${t('Lesson')} ${lz.num} · ${t(lz.d.name)}`; countEl.textContent = `${lz.num} / ${lz.of}`;
 }
@@ -739,12 +745,13 @@ function lessonAfter(m, picked = false) {
       moved = false; lz.black = true; commit(legal(S, a.m.from).find(x => x.to === a.m.to && x.promo === (a.m.promo ?? x.promo))); lz.black = false;
       setTimeout(() => {
         if (lz !== me) return;
-        if (frame().lost?.when(S)) {missed(); return}
+        if (frame().lost?.when(S)) {if (turn) {turnTo('w'); setTimeout(() => lz === me && missed(), 1000)} else missed(); return}
         const back = () => {if (lz !== me) return; mover = 'w'; moved = false; busy = false; advance(); paintClocks(true)};
         if (turn) {turnTo('w'); setTimeout(back, 1000)} else back();
       }, S.kinged.length ? 1500 : 560);
     };
-    if (turn) {turnTo('b'); setTimeout(black, 1050)} else setTimeout(black, picked && !reduce.matches ? SLIDE : 0);   // the board back in its place first
+    // the board back in its place first
+    setTimeout(() => {if (lz !== me) return; if (turn) {turnTo('b'); setTimeout(black, 1050)} else black()}, picked && !reduce.matches ? SLIDE : 0);
   }, m.promo || S.kinged.length ? 1500 : 460);
 }
 // the lesson gone wrong: it stops there, the card says why, and the key is a red Retry (as under the small boards, never
@@ -761,9 +768,22 @@ function learnt() {
   document.dispatchEvent(new CustomEvent('rq-learnt', {detail: lz.d.key}));
   snd.fanfare(); haptic([10, 40, 14]); say(); paintClocks(true);
 }
-// Next: the next lesson on this same tray, its pieces going and the new ones coming; after the last, puzzle 001
-function lessonNext() {
-  if (lz.last) {lz.toFirst = true; leave(); return}
-  lessonStart(lz.n + 1, true);
+// Next: pushed off to the left, and the next lesson's board in from the right (Marcos, 23 Dec: "full boards slide left once
+// done like puzzle boards for the next one"; game.js leave). After the last, the title page of the set that follows rises
+// where the board was, as it does after a puzzle, with no trip home between
+async function lessonNext() {
+  if (gliding) return; gliding = busy = true;
+  const {n, last} = lz; let off = null;
+  if (!reduce.matches) {
+    duel.classList.add('slid'); void duel.offsetWidth; duel.classList.add('going');
+    off = shell.animate([{transform: 'translateX(0)'}, {transform: `translateX(${-innerWidth}px)`}], {duration: 330, delay: 140, easing: 'cubic-bezier(.5,0,.85,.3)', fill: 'forwards'});
+    await Promise.race([off.finished.catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+  }
+  if (!last) {duel.classList.add('sliding'); duel.classList.remove('going'); lessonStart(n + 1); busy = true; await slideIn(off); gliding = busy = false; return}
+  bars.w.classList.add('away'); duel.classList.remove('live');
+  document.dispatchEvent(new CustomEvent('rq-home')); document.dispatchEvent(new CustomEvent('rq-first'));
+  rs.classList.remove('duel-on'); await new Promise(r => setTimeout(r, reduce.matches ? 0 : 380));
+  duel.hidden = true; off?.cancel(); lz = null; duel.classList.remove('lesson', 'slid', 'going'); bars.w.classList.remove('on');
+  over = null; started = false; snd.duck(1); gliding = busy = false;
 }
 addEventListener('rq-lang', () => {if (lz) {say(); paintClocks(true)}});

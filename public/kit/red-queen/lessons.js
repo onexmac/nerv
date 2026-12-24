@@ -47,9 +47,10 @@ const home=L('Crown and home, never onto a watched square.','Coroná y a casa, s
 const first=(s,es)=>L(`The ${s} still watches your pawn’s way. Deal with it first.`,`${es} sigue vigilando el camino de tu peón. Primero ocupate de eso.`);
 
 
-// How to Red Queen, sixteen boards on this tray and the four of the full board on the tall one (duel-lessons.js), twenty
-// in all (Marcos, 23 Dec: "we still have 24 lessons when we should have 16+4 (20)"; what left taught again what another
-// board teaches: Stuck, Now, Past the crack, Three pawns): only
+// How to Red Queen, sixteen boards on this tray and the two of the full board on the tall one (duel-lessons.js; four
+// until 23 Dec, Marcos: "we can merge 17 lesson with the 18 board; 19 and 20"). What left before that ("we still have 24
+// lessons when we should have 16+4 (20)") taught again what another
+// board teaches: Stuck, Now, Past the crack, Three pawns. Only
 // what this game adds to chess or changes in it (Marcos, 21 Dec: "How to red queen teaches the things we do that mixed
 // up the game like the 01 puzzle of pawn gets there and then the goal of red square"). The pawn is the hero; it crowns
 // into the red queen, who wins on the red square. First boards where black stands and takes only what you leave it,
@@ -68,26 +69,34 @@ const redQueen=[
     want:crowned},
    {say:{en:'Here she is the red queen, and she wins by coming home to the red square. Bring her.',es:'Acá es la reina roja, y gana volviendo a casa, a la casilla roja. Traela.'}},
   ]},
- {...base,key:'L0',name:'The red queen',es:'La reina roja',goal:17,start:'.....#...#...#..*.__',par:5,worth:0,
+ // a third stone rises beside the others (Marcos, 23 Dec: "On lesson 02 put on c3 a raising cube that pops in the 3rd
+ // move"), so she goes home by the a-file
+ {...base,key:'L0',name:'The red queen',es:'La reina roja',goal:17,start:'.....#...#...#..*.__',rise:[[10,3]],par:5,worth:0,
   line:[[16,8],[8,4],[4,0],[0,12],[12,17]],
   frames:[
-   {say:{en:'Here the pawn crowns into the red queen, who wins on the red square. Nothing stands on a stone; a knight jumps it. Crown.',es:'Acá el peón corona en la reina roja, que gana en la casilla roja. En una piedra no se para nada; solo el caballo la salta. Coroná tu peón.'},
+   {say:{en:'Here the pawn crowns into the red queen, who wins on the red square. Nothing stands on a stone, and the crack on c3 rises into one as your third move lands. Crown.',es:'Acá el peón corona en la reina roja, que gana en la casilla roja. En una piedra no se para nada, y la rajadura de c3 sube como una más al caer tu tercera jugada. Coroná tu peón.'},
     want:crowned},
-   {say:{en:'The b-file is shut. Find another way home.',es:'La columna b está cerrada. Buscá otro camino a casa.'}},
+   {say:{en:'Stones shut the b-file, and c3 too. Find another way home.',es:'Las piedras cierran la columna b, y ahora también c3. Buscá otro camino a casa.'}},
   ]},
- // the rook's board (Marcos, 20 Dec: "two bishops so that way the pawn will die regardless of the opening and let's
- // position the rook in a way that he has to move two times to eat either (so the player knows he has to move in an L
- // the rook doesn't do diagonals)"): c5 watches a3, d5 watches a2, so one step or two the pawn is taken; the rook on b2
- // reaches neither in one move, and the bishops' watch shows on its own as the board settles (warn)
- {...base,key:'H1',name:'Watched',es:'Vigiladas',goal:ix('c1'),warn:true,start:pos({b2:'R',c5:'b',d5:'b',a1:'*'},T02),par:8,worth:11,
-  line:mv('b2-b5 b5-c5 c5-d5 a1-a3 a3-a4 a4-a5 a5-c3 c3-c1'),
+ // the order from here to H18 is Marcos's (23 Dec: "Swap 3 with 5", "Put lesson 9 after 2", "Actually put 10, then 9"), and Stars after it ("16 after 8")
+ {...base,key:'R2',name:'Crushed',es:'Aplastada',goal:ix('b1'),warn:true,start:pos({b4:'r',d2:'N',a1:'*'},T01),rise:[[ix('b4'),2]],par:6,worth:8,
+  line:mv('a1-a3 d2-c4 a3-a4 a4-a5 a5-a2 a2-b1'),also:[mv('a1-a2 a2-a3 a3-a4 a4-a5 a5-a2 a2-b1')],
   frames:[
-   {say:L('Red squares are watched. Both bishops watch your pawn’s way. Your rook goes straight, never diagonally: how does it reach one?','Las casillas rojas están vigiladas. Los dos alfiles vigilan el camino de tu peón. Tu torre va derecho, nunca en diagonal: ¿cómo llega a uno?'),
-    want:b=>(b.match(/b/g)||[]).length<2,only:(b,f)=>b[f]==='R',
-    no:L('a2 and a3 are both watched: one step or two, your pawn is taken.','a2 y a3 están vigiladas: avance una o dos, se comen a tu peón.')},
-   {say:L('One bishop left. A rook goes as far as its way is clear: take it.','Queda un alfil. La torre llega tan lejos como su camino esté libre: comételo.'),
-    want:b=>!b.includes('b'),only:(b,f)=>b[f]==='R',no:first('bishop','El alfil')},
-   {say:L('The lane is clear. Crown and bring her home to c1.','El camino quedó libre. Coroná y traela a casa, a c1.'),safe:true},
+   {say:L('Red squares are watched: the black rook covers a4. The crack under it rises as your second move lands, and throws off whatever stands on it.','Las casillas rojas están vigiladas: la torre negra cubre a4. La rajadura debajo sube al caer tu segunda jugada, y tira lo que haya encima.'),
+    want:b=>b[ix('b4')]==='#',safe:true},
+   {say:L('Gone. Crown and home.','Se fue. Coroná y a casa.'),safe:true},
+  ]},
+ {...base,key:'L8',name:'Rising stones',es:'Piedras que suben',goal:17,start:'................*.__',rise:[[8,3]],par:5,worth:0,
+  line:[[16,8],[8,4],[4,0],[0,5],[5,17]],
+  frames:[
+   {say:{en:'The cracked square on a3 rises into a stone as your third move lands. Don’t be on it. Crown your pawn.',es:'La casilla rajada de a3 sube como piedra al caer tu tercera jugada. No estés encima. Coroná tu peón.'},
+    want:crowned},
+   {say:{en:'The stone shut the a-file. Go home by b4 and the b-file.',es:'La piedra cerró la columna a. Volvé por b4 y la columna b.'}},
+  ]},
+ {...base,key:'R1',name:'Taken square',es:'Casilla tomada',goal:ix('b1'),start:pos({b1:'r',a1:'*'},T01),par:5,worth:5,
+  line:mv('a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),
+  frames:[
+   {say:L('A black rook sits on the red square. Win it back, never onto a watched square.','Una torre negra ocupa la casilla roja. Recuperala, sin pisar una casilla vigilada.'),safe:true},
   ]},
  {...base,key:'H10',name:'One or two',es:'Una o dos',goal:ix('b1'),start:pos({d5:'b',a1:'*'},T01),par:5,worth:0,
   line:mv('a1-a3 a3-a4 a4-a5 a5-b5 b5-b1'),
@@ -96,10 +105,19 @@ const redQueen=[
     want:b=>b[16]!=='*',safe:true},
    {say:home,safe:true},
   ]},
- {...base,key:'R1',name:'Taken square',es:'Casilla tomada',goal:ix('b1'),start:pos({b1:'r',a1:'*'},T01),par:5,worth:5,
-  line:mv('a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),
+ // the rook's board (Marcos, 20 Dec: "two bishops so that way the pawn will die regardless of the opening and let's
+ // position the rook in a way that he has to move two times to eat either (so the player knows he has to move in an L
+ // the rook doesn't do diagonals)"): c5 watches a3, d5 watches a2, so one step or two the pawn is taken; the rook on b2
+ // reaches neither in one move, and the bishops' watch shows on its own as the board settles (warn)
+ {...base,key:'H1',name:'Watched',es:'Vigiladas',goal:ix('c1'),warn:true,start:pos({b2:'R',c5:'b',d5:'b',a1:'*'},T02),par:8,worth:11,
+  line:mv('b2-b5 b5-c5 c5-d5 a1-a3 a3-a4 a4-a5 a5-c3 c3-c1'),
   frames:[
-   {say:L('A black rook sits on the red square. Win it back, never onto a watched square.','Una torre negra ocupa la casilla roja. Recuperala, sin pisar una casilla vigilada.'),safe:true},
+   {say:L('Both bishops watch your pawn’s way. Your rook goes straight, never diagonally: how does it reach one?','Los dos alfiles vigilan el camino de tu peón. Tu torre va derecho, nunca en diagonal: ¿cómo llega a uno?'),
+    want:b=>(b.match(/b/g)||[]).length<2,only:(b,f)=>b[f]==='R',
+    no:L('a2 and a3 are both watched: one step or two, your pawn is taken.','a2 y a3 están vigiladas: avance una o dos, se comen a tu peón.')},
+   {say:L('One bishop left. A rook goes as far as its way is clear: take it.','Queda un alfil. La torre llega tan lejos como su camino esté libre: comételo.'),
+    want:b=>!b.includes('b'),only:(b,f)=>b[f]==='R',no:first('bishop','El alfil')},
+   {say:L('The lane is clear. Crown and bring her home to c1.','El camino quedó libre. Coroná y traela a casa, a c1.'),safe:true},
   ]},
  {...base,key:'R0',name:'Over the stones',es:'Sobre las piedras',goal:ix('b1'),start:pos({c3:'#',d4:'r',b2:'B',c2:'N',a1:'*'},T01),par:6,worth:11,
   line:mv('c2-d4 a1-a3 a3-a4 a4-a5 a5-a2 a2-b1'),
@@ -116,25 +134,19 @@ const redQueen=[
     want:crowned,only:(b,f,t)=>t===ix('c5'),no:L('From b5 she needs two moves home. Look down the files.','Desde b5 necesita dos jugadas para volver. Mirá las columnas.')},
    {say:L('Home.','A casa.')},
   ]},
- {...base,key:'H18',name:'Her way home',es:'Su camino a casa',goal:ix('c1'),tray:'02',start:pos({a5:'@',c4:'#',d4:'b'},T02),par:2,worth:0,
+ // the stars, on a board where the short way is easy to miss (Marcos, 23 Dec: "Lesson 8 could teach player the stars"):
+ // the win of either opens the card, and short of three the bar's big key is a red Try again beside a small Next (game.js showResult).
+ // They count for nothing outside it
+ {...base,key:'H18',stars:true,name:'Her way home',es:'Su camino a casa',goal:ix('c1'),tray:'02',start:pos({a5:'@',c4:'#',d4:'b'},T02),par:2,worth:0,
   line:mv('a5-a3 a3-c1'),
   frames:[
-   {say:L('Your red queen is crowned. Bring her home in two moves, never onto a watched square.','Tu reina roja ya coronó. Traela a casa en dos jugadas, sin pisar una casilla vigilada.'),safe:true},
-  ]},
- {...base,key:'L8',name:'Rising stones',es:'Piedras que suben',goal:17,start:'................*.__',rise:[[8,3]],par:5,worth:0,
-  line:[[16,8],[8,4],[4,0],[0,5],[5,17]],
+   {say:L('Every puzzle gives up to three stars. The third is for the fewest moves. Bring her home, never onto a watched square.','Cada problema da hasta tres estrellas. La tercera es por hacerlo en menos jugadas. Traela a casa, sin pisar una casilla vigilada.'),safe:true},
+  ],done:n=>n<=2?L('Three stars: nobody gets her home sooner.','Tres estrellas: nadie la trae a casa antes.'):L(`Home in ${n}, two stars. There is a shorter way.`,`En casa en ${n}, dos estrellas. Hay un camino más corto.`)},
+ {...base,key:'L9',react:true,stars:true,name:'Stars',es:'Estrellas',goal:17,start:'.......r.......R*.__',par:6,worth:10,
+  line:[[15,7],[16,8],[8,4],[4,0],[0,5],[5,17]],
   frames:[
-   {say:{en:'The cracked square on a3 rises into a stone as your third move lands. Don’t be on it. Crown your pawn.',es:'La casilla rajada de a3 sube como piedra al caer tu tercera jugada. No estés encima. Coroná tu peón.'},
-    want:crowned},
-   {say:{en:'The stone shut the a-file. Go home by b4 and the b-file.',es:'La piedra cerró la columna a. Volvé por b4 y la columna b.'}},
-  ]},
- {...base,key:'R2',name:'Crushed',es:'Aplastada',goal:ix('b1'),start:pos({b4:'r',d2:'N',a1:'*'},T01),rise:[[ix('b4'),2]],par:6,worth:8,
-  line:mv('a1-a3 d2-c4 a3-a4 a4-a5 a5-a2 a2-b1'),also:[mv('a1-a2 a2-a3 a3-a4 a4-a5 a5-a2 a2-b1')],
-  frames:[
-   {say:L('A black rook watches a4. The crack under it rises as your second move lands, and a rising stone throws off whatever stands on it, black too.','Una torre negra vigila a4. La rajadura debajo sube al caer tu segunda jugada, y la piedra que sube tira lo que haya encima, también las negras.'),
-    want:b=>b[ix('b4')]==='#',safe:true},
-   {say:L('Gone. Crown and home.','Se fue. Coroná y a casa.'),safe:true},
-  ]},
+   {say:L('Stars also weigh what you take and keep: pawn 1, knight and bishop 3, rook 5, queen 9. For three, take all of it in six moves.','Las estrellas también pesan lo que comés y guardás: peón 1, caballo y alfil 3, torre 5, reina 9. Para tres, comé todo en seis jugadas.')},
+  ],done:(n,st)=>st>2?L('Three stars: all taken, none lost, in six.','Tres estrellas: todo comido, nada perdido, en seis.'):st>1?L(`Two stars: all taken, but in ${n}. Six is enough.`,`Dos estrellas: todo comido, pero en ${n}. Con seis alcanza.`):L('One star: material was left behind, or lost.','Una estrella: quedó material sin comer, o se perdió.')},
  {...base,key:'R3',name:'Wait',es:'Esperá',goal:ix('b1'),start:pos({c4:'b',d3:'r',d2:'N',a1:'*'},T01),rise:[[ix('c3'),1]],par:6,worth:6,
   line:mv('d2-c4 a1-a3 a3-a4 a4-a5 a5-b4 b4-b1'),
   frames:[
@@ -181,11 +193,6 @@ const redQueen=[
   line:mv('c1-c3 c3-c4 c4-c5 c5-c2 c2-b1'),
   frames:[
    {say:L('Two pawns, one red square: one red queen home wins.','Dos peones, una casilla roja: con una reina roja en casa ganás.')},
-  ]},
- {...base,key:'L9',react:true,name:'Stars',es:'Estrellas',goal:17,start:'.......r.......R*.__',par:6,worth:10,
-  line:[[15,7],[16,8],[8,4],[4,0],[0,5],[5,17]],
-  frames:[
-   {say:L('Stars weigh what you take and keep (pawn 1, knight and bishop 3, rook 5, queen 9) and your moves. Three: take all in six.','Las estrellas pesan lo que comés y guardás (peón 1, caballo y alfil 3, torre 5, reina 9) y tus jugadas. Tres: comé todo en seis.')},
   ]},
 ];
 

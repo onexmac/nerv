@@ -129,7 +129,7 @@ const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q
 // material line showed a dash)
 const stakes=()=>/[nbrq]/.test(p.start)||!!(p.rise||[]).length||took>0||gave>0;
 // a lesson has no stars (Marcos, 22 Dec: "Lesson stars don't count. Let's not even have them"): learnt, a tick. Only the
-// card of How to Red Queen's last, the one that teaches the stars, shows what they look like
+// two of How to Red Queen's that teach them show the card: Her way home and Stars (lessons.js stars)
 const TICK='<svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.8 9.2 10 3.2"/></svg>';
 const starsFor=m=>haul(state)<could()?1:m>p.par?2:3;
 let resultTimer,spinT=0;
@@ -140,20 +140,28 @@ function spinStars(){
  const at=(e,a)=>{const f=Math.max(0,Math.min(14,Math.round((a+72)/6)));e.style.setProperty('--f',f);e.style.setProperty('--r',(a+72-f*6).toFixed(2)+'deg')};
  const tick=now=>{let on=false;el.forEach((e,k)=>{const t=(now-t0)/1000-.3-k*.15;if(still||t>1.1)at(e,0);else{on=true;at(e,-72*(1-go(Math.max(0,t))))}});if(on)spinT=requestAnimationFrame(tick)};tick(t0);
 }
-// a lesson learnt (all but the last, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
+// a lesson learnt (all but the two of the stars, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
 // "once finish next button should appear at the footer")
 function showResult(){
- if(lz&&(index<L-1||!lastOfSet(index))){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
+ if(lz&&!p.stars){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
  const st=starsFor(count);
  [...$('stars').children].forEach((s,k)=>s.classList.toggle('on',k<st));$('stars').setAttribute('aria-label',tt(st+' of 3 stars',st+' de 3 estrellas'));
-  $('rEaten').innerHTML=stakes()?`${haul(state)}<small> / ${could()}</small>`:'—';$('rMoves').innerHTML=`${count}<small> / ${p.par}</small>`;$('rEff').textContent=score(count)+'%';
+  $('rEaten').innerHTML=stakes()&&!(lz&&!could())?`${haul(state)}<small> / ${could()}</small>`:'—';$('rMoves').innerHTML=`${count}<small> / ${p.par}</small>`;$('rEff').textContent=score(count)+'%';
  const H=$('result').firstElementChild.offsetHeight,shell=document.querySelector('.board-shell').getBoundingClientRect();
- // the card pushes the board up rather than cover it, as far as the room under the puzzle's label allows
- const room=shell.top-$('label').getBoundingClientRect().bottom-6,need=shell.bottom-($('bar').getBoundingClientRect().top-H)+10;
+ // the card pushes the board up rather than cover it, as far as the room under the puzzle's label, or a lesson's words, allows
+ const words=document.createRange();words.selectNodeContents($('lesson'));const over=Math.max($('label').getBoundingClientRect().bottom,lz?words.getBoundingClientRect().bottom:0);
+ const need=shell.bottom-($('bar').getBoundingClientRect().top-H)+10,row=moveRow.foot(),tuck=row>0&&need>shell.top-row-6;   // no room for the moves too: they step aside while the card is up
+ $('moves').classList.toggle('tuck',tuck);const room=shell.top-(tuck?over:Math.max(over,row))-6;
  rs.style.setProperty('--lift',Math.max(0,Math.min(room,need))+'px');
+ // short of three on a lesson of the stars, trying again is the big red key and Next only its arrow (Marcos, 23 Dec:
+ // "have the next small as a button with just and arrow, and on his left big red button that says try again")
+ const again=!!(lz&&p.stars&&st<3);$('bar').classList.toggle('again',again);
+ if(again){redWord('Try again');$('reset').setAttribute('aria-label',t('Try again'))}
  spinStars();$('bar').classList.add('open');$('result').style.height=H+'px';
 }
-function hideResult(){clearTimeout(resultTimer);$('bar').classList.remove('open');$('result').style.height='0px';rs.style.setProperty('--lift','0px')}
+// the red key's word: Retry on a failed board, Try again on the stars' lesson. Set while it is folded away
+function redWord(w){const e=$('reset').querySelector('.kr');e.dataset.t=w;e.textContent=t(w)}
+function hideResult(){$('moves').classList.remove('tuck');clearTimeout(resultTimer);$('bar').classList.remove('open','again');$('result').style.height='0px';rs.style.setProperty('--lift','0px')}
 let holdGather=false;
 const CROWN_HINT=4;   // how many puzzles show the red mark on the far rail
 // the column the pawn is crowned in, on the puzzle's own line: the rail above that square is the one marked
@@ -182,7 +190,7 @@ function sayIt(text,no=false){
 }
 function say(){
  if(!lz)return;clearTimeout(lz.noT);
- const s=lz.done?(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):p.king&&!p.chess&&count&&frame().no||frame().say;   // the king has moved on: "in one move" no longer holds
+ const s=lz.done?p.done?p.done(count,starsFor(count)):(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):p.king&&!p.chess&&count&&frame().no||frame().say;   // the king has moved on: "in one move" no longer holds
  sayIt(tt(s.en,s.es));
 }
 function refuse(n=frame().no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'}){
@@ -314,7 +322,7 @@ function miss(m,to=history.length-1,quiet=false){
 // Retry beside the back key. Back goes to just before it went wrong (failTo, an index into history), Retry sets the whole
 // puzzle up again (a lesson from its first step).
 let failTo=-1;
-function fail(to=history.length-1){failTo=Math.max(0,to);busy=ending=true;$('bar').classList.add('fail');tally()}
+function fail(to=history.length-1){failTo=Math.max(0,to);busy=ending=true;redWord('Retry');$('bar').classList.add('fail');tally()}
 function unfail(){failTo=-1;evaText='';jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
 // A lesson's pawn left stuck for good while your other pieces can still move (How to Red Queen 06, the rook taking the
 // bishop; Marcos, 23 Dec: "after any attempted touch on the board or after 3 seconds (whichever happens first), have the
@@ -335,6 +343,7 @@ function giveUp(){
 function backFromFail(){
  const to=failTo;unfail();clearTimeout(eatTimer);if(lz){lz.caught=false;clearTimeout(lz.noT)}
  const i=Math.max(0,Math.min(to,history.length-1)),h=history[i];if(!h){reload();return}
+ if(!lz)trail={list:history.slice(),end:null};
  history=history.slice(0,i);state=h.state;count=h.count;took=h.took;gave=h.gave;
  if(lz){if(h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set()}lz.good=Math.min(lz.good,history.length);lz.done=false}
  selected=-1;taken='';crowned=false;chessWon='';ending=false;busy=false;snd.undo();log.turn({n:count+1,undo:true,board:state});
@@ -361,7 +370,7 @@ function scripted([f,to]){
 }
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];lastAct=null;index=i;if(p)saved.duelLast=false;board.dataset.p=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
+ clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];trail=null;lastAct=null;index=i;if(p)saved.duelLast=false;board.dataset.p=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -389,7 +398,75 @@ function setName(){
  if(!seen){put();return}
  el.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-in'}).onfinish=()=>{put();el.animate([{opacity:0,offset:0}],{duration:260,easing:'ease-out'})};
 }
+// The moves, in chess notation (Marcos, 24 Dec: "add ... nomenclature order here and being able to slide the scroll of
+// moves as the list goes bigger so we can revert and see it in app"). A tap on one sets the board as it stood after it,
+// black's answer in; the moves past it stay in the row, dimmed, to go forward to, until another move is played. trail is
+// the whole run while you are back in it: its moves, and the board at its end (none when it ended lost or solved)
+let trail=null;
+function notate(b,from,to){
+ const w=b[from],pawn=w==='*'&&p.hero!=='N',own=!isBlack(w),nb=own?apply(b,from,to,p):b.slice(0,to)+w+b.slice(to+1),took=b[to]!=='.',at=square(from,p);
+ let who=pawn?'':w==='*'?'N':w==='@'?'Q':w.toUpperCase();
+ // two of a kind that reach the same square: the file tells them apart, or the rank
+ if(!pawn){const twins=[...b].flatMap((q,i)=>q===w&&i!==from&&(own?moves(b,p,i).includes(to):blackAnswers(b,p).some(x=>x[i]!==w&&x[to]===w&&b[to]!==w))?[square(i,p)]:[]);
+  if(twins.length)who+=twins.every(q=>q[0]!==at[0])?at[0]:at.slice(1)}
+ const mate=own&&p.king&&kingChecked(nb,p)?solved(nb,p)?'#':'+':'';
+ return (pawn&&took?at[0]:who)+(took?'x':'')+square(to,p)+(w==='*'&&nb[to]==='@'?'=Q':'')+mate;
+}
+function goTo(k){
+ const list=trail?trail.list:history,done=solved(state,p),over=failTo>=0||done&&$('bar').classList.contains('open');
+ if(view!=='play'||lz||leaving||(busy||ending||done)&&!over||!over&&k===history.length)return;
+ const at=k<list.length?list[k]:trail?.end;if(!at)return;
+ if(gest)cancelDrag(false);
+ if(!trail)trail={list:history.slice(),end:over?null:{state,count,took,gave}};
+ clearTimeout(eatTimer);clearTimeout(evaTimer);evaText='';if(over){unfail();unflood();hideResult()}
+ history=list.slice(0,k);({state,count,took,gave}=at);
+ selected=-1;taken='';crowned=false;chessWon='';lastAct=null;ending=busy=false;
+ snd.undo();log.turn({n:count,undo:true,board:state});render();if(over)gather();
+}
+// The row itself: one x, held by the finger, pulled past its ends against friction, and on a spring for the rest: let go it
+// lands with a move at its edge, and a new move, or one gone back to, brings itself into view
+const moveRow=(()=>{
+ const rail=$('moves'),row=rail.firstElementChild;let x=0,v=0,to=0,raf=0,last=0,drag=null,seen='',gone=0;
+ const PAD=10,room=()=>rail.clientWidth,least=()=>Math.min(0,room()-row.offsetWidth),clamp=q=>Math.max(least(),Math.min(0,q)),put=()=>{row.style.transform=`translate3d(${x}px,0,0)`};
+ const run=now=>{const dt=Math.min(.032,(now-last)/1000||.016);last=now;
+  for(let i=0;i<4;i++){v+=(-230*(x-to)-27*v)*dt/4;x+=v*dt/4}
+  if(Math.abs(x-to)<.3&&Math.abs(v)<6){x=to;v=0;raf=0;put();return}put();raf=requestAnimationFrame(run)};
+ const glide=q=>{to=clamp(q);if(reduce.matches){x=to;v=0;put();return}if(!raf){last=performance.now();raf=requestAnimationFrame(run)}};
+ const stop=()=>{cancelAnimationFrame(raf);raf=0};
+ rail.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;drag={id:e.pointerId,x0:e.clientX,at:x,on:Math.abs(v)>40,t:[[e.timeStamp,e.clientX]]};stop();v=0});
+ rail.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=e.clientX-drag.x0;
+  if(!drag.on&&Math.abs(d)<6)return;if(!drag.held){drag.on=drag.held=true;rail.setPointerCapture(e.pointerId)}
+  drag.t.push([e.timeStamp,e.clientX]);if(drag.t.length>6)drag.t.shift();
+  const q=drag.at+d,c=clamp(q);x=c+(q-c)*.32;put()});
+ const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;gone=g.on?e.timeStamp:0;if(!g.on&&x===to)return;
+  const a=g.t[0],b=g.t[g.t.length-1];v=g.held&&e.timeStamp-b[0]<60&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
+  // where the flick would carry it, then the nearest move's own edge
+  const q=clamp(x+v*.22);let best=q;if(q<0&&q>least()){let d=1e9;for(const el of row.children){const s=PAD-el.offsetLeft;if(Math.abs(s-q)<d){d=Math.abs(s-q);best=s}}}glide(best)};
+ rail.addEventListener('pointerup',drop);rail.addEventListener('pointercancel',drop);
+ // the click that ends a slide, or a touch that stopped one, picks no move
+ rail.addEventListener('click',e=>{if(gone&&e.timeStamp-gone<400){gone=0;return}const b=e.target.closest('.mv');if(b&&!b.disabled)goTo(+b.dataset.k)});
+ return {
+  foot(){return rail.classList.contains('on')?rail.getBoundingClientRect().top+46:0},
+  paint(){
+   const list=lz||!p?[]:trail?trail.list:history,on=list.length>0;
+   if(view==='home')return;
+   rail.classList.toggle('on',on);if(!on){seen='';return}   // what it held fades with it, and is written over by the next run's first move
+   const here=history.length,fresh=!seen;
+   while(row.children.length>list.length+1)row.lastElementChild.remove();
+   for(let k=0;k<=list.length;k++){
+    let el=row.children[k];if(!el){el=document.createElement('button');el.type='button';el.className='mv';el.dataset.k=k;row.append(el);
+     if(!fresh&&!reduce.matches)el.animate([{opacity:0,transform:'translateX(10px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
+    const h=list[k-1],s=h?`<b>${k}</b><span>${h.mv}</span>${h.rep?`<em>${h.rep}</em>`:''}`:`<span>${tt('Start','Inicio')}</span>`;
+    if(el.dataset.s!==s){el.dataset.s=s;el.innerHTML=s;el.setAttribute('aria-label',h?`${k}. ${h.mv}${h.rep?' '+h.rep:''}`:tt('Back to the start','Volver al inicio'))}
+    el.classList.toggle('now',k===here);el.classList.toggle('ahead',k>here);el.disabled=k===list.length&&!!trail&&!trail.end;
+    if(k===here)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')}
+   const key=here+'/'+list.map(h=>h.mv+(h.rep||'')).join();
+   if(key!==seen&&!drag){const el=row.children[here],mid=room()/2-el.offsetLeft-el.offsetWidth/2;if(fresh){stop();x=to=clamp(mid);v=0;put()}else glide(mid)}
+   seen=key;
+  }};
+})();
 function tally(){
+ moveRow.paint();
  const done=solved(state,p);
  rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song());
  if(view==='home'){
@@ -660,7 +737,7 @@ function attempt(from,to){
  // is played, and a hero left on a watched square is taken (punish, below)
  clearTimeout(evaTimer);evaText='';
  if(!log.active())log.begin(index+1,state);
- history.push({state,count,took,gave,lz:lz&&{k:lz.k,snap:lz.snap}});
+ history.push({state,count,took,gave,lz:lz&&{k:lz.k,snap:lz.snap},mv:lz?'':notate(state,from,to)});trail=null;
  const before=state[from],victim=state[to],ghost=isBlack(victim)?lift(to):null,a=board.children[from],v=board.children[to];
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  if(isBlack(victim))took++;
@@ -669,7 +746,7 @@ function attempt(from,to){
  crowned=before==='*'&&state[to]==='@';crownAt=crowned?to:-1;if(crowned)yours+=', promotes';
  if(solved(state,p)){
   const s=score(count),st=starsFor(count);
-  // a lesson learnt counts in full; the card's stars, on the last one, are the run's own
+  // a lesson learnt counts in full; the card's stars, on the two that teach them, are the run's own
   if(lz){saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;lz.done=true;say()}
   else{if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
   log.turn({n:count,you:yours,board:state});
@@ -738,7 +815,7 @@ function eat(r,then){
  if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25);thrownT=performance.now()}
  snd.brush(ms/1000);snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1);
  // a quiet move is a threat: once it lands, its line to your piece lights up
- eatTimer=setTimeout(()=>{state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz&&!then)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
+ eatTimer=setTimeout(()=>{const h=r.h||history[history.length-1];if(!lz&&h)h.rep=notate(state,r.from,r.to);state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz&&!then)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
 }
 // the taken piece leaves its square as a copy in a layer of its own over the board, so the board can redraw under it
 function lift(i){
@@ -791,7 +868,7 @@ function reload(frame=false){
  // first step, it leaves the knight out"); only a piece black took sets up again the frame it was taken on
  const s=frame&&lz&&!lz.done&&lz.snap;
  if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set();lz.good=Math.min(lz.good,s.h)}
- else{state=p.start;count=0;took=gave=0;history=[];if(lz){lz.done=false;lz.good=0;enter(0)}}
+ else{state=p.start;count=0;took=gave=0;history=[];trail=null;if(lz){lz.done=false;lz.good=0;enter(0)}}
  if(lz)lz.caught=false;   // or the card would stay on its first words after a Retry
  selected=-1;crowned=false;taken='';ending=false;
  render();say();
@@ -1011,7 +1088,7 @@ function commit(g){
  if(!log.active())log.begin(index+1,state);
  const start=state;let given=gave;const kicks=[];
  for(const m of seq){
-  history.push({state,count,took,gave:given});
+  const h={state,count,took,gave:given,mv:notate(state,m.from,m.to)};if(m.go)m.go={...m.go,h};history.push(h);trail=null;
   const before=state[m.from],victim=state[m.to];
   if(isBlack(victim)){took++;const [fx,fy]=footAt(b,m.from),[tx,ty]=footAt(b,m.to);kicks.push([m.to,tx-fx,ty-fy])}
   const yours=`${before==='@'?'Q':before}${square(m.from,p)}-${square(m.to,p)}${isBlack(victim)?' takes '+victim:''}`;
@@ -1668,7 +1745,8 @@ function titleHome(){
   tally();rs.classList.remove('swap');requestAnimationFrame(()=>requestAnimationFrame(()=>home.classList.remove('out')));
  },d);
 }
-// and from the box (the last Red Chess lesson closes there), the title page comes up in its place
+// and after the last of the full board's lessons (tall.js lessonNext), with the box under it, the title page comes up in
+// the board's place
 function titleFromHome(i){
  undock();snd.setScene('play');stage(()=>open(i));snd.setSong(song());rs.classList.add('swap');show('play');
  setTimeout(()=>{document.querySelector('.top').style.translate='';titleIn();rs.classList.remove('swap')},reduce.matches?0:220);
@@ -1691,7 +1769,7 @@ $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic
 // scripted answer goes back with the move that called it; at a lesson's start, back is the slide's, as in the puzzles
 $('undo').onclick=()=>{
  if(view==='play'&&failTo>=0){backFromFail();return}
- if(view!=='play'||busy||ending||!history.length||solved(state,p))return;snd.undo();if(jam!==null){jam=null;lz.caught=false;clearTimeout(eatTimer)}
+ if(view!=='play'||busy||ending||!history.length||solved(state,p))return;if(!lz){goTo(history.length-1);return}snd.undo();if(jam!==null){jam=null;lz.caught=false;clearTimeout(eatTimer)}
  const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;if(lz)lz.good=Math.min(lz.good,history.length);
  if(lz&&h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set();lz.done=false;say()}
  log.turn({n:count+1,undo:true,board:state});render();
