@@ -2548,7 +2548,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     leaf(
       "tp",
       `<div><h1 class="pg-title lf-title" style="--tw:${longest}">${b.title}</h1><p class="lf-sub">${b.subtitle}</p><p class="lf-by"><small>${tb().by}</small>${b.author}</p></div>
-       <div class="lf-imp"><b>${b.publisher}</b><span>${[b.place, b.year].filter(Boolean).join(" · ")}</span></div>`,
+       <div class="lf-imp">${b.publisher ? `<b>${b.publisher}</b>` : ""}<span>${[b.place, b.year].filter(Boolean).join(" · ")}</span></div>`,
     );
     const who = [b.publisher, b.place].filter(Boolean).join(", ");
     // the imprint: a book still in copyright says its name and whose it is; any book says where it was first

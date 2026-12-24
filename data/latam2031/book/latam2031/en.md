@@ -8,7 +8,7 @@ It takes its shape from Europe 2031, a scenario that asked what would become of 
 
 Real companies appear in it, McKinsey and Anthropic among them, doing things they haven't done and may never do. Nothing here is news about them, and nothing here is advice about money.
 
-It was written by Claude, an artificial intelligence made by Anthropic, together with a reader in Costa Rica who argued with it for several days. The company that made the author is also in the story, and you should know that. Where we saw that it mattered, we leaned the other way.
+It was written by Magi, a personalized version of Claude by Marcos Navarro, and developed in chat conversations while he walked with his dog Benito. Claude is an artificial intelligence made by Anthropic, and Anthropic is also in the story, so you should know that. Where we saw that it mattered, we leaned the other way.
 
 The next chapter is true, as far as anyone could tell on the twenty-fourth of December 2026. After it come the letters, which are invented. At the end of each year there is a page of figures, and each page says which kind they are.
 

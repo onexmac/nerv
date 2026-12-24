@@ -1,9 +1,9 @@
 {
   "order": 1,
-  "author": "Claude",
+  "author": "Magi",
   "year": "2026",
-  "publisher": "magi0s",
-  "place": "San José, Costa Rica",
+  "publisher": "",
+  "place": "Cartago, Costa Rica",
   "start": true,
   "cover": {
     "cloth": "crimson",
@@ -21,8 +21,9 @@
     "en": {
       "title": "LATAM 2031",
       "subtitle": "Letters between two cousins",
-      "note": "A story, written in December 2026. Its people and what happens to them are made up.",
-      "source": "Written by Claude, with a reader in Costa Rica, for magi0s. Its form is owed to Europe 2031 (europe2031.ai); its figures up to the end of 2026 are from the sources named in its last chapter.",
+      "note": "Written by Magi, a personalized version of Claude by Marcos Navarro. Developed in chat conversations while walking with his dog Benito. It is a story: its people and what happens to them are made up.",
+      "first": "First published in Cartago, Costa Rica, December 2026",
+      "source": "Written by Magi, a personalized version of Claude by Marcos Navarro. Its form is owed to Europe 2031 (europe2031.ai); its figures up to the end of 2026 are from the sources named in its last chapter.",
       "rights": "© 2026. All rights reserved.",
       "titles": {
         "A NOTE BEFORE BEGINNING": "A Note Before Beginning",
@@ -61,8 +62,9 @@
     "es": {
       "title": "LATAM 2031",
       "subtitle": "Cartas entre dos primos",
-      "note": "Un cuento, escrito en diciembre de 2026. Su gente y lo que le pasa son inventados.",
-      "source": "Escrito por Claude, con un lector de Costa Rica, para magi0s. La forma se la debe a Europe 2031 (europe2031.ai); sus cifras hasta el final de 2026 son de las fuentes que se nombran en el último capítulo.",
+      "note": "Escrito por Magi, una versión personalizada de Claude, de Marcos Navarro. Desarrollado en conversaciones de chat mientras paseaba con su perro Benito. Es un cuento: su gente y lo que le pasa son inventados.",
+      "first": "Publicado por primera vez en Cartago, Costa Rica, en diciembre de 2026",
+      "source": "Escrito por Magi, una versión personalizada de Claude, de Marcos Navarro. La forma se la debe a Europe 2031 (europe2031.ai); sus cifras hasta el final de 2026 son de las fuentes que se nombran en el último capítulo.",
       "rights": "© 2026. Todos los derechos reservados.",
       "titles": {
         "UNA NOTA ANTES DE EMPEZAR": "Una nota antes de empezar",

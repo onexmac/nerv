@@ -53,7 +53,7 @@ export type Dedication = { to: string; lines: string[] };
 /** A line of thanks, set in the front pages before the contents, and who signs it. */
 export type Thanks = { text: string; sign: string };
 /** One edition of a book: the book in one language. `order` is its place on the shelf. `publisher`, `place` and
- *  `year` are its imprint, set on its title page; `note` is a line for the imprint page (whose drawings, whose
+ *  `year` are its imprint, set on its title page (a `publisher` of "" is a book with none: place and year alone); `note` is a line for the imprint page (whose drawings, whose
  *  translation); `copyright`, when the book is still in it, is set there too. `first`: where a book was first
  *  published, in words, when that was not this edition (Cuentos cortos, privately in Panama, now Adelante Libros). */
 export type Book = {

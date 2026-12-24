@@ -114,7 +114,7 @@ export function loadShelf(dir = BOOKS, over: Record<string, string> = {}, only?:
         copyright: e.copyright ?? m.copyright,
         dedication: e.dedication ?? m.dedication,
       };
-      need(meta.author && meta.year && meta.publisher, `"${lang}" needs an author, a year and a publisher`);
+      need(meta.author && meta.year && meta.publisher !== undefined, `"${lang}" needs an author, a year and a publisher`);
       const book = withPictures(parseBook(id, lang, fs.readFileSync(file, "utf8"), meta), pics.filter((p) => !p.lang || p.lang === lang));
       if (m.start) book.start = true;
       if (m.edit) book.edit = true;

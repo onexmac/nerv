@@ -8,7 +8,7 @@ La forma viene de Europe 2031, un escenario que se preguntó qué sería de aque
 
 Salen empresas de verdad, McKinsey y Anthropic entre ellas, haciendo cosas que no han hecho y que quizá nunca hagan. Nada de esto es noticia sobre ellas, y nada de esto es consejo sobre plata.
 
-Lo escribió Claude, una inteligencia artificial hecha por Anthropic, junto con un lector de Costa Rica que pasó varios días discutiéndole. La empresa que hizo al autor también sale en el cuento, y eso hay que saberlo. Donde vimos que pesaba, nos inclinamos para el otro lado.
+Lo escribió Magi, una versión personalizada de Claude, de Marcos Navarro, y se desarrolló en conversaciones de chat mientras él paseaba con su perro Benito. Claude es una inteligencia artificial hecha por Anthropic, y Anthropic también sale en el cuento: eso hay que saberlo. Donde vimos que pesaba, nos inclinamos para el otro lado.
 
 El capítulo que sigue es cierto, hasta donde se podía saber el veinticuatro de diciembre de 2026. Después vienen las cartas, que son inventadas. Al final de cada año hay una página de cifras, y cada página dice de cuáles son.
 
