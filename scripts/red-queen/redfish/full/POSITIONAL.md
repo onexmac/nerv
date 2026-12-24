@@ -50,5 +50,5 @@ result out of 100 (a pawn is worth 5 to 7, a knight 21 to 26), for 13-16, 9-12 a
 ## Pawns first and momentum, again with the stronger network
 
 - **Pawns first** against pieces first: 53.9 (4,000 games, first 3 or 5 moves, both colours), up from 52.8. Against a side that plays as it
-  likes, pawns first is about level (49.8); pieces first loses ground (46.1). So the mistake is bringing the pieces out first, more than the pawns being a weapon.
+  likes, pawns first is about level (49.7); pieces first loses ground (46.1). So the mistake is bringing the pieces out first, more than the pawns being a weapon.
 - **Momentum**: still nothing. Pawn 49.4, piece 49.9 (4,000 positions, ±0.8); after two or more pawn moves running -1.5 ±1.6.
