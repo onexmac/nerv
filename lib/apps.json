@@ -32,7 +32,8 @@
           "slug": "red-queen",
           "name": "Red Queen",
           "description": "Un puzzle de ajedrez de bolsillo en una bandeja de madera: mové las piezas por las reglas y subí al peón hasta coronarlo reina roja",
-          "code": "app/(red-queen)/kit/red-queen"
+          "code": "app/(red-queen)/kit/red-queen",
+          "unlisted": true
         },
         {
           "slug": "eva05",
