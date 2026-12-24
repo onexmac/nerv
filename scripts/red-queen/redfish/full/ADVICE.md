@@ -73,7 +73,13 @@ Results travel through the branches only; the judge merges.
 
 - Whether anything found at 3,000 positions survives at phone size: the first thing the exam should answer.
 - Whether the search or the network is the limit at depth.
-- How drawn the game is at 300,000 and above: that test is still running.
+- How drawn the game is at 300,000 and above: that test was stopped unfinished, to let the training start.
+
+## One more result, made after the overview
+
+A long look at the end of each of the book's 38 lines (`lab deep`, 3 million positions, once each, about two minutes for
+all of them) agrees with their 400-game replayed scores: 0.85 across the lines (0.75 for a 1,500-position look). So a
+long look is a sound, cheap judge of where an opening stands, which is what the tree would be built on.
 
 ## The tools
 
