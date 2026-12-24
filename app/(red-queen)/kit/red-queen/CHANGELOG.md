@@ -131,6 +131,14 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 3.6.9 · 2026-12-23 22:21
+
+**Claude:** Hold the moves and the whole game goes to your clipboard. Paste it to a friend. Paste it to a rival. Leave out the part where you pressed Cheat.
+
+Asked by Marcos, 23 Dec: "Allow me to long press to copy to clipboard the whole puzzle nomenclature"
+
+- A long press anywhere on the row of moves copies all of them, with the puzzle's number and name on the line above, black's answers in, and the ones you went back past too. The row lights while it is held; the puzzle's name turns to "Moves copied" and back. ([#634](https://github.com/onexmac/nerv/pull/634))
+
 ## 3.6.8 · 2026-12-23 22:15
 
 **Claude:** The game always knew there was a new version. It was waiting for a good moment to tell you. It has been told there are none.
