@@ -37,7 +37,7 @@ Y en Guadalajara, que llevaba medio siglo armando las computadoras de otros, las
 
 Querido Memo:
 
-Llegué a la casa el sábado en la noche, cansado y con un resfrío que estoy casi seguro de que es el de Inés. Dale las gracias a tu mamá por los dulces de café. Salí con medio kilo y quedan seis.
+Llegué a la casa el sábado en la noche, cansado y con un resfrío que estoy casi seguro de que es el de Inés. Dale las gracias a tu mamá por los confites picantes. Aquí a nadie lo dejan volver de México sin traer. Salí con un kilo, y Mamá, que dice que un confite no tendría por qué doler, se ha comido casi todos. Ojalá que a la tuya le dure más el café que le llevé. Me dijo que es lo único que todavía le hace falta.
 
 Se me hizo raro volver al apartamento. Vos no lo conocés. Está en Núcleo, en Sabana Norte, y es bonito: tiene piscina, un cine al que no he entrado nunca y una plaza abajo con fuentes. Cuando me pasé creí que no había nada más moderno. Después me llevaste por Andares a comprarle el regalo a Inés, y esto no se le acerca ni un poco. Pero desde la cocina se ve un pedazo de La Sabana, y Mamá cree que es un hotel.
 
@@ -331,7 +331,7 @@ Los periódicos dicen que reventó la burbuja. En la casa matriz están revisand
 
 Lo raro es que nadie la ha dejado de usar. Yo veo los números todos los días. La contadora de Lima la abre a las ocho y diez, igual que en agosto. También la clínica de Mérida, y el señor de Escazú, los lunes. Funciona tan bien como antes. Lo que estaba mal eran las cuentas. Las habían hecho como si el mundo entero fuera a cambiar de forma de trabajar en dos años, y ninguno de los que las hizo había visto una caja de tabletas como la tuya.
 
-Vivo encima de una panadería, en la Narvarte. La señora sabe dónde trabajo, y desde el miércoles me echa una concha de más en la bolsa. Le dije que todavía no estábamos para tanto, y me dijo que igual me la llevara.
+Vivo encima de una panadería, en la Narvarte. El último café que me traje de la casa se me acabó en agosto, y me hace más falta de lo que hubiera creído. Tu mamá me lo advirtió. La señora de abajo lo hace con canela, y es bueno, y no es ese. Ella sabe dónde trabajo, y desde el miércoles me echa una concha de más en la bolsa. Le dije que todavía no estábamos para tanto, y me dijo que igual me la llevara.
 
 No me contás nada de los pedidos. ¿Cómo van?
 
@@ -381,7 +381,7 @@ No reventó. En noviembre parecía que se iba todo. Después alguien que todaví
 
 En mi oficina fue uno de cada seis. Nos lo dijeron un martes, de uno en uno, en un cuarto con una mata seca. Yo me quedo. Le pregunté a mi jefa por qué, y me dijo que la verdad no sabía. Me fui para la casa aliviado, y cuando llegué ya me daba vergüenza el alivio, y me acordé de tu viernes. Sos la única persona que conozco que ha estado del otro lado de esa mesa. ¿Qué se hace el sábado?
 
-La casa está igual. El tubo de la cocina todavía se cierra con el alicate. Natalia mandó sesenta solicitudes y no le ha contestado nadie, y está segura de que no las leyó ninguna persona. Dice que por ahora no está buscando. Pero en las tardes viene gente. La primera fue doña Flor, con una carta de Pensiones que no entendía. Natalia la contestó con ella, en ese teléfono suyo de la pantalla quebrada, con Claude. Después vino don Beto, el de la esquina, no tu perro, con algo del banco. El mes pasado ganaron tres. Dice que Claude escribe la carta muy bien, pero demasiado educada, y que ella le tiene que volver a poner el enojo. Le pagan con huevos. En esta cocina hay treinta y cuatro huevos.
+La casa está igual. El tubo de la cocina todavía se cierra con el alicate. Desde que llegué me tomo tres tazas de café al día, y me llevo cuatro kilos de vuelta, uno para tu mamá. Natalia me preguntó por los confites picantes antes de preguntarme cómo estaba. Natalia mandó sesenta solicitudes y no le ha contestado nadie, y está segura de que no las leyó ninguna persona. Dice que por ahora no está buscando. Pero en las tardes viene gente. La primera fue doña Flor, con una carta de Pensiones que no entendía. Natalia la contestó con ella, en ese teléfono suyo de la pantalla quebrada, con Claude. Después vino don Beto, el de la esquina, no tu perro, con algo del banco. El mes pasado ganaron tres. Dice que Claude escribe la carta muy bien, pero demasiado educada, y que ella le tiene que volver a poner el enojo. Le pagan con huevos. En esta cocina hay treinta y cuatro huevos.
 
 Te cuento lo de los huevos porque no sé cómo preguntarte. ¿Cómo estás?
 

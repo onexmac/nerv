@@ -37,7 +37,7 @@ And in Guadalajara, which had been putting other people's computers together for
 
 Dear Memo,
 
-I got home on Saturday night, tired, and with a cold that I'm fairly sure is Inés's. Thank your mother for the coffee sweets. There was half a kilo when I left and there are six sweets now.
+I got home on Saturday night, tired, and with a cold that I'm fairly sure is Inés's. Thank your mother for the spicy candy. Nobody here lets you come back from Mexico without some. I left with a kilo of it, and Mamá, who says that candy isn't supposed to hurt, has had most of it. I hope the coffee I took your mother lasts her longer. She told me that it's the only thing she still misses.
 
 It was strange coming back to the apartment. You've never seen it. It's in Núcleo, in Sabana Norte, and it's nice: there's a pool, a cinema I've never been into, and a square downstairs with fountains. When I moved in I thought there was nothing more modern. Then you drove me through Andares to buy Inés's present, and it isn't even close. But I can see a bit of the park from the kitchen, and Mamá thinks that it's a hotel.
 
@@ -331,7 +331,7 @@ The newspapers say that the bubble has burst. At head office they're going throu
 
 The strange thing is that nobody has stopped using it. I see the figures every day. The accountant in Lima opens it at ten past eight, the same as in August. So does the clinic in Mérida, and so does the man in Escazú, on Mondays. It works just as well as it did. What was wrong was the sums. They'd been done as if the whole world was going to change its way of working in two years, and nobody who did them had seen a box of tablets like yours.
 
-I live over a bakery, in the Narvarte. The señora knows where I work, and since Wednesday she's been putting an extra concha in my bag. I told her that things weren't that bad yet, and she told me to take it anyway.
+I live over a bakery, in the Narvarte. The last of the coffee I'd brought from home ran out in August, and I miss it more than I'd ever have believed. Your mother did warn me. The señora downstairs makes hers with cinnamon, and it's good, and it isn't that. She knows where I work, and since Wednesday she's been putting an extra concha in my bag. I told her that things weren't that bad yet, and she told me to take it anyway.
 
 You don't say anything about the orders. How are they?
 
@@ -381,7 +381,7 @@ It didn't burst. In November it looked as if everything would go. Then somebody 
 
 In my office it was one in every six. They told us on a Tuesday, one at a time, in a room with a dead plant. I'm staying. I asked my boss why, and she said that she didn't really know. I went home relieved, and by the time I got there I was ashamed of being relieved, and I thought about your Friday. You're the only person I know who's been on the other side of that table. What do you do on the Saturday?
 
-The house is the same as ever. You still have to turn off the kitchen tap with the pliers. Natalia sent out sixty applications and hasn't had one answer, and she's sure that no person ever read them. She says that she's not looking at the moment. But people come by in the afternoons. The first was doña Flor, with a letter from the pensions office that she couldn't understand. Natalia answered it with her, on that phone of hers with the cracked screen, with Claude. Then don Beto came, the one from the corner, not your dog, with something from the bank. Last month they won three. She says that Claude writes a very good letter, but too polite, and that she has to put the anger back in. They pay her in eggs. There are thirty-four eggs in this kitchen.
+The house is the same as ever. You still have to turn off the kitchen tap with the pliers. I've been drinking three cups of coffee a day since I landed, and I'm taking four kilos back with me, one of them for your mother. Natalia asked me for the spicy candy before she asked me how I was. Natalia sent out sixty applications and hasn't had one answer, and she's sure that no person ever read them. She says that she's not looking at the moment. But people come by in the afternoons. The first was doña Flor, with a letter from the pensions office that she couldn't understand. Natalia answered it with her, on that phone of hers with the cracked screen, with Claude. Then don Beto came, the one from the corner, not your dog, with something from the bank. Last month they won three. She says that Claude writes a very good letter, but too polite, and that she has to put the anger back in. They pay her in eggs. There are thirty-four eggs in this kitchen.
 
 I'm telling you about the eggs because I don't know how to ask you. How are you?
 
