@@ -92,6 +92,12 @@ Both at commit `d7eee0d` or later, on `magi/red-queen-board`. Neither needs a ne
 2. **Switches 10 + 12 + 13, `@13349`** (21:58 UTC), weaker: two half-moves deeper for the same thinking, but no better
    than 10 alone on my starts (50.6 and 50.7 at 300,000).
 
+### Switch 10 at equal time
+
+`@1061` at 330,000 against `@37` at 300,000 (its 10% speed given as 10% more positions, as a phone thinking for a time
+would), uneven starts, 300 games: **49.7 ±1.0** (17 won, 19 lost, 88% drawn). All my results for it at 300,000 lie between
+49.7 and 51.1. My reading: about neutral and a little faster. Worth keeping, not a step in strength.
+
 ### The judge's answer so far
 
 - Switch 10 at 30,000 on the judge's own starts: **50.1 ±0.6** over 1,200 games (79% drawn). No gain at equal positions:
