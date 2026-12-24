@@ -37,5 +37,18 @@ result out of 100 (a pawn is worth 5 to 7, a knight 21 to 26), for 13-16, 9-12 a
 - Studying all 15.2 million kept positions at once added nothing: 48.7% against the long run's own, so it was not kept.
 - At equal time (3,000 positions with the new eyes, 4,200 with the old): 59.5% (+67) against the morning's champion, 69.0% (+139)
   against the one behind the opening study. That is the honest gain; the figures above are at equal positions.
-- Twice the thinking still wins 62.6% (+90): what holds it back is how deep the games it learns from were looked at (1,800 positions a move).
-- The opening and structure findings above come from the older networks and were not measured again.
+- Twice the thinking still wins 62.6% (+90).
+- The table above comes from the older network's games and was not measured again.
+
+## What was tried next, none of it kept as the champion
+
+- **Deeper games to learn from**: 3 million positions looked at 7,000 a move instead of 1,800. Studied with big steps 41.7% (it forgot
+  what it knew); with small steps (`RATE` .1 to .3), alone or mixed with the older games, 48.4 to 50.2%. Depth of the lessons is not the limit.
+- **A network twice as wide** (`fish512.raw`, build with `-DHIDE=512`), on all 15.2 million positions: 56.1% (+43) at equal positions, so
+  the narrow one was full. But it thinks at some 60% of the speed: at equal time 44.8% (-37, 2,000 games). It is worth it only if made faster.
+
+## Pawns first and momentum, again with the stronger network
+
+- **Pawns first** against pieces first: 53.9 (4,000 games, first 3 or 5 moves, both colours), up from 52.8. Against a side that plays as it
+  likes, pawns first is about level (49.8); pieces first loses ground (46.1). So the mistake is bringing the pieces out first, more than the pawns being a weapon.
+- **Momentum**: still nothing. Pawn 49.4, piece 49.9 (4,000 positions, ±0.8); after two or more pawn moves running -1.5 ±1.6.

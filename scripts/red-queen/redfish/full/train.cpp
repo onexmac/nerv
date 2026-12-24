@@ -42,6 +42,7 @@ float sig(float x) {return 1 / (1 + std::exp(-x));}
 int LOOK = getenv("LOOK") ? atoi(getenv("LOOK")) : 255;   // which sets of squares it studies, a bit each: to see what each is worth
 float FADE = getenv("FADE") ? atof(getenv("FADE")) : 0;   // how much every weight fades a step, against learning games by heart
 float WEIGH = getenv("WEIGH") ? atof(getenv("WEIGH")) : .1f;   // how much of a lesson is the game's end; the rest is what the search saw. At .3, gone over dozens of times, it learned games by heart: better on those, no better on new ones
+float RATE = getenv("RATE") ? atof(getenv("RATE")) : 1;   // how big the steps of `study` are: a network that already plays well forgets with big ones
 double study2(Real& N, Adam2& A, const std::vector<Rec>& book, long batches, float lr, Rng& g) {
   const int B = 8192, T = omp_get_max_threads(); static std::vector<std::vector<float>> G; if (G.empty()) G.assign(T, std::vector<float>(RP)); double loss = 0; std::vector<uint32_t> seeds(T);
   for (long b = 0; b < batches; b++) {
@@ -209,7 +210,7 @@ int main(int argc, char** v) {
       for (size_t j = 0; j < book.size(); j++) {FB p; unpack(book[j], p, false); fish::Acc x; fish::fresh(Q, p, x); double y = sig(fish::value(Q, p, x) / 400.f), s = sig(book[j].v / 400.f), r = (book[j].res + 1) / 2., w = .7 * s + .3 * r; a += (y - w) * (y - w); b += (y - s) * (y - s); c += (y - r) * (y - r);}
       printf("%-10s lesson %.5f | search %.5f | result %.5f\n", v[k], a / book.size(), b / book.size(), c / book.size());}
   } else if (how == "study") {   // train study <net> <games> <batches> <out>: studies kept games, half the batches quick, half slow
-    static Real R; take(R, v[2]); std::ifstream i(v[3], std::ios::binary | std::ios::ate); std::vector<Rec> book(i.tellg() / sizeof(Rec)); i.seekg(0); i.read((char*)book.data(), book.size() * sizeof(Rec)); long n = atol(v[4]); Adam2 A; Rng g(5); double a = 0; for (int k = 0; k < 10; k++) {a = study2(R, A, book, n / 10, k < 5 ? 5e-4f : k < 8 ? 2e-4f : 5e-5f, g); if (k % 3 == 0) printf("%.0f s error %.5f\n", nowS(), a), fflush(stdout);} printf("%zu positions, %.0f s, error %.5f\n", book.size(), nowS(), a); keep(R, v[5]);
+    static Real R; take(R, v[2]); std::ifstream i(v[3], std::ios::binary | std::ios::ate); std::vector<Rec> book(i.tellg() / sizeof(Rec)); i.seekg(0); i.read((char*)book.data(), book.size() * sizeof(Rec)); long n = atol(v[4]); Adam2 A; Rng g(5); double a = 0; for (int k = 0; k < 10; k++) {a = study2(R, A, book, n / 10, RATE * (k < 5 ? 5e-4f : k < 8 ? 2e-4f : 5e-5f), g); if (k % 3 == 0) printf("%.0f s error %.5f\n", nowS(), a), fflush(stdout);} printf("%zu positions, %.0f s, error %.5f\n", book.size(), nowS(), a); keep(R, v[5]);
   } else if (how == "lines") {   // each line of a file (a name, then its moves as from-to[-promo] numbers): what every move gave away
     static Real R; take(R, v[2]); static fish::Net Q; whole(R, Q); long pos = atol(v[4]); bool e = loadEnds(v[5]); std::vector<std::string> in, out; std::ifstream f(v[3]); for (std::string l; std::getline(f, l);) in.push_back(l); out.resize(in.size());
 #pragma omp parallel for schedule(dynamic, 1)
