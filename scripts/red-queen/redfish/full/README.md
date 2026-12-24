@@ -17,6 +17,7 @@ This folder is the two-player game: a 4 by 9 board, start `rnqbpppp.............
 | `widen.py` | the narrow champion in the wide one's shape: a rival that learnt from other games, for tests |
 | `book-lines.txt` | the rulebook's 38 opening lines, as the tools read them |
 | `duo-first-look.txt` | the book duo's raw results (measured with an unfair start: leads, not findings) |
+| `book-replayed.txt` | the book's 38 lines and the duo's 34 best finds, replayed fairly by two networks |
 | `OPENINGS.md`, `POSITIONAL.md`, `LEAGUE.md` | what was found, in the order it was found. `LEAGUE.md` has how to set up on a fresh machine |
 | `../duo.cpp`, `../rules.hpp` | the puzzles (4 by 5 boards, solved exactly): Red Fish on both sides |
 
@@ -31,6 +32,8 @@ This folder is the two-player game: a 4 by 9 board, start `rnqbpppp.............
 - **What moved it:** seeing more (pawn structure, men under fire: 59.7% to 63.7%), not learning games by heart, and speed (1.4 times).
 - **Openings:** the first moves are close to level. Pawns first beats pieces first (53.9%). Pawns further up are worth 0.7 to 2.3 points
   a row and it already counts them; forcing them up costs. Momentum as such: nothing.
+- **The setup matters:** white's score at the end of our own book's lines runs from 36 to 69 (400 fair games each), and pawns further up go
+  with better scores (0.56 across the 38 lines). 11 of the duo's 34 best finds held when replayed.
 - **The league's archive has not helped yet** (a point below playing without it, four times running), and a league locks on to whatever
   won early against its own members.
 - **Where longer thought pays:** almost nothing in moves 3 to 10, 13 points by move 17, 27 over the whole game. It measures what this network

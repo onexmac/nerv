@@ -57,6 +57,30 @@ never met the archive, both starting with the same loose moves.
   not say that openings don't matter: the same eyes judge the position a long look reaches. Marcos: "the beginning marks the setup the game is
   going to have. Of course games are decided by the middle game." What a setup is worth has to be measured by the middle games it leads to.
 
+## The book, replayed fairly (`book-replayed.txt`)
+
+Each of the 38 lines played on from its end, and each of the duo's 34 best finds against the book's move from the same position: 400 games
+each, half by the wide champion and half by the narrow one widened, loose moves checked (±1.8 a line).
+
+- **The setup matters, a lot.** White's score at the end of a line runs from 35.6 (Wall Street Ram / Bear Defense) to 68.9 (Petrosian's
+  Patience / Quiet Wedge), mean 50.9, spread 6.6. Thirty times the thinking over a whole game is worth 27 points; the gap between the best
+  and the worst setup in our own book is 33.
+- **Pawns further up go with better scores**: across the 38 lines, rows ahead against score, 0.56. The two networks agree on the lines (0.66).
+- **The duo's finds shrank, as the best of many does**: +10.1 on average when found, +2.2 replayed. 11 of 34 held (3 points or more, both
+  networks agreeing), 2 turned round. The ones that held best:
+
+| line | the book plays | better | by |
+|---|---|---|---|
+| Botvinnik's Sentry / Closed Gate, black | 2... c5 | 2... b6 | +20.1 |
+| Wall Street Ram / Bear Defense, white | 2. d3 | 2. a5 | +11.0 |
+| Fischer's Gate / Spassky's Mirror, black | 3... Ba6 | 3... Qc7 | +8.9 |
+| Tal's Lance / Low Shield, white | 2. Qa3 | 2. c4 | +7.4 |
+| Botvinnik's Sentry / Quiet Wedge, white | 2. Nb5 | 2. a4 | +6.8 |
+| Polgar Wedge / Rook's Step, white | 2. a3 | 2. d5 | +6.8 |
+| Havana Wicket / Counter-Gate, black | 3... Bc8 | 3... a6 | +6.0 |
+
+Six of the seven are a pawn move where the book moved a piece or a quieter pawn. Still measured at 1,500 positions a move.
+
 ## The puzzle duo
 
 Both sides Red Fish, 4,000 looks a move, neither with anything written down; the judges know each puzzle solved to the end.
