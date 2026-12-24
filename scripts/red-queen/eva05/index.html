@@ -96,7 +96,8 @@ const bar = p => {real = Math.max(real, p); const shown = state === 'again' ? re
 document.addEventListener('rq-progress', e => bar(.95 * e.detail));
 const off = () => ld.classList.contains('off'), set = k => {state = k; ld.classList.toggle('down', k === 'down'); ld.classList.toggle('again', k === 'again'); bar(0)};
 const roll = () => {if (!calm && !off() && state === 'film') film.play().catch(() => {})};
-const down = () => {clearTimeout(wait); film.pause(); if (state === 'film') spin.start(); set('down')};
+const down = () => {clearTimeout(wait); film.pause(); if (state === 'film') spin.start(); set('down');
+  if (window.RQ_SHOW && navigator.onLine !== false && !lost) wait = setTimeout(() => set('again'), 2400)};   // shown to somebody (/kit/eva05): the news is read and the board comes by itself (Marcos, 24 Dec: "goes a bit faster so he can see the board")
 const play = () => {clearTimeout(wait); spin.rest(); film.pause(); film.currentTime = 0; at = -1; still = 0; ld.classList.remove('dusk'); set('film'); setTimeout(roll, 500)};
 // the film goes to black as it ends, 2.6 s; the queen waits for all of it
 film.addEventListener('timeupdate', () => {if (!film.paused && film.duration - film.currentTime < 2.9) ld.classList.add('dusk')});
