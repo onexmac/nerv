@@ -104,6 +104,9 @@ Score play2(const Maker& a, const Maker& b, int games, unsigned seed) {
       pl += ply; if (G.end == fish::WIN_W) ww++; if (G.end == fish::WIN_B) bb++; if (G.end == fish::ON || G.end == fish::DRAW) d++; else if ((G.end == fish::WIN_W) == (i % 2 == 0)) w++; else l++;}}
   Score s; s.w = w; s.d = d; s.l = l; s.plies = pl; s.white = ww; s.black = bb; return s;
 }
+#ifdef LEAGUE   // league.cpp brings its own
+#define main main1
+#endif
 int main(int argc, char** v) {
   std::string how = argc > 1 ? v[1] : ""; nowS();
   if (how == "check") {
