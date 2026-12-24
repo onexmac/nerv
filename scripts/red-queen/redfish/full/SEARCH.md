@@ -58,6 +58,20 @@ Each switch added to `@37`, against `@37`. Drawn 80 to 83% throughout; games las
   late-move table and the deeper pruning barely act. They go to 300,000 with 10.
 - 15 (bolder null move) and 14 (losing moves skipped) are dropped: they lean the wrong way.
 
-## Results at 300,000 positions a move (400 games each)
+## At 300,000 positions a move, fair starts (400 games each)
+
+| | won | drawn | lost | score | depth in games (it / @37) | thousand positions a second (it / @37) |
+|---|---|---|---|---|---|---|
+| 10 + 12 + 13 | 19 | 367 | 14 | 50.6 ±0.7 | 17.3 / 15.2 | 1,583 / 1,521 |
+| 10 | 17 | 370 | 13 | 50.5 ±0.7 | 15.3 / 15.2 | 1,607 / 1,464 |
+
+- **Equals at 300,000 draw 92% from fair starts**: 400 games hold some 30 decisive ones, too few to see anything. So
+  the next tests start slightly uneven (`starts-redfish-uneven.txt`: 300 starts the long look puts 70 to 160 from level,
+  each played both ways), where the side ahead must still convert and the stronger engine converts more.
+- **Switch 10 makes it about 10% faster** (fewer positions searched again in the capture search). These matches count
+  positions, so they don't show it; on a phone, which thinks for a time, it is that much deeper for free.
+- **The late-move table (12) buys two half-moves of depth** at the same count (17.3 against 15.2).
+
+## At 300,000, slightly uneven starts (400 games each)
 
 (filled in as they come)
