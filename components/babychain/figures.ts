@@ -400,7 +400,7 @@ function family(): Figure {
   // checkpoints: from a Babychain block's top to the Mommychain block that records it
   for (const [x, y] of [[47, 96], [92, 146], [137, 96], [182, 146]]) body += L(x, y - 1, x, 45, "s", "$AS");
   body += P("M4 194 V182", "s", "$AS") + T(14, 191, "CHECKPOINT · A DOOR WRITES ITS HEAD UP", "tl");
-  body += R(0, 201, 8, 8, "k fi") + T(14, 208, "BLOCK 0 · EVERY ROOT AND RECOVERY KEY SIGNS IT", "tl");
+  body += R(0, 201, 8, 8, "k fi") + T(14, 208, "BLOCK 0 · THE ADOPTION PAPERS · EVERY GUARDIAN SIGNS THEM", "tl");
   return {
     n: "11",
     title: "Mommychain",

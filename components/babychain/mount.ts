@@ -89,7 +89,7 @@ const THREATS: [string, string, boolean?][] = [
   ["A row refused or damaged", "Recorded in the chain: only its stream waits, and nothing is deleted"],
   ["A lost or stolen phone", "Revoked, saying since when: its later writes stop proving; what it signed before still holds"],
   ["The door's key stolen", "The root revokes it, saying since when: what it sealed after is set aside, and the root vouches for the real blocks"],
-  ["A copy passed off as the original", "Block 0's fingerprint, published at the genesis where no operator can edit it"],
+  ["A copy passed off as the original", "The adoption papers: block 0's fingerprint, published where no operator can edit it"],
   ["Two of three root keys lost", "A recovery set held apart replaces the root after a week; any root key left can stop it"],
   ["A real person signing something false", "Not caught: the signature makes them accountable, not right", true],
   ["A dishonest operator signing false events from now on", "Not stopped: narrowed by key-use logs read outside the team", true],
@@ -176,7 +176,7 @@ export function mountBabychain(host: HTMLElement, opts: Options = {}): () => voi
         <div class="bc-row head"><span>One Babychain</span><span>A family</span></div>
         ${FAMILY.map(([a, b]) => `<div class="bc-row"><span>${a}</span><span>${b}</span></div>`).join("")}
       </div>
-      <p class="bc-p">Two ceremonies keep the root honest. At the <b>genesis</b>, every root and recovery key signs block 0, and block 0's fingerprint is published where no operator can edit it: two independent timestamp services, a notary's record, and a printed copy signed by the directors. A copy that doesn't match is a different family. And if the root loses its keys, a <b>recovery set</b> held apart can replace it, slowly and in the open: it waits a week, the alarm goes off the moment it starts, and any one root key left can stop it.</p>
+      <p class="bc-p">Two ceremonies keep the root honest. The first is the <b>adoption papers</b>, the Mommychain's block 0: they name the family's guardians, every root and recovery key signs them, and their fingerprint is published where no operator can edit it: two independent timestamp services, a notary's record, and a printed copy signed by the directors. A copy that doesn't match is a different family. And if the root loses its keys, a <b>recovery set</b> held apart can replace it, slowly and in the open: it waits a week, the alarm goes off the moment it starts, and any one root key left can stop it.</p>
       <p class="bc-p">Where it stands: built and rehearsed in memory, not yet on a database, and not in use. The live chain above is one Babychain on its own.</p>
     </section>
 

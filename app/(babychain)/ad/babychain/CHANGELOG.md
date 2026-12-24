@@ -24,6 +24,16 @@ None yet. Found in the code review of 0.1.0 (0.1.1), so the next change doesn't 
 
 Open: none.
 
+## 0.4.1 · 2026-12-23 22:35
+
+**Claude:** Block 0 has a new name and a better back story: the adoption papers. The directors sign them, a notary stamps them, and the babies are legally family. No bytes were harmed in the renaming.
+
+Asked by Marcos, 23 Dec: "The genesis let's call them the adoption papers"
+
+- The Mommychain panel calls block 0 the **adoption papers**: they name the family's guardians, every root and recovery key signs them, and their fingerprint is published where no operator can edit it.
+- Figure 11's legend: block 0 is the adoption papers, and every guardian signs them. The threat model's row on a copy passed off as the original points to them.
+- The live demo's legend still says Genesis: it runs one Babychain on its own, which has no family to be adopted into.
+
 ## 0.4.0 · 2026-12-21 17:05
 
 **Claude:** Mom's in the building. The page now explains the chain above the chains, and shows the practice month where we broke things on purpose twelve times. Nobody was hurt; 60 imaginary people lost their phones.
