@@ -90,5 +90,61 @@ int main(int n, char** v) {
         {sum[i] += r; sq[i] += r * r; dr[i] += r == .5;}}}
     for (int i = 0; i < (int)L.size(); i++) {double m = sum[i] / games; printf("%-52s %5.1f +-%.1f  drawn %.0f%%\n", L[i].first.c_str(), 100 * m, 100 * std::sqrt((sq[i] / games - m * m) / games), 100 * dr[i] / games);}
     printf("%ld positions a move, %d games a line, %.0f s\n", nodes, games, nowS());
-  } else puts("lab gen|match|labels|deep|line");
+  } else if (how == "tree") {   // lab tree <net> <seconds> <file> <ends> <long look> [lines.txt]: the opening tree. Goes on from <file> if it is there
+    fish::Net* q = loadNet(v[2]); double secs = atof(v[3]); std::string file = v[4]; bool e = loadEnds(v[5]); long LONG = atol(v[6]); const long QUICK = 20000; const int MAXPLY = 22;
+    struct Kid {FM m; int qv; u64 key; bool in;}; struct TN {std::string b; int turn = 0, ply = 0, v = 0, bv = 0; uint32_t n = 0; bool open = false, busy = false, dead = false; std::vector<Kid> kids;};
+    std::unordered_map<u64, TN> at; std::mutex mu; long looks = 0;
+    {std::ifstream i(file); std::string l; while (std::getline(i, l)) {std::istringstream is(l); u64 k; TN x; int op, de, nk; is >> std::hex >> k >> std::dec >> x.b >> x.turn >> x.ply >> x.v >> x.bv >> x.n >> op >> de >> nk; x.open = op; x.dead = de; for (int j = 0; j < nk; j++) {int a, b, c, qv, in; u64 ck; is >> a >> b >> c >> qv >> in >> std::hex >> ck >> std::dec; x.kids.push_back({FM{(fish::u8)a, (fish::u8)b, (fish::u8)c, 0}, qv, ck, (bool)in});} at[k] = x;} if (at.size()) printf("went on from %zu positions\n", at.size());}
+    auto save = [&] {std::ofstream o(file + ".part"); for (auto& [k, x] : at) {o << std::hex << k << std::dec << " " << x.b << " " << x.turn << " " << x.ply << " " << x.v << " " << x.bv << " " << x.n << " " << x.open << " " << x.dead << " " << x.kids.size(); for (auto& c : x.kids) o << " " << (int)c.m.from << " " << (int)c.m.to << " " << (int)c.m.promo << " " << c.qv << " " << c.in << " " << std::hex << c.key << std::dec; o << "\n";} o.close(); rename((file + ".part").c_str(), file.c_str());};
+    // what a position is worth to the side to move: over, or a look of n positions
+    auto look = [&](Player& T, const FB& p, long n, bool& dead) {fish::List L; auto x = stands(p, L); dead = x != fish::ON; if (dead) return x == fish::DRAW ? 0 : (x == fish::WIN_W) == (p.turn == 0) ? 29000 : -29000; T.f->forget(); T.f->np = 0; FM r; return std::clamp(T.f->think(p, 60, n, &r), -29000, 29000);};
+    auto node = [&](Player& T, const FB& p, int ply) {{std::lock_guard l(mu); if (at.count(p.key)) return;} bool dead; int x = look(T, p, LONG, dead); std::lock_guard l(mu); if (at.count(p.key)) return; TN t; t.b = str(p); t.turn = p.turn; t.ply = ply; t.v = t.bv = x; t.dead = dead; at[p.key] = t; looks++;};
+    auto backup = [&] {std::vector<TN*> all; for (auto& [k, x] : at) all.push_back(&x); std::sort(all.begin(), all.end(), [](TN* a, TN* b) {return a->ply > b->ply;}); for (int pass = 0; pass < 3; pass++) for (TN* x : all) if (x->open) {int b = -99999; for (auto& c : x->kids) if (c.in) {auto it = at.find(c.key); if (it != at.end()) b = std::max(b, -it->second.bv);} if (b > -99999) x->bv = b;}};
+    // a position opened: every move gets a quick look, the best few a long one. force: a move that gets a long look whatever the quick one said
+    auto expand = [&](Player& S, Player& T, u64 key, const FM* force) {
+      FB p; int ply; {std::lock_guard l(mu); TN& x = at[key]; fish::read(p, x.b.c_str(), x.turn); ply = x.ply; if (x.open) {if (!force) return; for (auto& c : x.kids) if (c.m == *force && c.in) return;}}
+      fish::List L; fish::moves(p, L); std::vector<Kid> kids; for (int i = 0; i < L.n; i++) {FB o; fish::play(p, L.m[i], o); bool dead; int x = -look(S, o, QUICK, dead); kids.push_back({L.m[i], x, o.key, false});}
+      std::sort(kids.begin(), kids.end(), [](auto& a, auto& b) {return a.qv > b.qv;}); int margin = ply < 2 ? 100000 : 60, width = ply < 2 ? 99 : 5;
+      for (int i = 0; i < (int)kids.size(); i++) if ((i < width && kids[i].qv >= kids[0].qv - margin) || i < 2 || (force && kids[i].m == *force)) kids[i].in = true;
+      {std::lock_guard l(mu); TN& x = at[key]; if (x.open) for (auto& c : x.kids) if (c.in) for (auto& k : kids) if (k.m == c.m) k.in = true;}
+      for (auto& k : kids) if (k.in) {FB o; fish::play(p, k.m, o); node(T, o, ply + 1);}
+      std::lock_guard l(mu); TN& x = at[key]; x.kids = kids; x.open = true; x.busy = false;};
+    FB start; fish::read(start, fish::START, 0);
+    {Player T(q, LONG, e, 20); node(T, start, 0);}
+    std::vector<u64> bookEnds; int share = getenv("BOOKSHARE") ? atoi(getenv("BOOKSHARE")) : 0;   // BOOKSHARE: of a hundred walks, how many begin at the end of a book line, so each line's own middle game is looked into
+    if (n > 7) {   // the book's lines go in first, each of their moves with a long look
+      std::vector<std::vector<FM>> L; std::ifstream f(v[7]); for (std::string l; std::getline(f, l);) {auto bar = l.find('|'); std::istringstream is(l.substr(bar + 1)); std::vector<FM> m; std::string w; while (is >> w) {int a, b, c = 0; sscanf(w.c_str(), "%d-%d-%d", &a, &b, &c); m.push_back({(fish::u8)a, (fish::u8)b, (fish::u8)c, 0});} L.push_back(m);}
+      int longest = 0; for (auto& m : L) longest = std::max(longest, (int)m.size()); for (auto& m : L) {FB p = start; for (auto x : m) {FB o; fish::play(p, x, o); p = o;} bookEnds.push_back(p.key);}
+      for (int ply = 0; ply <= longest; ply++) {
+#pragma omp parallel
+        {Player S(q, QUICK, e, 18), T(q, LONG, e, 20);
+#pragma omp for schedule(dynamic, 1)
+          for (int i = 0; i < (int)L.size(); i++) {if (ply > (int)L[i].size()) continue; FB p = start; for (int k = 0; k < ply; k++) {FB o; fish::play(p, L[i][k], o); p = o;} {std::lock_guard l(mu); if (!at.count(p.key)) continue; TN& x = at[p.key]; if (x.dead || x.busy) continue; if (x.open && ply == (int)L[i].size()) continue; x.busy = true;} expand(S, T, p.key, ply < (int)L[i].size() ? &L[i][ply] : nullptr);}}}
+      {std::lock_guard l(mu); for (auto& [k, x] : at) x.busy = false; backup(); save();} printf("the book is in: %zu positions, %.0f s\n", at.size(), nowS()); fflush(stdout);}
+    double saved = nowS();
+#pragma omp parallel
+    {Player S(q, QUICK, e, 18), T(q, LONG, e, 20); Rng g(4242 + omp_get_thread_num() * 911 + (unsigned)time(0)); int me = omp_get_thread_num();
+      while (nowS() < secs) {
+        u64 leaf = 0; {std::lock_guard l(mu); u64 k = start.key; std::vector<u64> path; if (share && bookEnds.size() && (int)(g() % 100) < share) {u64 b = bookEnds[g() % bookEnds.size()]; if (at.count(b)) k = b;}
+          for (int depth = 0; depth < MAXPLY + 1; depth++) {TN& x = at[k]; path.push_back(k); if (!x.open) {if (!x.busy && !x.dead && depth < MAXPLY) {x.busy = true; leaf = k;} break;}
+            double best = -1e18; u64 to = 0; for (auto& c : x.kids) if (c.in) {auto it = at.find(c.key); if (it == at.end()) continue; double u = (g() + .5) / 4294967296., gum = -std::log(-std::log(u)); double s = -it->second.bv + 12 * gum - 8 * std::log2(1. + it->second.n); if (s > best) best = s, to = c.key;} if (!to) break; k = to;}
+          for (u64 pk : path) at[pk].n++;}
+        if (leaf) expand(S, T, leaf, nullptr);
+        if (me == 0 && nowS() - saved > 240) {std::lock_guard l(mu); backup(); save(); saved = nowS(); printf("%.0f s: %zu positions\n", nowS(), at.size()); fflush(stdout);}}}
+    backup(); save(); printf("%zu positions, %.0f s\n", at.size(), nowS());
+  } else if (how == "mid") {   // lab mid <net> <starts: name|moves> <positions> <games a start> <ttbits> <ends> <out>: the middle games each start leads to, a row a game and a row every other move
+    fish::Net* q = loadNet(v[2]); long nodes = atol(v[4]); int games = atoi(v[5]), bits = atoi(v[6]); bool e = loadEnds(v[7]); std::ofstream out(v[8]); std::mutex mu;
+    std::vector<std::pair<std::string, std::vector<FM>>> L; std::ifstream f(v[3]);
+    for (std::string l; std::getline(f, l);) {auto bar = l.find('|'); std::istringstream is(l.substr(bar + 1)); std::vector<FM> m; std::string w; while (is >> w) {int a, b, c = 0; sscanf(w.c_str(), "%d-%d-%d", &a, &b, &c); m.push_back({(fish::u8)a, (fish::u8)b, (fish::u8)c, 0});} L.push_back({l.substr(0, bar), m});}
+#pragma omp parallel
+    {Player S(q, 3000, e, 16), A(q, nodes, e, bits), B(q, nodes, e, bits);
+#pragma omp for schedule(dynamic, 1) collapse(2)
+      for (int k = 0; k < games; k++) for (int i = 0; i < (int)L.size(); i++) {Rng g(k * 7919u + i * 104729u + 11); Game G; for (auto m : L[i].second) G.go(m); G.seen.clear(); G.stand(); u64 salt = fish::Tables::mix(k * 1000 + i + 1); A.anew(salt); B.anew(salt + 1); A.n = nodes * (90 + g() % 21) / 100; B.n = nodes * (90 + g() % 21) / 100; double r = -1; std::ostringstream o; const char* why = "rule"; int ply = 0;   // each side's thinking a little different every game, or the same game is played thirty times
+        for (; ply < 400; ply++) {r = ended(G, e, 0, false); if (r >= 0) {if (G.end == fish::ON) why = "ends"; break;} FM m; int x = 0;
+          if (ply < 4) {std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); S.f->np = 0; for (int j = 0; j < G.L.n; j++) {FB o2; fish::play(G.p, G.L.m[j], o2); FM rr; int y = -S.f->think(o2, 60, 3000, &rr); c.push_back({y, G.L.m[j]}); top = std::max(top, y);} std::vector<FM> near; for (auto& [y, mm] : c) if (y >= top - 25) near.push_back(mm); m = near[g() % near.size()];}
+          else {m = (G.p.turn ? B : A).move(G.p, &x); r = ended(G, e, x, true); if (r >= 0) {why = "seen"; break;} o << "P " << i << " " << k << " " << ply << " " << str(G.p) << " " << (int)G.p.turn << " " << (G.p.turn ? -x : x) << " " << (int)m.from << " " << (int)m.to << " " << (int)m.promo << "\n";}
+          FB was = G.p; G.go(m); A.stood(was, G.p); B.stood(was, G.p);}
+        if (r < 0) r = .5; o << "G " << i << " " << k << " " << L[i].first << "|" << r << "|" << ply << "|" << why << "|" << str(G.p) << "\n"; std::lock_guard l(mu); out << o.str(); out.flush();}}
+    printf("%.0f s\n", nowS());
+  } else puts("lab gen|match|labels|deep|line|tree|mid");
 }
