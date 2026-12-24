@@ -1,5 +1,11 @@
 # The search at real depth (Red Fish chat, 24 Dec)
 
+**In short (23:00 UTC):** nothing found today makes Red Fish measurably stronger at phone depth. Switch 10 (memory in the
+capture search) is neutral and 10 to 12% faster: worth keeping. Switch 3 leans +1.2 at both depths, unproven. At phone
+depth equals draw 83 to 92% of games, so a real gain needs thousands of games or starts further from level. The clearest
+lever found is speed on the phone: what each side hits is a third of a narrow network's time there, and a blind narrow
+network reads some 35% more positions a second than today's.
+
 Marcos: "First let's make it scary strong." The search was tuned where it looks 5 to 6 half-moves ahead; a phone looks
 14 to 17. This file is what was tried there, what it scored, and what was dropped. Ready by 6 pm Costa Rica.
 
@@ -156,11 +162,13 @@ and the build failed. It is now worked out when compiled, identical to the libra
 
 - 15 (bolder null move): 48.5 ±1.0 at 30,000. 14 (losing moves skipped near the leaves): 49.4 ±1.0. 1 (history of the last
   two moves): 49.7. 6 (more cutting past depth 9): 50.0. Not tried further.
-- 3 (51.2), 4 (50.7), 16 (50.5) lean positive at 30,000 but within noise; not taken to 300,000 for lack of time.
+- 4 (50.7), 16 (50.5) lean positive at 30,000 but within noise; not taken to 300,000 for lack of time.
+- 3 (one less depth when nothing is remembered) leans the same way at both depths: 51.2 ±1.0 at 30,000 (500 games) and
+  **51.2 ±1.1 at 300,000** on uneven starts (300 games, 29 won, 22 lost, 83% drawn). Not proven, the best lead left.
 
 ## Next, if the long run goes on
 
-1. Switch 10 at equal time, then 3, 4 and 16 at 300,000 on uneven starts, in thousands of games.
+1. Switch 3 at 300,000 in thousands of games (on top of 10, which is free speed); then 4 and 16.
 2. The depth tricks (12, 13) tuned at 300,000, where they act: how much to cut, from which move.
 3. Speed: what is hit updated, not recounted; then the network's sums.
 4. Time on the phone: more for unclear moves, less when the best move stands alone.
