@@ -6,6 +6,7 @@ import {lessons,sets,kingNo,CASTLE,eats} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
 import {blackAnswers,forced} from './forced.js';
 import {teach} from './redfish.js';
+import {useMind} from './engine.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
 import {t,tt,flap,paint as paintWords,words} from './lang.js';
@@ -1699,6 +1700,9 @@ function fishFor(ch){
  fishIn.set(ch,f);return f;
 }
 const fed=(q,f)=>{if(f.book?.[q.start])teach(q,f.book[q.start]);else console.warn('no Red Fish for',q.name)};   // never quietly: the old black answered for it once, the sets here being numbered past the lessons'
+// and its own head, for the positions no answer is kept for: brought in the first time you take black's side
+let mindIn=null;
+const mind=()=>mindIn??=Promise.all([import('./mind.js'),import('./mind-net.js')]).then(([m,n])=>{const N=m.read(n.default);useMind((b,q,c)=>m.answer(N,b,q,c,3)[1])},()=>{mindIn=null});
 const ready=()=>lz||!!fishIn.get(p.chapter)?.done;
 function whenReady(fn){if(ready()){fn();return}const q=p;fishFor(q.chapter).p.then(()=>{if(p===q){fed(q,fishFor(q.chapter));fn()}})}
 function defend(i){if(i<L)return;const q=puzzles[i],f=fishFor(q.chapter);if(f.done)fed(q,f);else f.p.then(()=>fed(q,f));
@@ -1715,7 +1719,7 @@ function onLine(at){
 }
 $('auto').onclick=()=>{
  if(view!=='play'||lz)return;
- auto=!auto;$('auto').setAttribute('aria-pressed',auto);snd.key(auto?'open':'close');haptic(6);
+ auto=!auto;$('auto').setAttribute('aria-pressed',auto);if(!auto)mind();snd.key(auto?'open':'close');haptic(6);
  if(auto&&blackTurn&&!busy)blackPlays();else tally();
 };
 $('eva').onclick=async()=>{

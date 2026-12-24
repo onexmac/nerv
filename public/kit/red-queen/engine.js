@@ -132,17 +132,20 @@ export function turn(b,from,to,p,n){let nb=apply(b,from,to,p);if(solved(nb,p))re
 // stays. It plays as a chess player (black.js; Marcos, 19 Dec: "Material is better that moves ... It needs to think
 // like a chess player"): the last pawn or red queen in reach is taken; then material, yours eaten and its own kept; then
 // holding your pawn off, covering its lane and standing in its way. In a puzzle it answers from the whole game solved
-// (redfish.js; Marcos, 23 Dec: "Black should work like a perfect red queen engine"), and thinks for itself only where
-// that has no answer: the lessons, and a position it was moved into by hand. n is the number of the move it answers.
+// (redfish.js; Marcos, 23 Dec: "Black should work like a perfect red queen engine"), and plays by its own head (mind.js) where
+// that has no answer, a position it was moved into by hand; the lessons keep black.js. n is the number of the move it answers.
 // With explain, it also says why, and lists what it weighed (the move log, Marcos 17 Dec: "so we can review").
 const WV={Q:9,R:5,B:3,N:3,'*':1,'@':1},SV={q:9,r:5,b:3,n:3},NAME={k:'crimson king',q:'queen',r:'rook',b:'bishop',n:'knight',Q:'queen',R:'rook',B:'bishop',N:'knight','*':'pawn','@':'red queen'};
 export const lost=b=>!b.includes('*')&&!b.includes('@');
 export const square=(i,p)=>(p.files||'abcd')[i%W(p)]+((p.ranks||H(p))-Math.floor(i/W(p)));
 // the solved table black once read its defence from; kept as a no-op for the callers that still hand it one
 export function useTable(){}
+// what black plays by off the solved game: its own head (mind.js) once the page has it, black.js's rules before that
+let head=null;
+export const useMind=f=>{head=f};
 export function reply(b,p,explain=false,n=1){
   const hero=Math.max(b.indexOf('*'),b.indexOf('@'));if(hero<0||!/[nbrqk]/.test(b))return null;
-  const fish=best(b,p,n),r=fish===undefined?think(b,p):{b:fish,fish:true,scores:[]};
+  const known=best(b,p,n),fish=known===undefined&&head&&!p.frames?head(b,p,n):known,r=fish?{b:fish,fish:true,scores:[]}:think(b,p);
   const options=explain&&!r.fish?r.scores.slice(0,5).map(([nb,v])=>{if(nb===b)return {move:'stay',score:Math.round(v)};const d=diff(b,nb);return {move:`${b[d.from]}${square(d.from,p)}-${square(d.to,p)}`,score:Math.round(v)}}):undefined;
   if(r.b===b)return explain?{none:true,why:whyStay(b,p,r),options}:null;
   const {from,to}=diff(b,r.b),took=b[to],isHero=took==='*'||took==='@';
