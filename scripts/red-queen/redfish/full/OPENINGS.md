@@ -11,10 +11,10 @@ Marcos: "the beginning marks the setup the game is going to have. Of course game
 - **The tree's many small preferences for a pawn move over a piece move are the network's taste, not a finding.** Played out, they score
   5.5 points worse (±2.9). Red Fish likes pawns up the board more than play rewards, and looking longer does not cure it.
 - **A setup is worth about 5 points either way at this depth, not 33.** The gap seen at 1,500 positions a move was mostly the short
-  thinking: the same lines played out at 60,000 run from about 40 to 60 for white.
-- **Most of our 38 lines lead to the same kind of middle game.** About nine have a character of their own (the red queens come off
-  early, or stay on; a slow build, or an early clash). An opening's intention, where it has one, is mostly this: does it trade the red
-  queens or keep them.
+  thinking: the same lines played out at 60,000 mostly run from 40 to 60 for white (two stand out, 29 and 68, each good to 7 or 10).
+- **Most of our 38 lines lead to the same kind of middle game.** Nine differ in what happens to the red queens (they come off early, or
+  stay on); nine more only in tempo (a slow build, or an early clash); twenty look alike. An opening's intention, where it has one, is
+  mostly this: does it trade the red queens or keep them.
 - **Trading the red queens is how a game is held; keeping them is how it is won.** Where both fall within 20 moves, 10% of games are
   decided; otherwise 26%.
 
@@ -198,7 +198,7 @@ that move in those games: the network's judgement at depth, so its liking for pa
    left, and nothing before that. A crowning happens in only 6% of games and decides 71% of them. So a trade arms the pawns in the
    ending, not in the middle game.
 4. **Late, a man is a man. Measured.** With 5 to 8 men a knight, a bishop and a rook are worth the same (16 to 17 points): near two
-   against one the count matters more than the kind. A rook for a knight costs nothing then.
+   against one the count matters more than the kind. By this measure a rook for a knight costs nothing then.
 5. **The last pawn turned king. Measured in part.** It happens in 38% of games, usually around move 20 of the middle game, and those
    games are decided no more often than the others (18% against 21%). Whether to leave the second-to-last pawn alive is not measured:
    a guess that it matters, no more.
