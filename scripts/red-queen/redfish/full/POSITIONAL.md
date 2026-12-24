@@ -30,3 +30,12 @@ result out of 100 (a pawn is worth 5 to 7, a knight 21 to 26), for 13-16, 9-12 a
 - Against the champion before, same games studied, 1,600 games each, 3,000 positions a move: old eyes studied right 59.7%, new eyes 63.7%, new eyes
   studied longer 64.1%. The new eyes cost about 30% of its speed, so at equal time part of that gain goes back.
 - Always examine on unseen games (`train exam`): the error on studied ones said the opposite.
+
+## The long run after it (24 Dec, 100 minutes, 235,419 games)
+
+- 1,600 games against the champion it started from, 3,000 positions a move: 55.2% (+37). All six takeovers came in its first hour.
+- Studying all 15.2 million kept positions at once added nothing: 48.7% against the long run's own, so it was not kept.
+- At equal time (3,000 positions with the new eyes, 4,200 with the old): 59.5% (+67) against the morning's champion, 69.0% (+139)
+  against the one behind the opening study. That is the honest gain; the figures above are at equal positions.
+- Twice the thinking still wins 62.6% (+90): what holds it back is how deep the games it learns from were looked at (1,800 positions a move).
+- The opening and structure findings above come from the older networks and were not measured again.
