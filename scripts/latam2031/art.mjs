@@ -23,7 +23,7 @@ fs.mkdirSync(APP, { recursive: true });
 // ---------- the pawn ----------
 // Red Queen's paper pieces, the ones printed in its rulebook (figurines.js): each on a 100 square, its foot at 89
 const src = fs.readFileSync(path.join(root, "public/kit/red-queen/figurines.js"), "utf8");
-const { P, LINES } = new Function(`${src.slice(src.indexOf("const P = {"), src.indexOf("// one piece as an SVG"))}; return { P, LINES };`)();
+const { P, LINES } = new Function(`${src.slice(src.indexOf("const P = {"), src.indexOf("// the footer's four keys"))}; return { P, LINES };`)();
 // ---------- the mark ----------
 // A solid pawn cut out by hand, and one black line that goes round it (Marcos, 24 Dec:
 // "filled white squibbled pawn (like hand drawn borders) not so many lines over black scrabbled line … how Anthropic
@@ -77,7 +77,7 @@ function markSvg({ on = PAPER, ink = INK, w = 46, round = true }, W = 1000, H = 
 const START = "rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR";
 const sq = (s) => (8 - +s[1]) * 8 + "abcdefgh".indexOf(s[0]);
 const MOVES = "d2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6 e2e4 f6d7 f1d3 b8a6 c1f4 d7e5 f4e5 d6e5 g1f3 c5c4 d3e2 d8c7 f3d2 f8b4 d1c2 b4c5 e1g1 c8d7 d5d6 a6b4 d6c7 b4c2 c7c8Q".split(" ");
-/** The board after so many half-moves, and where the paper pawn is on it (the c-pawn). */
+/** The board after so many half-moves, and where the wooden pawn is on it (the c-pawn). */
 function board(n) {
   const b = [...START];
   let p = sq("c2");
@@ -106,14 +106,13 @@ function boardSvg(n) {
     const white = c === c.toUpperCase();
     const at = `translate(${x + 2.5} ${y + 1}) scale(.45)`;
     const k = c.toLowerCase();
-    // (a piece clears the hatching behind it; the paper pawn has its folds, and a ring of scribble)
+    // (a piece clears the hatching behind it; the wooden pawn has the line round it)
     holes += `<g transform="${at}" fill="#000" stroke="#000" stroke-width="11">${P[k]}</g>`;
     if (white) g += `<g transform="${at}" fill="none" stroke="#000" stroke-width="4.4" stroke-linejoin="round"><g>${P[k]}</g></g>`;
     else {
       cuts += `<mask id="c${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g fill="none" stroke="#000" stroke-width="3">${LINES[k]}</g></mask>`;
       g += `<g transform="${at}"><g mask="url(#c${i})" fill="#000" stroke="#000" stroke-width="3.6">${P[k]}</g></g>`;
     }
-    if (i === p) g += `<g transform="${at}" fill="none" stroke="#000" stroke-width="2.2"><path d="M50 18V89M50 60L28 80M50 60L72 80"/></g>`;
   }
   const [bk, fr] = line(46, "#000");
   g += `<g transform="translate(${5 + (p % 8) * S - 5} ${5 + (p >> 3) * S - 6}) scale(.06)">${bk.replace("<g ", '<g mask="url(#pb)" ')}${fr}</g>`;

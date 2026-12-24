@@ -15,7 +15,7 @@ Lessons:
 
 ## 0.1.0 · 2026-12-24 01:30
 
-**Claude:** Two cousins, one chess game, and a pawn made out of a letter because the dog ate the real one. Nobody has told the dog.
+**Claude:** Two cousins, one chess game, and a pawn carved out of wood because the dog ate the real one. Nobody has told the dog.
 
 - Asked by Marcos, 23 Dec: "let's make our version of world 2030, a story like Europe 2030 … so the story follows a Costa Rican that works at McKinsey and writes to his cousins who is an entrepreneur in Mexico Guadalajara"; "Have an openable book like the 3d one from hunny book."
 - The book: twenty-two letters from December 2026 to March 2031, in English and Spanish, with a true first chapter, a page of figures at the end of each year and a last chapter on where the figures come from.
@@ -26,3 +26,4 @@ Lessons:
 - The author is Magi. Marcos, 24 Dec: "Written by Magi a personalized version of Claude by Marcos Navarro. Develop during chat conversations while walking with his dog Benito."; "Cartago, Costa Rica (published)."
 - The cousin in Costa Rica is called Mario. Marcos, 24 Dec: "Change the name Fabian. Mario."
 - Where they live. Marcos, 24 Dec: "Mario is not from Cartago. I'm from there. That's where I wrote it. Mario actually lives in a nice apartment in sabana norte. Núcleo"; the family, "Moravia they live". Cartago is only on the title page, as the place it was published.
+- The chess set. Marcos, 24 Dec: the pieces are plastic, except the missing ones, which Abuelo Tino made of wood; "No paper pieces." The pawn the dog swallowed is one of the wooden ones, and his letter is inside it.

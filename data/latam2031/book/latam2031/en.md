@@ -31,7 +31,7 @@ And in Guadalajara, which had been putting other people's computers together for
 *That is what we know. From here on, we are making it up.*
 
 # Chapter One
-### *The Paper Pawn*
+### *The Wooden Pawn*
 
 > Sabana Norte, San José, Costa Rica
 
@@ -41,7 +41,7 @@ I got home on Saturday night, tired, and with a cold that I'm fairly sure is In�
 
 It was strange coming back to the apartment. You've never seen it. It's in Núcleo, in Sabana Norte, and it's nice: there's a pool, a cinema I've never been into, and a square downstairs with fountains. When I moved in I thought there was nothing more modern. Then you drove me through Andares to buy Inés's present, and it isn't even close. But I can see a bit of the park from the kitchen, and Mamá thinks that it's a hotel.
 
-I left you the chess set. I did it on purpose, so don't go looking for a way to send it back. Abuelo Tino always said it should go to whichever of us would play with it, and in twenty years neither of us has asked for it. One of the white pawns is made of paper. A dog they had, Ministro, swallowed the real one in 1998, and that same afternoon Abuelo folded another out of a page of an old letter. It weighs nothing, so play with the window shut.
+I left you the chess set. I did it on purpose, so don't go looking for a way to send it back. Abuelo Tino always said it should go to whichever of us would play with it, and in twenty years neither of us has asked for it. The pieces are plastic, except for the ones that went missing, which he made again in wood. One of those is a white pawn. A dog they had, Ministro, swallowed the real one in 1998, and that same afternoon Abuelo carved another. He stuck a bit of felt under it, but it has never stood quite straight, so don't bang the table.
 
 We were on move six when I had to leave for the airport. I'd like us to finish the game, and I'd like to do it by letter, one move in each. I know we could do it in ten minutes on the phone. But we do talk on the phone, and we never tell each other anything, and I'd like to know how this goes for you from start to finish.
 
@@ -53,7 +53,7 @@ And be patient with don Chuy. He was very polite to me all week and he didn't as
 
 I believe this is going to change everything, Memo, and sooner than people think. You believe I'm exaggerating. We'll see which of us is right.
 
-I've set up the game here in the kitchen, on a plastic board from the supermarket, with a shirt button where your paper pawn goes. My knight goes back a square. It looks like a retreat, but I've got plans for it.
+I've set up the game here in the kitchen, on a plastic board from the supermarket, with a shirt button where your wooden pawn goes. My knight goes back a square. It looks like a retreat, but I've got plans for it.
 
 A hug for Paulina and for Inés.
 
@@ -82,7 +82,7 @@ Inés asked me where your machine lives. I told her that it lives in some very b
 
 I still think you're exaggerating, but less than I did at Christmas.
 
-The window's shut. I've brought a bishop out behind the pawns.
+Nobody has banged the table. I've brought a bishop out behind the pawns.
 
 | 7. Bd3
 
@@ -217,7 +217,7 @@ A boy of about ten has got hold of a generator, and he's renting out a plug by t
 
 On the radio they say that the president of the country next door has resigned, eleven months in. He's the second in the region this year. There's no harvest and fuel is dear, and people blame whoever is in charge, and the next one is going to have the same drought. A lot of the people here aren't going home. They ask me what things are like in Mexico, and whether you can still get across.
 
-I've taken your bishop with the pawn. I saw afterwards that I'd cleared the road for your paper one. I haven't got a single pawn left that can stop it.
+I've taken your bishop with the pawn. I saw afterwards that I'd cleared the road for your wooden one. I haven't got a single pawn left that can stop it.
 
 | 9. … dxe5
 
@@ -356,7 +356,7 @@ On Friday I let ninety people go. I chose the ones who had been here the shortes
 
 I found out who'd won the election in the United States from the radio in a taxi, two days late.
 
-Inés has done a drawing of the paper pawn. It's good, you can tell which piece it is. Then she took the black crayon and went over the top of it with one long line, round and round, without lifting it. I thought that she'd got cross and was crossing it out. I asked her what it was.
+Inés has done a drawing of the wooden pawn. It's good, you can tell which piece it is. Then she took the black crayon and went over the top of it with one long line, round and round, without lifting it. I thought that she'd got cross and was crossing it out. I asked her what it was.
 
 She said, "It's the others."
 
@@ -544,7 +544,7 @@ They've asked us to come every week. Then the people who make the car doors rang
 
 They've had to put some lights in, so that we can see.
 
-And look at the board. The paper pawn hadn't moved since the night you were here. Inés moved it, and it's attacking your queen.
+And look at the board. The wooden pawn hadn't moved since the night you were here. Inés moved it, and it's attacking your queen.
 
 | 15. d6
 
@@ -606,7 +606,7 @@ Paulina asked me what I'm going to do with the list. I've written the telephone 
 
 I'm in there too, by the way, on the page for 2001. I was twelve, and I used to come and sweep up in the holidays. It says, *The boss's son. Turns up.* I showed it to Paulina, and she wants to have it framed.
 
-I've taken your queen. I spent a week looking for the trap and I couldn't find one. Inés says that you left her there so that the paper pawn could get past. Is that true?
+I've taken your queen. I spent a week looking for the trap and I couldn't find one. Inés says that you left her there so that the wooden pawn could get past. Is that true?
 
 | 16. dxc7
 
@@ -662,17 +662,19 @@ Dad says that it's my turn to write, because I made the last move and you had to
 
 First there was the party for Great-Grandfather Tino, who was a hundred. He died before I was born, but Aunt Marielos put a plate out for him anyway, and at the end somebody had eaten it. I think that it was don Chuy. It was his first time on an aeroplane, and he told me that there was a bearing that didn't sound right and that he'd told the pilot. The Thursday people came too, even though it wasn't Thursday. A lady asked me if I was the one from Mexico who knew about the water bill. I said no, but I helped her find Aunt Natalia.
 
-Then you and Dad put the board on the table with all the pieces in their places, and everybody came to look. The paper pawn had one square left. Dad shut the window and said that I could do it. I pushed it with one finger, because if you pick it up it bends.
+Then you and Dad put the board on the table with all the pieces in their places, the plastic ones and the wooden ones, and everybody came to look. The wooden pawn had one square left. Dad told everybody not to bang the table, and he said that I could do it. I pushed it with one finger, very slowly, because it wobbles.
 
-Dad said that now it had to turn into another piece, and that I could choose. I said that I wanted it to go on being a pawn. He said that's not allowed. So I said queen, but there's only one white queen, and you'd taken her, and you looked in all your pockets and she was in your suitcase, and your suitcase was already in the taxi. Then Dad said that well, it was made of paper.
+Dad said that now it had to turn into another piece, and that I could choose. I said that I wanted it to go on being a pawn. He said that's not allowed. So I said queen, but there's only one white queen, and you'd taken her, and you looked in all your pockets and she was in your suitcase, and your suitcase was already in the taxi. Then Aunt Marielos took off her ring and said that a queen only needs a crown.
 
-I unfolded it very slowly. It had a lot of folds, and inside there was writing. Aunt Marielos put on her glasses and said that it was Great-Grandfather's writing. It was from a letter to my grandma, when she'd just gone to live in Mexico and she was sad, and he must have kept that page and never sent it. You couldn't read all of it because of the creases. There was a bit about the dog. There was one line that you could read, and I read it out loud, like Señora Licha:
+I picked up the pawn to put the ring on it, and the felt came off in my hand. Underneath there was a hole, and in the hole there was a bit of lead with a strip of paper rolled round it. Don Chuy looked at it and said that the lead was to make it stand up, and the paper was to stop the lead from rattling, and that it was well done.
+
+I unrolled it very slowly. There was writing on it. Aunt Marielos put on her glasses and said that it was Great-Grandfather's writing. It was from a letter to my grandma, when she'd just gone to live in Mexico and she was sad, and he must have kept that page and never sent it. You couldn't read all of it because it was torn. There was a bit about a dog. There was one line that you could read, and I read it out loud, like Señora Licha:
 
 *Nothing new here. Everything is the same as ever.*
 
 Nobody said anything for a while, and Aunt Marielos had to go and see to the coffee. Don Chuy asked what the date was, and there wasn't one.
 
-I folded it again to make a queen, which is the same as the pawn but with points on top. I put her on the last square and I said check, because it was check. You thought about it for a long time, and you said that you were very sorry, and you took her with the rook. Dad says that you had to. Then the taxi came.
+I rolled it up again and put it back where it was, and don Chuy pressed the felt on with his thumb. Then I put the ring over the pawn's head. It was too big and it slipped down round the middle, and it stayed there, crooked. I put her on the last square and I said check, because it was check. You thought about it for a long time, and you said that you were very sorry, and you took her with the rook, and gave Aunt Marielos her ring back. Dad says that you had to. Then it was time for the taxi.
 
 On the plane we asked the tablet who was winning. It said that you are, by about half a pawn, and that there's a lot of game left.
 

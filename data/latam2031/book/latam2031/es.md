@@ -31,7 +31,7 @@ Y en Guadalajara, que llevaba medio siglo armando las computadoras de otros, las
 *Eso es lo que sabemos. De aquí en adelante, lo estamos inventando.*
 
 # Capítulo uno
-### *El peón de papel*
+### *El peón de madera*
 
 > Sabana Norte, San José, Costa Rica
 
@@ -41,7 +41,7 @@ Llegué a la casa el sábado en la noche, cansado y con un resfrío que estoy ca
 
 Se me hizo raro volver al apartamento. Vos no lo conocés. Está en Núcleo, en Sabana Norte, y es bonito: tiene piscina, un cine al que no he entrado nunca y una plaza abajo con fuentes. Cuando me pasé creí que no había nada más moderno. Después me llevaste por Andares a comprarle el regalo a Inés, y esto no se le acerca ni un poco. Pero desde la cocina se ve un pedazo de La Sabana, y Mamá cree que es un hotel.
 
-Te dejé el ajedrez. Fue a propósito, así que no busqués cómo devolvérmelo. Abuelo Tino siempre dijo que tenía que ser del que lo fuera a jugar, y en veinte años ninguno de los dos lo ha pedido. Uno de los peones blancos es de papel. El de verdad se lo tragó en 1998 un perro que tenían, Ministro, y esa misma tarde Abuelo dobló otro con una hoja de una carta vieja. No pesa nada, así que jugá con la ventana cerrada.
+Te dejé el ajedrez. Fue a propósito, así que no busqués cómo devolvérmelo. Abuelo Tino siempre dijo que tenía que ser del que lo fuera a jugar, y en veinte años ninguno de los dos lo ha pedido. Las piezas son de plástico, menos las que se fueron perdiendo, que él las volvió a hacer de madera. Uno de esos es un peón blanco. El de verdad se lo tragó en 1998 un perro que tenían, Ministro, y esa misma tarde Abuelo talló otro. Le pegó un pedacito de fieltro abajo, pero nunca se ha parado muy derecho, así que no le den golpes a la mesa.
 
 Íbamos por la jugada seis cuando tuve que salir para el aeropuerto. Me gustaría que termináramos la partida, y me gustaría que fuera por carta, una jugada en cada una. Ya sé que por teléfono la acabamos en diez minutos. Pero por teléfono hablamos y nunca nos contamos nada, y yo quiero saber cómo te va con esto de principio a fin.
 
@@ -53,7 +53,7 @@ Y tenele paciencia a don Chuy. Fue muy educado conmigo toda la semana y no me hi
 
 Yo creo que esto lo va a cambiar todo, Memo, y más pronto de lo que la gente piensa. Vos creés que exagero. Ya veremos quién tiene razón.
 
-Armé la partida aquí en la cocina, en un tablero de plástico del súper, con un botón de camisa donde va tu peón de papel. Mi caballo se devuelve una casilla. Parece que me estoy echando para atrás, pero le tengo planes.
+Armé la partida aquí en la cocina, en un tablero de plástico del súper, con un botón de camisa donde va tu peón de madera. Mi caballo se devuelve una casilla. Parece que me estoy echando para atrás, pero le tengo planes.
 
 Un abrazo a Paulina y a Inés.
 
@@ -82,7 +82,7 @@ Inés me preguntó dónde vive tu máquina. Le dije que en unos edificios muy gr
 
 Sigo pensando que exageras, pero menos que en Navidad.
 
-La ventana está cerrada. Saqué un alfil detrás de los peones.
+Nadie le ha dado golpes a la mesa. Saqué un alfil detrás de los peones.
 
 | 7. Ad3
 
@@ -217,7 +217,7 @@ Un chiquito como de diez años consiguió una planta eléctrica y alquila un enc
 
 En la radio dicen que renunció el presidente del país de al lado, a los once meses. Es el segundo de este año en la región. No hay cosecha, el combustible está caro, la gente le echa la culpa al que esté, y al que sigue le va a tocar la misma sequía. Muchos de los que están aquí no piensan volver a la casa. Me preguntan cómo están las cosas en México, y si todavía se puede pasar.
 
-Me comí tu alfil con el peón. Después vi que con eso le abrí el camino al tuyo de papel. Ya no me queda ni un peón que lo pueda parar.
+Me comí tu alfil con el peón. Después vi que con eso le abrí el camino al tuyo de madera. Ya no me queda ni un peón que lo pueda parar.
 
 | 9. … dxe5
 
@@ -356,7 +356,7 @@ El viernes despedí a noventa personas. Escogí a los que tenían menos tiempo a
 
 De quién ganó la elección en Estados Unidos me enteré por la radio de un taxi, dos días tarde.
 
-Inés hizo un dibujo del peón de papel. Está bien hecho, se sabe cuál pieza es. Luego agarró la crayola negra y le pasó por encima una sola línea larga, dando vueltas, sin levantarla. Yo creí que se había enojado y lo estaba tachando. Le pregunté qué era.
+Inés hizo un dibujo del peón de madera. Está bien hecho, se sabe cuál pieza es. Luego agarró la crayola negra y le pasó por encima una sola línea larga, dando vueltas, sin levantarla. Yo creí que se había enojado y lo estaba tachando. Le pregunté qué era.
 
 Me dijo: "Son los demás."
 
@@ -544,7 +544,7 @@ Nos pidieron que vayamos cada semana. Luego hablaron los que hacen las puertas d
 
 Tuvieron que poner unas luces adentro, para que podamos ver.
 
-Y mira el tablero. El peón de papel no se había movido desde la noche que estuviste aquí. Lo movió Inés, y está atacando a tu dama.
+Y mira el tablero. El peón de madera no se había movido desde la noche que estuviste aquí. Lo movió Inés, y está atacando a tu dama.
 
 | 15. d6
 
@@ -606,7 +606,7 @@ Paulina me preguntó qué voy a hacer con la lista. Apunté los teléfonos en el
 
 Yo también salgo, por cierto, en la página de 2001. Tenía doce años y venía a barrer en las vacaciones. Dice: *El hijo del patrón. Viene.* Se lo enseñé a Paulina, y lo quiere mandar a enmarcar.
 
-Me comí tu dama. Pasé una semana buscando la trampa y no la encontré. Inés dice que la dejaste ahí para que pudiera pasar el peón de papel. ¿Es cierto?
+Me comí tu dama. Pasé una semana buscando la trampa y no la encontré. Inés dice que la dejaste ahí para que pudiera pasar el peón de madera. ¿Es cierto?
 
 | 16. dxc7
 
@@ -662,17 +662,19 @@ Mi papá dice que me toca escribir a mí, porque yo hice la última jugada y tú
 
 Primero fue la fiesta del bisabuelo Tino, que cumplía cien años. Se murió antes de que yo naciera, pero la tía Marielos le puso su plato de todos modos, y al final alguien se lo había comido. Yo creo que fue don Chuy. Era la primera vez que se subía a un avión, y me contó que había un balero que no sonaba bien y que le avisó al piloto. También llegó la gente de los jueves, aunque no era jueves. Una señora me preguntó si yo era la de México que sabía lo del recibo del agua. Le dije que no, pero le ayudé a buscar a la tía Natalia.
 
-Luego tú y mi papá pusieron el tablero en la mesa con todas las piezas en su lugar, y todos vinieron a ver. Al peón de papel le faltaba una casilla. Mi papá cerró la ventana y me dijo que lo podía mover yo. Lo empujé con un dedo, porque si lo levantas se dobla.
+Luego tú y mi papá pusieron el tablero en la mesa con todas las piezas en su lugar, las de plástico y las de madera, y todos vinieron a ver. Al peón de madera le faltaba una casilla. Mi papá les dijo a todos que no le pegaran a la mesa, y me dijo que lo podía mover yo. Lo empujé con un dedo, muy despacio, porque se tambalea.
 
-Mi papá dijo que ahora se tenía que convertir en otra pieza, y que yo podía escoger. Le dije que quería que siguiera siendo peón. Me dijo que eso no se vale. Entonces dije que dama, pero nada más hay una dama blanca, y tú te la habías comido, y la buscaste en todas las bolsas y estaba en tu maleta, y tu maleta ya estaba en el taxi. Entonces mi papá dijo que bueno, que era de papel.
+Mi papá dijo que ahora se tenía que convertir en otra pieza, y que yo podía escoger. Le dije que quería que siguiera siendo peón. Me dijo que eso no se vale. Entonces dije que dama, pero nada más hay una dama blanca, y tú te la habías comido, y la buscaste en todas las bolsas y estaba en tu maleta, y tu maleta ya estaba en el taxi. Entonces la tía Marielos se quitó el anillo y dijo que a una dama nada más le hace falta la corona.
 
-Lo desdoblé muy despacio. Tenía muchos dobleces, y adentro estaba escrito. La tía Marielos se puso los lentes y dijo que era la letra del bisabuelo. Era de una carta para mi abuela, de cuando se acababa de venir a vivir a México y estaba triste, y él ha de haber guardado esa hoja y nunca se la mandó. No se podía leer toda por los dobleces. Había una parte del perro. Había un renglón que sí se leía, y lo leí en voz alta, como la señora Licha:
+Levanté el peón para ponerle el anillo, y se me quedó el fieltro en la mano. Abajo tenía un hoyo, y en el hoyo había un plomito con una tira de papel enrollada. Don Chuy lo miró y dijo que el plomo era para que se parara, y el papel para que el plomo no sonara, y que estaba bien hecho.
+
+La desenrollé muy despacio. Estaba escrita. La tía Marielos se puso los lentes y dijo que era la letra del bisabuelo. Era de una carta para mi abuela, de cuando se acababa de venir a vivir a México y estaba triste, y él ha de haber guardado esa hoja y nunca se la mandó. No se podía leer toda porque estaba rota. Había una parte de un perro. Había un renglón que sí se leía, y lo leí en voz alta, como la señora Licha:
 
 *Por aquí no hay nada nuevo. Todo está igual que siempre.*
 
 Nadie dijo nada un rato, y la tía Marielos tuvo que ir a ver el café. Don Chuy preguntó qué fecha tenía, y no tenía.
 
-Lo volví a doblar para hacer una dama, que es igual que el peón pero con picos arriba. La puse en la última casilla y dije jaque, porque era jaque. Tú lo pensaste mucho rato, y dijiste que lo sentías mucho, y te la comiste con la torre. Mi papá dice que tenías que hacerlo. Y luego llegó la hora del taxi.
+La volví a enrollar y la puse donde estaba, y don Chuy pegó el fieltro con el dedo gordo. Luego le puse el anillo al peón por la cabeza. Le quedaba grande y se le bajó hasta la mitad, y ahí se quedó, chueco. La puse en la última casilla y dije jaque, porque era jaque. Tú lo pensaste mucho rato, y dijiste que lo sentías mucho, y te la comiste con la torre, y le devolviste el anillo a la tía Marielos. Mi papá dice que tenías que hacerlo. Y luego llegó la hora del taxi.
 
 En el avión le preguntamos a la tableta quién iba ganando. Dijo que tú, por medio peón más o menos, y que todavía falta mucha partida.
 
