@@ -29,7 +29,7 @@ Lo pidió Marcos, 24 dic: "bombillo instead of hello it says: te cuento lo nuevo
 - Tocar su círculo, o tocarlo cuando se asoma, lo trae de un salto con el mismo mensaje. Tocarlo a él, ya afuera, sigue abriendo la explicación de la pantalla.
 - OK abre Lo nuevo desde el globo: el globo crece hasta ser la página y Circui vuelve a su círculo por encima. Al volver, la página se dobla en su círculo y queda lo que había, incluida la etiqueta abierta y su lugar.
 - El mensaje queda 9 segundos (los demás, 5), porque tiene un botón. En la ventana de elegir circuito y al corregir una etiqueta sigue dando la ayuda de ahí, para no perder lo que se estaba haciendo.
-- Va en el mismo push que la 0.1.5. ([#__PR__](https://github.com/onexmac/nerv/pull/__PR__))
+- Va en el mismo push que la 0.1.5. ([#639](https://github.com/onexmac/nerv/pull/639))
 
 ## 0.1.5 · 2026-12-24 10:18
 
@@ -41,7 +41,7 @@ Lo pidió Marcos, 24 dic: "Have a very detailed changelog [...] in Spanish to un
 - Dieciocho cambios en cuatro partes (Menos toques, Cada cosa en su lugar, Saber dónde estás, El pulido), cada uno con Antes, Ahora y Por qué, y una quinta con lo que falta comprobar.
 - Los toques, contados en la original y en esta: abrir una casa 2 y 1, sacar el PDF 3 y 1, pasar a otra casa 3 y 2, ir a los circuitos 2 y 1, del inicio al PDF 5 y 2. Quedan igual la etiqueta nueva, el modo oscuro y la clave del administrador, y la página lo dice.
 - Que Bodega sea lo más usado se dice como lo que es: un supuesto.
-- Una tira arriba marca la parte que se lee y salta a las otras. En esta página Circui espera en la barra, salvo que le hayan puesto otro lugar. ([#__PR__](https://github.com/onexmac/nerv/pull/__PR__))
+- Una tira arriba marca la parte que se lee y salta a las otras. En esta página Circui espera en la barra, salvo que le hayan puesto otro lugar. ([#639](https://github.com/onexmac/nerv/pull/639))
 
 ## 0.1.0 · 2026-12-24 10:09
 
