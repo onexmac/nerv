@@ -2,7 +2,7 @@
 
 ## A NOTE BEFORE BEGINNING
 
-This is a story. Fabián and Memo don't exist, and neither do Inés, don Chuy, Natalia or the factory across the street. None of what happens to them has happened, and we hope most of it never does.
+This is a story. Mario and Memo don't exist, and neither do Inés, don Chuy, Natalia or the factory across the street. None of what happens to them has happened, and we hope most of it never does.
 
 It takes its shape from Europe 2031, a scenario that asked what would become of that continent if artificial intelligence went on as it was going. We wanted to ask the same about ours.
 
@@ -57,7 +57,7 @@ A hug for Paulina and for Inés.
 
 | 6. … Nfd7
 
-> Fabián
+> Mario
 
 # Chapter Two
 ### *Nine Days, Forty Minutes*
@@ -111,7 +111,7 @@ My other knight goes to the edge of the board. Abuelo used to say that a knight 
 
 | 7. … Na6
 
-> Fabián
+> Mario
 
 # Chapter Four
 ### *Don Chuy's Notebook*
@@ -167,7 +167,7 @@ My knight is in the middle, right in front of your bishop. If you take it, I tak
 
 | 8. … Ne5
 
-> Fabián
+> Mario
 
 # Chapter Six
 ### *The Good Year*
@@ -219,7 +219,7 @@ I've taken your bishop with the pawn. I saw afterwards that I'd cleared the road
 
 | 9. … dxe5
 
-> Fabián
+> Mario
 
 ## OVERVIEW 2027
 
@@ -285,7 +285,7 @@ I've pushed a pawn at your bishop. Look carefully before you answer.
 
 | 10. … c4
 
-> Fabián
+> Mario
 
 # Chapter Ten
 ### *Thirty-One Per Cent*
@@ -337,7 +337,7 @@ You could have taken my pawn in May. I'd left it there with nothing to protect i
 
 | 11. … Qc7
 
-> Fabián
+> Mario
 
 # Chapter Twelve
 ### *What the Bank Said*
@@ -387,7 +387,7 @@ My bishop has gone to have a look at your knight.
 
 | 12. … Bb4
 
-> Fabián
+> Mario
 
 ## OVERVIEW 2028
 
@@ -455,7 +455,7 @@ My bishop is back in the middle, and he's pointing at the pawn beside your king.
 
 | 13. … Bc5
 
-> Fabián
+> Mario
 
 # Chapter Sixteen
 ### *The Last Rail*
@@ -505,7 +505,7 @@ I've moved a bishop one square, just so that it's your turn.
 
 | 14. … Bd7
 
-> Fabián
+> Mario
 
 ## OVERVIEW 2029
 
@@ -571,7 +571,7 @@ The sensible thing would be to take your pawn. I could do it with the queen or w
 
 | 15. … Nb4
 
-> Fabián
+> Mario
 
 # Chapter Twenty
 ### *The Back of the Notebook*
@@ -633,7 +633,7 @@ And bring the board. Your pawn has one square to go, and I'd like to be there.
 
 | 16. … Nxc2
 
-> Fabián
+> Mario
 
 ## OVERVIEW 2030
 
@@ -654,7 +654,7 @@ Everything went up this year. More people could see a doctor, and fewer were hun
 
 > Guadalajara, Jalisco
 
-Dear Uncle Fabián,
+Dear Uncle Mario,
 
 Dad says that it's my turn to write, because I made the last move and you had to go to the airport. I'm nine and a half. I'm going to tell it in order, even though you were there for nearly all of it.
 

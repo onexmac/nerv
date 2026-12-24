@@ -22,3 +22,4 @@ Lessons:
 - The chess game the letters play is legal from its first move to its last. The board is drawn at the end of 2027, 2028 and 2029, and after the last letter.
 - The mark, on the cover, the icon and in Inés's drawing. Marcos: "filled white squibbled pawn (like hand drawn borders) not so many lines over black scrabbled line"; then, over a circle of his own: "I didn't actually close it but my finger kept going, try this orbit you did but with that gesture." The cover takes it in two foils, white and black (`art.ink`, Hunny's `book.ts`).
 - The page under the book: the figures year by year, what happens (each line opens its letter), and the sources.
+- The cousin in Costa Rica is called Mario. Marcos, 24 Dec: "Change the name Fabian. Mario."

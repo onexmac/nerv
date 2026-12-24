@@ -2,7 +2,7 @@
 
 ## UNA NOTA ANTES DE EMPEZAR
 
-Esto es un cuento. Fabián y Memo no existen, y tampoco Inés, ni don Chuy, ni Natalia, ni la fábrica de enfrente. Nada de lo que les pasa ha pasado, y ojalá la mayor parte no pase nunca.
+Esto es un cuento. Mario y Memo no existen, y tampoco Inés, ni don Chuy, ni Natalia, ni la fábrica de enfrente. Nada de lo que les pasa ha pasado, y ojalá la mayor parte no pase nunca.
 
 La forma viene de Europe 2031, un escenario que se preguntó qué sería de aquel continente si la inteligencia artificial seguía como iba. Quisimos preguntar lo mismo del nuestro.
 
@@ -57,7 +57,7 @@ Un abrazo a Paulina y a Inés.
 
 | 6. … Cfd7
 
-> Fabián
+> Mario
 
 # Capítulo dos
 ### *Nueve días, cuarenta minutos*
@@ -111,7 +111,7 @@ Mi otro caballo se va a la orilla del tablero. Abuelo decía que un caballo en l
 
 | 7. … Ca6
 
-> Fabián
+> Mario
 
 # Capítulo cuatro
 ### *El cuaderno de don Chuy*
@@ -167,7 +167,7 @@ Mi caballo está en el centro, enfrente de tu alfil. Si te lo comés, yo como co
 
 | 8. … Ce5
 
-> Fabián
+> Mario
 
 # Capítulo seis
 ### *El año bueno*
@@ -219,7 +219,7 @@ Me comí tu alfil con el peón. Después vi que con eso le abrí el camino al tu
 
 | 9. … dxe5
 
-> Fabián
+> Mario
 
 ## RESUMEN 2027
 
@@ -285,7 +285,7 @@ Le eché un peón encima a tu alfil. Fijate bien antes de contestar.
 
 | 10. … c4
 
-> Fabián
+> Mario
 
 # Capítulo diez
 ### *Treinta y uno por ciento*
@@ -337,7 +337,7 @@ En mayo te pudiste haber comido mi peón. Lo había dejado sin defensa, y solo m
 
 | 11. … Dc7
 
-> Fabián
+> Mario
 
 # Capítulo doce
 ### *Lo que dijo el banco*
@@ -387,7 +387,7 @@ Mi alfil fue a ver qué anda haciendo tu caballo.
 
 | 12. … Ab4
 
-> Fabián
+> Mario
 
 ## RESUMEN 2028
 
@@ -455,7 +455,7 @@ Mi alfil volvió al centro, y está apuntándole al peón que tenés al lado del
 
 | 13. … Ac5
 
-> Fabián
+> Mario
 
 # Capítulo dieciséis
 ### *El último riel*
@@ -505,7 +505,7 @@ Moví un alfil una casilla, nada más para que te toque a vos.
 
 | 14. … Ad7
 
-> Fabián
+> Mario
 
 ## RESUMEN 2029
 
@@ -571,7 +571,7 @@ Lo sensato sería comerme tu peón. Lo puedo hacer con la dama o con el alfil. P
 
 | 15. … Cb4
 
-> Fabián
+> Mario
 
 # Capítulo veinte
 ### *Lo de atrás del cuaderno*
@@ -633,7 +633,7 @@ Y traé el tablero. A tu peón le falta una casilla, y me gustaría estar ahí.
 
 | 16. … Cxc2
 
-> Fabián
+> Mario
 
 ## RESUMEN 2030
 
@@ -654,7 +654,7 @@ Este año subió todo. Más gente pudo ver a un médico, y menos gente pasó ham
 
 > Guadalajara, Jalisco
 
-Querido tío Fabián:
+Querido tío Mario:
 
 Mi papá dice que me toca escribir a mí, porque yo hice la última jugada y tú te tuviste que ir al aeropuerto. Tengo nueve años y medio. Lo voy a contar en orden, aunque tú estuviste en casi todo.
 

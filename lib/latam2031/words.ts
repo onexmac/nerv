@@ -21,7 +21,7 @@ type Words = {
 export const WORDS: Record<Lang, Words> = {
   en: {
     what: [
-      "Fabián is from Cartago, in Costa Rica, and works at McKinsey. His cousin Memo runs a small factory outside Guadalajara. They write to each other from Christmas 2026 to March 2031, and every letter carries one move of a chess game.",
+      "Mario is from Cartago, in Costa Rica, and works at McKinsey. His cousin Memo runs a small factory outside Guadalajara. They write to each other from Christmas 2026 to March 2031, and every letter carries one move of a chess game.",
       "Up to the end of 2026 it is true. After that it is made up, and so are the figures. Claude wrote it, and Claude is made by Anthropic, which is in the story.",
     ],
     head: { over: "Year by year, in figures", years: "What happens", from: "Where the figures come from" },
@@ -42,12 +42,12 @@ export const WORDS: Record<Lang, Words> = {
     },
     open: "Open the letter",
     events: [
-      { y: 2026, list: [{ u: "c1", when: "December", what: "Fabián spends Christmas setting up his cousin’s factory with AI. He leaves for the airport with the chess game at move six." }] },
+      { y: 2026, list: [{ u: "c1", when: "December", what: "Mario spends Christmas setting up his cousin’s factory with AI. He leaves for the airport with the chess game at move six." }] },
       { y: 2027, list: [
         { u: "c2", when: "January", what: "A quote that took the factory nine days takes forty minutes. The orders double." },
         { u: "c3", when: "March", what: "The big firms form committees. A bank buys four thousand licences, and two hundred and eleven get opened." },
         { u: "c4", when: "April", what: "Eight thousand rails come back from Austin. What was wrong with them was in the old foreman’s notebook and nowhere else." },
-        { u: "c5", when: "June", what: "Fabián joins Anthropic’s growth team in Mexico City. His sister is asked to write down everything she does at work." },
+        { u: "c5", when: "June", what: "Mario joins Anthropic’s growth team in Mexico City. His sister is asked to write down everything she does at work." },
         { u: "c6", when: "August", what: "The tariff truce lapses and the work comes to Mexico. The factory borrows for a new press. Somebody rings in a cloned voice." },
         { u: "c7", when: "November", what: "The drought ends in a hurricane, with nine million people in Central America short of food. Two presidents have gone early this year." },
       ] },
@@ -69,7 +69,7 @@ export const WORDS: Record<Lang, Words> = {
         { u: "c18", when: "January", what: "The factory with no lights stops, and nothing inside it can say why. They send for the old foreman." },
         { u: "c19", when: "April", what: "Everybody adopts at once. An insurer that had nine hundred people has forty." },
         { u: "c20", when: "July", what: "The cars in Zapopan drive themselves. Memo rings the last hundred and ninety people who worked for him." },
-        { u: "c21", when: "December", what: "Fabián buys their grandfather’s house in a morning, between two meetings, and can’t say why." },
+        { u: "c21", when: "December", what: "Mario buys their grandfather’s house in a morning, between two meetings, and can’t say why." },
       ] },
       { y: 2031, list: [{ u: "c22", when: "March", what: "Both families come to the house. The paper pawn has one square left." }] },
     ],
@@ -78,7 +78,7 @@ export const WORDS: Record<Lang, Words> = {
   },
   es: {
     what: [
-      "Fabián es de Cartago, Costa Rica, y trabaja en McKinsey. Su primo Memo tiene una fábrica pequeña en las afueras de Guadalajara. Se escriben desde la Navidad de 2026 hasta marzo de 2031, y cada carta lleva una jugada de una partida de ajedrez.",
+      "Mario es de Cartago, Costa Rica, y trabaja en McKinsey. Su primo Memo tiene una fábrica pequeña en las afueras de Guadalajara. Se escriben desde la Navidad de 2026 hasta marzo de 2031, y cada carta lleva una jugada de una partida de ajedrez.",
       "Hasta el final de 2026 es cierto. Después es inventado, y las cifras también. Lo escribió Claude, y a Claude lo hace Anthropic, que sale en el cuento.",
     ],
     head: { over: "Año por año, en cifras", years: "Lo que pasa", from: "De dónde salen las cifras" },
@@ -99,12 +99,12 @@ export const WORDS: Record<Lang, Words> = {
     },
     open: "Abrir la carta",
     events: [
-      { y: 2026, list: [{ u: "c1", when: "Diciembre", what: "Fabián pasa la Navidad instalando la IA en la fábrica de su primo. Sale para el aeropuerto con la partida en la jugada seis." }] },
+      { y: 2026, list: [{ u: "c1", when: "Diciembre", what: "Mario pasa la Navidad instalando la IA en la fábrica de su primo. Sale para el aeropuerto con la partida en la jugada seis." }] },
       { y: 2027, list: [
         { u: "c2", when: "Enero", what: "Una cotización que tardaba nueve días tarda cuarenta minutos. Los pedidos se duplican." },
         { u: "c3", when: "Marzo", what: "Las empresas grandes forman comités. Un banco compra cuatro mil licencias, y se abren doscientas once." },
         { u: "c4", when: "Abril", what: "Ocho mil rieles regresan de Austin. Lo que tenían mal estaba en el cuaderno del viejo encargado y en ningún otro lado." },
-        { u: "c5", when: "Junio", what: "Fabián entra al equipo de crecimiento de Anthropic en Ciudad de México. A su hermana le piden que escriba todo lo que hace en el trabajo." },
+        { u: "c5", when: "Junio", what: "Mario entra al equipo de crecimiento de Anthropic en Ciudad de México. A su hermana le piden que escriba todo lo que hace en el trabajo." },
         { u: "c6", when: "Agosto", what: "Se vence la tregua de los aranceles y el trabajo se viene a México. La fábrica se endeuda por una prensa nueva. Alguien llama con una voz clonada." },
         { u: "c7", when: "Noviembre", what: "La sequía termina en huracán, con nueve millones de personas sin comida suficiente en Centroamérica. Dos presidentes se han ido antes de tiempo este año." },
       ] },
@@ -126,7 +126,7 @@ export const WORDS: Record<Lang, Words> = {
         { u: "c18", when: "Enero", what: "La fábrica sin luz se para, y nada de lo que tiene adentro sabe decir por qué. Mandan a llamar al viejo encargado." },
         { u: "c19", when: "Abril", what: "Todos la adoptan de golpe. Una aseguradora que tenía novecientas personas tiene cuarenta." },
         { u: "c20", when: "Julio", what: "En Zapopan los coches se manejan solos. Memo llama a las últimas ciento noventa personas que trabajaron con él." },
-        { u: "c21", when: "Diciembre", what: "Fabián compra la casa del abuelo en una mañana, entre dos reuniones, y no sabe decir por qué." },
+        { u: "c21", when: "Diciembre", what: "Mario compra la casa del abuelo en una mañana, entre dos reuniones, y no sabe decir por qué." },
       ] },
       { y: 2031, list: [{ u: "c22", when: "Marzo", what: "Las dos familias llegan a la casa. Al peón de papel le falta una casilla." }] },
     ],
