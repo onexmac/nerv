@@ -535,10 +535,9 @@ html:not([data-cheat]) #eva{display:none}
 .ld-bare{transition-duration:.45s}.ld-bare>*{display:none}
 /* and the toast that says there is one (update.js; Marcos, 23 Dec: "a nearly dark with gradient toast button above the
    footer"): it comes up from behind the footer, on the app's pages only; anywhere else it waits */
-.newer-key{--dx:0px;--dy:0px;position:absolute;z-index:2;left:50%;bottom:calc(var(--gap) + 72px + 10px);height:46px;padding:0 15px 0 19px;display:flex;align-items:center;gap:11px;white-space:nowrap;
- border-radius:23px;border:1px solid var(--toast-line);background:var(--toast);color:var(--toast-ink);font:400 16px/1 var(--serif);box-shadow:0 10px 26px -6px color-mix(in srgb,var(--drop) 70%,transparent),inset 0 1px 0 var(--toast-line);
+.newer-key{--dx:0px;--dy:0px;position:absolute;z-index:2;left:50%;bottom:calc(var(--gap) + 72px + 10px);height:46px;min-width:128px;padding:0 26px;display:grid;place-items:center;white-space:nowrap;
+ border-radius:12px;border:1px solid var(--toast-line);background:var(--toast);color:var(--toast-ink);font:400 16px/1 var(--serif);box-shadow:0 10px 26px -6px color-mix(in srgb,var(--drop) 70%,transparent),inset 0 1px 0 var(--toast-line);
  translate:calc(-50% + var(--dx)) var(--dy);touch-action:none;transition:translate .55s cubic-bezier(.3,1.35,.5,1),scale .55s cubic-bezier(.3,1.35,.5,1),opacity .22s ease,visibility 0s}
-.newer-key svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.72}
 .newer-key:active{scale:.97}.newer-key.held{transition:none}
 .rs:not(.newer.at-home) .newer-key{translate:-50% 58px;scale:.9;opacity:0;visibility:hidden;pointer-events:none;transition:translate .32s cubic-bezier(.5,0,.8,.5),scale .32s ease,opacity .26s ease .04s,visibility 0s .34s}
 .rs:not(.newer.at-home) .newer-key.aside{translate:60% 0;scale:1}

@@ -25,7 +25,7 @@ const ES = {
   'Looking…': 'Buscando…', 'Cheat · no way through · undo': 'Trampa · sin salida · deshacé',
   'Settings': 'Ajustes', 'Red Queen, two players': 'Red Queen, de a dos', 'Rulebook': 'Libro de reglas', 'Sound': 'Sonido', 'Tilt': 'Inclinación',
   'The light follows the phone': 'La luz sigue al teléfono', 'The board plays along': 'El tablero toca con vos', 'Music': 'Música', 'Flute and piano, in time with you': 'Flauta y piano, a tu ritmo',
-  'New version available': 'Hay una versión nueva', 'Changelog': 'Bitácora', 'Version and changes': 'Versión y cambios', 'Every change, newest first': 'Cada cambio, en inglés',
+  'Update': 'Actualizar', 'Changelog': 'Bitácora', 'Version and changes': 'Versión y cambios', 'Every change, newest first': 'Cada cambio, en inglés',
   // the puzzles
   'Double step': 'Doble paso', 'Clear the lane': 'Carril libre', 'Corner the knight': 'Caballo acorralado',
   'Poisoned rook': 'Torre envenenada', 'Lurking rook': 'Torre al acecho', 'Rush hour': 'Hora pico', 'Closing time': 'Hora de cierre', 'Mix': 'Mezcla',

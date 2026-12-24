@@ -3,7 +3,7 @@
 // nearly dark with gradient toast button above the footer saying new version available. On press it reloads the browser
 // and brings up the new version from the loading screen"). The loading screen's own check, and the asking itself, are in
 // index.html (__rqNew); this is the one after: 4 s after the game opens, and again each time the phone comes back to it.
-// The toast lives above the footer of the app's pages; in a puzzle, a lesson, a game or the rulebook it waits for the
+// Then: "Let's just say update, no icon. Toast rectangle with curved corners". The toast lives above the footer of the app's pages; in a puzzle, a lesson, a game or the rulebook it waits for the
 // player to be back on them, since a reload would lose the board (style.css). A pull down or a slide right puts it away
 // until the app is next opened. An artifact has no version to find (__rqNew says none), so eva01 is given one to show
 // (RQ_NEWER), and there the press plays the loading screen without reloading.
