@@ -14,7 +14,9 @@
 .latam .hb-lib:not(.list) .lib-sec[data-sec="bed"] .lib-card { width: min(66%, 260px); }
 /* (its name is over it, on it and in the dock: under it only how far it was read) */
 .latam .lib-book { display: none; }
-.latam .lib-top { padding-bottom: 14px; }
+/* the book stands clear of the line over it: its language key is underlined and sat on the cover's corner (Marcos,
+   24 Dec: "the language picker above is too close to the book") */
+.latam .lib-top { padding-bottom: 40px; }
 .latam .lib-lang { height: 44px; margin: -13px 0; padding: 0; border: 0; background: none; color: var(--lib-ink); font: 500 14px/1 var(--ui); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .latam .lib-lang:active { color: var(--red); }
 
