@@ -35,6 +35,29 @@ Off in `@37` before today: 1 (history of the last two moves in the order), 3 (on
 - 15: a bolder null move: 3 + depth/3, plus up to 3 more the further ahead it already is.
 - 16: a first window of 20 from depth 4, doubled when it misses (was 40 from depth 5, times four).
 
-## Results
+## Screens at 30,000 positions a move (500 games each, 250 starts both ways, 19:45 to 20:13 UTC)
+
+Each switch added to `@37`, against `@37`. Drawn 80 to 83% throughout; games last about 65 half-moves.
+
+| switch | won | drawn | lost | score | depth (it / @37) |
+|---|---|---|---|---|---|
+| 10 memory in the capture search | 61 | 404 | 35 | **52.6 ±1.0** | 10.1 / 10.0 |
+| 3 one less depth with no remembered move | 57 | 398 | 45 | 51.2 ±1.0 | 10.3 / 10.1 |
+| 13 pruning scaled to depth | 55 | 399 | 46 | 50.9 ±1.0 | 10.3 / 10.1 |
+| 4 pawn-shape correction | 49 | 409 | 42 | 50.7 ±0.9 | 10.3 / 10.2 |
+| 12 late-move table | 46 | 414 | 40 | 50.6 ±1.0 | 10.7 / 10.1 |
+| 16 narrower first window | 50 | 405 | 45 | 50.5 ±1.0 | 10.0 / 10.0 |
+| 6 more cutting past depth 9 | 48 | 404 | 48 | 50.0 ±0.9 | 10.3 / 10.0 |
+| 1 history of the last two moves | 49 | 399 | 52 | 49.7 ±1.0 | 10.0 / 10.0 |
+| 14 losing moves skipped near the leaves | 51 | 392 | 57 | 49.4 ±1.0 | 10.3 / 10.0 |
+| 15 bolder null move | 49 | 387 | 64 | 48.5 ±1.0 | 10.0 / 9.9 |
+
+- Only switch 10 stands clear of the noise (2.6 standard errors). It was turned down when judged at 1,000 to 3,000
+  positions; at 30,000 the capture search is a much larger share of the work and remembering it pays.
+- 12 and 13 lean positive but are within noise here, as expected: at 30,000 the search is only 10 deep, where the
+  late-move table and the deeper pruning barely act. They go to 300,000 with 10.
+- 15 (bolder null move) and 14 (losing moves skipped) are dropped: they lean the wrong way.
+
+## Results at 300,000 positions a move (400 games each)
 
 (filled in as they come)
