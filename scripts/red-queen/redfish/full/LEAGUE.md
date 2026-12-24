@@ -39,5 +39,5 @@ White learnt from 2,798 boards made up and solved, never from the puzzles, and f
 - White wins 237 of 280 against Red Fish, 181 against the answers written down in the app.
 - Black can make it lose its way in 111; in 92 of them without giving anything up. The app's black already does in 77. 17
   puzzles have a free surprise it doesn't use: 2 40 48 50 71 72 135 199 227 228 244 246 253 254 255 259 267.
-- Shown its mistakes by its judge, white ends up with no way past it in 277 (not 23, 44 and 138, within 300 goes).
+- Shown its mistakes by its judge, white ends up with no way past it in 277 (not yet on 23, 44 and 138, within the limits of the run).
 - As black, the lessons changed nothing: best answer 90.6% on puzzles new to both (91.0% before), 92.7% on the rest (91.8%).
