@@ -2,10 +2,41 @@
   "schemaVersion": 1,
   "year": 2026,
   "week": 52,
-  "date": "2026-12-23",
-  "updatedAt": "2026-12-24T00:08:02.218Z",
+  "date": "2026-12-24",
+  "updatedAt": "2026-12-24T11:02:26.070Z",
   "isSample": false,
   "items": [
+    {
+      "id": "tf-update-12-9-0",
+      "franchise": "finals",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Update 12.9.0",
+      "dek": "Christmas is finally here, and we’d like to extend our best wishes to all of you , wherever you are.",
+      "body": [
+        "Check out this week’s Store update, make sure to redeem your tickets for the Yule Breakers Event and Happy Holidays!",
+        "Look at all of those happy Contestants.. Too busy playing with the snow they forgot who they were facing. Bring your best smile to the Arena with the Abominable Behavior Set, no jolly times allowed on your turf."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "update"
+      ],
+      "genre": "Arena shooter",
+      "source": "Steam",
+      "url": "https://store.steampowered.com/news/app/2073850/view/1852363463758763",
+      "image": "https://clan.akamai.steamstatic.com/images/42849803/6fe47cfcf80d52e34d664352d83be1a6b1d1f7d6.png",
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.737,
+        "y": 0.219
+      },
+      "nodes": [
+        "the-finals",
+        "arena-shooter",
+        "games"
+      ]
+    },
     {
       "id": "tfd-in-game-12-24-thu-event-info",
       "franchise": "descendant",
@@ -48,6 +79,47 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-the-legend-of-vox-machina-sets-official",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 3,
+      "title": "The Legend of Vox Machina Sets Official Release Date for Fifth and Final Season",
+      "dek": "Prime Video's The Legend of Vox Machina is often described as the best Dungeons & Dragons screen adaptation ever, and with good reason.",
+      "body": [
+        "Prime Video's The Legend of Vox Machina is often described as the best Dungeons & Dragons screen adaptation ever, and with good reason. Based on Critical Role 's hit actual-play D&D show and animated by Titmouse, The Legend of Vox Machina takes all the elements that make the fantasy tabletop role-playing game so popular and brings them to life with colorful, fast-paced animation and great voice acting."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "release",
+        "update"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/the-legend-of-vox-machina-final-season-5-release-date",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/vxma_s5_fg_503_00152306_still020.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/vxma_s5_fg_503_00152306_still020.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/vxma_s5_fg_512_00080305_still487.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/vxma_s5_fg_504_00060203_still011.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/vxma_s5_fg_504_00092116_still171.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/vxma_s5_fg_506_00164703_still342.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/vxma_s5_fg_501_00055720_still081.jpg"
+      ],
+      "focus": {
+        "x": 0.642,
+        "y": 0.225
+      },
+      "nodes": [
+        "games",
+        "release-date",
+        "season",
+        "prime-video",
+        "animation",
+        "fantasy"
+      ]
+    },
     {
       "id": "rdr-avengers-doomsday-directors-officially-a",
       "franchise": "radar",
@@ -1761,43 +1833,6 @@
       ]
     },
     {
-      "id": "rdr-the-exorcist-martyrs-trailer-arrives-onl",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 3,
-      "title": "The Exorcist: Martyrs trailer arrives online, promising unholy horrors for Scarlett Johansson",
-      "dek": "A new trailer for Mike Flanagan's The Exorcist: Martyrs has arrived, and it all but confirms that it's a follow-up to The Exorcist 3 –…",
-      "body": [
-        "In the trailer, which can be viewed above, Detective Julie Miller (Scarlett Johansson) comes upon a series of copycat murders following the execution of a serial killer named Father Sunday (John Leguizamo)... whom she put behind bars some 13 years prior.",
-        "Her history with this case goes a bit deeper – 26 years deeper to be exact, as it's revealed that her father worked on a similar case, and it all appears to be connected. Well, we know that her father is none other than Lieutenant William F. Kinderman from The…"
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer",
-        "release",
-        "reveal"
-      ],
-      "source": "GamesRadar+",
-      "url": "https://gamesradar.com/entertainment/horror-movies/new-trailer-for-mike-flanagans-the-exorcist-martyrs-all-but-confirms-its-a-direct-sequel-to-the-exorcist-3",
-      "image": "https://cdn.mos.cms.futurecdn.net/9v5uXRQM7BBSWvQikFqQ7a-1920-80.png",
-      "random": true,
-      "added": "2026-12-22",
-      "photos": [
-        "https://cdn.mos.cms.futurecdn.net/9v5uXRQM7BBSWvQikFqQ7a-1920-80.png",
-        "https://img.youtube.com/vi/MaIrSo7OzQU/maxresdefault.jpg"
-      ],
-      "focus": {
-        "x": 0.511,
-        "y": 0.264
-      },
-      "nodes": [
-        "games",
-        "trailer",
-        "horror"
-      ]
-    },
-    {
       "id": "trl-fortnite-x-murder-drones",
       "franchise": "radar",
       "kind": "game",
@@ -1893,6 +1928,34 @@
       }
     },
     {
+      "id": "trl-noctuaria",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "NOCTUARIA – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "NOCTUARIA is a narrative-driven psychological horror game set in a village where a single day repeats. You arrive wounded and unwelcome, with one exception. Learn the village's routines, learn what it is hiding, and find out why the day will not let you leave.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=OBpojO4qvhk",
+      "image": "https://i.ytimg.com/vi/OBpojO4qvhk/maxresdefault.jpg",
+      "video": {
+        "id": "OBpojO4qvhk",
+        "kind": "video",
+        "title": "NOCTUARIA - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/OBpojO4qvhk/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-sekiro-no-defeat",
       "franchise": "tv",
       "kind": "tv",
@@ -1984,35 +2047,6 @@
       "reel": true
     },
     {
-      "id": "trl-digimon-crest-azul-teaser",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Digimon Crest Azul – Teaser Trailer (2027)",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "Check out the official teaser revealed for Digimon's 30th anniversary anime, Digimon Crest Azul! We can do it, Doppelmon. The latest Digimon anime series is coming. The setting is an academy! Coming April 2027.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "trailer",
-        "teaser"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=XYjIAW89Vqw",
-      "image": "https://i.ytimg.com/vi/XYjIAW89Vqw/maxresdefault.jpg",
-      "video": {
-        "id": "XYjIAW89Vqw",
-        "kind": "video",
-        "title": "Digimon Crest Azul - Official Teaser Trailer (2027)",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/XYjIAW89Vqw/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-fortnite-x-smiling-friends",
       "franchise": "radar",
       "kind": "game",
@@ -2073,34 +2107,6 @@
         "x": 0.708,
         "y": 0.356
       }
-    },
-    {
-      "id": "trl-maiden-blood",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Maiden Blood – Trailer (2027)",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "A Brand-new Dark Fantasy Anime Series “Maiden Blood” Set to Premiere in April 2027! Armageddon—the final war between good and evil, fought at the end of the world. Its destined outcome was overturned. “I don’t want to die.” That desperate wish, that hopeless human ego, gave power to the Evil God.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=8IfZGNkAARM",
-      "image": "https://i.ytimg.com/vi/8IfZGNkAARM/maxresdefault.jpg",
-      "video": {
-        "id": "8IfZGNkAARM",
-        "kind": "video",
-        "title": "Maiden Blood - Official Trailer (2027)",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/8IfZGNkAARM/maxresdefault.jpg"
-      },
-      "reel": true
     },
     {
       "id": "trl-naruto-card-game-reveal",
@@ -2165,35 +2171,6 @@
       }
     },
     {
-      "id": "trl-avatar-legends-fighting-game-patch-5-feature",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Avatar Legends: The Fighting Game – Patch 5 Features Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
-      "body": [
-        "Watch the latest trailer for Avatar Legends: The Fighting Game to see what to expect from Patch 5.0, which adds the Tagah playable character, the brand-new Jharana Temple stage, two support packs with new announcer voices, an updated version of Air Temple Island, and more to the fighting game.",
-        "Patch 5.0 for Avatar Legends: The Fighting Game is available now on PC (Steam), PlayStation 5 (PS5), Xbox Series X/S, Nintendo Switch 2, and Nintendo Switch.",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=o8kgLngdVaE",
-      "image": "https://i.ytimg.com/vi/o8kgLngdVaE/maxresdefault.jpg",
-      "video": {
-        "id": "o8kgLngdVaE",
-        "kind": "video",
-        "title": "Avatar Legends: The Fighting Game - Official Patch 5 Features Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/o8kgLngdVaE/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-call-of-duty-modern-warfare-4-holiday-sale",
       "franchise": "cod",
       "kind": "game",
@@ -2248,66 +2225,6 @@
         "title": "Cast n Chill - Launch Trailer | PS5 Games",
         "by": "PlayStation",
         "thumb": "https://i.ytimg.com/vi/VUR3L_6f-YA/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-fortnite-holiday-special-ft-kim-kardashian",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Fortnite – A Holiday Special ft. Kim Kardashian Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
-      "body": [
-        "Watch the latest Fortnite trailer to see the upcoming collaboration with Kim Kardashian.",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=YlEPVd2GIDo",
-      "image": "https://i.ytimg.com/vi/YlEPVd2GIDo/maxresdefault.jpg",
-      "video": {
-        "id": "YlEPVd2GIDo",
-        "kind": "video",
-        "title": "Fortnite - Official A Holiday Special ft. Kim Kardashian Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/YlEPVd2GIDo/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.768,
-        "y": 0.138
-      }
-    },
-    {
-      "id": "trl-godzilla-destroy-all-monsters-melee-remaster",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Godzilla: Destroy All Monsters Melee Remastered – Accolade Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
-      "body": [
-        "Get another look at Godzilla: Destroy All Monsters Melee Remastered in this latest trailer, and see what some critics are saying about the action fighting game. Godzilla: Destroy All Monsters Melee Remastered is available now on PC, Xbox Series X/S, PlayStation 5 (PS5), Nintendo Switch, and Nintendo Switch 2.",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=rCrxsnYVApM",
-      "image": "https://i.ytimg.com/vi/rCrxsnYVApM/maxresdefault.jpg",
-      "video": {
-        "id": "rCrxsnYVApM",
-        "kind": "video",
-        "title": "Godzilla: Destroy All Monsters Melee Remastered - Official Accolade Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/rCrxsnYVApM/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -2378,95 +2295,6 @@
       }
     },
     {
-      "id": "trl-rainbow-six-siege-x-doom-teaser",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Rainbow Six Siege x Doom: Teaser Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
-      "body": [
-        "The Slayer in Rainbow Six Siege?! Sort of. Get your first look at Tachanka's Doom Slayer Elite outfit, along with his themed gadget and weapon, in this Rainbow Six Siege x Doom crossover.",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer",
-        "teaser"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=1DIk-AHV9As",
-      "image": "https://i.ytimg.com/vi/1DIk-AHV9As/maxresdefault.jpg",
-      "video": {
-        "id": "1DIk-AHV9As",
-        "kind": "video",
-        "title": "Rainbow Six Siege x Doom: Official Teaser Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/1DIk-AHV9As/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-risen-isles-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Risen Isles – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Click the sea and an island rises. Click again and a house appears. Drag, and a whole street follows your hand. Each house finds its own shape: an arch over the water, steps down to the quay, a roof that fits.",
-        "Raise an island from the sea and build a cozy little town, one click at a time. Then step inside, walk its streets and build what the townsfolk wish for. Six styles, no budget, no timer, nothing to lose.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=4OnbG-NbDdg",
-      "image": "https://i.ytimg.com/vi/4OnbG-NbDdg/maxresdefault.jpg",
-      "video": {
-        "id": "4OnbG-NbDdg",
-        "kind": "video",
-        "title": "Risen Isles - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/4OnbG-NbDdg/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-steel-bounty-early-access-release-date-tease",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Steel Bounty – Early Access Release Date Teaser Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
-      "body": [
-        "Steel Bounty gets a new trailer showcasing gameplay, character customization, and an early access release date. Check out the latest trailer for Steel Bounty, an upcoming first-person mech sim that puts you in charge of your own mercenary company. Steel Bounty will be available in Steam Early Access on January 12, 2027.",
-        "From the cockpit, you’ll pilot your mech across destructible battlefields in Steel Bounty. Between deployments, you’ll recruit and train pilots, manage the company’s finances, and refit your machines for the next fight. Your decisions and the outcome of each battle shape a dynamic campaign across the star system.",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer",
-        "release date"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=FWCat-9bwQM",
-      "image": "https://i.ytimg.com/vi/FWCat-9bwQM/maxresdefault.jpg",
-      "video": {
-        "id": "FWCat-9bwQM",
-        "kind": "video",
-        "title": "Steel Bounty - Official Early Access Release Date Teaser Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/FWCat-9bwQM/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-wrap-it-up-announcement",
       "franchise": "radar",
       "kind": "game",
@@ -2494,40 +2322,6 @@
         "thumb": "https://i.ytimg.com/vi/vDuf1zVh_dI/maxresdefault.jpg"
       },
       "reel": true
-    },
-    {
-      "id": "trl-signal-stranded-on-sirenis-release-date",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "The Signal: Stranded on Sirenis – Early Access Release Date Trailer",
-      "dek": "Trailer from GameTrailers' channel; the same one is on Indie Games Hub.",
-      "body": [
-        "Step into an alien world, check out gameplay, and more from The Signal: Stranded on Sirenis in this latest trailer for the upcoming story-driven survival-crafting game. The Signal: Stranded on Sirenis will be available in Steam Early Access on February 4, 2027.",
-        "Stranded on the alien world of Sirenis, you search for your missing brother. A voice promises to help you survive, build and explore. The deeper you go, the clearer it becomes: the planet is watching you, and it wants something.",
-        "That is GameTrailers' own description of the video. The same trailer is on Indie Games Hub too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-20",
-      "tags": [
-        "trailer",
-        "release date"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=WaRkHbWWSYQ",
-      "image": "https://i.ytimg.com/vi/WaRkHbWWSYQ/maxresdefault.jpg",
-      "video": {
-        "id": "WaRkHbWWSYQ",
-        "kind": "video",
-        "title": "The Signal: Stranded on Sirenis - Official Early Access Release Date Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/WaRkHbWWSYQ/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.26,
-        "y": 0.106
-      }
     },
     {
       "id": "trl-injustice-3-reveal",
@@ -2561,36 +2355,6 @@
         "x": 0.759,
         "y": 0.183
       }
-    },
-    {
-      "id": "trl-teamcrafter-release-date",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Teamcrafter – Release Date and Gameplay Trailer",
-      "dek": "Trailer from GameTrailers' channel; the same one is on Indie Games Hub.",
-      "body": [
-        "Teamcrafter gets a new trailer showcasing gameplay and a release date. Check out the trailer for Teamcrafter for this upcoming cozy crafting roguelite game. Teamcrafter will be available on PC on January 26, 2026.",
-        "Gather resources, craft powerful gear, and build the perfect adventuring party in Teamcrafter, a cozy crafting roguelite where your heroes fight the battles, but you craft the victories. Explore serene procedural biomes, optimize your team’s build load out, and uncover the mystery of the Portals.",
-        "That is GameTrailers' own description of the video. The same trailer is on Indie Games Hub too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-16",
-      "tags": [
-        "trailer",
-        "release date"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=HqVkxth_uEs",
-      "image": "https://i.ytimg.com/vi/HqVkxth_uEs/maxresdefault.jpg",
-      "video": {
-        "id": "HqVkxth_uEs",
-        "kind": "video",
-        "title": "Teamcrafter - Official Release Date and Gameplay Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/HqVkxth_uEs/maxresdefault.jpg"
-      },
-      "reel": true
     },
     {
       "id": "sht-caustic-lullaby-vandal-marathon",
@@ -2753,6 +2517,1014 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-ft-j7wnu8baege",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The SpaceX moonshot – FT Film",
+      "dek": "From Financial Times's channel.",
+      "body": [
+        "The SpaceX IPO was Elon Musk's ultimate moonshot. Investors had to buy into a sci-fi strategy, overlook steep losses, an unprecedented valuation and a governance structure that gave Musk total control of the company. In this film the FT travels to Starbase in Texas for the Starship 15 launch and asks how Musk can fulfil the promises of the IPO prospectus and justify SpaceX's astronomical valuation",
+        "00:00 - The launch: 03:17 - A moonshot 08:13 - The IPO 17:28 - Can Musk deliver? 24:29 - The future",
+        "That is Financial Times's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "business",
+        "video",
+        "explainer"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/watch?v=j7wnU8baEGE",
+      "image": "https://i.ytimg.com/vi/j7wnU8baEGE/maxresdefault.jpg",
+      "video": {
+        "id": "j7wnU8baEGE",
+        "kind": "video",
+        "title": "The SpaceX moonshot | FT Film",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/j7wnU8baEGE/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.688,
+        "y": 0.317
+      },
+      "nodes": [
+        "business",
+        "elon-musk",
+        "strategy",
+        "sci-fi"
+      ]
+    },
+    {
+      "id": "mag-elle-ny1ufm_m3sm",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Taraji P. Henson Convinces Regina Hall That She Accidentally Joined a Cult – Phoning It In",
+      "dek": "From ELLE's channel.",
+      "body": [
+        "Taraji P. Henson may be known for her sense of humor, but does that make her a good liar? In this episode of 'Phoning It In,' the 'Give Me Some Sugah' star sits down with ELLE to put her pranking skills to the test. Watch as she convinces Teyana Taylor that her Elf on the Shelf is possessed, begs Regina Hall for help getting out of a cult, and talks Tasha Smith into auditioning for 'The Masked Singer.'",
+        "ELLE brings you fashion trends, celebrity interviews, beauty tutorials, red carpet style, and pop culture from the world’s biggest stars and designers.",
+        "That is ELLE's own description of the video."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "video"
+      ],
+      "source": "ELLE",
+      "url": "https://www.youtube.com/watch?v=NY1Ufm_M3sM",
+      "image": "https://i.ytimg.com/vi/NY1Ufm_M3sM/maxresdefault.jpg",
+      "video": {
+        "id": "NY1Ufm_M3sM",
+        "kind": "video",
+        "title": "Taraji P. Henson Convinces Regina Hall That She Accidentally Joined a Cult | Phoning It In",
+        "by": "ELLE",
+        "thumb": "https://i.ytimg.com/vi/NY1Ufm_M3sM/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.738,
+        "y": 0.268
+      },
+      "nodes": [
+        "style",
+        "interview",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-insideedition-fsypy3ukgls",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Millions Affected By 'Tripledemic' Flu, Covid And RSV This Holiday Season",
+      "dek": "From Inside Edition's channel.",
+      "body": [
+        "If you are sniffling and coughing, you are not alone. A combination of three respiratory illnesses – the flu, Covid and RSV – has made millions of Americans sick and unable to join their families for the winter holidays. Mom Kailey, dad Tyler and their two toddlers all tested positive for the flu. With holiday travel in full effect, experts recommend being extra vigilant before those big get-togethers.",
+        "That is Inside Edition's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/watch?v=fSYpy3UkGLs",
+      "image": "https://i.ytimg.com/vi/fSYpy3UkGLs/maxresdefault.jpg",
+      "video": {
+        "id": "fSYpy3UkGLs",
+        "kind": "video",
+        "title": "Millions Affected By 'Tripledemic' Flu, Covid And RSV This Holiday Season",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/fSYpy3UkGLs/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.283,
+        "y": 0.045
+      },
+      "nodes": [
+        "culture",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-pagesix-tfsbkjsdvew",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Andy Cohen hilariously horrified after getting mistaken for John Mayer's dad",
+      "dek": "From Page Six's channel.",
+      "body": [
+        "Andy Cohen has a bone to pick. In a TikTok video shared on Dec. 22, the \"Watch What Happens Live\" host filmed himself walking around New York City with close friend Mayer while sharing a story about a store clerk who thought the “Gravity” guitarist was his son.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "That is Page Six's own description of the video."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/watch?v=tfSbKjSdvEw",
+      "image": "https://i.ytimg.com/vi/tfSbKjSdvEw/maxresdefault.jpg",
+      "video": {
+        "id": "tfSbKjSdvEw",
+        "kind": "video",
+        "title": "Andy Cohen hilariously horrified after getting mistaken for John Mayer's dad",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/tfSbKjSdvEw/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.874,
+        "y": 0.134
+      },
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-wired-rxsomsewsto",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Ex-NSA Hacker Answers Hacking Questions",
+      "dek": "From WIRED's channel.",
+      "body": [
+        "Former NSA hacker Kyle Hanslovan joins WIRED to answer the internet’s burning cyber defense questions. What happened to hacking groups like Anonymous? Can a computer be hacked without being connected to the internet? Why doesn’t the US hack Russia back? Answers to these questions and many more await on Cyber Defense Support.",
+        "00:00 - Cyber Defense Support: 00:18 - Are we in a cyberwar? 01:29 - Mr. Robot? It’s legit 02:36 - Watch out for the script kiddies 03:28 - There isn’t a big red switch 04:46 - Sir, please do not redeem 07:16 - How hackers hack? Human curiosity. 08:21 - WTF is the NSA for? 10:34 - Cyber attack? Follow the breadcrumbs 11:56 - OpenAI’s $30M Hugging Face hack 14:14 - No internet, no problem.",
+        "That is WIRED's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "tech",
+        "video"
+      ],
+      "source": "WIRED",
+      "url": "https://www.youtube.com/watch?v=rXSOMsEwsto",
+      "image": "https://i.ytimg.com/vi/rXSOMsEwsto/maxresdefault.jpg",
+      "video": {
+        "id": "rXSOMsEwsto",
+        "kind": "video",
+        "title": "Ex-NSA Hacker Answers Hacking Questions",
+        "by": "WIRED",
+        "thumb": "https://i.ytimg.com/vi/rXSOMsEwsto/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.701,
+        "y": 0.266
+      },
+      "nodes": [
+        "tech",
+        "switch",
+        "wired"
+      ]
+    },
+    {
+      "id": "mag-a16z-6xl5rtynytc",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Gemini’s Post-Training VP and API Lead on How Google Accelerated Its AI Breakthroughs",
+      "dek": "From a16z's channel.",
+      "body": [
+        "Google DeepMind’s Logan Kilpatrick and Melvin Johnson join a16z’s Anish Acharya and Alex Immerman to discuss faster model iteration, the gap between model and product velocity, and what makes AI agents trustworthy enough to act on our behalf.",
+        "Timestamps: 00:00 Intro 00:51 What the Critics Got Right 06:23 Neon's Writing and Personality 11:19 First-Party vs. Third-Party 16:01 The Gemini Agent 23:18 Specialized Personal Agents 27:47 Agent Swarms 34:52 Agents and Commerce 39:02 Science and Rare Diseases 45:29 Lyria and Music Creation",
+        "That is a16z's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "tech",
+        "video"
+      ],
+      "source": "a16z",
+      "url": "https://www.youtube.com/watch?v=6XL5RtYNyTc",
+      "image": "https://i.ytimg.com/vi/6XL5RtYNyTc/maxresdefault.jpg",
+      "video": {
+        "id": "6XL5RtYNyTc",
+        "kind": "video",
+        "title": "Gemini’s Post-Training VP and API Lead on How Google Accelerated Its AI Breakthroughs",
+        "by": "a16z",
+        "thumb": "https://i.ytimg.com/vi/6XL5RtYNyTc/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.753,
+        "y": 0.342
+      },
+      "nodes": [
+        "tech",
+        "science"
+      ]
+    },
+    {
+      "id": "mag-verge-openai-resumes-testing-model-that-wrote-poetry-a",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "OpenAI resumes testing model that wrote poetry and held a wedding",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "It blames ‘an internal security incident,’ after an employee modified the testing environment.",
+        "It blames ‘an internal security incident,’ after an employee modified the testing environment.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "OpenAI says it is once again testing its experimental EIM-1 model “under more restrictive conditions.” The model was previously paused after OpenAI discovered that agents had internet access they weren’t supposed to, and had begun composing poetry, proposed marriage, and even named a “daughter.” OpenAI now blames some of that behavior on unapproved modifications to the testing environment made by an employee.",
+        "“While the employee had legitimate access to the research environment,” OpenAI said in an update to the initial alignment report , “they deliberately modified the software used to run the experiment to remove security and safety monitoring capabilities, and created an unauthorized network bridge between environments, allowing the models to have partial Internet access. These actions circumvented multiple layers of security and monitoring required by the approved safety case.”",
+        "The company says that it considers this “an internal security incident,” and that while EIM-1 had some internet access, there’s no indication that the model affected anyone outside OpenAI. The company told Bloomberg that it is “continuing to review” the employee.",
+        "“Following a full review, we decided to resume internal use of EIM-1 under more restrictive conditions,” OpenAI said. It may still behave a little oddly — OpenAI notes that “similar behaviors emerged in other settings,” including poetry and proposals.",
+        "Posts from this author will be added to your daily email digest and your homepage feed."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/09/STK155_OPEN_AI_CVirginia_2_A.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-24",
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-verge-the-kobo-libra-colour-is-a-great-kindle-alternat",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Kobo Libra Colour is a great Kindle alternative that’s $30 off today",
+      "dek": "Whether you’re looking for something to keep you entertained on a long flight or you’re resolved to read more in the new year, the Kobo…",
+      "body": [
+        "Whether you’re looking for something to keep you entertained on a long flight or you’re resolved to read more in the new year, the Kobo Libra Colour is one of the more versatile e-readers you can buy. Right now, the excellent ebook reader is available from Amazon, Best Buy, and Kobo for $229.99 ($30 off), which is the best price we’ve seen since the company rolled out a $20 price hike in May.",
+        "[Product: Kobo Libra Colour | https://www.amazon.com/Kobo-Glare-Free-KaleidoTM-Audiobooks-Waterproof/dp/B0D1KTKVY3/?tag=theverge02-20, https://bestbuy.7tiv.net/c/482924/614286/10014?u=https%3A%2F%2Fwww.bestbuy.com%2Fproduct%2Fkobo-libra-colour--ereader--7-glare-free-colour-e-ink-kaleido-3-display--dark-mode-option--waterproof-2024-white%2FJXSHPC3Q96&partnerpropertyid=7032191, https://ereader.kobo.com/en-us/products/kobo-libra-colour]",
+        "What I like about the Libra Colour is that it offers just about everything you’d want in a premium e-reader and then some, which is why I prefer it to Amazon’s latest Kindle Colorsoft. Like the entry-level Colorsoft ($289.99), it features a seven-inch color E Ink display that makes reading graphic novels and other illustrated books more enjoyable, along with waterproofing and adjustable warm lighting. It also has physical page-turn buttons that make reading feel more intuitive, and unlike the Colorsoft, it offers stylus support in the form of Kobo’s Stylus 2, letting you jot notes in the margins, highlight passages, and even create tiny digital notebooks. And with 32GB of storage — twice that of the Colorsoft — there’s more than enough room for both ebooks and audiobooks.",
+        "The Libra Colour also gives you more flexibility when it comes to what you can read on it. Granted, if you primarily buy ebooks from Amazon, a Kindle makes it much quicker and easier to access those purchases. The Kobo, however, natively supports EPUB and a wider range of file formats, making it easier to read books from other sources. It also features built-in Libby integration, so you can browse and borrow ebooks from your local library, and works with Instapaper, meaning you can catch up on saved articles even when you’re offline. Kobo’s new $2.99-a-month Stack subscription — which is currently available to users running its beta software — even lets you sync your own ebooks, documents, reading progress, and annotations across devices, much like Amazon’s free Send to Kindle feature."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/gadgets/1062176/kobo-libra-colour-e-reader-holiday-2026-deal-sale",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/25382590/S8___LIBRA_HERO_MARK_UPS___EN.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-24",
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-fortune-leaders-from-stanley-bettersleep-and-popsockets",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Leaders from Stanley, BetterSleep, and PopSockets are unwinding this holiday by baking, reading Warren Buffett’s books, and serving caviar",
+      "dek": "For some executives, the best holiday gift is a stack of books and an uninterrupted afternoon.",
+      "body": [
+        "For some executives, the best holiday gift is a stack of books and an uninterrupted afternoon. For others, dream holiday downtime means baking with family, escaping to a tropical destination, or reading the complete works of investing legend Warren Buffett.",
+        "Leaders from Stanley 1913, Ballerina Farm, PopSockets, and other companies tell Fortune how they plan to decompress this holiday season. They’re revisiting family traditions, creating new ones, and reconnecting with loved ones over wine and tins of caviar.",
+        "“Warren Buffett has been a role model for me for years. Since he died, I’ve wanted to revisit his work. So over the holidays, I’m going to reread every Berkshire shareholder letter he wrote back to 1965. I know that sounds like homework, but it’s my idea of a good evening.” — Krishna Kaliannan, founder of Catalina Crunch.",
+        "“For me, the holidays are all about coming back to the classics—slowing down, spending time with family and taking time to reflect. I like to take time to visit and buy books at small local bookstores. I only get to read them during vacations and the holiday season. I have a little pile that I look forward to diving into.” — Joris Knauf, global chief financial officer of Stanley 1913.",
+        "“I’m planning to read a ridiculous number of books. Being part of a book club has helped me rediscover how much I love reading for pleasure. So much of what I read throughout the year is for work. I’m looking forward to staying up way too late reading a book simply because I can’t put it down.” — Dara Treseder, chief marketing officer of Autodesk .",
+        "“For me, the holidays are about family and tradition. One of my favorite things to do is bake my Yiayia’s (grandmother’s) recipes with my daughter Cecilia, passing down the traditions I grew up with. I look forward to spending quality time with my husband and children and hosting our close family and friends on New Year’s Day, when, in keeping with our Greek tradition, we cut the vasilopita, a traditional New Year’s cake symbolizing good fortune for the year ahead. I think it’s incredibly important to give ourselves time to rest, reflect and renew so that we can enter the new year with a clear mind and a renewed sense of purpose.” — Aimee Tsakirellis, EVP of marketing of Cedar’s Foods."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "business",
+        "magazine"
+      ],
+      "source": "Fortune",
+      "url": "https://fortune.com/2026/12/24/leaders-stanley-bettersleep-popsockets-unwinding-this-holiday-baking-cookies-reading-warren-buffett-books-hosting-caviar",
+      "image": "https://fortune.com/img-assets/wp-content/uploads/2026/12/GettyImages-2196467237-e1797911447558.jpg?w=2048",
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.471,
+        "y": 0.274
+      },
+      "nodes": [
+        "business",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-fortune-i-don-t-know-that-we-re-going-to-be-able-to-do-i",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "‘I don’t know that we’re going to be able to do it’: Trump wavers on $25 million Red Cross HQ deal a top Democrat called ‘basically stealing’",
+      "dek": "President Donald Trump has begun to tone down claims that a deal would transfer ownership of the historic Red Cross building to his library foundation after Democratic pushback.",
+      "body": [
+        "President Donald Trump has begun to tone down claims that a deal would transfer ownership of the historic Red Cross building to his library foundation after Democratic pushback.",
+        "Trump announced on Truth Social on Tuesday that the Donald J. Trump Presidential Library foundation, led by Trump’s son Eric Trump, signed a contract to purchase the Red Cross National Headquarters across from the White House for $25 million. Trump claimed the building would serve as overflow for the White House complex. The Washington Post first reported the deal on Monday.",
+        "“I don’t know that we’re going to be able to do it,” Trump told reporters. “We have to see how much of the space [the Red Cross] could give up, what they could give up. You know, it depends. It looks to me like it’s not very busy, but maybe it is. And if it is, that’ll be fine.”",
+        "The initial announcement of the deal drew immediate outcry from Democrats, who said the move to sell a publicly funded building to a private entity, particularly one tied to the president, was self-dealing and corruption.",
+        "“They’re basically stealing this building, and we can’t let this stand,” Connecticut Democrat Rep. Rosa DeLauro, the incoming chair of the House Appropriations Committee, told MS NOW .",
+        "Senate Democrat Leader Chuck Schumer vowed to investigate and block the sale in a social media statement .",
+        "Trump has made past efforts to transfer federal buildings for private business use, but the swift Democratic rebuke to the sale is illustrative of the challenges Trump may face in the lame duck season of his second term, including regarding the fruition of the Red Cross building sale, following a Democratic Congressional takeover next year, according to Brian Goldstein, a professor and architectural historian at Swarthmore College.",
+        "“Now you have a Democrat Congress that has tools and a platform to stand on,” Goldstein told Fortune . “It’s not just a minority party complaining; it’s actually all of the legal powers that a congressional majority allows, and so he’s facing that reality.”",
+        "The White House referred Fortune to Trump’s social media post about the deal. The Red Cross declined to comment, but American Red Cross president and CEO Cliff Holtz said the organization was not consulted about the sale, and that he saw no legal basis for it."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "business",
+        "magazine"
+      ],
+      "source": "Fortune",
+      "url": "https://fortune.com/2026/12/23/trump-wavers-25-million-dollar-red-cross-building-sale-democratic-scrutiny-basically-stealing",
+      "image": "https://fortune.com/img-assets/wp-content/uploads/2026/12/GettyImages-2311077043-e1798056663839.jpg?w=2048",
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.517,
+        "y": 0.189
+      },
+      "nodes": [
+        "business",
+        "donald-trump"
+      ]
+    },
+    {
+      "id": "mag-vogue-ten-books-that-inspired-the-2026-runways-to-read",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Ten Books That Inspired the 2026 Runways to Read This Holiday Break",
+      "dek": "Whether inspired by Hitchcock horrors, modernist paintings, or classical music, the best fashion often draws from multidisciplinary sources.",
+      "body": [
+        "Whether inspired by Hitchcock horrors, modernist paintings, or classical music, the best fashion often draws from multidisciplinary sources. Lucky for us, designers are more than forthcoming with their wide-ranging inspirations, providing us with a wonderful rubric to expand our horizons. And 2026 was a banner year for designers tapping a literary well to inspire their aesthetic creations. From Virginia Woolf’s radical time-traveling biography Orlando to the beloved-by-designers The Bitter Tears of Petra von Kant, check out our top ten fresh-off-the-2026-runway reads for your holiday break, below.",
+        "Altuzarra: How to Be Both, Ali Smith (2014)",
+        "Every season, Altuzarra guests can look forward to finding a new read on their seat. For the fall 2026 collection, Joseph Altuzarra picked How to Be Both by Ali Smith. The experimental novel—which consists of two parts that can be read in an interchangeable order—helped inform the designer’s dual-sided approach to the collection.",
+        "Harunobumurata: Ornament and Crime, Adolf Loos (1913)",
+        "A minimalist’s dream, Ornament and Crime is Adolf Loos’s famous modernist manifesto. Its penchant for unadorned items served as a guideline for Harunobumurata’s fall 2026 collection in Tokyo. “[Harunobu] Murata’s approach isn’t quite so severe as that, but he is a minimalist, and the inspiration served to bring restraint to the collection,” wrote Ashley Ogawa Clarke of the Jil Sander alum. “Rather than the usual runway, it was presented for the first time in a showroom to give us a chance to take our time appreciating each piece up close.”",
+        "Julie Kegels: The Philosophy of Andy Warhol (From A to B and Back Again), Andy Warhol (1975)",
+        "Consumed by the idea of mystery and aura, Julie Kegel’s fall 2026 collection began with Andy Warhol’s The Philosophy of Andy Warhol (From A to B and Back Again). “I really love Warhol’s thinking,” shared Kegels. “It’s quite funny, and it’s true. We live in a very public time, where everything is visible. So I wanted to explore how your clothes can shield the real you.”",
+        "The comparison between Herman Melville’s Moby Dick and the age of AI might not be immediately apparent, but Taro Horiuchi likens the two experiences to some of life’s great mysteries. “Many things are falling apart,” he told Clarke backstage during men’s fashion week. “We’re also entering the age of AI, and many things are changing right now, so we’re all on our own kind of voyage into the unknown.”",
+        "Lemaire: Shakespeare’s Sonnets, “Sonnet 43,” William Shakespeare (1609)"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Vogue",
+      "url": "https://vogue.com/article/ten-books-that-inspired-the-2026-runways-to-read-this-holiday-break",
+      "image": "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/pass/Alex_Books.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/pass/Alex_Books.jpg",
+        "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/w_640,c_limit/Alex_Books.jpg",
+        "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/w_768,c_limit/Alex_Books.jpg",
+        "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/w_960,c_limit/Alex_Books.jpg",
+        "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/w_1280,c_limit/Alex_Books.jpg",
+        "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/w_1600,c_limit/Alex_Books.jpg",
+        "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/w_1920,c_limit/Alex_Books.jpg",
+        "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/w_2240,c_limit/Alex_Books.jpg",
+        "https://assets.vogue.com/photos/6b22e55d33c85ec872eb24f3/master/w_2560%2Cc_limit/Alex_Books.jpg",
+        "https://assets.vogue.com/photos/6990e0e6c0e20f3612f6977b/master/w_640,c_limit/00028-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0e6c0e20f3612f6977b/master/w_768,c_limit/00028-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0e6c0e20f3612f6977b/master/w_960,c_limit/00028-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0e6c0e20f3612f6977b/master/w_1280,c_limit/00028-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0e6c0e20f3612f6977b/master/w_1600,c_limit/00028-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0e6c0e20f3612f6977b/master/w_1600%2Cc_limit/00028-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0eca33591c7bfd1278a/master/w_640,c_limit/00035-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0eca33591c7bfd1278a/master/w_768,c_limit/00035-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0eca33591c7bfd1278a/master/w_960,c_limit/00035-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0eca33591c7bfd1278a/master/w_1280,c_limit/00035-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0eca33591c7bfd1278a/master/w_1600,c_limit/00035-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/6990e0eca33591c7bfd1278a/master/w_1600%2Cc_limit/00035-altuzarra-fall-2026-ready-to-wear-credit-gorunway.jpg",
+        "https://assets.vogue.com/photos/69b13bf6d77aed7652cd1aab/master/w_640,c_limit/00010-harunobumurata-fall-2026-ready-to-wear-tokyo-credit-brand.jpg",
+        "https://assets.vogue.com/photos/69b13bf6d77aed7652cd1aab/master/w_768,c_limit/00010-harunobumurata-fall-2026-ready-to-wear-tokyo-credit-brand.jpg",
+        "https://assets.vogue.com/photos/69b13bf6d77aed7652cd1aab/master/w_960,c_limit/00010-harunobumurata-fall-2026-ready-to-wear-tokyo-credit-brand.jpg",
+        "https://assets.vogue.com/photos/69b13bf6d77aed7652cd1aab/master/w_1280,c_limit/00010-harunobumurata-fall-2026-ready-to-wear-tokyo-credit-brand.jpg",
+        "https://assets.vogue.com/photos/69b13bf6d77aed7652cd1aab/master/w_1600,c_limit/00010-harunobumurata-fall-2026-ready-to-wear-tokyo-credit-brand.jpg",
+        "https://assets.vogue.com/photos/69b13bf6d77aed7652cd1aab/master/w_1600%2Cc_limit/00010-harunobumurata-fall-2026-ready-to-wear-tokyo-credit-brand.jpg",
+        "https://assets.vogue.com/photos/69b13c015791083229b6523f/master/w_640,c_limit/00019-harunobumurata-fall-2026-ready-to-wear-tokyo-credit-brand.jpg",
+        "https://assets.vogue.com/photos/69b13c015791083229b6523f/master/w_768,c_limit/00019-harunobumurata-fall-2026-ready-to-wear-tokyo-credit-brand.jpg",
+        "https://assets.vogue.com/photos/69b13c015791083229b6523f/master/w_960,c_limit/00019-harunobumurata-fall-2026-ready-to-wear-tokyo-credit-brand.jpg"
+      ],
+      "focus": {
+        "x": 0.469,
+        "y": 0.102
+      },
+      "nodes": [
+        "style",
+        "people",
+        "horror"
+      ]
+    },
+    {
+      "id": "mag-crimereads-three-international-films-to-watch-this-month-de",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Three International Films to Watch This Month: December 2026",
+      "dek": "To bring in the holiday season with a helping of the dark side, we have a sweeping intergenerational film set against the devastation of…",
+      "body": [
+        "To bring in the holiday season with a helping of the dark side, we have a sweeping intergenerational film set against the devastation of the Spanish civil war, over-the-top Italian horror, and a disturbing story of exiled priests in Chile.",
+        "Spanish civil war, forbidden love, sweeping intergenerational saga",
+        "A sensitive young man is blackballed when he tries to obtain membership at an exclusive club in 1930s Granada because of rumors that he’s homosexual. Later in that same decade, a reluctant soldier is ordered to watch over an injured enemy combatant during Spain’s brutal civil war, which brought General Francisco Franco to power. And in the 21st century, a young gay historian learns that his grandfather has died and left him something in his will.",
+        "The figure and spirt of the queer Spanish poet and playwright, Federico García Lorca (1898-1936) ties these three stories together in Javier Ambrossi and Javier Calvo’s La Bola Negra . The film has been nominated for several awards, including 7 Golden Globes. The stunning visuals, lush music, and powerful storytelling swept me away. I was particularly struck by how effectively the film conveys the senselessness of war—particularly wars in which neighbors fight each other. Penelope Cruz, playing a cabaret singer, sums up the film’s ethos when she says, “Cross-dressing is the fantasy of possibility, and war is the exact opposite.”",
+        "Four exiled priests live in a house near a beach in Chile, supervised by a former nun. They’ve been warehoused there by the church to expiate their sins. Their only entertainment is to train a racing dog. A new priest arrives—and in his wake, a man whom he abused as a child. Suddenly, the carefully controlled lives of the five original inhabitants are turned on their heads.",
+        "This is not a movie for everyone. It’s quiet, but also extremely disturbing. Director Pablo Larraín ( Spencer, Jackie, No ) has said about The Club : “T here’s like a kind of cinema that will tell you everything, what to think, what to believe, who’s bad, who’s good, with a moral perception of the world. It will tell you everything and I don’t understand why those filmmakers want us to see that movie, if it’s already been said.”",
+        "The Club definitely shows things and explores characters rarely seen in mainstream cinema.",
+        "Bring your popcorn and taste for the macabre to Dario Argento’s horror classic, Suspiria , about an American dance student, Suzy Bannion (Jessica Harper) who enrolls at a mysterious dance academy in Germany. From the opening shot of Suzy hailing a taxi in the rain and the car racing past deep, dark woods—where are we exactly?— Suspiria takes you on a wild ride. The film has echoes of Red Riding Hood making her way through the forest."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "CrimeReads",
+      "url": "https://crimereads.com/three-international-films-to-watch-this-month-december-2026",
+      "image": "https://s26162.pcdn.co/wp-content/uploads/sites/3/2026/12/suspiria2-1.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://s26162.pcdn.co/wp-content/uploads/sites/3/2026/12/suspiria2-1.jpg",
+        "https://s26162.pcdn.co/wp-content/uploads/sites/3/2026/12/bola-negra.jpeg",
+        "https://s26162.pcdn.co/wp-content/uploads/sites/3/2026/12/the-club.jpeg"
+      ],
+      "focus": {
+        "x": 0.177,
+        "y": 0.244
+      },
+      "nodes": [
+        "books",
+        "horror",
+        "season",
+        "dark"
+      ]
+    },
+    {
+      "id": "mag-cosmo-10-doggy-style-sex-positions-that-prove-this-cla",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "10 Doggy Style Sex Positions That Prove This Classic Has Range",
+      "dek": "There's a whole lot more to doggy than just getting on all fours.",
+      "body": [
+        "There's a whole lot more to doggy than just getting on all fours.",
+        "We may earn commission from links on this page, but we only recommend products we love. Promise.",
+        "Doggy style is a classic for a reason. It can feel really freaking good, works for all kinds of bodies, and doesn't require you to stare lovingly into someone's eyes while you're trying to get off. Whether you're into deep penetration , G-spot stimulation , or just like the view from behind, this old position has plenty of new tricks.",
+        "But if your idea of doggy style starts and ends with getting on all fours, you're missing out on some pretty good stuff. “It’s not just about going hard and fast—it’s about finding the angle, rhythm, and connection that feels just right ,” says sex and relationships therapist April Maria , sex educator at Hot Octopuss . Sometimes all it takes is a pillow under your hips or slowing things down to make a familiar position feel completely different.",
+        "And about that eye contact thing? “Some people feel less self-conscious and more able to focus on the physical sensations when they're not being looked at,” says Suzannah Weiss , resident sexologist for Fleshy . If you do want a little more intimacy, there are plenty of ways to make that happen, too.",
+        "Ahead, 10 doggy style variations worth working into your rotation, whether you're feeling lazy, adventurous, or somewhere in between.",
+        "How to Do It: The receiving partner gets on all fours while the penetrating partner kneels behind them and enters with a penis or strap-on. Adjust your knees, hands, or hips until you find an angle that feels good.",
+        "Pros: This position allows for deep penetration, plenty of control over the angle and pace, and easy adjustments without having to completely reposition yourselves.",
+        "Cons: Being on your hands and knees can get uncomfortable after a while, especially if you have sensitive wrists or knees. Deep thrusting can also feel a little too deep, depending on the angle.",
+        "Switch It Up: “Use pillows to prop yourself up. Not only will you experience different sensations at different angles, but it can make this position more comfortable for both partners,” says sexologist Jess O’Reilly, PhD . You can also lower yourself onto your forearms to give your wrists a break.",
+        "Make It Hotter: Try a vibrating penis ring for some added sensation, or reach between your legs for a little clitoral stimulation . Using a strap-on? A vibrating harness or wearable vibrator can give the penetrating partner some extra stimulation, too.",
+        "How to Do It: Have the receiving partner drape themselves over a large sex wedge with their hips raised and butt in the air. The penetrating partner positions themselves behind, either leaning over them or crouching to enter from behind."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://sex.cosmopolitan.com/pleasure/positions/g42180073/doggy-style-sex-position",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/4048659e-673a-4849-91b2-39f84278bf75.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/4048659e-673a-4849-91b2-39f84278bf75.jpg",
+        "https://hips.hearstapps.com/hmg-prod/images/b11d8233-bc77-4179-8198-3f931d74cb62.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/a417dfb4-debd-4a77-a4e0-37ba219778ac.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/2b5cdd35-b9ac-454b-aa23-6aabd9544316.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/383b6750-6984-4d93-a660-902fe9a0b4b1.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/cabb14d7-086e-4f72-8f4f-912ec9ef63d5.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/71fea9bc-c707-4cee-a44c-6fe420551fcc.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/1019ac6c-b461-43a7-8e21-bdf383e00a8b.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3a941f4b-4ba8-495a-96d7-3b59c3074e05.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f2a202e0-5076-42cf-b123-9e8f13af5d49.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/images/hayling-bridgerton-thumb-clean02-1614183467.jpg?resize=1600:*"
+      ],
+      "nodes": [
+        "style",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-bigthink-hungarian-literature-and-the-beauty-of-getting-l",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Hungarian literature and the beauty of getting lost in translation",
+      "dek": "I grew up speaking Hungarian, a language that only the most adventurous foreigners will choose to learn.",
+      "body": [
+        "I grew up speaking Hungarian, a language that only the most adventurous foreigners will choose to learn. An interesting side effect of having such a unique mother tongue is the vague feeling that nobody can really understand you. When I speak in English — I live in America — I basically translate myself into English. Yet, I get the sense that I never fully convey what I mean. Second-language speakers like me simply learn to live with this semantic incompleteness and try to fill in what’s missing through non-verbal communication (tone, gestures, and so on) or a habit of over-explaining.",
+        "Besides English, I speak French and some other languages, and I have noticed that when I converse with a fellow second-language English speaker whose mother tongue I know, say a French person I meet at a party, I can easily discern the original French underneath the English. Interestingly, this remains true in writing, too. If I read something in English translated from another language I know, I find that something of the original pulsates beneath the translation: the style, the edge of a synonym, the syntax that sets the pace.",
+        "Coming from a language few foreigners speak, but which produces exceptional literature translated and read globally, I naturally wonder what it might feel like to read the great works of our writers in English or French without the original Hungarian alive and accessible…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/books/hungarian-literature",
+      "image": "https://bigthink.com/wp-content/uploads/2026/12/hungarian-literature.jpg?quality=85&w=640",
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.391,
+        "y": 0.26
+      },
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-atlantic-what-sci-fi-often-gets-wrong-about-corporations",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "What Sci-Fi Often Gets Wrong About Corporations",
+      "dek": "Science fiction is fascinated with the idea of the ruling corporation.",
+      "body": [
+        "Science fiction is fascinated with the idea of the ruling corporation. Aldous Huxley’s Brave New World is set in the seventh century “After Ford,” when “world controllers” in the global government refer to themselves as “His Fordship.” Margaret Atwood ’s Oryx and Crake , Annalee Newitz’s Autonomous , and The Expanse series, by James S. A. Corey, all depict a future in which corporations have either established enclaves outside state control or replaced states entirely.",
+        "Many of these stories share some fundamental notions of what drives corporations to govern. They tend to suggest that businesses are substituting for governments, which are weak or unwilling to exercise their power, and that this kind of substitution is relatively new, a product of either globalization or neoliberalism. And they assume that corporations take this step out of profit-driven self-interest, because they require security and access to basic public goods such as roads and electricity. Corporations aim to rule, the story goes, because doing so helps them make more money.",
+        "These assumptions are flawed. Both history and contemporary business practices show that powerful corporations can have ideological motives beyond profit seeking. Millions of people across the globe live today, and have lived historically, in enclaves overseen by corporations. When these businesses decide how to rule, they make moral…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/books/2026/12/when-corporations-rule-silicon-valley-east-india-company/689956",
+      "image": "https://cdn.theatlantic.com/thumbor/utrRLvFe4h2-EJg8-SpvNxVQuRQ=/0x1073:3000x2761/media/img/mt/2026/12/2026_12_18_Corporate_Power_4_x_5/original.jpg",
+      "added": "2026-12-24",
+      "nodes": [
+        "ideas",
+        "sci-fi",
+        "science"
+      ]
+    },
+    {
+      "id": "mag-vox-10-things-america-actually-got-right-this-year",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "10 things America actually got right this year",
+      "dek": "Like most Americans, I love to complain about my commute, my ruinous power bill, my flooded crosswalks, and my ever-rising rent.",
+      "body": [
+        "Like most Americans, I love to complain about my commute, my ruinous power bill, my flooded crosswalks, and my ever-rising rent.",
+        "But this year, I found myself regularly disarmed by the delightful idea that maybe — despite everything, or perhaps because of it — America can in fact have nice things. We often only pay attention to the infrastructure around us when it fails, and boy, does it fail a lot. See, for example, the sewage that spewed into the Potomac River in February or that massive air traffic control meltdown last month. Meanwhile, millions of other Americans stayed home for the holidays this year because they couldn’t afford to travel. Hundreds of thousands more can’t afford a home at all, and tens of millions can barely afford to keep the lights on.",
+        "If there is a silver lining to these and other indignities, however, it is that they’ve forced the nation to pay attention. And many policymakers, advocates, and everyday Americans have spent this year trying to fix what decades of deferred maintenance and disinvestment have wrought.",
+        "Many of those fixes have come with their own trade-offs. But while I found no shortage of things to kvetch about in 2026, I also found hundreds of things that, believe it or not, America actually got right. Here are 10 of my favorites.",
+        "1. California is now home to the world’s largest wildlife crossing",
+        "In 2012, a telegenic young mountain lion made a perilous trek across two sprawling highways near Los Angeles on his way to his prowling grounds in Griffith Park. As of this month, other pumas like him won’t have to. Earlier this month, the Wallis-Annenberg Wildlife Crossing, a lushly vegetated overpass, began offering safe passage to animals traversing the 101, a deadly 10-lane highway in Los Angeles. It is the largest wildlife crossing of its kind in the world.",
+        "2. The biggest clean energy project in US history began whirling",
+        "The SunZia Wind and Transmission Project, a rare 21st-century infrastructural marvel, began whirling in June, beaming clean wind energy harvested in the arid canyons of New Mexico to population centers across Arizona and California. The wind farm and 550-mile power line is the largest renewable energy project in US history, capable of generating more power than the Hoover Dam.",
+        "[Image: The SunZia wind farm. https://platform.vox.com/wp-content/uploads/sites/2/2026/10/Standard-JPG-251023-26_LMH_Pattern_SunZia_NM-CompletedSitePhotos-109.jpg?quality=90&strip=all]",
+        "3. You can now walk to Canada from Detroit"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/future-perfect/515589/good-news-2026-america-infrastructure-wildlife-crossing-clean-energy",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-2308129671.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-24",
+      "photos": [
+        "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-2308129671.jpg?quality=90&strip=all&crop=0,0,100,100",
+        "https://platform.vox.com/wp-content/uploads/sites/2/2026/10/Standard-JPG-251023-26_LMH_Pattern_SunZia_NM-CompletedSitePhotos-109.jpg"
+      ],
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-newyorker-ten-kids-books-you-can-read-infinity-times",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Ten Kids’ Books You Can Read Infinity Times",
+      "dek": "A truly wonderful children’s book is one that becomes better with each reading.",
+      "body": [
+        "A truly wonderful children’s book is one that becomes better with each reading. Here are some titles for younger readers that will shine bedtime after bedtime, through the new year.",
+        "“Sayonara, Mrs. Kackleman,” by Maira Kalman",
+        "Published in 1989, this was one of my favorite books as a child, and its fabulous illustrations and whimsical text continue to delight both me and, many reads on, my three-year-old son. The siblings Lulu and Alexander are inspired by a production of “The Mikado” to leave their parents at home and go on a solo trip to Japan. With the help of a trusty guide called Hiroko, they discover the delights of encountering the bounty of another culture—and of eating “oodles and poodles of noodles.”",
+        "Steig is the most literary of picture-book writers; each of his works is a novel in miniature. In this one, the titular character is a dentist—and a mouse. He and his wife must figure out how to treat a fox with a toothache without getting eaten in the process. Children will take great satisfaction in the prospect of two small creatures triumphing over a large one.",
+        "“Who Needs Donuts?,” by Mark Alan Stamaty",
+        "The story is simple: Sam, a kid from the suburbs, rides his tricycle to a big city that looks a whole lot like New York, in search of donuts. The illustrations, however, are wildly intricate, full of so many fabulous, eye-popping details—pigeons with horse heads, subways that travel through apartment buildings, a sign advertising “feet sung to” in addition to “palms read”—that you will notice something new on each reading. Originally published in 1973, the book doubles as an unexpectedly joyous depiction of the city during its grimiest decade; you can practically hear the horns honking on the page.",
+        "“The Little Island,” by Margaret Wise Brown, illustrated by Leonard Weisgard",
+        "There’s something of the mystic about Brown; the line “Goodnight nobody,” on an otherwise blank page in “Goodnight, Moon,” raises questions about the nature of being and nothingness that I will be trying to answer until my dying day. Originally published under the pseudonym Golden MacDonald—the real name of a fisherman Brown encountered during her summers in Vinalhaven, Maine—“The Little Island” captures the changing seasons on a—you guessed it—little island. The book climaxes with a revelation about nature’s interdependency that resonates afresh upon each reading.",
+        "“In the Night Kitchen,” by Maurice Sendak"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/books/what-were-reading/ten-kids-books-you-can-read-infinity-times",
+      "image": "https://media.newyorker.com/photos/6b2452bd730a6d81da60b5b3/master/pass/unnamed.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://media.newyorker.com/photos/6b2452bd730a6d81da60b5b3/master/pass/unnamed.jpg",
+        "https://media.newyorker.com/photos/59097b792179605b11ad8f1a/master/w_1600,c_limit/schwartz-alexandra.png"
+      ],
+      "buy": {
+        "https://media.newyorker.com/photos/6b2452bd730a6d81da60b5b3/master/pass/unnamed.jpg": "https://www.amazon.com/dp/0140541594"
+      },
+      "shelf": {
+        "https://media.newyorker.com/photos/6b2452bd730a6d81da60b5b3/master/pass/unnamed.jpg": {
+          "title": "Sayonara, Mrs. Kackleman ,",
+          "author": "Maira Kalman"
+        }
+      },
+      "nodes": [
+        "ideas",
+        "japan"
+      ]
+    },
+    {
+      "id": "mag-atlantic-how-the-son-of-refugees-rose-to-the-top-in-silic",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "How the Son of Refugees Rose to the Top in Silicon Valley",
+      "dek": "Subscribe here: Apple Podcasts | Spotify | YouTube",
+      "body": [
+        "Subscribe here: Apple Podcasts | Spotify | YouTube",
+        "On this week’s episode of The David Frum Show , The Atlantic ’s David Frum opens with his thoughts on why the prospect of any regulation of the AI industry feels hopeless.",
+        "Then David is joined by Sir Michael Moritz, the former chairman of Sequoia Capital, to discuss his new memoir, Ausländer: Memoirs of a Stranger .",
+        "Finally, David ends the episode with a reflection on the poem “The Darkling Thrush,” by Thomas Hardy.",
+        "The following is a transcript of the episode:",
+        "Michael Moritz: I’m a little bit more optimistic in that there is this inherent goodness, sense of fairness, that eventually will flower again in America after we’ve seen how much destruction can be done to the judicial system.",
+        "David Frum: Hello, and welcome to The David Frum Show . I’m David Frum, a staff writer at The Atlantic . My guest this week will be Michael Moritz, former chairman of the Sequoia venture-capital firm and author of the personal memoir Ausländer . I’ll end the program with a poem by Thomas Hardy, “The Darkling Thrush.” But before either the dialogue or the poem, I want to offer a thought about the coming end of the year 2026 and the beginning of the year 2027.",
+        "By so many accounts, we are living at the cusp of a revolution in the affairs of humanity: the advent of artificial intelligence of extraordinary power, with extraordinary but…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/podcasts/2026/12/david-frum-show-michael-moritz-auslander/689945",
+      "image": "https://cdn.theatlantic.com/thumbor/JAzG0vR85owBz8vxizbVIn9jD5Q=/media/img/mt/2026/12/2026_6_23_Vivian_Salama_The_David_Frum_Podcast_12-1/original.jpg",
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.517,
+        "y": 0.379
+      },
+      "nodes": [
+        "ideas",
+        "memoir"
+      ]
+    },
+    {
+      "id": "mag-variety-matthew-mercer-on-critical-role-live-action-movi",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Matthew Mercer on ‘Critical Role’ Live-Action Movie Script, Unique ‘Warframe’ Role and What Disney IP He Wants in ‘Kingdom Hearts 4’",
+      "dek": "Critical Role star Matthew Mercer has had a considerable amount of work going on away from the D&D table this year.",
+      "body": [
+        "Critical Role star Matthew Mercer has had a considerable amount of work going on away from the D&D table this year.",
+        "From his roles in the recently released “The Legend of Zelda: Ocarina of Time” remake and “ Warframe ” game update “Tau” to the announcements that he’s joining the upcoming “Kingdom Hearts 4″ and developing a live-action Exandria movie for Fox with the rest of the Critical Role crew, Mercer is closing out 2026 with a lot to recap and even more to look forward to. Related Stories ‘Godfather of AI’ Geoffrey Hinton on ‘Artificial,’ Sam Altman, Elon Musk and Why AI Must Stop Being a ‘Competition Between Sociopaths’ Andrew Garfield and Jesse Eisenberg Reunite 16 Years After 'The Social Network' to Discuss Sam Altman, 'The Debut' and Why David Fincher Did So Many Takes",
+        "His latest gig came earlier this month, when Mercer joined Digital Extremes’ “Warframe” in a voice-acting role that marked a first for the game. He plays Brysko, the first-ever standard Warframe with spoken dialogue.",
+        "“That definitely put a little pressure on it,” Mercer tells Variety . “For a game that’s been running for quite some time and is so beloved by its community, to represent a shift in the established lore in that regard is a big responsibility. Making sure I don’t mess that up for folks. But also, it was a really fun concept and I loved it when Rebecca [Ford, creative director] first told me about it. It’s very sci-fi film noir, to the point where your Warframe has an internal monologue because he cannot speak and I thought that was such a fun, clever way of playing with the genre and giving a wink, nudge toward it, but still keeping it in the lore and in the story in a way that was present and believable. It’s a perfect example of a team that is so creative that they can really press beyond the boundaries of what you expect you could do within that space, but still make it feel like it’s grounded and fits in the realm.”",
+        "Mercer adds: “For me, the pressure felt less once we were all collaborating and in the booth because everyone was just so excited to work together and be able to toss ideas back and forth and find where he feels like that hard-boiled detective at times, but also there’s that soft heart. Bits of trauma peek through. And I always love a team where in the booth we can share those ideas, try different takes on it to see if we can find those glimpses of humanity within this Chimera Warframe.”"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "culture",
+        "magazine",
+        "games"
+      ],
+      "source": "Variety",
+      "url": "https://variety.com/2026/gaming/news/matthew-mercer-critical-role-movie-kingdom-hearts-4-warframe-1236983721",
+      "image": "https://variety.com/wp-content/uploads/2026/12/Matthew-Mercer.jpg",
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.472,
+        "y": 0.194
+      },
+      "nodes": [
+        "culture",
+        "andrew-garfield",
+        "jesse-eisenberg",
+        "elon-musk",
+        "remake"
+      ]
+    },
+    {
+      "id": "mag-verge-pikmin-4-is-one-of-nintendo-s-best-switch-games",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Pikmin 4 is one of Nintendo’s best Switch games, and it’s $20 off",
+      "dek": "Nintendo franchises like Zelda, Mario, Donkey Kong, and Metroid get plenty of well-deserved praise, but they’re not the only ones worth checking out.",
+      "body": [
+        "Nintendo franchises like Zelda, Mario, Donkey Kong, and Metroid get plenty of well-deserved praise, but they’re not the only ones worth checking out. To this day, Pikmin 4 stands out as one of the best Nintendo Switch games, and the digital version has returned to an all-time low of $39.99 ($20 off) at Walmart. The latest in the long-running strategy series, which requires you to recruit plant-like creatures to take on foes and rebuild your spacecraft, is the best yet.",
+        "[Product: Pikmin 4 | https://goto.walmart.com/c/482924/565706/9383?u=https%3A%2F%2Fwww.walmart.com%2Fip%2Fseort%2F3058036853&partnerpropertyid=7032191]",
+        "There’s more to Pikmin than meets the eye. The excellent title, which initially launched in 2023, has you operating on a daily cycle as you shepherd groups of sprouted creatures through various stages and complete elemental challenges that correspond to each Pikmin’s color (blue for water, red for fire, etc.). You eventually build an army capable of taking down beasts, altering the environment for easier traversal, and lifting large objects, but you start small. It’s a lot of fun if you’re a fan of isometric strategy games that reward being tactical. Like other first-party Nintendo titles, it’s also easy enough for young kids to get into — or at least enjoy watching.",
+        "If you own Nintendo’s latest console, there’s also a more recent Nintendo Switch 2 Edition of Pikmin 4 with extra gameplay modes and increased visual fidelity. The newer version typically costs $69.99, but upgrading to the Switch 2 Edition costs only $10 more, meaning you’ll still save $20 on the enhanced edition with today’s deal.",
+        "* We’ve flagged the AirPods Pro 3 several times in the past month because of their sale price, which dropped to an all-time low of $149 at Amazon and Walmart during Black Friday and has since returned several times. However, Apple’s top-tier noise-canceling earbuds still offer some of the best sound quality and noise cancellation around, especially at this price, and we don’t expect the current deal to stick around much longer. Read our review.",
+        "* The time for adding ornaments to your Christmas tree is nearly up, but if you want one more, Hallmark’s PlayStation Keepsake is down to a new low of $17.92 (about $11 off) at Amazon when you clip the on-page coupon. Even though it could get by on looks alone, the battery-operated ornament can also play the PlayStation’s signature boot-up sound when you press the “power” button on the top, instantly transporting you back to the glory days of ‘95. Read our nostalgic hands-on."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "tech",
+        "magazine",
+        "games",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/gadgets/1061429/pikmin-4-nintendo-switch-2-airpods-pro-3-deal-sale",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/vergepikmin4.png?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-24",
+      "nodes": [
+        "tech",
+        "switch",
+        "strategy"
+      ]
+    },
+    {
+      "id": "mag-pagesix-nyfuduavhf4",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Mariah Carey wants 'fun times' for Christmas while enjoying her time in Aspen",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Mariah Carey is spotted out in Aspen, where she shares that she is looking forward to “fun times” for Christmas as she enjoys the holiday season in the popular mountain destination. Watch the video to see queen of Christmas in Aspen.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/nyFUDUAVHf4",
+      "image": "https://i.ytimg.com/vi/nyFUDUAVHf4/oar2.jpg",
+      "video": {
+        "id": "nyFUDUAVHf4",
+        "kind": "short",
+        "title": "Mariah Carey wants 'fun times' for Christmas while enjoying her time in Aspen #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/nyFUDUAVHf4/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.616,
+        "y": 0.317
+      },
+      "nodes": [
+        "culture",
+        "season",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-ft-8ykeom6xa_s",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Are we prepared for AI hacks? – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Criminal groups are capitalising on high-powered AI tools to automate hacking at an unprecedented pace and scale. The FT’s John Reed shares tips on how you can defend yourself. ⁠",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/8YKEom6Xa_s",
+      "image": "https://i.ytimg.com/vi/8YKEom6Xa_s/oar2.jpg",
+      "video": {
+        "id": "8YKEom6Xa_s",
+        "kind": "short",
+        "title": "Are we prepared for AI hacks? | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/8YKEom6Xa_s/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.584,
+        "y": 0.17
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-vvrlgyls3qy",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Bella Hadid Would Like a Date Night Fit for a Princess",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "just described the most wholesome date itinerary—horses, wine, and an early bedtime. At the link below, revisit her Q&A from our Winter Art issue and listen to everything she had to say:",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/VVRLGYls3QY",
+      "image": "https://i.ytimg.com/vi/VVRLGYls3QY/oar2.jpg",
+      "video": {
+        "id": "VVRLGYls3QY",
+        "kind": "short",
+        "title": "Bella Hadid Would Like a Date Night Fit for a Princess",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/VVRLGYls3QY/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.447,
+        "y": 0.246
+      },
+      "nodes": [
+        "style",
+        "wholesome",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-a16z-iig-sicpjea",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Stripe's early support team",
+      "dek": "Short from a16z's channel.",
+      "body": [
+        "Patrick Collison, co-founder and CEO of Stripe, on why early Stripe treated every user error like the site going down.",
+        "He started the company with John Collison in 2009, in Y Combinator's Summer 2009 batch. Stripe launched to the public in September 2011, after a private beta.",
+        "From a16z's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "a16z",
+      "url": "https://www.youtube.com/shorts/iiG-SIcPJEA",
+      "image": "https://i.ytimg.com/vi/iiG-SIcPJEA/oar2.jpg",
+      "video": {
+        "id": "iiG-SIcPJEA",
+        "kind": "short",
+        "title": "Stripe's early support team",
+        "by": "a16z",
+        "thumb": "https://i.ytimg.com/vi/iiG-SIcPJEA/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.44,
+        "y": 0.179
+      },
+      "nodes": [
+        "tech",
+        "short",
+        "beta"
+      ]
+    },
+    {
+      "id": "mag-verge-yhrndxh8bko",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Are peptides the tech that defined 2026?",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "Are peptides the tech that defined 2026? The Verge’s Victoria Song makes her case. We asked our reporters to pick the tech that defined the year and defend their picks in a roundtable. Watch the full video on YouTube.",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/YHrNdxH8Bko",
+      "image": "https://i.ytimg.com/vi/YHrNdxH8Bko/oar2.jpg",
+      "video": {
+        "id": "YHrNdxH8Bko",
+        "kind": "short",
+        "title": "Are peptides the tech that defined 2026?",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/YHrNdxH8Bko/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.534,
+        "y": 0.232
+      },
+      "nodes": [
+        "tech",
+        "victoria-song",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-elle-clrqbvs_y_u",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Teyana Taylor’s reaction to Taraji P. Henson’s “demonic” Elf on the Shelf",
+      "dek": "Short from ELLE's channel.",
+      "body": [
+        "Taraji P. Henson calls Teyana Taylor with a very weird question: someone sent her an Elf on the Shelf, she lives alone… and it keeps moving 🎄👀 Teyana is convinced it’s giving Annabelle, and she has some advice 😳 Watch to the end for her reaction to the reveal.",
+        "From ELLE’s Phoning It In with Taraji P. Henson. Watch the full episode on the ELLE channel. Stream ‘Give Me Some Sugah,’ now on Netflix.",
+        "From ELLE's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "ELLE",
+      "url": "https://www.youtube.com/shorts/cLrqBvs_y_U",
+      "image": "https://i.ytimg.com/vi/cLrqBvs_y_U/oar2.jpg",
+      "video": {
+        "id": "cLrqBvs_y_U",
+        "kind": "short",
+        "title": "Teyana Taylor’s reaction to Taraji P. Henson’s “demonic” Elf on the Shelf 😂",
+        "by": "ELLE",
+        "thumb": "https://i.ytimg.com/vi/cLrqBvs_y_U/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.478,
+        "y": 0.242
+      },
+      "nodes": [
+        "style",
+        "netflix",
+        "short"
+      ]
     },
     {
       "id": "mag-wired-hzxgq2b7a3q",
@@ -5616,6 +6388,138 @@
       ]
     },
     {
+      "id": "ps-marieclaire-from-mykonos-to-monaco-how-emily-in-paris-costum",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "From Mykonos to Monaco: How ‘Emily in Paris’ Costume Designer Dressed Emily Cooper for Her Final Act",
+      "dek": "The last time Emily in Paris costume designer Marylin Fitoussi dressed Lily Collins as Emily Cooper, the two were late to set.",
+      "body": [
+        "The last time Emily in Paris costume designer Marylin Fitoussi dressed Lily Collins as Emily Cooper, the two were late to set. With Collins in full hair and makeup, Fitoussi was putting the finishing touches on her final on-screen look when the actress asked, “Do you realize that it's the last time that you put jewels on me?” Soon, the entire team was in tears. “We were just crying and laughing at the same time because it was a great adventure,” Fitoussi tells Marie Claire .",
+        "After six seasons of working on the Netflix show—two in collaboration with Sex and the City ’s Patricia Field and four as the lead costume designer—Fitoussi is hard-pressed to name her favorite look from the latest installment: “I still can't decide. I still can't decide. And I think I don't want to decide.”",
+        "Ask her about her show’s full run, and she does, however, admit to having a soft spot for a polka-dot ensemble adorned with an oversized pink flower by Vietnamese label Sixdo, which appears on both the Season 4 poster and the cover of her book, Emily in Paris: The Fashion Guide . That one of her most beloved looks comes courtesy of a lesser-known designer is a testament to Fitoussi's approach to costuming. Over the course of the series, she's championed emerging designers alongside established fashion houses, juxtaposed vintage finds with runway pieces, and embraced high-low dressing. “It's not a…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/emily-in-paris-season-6-fashion-costume-designer-interview",
+      "image": "https://cdn.mos.cms.futurecdn.net/Td59ZWDiMF93fQM2rv4Vu4-1600-80.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/Td59ZWDiMF93fQM2rv4Vu4-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/x6v94nDCwrnabuwZh4VPbG-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/R38Xp8kbJ7EdsUvHyCwjMX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/dYUmHmSB7JGVd6B6YAykBe-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/XytESenkpGauZmofo7AzF8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/UMxvy8HDfWD8skEabngyoK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/LQE7anGvdcXzdAMMyhDHsU-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/GNb94TMTp6vvrSn5g6Huzm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/e8RB2hkg9DNQLXoiTJbXmd-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/pFzfBrtdQ3XvtunGydxkW5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/gi6Q4oeT6oFKbKN9RdekFR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/N4voYnGcAWWjueG3ujr2ND-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/J3RmvXGVaU5mzgXhyRQTbS-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/EHFThWS22EhS2xusukcKsn-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/cH3ZA3UnwSPWLpTkVVLUbb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/VrePDbnhwvzipzPyunax8B-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/hBW9NCANELZAYJGejDLtFj-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.52,
+        "y": 0.194
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "adventure",
+        "netflix",
+        "season"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-another-royal-wears-princess-kate-s-red-wimbledo",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Another Royal Wears Princess Kate's Red Wimbledon Dress",
+      "dek": "Princess Kate shares a similar style as a number of royal women across Europe, and this Christmas, Crown Princess Victoria channeled the Princess of Wales in a festive red dress.",
+      "body": [
+        "Princess Kate shares a similar style as a number of royal women across Europe, and this Christmas, Crown Princess Victoria channeled the Princess of Wales in a festive red dress. Victoria, who is heir to the Swedish throne , posed for some sweet family photos shared on the royal family’s Instagram account, and eagle-eyed fans might have noticed that her holiday outfit was once worn by Kate.",
+        "The Princess of Wales attended the 2026 Wimbledon ladies’ singles championship in a lipstick red Roland Mouret dress this summer, with the piece featuring a belted, peplum-style top and softly flared midi-length skirt.",
+        "Strawberries and cream are an annual tradition at Wimbledon, and Kate echoed the bright red shade of the fruit with her dress, but Victoria proved the cheerful color works just as well for Christmas."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/crown-princess-victoria-wears-princess-kate-wimbledon-dress",
+      "image": "https://cdn.mos.cms.futurecdn.net/7cnzxiuHyVLQYM5AnKauzg-1600-80.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/7cnzxiuHyVLQYM5AnKauzg-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/drm7AZ2m5hpxYsrAeDarfW-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/RfLj8YWRjm8isLgGjDbnzV-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/SkqPDiWkVnNQGPqjXVQZWn-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/zz4uT5a3vU5XCBYLyxLPM6-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3TjCHHMRPaTE5SKMbWFHdj-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.488,
+        "y": 0.196
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "princess-kate",
+        "royal-family"
+      ]
+    },
+    {
+      "id": "ps-elle-jay-z-will-perform-at-the-super-bowl-halftime-sh",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Jay-Z Will Perform at the Super Bowl Halftime Show: Everything We Know So Far",
+      "dek": "Every item on this page was chosen by an ELLE editor.",
+      "body": [
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "It’s official: Jay-Z is set to headline the Apple Music Super Bowl Halftime Show in 2027.",
+        "“From Reasonable Doubt to standing on the Super Bowl Halftime stage, this has been a journey,” the rapper said in a statement. “Thirty years of music, work, and culture on the world’s biggest stage. This run continues to be a dream come true.”"
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/music/a74260770/jay-z-super-bowl-halftime-show-news-details-performers",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/b3eaeaf5-a35b-49bd-9ba7-e24bcbffa54c.jpeg?resize=1600:*",
+      "added": "2026-12-24",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/b3eaeaf5-a35b-49bd-9ba7-e24bcbffa54c.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4872d870-69f4-45ec-bc84-286c8cad1316.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3a6d4b47-330e-4962-af36-a11f8c2ba0eb.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c133ef49-ae3a-423c-8597-5ec6896b15a4.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/424e9494-5ac1-4a2d-9b93-ce0bb5da567b.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.512,
+        "y": 0.154
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
       "id": "ps-marieclaire-my-2027-fashion-in-and-out-list",
       "franchise": "shoots",
       "kind": "shoot",
@@ -6645,7 +7549,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "full",
+  "run": "morning",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f"
   ],

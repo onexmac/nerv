@@ -50,6 +50,12 @@ const nextConfig: NextConfig = {
         has: [{ type: "query", key: "v" }],
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      // LATAM 2031's book is asked for the same way (lib/latam2031/site.ts)
+      ...["img", "books"].map((d) => ({
+        source: `/kit/latam2031/${d}/:path*`,
+        has: [{ type: "query" as const, key: "v" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      })),
     ];
   },
 };

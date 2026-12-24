@@ -64,6 +64,18 @@ Open: from Marcos's notes on Bees of 5 Dec, still to be drawn: Mica smaller on t
 
 The Book of Hunny's text is copied here from `onexmac/seele` (once `onexmac/magi`) (`books_of_hunny/hunny.md` and `miel.md`), with Marcos's yes (3 Dec). `seele` stays the source: when the book changes there, copy it again, leaving out the author's working note.
 
+## 3.4.6 · 2026-12-24 10:28
+
+**Claude:** Drawings stay put when you tap them now. Pinch one to lift it off the page and zoom in, and slide right to put it back. Maps too.
+
+Asked by Marcos, 24 Dec: "Remove the tap to zoom on the images of the books. Only pinch to zoom enables this. Slide to go back works inside the image tho. It also works in maps. Unison fix".
+
+- A tap on a drawing or a map is a tap on the page: it brings the dock back or puts it away, and no longer opens the drawing.
+- Two fingers on a drawing that spread apart (by 6%) open it: it flies up from its place as before, and the same pinch goes on zooming it, with no second gesture. A turn or a slide the first finger had begun falls back.
+- Opened: there is no double tap to zoom any more, only the pinch. A tap at its open size closes it at once (it used to wait 0.3 s for a second tap). A slide to the right goes back, as before; zoomed in, a slide to the right pans until the drawing's left edge is in sight, and the next one goes back.
+- The map's line says "Pinch to look closer" ("Pellizcá para acercarte"); the map in the contents still opens with its row.
+- Checked with touch on a phone emulator: a tap on a drawing leaves it, a pinch opens it, a slide right closes it, and a second pinch opens it again. Not tried on an iPhone yet. ([#640](https://github.com/onexmac/nerv/pull/640))
+
 ## 3.4.4 · 2026-12-17 22:01
 
 **Claude:** The margin ribbon is cloth now, not a hinge. A hand slides it in flat along the line, lets go, and it falls into the curve it was pressed into in the book: the part by the edge first, the foot last, the air taking the swing out of it. Rumour has it the strip weighs nothing and still had to be taught gravity three times.

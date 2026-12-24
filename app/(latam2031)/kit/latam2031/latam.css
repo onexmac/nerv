@@ -1,0 +1,98 @@
+/* LATAM 2031: Hunny's reader (hunny.css) with one book, on a page of its own. What is changed of it is here: the
+   ground, a warm grey paper in place of the felt, and the page under the book (lib/latam2031/overview.ts). */
+.latam .hb {
+  --lib-felt: none;
+  --lib-bg: #e6e0d5; --lib-panel: #efeae1; --lib-ink: #241b19; --lib-mute: #6b5e57; --lib-line: #cbc1b2; --lib-key: #d9d1c4; --lib-wave: #b8ab9a; --lib-gold: #97192b;
+  --red: #97192b; --off: #a99d8f;
+}
+/* the dock is one white card on both screens, as it is in the book: in the page's own beige it was a slab (Marcos,
+   24 Dec: "Have the footer be friendlier like hunny app") */
+.latam .hb-dock[data-at="lib"] { color-scheme: light; --surf: #ffffff; --bg: #fbf8f1; --line: #ddd3c5; --accent: var(--red); --knob: #ffffff; --knob-shade: rgba(0, 0, 0, .2); }
+/* the veil is the book's own cloth */
+.latam .hb-veil { --lib-bg: #97192b; --foil: #f3ecdc; --foil-hi: #ffffff; --foil-lo: #d8cfbc; }
+.latam .hb-veil-s { aspect-ratio: 1100 / 990; width: min(52vw, 220px); }
+/* the book alone, larger than Hunny's bedside one: nothing lies beside it */
+.latam .lib-sec[data-sec="bed"] .lib-sh { display: none; }
+.latam .hb-lib:not(.list) .lib-sec[data-sec="bed"] .lib-card { width: min(66%, 260px); }
+/* (its name is over it, on it and in the dock: under it only how far it was read) */
+.latam .lib-book { display: none; }
+/* the book stands clear of the line over it: its language key is underlined and sat on the cover's corner (Marcos,
+   24 Dec: "the language picker above is too close to the book") */
+.latam .lib-top { padding-bottom: 40px; }
+.latam .lib-lang { height: 44px; margin: -13px 0; padding: 0; border: 0; background: none; color: var(--lib-ink); font: 500 14px/1 var(--ui); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.latam .lib-lang:active { color: var(--red); }
+
+/* a sheet scrolls down and never sideways (its slider's knob reaches past the edge) */
+.latam .hb-pane .sc { overflow-x: hidden; }
+
+/* a letter: where it is written from, and at its foot, after the move, who by */
+.latam .pg-text .q { margin: 0 0 1.4em; text-align: left; font: italic 400 1em/1.5 var(--face); letter-spacing: 0; text-transform: none; }
+.latam .pg-text .v + .q { margin: .6em 0 1.6em; text-align: right; }
+
+.lt { padding: 22px 12px 0; font: 400 17px/1.5 var(--serif); color: var(--lib-ink); }
+.lt p { margin: 0; text-wrap: pretty; }
+.lt h2 { font: 500 27px/1.15 var(--display); letter-spacing: -.005em; margin: 0; text-wrap: balance; }
+.lt h3 { font: 600 14px/1.3 var(--ui); margin: 0; }
+.lt button { -webkit-tap-highlight-color: transparent; }
+.lt button:focus-visible, .lt a:focus-visible, .latam .lib-lang:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.lt-in { display: grid; gap: 12px; }
+
+.lt-figs { margin-top: 52px; }
+/* the years, in reach while their figures go by; a line marks where the page slides under them */
+.lt-years { position: sticky; top: -1px; z-index: 3; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 12px -18px 0; padding: 0 18px; background: var(--lib-bg); border-bottom: 1px solid var(--lib-line); }
+.lt-years button { grid-row: 1; height: 50px; padding: 0; border: 0; background: none; color: var(--lib-mute); font: 500 14px/1 var(--ui); font-variant-numeric: tabular-nums; cursor: pointer; }
+.lt-years button[aria-pressed="true"] { color: var(--lib-ink); font-weight: 600; }
+.lt-mark { position: absolute; left: 18px; bottom: -1px; width: calc((100% - 36px) / 6); height: 3px; display: flex; justify-content: center; }
+.lt-mark::before { content: ""; width: 34px; height: 3px; background: var(--red); }
+.lt-said { padding: 18px 0 0; min-height: 3em; }
+.lt-said b { font: 600 13px/1 var(--ui); margin-right: 4px; color: var(--red); }
+.lt-said b[data-real="1"] { color: var(--lib-ink); }
+
+.lt-fig { padding: 34px 0 0; }
+.lt-n { font: 500 34px/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums; margin: 6px 0 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.lt-n small { font: 500 14px/1 var(--ui); color: var(--lib-mute); white-space: nowrap; }
+.lt-about, .lt-key { font: 400 14px/1.45 var(--ui); color: var(--lib-mute); }
+.lt .lt-about { margin-top: 10px; }
+.lt-sq { display: block; width: 100%; height: auto; }
+.lt-sq .f { fill: var(--red); }
+.lt-sq .o { fill: none; stroke: var(--red); stroke-width: 1; }
+.lt .lt-key { margin-top: 12px; min-height: 2.9em; }
+.lt-key i { display: inline-block; box-sizing: border-box; width: 10px; height: 10px; margin-right: 8px; border: 1px solid var(--red); }
+.lt-key i.f { background: var(--red); }
+.lt-line { display: block; width: 100%; height: auto; overflow: visible; }
+.lt-line path { fill: none; stroke-width: 1.5; }
+.lt-line .imf { stroke: var(--lib-mute); stroke-dasharray: 1.5 4.5; }
+.lt-line .all { stroke: var(--lib-wave); }
+.lt-line .run { stroke: var(--red); stroke-width: 3; stroke-linejoin: miter; }
+.lt-line .dot { fill: var(--red); }
+.lt-line text { font: 500 13px/1 var(--ui); fill: var(--lib-mute); }
+.lt .lt-per { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--lib-line); font: italic 400 21px/1.35 var(--serif); }
+.lt-own { display: grid; grid-template-columns: 92px minmax(0, 1fr) 32px; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--lib-line); }
+.lt-own span, .lt-use > span:first-child { font: 500 14px/1.25 var(--ui); }
+.lt-own svg { display: block; width: 100%; height: auto; }
+.lt-own circle { fill: var(--lib-ink); }
+.lt-own.one circle { fill: var(--red); }
+.lt-own b, .lt-use b { font: 500 23px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+.lt-own.one b { color: var(--red); }
+.lt-use { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 0; }
+.lt-track { height: 12px; background: var(--lib-key); overflow: hidden; }
+.lt-track i { display: block; height: 100%; background: var(--lib-ink); transform-origin: 0 0; }
+
+.lt-events { margin-top: 64px; }
+.lt-year { display: grid; grid-template-columns: 58px minmax(0, 1fr); margin-top: 22px; border-top: 1px solid var(--lib-ink); }
+.lt-year h3 { font: 500 21px/1 var(--display); font-variant-numeric: lining-nums; padding-top: 16px; }
+.lt-year button { display: block; width: 100%; padding: 14px 0 15px; border: 0; border-bottom: 1px solid var(--lib-line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: color .15s ease; }
+.lt-year button:last-child { border-bottom: 0; }
+.lt-year button:active { color: var(--red); }
+.lt-year small { display: block; font: 500 13px/1 var(--ui); color: var(--lib-mute); margin-bottom: 6px; }
+
+.lt-from { margin: 52px 0 26px; display: grid; gap: 12px; }
+.lt-from ul { list-style: none; margin: 6px 0 0; padding: 0; border-top: 1px solid var(--lib-line); }
+.lt-from a { display: block; padding: 12px 0; border-bottom: 1px solid var(--lib-line); color: inherit; text-decoration: none; }
+.lt-from a b { display: block; font: 600 14px/1.35 var(--ui); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.lt-from a span { font: 400 14px/1.4 var(--ui); color: var(--lib-mute); }
+.latam .lib-note { padding-left: 12px; padding-right: 12px; }
+@media (min-width: 720px) {
+  .lt { padding-left: 60px; padding-right: 60px; }
+  .latam .lib-note { padding-left: 60px; }
+}

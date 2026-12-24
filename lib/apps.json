@@ -35,6 +35,13 @@
           "code": "app/(red-queen)/kit/red-queen"
         },
         {
+          "slug": "eva05",
+          "name": "Red Queen · eva05",
+          "description": "La pantalla de carga de Red Queen y su tablero en 3D, para mostrarla",
+          "code": "app/(red-queen)/kit/eva05",
+          "unlisted": true
+        },
+        {
           "slug": "sr-cubo",
           "name": "Sr. Cubo",
           "description": "Un puzzle de cubitos en pixel: girá las filas como un cubo plano, armá cajas de un color con Sr. Cubo, cargá el camión y despachalo antes de que se acabe el tiempo",
@@ -64,6 +71,12 @@
           "name": "Hunny",
           "description": "Un lector para The Book of Hunny y Winnie-the-Pooh, en inglés y en español, con los dibujos de Shepard",
           "code": "app/(hunny)/kit/hunny"
+        },
+        {
+          "slug": "latam2031",
+          "name": "LATAM 2031",
+          "description": "Cartas entre dos primos, de la Navidad de 2026 a marzo de 2031: un futuro inventado de América Latina, contado desde cifras reales",
+          "code": "app/(latam2031)/kit/latam2031"
         },
         {
           "slug": "s2engine",
@@ -143,6 +156,12 @@
           "name": "AD evals",
           "description": "Cada app de Adelante contra lo que toda app tiene que cumplir: los rieles, corridos en cada build, y los permisos que esperan la API de datos",
           "code": "app/(ad-evals)/ad/evals"
+        },
+        {
+          "slug": "bombillo",
+          "name": "Etiquetas AD",
+          "description": "Etiquetas para tableros eléctricos, con ideas de interfaz para probar: la bodega de casas, los circuitos y Circui, el bombillo que ayuda",
+          "code": "app/(bombillo)/ad/bombillo"
         }
       ]
     }
