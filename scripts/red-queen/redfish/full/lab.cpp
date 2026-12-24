@@ -111,9 +111,10 @@ int main(int n, char** v) {
       std::lock_guard l(mu); TN& x = at[key]; x.kids = kids; x.open = true; x.busy = false;};
     FB start; fish::read(start, fish::START, 0);
     {Player T(q, LONG, e, 20); node(T, start, 0);}
+    std::vector<u64> bookEnds; int share = getenv("BOOKSHARE") ? atoi(getenv("BOOKSHARE")) : 0;   // BOOKSHARE: of a hundred walks, how many begin at the end of a book line, so each line's own middle game is looked into
     if (n > 7) {   // the book's lines go in first, each of their moves with a long look
       std::vector<std::vector<FM>> L; std::ifstream f(v[7]); for (std::string l; std::getline(f, l);) {auto bar = l.find('|'); std::istringstream is(l.substr(bar + 1)); std::vector<FM> m; std::string w; while (is >> w) {int a, b, c = 0; sscanf(w.c_str(), "%d-%d-%d", &a, &b, &c); m.push_back({(fish::u8)a, (fish::u8)b, (fish::u8)c, 0});} L.push_back(m);}
-      int longest = 0; for (auto& m : L) longest = std::max(longest, (int)m.size());
+      int longest = 0; for (auto& m : L) longest = std::max(longest, (int)m.size()); for (auto& m : L) {FB p = start; for (auto x : m) {FB o; fish::play(p, x, o); p = o;} bookEnds.push_back(p.key);}
       for (int ply = 0; ply <= longest; ply++) {
 #pragma omp parallel
         {Player S(q, QUICK, e, 18), T(q, LONG, e, 20);
@@ -124,7 +125,7 @@ int main(int n, char** v) {
 #pragma omp parallel
     {Player S(q, QUICK, e, 18), T(q, LONG, e, 20); Rng g(4242 + omp_get_thread_num() * 911 + (unsigned)time(0)); int me = omp_get_thread_num();
       while (nowS() < secs) {
-        u64 leaf = 0; {std::lock_guard l(mu); u64 k = start.key; std::vector<u64> path;
+        u64 leaf = 0; {std::lock_guard l(mu); u64 k = start.key; std::vector<u64> path; if (share && bookEnds.size() && (int)(g() % 100) < share) {u64 b = bookEnds[g() % bookEnds.size()]; if (at.count(b)) k = b;}
           for (int depth = 0; depth < MAXPLY + 1; depth++) {TN& x = at[k]; path.push_back(k); if (!x.open) {if (!x.busy && !x.dead && depth < MAXPLY) {x.busy = true; leaf = k;} break;}
             double best = -1e18; u64 to = 0; for (auto& c : x.kids) if (c.in) {auto it = at.find(c.key); if (it == at.end()) continue; double u = (g() + .5) / 4294967296., gum = -std::log(-std::log(u)); double s = -it->second.bv + 12 * gum - 8 * std::log2(1. + it->second.n); if (s > best) best = s, to = c.key;} if (!to) break; k = to;}
           for (u64 pk : path) at[pk].n++;}

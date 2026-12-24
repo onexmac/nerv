@@ -39,6 +39,7 @@ for nm, c in kids(T[root])[:3]:
     print(f'  after 1. {nm}:')
     for n2, c2 in kids(c)[:6]:
         l, end = line(c2, 10); print(f'     {n2:5s} {white(c2):+4d} ({pct(white(c2)):.1f}%)  {c2["n"]:5d} | {moves(nm + " " + n2 + " " + l)}')
+CLAIMS = open(sys.argv[4], 'w') if len(sys.argv) > 4 else None   # a fourth name: every move of the book that gave up 40 or more, with the tree's move, as lines for lab deep
 if len(sys.argv) > 2:
     rep = {}
     if len(sys.argv) > 3:
@@ -56,6 +57,9 @@ if len(sys.argv) > 2:
                 if (ka, kb, kc) == (a, b, c) and ck in T: ch = T[ck]
             if ch is None: ok = False; break
             k = kids(x); best = k[0]; gave = (-ch['bv']) - (-best[1]['bv'])   # for the mover
+            if gave <= -40 and CLAIMS is not None:
+                pre = ' '.join(ms.split()[:i]); ba, bb, bc = next((ka, kb, kc) for ka, kb, kc, q, inn, ck in x['kids'] if ck in T and T[ck] is best[1])
+                CLAIMS.write(f'{name} @ {i // 2 + 1}{"." if i % 2 == 0 else "..."} {san(x["b"], a, b, c)} (book)|{(pre + " " + w).strip()}\n{name} @ {i // 2 + 1}{"." if i % 2 == 0 else "..."} {best[0]} (tree)|{(pre + " " + str(ba) + "-" + str(bb) + ("-" + str(bc) if bc else "")).strip()}\n')
             if gave <= -25: notes.append(f'{i // 2 + 1}{"." if i % 2 == 0 else "..."} {san(x["b"], a, b, c)} gives up {-gave} (better {best[0]})'); 
             lost[i % 2] += max(0, -gave); x = ch
         rows.append((white(x) if ok else None, name, notes, lost, x))
