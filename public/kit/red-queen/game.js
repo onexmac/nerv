@@ -80,6 +80,15 @@ let index=Math.min(window.RQ_START!=null?L+window.RQ_START:saved.at==null?0:ix(s
 // black's pieces, the crimson king among them (engine.js isSentry): a tap on him is a look, never a pick (Marcos, 20 Dec:
 // "Red queen lesson 5 is broken. Nobody knows what to do": he was taken for one of yours, so the lesson never moved on)
 const isBlack=t=>/^[nbrqkp]$/.test(t), movable=t=>t&&t!=='.'&&t!=='#'&&t!=='_'&&!isBlack(t);
+// Auto (Marcos, 24 Dec: "Next to the cheat add an auto if I press it in allowed to move the black pieces as well"): on,
+// black answers by itself; off, the puzzle stops after your move with black to move (blackTurn) and its pieces are yours
+// to pick up, any move the rules give them. Where black may stand still, playing your own next move leaves it standing;
+// a crimson king always has to move. hand on a move says its answer was yours, not black's: such a win keeps no stars.
+let auto=true,blackTurn=false;
+const byHand=()=>history.some(h=>h.hand);
+const yours=t=>isBlack(t)?blackTurn:movable(t)&&!(blackTurn&&p.king);
+const blackTo=f=>blackAnswers(state,p).flatMap(nb=>nb[f]===state[f]?[]:[[...nb].findIndex((t,i)=>i!==f&&t!==state[i])]);
+const legalFrom=f=>blackTurn&&isBlack(state[f])?blackTo(f):moves(state,p,f);
 // How to chess plays by chess's own rules (chess.js; Marcos, 21 Dec: "Yes new code for how to chess. No red square");
 // everything else by Red Queen's (engine.js). chessWon is the board a chess lesson was won on, once black has answered.
 let chessWon='';
@@ -144,7 +153,7 @@ function spinStars(){
 // "once finish next button should appear at the footer")
 function showResult(){
  if(lz&&!p.stars){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
- const st=starsFor(count);
+ const st=byHand()?0:starsFor(count);
  [...$('stars').children].forEach((s,k)=>s.classList.toggle('on',k<st));$('stars').setAttribute('aria-label',tt(st+' of 3 stars',st+' de 3 estrellas'));
   $('rEaten').innerHTML=stakes()&&!(lz&&!could())?`${haul(state)}<small> / ${could()}</small>`:'—';$('rMoves').innerHTML=`${count}<small> / ${p.par}</small>`;$('rEff').textContent=score(count)+'%';
  const H=$('result').firstElementChild.offsetHeight,shell=document.querySelector('.board-shell').getBoundingClientRect();
@@ -370,7 +379,7 @@ function scripted([f,to]){
 }
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];trail=null;lastAct=null;index=i;if(p)saved.duelLast=false;board.dataset.p=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
+ clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];trail=null;blackTurn=false;lastAct=null;index=i;if(p)saved.duelLast=false;board.dataset.p=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -417,9 +426,9 @@ function goTo(k){
  if(view!=='play'||lz||leaving||(busy||ending||done)&&!over||!over&&k===history.length)return;
  const at=k<list.length?list[k]:trail?.end;if(!at)return;
  if(gest)cancelDrag(false);
- if(!trail)trail={list:history.slice(),end:over?null:{state,count,took,gave}};
+ if(!trail)trail={list:history.slice(),end:over?null:{state,count,took,gave,blackTurn}};
  clearTimeout(eatTimer);clearTimeout(evaTimer);evaText='';if(over){unfail();unflood();hideResult()}
- history=list.slice(0,k);({state,count,took,gave}=at);
+ history=list.slice(0,k);({state,count,took,gave}=at);blackTurn=!!at.blackTurn&&!auto;
  selected=-1;taken='';crowned=false;chessWon='';lastAct=null;ending=busy=false;
  snd.undo();log.turn({n:count,undo:true,board:state});render();if(over)gather();
 }
@@ -475,16 +484,16 @@ function tally(){
   const all=(shown()-L)*3,won=puzzles.slice(L,shown()).reduce((a,_,k)=>a+(saved.stars3[sk(L+k)]||0),0),el=$('boxCount');
   marksLine();el.innerHTML=`<span aria-hidden="true">${won}/${all}<svg viewBox="0 0 40 40"><path d="M20 4.5l4.6 9.6 10.5 1.4-7.7 7.3 1.9 10.4L20 28.2l-9.3 5 1.9-10.4-7.7-7.3 10.5-1.4z"/></svg></span><span class="sr">${tt(`${won} of ${all} stars`,`${won} de ${all} estrellas`)}</span>`;
  }else if(done){
-  $('big').textContent=t('Solved');$('small').textContent=tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
+  $('big').textContent=t('Solved');$('small').textContent=byHand()?t('You moved black · no stars'):tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
-  const out=ending||(!busy&&stuck(state,p)),gone=out&&lost(state);
+  const out=ending||(!busy&&!blackTurn&&stuck(state,p)),gone=out&&lost(state);
   $('big').textContent=p.chess&&out?t('Missed'):gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t('No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
-  $('small').textContent=evaText&&ending?evaText:failTo>=0?tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas'):evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
+  $('small').textContent=blackTurn&&!evaText&&!out?t('Black to move'):evaText&&ending?evaText:failTo>=0?tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas'):evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
  }
  $('reset').disabled=view==='home';window.resetGlyph?.();
  $('reset').setAttribute('aria-label',t(atStart()?(index?'Back to the previous puzzle':'Back to the menu'):'Reset (slide left)'));
  $('undo').disabled=view==='home'||!history.length||(busy||ending)&&failTo<0||done;
- $('eva').disabled=view==='home'||done||!!lz||failTo>=0;
+ $('eva').disabled=view==='home'||done||!!lz||failTo>=0;$('auto').disabled=view==='home'||!!lz;
  $('next').hidden=view==='home';$('mark').setAttribute('aria-pressed',!!saved.marks[sk(index)]);
  $('next').classList.toggle('go',done);
  
@@ -506,7 +515,7 @@ function feel(){
 }
 function render(){
  feel();
- const done=solved(state,p), options=selected<0||done?[]:moves(state,p,selected);
+ const done=solved(state,p), options=selected<0||done?[]:legalFrom(selected),blacks=selected>=0&&isBlack(state[selected]);
  // where to go next, on the boards that show the way (crown-hint): the red on the far rail flashes while the hero is a pawn,
  // and once she is the red queen the red square flashes instead (Marcos, 20 Dec: "The first pawn puzzle end of the line
  // flashes redder, once we have a red queen the red square flashes so it becomes clear that's the way to go")
@@ -521,7 +530,7 @@ function render(){
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
   if(wall)cls.push('wall');if(goal)cls.push('goal');if(lying)cls.push('fallen');if(goal&&p.king)cls.push('kgoal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
   if(finale&&i===finale.at)cls.push('royal');
-  if(options.includes(i)){cls.push('legal');if(isBlack(t))cls.push('take');if(!lz){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
+  if(options.includes(i)){cls.push('legal');if(blacks?movable(t):isBlack(t))cls.push('take');if(!lz&&!blacks){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
   const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
   const label=t==='.'?'empty':wall?'block':(t==='*'?(p.hero==='P'?'your pawn':'your red knight'):t==='@'?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen',K:'king'})[kind.toUpperCase()]);
@@ -729,7 +738,28 @@ function celebrate(mate=false){
  setTimeout(go,220);
 }
 function unflood(){for(const t of downT)clearTimeout(t);downT=[];const fl=$('flood');fl.classList.remove('on','leave','plain');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
-function attempt(from,to){
+// black's move made by you, Auto off: dragged, it is already there; tapped, it slides as black's own does
+function blackMove(from,to,slid){
+ const w=state[from],v=state[to],hero=v==='*'||v==='@',quiet=v==='.',nb=[...state];nb[to]=w;nb[from]='.';
+ const go={b:nb.join(''),from,to,hero,quiet},h=history[history.length-1];
+ selected=-1;blackTurn=false;h.hand=true;clearTimeout(evaTimer);evaText='';
+ log.turn({n:count,black:{move:`${w}${square(from,p)}-${square(to,p)}${quiet?'':' takes '+v}`,why:'moved by hand'},board:go.b});
+ if(!slid){busy=true;render();eat(go);return true}
+ const a=board.children[from],c=board.children[to],dx=c.offsetLeft-a.offsetLeft,dy=c.offsetTop-a.offsetTop,ghost=quiet?null:lift(to);
+ h.rep=notate(state,from,to);if(hero)taken=v;else if(!quiet)gave++;
+ state=go.b;lastAct=[from,to];busy=hero;render();kick(ghost,dx,dy,.06);snd.down(true);
+ if(quiet)showThreat(to);else{snd.kick(.12);if(hero)haptic(25)}
+ if(hero)eatTimer=setTimeout(()=>{busy=false;tally();deadEnd()},reduce.matches?0:700);else deadEnd();
+ return true;
+}
+// black's own answer to the board as it waits: Auto turned back on, or Cheat pressed on black's turn
+function blackPlays(){
+ selected=-1;blackTurn=false;const r=reply(state,p,true),go=r&&!r.none?r:null;
+ log.turn({n:count,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why},board:go?go.b:state});
+ if(go){busy=true;render();eat(go)}else{render();deadEnd()}
+}
+function attempt(from,to,slid=false){
+ if(blackTurn&&!busy&&isBlack(state[from])&&legalFrom(from).includes(to))return blackMove(from,to,slid);
  // a king refused in a lesson says why: a castle the rules don't allow, or a step onto a watched square
  if(busy||solved(state,p)||!moves(state,p,from).includes(to)){const why=lz&&!busy&&(p.chess?chessNo(state,p,from,to):kingNo(state,p,from,to));selected=-1;render();if(why)refuse(why);return false}
  // a lesson turns no legal move down (Marcos, 20 Dec: "allow the user to fail by trying to move the pawn if they
@@ -737,19 +767,20 @@ function attempt(from,to){
  // is played, and a hero left on a watched square is taken (punish, below)
  clearTimeout(evaTimer);evaText='';
  if(!log.active())log.begin(index+1,state);
+ if(blackTurn){blackTurn=false;history[history.length-1].hand=true}   // black left standing still
  history.push({state,count,took,gave,lz:lz&&{k:lz.k,snap:lz.snap},mv:lz?'':notate(state,from,to)});trail=null;
  const before=state[from],victim=state[to],ghost=isBlack(victim)?lift(to):null,a=board.children[from],v=board.children[to];
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  if(isBlack(victim))took++;
- let yours=`${before==='*'?'P':before==='@'?'Q':before}${square(from,p)}-${square(to,p)}${isBlack(victim)?' takes '+victim:''}`;
+ let mine=`${before==='*'?'P':before==='@'?'Q':before}${square(from,p)}-${square(to,p)}${isBlack(victim)?' takes '+victim:''}`;
  lastAct=[from,to];lastMine=to;state=apply(state,from,to,p);count++;selected=-1;
- crowned=before==='*'&&state[to]==='@';crownAt=crowned?to:-1;if(crowned)yours+=', promotes';
+ crowned=before==='*'&&state[to]==='@';crownAt=crowned?to:-1;if(crowned)mine+=', promotes';
  if(solved(state,p)){
   const s=score(count),st=starsFor(count);
   // a lesson learnt counts in full; the card's stars, on the two that teach them, are the run's own
   if(lz){saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;lz.done=true;say()}
-  else{if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
-  log.turn({n:count,you:yours,board:state});
+  else if(!byHand()){if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
+  log.turn({n:count,you:mine,board:state});
   log.end('won',{stars:st,moves:count,taken:took,lost:gave,par:p.par,best:{take:p.take,lose:p.lose}});
   // a mate in How to chess is shown first (mateShow), the card saying what it is; then the red
   // and a king hunt's mate the same way (Marcos, 22 Dec: "checkmating the king makes you win"): his line runs red, he
@@ -788,8 +819,14 @@ function attempt(from,to){
      miss({en:`The ${en} on ${from} takes your ${w[0]} on ${on}: a piece left where black can take it is lost. ${BACK.en}`,es:`${es} de ${from} se come ${w[1]} en ${on}: una pieza que dejás donde la pueden comer se pierde. ${BACK.es}`},lz.good)}),reduce.matches?0:crowned?PROMOTE+320:420);return}
    // a frame still to answer with black's scripted move is judged only once it has been played: the search keeps black still
    if(!p.frames.slice(lz.k).some(f=>f.black)&&dead(false))return;
-   const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{const r=reply(state,p,true),go=r&&!r.none?r:null;
-   log.turn({n:count,you:yours,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
+   const s=frame().black,go=s&&scripted(s);if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:crowned?PROMOTE+320:420)}else{busy=false;advance()}}:()=>{
+   // where black stood before its answer: Auto off, Back takes back its move first, then yours
+   const h=history[history.length-1];h.mid={state,took,gave};
+   if(!auto&&!stalemated(state,p)&&blackAnswers(state,p).some(nb=>nb!==state)){
+    log.turn({n:count,you:mine,board:state});if(p.king&&kingChecked(state,p))checkShow(state);
+    blackTurn=true;busy=false;tally();return}
+   const r=reply(state,p,true),go=r&&!r.none?r:null;
+   log.turn({n:count,you:mine,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    // a king hunt: a check is shown before black gets out of it; a stalemate is a draw, and the puzzle is lost
    const chk=p.king&&go&&kingChecked(state,p)?checkShow(state)+(reduce.matches?0:200):0;
    if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:chk||(wait?120:crowned?PROMOTE+320:330))}
@@ -801,7 +838,7 @@ function attempt(from,to){
   if(up.b!==state){busy=true;eatTimer=setTimeout(()=>{raise(up);if(lost(state)){busy=false;tally();deadEnd();return}busy=wait;whenReady(answer);if(!busy){tally();deadEnd()}},reduce.matches?0:crowned?PROMOTE+260:300)}
   else{if(wait)busy=true;whenReady(answer)}
  }
- render();kick(ghost,dx,dy,.06);snd.down();if(isBlack(victim))snd.kick(.12);if(!busy)deadEnd();return true;
+ render();kick(ghost,dx,dy,.06);snd.down();if(isBlack(victim))snd.kick(.12);if(!busy&&!blackTurn)deadEnd();return true;
 }
 // black's answer: the sentry slides onto the piece it takes, or, with nothing to take, to where it does the most harm.
 // Whatever is taken, by either side, is knocked off the board the way it was hit, tumbling out past the rail
@@ -868,7 +905,7 @@ function reload(frame=false){
  // first step, it leaves the knight out"); only a piece black took sets up again the frame it was taken on
  const s=frame&&lz&&!lz.done&&lz.snap;
  if(s){state=s.state;count=s.count;took=s.took;gave=s.gave;history=history.slice(0,s.h);lz.looked=new Set();lz.good=Math.min(lz.good,s.h)}
- else{state=p.start;count=0;took=gave=0;history=[];trail=null;if(lz){lz.done=false;lz.good=0;enter(0)}}
+ else{state=p.start;count=0;took=gave=0;history=[];trail=null;blackTurn=false;if(lz){lz.done=false;lz.good=0;enter(0)}}
  if(lz)lz.caught=false;   // or the card would stay on its first words after a Retry
  selected=-1;crowned=false;taken='';ending=false;
  render();say();
@@ -896,7 +933,9 @@ function tap(i){
  if(busy||solved(state,p)||giveUp())return;
  const t=state[i];
  if(t==='#'||t==='_')return;
- if(isBlack(t)){if(selected>=0&&moves(state,p,selected).includes(i)){snd.brush(.22);attempt(selected,i)}else{showThreat(i);if(lz){lz.looked.add(i);advance()}}return}
+ if(selected>=0&&blackTurn&&legalFrom(selected).includes(i)){snd.brush(.22);attempt(selected,i);return}
+ if(blackTurn&&t!=='.'&&!yours(t))return;
+ if(isBlack(t)&&!blackTurn){if(selected>=0&&moves(state,p,selected).includes(i)){snd.brush(.22);attempt(selected,i)}else{showThreat(i);if(lz){lz.looked.add(i);advance()}}return}
  if(i===selected){selected=-1;render();return}
  if(t!=='.'){selected=i;render();if(lz)advance()}
  else if(selected>=0){if(moves(state,p,selected).includes(i))snd.brush(.22);attempt(selected,i)}
@@ -1038,7 +1077,7 @@ function rideTick(now){
 }
 // what a push will be, worked out once the finger rests on a square; the strain starts
 function prime(g,train=false){
- if(lz)return;
+ if(lz||!auto)return;
  if(gest!==g||g.shown<0||g.crew)return;
  if(!ready()){clearTimeout(g.hold);g.hold=setTimeout(()=>prime(g,train),120);return}
  const seq=forecast(crew(g.from,g.shown)||[],g.from);if(!seq)return;
@@ -1129,19 +1168,19 @@ function drop(g){
  if(target>=0&&g.crew&&g.give&&g.armedAt===target&&!busy){commit(g);return}
  if(g.crew)disband(g);
  snd.slideEnd();
- if(target>=0&&attempt(g.from,target))settle(g,target);
+ if(target>=0&&attempt(g.from,target,true))settle(g,target);
  else{selected=-1;render();settle(g,g.from,true);snd.back()}
 }
 board.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0||gest||busy||view!=='play')return;if(giveUp()){e.preventDefault();return}const c=e.target.closest('.cell');if(!c)return;
- e.preventDefault();setTouch(e.pointerType!=='mouse');if(movable(state[+c.dataset.i])&&!solved(state,p)){snd.pick();haptic(4)}gest={id:e.pointerId,from:+c.dataset.i,x:e.clientX,y:e.clientY,dragging:false,bounds:board.getBoundingClientRect()};
+ e.preventDefault();setTouch(e.pointerType!=='mouse');if(yours(state[+c.dataset.i])&&!solved(state,p)){snd.pick();haptic(4)}gest={id:e.pointerId,from:+c.dataset.i,x:e.clientX,y:e.clientY,dragging:false,bounds:board.getBoundingClientRect()};
  board.setPointerCapture(e.pointerId);
 });
 board.addEventListener('pointermove',e=>{
  if(!gest||gest.id!==e.pointerId||solved(state,p))return;
  const g=gest,t=state[g.from];
- if(!g.dragging&&movable(t)&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){
-  g.dragging=true;selected=g.from;g.pushes=t==='*'||lz?[]:pushOnly(g.from);g.legal=[...moves(state,p,g.from),...g.pushes];render();if(lz)advance();
+ if(!g.dragging&&yours(t)&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){
+  g.dragging=true;selected=g.from;g.pushes=t==='*'||lz||!auto?[]:pushOnly(g.from);g.legal=[...legalFrom(g.from),...g.pushes];render();if(lz)advance();
   g.key=asset(t==='@'?'Q':t==='*'?p.hero:t,redHero(t));
   g.el=document.createElement('div');g.el.className='lifted';g.el.setAttribute('aria-hidden','true');
   g.el.style.setProperty('--cell',g.bounds.width/p.n+'px');for(const k of ['sw','sr','fx','fy'])g.el.style.setProperty('--'+k,sprite.css[k]);
@@ -1639,8 +1678,13 @@ function onLine(at){
  for(let k=0;k<p.line.length;k++){if(b===at&&k===count)return {move:p.line[k],left:p.line.length-k};b=turn(b,p.line[k][0],p.line[k][1],p,k+1)}
  return null;
 }
+$('auto').onclick=()=>{
+ if(view!=='play'||lz)return;
+ auto=!auto;$('auto').setAttribute('aria-pressed',auto);snd.key(auto?'open':'close');haptic(6);
+ if(auto&&blackTurn&&!busy)blackPlays();else tally();
+};
 $('eva').onclick=async()=>{
- if(view!=='play'||busy||ending||lz||solved(state,p)||$('eva').classList.contains('busy'))return;snd.eva();
+ if(view!=='play'||busy||ending||lz||solved(state,p)||$('eva').classList.contains('busy'))return;snd.eva();if(blackTurn){blackPlays();return}
  const at=state,puzzle=index;$('eva').classList.add('busy');evaText=t('Looking…');tally();
  // on the puzzle's own best line the answer is already known: no waiting
  const known=onLine(at);
@@ -1769,7 +1813,12 @@ $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic
 // scripted answer goes back with the move that called it; at a lesson's start, back is the slide's, as in the puzzles
 $('undo').onclick=()=>{
  if(view==='play'&&failTo>=0){backFromFail();return}
- if(view!=='play'||busy||ending||!history.length||solved(state,p))return;if(!lz){goTo(history.length-1);return}snd.undo();if(jam!==null){jam=null;lz.caught=false;clearTimeout(eatTimer)}
+ if(view!=='play'||busy||ending||!history.length||solved(state,p))return;
+ // Auto off: black's answer goes back first, and black is to move again, so another can be tried
+ const last=history[history.length-1];if(!auto&&!blackTurn&&!lz&&last.mid&&last.rep){
+  if(gest)cancelDrag(false);history=[...history.slice(0,-1),{...last,rep:'',hand:false}];({state,took,gave}=last.mid);
+  trail=null;blackTurn=true;selected=-1;taken='';lastAct=null;evaText='';clearTimeout(evaTimer);snd.undo();log.turn({n:count,undo:true,board:state});render();return}
+ if(!lz){goTo(history.length-1);return}snd.undo();if(jam!==null){jam=null;lz.caught=false;clearTimeout(eatTimer)}
  const h=history.pop();state=h.state;count=h.count;took=h.took;gave=h.gave;selected=-1;crowned=false;if(lz)lz.good=Math.min(lz.good,history.length);
  if(lz&&h.lz){lz.k=h.lz.k;lz.snap=h.lz.snap;lz.looked=new Set();lz.done=false;say()}
  log.turn({n:count+1,undo:true,board:state});render();
