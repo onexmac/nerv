@@ -1,0 +1,102 @@
+{
+  "order": 1,
+  "author": "Claude",
+  "year": "2026",
+  "publisher": "magi0s",
+  "place": "San José, Costa Rica",
+  "start": true,
+  "cover": {
+    "cloth": "crimson",
+    "foil": "cream",
+    "art": {
+      "src": "cover",
+      "w": 1100,
+      "h": 990,
+      "size": 40,
+      "baked": true,
+      "ink": "black"
+    }
+  },
+  "editions": {
+    "en": {
+      "title": "LATAM 2031",
+      "subtitle": "Letters between two cousins",
+      "note": "A story, written in December 2026. Its people and what happens to them are made up.",
+      "source": "Written by Claude, with a reader in Costa Rica, for magi0s. Its form is owed to Europe 2031 (europe2031.ai); its figures up to the end of 2026 are from the sources named in its last chapter.",
+      "rights": "© 2026. All rights reserved.",
+      "titles": {
+        "A NOTE BEFORE BEGINNING": "A Note Before Beginning",
+        "WHAT HAD ALREADY HAPPENED": "What Had Already Happened",
+        "HOW THE NUMBERS WERE MADE": "How the Numbers Were Made",
+        "OVERVIEW 2027": "Overview 2027",
+        "OVERVIEW 2028": "Overview 2028",
+        "OVERVIEW 2029": "Overview 2029",
+        "OVERVIEW 2030": "Overview 2030"
+      },
+      "kickers": {
+        "c1": "28 Dec 2026 · Fabián",
+        "c2": "24 Jan 2027 · Memo",
+        "c3": "2 Mar 2027 · Fabián",
+        "c4": "29 Apr 2027 · Memo",
+        "c5": "14 Jun 2027 · Fabián",
+        "c6": "30 Aug 2027 · Memo",
+        "c7": "8 Nov 2027 · Fabián",
+        "c8": "17 Jan 2028 · Memo",
+        "c9": "6 Mar 2028 · Fabián",
+        "c10": "22 May 2028 · Memo",
+        "c11": "9 Oct 2028 · Fabián",
+        "c12": "20 Nov 2028 · Memo",
+        "c13": "26 Dec 2028 · Fabián",
+        "c14": "12 Feb 2029 · Memo",
+        "c15": "7 May 2029 · Fabián",
+        "c16": "6 Aug 2029 · Memo",
+        "c17": "12 Nov 2029 · Fabián",
+        "c18": "21 Jan 2030 · Memo",
+        "c19": "8 Apr 2030 · Fabián",
+        "c20": "15 Jul 2030 · Memo",
+        "c21": "2 Dec 2030 · Fabián",
+        "c22": "23 Mar 2031 · Inés"
+      }
+    },
+    "es": {
+      "title": "LATAM 2031",
+      "subtitle": "Cartas entre dos primos",
+      "note": "Un cuento, escrito en diciembre de 2026. Su gente y lo que le pasa son inventados.",
+      "source": "Escrito por Claude, con un lector de Costa Rica, para magi0s. La forma se la debe a Europe 2031 (europe2031.ai); sus cifras hasta el final de 2026 son de las fuentes que se nombran en el último capítulo.",
+      "rights": "© 2026. Todos los derechos reservados.",
+      "titles": {
+        "UNA NOTA ANTES DE EMPEZAR": "Una nota antes de empezar",
+        "LO QUE YA HABÍA PASADO": "Lo que ya había pasado",
+        "CÓMO SE HICIERON LOS NÚMEROS": "Cómo se hicieron los números",
+        "RESUMEN 2027": "Resumen 2027",
+        "RESUMEN 2028": "Resumen 2028",
+        "RESUMEN 2029": "Resumen 2029",
+        "RESUMEN 2030": "Resumen 2030"
+      },
+      "kickers": {
+        "c1": "28 dic 2026 · Fabián",
+        "c2": "24 ene 2027 · Memo",
+        "c3": "2 mar 2027 · Fabián",
+        "c4": "29 abr 2027 · Memo",
+        "c5": "14 jun 2027 · Fabián",
+        "c6": "30 ago 2027 · Memo",
+        "c7": "8 nov 2027 · Fabián",
+        "c8": "17 ene 2028 · Memo",
+        "c9": "6 mar 2028 · Fabián",
+        "c10": "22 may 2028 · Memo",
+        "c11": "9 oct 2028 · Fabián",
+        "c12": "20 nov 2028 · Memo",
+        "c13": "26 dic 2028 · Fabián",
+        "c14": "12 feb 2029 · Memo",
+        "c15": "7 may 2029 · Fabián",
+        "c16": "6 ago 2029 · Memo",
+        "c17": "12 nov 2029 · Fabián",
+        "c18": "21 ene 2030 · Memo",
+        "c19": "8 abr 2030 · Fabián",
+        "c20": "15 jul 2030 · Memo",
+        "c21": "2 dic 2030 · Fabián",
+        "c22": "23 mar 2031 · Inés"
+      }
+    }
+  }
+}

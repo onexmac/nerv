@@ -35,6 +35,8 @@ export type Unit = {
  *  Dec: "have the collage in black as a whole page"). `by`: a foil for the author and year alone, the title keeping the
  *  cover's (Marcos, 9 Dec: the Book of Hunny's in dark chocolate); `words`, when given too, wins. `art.baked`: the drawing comes finished, its foil already as it is to be struck (made outside the app, Marcos,
  *  9 Dec: "feed the finished illustration into Hunny, don't run anything to change it in app"): struck once, as it is.
+ *  `art.ink`: a second foil for a finished drawing of two (LATAM 2031, Marcos, 24 Dec: a black line over a white pawn):
+ *  what the file has in cyan is struck in it, the rest in the cover's own. Not with `words` or `by`, which take that place.
  *  `art.fade`: how much foil the drawing takes (1, all), less
  *  where words lie on it, so they stay clear (Marcos, 9 Dec: "bring down a bit the bronze"). `script`: the title
  *  alone, in a script face (`--script`), and nothing else on the cover: no frame, no ornament, no line under it, no
@@ -45,7 +47,7 @@ export type Unit = {
  *  thicker crest on top"). `leather`: bound in leather of its cloth's colours, the
  *  calf's fine pebble and its soft shine in place of a weave (Hobbitaciones; Marcos, 14 Dec: "Hobbitaciones cover
  *  lacks the leather texture"). */
-export type Cover = { cloth: string; foil: string; script?: boolean; crest?: { tone: string; h: number }; leather?: boolean; words?: string; by?: string; author?: string; year?: string; frontis?: { src: string; w: number; h: number }; art?: { src: string; w: number; h: number; size?: number; fill?: boolean; fade?: number; baked?: boolean } };
+export type Cover = { cloth: string; foil: string; script?: boolean; crest?: { tone: string; h: number }; leather?: boolean; words?: string; by?: string; author?: string; year?: string; frontis?: { src: string; w: number; h: number }; art?: { src: string; w: number; h: number; size?: number; fill?: boolean; fade?: number; baked?: boolean; ink?: string } };
 /** A dedication page: who it is to, and its lines. */
 export type Dedication = { to: string; lines: string[] };
 /** A line of thanks, set in the front pages before the contents, and who signs it. */
@@ -100,9 +102,10 @@ export type BookMeta = {
  *  reader sets it from the book's title and imprint. */
 export const FRONT = "title";
 /** A picture's place in a book (data/hunny/books/<id>/pictures.json): before text block `at` of `unit`. `src` is
- *  its file's name in the book's own folder of pictures, without the folder or the `.webp`. */
+ *  its file's name in the book's own folder of pictures, without the folder or the `.webp`. `lang`: only that
+ *  edition's (a figure with words on it; LATAM 2031). */
 /** `orn`: a small drawing set as an ornament, with room about it (Cuentos cortos' swallow over its preface). */
-export type Picture = { unit: string; at: number; src: string; w: number; h: number; map?: boolean; orn?: boolean };
+export type Picture = { unit: string; at: number; src: string; w: number; h: number; map?: boolean; orn?: boolean; lang?: Lang };
 
 const KNOWN: Record<string, string> = {
   "THE BOOK OF HUNNY": "The Book of Hunny",
