@@ -471,9 +471,6 @@ html.dark .cc-svg,html.dark .cc-grip,html.dark .cc-arms{filter:drop-shadow(1.500
 .cc-cloud .o{fill:#282a16;stroke:#282a16;stroke-width:6.500}.cc-cloud .f{fill:#fff}
 .cc-ink{display:block;fill:none;stroke:#282a16;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .cc-next{display:flex;align-items:center;justify-content:center;border:none;min-height:36px;padding:0 15px;border-radius:18px;background:#add010;cursor:pointer}
-.cc-x{position:absolute;right:-1px;top:-8px;width:32px;height:32px;padding:0;border:none;background:none;cursor:pointer}
-.cc-x::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#fff;border:3px solid #282a16}
-.cc-x::after{content:"";position:absolute;inset:11px;background:linear-gradient(45deg,transparent 42%,#282a16 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#282a16 42% 58%,transparent 58%)}
 .cc-focus,.home.in .hcard.cc-focus{outline:3px solid var(--g4);outline-offset:2px;animation:ccFocus .7s ease-in-out infinite alternate}
 /* where the window would cut the ring it goes inside */
 .sheet .chips.cc-focus,.sheet .chip.cc-focus,.bopen.cc-focus,.pitem.cc-focus,.cgroup summary.cc-focus{outline-offset:-3px;animation-name:ccFocusIn}
@@ -487,14 +484,22 @@ html.dark{--line:#cae064}
 .ledge i{position:absolute;left:0;right:0;top:-2px;height:3px;background:var(--line);transform:scaleX(0);transform-origin:var(--x,50%) 50%;transition:transform .42s cubic-bezier(.5,0,.2,1)}
 .ledge.cc-held i{transform:none}
 .fcard,.sheet .mbox{transition:box-shadow .3s ease}
-.fcard.cc-held,.sheet .mbox.cc-held{box-shadow:0 -3px 0 var(--line)}
+.fcard.cc-held,.sheet .mbox.cc-held{box-shadow:inset 0 3px 0 var(--line)}
 .fab{bottom:var(--foot)}
 .fab-main{box-shadow:none}
-.cc-call{right:calc(max(18px,env(safe-area-inset-right)) + 72px);bottom:calc(var(--foot) + 7px);box-shadow:none}
+.cc-call{left:0;top:0;right:auto;bottom:auto;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .2s,transform .24s cubic-bezier(.3,1.4,.5,1),scale .3s cubic-bezier(.3,1.6,.5,1)}
+.cc-call.cc-placed{box-shadow:0 4px 14px rgba(26,31,2,.24)}
+.cc-call.cc-held{scale:1.1}
 .fab.open~.cc-call{transform:scale(.4)}
-.cc-call.cc-away{visibility:hidden;transition:none}
-.cc-call.cc-high,.cc-call.cc-fly{z-index:302}
-.cc-call.cc-high{width:46px;height:46px;animation:none}
+/* while he is out, what is left of the circle is what closes him: smaller, black, and an x grows in it */
+.cc-call.cc-away{scale:.82;border-color:transparent;background:#000 border-box}
+.cc-call.cc-away.cc-held{scale:.92}
+.cc-away .cc-face{visibility:hidden}
+.cc-shut{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;scale:0;rotate:-90deg;transition:scale .18s ease-in,rotate .18s ease-in}
+.cc-away:not(.cc-home) .cc-shut{scale:1;rotate:0deg;transition:scale .34s .2s cubic-bezier(.3,1.7,.5,1),rotate .34s .2s cubic-bezier(.3,1.4,.5,1)}
+.circui{z-index:121}
+.circui.cc-top{z-index:303}
+.cc-call.cc-high{z-index:302;width:46px;height:46px;animation:none}
 #bodegaList,#pickList,#circuitScroll{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 /* ── From circle to body: one drawing. Tucked, he is his button; let go, the legs, the base and the arms come out ── */
 .cc-legs,.cc-base,.cc-swing,.cc-fil{transition:translate .26s cubic-bezier(.3,1.5,.5,1),scale .26s cubic-bezier(.3,1.5,.5,1),opacity .16s}
@@ -506,13 +511,15 @@ html.dark{--line:#cae064}
 .cc-tuck .cc-body{animation:none}
 .cc-disc{fill:var(--surface)}
 .cc-rim{fill:none}
-/* ── Back, on every bubble ── */
-.cc-prev{position:absolute;left:-15px;top:-17px;width:44px;height:44px;padding:0;border:none;background:none;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
-.cc-prev::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--back);border:3px solid #282a16}
-.cc-prev svg{position:absolute;inset:14px;width:16px;height:16px;fill:none;stroke:#282a16;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.cc-prev:active::before{background:#bfc3b2}
+/* ── Back and close, side by side at the upper right of every bubble ── */
+.cc-ctl{position:absolute;right:-6px;top:-19px;display:flex;pointer-events:auto}
+.cc-ctl button{position:relative;width:35px;height:44px;padding:0;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cc-ctl button::before{content:"";box-sizing:border-box;position:absolute;left:3.500px;top:8px;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #282a16}
+.cc-ctl .cc-prev::before{background:var(--back)}
+.cc-ctl .cc-prev:active::before{background:#bfc3b2}
+.cc-ctl svg{position:absolute;left:9.500px;top:14px;width:16px;height:16px;fill:none;stroke:#282a16;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .toast{position:fixed;left:50%;bottom:calc(var(--foot) + 84px);transform:translateX(-50%);z-index:400;padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;white-space:nowrap;animation:fadeIn .2s ease}
-@media(prefers-reduced-motion:reduce){.circui *,.cc-focus,.cc-call,.ledge i{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.circui *,.cc-focus,.cc-call,.cc-shut,.ledge i{animation:none!important;transition:none!important}}
 @media(prefers-reduced-motion:reduce){.home.in>*,.home.in .hcard,.home.in .hcard+.hcard,.citem,.citem.fresh,.landed .chero>div,.landed .cadd,.landed .cgroup,.writing .bolt-sparks,.fcard,.overlay,.sheet .mbox,.circuit-row,.fopt,.fhouse input,.arriving,.leaving{animation:none!important}.fstep,.seg::before,.circuits-track{transition:none!important}}
 </style>
 </head>
@@ -651,7 +658,7 @@ html.dark{--line:#cae064}
 <!-- The ledge: a bar with a border. Circui comes up from behind it -->
 <div class="ledge" id="ccBar"><i></i></div>
 
-<button class="cc-call" id="ccCall" aria-label="Llamar a Circui" onclick="ccCall()"><svg class="cc-face" viewBox="496 240 940 940" aria-hidden="true"><path class="qcg" d="M966 280C733 280 544 473 544 712C544 742 547 772 553 802C573 905 640 1012 716 1092C776 1155 785 1222 793 1275C797 1298 808 1310 828 1310H1104C1124 1310 1135 1298 1139 1275C1147 1222 1156 1155 1216 1092C1292 1012 1359 905 1379 802C1385 772 1388 742 1388 712C1388 473 1199 280 966 280Z"/><path class="qch" d="M553 802C556 752 584 708 612 682C609 626 621 588 642 556C742 562 781 501 835 472C880 450 921 454 966 474C1011 454 1052 450 1097 472C1151 501 1190 562 1290 556C1311 588 1323 626 1320 682C1348 708 1376 752 1379 802C1385 772 1388 742 1388 712C1388 473 1199 280 966 280C733 280 544 473 544 712C544 742 547 772 553 802Z"/><path class="qci" d="M769 389C815 341 872 322 931 357M665 492C764 506 764 356 931 414M556 640C572 627 588 620 607 616M556 688C572 675 588 667 607 661"/><path class="qcl qs3" d="M627 549C742 572 781 501 835 472C880 450 921 454 966 474"/><path class="qcl qs3" d="M642 556C619 592 609 630 612 682C582 710 554 756 554 802"/><g transform="matrix(-1 0 0 1 1932 0)"><path class="qci" d="M769 389C815 341 872 322 931 357M665 492C764 506 764 356 931 414M556 640C572 627 588 620 607 616M556 688C572 675 588 667 607 661"/><path class="qcl qs3" d="M627 549C742 572 781 501 835 472C880 450 921 454 966 474"/><path class="qcl qs3" d="M642 556C619 592 609 630 612 682C582 710 554 756 554 802"/></g><path class="qcl qs3" d="M966 280V474"/><path class="qcl qs4" d="M966 280C733 280 544 473 544 712C544 742 547 772 553 802C573 905 640 1012 716 1092C776 1155 785 1222 793 1275C797 1298 808 1310 828 1310H1104C1124 1310 1135 1298 1139 1275C1147 1222 1156 1155 1216 1092C1292 1012 1359 905 1379 802C1385 772 1388 742 1388 712C1388 473 1199 280 966 280Z"/><path class="qcb qs2" d="M733 678C752 636 806 612 864 622C886 628 882 654 866 653C820 647 778 654 746 673Z"/><g transform="matrix(-1 0 0 1 1932 0)"><path class="qcb qs2" d="M733 678C752 636 806 612 864 622C886 628 882 654 866 653C820 647 778 654 746 673Z"/></g><g class="cc-eyes"><ellipse class="qcw qs2" cx="818" cy="813" rx="81" ry="94"/><ellipse class="qcw qs2" cx="1113" cy="813" rx="81" ry="94"/><g class="cc-look"><ellipse class="qcd" cx="829" cy="812" rx="44" ry="59"/><ellipse class="qcd" cx="1102" cy="812" rx="44" ry="59"/><ellipse class="qcw" cx="843" cy="790" rx="15" ry="17"/><ellipse class="qcw" cx="1116" cy="790" rx="15" ry="17"/></g></g><path class="qcb qs2 cc-tache" d="M966 949C912 912 868 934 828 964C810 978 795 983 782 978C788 1004 830 1022 878 1020C920 1018 948 1003 966 985C984 1003 1012 1018 1054 1020C1102 1022 1144 1004 1150 978C1137 983 1122 978 1104 964C1064 934 1020 912 966 949Z"/><g class="cc-lids"><path class="qcl qs3" d="M742 826Q818 892 894 826M1037 826Q1113 892 1189 826"/></g></svg></button>
+<button class="cc-call" id="ccCall" aria-label="Llamar a Circui" onclick="ccCall()"><svg class="cc-face" viewBox="496 240 940 940" aria-hidden="true"><path class="qcg" d="M966 280C733 280 544 473 544 712C544 742 547 772 553 802C573 905 640 1012 716 1092C776 1155 785 1222 793 1275C797 1298 808 1310 828 1310H1104C1124 1310 1135 1298 1139 1275C1147 1222 1156 1155 1216 1092C1292 1012 1359 905 1379 802C1385 772 1388 742 1388 712C1388 473 1199 280 966 280Z"/><path class="qch" d="M553 802C556 752 584 708 612 682C609 626 621 588 642 556C742 562 781 501 835 472C880 450 921 454 966 474C1011 454 1052 450 1097 472C1151 501 1190 562 1290 556C1311 588 1323 626 1320 682C1348 708 1376 752 1379 802C1385 772 1388 742 1388 712C1388 473 1199 280 966 280C733 280 544 473 544 712C544 742 547 772 553 802Z"/><path class="qci" d="M769 389C815 341 872 322 931 357M665 492C764 506 764 356 931 414M556 640C572 627 588 620 607 616M556 688C572 675 588 667 607 661"/><path class="qcl qs3" d="M627 549C742 572 781 501 835 472C880 450 921 454 966 474"/><path class="qcl qs3" d="M642 556C619 592 609 630 612 682C582 710 554 756 554 802"/><g transform="matrix(-1 0 0 1 1932 0)"><path class="qci" d="M769 389C815 341 872 322 931 357M665 492C764 506 764 356 931 414M556 640C572 627 588 620 607 616M556 688C572 675 588 667 607 661"/><path class="qcl qs3" d="M627 549C742 572 781 501 835 472C880 450 921 454 966 474"/><path class="qcl qs3" d="M642 556C619 592 609 630 612 682C582 710 554 756 554 802"/></g><path class="qcl qs3" d="M966 280V474"/><path class="qcl qs4" d="M966 280C733 280 544 473 544 712C544 742 547 772 553 802C573 905 640 1012 716 1092C776 1155 785 1222 793 1275C797 1298 808 1310 828 1310H1104C1124 1310 1135 1298 1139 1275C1147 1222 1156 1155 1216 1092C1292 1012 1359 905 1379 802C1385 772 1388 742 1388 712C1388 473 1199 280 966 280Z"/><path class="qcb qs2" d="M733 678C752 636 806 612 864 622C886 628 882 654 866 653C820 647 778 654 746 673Z"/><g transform="matrix(-1 0 0 1 1932 0)"><path class="qcb qs2" d="M733 678C752 636 806 612 864 622C886 628 882 654 866 653C820 647 778 654 746 673Z"/></g><g class="cc-eyes"><ellipse class="qcw qs2" cx="818" cy="813" rx="81" ry="94"/><ellipse class="qcw qs2" cx="1113" cy="813" rx="81" ry="94"/><g class="cc-look"><ellipse class="qcd" cx="829" cy="812" rx="44" ry="59"/><ellipse class="qcd" cx="1102" cy="812" rx="44" ry="59"/><ellipse class="qcw" cx="843" cy="790" rx="15" ry="17"/><ellipse class="qcw" cx="1116" cy="790" rx="15" ry="17"/></g></g><path class="qcb qs2 cc-tache" d="M966 949C912 912 868 934 828 964C810 978 795 983 782 978C788 1004 830 1022 878 1020C920 1018 948 1003 966 985C984 1003 1012 1018 1054 1020C1102 1022 1144 1004 1150 978C1137 983 1122 978 1104 964C1064 934 1020 912 966 949Z"/><g class="cc-lids"><path class="qcl qs3" d="M742 826Q818 892 894 826M1037 826Q1113 892 1189 826"/></g></svg><svg class="cc-shut" viewBox="0 0 42 42" aria-hidden="true"><path d="M14.500 14.500l13 13M27.500 14.500l-13 13"/></svg></button>
 
 <!-- Settings -->
 <div class="overlay sheet hidden" id="setupMod">
@@ -1635,7 +1642,7 @@ function closeMod(id,from){
   var el=document.getElementById(id);
   if(id==='setupMod')adminKey='';
   if(el.classList.contains('hidden')||el.classList.contains('closing'))return;
-  if(id===ccSheet&&ccState){var c=ccEl('ccCall');c.classList.remove('cc-high');c.style.right=c.style.bottom='';ccBye();}
+  if(id===ccSheet&&ccState){ccEl('ccCall').classList.remove('cc-high');ccPlace();ccBye();}
   if(!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){el.classList.add('hidden');return;}
   var box=el.querySelector('.mbox'),sheet=el.classList.contains('sheet'),anims=[],timers=[],tidy=null,total=sheet?340:220;
   var tools={
@@ -1673,7 +1680,7 @@ document.querySelectorAll('.overlay').forEach(function(o){
     if(y0===null)return;
     y0=null;box.style.transform=ccEl('circui').style.transform='';
     if(ccSheet&&ccState&&dy>90){ccVh+=dy;ccFree(ccFreed);ccGo(ccAt.x,ccAt.y+dy);}
-    if(dy<=90)ccEl('ccCall').style.transform='';
+    if(ccEl('ccCall').style.transform){if(dy>90)ccY+=dy;ccEl('ccCall').style.transform='';ccPut();}
     if(dy>90)closeMod(o.id,dy);
   }
   [o.querySelector('.grab'),o.querySelector('.sheet-top')].forEach(function(h){
@@ -1682,8 +1689,8 @@ document.querySelectorAll('.overlay').forEach(function(o){
       if(y0===null)return;
       dy=Math.max(0,e.touches[0].clientY-y0);
       box.style.transform=dy?'translateY('+dy+'px)':'';
-      if(ccSheet&&ccState)ccEl('circui').style.transform=box.style.transform; /* he, or his button, goes along with the window */
-      else if(ccEl('ccCall').classList.contains('cc-high'))ccEl('ccCall').style.transform=box.style.transform;
+      if(ccSheet&&ccState)ccEl('circui').style.transform=box.style.transform; /* he and his button go along with the window */
+      if(!ccPos&&ccEl('ccCall').classList.contains('cc-high'))ccEl('ccCall').style.transform=box.style.transform;
       if(e.cancelable)e.preventDefault();
     },{passive:false});
     h.addEventListener('touchend',end);
@@ -1815,27 +1822,87 @@ function ccFace(){
 }
 ccFace();
 /* Over the storeroom too, once the list is there. */
-/* With a window open his button sits on its upper edge, off the list; it hops there and back. */
-function ccShelf(){
-  var c=ccEl('ccCall'),id=ccStore(),on=!!id;
-  if(ccState||on===c.classList.contains('cc-high'))return;
-  var a=c.getBoundingClientRect(),b;
-  c.style.transform='';c.classList.toggle('cc-high',on);
-  if(on){
-    b=document.querySelector('#'+id+' .mbox').getBoundingClientRect();
-    c.style.right=innerWidth-b.right+18+'px';c.style.bottom=Math.min(innerHeight-b.top+8,innerHeight-52)+'px';
-  }else c.style.right=c.style.bottom='';
-  if(ccCalm()||document.hidden)return;
-  b=c.getBoundingClientRect();c.classList.add('cc-fly');
-  c.animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)',easing:'ease-out'},{transform:'translate('+(a.left-b.left)*.4+'px,'+(Math.min(a.top,b.top)-b.top-26)+'px)',offset:.6,easing:'ease-in'},{transform:'none'}],{duration:460})
-    .onfinish=function(){c.classList.remove('cc-fly');ccLand();};
+/* Where his circle lives. It starts in the bar, beside the menu; with a window open, on
+   the window's upper edge. Dragged, it stays at the side of the screen where it was let
+   go, at any height, also over the windows. Every move of it is this one spring. */
+var CC_D=46,ccX=0,ccY=0,ccTX=0,ccTY=0,ccVX=0,ccVY=0,ccK=[300,21],ccSpringOn=false,ccPos=null,ccGrab=null;
+try{ccPos=JSON.parse(lsGet('circuiLugar')||'null');}catch(e){}
+function ccPut(){ccEl('ccCall').style.translate=ccX+'px '+ccY+'px';}
+function ccPlace(jump,vx,vy){
+  var bar=ccEl('ccBar').getBoundingClientRect(),fab=ccEl('fabMain').getBoundingClientRect(),c=ccEl('ccCall'),W=document.documentElement.clientWidth;
+  var slot=fab.top+(fab.height-CC_D)/2,b;
+  if(ccPos){
+    ccTX=ccPos.left?10:W-CC_D-10;
+    ccTY=Math.max(8,Math.min(ccPos.y*innerHeight,ccPos.left?slot:bar.top-CC_D-10));
+  }else if(c.classList.contains('cc-high')){
+    b=document.querySelector('#'+(ccStore()||ccSheet)+' .mbox').getBoundingClientRect();
+    ccTX=b.right-18-CC_D;ccTY=Math.max(6,b.top-CC_D-8);
+  }else{ccTX=fab.left-12-CC_D;ccTY=slot;}
+  c.classList.toggle('cc-placed',!!ccPos&&ccTY+CC_D<=bar.top);
+  if(jump||ccCalm()){ccX=ccTX;ccY=ccTY;ccVX=ccVY=0;ccPut();return;}
+  ccK=[300,21];ccVX=vx||0;ccVY=vy||0;ccSpring();
 }
+function ccSpring(){
+  if(ccSpringOn)return;
+  ccSpringOn=true;var last=performance.now();
+  (function step(now){
+    var left=Math.min(.05,Math.max(0,((now||last)-last)/1000)),h;last=now||last;
+    while(left>0){h=Math.min(left,.004);left-=h;
+      ccVX+=((ccTX-ccX)*ccK[0]-ccVX*ccK[1])*h;ccVY+=((ccTY-ccY)*ccK[0]-ccVY*ccK[1])*h;ccX+=ccVX*h;ccY+=ccVY*h;}
+    if(!ccGrab&&Math.abs(ccTX-ccX)+Math.abs(ccTY-ccY)<.3&&Math.abs(ccVX)+Math.abs(ccVY)<6){ccX=ccTX;ccY=ccTY;ccPut();ccSpringOn=false;return;}
+    ccPut();requestAnimationFrame(step);
+  })();
+}
+function ccShelf(){
+  var c=ccEl('ccCall'),on=!!ccStore();
+  if(ccState||ccGrab||on===c.classList.contains('cc-high'))return;
+  c.classList.toggle('cc-high',on);
+  ccPlace(false,0,ccPos?0:-500); /* a hop */
+}
+/* The finger takes the circle; let go, it flies on to the side it was going to. */
+ccEl('ccCall').addEventListener('pointerdown',function(e){
+  if(e.button||ccState==='out'||ccGrab)return;
+  ccGrab={id:e.pointerId,x:e.clientX,y:e.clientY,ox:ccX,oy:ccY,on:false,p:[[e.timeStamp,e.clientX,e.clientY]]};
+  try{this.setPointerCapture(e.pointerId);}catch(x){}
+});
+ccEl('ccCall').addEventListener('pointermove',function(e){
+  var g=ccGrab;
+  if(!g||e.pointerId!==g.id)return;
+  if(!g.on){
+    if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<7)return;
+    g.on=true;this.classList.add('cc-held','cc-placed');
+    if(!ccState)ccRun++; /* he does not come out while he is carried */
+  }
+  g.p.push([e.timeStamp,e.clientX,e.clientY]);
+  while(g.p.length>2&&e.timeStamp-g.p[0][0]>90)g.p.shift();
+  ccTX=g.ox+e.clientX-g.x;ccTY=g.oy+e.clientY-g.y;ccK=[1100,52];
+  if(ccCalm()){ccX=ccTX;ccY=ccTY;ccPut();}else ccSpring();
+});
+function ccDrop(e){
+  var g=ccGrab;
+  if(!g||e.pointerId!==g.id)return;
+  ccGrab=null;
+  if(!g.on)return;
+  ccEl('ccCall').classList.remove('cc-held');
+  ccSkip=true;setTimeout(function(){ccSkip=false;},60); /* the click that follows is not a touch */
+  var a=g.p[0],z=g.p[g.p.length-1],dt=(z[0]-a[0])/1000,fresh=dt>0&&e.timeStamp-z[0]<80,vx=fresh?(z[1]-a[1])/dt:0,vy=fresh?(z[2]-a[2])/dt:0;
+  function cap(v){return Math.max(-2600,Math.min(2600,v));}
+  vx=cap(vx);vy=cap(vy);
+  var left=ccTX+CC_D/2+vx*.16<innerWidth/2,y=ccTY+vy*.12,bar=ccEl('ccBar').getBoundingClientRect().top;
+  ccPos=!left&&y+CC_D/2>bar?null:{left:left,y:Math.max(0,Math.min(1,y/innerHeight))}; /* by the menu it goes back into its place */
+  lsSet('circuiLugar',JSON.stringify(ccPos));
+  ccPlace(false,vx,vy);
+  if(!ccState)ccLoop(view==='label'?ccQuiet:0);
+}
+ccEl('ccCall').addEventListener('pointerup',ccDrop);
+ccEl('ccCall').addEventListener('pointercancel',ccDrop);
 function ccLand(){if(!ccCalm())ccEl('ccCall').animate([{transform:'none'},{transform:'scale(1.16,.84)'},{transform:'scale(.95,1.07)'},{transform:'none'}],{duration:320,easing:'ease-out'});}
 if(window.MutationObserver)document.querySelectorAll('.overlay,#bodegaLoading,#circuitMod .mbox').forEach(function(o){new MutationObserver(ccShelf).observe(o,{attributes:true,attributeFilter:['class']});});
 /* His button: he comes at once; touched again while he is here, he helps. */
 function ccCall(){
+  if(ccSkip)return;
+  if(ccState){if(ccState!=='out')ccOut();return;} /* he is out: it closes him */
   if(ccMute)ccSetMute(false);
-  if(ccState)return; /* he is out: there is no button */
   ccClear();ccWas=ccScene();
   var form=view==='form'&&!ccStore(),talk;
   ccTurn=form&&ccTurn===1?1:0;
@@ -1845,8 +1912,8 @@ function ccCall(){
   ccAfter(420,function(){ccCalled=true;ccPop(talk);});
 }
 /* Where he is when his head is exactly the face on the button. */
-function ccInside(){
-  var b=ccEl('ccCall').getBoundingClientRect(),s=(b.width-4)*.898/(ccW*.781);
+function ccInside(to){
+  var b={left:to?ccTX:ccX,top:to?ccTY:ccY,width:CC_D,height:CC_D},s=(b.width-4)*.898/(ccW*.781);
   return {x:b.left+b.width/2-ccW/2+s*ccW*.092,y:b.top+b.height/2-ccVt-ccH/2+s*ccH*.2,s:s};
 }
 function ccPop(talk){
@@ -1864,13 +1931,17 @@ function ccPop(talk){
     ccAfter(CC_WAIT,ccOut);
   });
 }
-/* The line of the edge he comes over is drawn from where he is, both ways. */
+/* The line is only for the hop: drawn along the edge from where he comes down, both
+   ways, and pulled back once he has landed. */
+var ccLineT=null;
 function ccLedge(on,x){
+  clearTimeout(ccLineT);
   document.querySelectorAll('.cc-held').forEach(function(e){e.classList.remove('cc-held');});
   if(!on)return;
   var bar=!ccSheet&&!ccCard,el=bar?ccEl('ccBar'):document.querySelector(ccSheet?'#'+ccSheet+' .mbox':'.fcard');
   if(bar)el.style.setProperty('--x',Math.round(x)+'px');
   el.classList.add('cc-held');
+  ccLineT=setTimeout(function(){ccLedge(false);},950);
 }
 /* Free, he is in front of everything; not free, the edge hides what is under it. */
 var ccFreed=false;
@@ -1908,7 +1979,7 @@ function ccLaunch(x,y,behind,done){
   var a=ccInside(),ms=ccCalm()?0:behind?960:860,top=behind?ccVh-ccH-10:Math.min(a.y,y)-ccH*.3;
   ccAt=a;ccFree(true);ccMorph(0);ccLook('hang','up');
   ccGo(a.x,a.y,0,'',null,a.s);
-  ccEl('circui').classList.remove('hidden');ccEl('ccCall').classList.add('cc-away');
+  ccEl('circui').classList.remove('hidden');ccEl('ccCall').classList.add('cc-away');ccEl('ccCall').setAttribute('aria-label','Cerrar a Circui');
   ccGo(x,y,ms,'',[{x:a.x,y:a.y+5,s:a.s*.9,o:.12,e:'ease-out'},{x:a.x+(x-a.x)*.62,y:top-ccH*.1,s:.86,r:x<a.x?-9:7,o:.5},{x:x,y:top,r:x<a.x?4:-3,o:.7,e:'ease-in'}]);
   ccAfter(ms*.15,function(){ccMorph(1,380);});
   ccAfter(ms*.3,function(){ccLedge(true,x+ccW*.41);});
@@ -1917,9 +1988,10 @@ function ccLaunch(x,y,behind,done){
 }
 /* The only way out: up and over the edge if he is behind one, then back into the circle. */
 function ccIntoButton(ms,then){
-  var m=new DOMMatrix(getComputedStyle(ccEl('ccMan')).transform),x=m.e,y=m.f,back=!ccFreed,b=ccInside(),up=back?.34:0,mid=[];
+  var m=new DOMMatrix(getComputedStyle(ccEl('ccMan')).transform),x=m.e,y=m.f,back=!ccFreed,b=ccInside(true),up=back?.34:0,mid=[];
   ms=ccCalm()?0:ms||(back?940:760);
   ccRun++;ccState='out';ccHush();ccFocus();ccFold();ccHands(false,false);
+  ccEl('ccCall').classList.add('cc-home'); /* the x goes first */
   ccAt={x:x,y:y,s:Math.hypot(m.a,m.b)};
   ccLeft=false;ccLook('hang',ccMute?'zzz':'right');
   if(back)mid.push({x:x,y:Math.min(y,ccVh-ccH-10),o:up});
@@ -1931,6 +2003,7 @@ function ccIntoButton(ms,then){
   ccAfter(ms,function(){if(then){ccClear();then();}else ccGone();ccLand();});
 }
 ccEl('ccCall').addEventListener('mousedown',function(e){e.preventDefault();});
+ccPlace(true);
 function ccCalm(){return !document.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches;}
 function ccAfter(ms,fn){var r=ccRun;setTimeout(function(){if(r===ccRun)fn();},ms);}
 function ccLook(pose,eyes,walk){
@@ -1955,10 +2028,10 @@ function ccBox(){
   var fits=true;
   ccSheet=ccStore();ccEl('circui').classList.toggle('cc-top',!!ccSheet);
   if(ccSheet){ /* behind the window, looking over its upper edge */
-    ccCard=document.querySelector('#'+ccSheet+' .mbox').getBoundingClientRect();ccVt=0;ccVh=ccCard.top-3;fits=ccVh>=70;
+    ccCard=document.querySelector('#'+ccSheet+' .mbox').getBoundingClientRect();ccVt=0;ccVh=ccCard.top;fits=ccVh>=70;
   }else if(view==='form'){
     var c=document.querySelector('.fcard').getBoundingClientRect(),below=ccVt+ccVh-c.bottom,above=c.top-ccVt;
-    if(below<205&&above>=112){ccCard=c;ccVh=above-3;ccLow=above<250;}
+    if(below<205&&above>=112){ccCard=c;ccVh=above;ccLow=above<250;}
     else if(below<(ccScene()==='condo'?90:205)){
       ccLow=below>=120&&ccEl('fabMain').getBoundingClientRect().left>=250;fits=ccLow;
       if(ccCalled&&!fits)ccLow=ccEl('fabMain').getBoundingClientRect().left>=250; /* asked for: small, covering as little as possible */
@@ -1980,7 +2053,7 @@ function ccSize(){
 function ccEdge(line){return ccVh-(line-255)/1520*ccH;}
 /* Each time from another place, always clear of the menu button. */
 function ccSillX(turn){
-  if(ccSheet)return Math.round(ccCard.right-ccW-5);
+  if(ccSheet)return Math.round(ccCard.right-ccW-(ccPos?5:64)); /* beside his circle, never over it */
   var a=24,b=Math.max(a,innerWidth-ccW-88);
   if(ccLow)return ccCard?Math.round(ccCard.left+26):19;
   if(ccCard){a=ccCard.left+46;b=Math.max(a,ccCard.right-ccW-46);}
@@ -2290,7 +2363,7 @@ function ccPrev(){
 function ccGone(){ccClear();ccRest=CC_REST+Math.random()*6000;ccLoop();}
 function ccClear(){
   ccRun++;ccState='';ccCalled=false;ccFold();ccHush();ccFocus();ccHands(false,false);ccLedge(false);
-  ccEl('circui').classList.add('hidden');ccEl('ccCall').classList.remove('cc-away');ccFree(false);ccShelf();
+  ccEl('circui').classList.add('hidden');ccEl('ccCall').classList.remove('cc-away','cc-home');ccFace();ccFree(false);ccShelf();
 }
 function ccFocus(el){
   document.querySelectorAll('.cc-focus').forEach(function(e){e.classList.remove('cc-focus');});
@@ -2348,15 +2421,15 @@ function ccSay(parts,side,next){
   var el=ccEl('ccSay'),x=ccAt.x,y=ccAt.y,E=8,V=innerWidth,IN=.8;
   var bodyL=x,bodyR=x+ccW*(ccLow?1.040:.81); /* without the raised arm, unless they share the row */
   el.getAnimations&&el.getAnimations().forEach(function(a){a.cancel();});
-  var call=ccEl('ccCall').getBoundingClientRect().top-6-ccVt;
+  var call=ccVh;
   function edge(){return y+ccH*.1>call?ccEl('fabMain').getBoundingClientRect().left-4:V-E;} /* on the right, for a cloud over his head */
   var room=side==='left'?bodyL-12-E:side==='right'?(ccLow&&!ccCard?ccEl('fabMain').getBoundingClientRect().left-10:V-E)-bodyR-12:edge()-E;
   if(room<130){side='top';room=edge()-E;}
   el.style.width=el.style.height='';
   el.innerHTML='<div>'+ccWrite(parts,Math.min(side==='top'?(parts[1][0].length>20?172:145):230,room*IN-8))+'</div>'+
-    '<button class="cc-prev" aria-label="Atrás"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.500M7.500 3.500L3 8l4.500 4.500"/></svg></button>'+
     (next?'<button class="cc-next">'+ccWrite([[next,0]],200)+'</button>':'')+
-    (next&&next!=='Listo'?'<button class="cc-x" aria-label="Cerrar la ayuda"></button>':'');
+    '<div class="cc-ctl"><button class="cc-prev" aria-label="Atrás"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.500M7.500 3.500L3 8l4.500 4.500"/></svg></button>'+
+    (next&&next!=='Listo'?'<button class="cc-x" aria-label="Cerrar la ayuda"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>':'')+'</div>';
   el.classList.toggle('cc-air',ccAside()&&ccTurn>1); /* what is under it can be touched */
   el.classList.remove('hidden');
   var w=Math.min(room,Math.ceil(el.offsetWidth/IN)+10),h=Math.ceil(el.offsetHeight/IN)+8,l,t,tip,cx=(bodyL+bodyR)/2;
@@ -2458,7 +2531,8 @@ function ccAgain(ms){
   ccFocus(document.querySelector(ccTour()[ccStep].q));ccTell(ccStep,p);
 }
 function ccResized(){
-  if(ccSheet&&ccState&&Math.abs(document.querySelector('#'+ccSheet+' .mbox').getBoundingClientRect().top-ccVh)<5)return; /* the keyboard does not move the window */
+  if(!ccGrab)ccPlace(true);
+  if(ccSheet&&ccState&&Math.abs(document.querySelector('#'+ccSheet+' .mbox').getBoundingClientRect().top-ccVh)<2)return; /* the keyboard does not move the window */
   if(view==='form'&&ccState==='peek'&&!ccSheet){ccFollow();return;}
   if(ccAside()&&innerWidth===ccWide){ /* the bars of the browser or the keyboard: he goes along with the edge */
     ccVt=ccEl('ccBar').getBoundingClientRect().top-ccVh;ccEl('circui').style.top=ccVt+'px';
