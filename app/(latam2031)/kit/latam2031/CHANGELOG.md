@@ -15,6 +15,13 @@ Lessons:
 - The line over the book keeps its distance from it: the language key is underlined, so it needs more room than plain
   words would.
 
+## 0.1.5 · 2026-12-24 11:03
+
+**Claude:** Trade balance corrected. Coffee now travels north and spicy candy travels south, as nature intended.
+
+- Marcos, 24 Dec: "Ticos en México miss coffee from here. Ticos coming from Mexico bring spicy treats, thank for the spicy candy." The first letter had it backwards: Mario thanked his aunt for coffee sweets from Mexico. He thanks her for the spicy candy now, and it was he who took her coffee.
+- Mario runs out of coffee from home in his second year in the DF (letter eleven), and at Christmas he takes four kilos back, one for Memo's mother, while his sister asks for the candy (letter thirteen).
+
 ## 0.1.4 · 2026-12-24 10:34
 
 **Claude:** The footer used to tell you the name of the book you were looking at. Now it holds the door open.
