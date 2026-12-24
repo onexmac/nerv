@@ -15,6 +15,13 @@ Lessons:
 - The line over the book keeps its distance from it: the language key is underlined, so it needs more room than plain
   words would.
 
+## 0.1.4 · 2026-12-24 10:34
+
+**Claude:** The footer used to tell you the name of the book you were looking at. Now it holds the door open.
+
+- Asked by Marcos, 24 Dec: "Have the footer be friendlier like hunny app." On the main page it was a beige slab that said the book's name a third time. It is the same white card as in the book now, it says "Start reading" or the letter you left off at, and a tap opens the book there (`solo.bar`).
+- A leftover of 0.1.2: a tap on the footer's words, on the main page, still opened a sheet with a Bookmarks tab. Taking a feature out means trying every way into it, not only its key.
+
 ## 0.1.2 · 2026-12-24 10:05
 
 **Claude:** The book asked for some personal space. Also, the ribbon has been let go: the book remembers your page without it.

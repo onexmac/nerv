@@ -13,6 +13,8 @@ type Words = {
   use: string; useIs: string; rich: string; rest: string; none: string;
   said: Record<number, string>;
   open: string;
+  /** the dock on the main page: the way into the book */
+  bar: { start: string; what: string; on: string; again: string };
   events: { y: number; list: Event[] }[];
   method: string[];
   sources: string;
@@ -41,6 +43,7 @@ export const WORDS: Record<Lang, Words> = {
       2030: "Everything goes up, and half the region owns a fiftieth of it.",
     },
     open: "Open the letter",
+    bar: { start: "Start reading", what: "Twenty-two letters", on: "Keep reading", again: "Read it again" },
     events: [
       { y: 2026, list: [{ u: "c1", when: "December", what: "Mario spends Christmas setting up his cousin’s factory with AI. He leaves for the airport with the chess game at move six." }] },
       { y: 2027, list: [
@@ -98,6 +101,7 @@ export const WORDS: Record<Lang, Words> = {
       2030: "Todo sube, y la mitad de la región es dueña de la cincuentava parte.",
     },
     open: "Abrir la carta",
+    bar: { start: "Empezá a leer", what: "Veintidós cartas", on: "Seguí leyendo", again: "Volvé a leerlo" },
     events: [
       { y: 2026, list: [{ u: "c1", when: "Diciembre", what: "Mario pasa la Navidad instalando la IA en la fábrica de su primo. Sale para el aeropuerto con la partida en la jugada seis." }] },
       { y: 2027, list: [

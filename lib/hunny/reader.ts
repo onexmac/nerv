@@ -55,7 +55,9 @@ export type HunnyData = { shelf: ShelfBook[]; base: string; fonts?: string; keep
    *  and a key for the other language, and `below` is what the page holds under it, made once for each language
    *  (`open` opens the book at a unit). The app's own words go by the book's language, not the device's. `cover`: the
    *  drawing on the veil, by its path under the pictures. Hunny itself never sets it. */
-  solo?: { cover: string; below: (o: { lang: Lang; open: (u: string) => void }) => HTMLElement } };
+  // `bar`: what the dock says on that page, in place of the app's name and its language, and a tap on it opens the
+  // book: `start` and what is in it, then the unit it was left at after `on`, and once read, `again`.
+  solo?: { cover: string; bar?: Record<Lang, { start: string; what: string; on: string; again: string }>; below: (o: { lang: Lang; open: (u: string) => void }) => HTMLElement } };
 /** A change to a block's words: its book, language, unit and block, its words now and before, as markdown. */
 export type Edit = { book: string; lang: Lang; u: string; i: number; k: string; md: string; was: string };
 
@@ -1538,6 +1540,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       lib.appendChild(inner);
       footNote(true);
       lib.scrollTop = y;
+      if (barReady && shelf) updateBar(); // the book may have come in, or changed language
       return aheadSoon();
     }
     // the book being read, alone and larger, over the rest (`bed`)
@@ -1558,6 +1561,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     lib.scrollTop = y;
     aheadSoon();
   }
+  let barReady = false; // the dock can be written (below)
   const unders = new Map<Lang, HTMLElement>();
   /** The one book opened at a unit, from the page under it. */
   const openAt = (id: string) => {
@@ -3293,12 +3297,24 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     return max > 0 ? clamp(scroller.scrollTop / max, 0, 1) : 1;
   }
   let lastBar = "";
+  barReady = true;
+  /** One book with a page of its own: the dock is the way into it, and says where it was left. */
+  function soloBar(): [string, string] | null {
+    const w = data.solo?.bar?.[S.lang ?? UI];
+    if (!w) return null;
+    const b = ed(ids[0]);
+    if (b && store.done?.[b.id]) return [w.again, w.what];
+    const at = b && store.pos[b.id];
+    const u = at && at.u !== FRONT ? b.units.find((x) => x.id === at.u) : undefined;
+    return u ? [u.title, u.kicker ? `${w.on} · ${u.kicker}` : w.on] : [w.start, w.what];
+  }
   function updateBar() {
     if (shelf) {
       // on the shelf the bar says where you are, as it does in a book
       if (!paneId) {
-        fBarT.set(shelfWord());
-        fBarS.set(shelfSub());
+        const [a, b] = soloBar() ?? [shelfWord(), shelfSub()];
+        fBarT.set(a);
+        fBarS.set(b);
       }
       return;
     }
@@ -4467,7 +4483,13 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   const openList = () => (shelf ? openPane("lib", buildShelf) : openPane("toc", buildToc));
   kToc.onclick = () => (shelf ? undefined : paneId === "toc" ? closePane() : openList());
   kAa.onclick = () => (paneId === "set" ? closePane() : openPane("set", buildSettings));
-  mid.onclick = () => (paneId ? closePane() : openList());
+  mid.onclick = () => {
+    if (paneId) return closePane();
+    // (one book on a page of its own: its words are the way into it, as its cover is)
+    const card = shelf && data.solo?.bar ? lib.querySelector<HTMLElement>(".lib-card") : null;
+    if (card) return void (opening || pick(ids[0], card));
+    openList();
+  };
   // on the shelf, a tap outside an open pane folds it back, as a tap on the page does in a book
   lib.addEventListener(
     "click",
@@ -4953,14 +4975,14 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   // ---------- the shelf's pane ----------
   // What the shelf's footer opens besides Settings: everything kept, in every book. The ribbon key opens it on the
   // bookmarks, the burger on whichever was last looked at. No list of the books: the shelf is that list.
-  let shelfTab: "marks" | "highs" = "marks";
+  let shelfTab: "marks" | "highs" = MARKS ? "marks" : "highs";
   const shelfName = () => (shelfTab === "marks" ? t().marks : t().highs);
   function buildShelf(): HTMLElement {
     const el = h("div", "pn");
     el.appendChild(h("div", "pn-h", `<span class="pn-t">${shelfWord()}</span>`));
     const seg = segmented(
       [
-        { v: "marks", html: t().marks },
+        ...(MARKS ? [{ v: "marks", html: t().marks }] : []),
         { v: "highs", html: t().highs },
       ],
       shelfTab,
@@ -5032,7 +5054,8 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     clearTimeout(langWait);
     const turn = ++langN;
     if (shelf || !book) {
-      if (paneId || data.solo) fBarS.set(shelfSub()); // (alone, the language is changed from the page, with no sheet up)
+      if (paneId) fBarS.set(shelfSub());
+      else if (data.solo) updateBar(); // (alone, the language is changed from the page, with no sheet up)
       // The covers are stamped again once the books are in hand in that language (the books, in parts), so the
       // shelf goes from one language to the other and not by way of plain bindings. A moment is waited for them
       // and no more: a book slower than that lies plainly bound until it comes.
