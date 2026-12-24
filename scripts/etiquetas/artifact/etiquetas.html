@@ -34,14 +34,11 @@ html.dark{color-scheme:dark;--g1:#262d14;--g2:#323a1d;--g3:#66781f;--bg:#12150a;
 @keyframes rowIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes fadeOut{to{opacity:0}}
-.install-bar{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--surface);font-size:14px;line-height:1.35}
-.install-bar span{flex:1}
-.install-x{width:40px;height:40px;border:none;background:none;color:var(--muted);font-size:15px;cursor:pointer}
 
 /* ── Label: heading, odd/even switch and list ── */
 .stage{position:relative}
-.leaving{position:absolute;left:0;right:0;top:0;pointer-events:none;animation:fadeOut .22s ease forwards}
-.arriving{animation:fadeIn .3s .22s ease both}
+.leaving{position:absolute;left:0;right:0;top:0;pointer-events:none;animation:fadeOut .16s ease forwards}
+.arriving{animation:fadeIn .22s .16s ease both}
 .flown{color:transparent!important}
 .ghost{position:fixed;left:0;top:0;z-index:90;white-space:nowrap;pointer-events:none;line-height:1.1}
 .head{display:flex;align-items:center;gap:14px;padding:20px 0 18px}
@@ -61,7 +58,7 @@ html.dark{color-scheme:dark;--g1:#262d14;--g2:#323a1d;--g3:#66781f;--bg:#12150a;
 .circuits-viewport{overflow:hidden;width:100%;min-width:0;border-radius:20px}
 .circuits-track{display:flex;width:200%;transition:transform .28s cubic-bezier(.4,0,.2,1)}
 .circuit-col{width:50%;flex-shrink:0;min-width:0;background:var(--surface);border-radius:20px;overflow:hidden}
-.circuit-row{display:flex;align-items:center;min-width:0;height:54px;cursor:pointer;animation:rowIn .38s ease both}
+.circuit-row{display:flex;align-items:center;min-width:0;height:54px;cursor:pointer}
 .circuit-row:active{background:var(--g1)}
 .cnum{width:52px;flex:none;text-align:center;font-size:15px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
 .csel{flex:1;min-width:0;height:100%;border:none;border-bottom:1px solid var(--g2);border-radius:0;color:var(--ink);font-size:16px;text-align:left;cursor:pointer;padding:0 40px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='14'%3E%3Cpath d='M1 1l6 6-6 6' fill='none' stroke='%239aa085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center}
@@ -76,24 +73,6 @@ html.dark .dup-warn{background:#3a2f10;color:#f6dfa6}
 
 /* ── Start: new label or storage ── */
 .topbar-home{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:44px;border:none;background:none;color:inherit;text-align:left;cursor:pointer;border-radius:12px}
-.home{min-height:calc(100vh - 170px);min-height:calc(100svh - 170px);display:flex;flex-direction:column;justify-content:center;padding:16px 0}
-.home h1{font-size:clamp(28px,9vw,36px);line-height:1.1;letter-spacing:-1px}
-.home>p{margin-top:10px;font-size:16px;line-height:1.45;color:var(--muted);max-width:34ch}
-.hcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
-.hcard{display:flex;flex-direction:column;min-height:180px;padding:20px 16px 18px;border:none;border-radius:28px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
-.hcard svg{width:84px;height:84px;margin-bottom:auto;overflow:visible;fill:none;stroke:#1a1f02;stroke-linecap:round;stroke-linejoin:round}
-html.dark .hcard svg{stroke:#cae064}
-#homeBox{margin-left:-9px}
-.hcard b{margin-top:18px;font-size:18px;line-height:1.2;letter-spacing:-.2px}
-.hcard:active{background:var(--g1)}
-.hcard .box-body{fill:#add010}.hcard .box-lid{fill:#cae064;transform:none;animation:none}
-.hcard .sp-tag{fill:#eef5cf}
-html.dark .hcard .box-body{fill:#262d14}html.dark .hcard .box-lid{fill:#3b4520}
-.home.in>*{animation:rowIn .45s ease backwards}
-.home.in>p{animation-delay:.06s}
-.home.in .hcards{animation-delay:.12s}
-.home.in .hcard{animation:nudge 2.4s .9s ease-in-out infinite}
-.home.in .hcard+.hcard{animation-delay:1.25s}
 .fhead{display:flex;align-items:center}
 .fhead h1{flex:1}
 .fhead .icon-btn{margin:-6px -10px -6px 0}
@@ -101,7 +80,6 @@ html.dark .hcard .box-body{fill:#262d14}html.dark .hcard .box-lid{fill:#3b4520}
 /* ── Guided form ── */
 .form{min-height:calc(100vh - 170px);min-height:calc(100svh - 170px);display:flex;align-items:center;justify-content:center;padding:16px 0}
 .fcard{width:100%;max-width:420px;background:var(--surface);border-radius:28px;padding:26px 22px 24px}
-.form.fresh .fcard{animation:rowIn .4s ease}
 .fcard h1{font-size:26px;letter-spacing:-.6px;line-height:1.15}
 .fstep{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1),opacity .3s .1s,visibility 0s .38s}
 .fstep.on{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1),opacity .3s .1s}
@@ -142,7 +120,8 @@ html.dark .hcard .box-body{fill:#262d14}html.dark .hcard .box-lid{fill:#3b4520}
 .mbox h4{font-size:15px;font-weight:600}
 .mbox p,.note{font-size:14px;color:var(--muted);line-height:1.5}
 .err{color:var(--danger)!important;min-height:21px}
-.sheet{align-items:flex-end;padding:0}
+.sheet{align-items:flex-end;padding:0;animation-name:shadeIn}
+@keyframes shadeIn{from{background-color:transparent}}
 .sheet .mbox{max-width:560px;height:86vh;height:86dvh;max-height:none;border-radius:28px 28px 0 0;padding:10px 20px 0;gap:0;overflow:hidden;animation:sheetIn .34s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheetIn{from{transform:translateY(100%)}}
 .grab{width:100%;height:18px;flex:none;border:none;background:none;cursor:pointer;touch-action:none}
@@ -153,7 +132,7 @@ html.dark .hcard .box-body{fill:#262d14}html.dark .hcard .box-lid{fill:#3b4520}
 .icon-btn:active{background:var(--g1)}
 .icon-btn:last-child{margin-right:-10px}
 .icon-btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-@media(min-width:700px){.sheet{align-items:center}.sheet .mbox{height:min(86vh,760px);border-radius:28px}#bodegaMod .mbox,#pickMod .mbox,#circuitMod .mbox{height:min(76vh,760px)}}
+@media(min-width:700px){.sheet{align-items:center}.sheet .mbox{height:min(86vh,760px);border-radius:28px}#pickMod .mbox{height:min(76vh,760px)}}
 .minput{width:100%;height:50px;flex:none;padding:0 16px;border:2px solid transparent;border-radius:16px;font-size:16px;outline:none;background:var(--g1);color:var(--ink)}
 .minput::placeholder{color:var(--muted)}
 .minput:focus{border-color:var(--g4)}
@@ -174,15 +153,18 @@ html.dark .btn-del{color:#2a0a0a}
 .chip.on{background:var(--ink);color:var(--bg)}
 .chips.sub .chip.on{background:var(--g4);color:var(--g5)}
 .bcount{margin:12px 0 2px;font-size:13px;color:var(--muted);flex:none}
-.bitem{display:flex;align-items:center;min-height:66px}
+.bitem{display:flex;align-items:center;min-height:66px;margin-bottom:8px;padding:0 6px 0 10px;border-radius:20px;background:var(--surface)}
+.bitem .icon-btn{margin:0}
+#bodegaFind .minput,#bodegaFind .chip:not(.on){background:var(--surface)}
+#bodegaFind .bcount{margin:14px 2px 10px}
 .bopen{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:10px 0;border:none;background:none;color:inherit;text-align:left;cursor:pointer;border-radius:14px}
-.btile{width:52px;height:46px;flex:none;border-radius:14px;background:var(--tile);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.btile{width:52px;height:46px;flex:none;border-radius:10px;background:var(--tile);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
 .bname{display:block;font-size:16px;font-weight:600}
 .bmeta{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
 .bdel{display:none;height:44px;padding:0 16px;border:none;border-radius:14px;background:var(--danger-bg);color:var(--danger);font-size:14px;font-weight:600;cursor:pointer;animation:fadeIn .18s ease}
 .bitem.more .bdel{display:block}
 #bodegaFind{flex:none}
-#bodegaFind,#bodegaList{animation:rowIn .28s ease}
+#bodegaFind,#bodegaList{animation:rowIn .2s ease}
 
 /* ── Circuit picker and list ── */
 .pitem{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border:none;border-bottom:1px solid var(--g2);background:none;color:var(--ink);font-size:16px;text-align:left;cursor:pointer}
@@ -194,8 +176,6 @@ html.dark .btn-del{color:#2a0a0a}
 .addrow{display:flex;gap:8px;flex:none}
 .addrow .minput{flex:1;min-width:0;width:auto}
 .addrow .mbtn{min-height:50px;border-radius:16px}
-#circuitMod .mbox{background:var(--bg)}
-#circuitScroll{position:relative;display:flex;flex-direction:column;gap:12px}
 #circuitScroll>*{flex:none}
 .chero{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:124px;padding:14px 14px 14px 22px;border-radius:26px;background:#add010;color:#1a1f02;transition:background .35s ease}
 .chero-num{display:block;font-size:46px;line-height:1;font-weight:700;letter-spacing:-1.6px;font-variant-numeric:tabular-nums}
@@ -210,17 +190,10 @@ html.dark .btn-del{color:#2a0a0a}
 .writing .bolt-sparks{visibility:visible;animation:spark .26s steps(2,jump-none) infinite}
 @keyframes spark{from{transform:rotate(0) scale(.75)}to{transform:rotate(38deg) scale(1.2)}}
 html.dark .chero{background:#262d14;color:var(--ink)}
-html.dark .bolt-svg,html.dark .bolt-fly{stroke:#cae064}
+html.dark .bolt-svg{stroke:#cae064}
 html.dark .bolt-paper{fill:#12150a}html.dark .bolt-fold{fill:#323a1d}
 html.dark .bolt-ink,html.dark .bolt-sparks{stroke:#add010}
-html.dark .bolt-body,html.dark .bolt-fly{fill:#66781f}
-.bolt-fly{position:fixed;pointer-events:none;overflow:visible;fill:#cae064;stroke:#1a1f02;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transform-origin:0 0}
-.bolt-cap{position:absolute;left:0;right:0;justify-content:center;animation:fadeIn .3s .25s ease backwards}
-.intro .chero,html.dark .intro .chero{background:transparent}
-.intro .chero>div,.intro .cadd,.intro #circuitList{opacity:0;pointer-events:none}
-.intro #circuitScroll{overflow:hidden}
-.landed .chero>div,.landed .cadd,.landed .cgroup{animation:rowIn .4s ease backwards}
-.landed .cadd{animation-delay:.07s}
+html.dark .bolt-body{fill:#66781f}
 .ccard{background:var(--surface);border-radius:22px;box-shadow:0 1px 2px rgba(26,31,2,.04),0 8px 22px rgba(26,31,2,.06)}
 .cadd{padding:8px;gap:8px}
 .circ-err{min-height:0;padding:0 8px;font-size:14px}
@@ -269,43 +242,7 @@ html.dark .bolt-body,html.dark .bolt-fly{fill:#66781f}
 .logo-row .note{flex:1}
 .logo-row button.head-logo{cursor:pointer;background:var(--g1)}
 input[type=file]{display:none}
-/* ── Floating menu ── */
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:120;display:flex;flex-direction:column;align-items:flex-end;gap:14px;pointer-events:none}
-.fab button{pointer-events:auto;font-family:inherit;color:var(--g5);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
-.fab-main{width:58px;height:58px;border-radius:50%;border:none;background:var(--g4);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(26,31,2,.3)}
-.fab-main svg{width:26px;height:26px}
-.fab-main .ic-close,.fab.open .fab-main .ic-menu{display:none}
-.fab.open .fab-main .ic-close{display:block}
-.fab-menu{display:flex;flex-direction:column;align-items:flex-end;gap:12px;padding-right:5px;visibility:hidden;transition:visibility 0s .32s}
-.fab:not(.open) .fab-menu button{pointer-events:none}
-.fab.open .fab-menu{visibility:visible;transition:none}
-.fab-line{display:flex;align-items:center;gap:10px;opacity:0;transform:translateY(14px);transition:opacity .16s cubic-bezier(.75,0,.75,.9),transform .16s cubic-bezier(.75,0,.75,.9)}
-.fab-line:nth-child(2){transition-delay:.04s}
-.fab-line:nth-child(3){transition-delay:.08s}
-.fab-line:nth-child(4){transition-delay:.12s}
-.fab-line:nth-child(5){transition-delay:.16s}
-.fab.open .fab-line{opacity:1;transform:none;transition-timing-function:ease;transition-delay:0s}
-.fab.open .fab-line:nth-last-child(2){transition-delay:.04s}
-.fab.open .fab-line:nth-last-child(3){transition-delay:.08s}
-.fab.open .fab-line:nth-last-child(4){transition-delay:.12s}
-.fab-row{display:flex;align-items:center;gap:10px;border:none;background:none;padding:0}
-.fab-tag{background:var(--surface);border-radius:8px;padding:7px 12px;font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(26,31,2,.18);color:var(--ink)}
-.fab-ic{width:48px;height:48px;border-radius:50%;background:var(--g4);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(26,31,2,.25)}
-.fab-sub{display:none;gap:8px}
-.fab-line.on .fab-sub{display:flex}
-.fab-line.on .fab-tag{display:none}
-.fab-line.on .fab-ic{background:var(--g5);color:var(--g4)}
-.fab-pill{display:flex;align-items:center;gap:7px;height:48px;padding:0 15px;border:none;border-radius:24px;background:var(--g4);font-size:14px;font-weight:700;box-shadow:0 2px 8px rgba(26,31,2,.25);animation:pillIn .18s ease both}
-.fab-pill:first-child{animation-delay:.05s}
-.fab-line.off .fab-pill{animation:pillOut .16s ease both}
-.fab-line.off .fab-pill:last-child{animation-delay:.05s}
-@keyframes pillOut{to{opacity:0;transform:translateX(18px)}}
-@keyframes pillIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-.fab-back{position:fixed;inset:0;z-index:115;background:rgba(26,31,2,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s,visibility 0s .32s}
-.fab-back.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .18s}
-@media(prefers-reduced-motion:reduce){.fab-line,.fab-back{transition:none!important}.fab-pill{animation:none}}
-html.dark .fab-back,html.dark .overlay{background:rgba(0,0,0,.6)}
+html.dark .overlay{background:rgba(0,0,0,.6)}
 .bodega-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
 .box-svg{width:132px;height:125px;display:block;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.1;stroke:#1a1f02;--boxf:#add010;--boxl:#cae064}
 html.dark .box-svg{stroke:#cae064;--boxf:#262d14;--boxl:#3b4520}
@@ -318,15 +255,7 @@ html.dark .box-svg{stroke:#cae064;--boxf:#262d14;--boxl:#3b4520}
 @keyframes lidOpen{from{transform:translate(0,0) rotate(0)}}
 @keyframes lidSway{to{transform:translate(2px,0) rotate(-104deg)}}
 @keyframes houseUp{0%{opacity:1;transform:translate(9px,11px)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),-11px) rotate(var(--r))}}
-.box-svg.wait{visibility:hidden}
-.box-svg.wait *,.box-fly *{animation:none}
-.box-fly{position:fixed;margin:0;transform-origin:0 0;pointer-events:none}
-.box-fly .box-lid,.closing .box-fly .box-lid{transform:none;animation:none}
 .overlay.closing{pointer-events:none;animation:none}
-.closing .box-house{animation:none}
-@keyframes lidShut{from{transform:translate(2px,0) rotate(-112deg)}to{transform:none}}
-.closing .box-lid{animation:lidShut .18s ease-in both}
-.closing .bl-text{visibility:hidden}
 .bl-text{font-size:13px;color:var(--ink);font-weight:600;display:flex;align-items:center}
 .bl-dots{display:inline-flex;gap:3px;margin-left:4px}
 .bl-dots span{width:5px;height:5px;border-radius:50%;background:var(--g4);animation:blDotPulse 1.4s infinite ease-in-out both}
@@ -334,16 +263,15 @@ html.dark .box-svg{stroke:#cae064;--boxf:#262d14;--boxl:#3b4520}
 .bl-dots span:nth-child(2){animation-delay:-0.16s}
 @keyframes blDotPulse{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
 /* ── Dark mode switch ── */
-.fab.open .fab-line:nth-last-child(5){transition-delay:.16s}
 .sw{position:relative;width:64px;height:36px;border-radius:18px;background:#fff;border:2px solid var(--g4);box-shadow:0 2px 8px rgba(26,31,2,.25);transition:background .2s}
 .sw-knob{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:var(--g4);color:var(--g5);display:flex;align-items:center;justify-content:center;transition:transform .22s cubic-bezier(.4,0,.2,1)}
-.fab .sw svg{width:18px;height:18px}
+.sw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sw .ic-moon,html.dark .sw .ic-sun{display:none}
 html.dark .sw .ic-moon{display:block}
 html.dark .sw{background:#12150a}
 html.dark .sw-knob{transform:translateX(28px)}
 /* ── Opening screen ── */
-.splash{position:fixed;inset:0;z-index:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#add010;color:#1a1f02;transition:opacity .35s ease;animation:splashLimit .3s 12s forwards}
+.splash{position:fixed;inset:0;z-index:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#add010;color:#1a1f02;transition:opacity .2s ease;animation:splashLimit .3s 12s forwards}
 .splash.out{opacity:0;pointer-events:none}
 .splash svg{width:min(64vw,250px);height:auto;overflow:visible}
 .splash-name{font-size:21px;font-weight:700;letter-spacing:.3px}
@@ -356,17 +284,12 @@ html.dark .sp-tag{fill:#1c2110;stroke:#add010}
 html.dark .sp-ink{stroke:#add010}
 html.dark .sp-pencil{fill:#262d14;stroke:#cae064}
 @keyframes splashLimit{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){.sw,.sw-knob,.splash{transition:none}.fab-menu{transition:none}.fab-line.off .fab-pill,.box-lid,.box-house,#bodegaFind,#bodegaList{animation:none}}
+@media(prefers-reduced-motion:reduce){.sw,.sw-knob,.splash{transition:none}.box-lid,.box-house,#bodegaFind,#bodegaList{animation:none}}
 /* Shapes of the menu in this design */
-.fab{right:max(18px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
-.fab-main{width:60px;height:60px;border-radius:20px;box-shadow:0 10px 24px rgba(90,110,0,.28)}
-.fab-ic{width:50px;height:50px;border-radius:17px;box-shadow:0 4px 12px rgba(26,31,2,.16)}
-.fab-pill{height:50px;border-radius:17px;box-shadow:0 4px 12px rgba(26,31,2,.16)}
-.fab-tag{border-radius:12px;padding:9px 13px}
 .bodega-loading{flex:1;min-height:0;padding-bottom:90px}
 /* ── Circui, the helper: a layer over the screen, nothing under it moves ── */
 .circui{position:fixed;inset:0;z-index:110;pointer-events:none}
-.cc-pit{position:absolute;inset:0;overflow:hidden}
+.cc-pit{position:absolute;inset:0;clip-path:inset(-900px -900px 0 -900px)} /* only the edge he is behind cuts him */
 .circui.cc-top{z-index:301}
 .cc-long{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1.500px #fbfcf6) drop-shadow(0 0 1.500px #fbfcf6)}
 .cc-long>path{stroke:#282a16}
@@ -455,11 +378,9 @@ html.dark .cc-gloss{opacity:.32}
 .cc-call{position:fixed;right:calc(max(18px,env(safe-area-inset-right)) + 7px);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 70px);z-index:120;width:46px;height:46px;padding:0;border:2px solid var(--g4);border-radius:50%;background:var(--surface);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 14px rgba(26,31,2,.2);transition:opacity .2s,transform .24s cubic-bezier(.3,1.4,.5,1)}
 .cc-face{display:block;width:100%;height:100%;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s}
 .cc-call.k-zzz .cc-face{opacity:.6}
-.fab.open~.cc-call{opacity:0;transform:translateY(40px) scale(.4);pointer-events:none}
 .cc-call.cc-high{z-index:302;bottom:max(20px,env(safe-area-inset-bottom));width:52px;height:52px;animation:ccHigh .34s cubic-bezier(.3,1.5,.5,1)}
 @keyframes ccHigh{from{transform:scale(0)}}
-#bodegaList,#pickList,#circuitScroll{padding-bottom:84px}
-#circuitMod summary,#newCInput{scroll-margin:100px 0 84px}
+#pickList{padding-bottom:84px}
 .cc-say.cc-air{pointer-events:none}
 .circuit-row.cc-focus{outline:3px solid var(--g4);outline-offset:-4px;border-radius:18px;animation:rowIn .38s ease both}
 .cc-grip{position:absolute;left:0;bottom:0;overflow:visible}
@@ -471,9 +392,9 @@ html.dark .cc-svg,html.dark .cc-grip,html.dark .cc-arms{filter:drop-shadow(1.500
 .cc-cloud .o{fill:#282a16;stroke:#282a16;stroke-width:6.500}.cc-cloud .f{fill:#fff}
 .cc-ink{display:block;fill:none;stroke:#282a16;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .cc-next{display:flex;align-items:center;justify-content:center;border:none;min-height:36px;padding:0 15px;border-radius:18px;background:#add010;cursor:pointer}
-.cc-focus,.home.in .hcard.cc-focus{outline:3px solid var(--g4);outline-offset:2px;animation:ccFocus .7s ease-in-out infinite alternate}
+.cc-focus{outline:3px solid var(--g4);outline-offset:2px;animation:ccFocus .7s ease-in-out infinite alternate}
 /* where the window would cut the ring it goes inside */
-.sheet .chips.cc-focus,.sheet .chip.cc-focus,.bopen.cc-focus,.pitem.cc-focus,.cgroup summary.cc-focus{outline-offset:-3px;animation-name:ccFocusIn}
+.chips.cc-focus,.sheet .chip.cc-focus,.bopen.cc-focus,.pitem.cc-focus,.cgroup summary.cc-focus{outline-offset:-3px;animation-name:ccFocusIn}
 .pitem.cc-focus{border-radius:16px}
 @keyframes ccFocusIn{to{outline-offset:-5px}}
 @keyframes ccFocus{to{outline-offset:6px}}
@@ -485,12 +406,8 @@ html.dark{--line:#cae064}
 .ledge.cc-held i{transform:none}
 .fcard,.sheet .mbox{transition:box-shadow .3s ease}
 .fcard.cc-held,.sheet .mbox.cc-held{box-shadow:inset 0 3px 0 var(--line)}
-.fab{bottom:var(--foot)}
-.fab-main{box-shadow:none}
-.cc-call{left:0;top:0;right:auto;bottom:auto;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .2s,transform .24s cubic-bezier(.3,1.4,.5,1),scale .3s cubic-bezier(.3,1.6,.5,1)}
-.cc-call.cc-placed{box-shadow:0 4px 14px rgba(26,31,2,.24)}
+.cc-call{left:0;top:0;right:auto;bottom:auto;box-shadow:0 4px 14px rgba(26,31,2,.24);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .2s,transform .24s cubic-bezier(.3,1.4,.5,1),scale .3s cubic-bezier(.3,1.6,.5,1)}
 .cc-call.cc-held{scale:1.1}
-.fab.open~.cc-call{transform:scale(.4)}
 /* while he is out, what is left of the circle is what closes him: smaller, black, and an x grows in it */
 .cc-call.cc-away{scale:.82;border-color:transparent;background:#000 border-box}
 .cc-call.cc-away.cc-held{scale:.92}
@@ -500,7 +417,7 @@ html.dark{--line:#cae064}
 .circui{z-index:121}
 .circui.cc-top{z-index:303}
 .cc-call.cc-high{z-index:302;width:46px;height:46px;animation:none}
-#bodegaList,#pickList,#circuitScroll{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+#pickList{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 /* ── From circle to body: one drawing. Tucked, he is his button; let go, the legs, the base and the arms come out ── */
 .cc-legs,.cc-base,.cc-swing,.cc-fil{transition:translate .26s cubic-bezier(.3,1.5,.5,1),scale .26s cubic-bezier(.3,1.5,.5,1),opacity .16s}
 .cc-swing{transform-box:fill-box}
@@ -511,6 +428,95 @@ html.dark{--line:#cae064}
 .cc-tuck .cc-body{animation:none}
 .cc-disc{fill:var(--surface)}
 .cc-rim{fill:none}
+/* ── Pulled loose: arms and legs go everywhere until he curls up into his circle ── */
+.cc-flail .cc-body{animation:ccShake .11s linear infinite alternate}
+@keyframes ccShake{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.cc-flail .a{animation:ccFlapA .17s ease-in-out infinite alternate}
+.cc-flail .b{animation:ccFlapB .21s ease-in-out infinite alternate}
+@keyframes ccFlapA{from{transform:rotate(-10deg)}to{transform:rotate(152deg)}}
+@keyframes ccFlapB{from{transform:rotate(14deg)}to{transform:rotate(-148deg)}}
+.cc-flail .l1{animation:ccKick .13s ease-in-out infinite alternate}
+.cc-flail .l2{animation:ccKick .16s -.07s ease-in-out infinite alternate-reverse}
+@keyframes ccKick{from{transform:rotate(52deg)}to{transform:rotate(-34deg)}}
+.cc-flail .cc-eyes{animation:none;transform:scale(1.12)}
+.cc-flail .cc-look{animation:ccPanic .24s steps(2,jump-none) infinite alternate;transition:none}
+@keyframes ccPanic{from{transform:translate(-22px,-14px)}to{transform:translate(20px,12px)}}
+.cc-flail .cc-tuck .cc-swing,.cc-flail .cc-tuck .cc-legs{transition-duration:.14s;transition-timing-function:ease-in}
+.cc-flail~.cc-grip{visibility:hidden}
+.cc-call.cc-gone{scale:0;transition:scale .22s ease-in}
+/* ── From root to branch: the page opens out of what was touched, on top of where it was, and folds back into it ── */
+#page{min-height:100vh;min-height:100svh;background:var(--bg)}
+#page.lifted{position:relative;z-index:301}
+.shot{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+.shot.lifted{z-index:301}
+.shot *{animation:none!important;transition:none!important}
+.navghost{position:fixed;left:0;top:0;z-index:301;white-space:nowrap;pointer-events:none;line-height:1.2;transform-origin:0 50%}
+.topbar-right{cursor:pointer;height:44px;-webkit-tap-highlight-color:transparent}
+/* ── The four places ── */
+.tab-title{margin:22px 0 16px;font-size:34px;line-height:1.1;letter-spacing:-1px}
+#circuitScroll{position:relative;display:flex;flex-direction:column;gap:12px}
+.tabs,.keys{position:absolute;left:0;right:0;top:0;height:68px;max-width:560px;margin:0 auto;transition:opacity .16s ease,translate .3s cubic-bezier(.32,.72,0,1),visibility 0s}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);padding:0 8px;--i:0}
+.keys{display:flex;align-items:center;gap:8px;padding:0 14px 0 8px}
+.ledge.deep .tabs{opacity:0;visibility:hidden;translate:-28px 0;transition-delay:0s,0s,.16s}
+.ledge:not(.deep) .keys{opacity:0;visibility:hidden;translate:28px 0;transition-delay:0s,0s,.16s}
+.ledge.cut *{transition:none!important}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 0 0;border:none;border-radius:16px;background:none;color:var(--muted);font-size:12px;line-height:1;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tab svg,.keys svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:color .2s}
+.tab:focus-visible{outline-offset:-4px}
+.tab[aria-current]{color:var(--ink)}
+.tab[aria-current] svg{color:var(--g5)}
+.tab-pill{position:absolute;left:8px;top:7px;width:calc((100% - 16px)/4);transform:translateX(calc(var(--i)*100%));transition:transform .34s cubic-bezier(.3,1.3,.5,1)}
+.tab-pill span{display:block;width:58px;height:32px;margin:0 auto;border-radius:16px;background:var(--g4)}
+.tab.hint::after{content:"";position:absolute;left:calc(50% + 12px);top:7px;width:9px;height:9px;border-radius:50%;background:#e0662f;box-shadow:0 0 0 2px var(--surface)}
+.keys button{display:flex;align-items:center;gap:8px;height:48px;border:none;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.back-key{flex:0 1 auto;min-width:0;margin-right:auto;padding:0 14px 0 10px;border-radius:16px;background:none}
+.back-key span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back-key:active{background:var(--g1)}
+.keys svg{flex:none}
+@media (max-width:360px){.keys{gap:6px;padding:0 10px 0 4px}.back-key{padding:0 6px;gap:5px}.keys .print-keys button{padding:0 11px 0 8px;gap:5px;font-size:14px}}
+.print-keys{display:flex;gap:8px;flex:none}
+.keys .print-keys button{padding:0 16px 0 12px;border-radius:16px;background:var(--g4);color:var(--g5)}
+.from-right{animation:fromRight .2s cubic-bezier(.2,.7,.2,1)}
+.from-left{animation:fromLeft .2s cubic-bezier(.2,.7,.2,1)}
+@keyframes fromRight{from{opacity:0;transform:translateX(18px)}}
+@keyframes fromLeft{from{opacity:0;transform:translateX(-18px)}}
+.scards,.setup-body{display:flex;flex-direction:column;gap:12px}
+.scard{width:100%;overflow:hidden}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;padding:12px 16px 12px 13px;border:none;background:none;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.scard.srow{background:var(--surface)}
+.srow>span:nth-child(2){flex:1;min-width:0}
+.srow b{display:block;font-size:16px;font-weight:600}
+.srow small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.srow:focus-visible{outline-offset:-3px;border-radius:22px}
+.scard .ctile,.cgroup .ctile{border-radius:11px}
+.scard .sw{box-shadow:none}
+.sgrow{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s cubic-bezier(.32,.72,0,1),visibility 0s .3s}
+.sgrow>div{min-height:0;overflow:hidden}
+.open .sgrow{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.open .cchev{transform:rotate(180deg)}
+.sbody{display:flex;flex-direction:column;gap:10px;padding:2px 13px 13px}
+.sbody .minput{border-radius:11px}
+.sbody .mbtn{min-height:50px;border-radius:11px}
+.sbody .err:empty{display:none}
+.sbody textarea{height:auto;padding:14px 16px;line-height:1.4;font-family:inherit;resize:none}
+.setup-body section.ccard{border:none;padding:18px 16px}
+/* ── The first time ── */
+.welcome{position:fixed;inset:0;z-index:500;background:#add010}
+html.dark .welcome{background:#262d14}
+.wel-in{height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.wel-card{position:relative;padding:28px 24px max(18px,env(safe-area-inset-bottom));background:var(--surface);border-top:3px solid var(--line);max-height:72%;overflow-y:auto}
+.wel-card>*{display:block;width:100%;max-width:440px;margin-left:auto;margin-right:auto}
+.wel-card h1{font-size:29px;line-height:1.12;letter-spacing:-.8px}
+.wel-card p{margin-top:10px;font-size:16px;line-height:1.45;color:var(--muted)}
+.wel-steps{margin-top:20px;list-style:none}
+.wel-steps li{display:flex;align-items:center;gap:14px;min-height:52px;font-size:16px;line-height:1.35}
+.wel-steps .ctile{width:42px;height:42px;border-radius:13px}
+.wel-card .mbtn{margin-top:22px;min-height:54px;border-radius:18px;font-size:16px}
+#welNo{margin-top:6px;background:none;color:var(--ink)}
+#welNo.only{margin-top:20px;background:var(--g4);color:var(--g5)}
+.circui.cc-hi{z-index:501}
+.cc-hi .cc-ctl{display:none}
 /* ── Back and close, side by side at the upper right of every bubble ── */
 .cc-ctl{position:absolute;right:-6px;top:-19px;display:flex;pointer-events:auto}
 .cc-ctl button{position:relative;width:35px;height:44px;padding:0;border:none;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -518,9 +524,9 @@ html.dark{--line:#cae064}
 .cc-ctl .cc-prev::before{background:var(--back)}
 .cc-ctl .cc-prev:active::before{background:#bfc3b2}
 .cc-ctl svg{position:absolute;left:9.500px;top:14px;width:16px;height:16px;fill:none;stroke:#282a16;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.toast{position:fixed;left:50%;bottom:calc(var(--foot) + 84px);transform:translateX(-50%);z-index:400;padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;white-space:nowrap;animation:fadeIn .2s ease}
+.toast{position:fixed;left:50%;bottom:calc(var(--foot) + 134px);transform:translateX(-50%);z-index:400;padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;white-space:nowrap;animation:fadeIn .2s ease}
 @media(prefers-reduced-motion:reduce){.circui *,.cc-focus,.cc-call,.cc-shut,.ledge i{animation:none!important;transition:none!important}}
-@media(prefers-reduced-motion:reduce){.home.in>*,.home.in .hcard,.home.in .hcard+.hcard,.citem,.citem.fresh,.landed .chero>div,.landed .cadd,.landed .cgroup,.writing .bolt-sparks,.fcard,.overlay,.sheet .mbox,.circuit-row,.fopt,.fhouse input,.arriving,.leaving{animation:none!important}.fstep,.seg::before,.circuits-track{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.citem,.citem.fresh,.writing .bolt-sparks,.fcard,.overlay,.sheet .mbox,.circuit-row,.fopt,.fhouse input,.arriving,.leaving{animation:none!important}.fstep,.seg::before,.circuits-track{transition:none!important}}
 </style>
 </head>
 <body>
@@ -539,44 +545,119 @@ html.dark{--line:#cae064}
   <div class="splash-msg">Cargando datos</div>
 </div>
 
+<div id="page">
 <div class="app">
   <div class="topbar">
-    <button class="topbar-home" onclick="goHome()" title="Ir al inicio">
+    <div class="topbar-home">
       <img class="topbar-logo" src="data:image/png;base64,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" alt="" width="28" height="28">
       <h2>Etiquetas AD</h2>
-    </button>
+    </div>
     <div class="topbar-right">
       <span class="sync-dot" id="syncDot" title="Estado de sincronización"></span>
       <span id="syncLabel">Cargando...</span>
     </div>
   </div>
-  <div class="install-bar hidden" id="installBar">
-    <span id="installText">Instalá la app en este dispositivo</span>
-    <button class="mbtn btn-ok" id="installBtn" onclick="installApp()">Instalar</button>
-    <button class="install-x" onclick="hideInstall()" aria-label="Ocultar aviso">&#10005;</button>
-  </div>
-
   <div class="stage">
-    <!-- Start -->
-    <div class="home" id="homeView">
-      <h1>¿Qué hacemos hoy?</h1>
-      <p id="homeMsg">Hacé una etiqueta nueva o abrí una que ya esté guardada.</p>
-      <div class="hcards">
-        <button class="hcard" onclick="newLabel()">
-          <svg viewBox="16 26 194 124" aria-hidden="true" stroke-width="7"><path class="sp-tag" d="M58 40H190a12 12 0 0 1 12 12v72a12 12 0 0 1-12 12H58L22 100a17 17 0 0 1 0-24z"/><circle cx="50" cy="88" r="5"/><path class="sp-ink" style="stroke-width:8" d="M130 62v52M104 88h52"/></svg>
-          <b>Nueva etiqueta</b>
-        </button>
-        <button class="hcard" onclick="openBodega(document.getElementById('homeBox'))">
-          <svg id="homeBox" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.100"><path class="box-body" d="M5 9v11h14V9zM10 13h4"/><path class="box-lid" d="M3 4h18v5H3z"/></svg>
-          <b>Bodega</b>
-        </button>
-      </div>
+    <!-- Storage: the app opens here -->
+    <section id="bodegaView">
+      <h1 class="tab-title">Bodega</h1>
+    <div class="bodega-loading" id="bodegaLoading">
+      <svg class="box-svg" id="boxSvg" viewBox="-6 -12 36 34" aria-hidden="true"><path class="box-house" d="M0 3.200L3.500 0L7 3.200V8H0zM2.700 8V5.200h1.600V8"/><path class="box-house" d="M0 3.200L3.500 0L7 3.200V8H0zM2.700 8V5.200h1.600V8"/><path class="box-house" d="M0 3.200L3.500 0L7 3.200V8H0zM2.700 8V5.200h1.600V8"/><path class="box-body" d="M5 9v11h14V9zM10 13h4"/><path class="box-lid" d="M3 4h18v5H3z"/></svg>
+      <div class="bl-text">Obteniendo datos<span class="bl-dots"><span></span><span></span><span></span></span></div>
     </div>
+    <div class="hidden" id="bodegaFind">
+      <input type="search" class="minput" id="bodegaSearch" placeholder="Buscar casa" aria-label="Buscar casa" autocomplete="off" autocorrect="off" spellcheck="false" oninput="renderBodega()">
+      <div class="chips" id="bodegaCondos"></div>
+      <div class="chips sub hidden" id="bodegaBlocks"></div>
+      <div class="bcount" id="bodegaCount" role="status"></div>
+    </div>
+      <div class="hidden" id="bodegaList"></div>
+    </section>
+
+    <!-- Circuits -->
+    <section class="hidden" id="circView">
+      <h1 class="tab-title">Circuitos</h1>
+      <div id="circuitScroll">
+      <div class="chero">
+        <div><span class="chero-num" id="circuitCount"></span><span class="chero-sub">circuitos en la<br>lista del equipo</span></div>
+        <svg class="bolt-svg" id="boltSvg" viewBox="0 0 104 96" aria-hidden="true">
+          <path class="bolt-paper" d="M20 8h44l18 18v58a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z"/><path class="bolt-fold" d="M64 8v12a6 6 0 0 0 6 6h12z"/>
+          <path class="bolt-ink" d="M26 40l5-7 6 12 6-12 6 12 6-12 6 12 5-7"/><path class="bolt-ink" d="M26 58l5-6 6 11 6-11 6 11 6-11 6 11 5-6"/><path class="bolt-ink" d="M26 76l5-6 6 11 6-11 6 11 4-5"/>
+          <g id="boltPen"><g class="bolt-sparks"><path d="M-7 2l-6 2M-3 7l-2 6M5 6l4 5M7 0h6"/></g><path class="bolt-body" transform="scale(1.700) translate(-10 -22)" d="M13 2L4 14h7l-1 8 9-12h-7z"/></g>
+        </svg>
+      </div>
+      <div class="addrow cadd ccard">
+        <input class="minput" id="newCInput" placeholder="Agregar un circuito" aria-label="Circuito nuevo" autocomplete="off">
+        <button class="mbtn btn-ok" onclick="addCircuit()">Agregar</button>
+      </div>
+      <p class="err circ-err" id="circErr" role="alert"></p>
+      <div id="circuitList"></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="hidden" id="ajustesView">
+      <h1 class="tab-title">Ajustes</h1>
+      <div class="scards">
+        <button class="scard ccard srow hidden" id="installCard" onclick="openWelcome(this)"><span class="ctile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7v7M9 11.500l3 3 3-3"/></svg></span><span><b>Instalar la app</b><small>Se abre desde tu pantalla de inicio</small></span></button>
+        <div class="scard ccard" id="themeCard"><button class="srow" id="themeBtn" role="switch" aria-checked="false" onclick="toggleTheme()"><span class="ctile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></span><span><b>Modo oscuro</b></span><span class="sw"><span class="sw-knob"><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg></span></span></button></div>
+        <div class="scard ccard" id="feedCard"><button class="srow" aria-expanded="false" onclick="growCard('feedCard','feedText')"><span class="ctile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12.500h5"/></svg></span><span><b>Enviar sugerencias</b><small>Ideas o algo que no funciona</small></span><svg class="cchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="sgrow"><div><div class="sbody">
+            <textarea class="minput" id="feedText" rows="4" placeholder="Contanos qué mejorarías" aria-label="Tu sugerencia"></textarea>
+            <button class="mbtn btn-ok" id="feedBtn" onclick="sendFeedback()">Enviar</button>
+          </div></div></div></div>
+        <div class="scard ccard" id="adminCard"><button class="srow" aria-expanded="false" onclick="askSetup()"><span class="ctile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.94 10.08L21.56 10.36L21.56 13.64L18.94 13.92L18.26 15.55L19.92 17.60L17.60 19.92L15.55 18.26L13.92 18.94L13.64 21.56L10.36 21.56L10.08 18.94L8.45 18.26L6.40 19.92L4.08 17.60L5.74 15.55L5.06 13.92L2.44 13.64L2.44 10.36L5.06 10.08L5.74 8.45L4.08 6.40L6.40 4.08L8.45 5.74L10.08 5.06L10.36 2.44L13.64 2.44L13.92 5.06L15.55 5.74L17.60 4.08L19.92 6.40L18.26 8.45z"/><circle cx="12" cy="12" r="3"/></svg></span><span><b>Administrador</b><small>Condominios, logo y base de datos</small></span><svg class="cchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="sgrow"><div><div class="sbody">
+            <input type="password" class="minput" id="pinKey" placeholder="Clave de administrador" aria-label="Clave de administrador" autocomplete="off">
+            <p id="pinErr" class="err" role="alert"></p>
+            <button class="mbtn btn-ok" id="pinBtn" onclick="confirmSetup()">Entrar</button>
+          </div></div></div></div>
+      </div>
+    </section>
+
+    <!-- What only the administrator changes -->
+    <section class="hidden" id="adminView">
+      <h1 class="tab-title">Administrador</h1>
+      <div class="setup-body">
+      <section class="ccard">
+        <h4>Condominios</h4>
+        <p>Los que agregués acá les aparecen a todos. El código va en el nombre de la casa, por ejemplo Casa VN L04.</p>
+        <div id="condoList"></div>
+        <div class="addrow">
+          <input class="minput" id="newCondoName" placeholder="Nombre" aria-label="Nombre del condominio" maxlength="30" autocomplete="off">
+          <input class="minput" id="newCondoCode" placeholder="Código" aria-label="Código del condominio, 2 o 3 letras" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </div>
+        <p class="err" id="condoErr" role="alert"></p>
+        <button class="mbtn btn-ok" id="condoBtn" onclick="addCondo()">Agregar condominio</button>
+      </section>
+      <section class="ccard">
+        <h4>Logo de las etiquetas</h4>
+        <div class="logo-row">
+          <button class="head-logo" id="logoBtn" onclick="document.getElementById('logoIn').click()" aria-label="Cambiar el logo"><img id="setupLogo" src="" alt=""></button>
+          <span class="note" id="logoNote">Tocá la imagen para cambiarla. Sale en todas las etiquetas del equipo.</span>
+          <button class="mbtn btn-cancel" onclick="saveLogo('')">Original</button>
+        </div>
+        <p class="err" id="logoErr" role="alert"></p>
+      </section>
+      <section class="ccard">
+        <details>
+          <summary>Base de datos</summary>
+          <p>La app ya está conectada a la hoja del equipo. Cambiá esta dirección solo si querés usar otra hoja de Google Sheets.</p>
+          <input class="minput" id="scriptUrl" aria-label="URL del Apps Script" placeholder="https://script.google.com/macros/s/.../exec">
+          <p class="err" id="urlErr" role="alert"></p>
+          <div class="btn-row">
+            <button class="mbtn btn-cancel" onclick="resetSetup()">Usar la del equipo</button>
+            <button class="mbtn btn-ok" onclick="saveSetup()">Guardar dirección</button>
+          </div>
+        </details>
+      </section>
+      </div>
+    </section>
 
     <!-- Guided form: condominium, house and spaces -->
     <div class="form hidden" id="formView">
       <div class="fcard">
-        <div class="fhead"><h1 id="fTitle">Nueva etiqueta</h1><button class="icon-btn" id="fClose" aria-label="Volver al inicio" onclick="goHome()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="fhead"><h1 id="fTitle">Nueva etiqueta</h1></div>
         <div class="fstep on" id="stCondo"><div>
           <div class="fq">¿De cuál condominio es?</div>
           <div class="fopts" id="fCondos"></div>
@@ -636,90 +717,36 @@ html.dark{--line:#cae064}
 
 <input type="file" id="logoIn" accept="image/*">
 
-<!-- Floating menu -->
-<div class="fab-back" id="fabBack" onclick="closeFab()"></div>
-<div class="fab" id="fab">
-  <div class="fab-menu" id="fabMenu">
-    <div class="fab-line"><button class="fab-row" id="themeBtn" role="switch" aria-checked="false" aria-label="Modo oscuro" onclick="toggleTheme()"><span class="fab-tag" id="themeTag">Modo claro</span><span class="sw"><span class="sw-knob"><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg></span></span></button></div>
-    <div class="fab-line"><button class="fab-row" onclick="closeFab();openCircuitMgr()"><span class="fab-tag">Circuitos</span><span class="fab-ic"><svg id="boltIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span></button></div>
-    <div class="fab-line"><button class="fab-row" onclick="closeFab();newLabel()"><span class="fab-tag">Nueva</span><span class="fab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button></div>
-    <div class="fab-line hidden" id="fabPrint">
-      <div class="fab-sub">
-        <button class="fab-pill" onclick="closeFab();noPrint()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6v20h12V6zM14 2v4h4M9 13h6M9 17h6"/></svg>PDF</button>
-        <button class="fab-pill" onclick="closeFab();noPrint()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>Imagen</button>
-      </div>
-      <button class="fab-row" id="fabPrintBtn" aria-label="Imprimir" aria-expanded="false" onclick="togglePrintOpts()"><span class="fab-tag">Imprimir</span><span class="fab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7z"/></svg></span></button>
+<!-- The bar: the four places of the app, or, inside one of them, the way back and what can be done there. Circui comes up from behind it -->
+<div class="ledge" id="ccBar"><i></i>
+  <nav class="tabs" id="tabs" aria-label="Secciones"><span class="tab-pill" aria-hidden="true"><span></span></span>
+    <button class="tab" data-tab="bodega" onclick="tab('bodega')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg>Bodega</button>
+    <button class="tab" data-tab="form" onclick="tab('form')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8.500L3 13.200a2 2 0 0 1 0-2.400zM8 12v.01M14.500 9.500v5M12 12h5"/></svg>Etiquetas</button>
+    <button class="tab" data-tab="circ" onclick="tab('circ')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Circuitos</button>
+    <button class="tab" data-tab="ajustes" onclick="tab('ajustes')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.94 10.08L21.56 10.36L21.56 13.64L18.94 13.92L18.26 15.55L19.92 17.60L17.60 19.92L15.55 18.26L13.92 18.94L13.64 21.56L10.36 21.56L10.08 18.94L8.45 18.26L6.40 19.92L4.08 17.60L5.74 15.55L5.06 13.92L2.44 13.64L2.44 10.36L5.06 10.08L5.74 8.45L4.08 6.40L6.40 4.08L8.45 5.74L10.08 5.06L10.36 2.44L13.64 2.44L13.92 5.06L15.55 5.74L17.60 4.08L19.92 6.40L18.26 8.45z"/><circle cx="12" cy="12" r="3"/></svg>Ajustes</button>
+  </nav>
+  <div class="keys" id="keys" inert>
+    <button class="back-key" id="backKey" onclick="goBack()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><span></span></button>
+    <div class="print-keys" id="printKeys" role="group" aria-label="Imprimir">
+      <button onclick="noPrint()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6v20h12V6zM14 2v4h4M9 13h6M9 17h6"/></svg>PDF</button>
+      <button onclick="noPrint()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>Imagen</button>
     </div>
-    <div class="fab-line"><button class="fab-row" onclick="closeFab();openBodega()"><span class="fab-tag">Bodega</span><span class="fab-ic"><svg id="boxIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg></span></button></div>
   </div>
-  <button class="fab-main" id="fabMain" aria-label="Abrir menú" aria-expanded="false" aria-controls="fabMenu" onclick="toggleFab()"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic-menu"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="ic-close"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
 </div>
 
-<!-- The ledge: a bar with a border. Circui comes up from behind it -->
-<div class="ledge" id="ccBar"><i></i></div>
+<!-- The first time: the app on the phone's own screen. Later it is opened from the settings -->
+<div class="welcome hidden" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welTitle"><div class="wel-in">
+  <div class="wel-card" id="welCard">
+    <h1 id="welTitle">Llevá Etiquetas AD en tu teléfono</h1>
+    <p>Se abre con un toque desde tu pantalla de inicio, sin buscar la página.</p>
+    <ol class="wel-steps" id="welSteps"></ol>
+    <button class="mbtn btn-ok" id="welGo" onclick="installApp()">Instalar</button>
+    <button class="mbtn" id="welNo" onclick="closeWelcome()">Ahora no</button>
+  </div>
+</div></div>
 
 <button class="cc-call" id="ccCall" aria-label="Llamar a Circui" onclick="ccCall()"><svg class="cc-face" viewBox="496 240 940 940" aria-hidden="true"><path class="qcg" d="M966 280C733 280 544 473 544 712C544 742 547 772 553 802C573 905 640 1012 716 1092C776 1155 785 1222 793 1275C797 1298 808 1310 828 1310H1104C1124 1310 1135 1298 1139 1275C1147 1222 1156 1155 1216 1092C1292 1012 1359 905 1379 802C1385 772 1388 742 1388 712C1388 473 1199 280 966 280Z"/><path class="qch" d="M553 802C556 752 584 708 612 682C609 626 621 588 642 556C742 562 781 501 835 472C880 450 921 454 966 474C1011 454 1052 450 1097 472C1151 501 1190 562 1290 556C1311 588 1323 626 1320 682C1348 708 1376 752 1379 802C1385 772 1388 742 1388 712C1388 473 1199 280 966 280C733 280 544 473 544 712C544 742 547 772 553 802Z"/><path class="qci" d="M769 389C815 341 872 322 931 357M665 492C764 506 764 356 931 414M556 640C572 627 588 620 607 616M556 688C572 675 588 667 607 661"/><path class="qcl qs3" d="M627 549C742 572 781 501 835 472C880 450 921 454 966 474"/><path class="qcl qs3" d="M642 556C619 592 609 630 612 682C582 710 554 756 554 802"/><g transform="matrix(-1 0 0 1 1932 0)"><path class="qci" d="M769 389C815 341 872 322 931 357M665 492C764 506 764 356 931 414M556 640C572 627 588 620 607 616M556 688C572 675 588 667 607 661"/><path class="qcl qs3" d="M627 549C742 572 781 501 835 472C880 450 921 454 966 474"/><path class="qcl qs3" d="M642 556C619 592 609 630 612 682C582 710 554 756 554 802"/></g><path class="qcl qs3" d="M966 280V474"/><path class="qcl qs4" d="M966 280C733 280 544 473 544 712C544 742 547 772 553 802C573 905 640 1012 716 1092C776 1155 785 1222 793 1275C797 1298 808 1310 828 1310H1104C1124 1310 1135 1298 1139 1275C1147 1222 1156 1155 1216 1092C1292 1012 1359 905 1379 802C1385 772 1388 742 1388 712C1388 473 1199 280 966 280Z"/><path class="qcb qs2" d="M733 678C752 636 806 612 864 622C886 628 882 654 866 653C820 647 778 654 746 673Z"/><g transform="matrix(-1 0 0 1 1932 0)"><path class="qcb qs2" d="M733 678C752 636 806 612 864 622C886 628 882 654 866 653C820 647 778 654 746 673Z"/></g><g class="cc-eyes"><ellipse class="qcw qs2" cx="818" cy="813" rx="81" ry="94"/><ellipse class="qcw qs2" cx="1113" cy="813" rx="81" ry="94"/><g class="cc-look"><ellipse class="qcd" cx="829" cy="812" rx="44" ry="59"/><ellipse class="qcd" cx="1102" cy="812" rx="44" ry="59"/><ellipse class="qcw" cx="843" cy="790" rx="15" ry="17"/><ellipse class="qcw" cx="1116" cy="790" rx="15" ry="17"/></g></g><path class="qcb qs2 cc-tache" d="M966 949C912 912 868 934 828 964C810 978 795 983 782 978C788 1004 830 1022 878 1020C920 1018 948 1003 966 985C984 1003 1012 1018 1054 1020C1102 1022 1144 1004 1150 978C1137 983 1122 978 1104 964C1064 934 1020 912 966 949Z"/><g class="cc-lids"><path class="qcl qs3" d="M742 826Q818 892 894 826M1037 826Q1113 892 1189 826"/></g></svg><svg class="cc-shut" viewBox="0 0 42 42" aria-hidden="true"><path d="M14.500 14.500l13 13M27.500 14.500l-13 13"/></svg></button>
-
-<!-- Settings -->
-<div class="overlay sheet hidden" id="setupMod">
-  <div class="mbox">
-    <button class="grab" aria-label="Cerrar" onclick="closeMod('setupMod')"></button>
-    <div class="sheet-top"><h3>Configuración</h3><button class="icon-btn" aria-label="Cerrar" onclick="closeMod('setupMod')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="mscroll"><div class="setup-body">
-      <section>
-        <h4>Condominios</h4>
-        <p>Los que agregués acá les aparecen a todos. El código va en el nombre de la casa, por ejemplo Casa VN L04.</p>
-        <div id="condoList"></div>
-        <div class="addrow">
-          <input class="minput" id="newCondoName" placeholder="Nombre" aria-label="Nombre del condominio" maxlength="30" autocomplete="off">
-          <input class="minput" id="newCondoCode" placeholder="Código" aria-label="Código del condominio, 2 o 3 letras" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        </div>
-        <p class="err" id="condoErr" role="alert"></p>
-        <button class="mbtn btn-ok" id="condoBtn" onclick="addCondo()">Agregar condominio</button>
-      </section>
-      <section>
-        <h4>Logo de las etiquetas</h4>
-        <div class="logo-row">
-          <button class="head-logo" id="logoBtn" onclick="document.getElementById('logoIn').click()" aria-label="Cambiar el logo"><img id="setupLogo" src="" alt=""></button>
-          <span class="note" id="logoNote">Tocá la imagen para cambiarla. Sale en todas las etiquetas del equipo.</span>
-          <button class="mbtn btn-cancel" onclick="saveLogo('')">Original</button>
-        </div>
-        <p class="err" id="logoErr" role="alert"></p>
-      </section>
-      <section>
-        <details>
-          <summary>Base de datos</summary>
-          <p>La app ya está conectada a la hoja del equipo. Cambiá esta dirección solo si querés usar otra hoja de Google Sheets.</p>
-          <input class="minput" id="scriptUrl" aria-label="URL del Apps Script" placeholder="https://script.google.com/macros/s/.../exec">
-          <p class="err" id="urlErr" role="alert"></p>
-          <div class="btn-row">
-            <button class="mbtn btn-cancel" onclick="resetSetup()">Usar la del equipo</button>
-            <button class="mbtn btn-ok" onclick="saveSetup()">Guardar dirección</button>
-          </div>
-        </details>
-      </section>
-    </div></div>
-  </div>
-</div>
-
-<!-- Storage -->
-<div class="overlay sheet hidden" id="bodegaMod">
-  <div class="mbox">
-    <button class="grab" aria-label="Cerrar" onclick="closeMod('bodegaMod')"></button>
-    <div class="sheet-top"><h3>Bodega</h3><button class="icon-btn" aria-label="Configuración" title="Configuración" onclick="askSetup()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.94 10.08L21.56 10.36L21.56 13.64L18.94 13.92L18.26 15.55L19.92 17.60L17.60 19.92L15.55 18.26L13.92 18.94L13.64 21.56L10.36 21.56L10.08 18.94L8.45 18.26L6.40 19.92L4.08 17.60L5.74 15.55L5.06 13.92L2.44 13.64L2.44 10.36L5.06 10.08L5.74 8.45L4.08 6.40L6.40 4.08L8.45 5.74L10.08 5.06L10.36 2.44L13.64 2.44L13.92 5.06L15.55 5.74L17.60 4.08L19.92 6.40L18.26 8.45z"/><circle cx="12" cy="12" r="3"/></svg></button><button class="icon-btn" aria-label="Cerrar" onclick="closeMod('bodegaMod')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="bodega-loading" id="bodegaLoading">
-      <svg class="box-svg" id="boxSvg" viewBox="-6 -12 36 34" aria-hidden="true"><path class="box-house" d="M0 3.200L3.500 0L7 3.200V8H0zM2.700 8V5.200h1.600V8"/><path class="box-house" d="M0 3.200L3.500 0L7 3.200V8H0zM2.700 8V5.200h1.600V8"/><path class="box-house" d="M0 3.200L3.500 0L7 3.200V8H0zM2.700 8V5.200h1.600V8"/><path class="box-body" d="M5 9v11h14V9zM10 13h4"/><path class="box-lid" d="M3 4h18v5H3z"/></svg>
-      <div class="bl-text">Obteniendo datos<span class="bl-dots"><span></span><span></span><span></span></span></div>
-    </div>
-    <div class="hidden" id="bodegaFind">
-      <input type="search" class="minput" id="bodegaSearch" placeholder="Buscar casa" aria-label="Buscar casa" autocomplete="off" autocorrect="off" spellcheck="false" oninput="renderBodega()">
-      <div class="chips" id="bodegaCondos"></div>
-      <div class="chips sub hidden" id="bodegaBlocks"></div>
-      <div class="bcount" id="bodegaCount" role="status"></div>
-    </div>
-    <div class="mscroll hidden" id="bodegaList"></div>
-  </div>
-</div>
 
 <!-- Delete with admin password -->
 <div class="overlay hidden" id="delMod">
@@ -735,20 +762,6 @@ html.dark{--line:#cae064}
   </div>
 </div>
 
-<!-- Password before the settings -->
-<div class="overlay hidden" id="pinMod">
-  <div class="mbox">
-    <h3>Configuración</h3>
-    <p>Escribí la clave de administrador para entrar.</p>
-    <input type="password" class="minput" id="pinKey" placeholder="Clave de administrador" aria-label="Clave de administrador" autocomplete="off">
-    <p id="pinErr" class="err" role="alert"></p>
-    <div class="btn-row">
-      <button class="mbtn btn-cancel" onclick="closeMod('pinMod')">Cancelar</button>
-      <button class="mbtn btn-ok" id="pinBtn" onclick="confirmSetup()">Entrar</button>
-    </div>
-  </div>
-</div>
-
 <!-- Circuit picker -->
 <div class="overlay sheet hidden" id="pickMod">
   <div class="mbox">
@@ -759,31 +772,6 @@ html.dark{--line:#cae064}
     <div class="mscroll" id="pickList"></div>
   </div>
 </div>
-
-<!-- Circuit manager -->
-<div class="overlay sheet hidden" id="circuitMod">
-  <div class="mbox">
-    <button class="grab" aria-label="Cerrar" onclick="closeMod('circuitMod')"></button>
-    <div class="sheet-top"><h3>Circuitos</h3><button class="icon-btn" aria-label="Cerrar" onclick="closeMod('circuitMod')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="mscroll" id="circuitScroll">
-      <div class="chero">
-        <div><span class="chero-num" id="circuitCount"></span><span class="chero-sub">circuitos en la<br>lista del equipo</span></div>
-        <svg class="bolt-svg" id="boltSvg" viewBox="0 0 104 96" aria-hidden="true">
-          <path class="bolt-paper" d="M20 8h44l18 18v58a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z"/><path class="bolt-fold" d="M64 8v12a6 6 0 0 0 6 6h12z"/>
-          <path class="bolt-ink" d="M26 40l5-7 6 12 6-12 6 12 6-12 6 12 5-7"/><path class="bolt-ink" d="M26 58l5-6 6 11 6-11 6 11 6-11 6 11 5-6"/><path class="bolt-ink" d="M26 76l5-6 6 11 6-11 6 11 4-5"/>
-          <g id="boltPen"><g class="bolt-sparks"><path d="M-7 2l-6 2M-3 7l-2 6M5 6l4 5M7 0h6"/></g><path class="bolt-body" transform="scale(1.700) translate(-10 -22)" d="M13 2L4 14h7l-1 8 9-12h-7z"/></g>
-        </svg>
-      </div>
-      <div class="addrow cadd ccard">
-        <input class="minput" id="newCInput" placeholder="Agregar un circuito" aria-label="Circuito nuevo" autocomplete="off">
-        <button class="mbtn btn-ok" onclick="addCircuit()">Agregar</button>
-      </div>
-      <p class="err circ-err" id="circErr" role="alert"></p>
-      <div id="circuitList"></div>
-    </div>
-  </div>
-</div>
-
 
 <!-- Circui, the helper -->
 <div class="circui hidden" id="circui">
@@ -833,6 +821,7 @@ var FAKE_LABELS=[['VN L04',12,9],['VN L05',24,16],['VN K12',30,30],['VN M08',24,
   var c={};for(var n=1;n<=h[2];n++)c[n]=FAKE_OPTS[(n*5+i*3)%FAKE_OPTS.length];
   return {id:'m'+i,name:'Casa '+h[0],size:h[1],circuits:c,logo:''};
 });
+var NETS=[{n:'normal',ms:900},{n:'lenta',ms:4200},{n:'rápida',ms:90}],NET=0;
 function fake(q){
   var a=q.action,out={ok:true};
   if(a==='getAll')out.data=FAKE_LABELS;
@@ -841,12 +830,14 @@ function fake(q){
   else if(a==='saveCondos')out.data=q.condos;
   else if(a==='saveLogo')out.logo=q.logo;
   else if(a==='checkAdmin')out.admin=true;
-  return new Promise(function(ok){setTimeout(function(){ok(out);},a==='getAll'?900:260);});
+  return new Promise(function(ok){setTimeout(function(){ok(out);},NETS[NET].ms*(a==='getAll'?1:a==='getCircuits'?.6:.3));});
 }
-function noPrint(){
-  var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent='En esta copia no se imprime';
+function toast(m){
+  document.querySelectorAll('.toast').forEach(function(e){e.remove();});
+  var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;
   document.body.appendChild(t);setTimeout(function(){t.remove();},2400);
 }
+function noPrint(){toast('En esta copia no se descarga nada');}
 
 function apiGet(params){
   return fake(params);
@@ -870,19 +861,24 @@ function cloudLoad(){
   circuitsLoaded=false;
   dot('busy');
   loadPending();
-  var condosReady=loadCondos();
+  loadGot=0;loadAll=3;
+  var condosReady=loadStep(loadCondos());
   Promise.all([
-    apiGet({action:'getAll'}),
-    apiGet({action:'getCircuits'})
+    loadStep(apiGet({action:'getAll'})),
+    loadStep(apiGet({action:'getCircuits'}))
   ]).then(function(res){
-    if(res[0].ok){reconcilePending(res[0].data||[]);labels=withPending(res[0].data||[]);updateDupWarn();}
+    if(res[0].ok){reconcilePending(res[0].data||[]);labels=withPending(res[0].data||[]);labelsKnown=true;bodegaFailed=false;updateDupWarn();}
     if(res[1].ok){opts=res[1].data||DEFAULT_OPTS;circuitsLoaded=true;lsSet('circuits:'+SCRIPT_URL,JSON.stringify(opts));}
     dot('ok');
     flushPending();
   }).catch(function(){
     dot('err');
     try{if(!opts.length)opts=JSON.parse(lsGet('circuits:'+SCRIPT_URL)||'[]')||[];}catch(e){}
-  }).then(function(){return condosReady;}).then(hideSplash);
+  }).then(function(){
+    if(!labelsKnown)bodegaFailed=true;
+    if(view==='bodega'){renderBodega();showBodegaLoading(false);}
+    return condosReady;
+  }).then(hideSplash);
 }
 
 /* ── Cloud save (debounced) ─────────────────────────────────── */
@@ -978,13 +974,30 @@ function cloudSaveCircuits(){
    always be corrected from here. */
 var pinRun=0,adminKey='';
 function pinMsg(m){document.getElementById('pinErr').textContent=m;}
+/* A card of the settings grows where it is and the rest makes room. */
+function growCard(id,field){
+  var c=document.getElementById(id),on=!c.classList.contains('open');
+  document.getElementById('page').querySelectorAll('.scard.open').forEach(function(o){o.classList.remove('open');o.querySelector('.srow').setAttribute('aria-expanded',false);});
+  if(document.activeElement)document.activeElement.blur();
+  ccWatch(700);
+  if(!on)return false;
+  c.classList.add('open');c.querySelector('.srow').setAttribute('aria-expanded',true);
+  c.offsetWidth;document.getElementById(field).focus({preventScroll:true});
+  setTimeout(function(){c.scrollIntoView({block:'nearest',behavior:navCalm()?'auto':'smooth'});},300);
+  return true;
+}
+function sendFeedback(){
+  var t=document.getElementById('feedText');
+  if(!t.value.trim()){t.focus();return;}
+  t.value='';growCard('feedCard');
+  toast('¡Gracias! En esta copia no se envía nada');
+}
 function askSetup(){
   pinRun++;
   var b=document.getElementById('pinBtn');b.disabled=false;b.textContent='Entrar';
   document.getElementById('pinKey').value='';
   pinMsg('');
-  openMod('pinMod');
-  document.getElementById('pinKey').focus();
+  growCard('adminCard','pinKey');
 }
 function checkKeyAt(url,key){
   return Promise.race([
@@ -1010,20 +1023,17 @@ function confirmSetup(){
     return r.error==='bad_key'?'Clave incorrecta':r.error==='locked'?'Demasiados intentos. Esperá 15 minutos.':'La base de datos no tiene la clave configurada';
   },function(){return 'Sin conexión. Intentá de nuevo.';}).then(function(msg){
     /* closed or reopened meanwhile */
-    if(run!==pinRun||document.getElementById('pinMod').classList.contains('hidden'))return;
+    if(run!==pinRun||!document.getElementById('adminCard').classList.contains('open')||view!=='ajustes')return;
     btn.disabled=false;btn.textContent='Entrar';
     document.getElementById('pinKey').value='';
     if(msg){pinMsg(msg);return;}
-    adminKey=key; /* only in memory, until the settings close */
-    closeMod('pinMod');
-    openSetup();
+    openSetup(key);
   });
 }
 document.getElementById('pinKey').addEventListener('keydown',function(e){if(e.key==='Enter')confirmSetup();});
 
 /* ── Setup ──────────────────────────────────────────────────── */
-function openSetup(){
-  closeMod('bodegaMod',0);
+function openSetup(key){
   document.getElementById('scriptUrl').value=SCRIPT_URL||DEFAULT_URL;
   document.getElementById('newCondoName').value='';
   document.getElementById('newCondoCode').value='';
@@ -1031,7 +1041,12 @@ function openSetup(){
   logoMsg('');
   document.getElementById('urlErr').textContent='';
   renderCondoList();
-  openMod('setupMod');
+  var step={kind:'admin',under:here()};
+  unfold(document.getElementById('adminCard'),function(){
+    growCard('adminCard'); /* closed again for when they come back */
+    trail=[step];setView('admin');
+    adminKey=key; /* only in memory, until they leave */
+  },adminTexts);
 }
 function condoMsg(m){document.getElementById('condoErr').textContent=m;}
 function condoUse(code){
@@ -1149,14 +1164,14 @@ function saveSetup(){
   }
   SCRIPT_URL=url;
   lsSet('gsUrl',SCRIPT_URL);
-  closeMod('setupMod');
+  goBack();
   cloudLoad();
 }
 function resetSetup(){
   if(!confirm('¿Volver a la hoja del equipo?'))return;
   SCRIPT_URL=DEFAULT_URL;
   lsSet('gsUrl',SCRIPT_URL);
-  closeMod('setupMod');
+  goBack();
   cloudLoad();
 }
 
@@ -1164,7 +1179,7 @@ function resetSetup(){
 function init(){
   SCRIPT_URL=lsGet('gsUrl')||DEFAULT_URL;
   setLogo(lsGet('logo:'+SCRIPT_URL));
-  openForm(false);
+  openForm(false);showInstall();showBodegaLoading(true);showBar();
   var hb=document.getElementById('fBlock'),hn=document.getElementById('fNum');
   hb.addEventListener('input',onBlockInput);
   hn.addEventListener('input',onNumInput);
@@ -1232,7 +1247,7 @@ function showDup(id,name){
   box.classList.toggle('hidden',!l);
   if(!l)return;
   box.querySelector('span').textContent='Ya hay otra '+name+' guardada: '+l.size+' espacios, '+filledCount(l.circuits)+' circuitos llenos.';
-  box.querySelector('button').onclick=function(){loadLabel(l.id);};
+  box.querySelector('button').onclick=function(){openLabel(l.id,box,'dup');};
 }
 function updateDupWarn(){
   showDup('dupWarn',houseBlock?houseLabel(houseCondo,houseBlock,houseNum):'');
@@ -1257,12 +1272,14 @@ var SIZES=[24,32,48];
 var draft={c:'',b:'',n:'',size:null},formEdit=false;
 function pad2(n){return ('0'+n).slice(-2);}
 function houseOk(){return !!draft.b&&+draft.n>0;}
-function openForm(edit){
+/* A new label half done waits here while they look at something else. */
+var newDraft=null;
+function openForm(edit,keep){
   formEdit=edit;
-  draft=edit?{c:houseCondo,b:houseBlock,n:houseNum,size:sz}:{c:'',b:'',n:'',size:null};
+  draft=edit?{c:houseCondo,b:houseBlock,n:houseNum,size:sz}:keep||{c:'',b:'',n:'',size:null};
+  if(!edit)newDraft=draft;
   document.getElementById('fTitle').textContent=edit?'Cambiar datos':'Nueva etiqueta';
   document.getElementById('fBtns').classList.toggle('hidden',!edit);
-  document.getElementById('fClose').classList.toggle('hidden',edit);
   document.getElementById('formView').classList.toggle('fresh',!edit);
   document.getElementById('fBlock').value=draft.b;
   document.getElementById('fNum').value=draft.n;
@@ -1300,7 +1317,7 @@ function stepForm(){
   document.getElementById('fDash').classList.toggle('hidden',!/\d/.test(draft.b));
   updateDupWarn();
   formMsg('');
-  ccStirred();
+  ccStirred();ccWatch(450);
 }
 function pickCondo(c){
   draft.c=c;
@@ -1352,6 +1369,7 @@ function finishForm(){
     if(changed)markDirtyAndSave();
   }else{
     takeDraft();
+    newDraft=null;trail=[{kind:'new'}];
     gridRevealed=true;
     buildGrid(sz);
   }
@@ -1373,33 +1391,183 @@ function cancelForm(){
 }
 
 /* ── From the form to the label and back ────────────────────── */
-var view='home',viewRun=0,FLY=560;
+var view='bodega',viewRun=0,FLY=400,TABS=['bodega','form','circ','ajustes'],tabY={};
 function setView(v){
   viewRun++;
   if(v==='form'&&view==='label'&&ccState==='in'&&!ccSheet){ccBack=ccStep+(ccStep===2);ccBackSaid=false;} /* goes on when they come back */
   var other=view!==v;
   view=v;
-  if(v!=='home'&&other)ccBye();
+  if(v!=='admin')adminKey='';
+  if(other)ccBye();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   document.querySelectorAll('.ghost').forEach(function(g){g.remove();});
   document.querySelectorAll('.flown').forEach(function(e){e.classList.remove('flown');});
-  ['homeView','formView','labelView'].forEach(function(id){
-    var el=document.getElementById(id);
-    el.classList.remove('leaving','arriving');
-    el.classList.toggle('hidden',id!==v+'View');
+  ['bodega','form','label','circ','ajustes','admin'].forEach(function(id){
+    var el=document.getElementById(id+'View');
+    el.classList.remove('leaving','arriving','from-left','from-right');
+    el.classList.toggle('hidden',id!==v);
   });
   document.getElementById('gridWrap').classList.remove('hidden');
-  document.getElementById('fabPrint').classList.toggle('hidden',!gridRevealed);
+  showBar();ccWatch(250);
 }
-function showHome(){
-  ccGreet();
-  var h=document.getElementById('homeView');
-  h.classList.remove('in');void h.offsetWidth;h.classList.add('in');
+/* The bar is one thing: the four places, or the way back and what can be done here. */
+function showBar(){
+  var deep=view==='label'||view==='admin'||view==='form'&&formEdit,t=trail[trail.length-1],l=t&&t.under&&t.under.id&&labels.find(function(x){return x.id===t.under.id;}),i=TABS.indexOf(view);
+  document.getElementById('ccBar').classList.toggle('deep',deep);
+  document.getElementById('tabs').inert=deep;document.getElementById('keys').inert=!deep;
+  document.getElementById('printKeys').classList.toggle('hidden',view!=='label');
+  if(deep)document.querySelector('#backKey span').textContent=view==='form'?'Etiqueta':view==='admin'?'Ajustes':l?l.name:t&&t.kind==='row'?'Bodega':'Etiquetas';
+  if(deep)return;
+  document.getElementById('tabs').style.setProperty('--i',i);
+  document.querySelectorAll('#tabs .tab').forEach(function(b,n){if(n===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
 }
-function goHome(){
-  if(view==='home')return;
+/* The label that was open is put away. */
+function dropLabel(){
+  curId=null;sz=null;
+  labelDirty=false;clearTimeout(labelSaveTimer);
+  setHouse('');
+  gridRevealed=false;
+}
+/* Puts one of the four places on the screen, where it was left. */
+function showRoot(v,y){
+  dropLabel();trail=[];ccBack=null;
+  if(v==='form')openForm(false,newDraft);
+  setView(v);
+  if(v==='bodega')showBodega();
+  if(v==='circ')showCircuits();
+  if(v==='ajustes'){document.querySelector('[data-tab=ajustes]').classList.remove('hint');showInstall();}
+  window.scrollTo(0,y||0);
+}
+/* The four are side by side: going from one to another nothing opens, the screen just moves over. */
+function tab(v){
+  if(navEnd)navEnd();
+  if(view===v){window.scrollTo({top:0,behavior:navCalm()?'auto':'smooth'});return;}
   saveIfDirty();
-  clearAll('home');
+  var to=TABS.indexOf(v)>TABS.indexOf(view)?'from-right':'from-left';
+  tabY[view]=scrollY;
+  showRoot(v,tabY[v]);
+  document.getElementById(v+'View').classList.add(to);
+}
+/* ── From root to branch and back ───────────────────────────── */
+/* What is opened grows out of what was touched, over the place it was in, until it is the
+   whole screen; going back it folds into the same thing by the same way. "trail" keeps
+   how each page was reached: what it came out of, and what was under it. */
+var trail=[],labelsKnown=false,NAV=380,NAV_EASE='cubic-bezier(.32,.72,0,1)',navEnd=null;
+function here(){return {view:view,id:view==='label'?curId:null,y:scrollY};}
+/* The page as it is, still. */
+function shot(){
+  var page=document.getElementById('page'),d=document.createElement('div'),c=page.cloneNode(true),a=page.querySelectorAll('input,textarea'),b=c.querySelectorAll('input,textarea');
+  a.forEach(function(e,i){b[i].value=e.value;});
+  c.classList.remove('lifted');c.style.marginTop=-scrollY+'px';
+  d.className='shot';d.setAttribute('aria-hidden','true');d.inert=true;d.appendChild(c);
+  page.after(d);
+  return d;
+}
+/* Text that is in both places travels from one to the other. */
+function navText(a,b){
+  if(!a||!b)return null;
+  var p=a.getBoundingClientRect(),q=b.getBoundingClientRect(),s=getComputedStyle(a),t=getComputedStyle(b),g=document.createElement('div'),k=parseFloat(s.fontSize)/parseFloat(t.fontSize);
+  if(!p.width||!q.width)return null;
+  g.className='navghost';g.textContent=b.textContent;
+  g.style.cssText='font-size:'+t.fontSize+';font-weight:'+t.fontWeight+';letter-spacing:'+t.letterSpacing;
+  document.body.appendChild(g);
+  function at(x,z){return 'translate('+x.left+'px,'+(x.top+x.height/2)+'px) translate(0,-50%) scale('+z+')';}
+  g.animate([{transform:at(p,k),color:s.color},{transform:at(q,1),color:t.color}],{duration:NAV,easing:NAV_EASE,fill:'both'});
+  a.classList.add('flown');b.classList.add('flown');
+  return function(){g.remove();a.classList.remove('flown');b.classList.remove('flown');};
+}
+/* The window that is the page: from the shape of "el" to the whole screen, or the other way round. */
+function navGrow(top,q,round,out,color,done){
+  var h=top.offsetHeight,w=top.offsetWidth,full='inset(0px 0px '+Math.max(0,h-innerHeight)+'px 0px round 0px)',bg=getComputedStyle(top).backgroundColor;
+  var small='inset('+q.top+'px '+(w-q.right)+'px '+(h-q.bottom)+'px '+q.left+'px round '+round+'px)',ended=false,anims=[];
+  function run(e,f){if(e)anims.push(e.animate(out?f:f.reverse(),{duration:NAV,easing:NAV_EASE,fill:'both'}));}
+  run(top,[{clipPath:small,backgroundColor:color},{clipPath:full,backgroundColor:bg}]);
+  anims.push(top.animate(out?[{opacity:0},{opacity:1,offset:.12},{opacity:1}]:[{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:NAV,fill:'both'}));
+  anims.push(top.querySelector('.app,.wel-in').animate(out?[{opacity:0},{opacity:0,offset:.15},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:0,offset:.35},{opacity:0}],{duration:NAV,fill:'both'}));
+  navEnd=function(){
+    if(ended)return;
+    ended=true;navEnd=null;
+    anims.forEach(function(a){a.cancel();});
+    done();ccWatch();
+  };
+  var mine=navEnd;setTimeout(function(){mine();},NAV);
+}
+/* While a page opens or folds its bar is already the one it will have. */
+function cutBar(change){
+  var bar=document.getElementById('ccBar');
+  bar.classList.add('cut');change();bar.offsetWidth;
+  requestAnimationFrame(function(){bar.classList.remove('cut');});
+}
+function navCalm(){return !document.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches;}
+/* Opens what "change" puts on the page, out of "el". "texts" pairs what is in both. */
+function unfold(el,change,texts,done){
+  if(navEnd)navEnd();
+  if(navCalm()||!el){change();scrollTo(0,0);if(done)done();return;}
+  var page=document.getElementById('page'),q=el.getBoundingClientRect(),st=getComputedStyle(el),under=shot(),gone=[];
+  q={left:q.left,top:q.top,right:q.right,bottom:q.bottom};
+  var color=st.backgroundColor==='rgba(0, 0, 0, 0)'?getComputedStyle(document.querySelector('.mbox')).backgroundColor:st.backgroundColor,from=texts?texts(under,true):[];
+  cutBar(change);scrollTo(0,0);
+  page.classList.add('lifted');ccWatch();
+  var to=texts?texts(page,false):[];
+  from.forEach(function(a,i){gone.push(navText(a,to[i]));});
+  navGrow(page,q,Math.max(14,parseFloat(st.borderRadius)||0),true,color,function(){
+    page.classList.remove('lifted');under.remove();
+    gone.forEach(function(f){if(f)f();});
+    if(done)done();
+  });
+}
+/* The same way back: the page as it is folds into what "find" gives, once "change" has put back what was under it. */
+function fold(change,find,texts){
+  if(navEnd)navEnd();
+  if(navCalm()){change();return;}
+  var top=shot(),gone=[],el,st,q,from=texts?texts(top,false):[];
+  top.classList.add('lifted');
+  cutBar(change);
+  el=find();
+  if(!el){top.remove();return;}
+  st=getComputedStyle(el);q=el.getBoundingClientRect();
+  var to=texts?texts(document,true):[];
+  from.forEach(function(a,i){gone.push(navText(a,to[i]));});
+  ccWatch();
+  navGrow(top,q,Math.max(14,parseFloat(st.borderRadius)||0),false,st.backgroundColor==='rgba(0, 0, 0, 0)'?getComputedStyle(document.querySelector('.mbox')).backgroundColor:st.backgroundColor,function(){
+    top.remove();
+    gone.forEach(function(f){if(f)f();});
+  });
+}
+function bodegaRow(id){return document.querySelector('#bodegaList .bitem[data-id="'+id+'"]');}
+function houseTexts(id){
+  return function(root,row){
+    if(!row)return [root.querySelector('.head-title'),root.querySelector('.head-sub')];
+    var e=root.querySelector('.bitem[data-id="'+id+'"]');
+    return e?[e.querySelector('.bname'),e.querySelector('.bmeta')]:[];
+  };
+}
+function adminTexts(root,row){return [root.querySelector(row?'#adminCard b':'#adminView .tab-title')];}
+/* What was under the page that goes away. */
+function putBack(u){
+  var l=u.id&&labels.find(function(x){return x.id===u.id;}),steps=trail;
+  if(l){loadData(l);window.scrollTo(0,u.y);}
+  else{showRoot(u.view,u.y);trail=steps;showBar();}
+}
+function goBack(){
+  if(view==='form'&&formEdit){cancelForm();return;}
+  if(view!=='label'&&view!=='admin')return;
+  saveIfDirty();
+  var t=trail.pop()||{kind:'row',under:{view:'bodega',y:0}},id=curId;
+  if(t.kind==='new'){fold(function(){showRoot('form');},function(){return document.querySelector('.fcard');});return;}
+  if(t.kind==='admin'){fold(function(){putBack(t.under);},function(){return document.getElementById('adminCard');},adminTexts);return;}
+  if(t.kind==='dup'){
+    fold(function(){putBack(t.under);},function(){
+      var e=document.getElementById(view==='form'?'fDup':'dupWarn');
+      return e.classList.contains('hidden')?document.querySelector(view==='form'?'.fcard':'.head-edit'):e;
+    });
+    return;
+  }
+  fold(function(){
+    putBack(t.under);
+    var row=bodegaRow(id),q=row&&row.getBoundingClientRect();
+    if(q&&(q.top<0||q.bottom>document.getElementById('ccBar').getBoundingClientRect().top))row.scrollIntoView({block:'center'});
+  },function(){return bodegaRow(id)||document.getElementById('bodegaList');},houseTexts(id));
 }
 /* The answers travel between the middle of the screen and the heading. */
 function morph(v){
@@ -1441,7 +1609,6 @@ function buildGrid(n){
   L.innerHTML='';R.innerHTML='';
   for(var i=1;i<=n;i++){
     var even=i%2===0,row=document.createElement('div');row.className='circuit-row'+(even?' rev':'');
-    row.style.animationDelay=(Math.floor((i-1)/2)*35)+'ms';
     var num=document.createElement('div');num.className='cnum';num.textContent=i;
     var sel=document.createElement('button');sel.type='button';sel.id='c'+i;
     fillSel(sel,'');
@@ -1537,7 +1704,6 @@ function pickCircuit(v){
 function showTheme(){
   var dark=document.documentElement.classList.contains('dark');
   document.getElementById('themeBtn').setAttribute('aria-checked',dark);
-  document.getElementById('themeTag').textContent=dark?'Modo oscuro':'Modo claro';
   document.querySelector('meta[name="theme-color"]').content=dark?'#12150a':document.getElementById('splash')?'#add010':'#f5f6f1';
 }
 function toggleTheme(){
@@ -1570,62 +1736,57 @@ function scribble(lines,tool,WRITE,LIFT){
     if(pos)tool.setAttribute('transform','translate('+pos[0].toFixed(1)+' '+pos[1].toFixed(1)+')');
   };
 }
-(function(){
-  var LIFT=130,HOLD=600,WRITE=2100,t0=null;
-  var draw=scribble([].slice.call(document.querySelectorAll('#splash .sp-ink')),document.getElementById('spPencil'),WRITE,LIFT);
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){draw(WRITE+LIFT*2);return;}
-  draw(0);
-  (function frame(now){
-    if(!splashOn)return;
-    if(now){if(t0===null)t0=now;draw((now-t0)%(WRITE+LIFT*2+HOLD));}
+/* The writing is the load: each answer that arrives lets the pencil go further, and it
+   creeps while it waits. With everything here it runs to the end of the line and the
+   screen opens; nothing is held back for the drawing. */
+var SPLASH=document.getElementById('splash').cloneNode(true),loadGot=0,loadAll=1,loadReady=false;
+function loadStep(p){return p.then(function(v){loadGot++;return v;},function(e){loadGot++;throw e;});}
+function runSplash(){
+  var LIFT=130,WRITE=2100,total=WRITE+LIFT*2,shown=0,since=0,got=-1,last=performance.now(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var el=document.getElementById('splash'),draw=scribble([].slice.call(el.querySelectorAll('.sp-ink')),document.getElementById('spPencil'),WRITE,LIFT);
+  splashStart=Date.now();splashOn=true;loadReady=false;
+  if(calm)draw(total);else draw(0);
+  (function frame(){
+    if(!el.isConnected)return;
+    var now=performance.now(),dt=Math.min(60,now-last);last=now;
+    if(got!==loadGot){got=loadGot;since=now;}
+    if(loadReady)shown=Math.min(1,shown+dt/260);
+    else{
+      var goal=(got+.75*(1-Math.exp(-(now-since)/1400)))/loadAll;
+      shown+=(Math.min(.96,goal)-shown)*(1-Math.exp(-dt/160));
+    }
+    if(!calm)draw(total*shown);
+    if(loadReady&&(shown===1||calm||now-(runSplash.t0||now)>300)){
+      el.classList.add('out');
+      arrive();
+      setTimeout(function(){splashOn=false;el.remove();showTheme();},210);
+      return;
+    }
     requestAnimationFrame(frame);
   })();
-})();
-/* Leaves when the data arrives or fails. It stays 1.4 s at least so it does not flash, and 8 s at most. */
+}
+runSplash();
+/* The data arrived or failed. */
 function hideSplash(){
-  var el=document.getElementById('splash');
-  if(!el||el.classList.contains('out'))return;
-  setTimeout(function(){
-    el.classList.add('out');
-    if(view==='home')showHome();
-    setTimeout(function(){splashOn=false;el.remove();showTheme();},380);
-  },Math.max(0,1400-(Date.now()-splashStart)));
+  if(loadReady)return;
+  loadReady=true;runSplash.t0=performance.now();
 }
 setTimeout(hideSplash,8000);
+/* Only in this copy: touching the state of the connection changes how fast the sample data comes, and opens the app again. */
+document.querySelector('.topbar-right').addEventListener('click',function(){
+  if(document.getElementById('splash'))return;
+  NET=(NET+1)%NETS.length;toast('Conexión de muestra: '+NETS[NET].n);
+  var next=SPLASH.cloneNode(true);document.body.insertBefore(next,document.body.firstChild);
+  labelsKnown=bodegaFailed=false;showRoot('bodega');ccClear();
+  runSplash();cloudLoad();
+});
 
-/* ── Floating menu ──────────────────────────────────────────── */
-var fabTimer=null,printTimer=null;
-function setFab(on){
-  document.getElementById('fab').classList.toggle('open',on);
-  document.getElementById('fabBack').classList.toggle('open',on);
-  var b=document.getElementById('fabMain');
-  b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Cerrar menú':'Abrir menú');
-  /* PDF / Imagen stay in place until the menu has finished folding */
-  clearTimeout(fabTimer);
-  if(on)setPrintOpts(false);else fabTimer=setTimeout(function(){setPrintOpts(false);},330);
-}
-function closeFab(){setFab(false);}
-function toggleFab(){
-  ccBye();
-  setFab(!document.getElementById('fab').classList.contains('open'));}
-function setPrintOpts(on){
-  clearTimeout(printTimer);
-  document.getElementById('fabPrint').classList.remove('off');
-  document.getElementById('fabPrint').classList.toggle('on',on);
-  document.getElementById('fabPrintBtn').setAttribute('aria-expanded',on);
-}
-function togglePrintOpts(){
-  var c=document.getElementById('fabPrint').classList;
-  if(!c.contains('on')||c.contains('off')){setPrintOpts(true);return;}
-  c.add('off');
-  printTimer=setTimeout(function(){setPrintOpts(false);},210);
-}
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
   var open=document.querySelectorAll('.overlay:not(.hidden):not(.closing)');
   if(open.length)closeMod(open[open.length-1].id);
-  else if(document.getElementById('fab').classList.contains('open'))closeFab();
-  else cancelForm();
+  else if(!document.getElementById('welcome').classList.contains('hidden'))closeWelcome();
+  else goBack();
 });
 
 /* ── Modals ─────────────────────────────────────────────────── */
@@ -1640,19 +1801,14 @@ function openMod(id){
    window itself should move: how far down it already is. */
 function closeMod(id,from){
   var el=document.getElementById(id);
-  if(id==='setupMod')adminKey='';
   if(el.classList.contains('hidden')||el.classList.contains('closing'))return;
-  if(id===ccSheet&&ccState){ccEl('ccCall').classList.remove('cc-high');ccPlace();ccBye();}
+  if(id===ccSheet&&ccState)ccBye();
   if(!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){el.classList.add('hidden');return;}
   var box=el.querySelector('.mbox'),sheet=el.classList.contains('sheet'),anims=[],timers=[],tidy=null,total=sheet?340:220;
   var tools={
     move:function(node,frames,opt){opt.fill='both';var a=node.animate(frames,opt);anims.push(a);return a;},
     later:function(ms,fn){timers.push(setTimeout(fn,ms));}
   };
-  if(from===undefined){
-    var out=id==='bodegaMod'?leaveBox(el,tools):id==='circuitMod'?leaveBolt(el,tools):null;
-    if(out){total=out.total;tidy=out.tidy;}
-  }
   el.classList.add('closing');
   if(sheet)tools.move(box,[{transform:'translateY('+(from>0?from:0)+'px)'},{transform:'translateY(100%)'}],{duration:340,delay:total-340,easing:'cubic-bezier(.8,0,.8,.2)'});
   /* a window from below goes down solid: only the shade behind it fades */
@@ -1666,11 +1822,6 @@ function closeMod(id,from){
   };
   timers.push(setTimeout(function(){if(el._closed)el._closed();},total));
 }
-/* Where things go back to: the start screen or the menu button. */
-function menuIcon(){return document.querySelector('#fabMain .ic-menu');}
-function catchIcon(){
-  document.getElementById('fabMain').animate([{transform:'none'},{transform:'scale(1.12)'},{transform:'none'}],{duration:260,easing:'ease-out'});
-}
 /* Windows close by tapping outside, and the ones from below also by pulling them down. */
 document.querySelectorAll('.overlay').forEach(function(o){
   o.addEventListener('click',function(e){if(e.target===o)closeMod(o.id);});
@@ -1678,9 +1829,7 @@ document.querySelectorAll('.overlay').forEach(function(o){
   var box=o.querySelector('.mbox'),y0=null,dy=0;
   function end(){
     if(y0===null)return;
-    y0=null;box.style.transform=ccEl('circui').style.transform='';
-    if(ccSheet&&ccState&&dy>90){ccVh+=dy;ccFree(ccFreed);ccGo(ccAt.x,ccAt.y+dy);}
-    if(ccEl('ccCall').style.transform){if(dy>90)ccY+=dy;ccEl('ccCall').style.transform='';ccPut();}
+    y0=null;box.style.transform='';
     if(dy>90)closeMod(o.id,dy);
   }
   [o.querySelector('.grab'),o.querySelector('.sheet-top')].forEach(function(h){
@@ -1689,8 +1838,6 @@ document.querySelectorAll('.overlay').forEach(function(o){
       if(y0===null)return;
       dy=Math.max(0,e.touches[0].clientY-y0);
       box.style.transform=dy?'translateY('+dy+'px)':'';
-      if(ccSheet&&ccState)ccEl('circui').style.transform=box.style.transform; /* he and his button go along with the window */
-      if(!ccPos&&ccEl('ccCall').classList.contains('cc-high'))ccEl('ccCall').style.transform=box.style.transform;
       if(e.cancelable)e.preventDefault();
     },{passive:false});
     h.addEventListener('touchend',end);
@@ -1718,32 +1865,21 @@ function loadData(d){
   setView('label');
   window.scrollTo(0,0);
 }
-function clearAll(v){
-  curId=null;sz=null;
-  labelDirty=false;clearTimeout(labelSaveTimer);
-  setHouse('');
-  gridRevealed=false;
-  openForm(false);
-  ccBack=null;ccTurns={};ccTurn=0;ccSeen='';ccBye();
-  setView(v);
-  if(v==='home')showHome();
-  window.scrollTo(0,0);
-}
 /* ── Circui ─────────────────────────────────────────────────── */
 /* He looks in over the lower edge of the screen, as over a window sill. If
    nobody answers he leaves; if he is touched he climbs in and shows the buttons.
    He comes back to wave, without a word, until something is chosen. */
 var CC_REST=9000,ccRest=CC_REST,ccQuiet=0,ccTalk=null,ccBags={},ccStill=0;
-var CC_WAIT=5000,ccTurn=0,ccMute=!!lsGet('circuiOff'),ccReachRun=0,ccVt=0,ccVh=0,ccCard=null,ccLow=false,ccWas='',ccSeen='',ccDrag=null,ccWide=0,ccCalled=false,ccSheet='',ccLabelQuiet=0,ccArm=null,ccArmRun=0,ccTurns={},ccBack=null,ccBackSaid=false,ccFollowT=null,ccRun=0,ccState='',ccAt={x:0,y:0},ccH=0,ccW=0,ccStep=0,ccLeft=false;
+var CC_WAIT=5000,ccTurn=0,ccMute=!!lsGet('circuiOff'),ccReachRun=0,ccVt=0,ccVh=0,ccCard=null,ccLow=false,ccWas='',ccSeen='',ccDrag=null,ccWide=0,ccCalled=false,ccSheet='',ccLabelQuiet=0,ccArm=null,ccArmRun=0,ccTurns={ajustes:1},ccBack=null,ccBackSaid=false,ccFollowT=null,ccRun=0,ccState='',ccAt={x:0,y:0},ccH=0,ccW=0,ccStep=0,ccLeft=false;
 /* In the form he says one thing the first time, another the second, and then only waves. */
 function ccLines(scene){
   if(!scene)return [ /* changing the data of a label */
     [['¿Algo que corregir?',1],['Cambiá el dato y tocá Listo',0]],
     [['Tranquilo',1],['Los circuitos no se borran',0]]];
   if(scene==='circ')return [[['¿Cómo se ordenan?',1],['Tocame y te explico los grupos',0]]];
+  if(scene==='ajustes')return [];
   if(scene==='pick')return [[['¿Cuál circuito es?',1],['Tocame y te explico los iconos',0]]];
-  if(scene==='bodega')return [[['¿Buscás una casa?',1],['Tocame y te explico la bodega',0]]];
-  if(scene==='home')return [[['¡Hola! Soy Circui',1],['¿Ocupás ayuda?',0]]];
+  if(scene==='bodega')return [[['¡Hola! Soy Circui',1],['¿Ocupás ayuda?',0]]];
   if(scene==='label')return [[['¿Ocupás ayuda?',1],['Tocame y te explico la etiqueta',0]]];
   if(scene==='condo')return [
     [['¿En cuál está la casa?',1],['Tocá el condominio para seguir',0]],
@@ -1766,28 +1902,31 @@ function ccLines(scene){
     [['¿Cuántos espacios?',1],['Contá los del tablero y tocá la cantidad',0]],
     [['¡Último paso!',1],['Tocá la cantidad y se abre la etiqueta',0]]];
 }
-var CC_TOUR={home:[
-  {q:'.hcards .hcard:first-child',at:'left',t:'Nueva etiqueta',m:'Tocá aquí para hacer la etiqueta de una casa'},
-  {q:'.hcards .hcard:last-child',at:'right',t:'Bodega',m:'Aquí están todas las casas guardadas'},
-  {q:'#fabMain',at:'side',t:'Menú',m:'Circuitos, modo oscuro y más'}
+var CC_TOUR={bodega:[
+  {q:'#bodegaSearch',at:'left',t:'Buscar',m:'Escribí la casa, por ejemplo L04'},
+  {q:'#bodegaCondos',at:'left',t:'Condominios',m:'Tocá uno para ver solo esas casas'},
+  {q:'.bopen',at:'left',t:'Las casas',m:'Tocá una para abrir su etiqueta'},
+  {q:'.bitem>.icon-btn',at:'right',t:'Eliminar',m:'En los tres puntos, con la clave'},
+  {q:'[data-tab=form]',at:'stand',t:'Etiquetas',m:'Aquí hacés la etiqueta de una casa nueva'}
 ],label:[
   {q:'.circuit-col:not([inert]) .circuit-row',at:'left',t:'Circuitos',m:'Tocá un espacio y elegí qué circuito va ahí'},
   {q:'#segEven',at:'right',t:'Impares y pares',m:'Cambiá de lado aquí o deslizando'},
   {q:'.head-edit',at:'left',t:'Los datos',m:'Tocá el nombre si ocupás corregirlos'},
-  {q:'#fabMain',at:'side',t:'Menú',m:'Aquí la imprimís en PDF o como imagen'}
-],bodega:[
-  {q:'#bodegaSearch',x:.8,y:12,t:'Buscar',m:'Escribí la casa, por ejemplo L04'},
-  {q:'#bodegaCondos',x:.78,y:8,t:'Condominios',m:'Tocá uno para ver solo esas casas'},
-  {q:'.bopen',list:'bodegaList',x:.8,y:.5,t:'Las casas',m:'Tocá una para abrir su etiqueta'},
-  {q:'.bitem>.icon-btn',list:'bodegaList',x:.5,y:4,t:'Eliminar',m:'En los tres puntos, con la clave'},
-  {q:'#bodegaMod .sheet-top .icon-btn',x:.66,y:9,t:'Configuración',m:'Solo para el administrador'}
+  {q:'#printKeys',at:'stand',t:'Imprimir',m:'Aquí la sacás en PDF o como imagen'}
 ],circ:[
-  {q:'#circuitList summary',x:.62,y:14,t:'Clasificación',m:'Cada circuito va en su grupo. Tocá uno para abrirlo'},
-  {q:'[data-kind=luz] summary',x:.62,y:.5,t:'Iluminación',m:'Los que empiezan con Iluminación'},
-  {q:'[data-kind=toma] summary',x:.62,y:.5,t:'Tomacorrientes',m:'Los que empiezan con Toma y no son de 240'},
-  {q:'[data-kind=t240] summary',x:.62,y:.5,t:'Tomas de 240',m:'Los que dicen 240 en el nombre'},
-  {q:'[data-kind=otro] summary',x:.62,y:.5,t:'Equipos y otros',m:'Los demás, como lavadora o microondas'},
-  {q:'#newCInput',x:.8,y:10,t:'Agregar',m:'Escribilo y se acomoda solo en su grupo'}
+  {q:'#circuitList summary',at:'right',t:'Clasificación',m:'Cada circuito va en su grupo. Tocá uno para abrirlo'},
+  {q:'[data-kind=luz] summary',at:'right',t:'Iluminación',m:'Los que empiezan con Iluminación'},
+  {q:'[data-kind=toma] summary',at:'right',t:'Tomacorrientes',m:'Los que empiezan con Toma y no son de 240'},
+  {q:'[data-kind=t240] summary',at:'right',t:'Tomas de 240',m:'Los que dicen 240 en el nombre'},
+  {q:'[data-kind=otro] summary',at:'right',t:'Equipos y otros',m:'Los demás, como lavadora o microondas'},
+  {q:'#newCInput',at:'left',t:'Agregar',m:'Escribilo y se acomoda solo en su grupo'}
+],ajustes:[
+  {q:'#themeCard',at:'right',t:'Modo oscuro',m:'Para cuando hay poca luz'},
+  {q:'#feedCard',at:'right',t:'Sugerencias',m:'Contanos qué mejorarías'},
+  {q:'#adminCard',at:'right',t:'Administrador',m:'Condominios, logo y base de datos, con la clave'}
+],admin:[
+  {q:'#newCondoName',at:'left',t:'Condominios',m:'Los que agregués les aparecen a todos'},
+  {q:'#logoBtn',at:'left',t:'El logo',m:'Sale en todas las etiquetas del equipo'}
 ],pick:[
   {q:'#pickKinds .chip:nth-child(2)',x:.5,y:5,t:'Iluminación',m:'Con el bombillo ves solo las luces'},
   {q:'#pickKinds .chip:nth-child(3)',x:.5,y:5,t:'Tomacorrientes',m:'Con la toma ves los que no son de 240'},
@@ -1796,7 +1935,7 @@ var CC_TOUR={home:[
   {q:'#pickSearch',x:.8,y:12,t:'Buscar',m:'O escribí parte del nombre'},
   {q:'.pitem:not(.clear)',list:'pickList',x:.8,y:.5,t:'La lista',m:'Tocá uno y queda en ese espacio'}
 ]};
-function ccTour(){return ccSheet?CC_TOUR[CC_SHEETS[ccSheet]]:CC_TOUR[view]||CC_TOUR.home;}
+function ccTour(){return ccSheet?CC_TOUR[CC_SHEETS[ccSheet]]:CC_TOUR[view]||CC_TOUR.bodega;}
 /* What he says to pass the time. */
 var CC_JOKES=[
   ['Yo no me canso','Solo me fundo'],
@@ -1822,43 +1961,89 @@ function ccFace(){
 }
 ccFace();
 /* Over the storeroom too, once the list is there. */
-/* Where his circle lives. It starts in the bar, beside the menu; with a window open, on
-   the window's upper edge. Dragged, it stays at the side of the screen where it was let
-   go, at any height, also over the windows. Every move of it is this one spring. */
-var CC_D=46,ccX=0,ccY=0,ccTX=0,ccTY=0,ccVX=0,ccVY=0,ccK=[300,21],ccSpringOn=false,ccPos=null,ccGrab=null;
+/* Where his circle lives: at a side of the screen, over the bar until it is let go
+   somewhere else. That place is remembered and he always goes back to it. What comes in
+   his way moves him itself: a window that rises carries the circle on its upper edge,
+   read from the window on every frame, and sets it down again when it leaves. */
+var CC_D=46,ccX=0,ccY=0,ccTX=0,ccTY=0,ccVX=0,ccVY=0,ccK=[300,21],ccOn=false,ccUntil=0,ccPos=null,ccGrab=null,ccCarried=false,ccOver=false;
 try{ccPos=JSON.parse(lsGet('circuiLugar')||'null');}catch(e){}
+if(!ccPos)ccPos={left:false,y:1};
 function ccPut(){ccEl('ccCall').style.translate=ccX+'px '+ccY+'px';}
-function ccPlace(jump,vx,vy){
-  var bar=ccEl('ccBar').getBoundingClientRect(),fab=ccEl('fabMain').getBoundingClientRect(),c=ccEl('ccCall'),W=document.documentElement.clientWidth;
-  var slot=fab.top+(fab.height-CC_D)/2,b;
-  if(ccPos){
-    ccTX=ccPos.left?10:W-CC_D-10;
-    ccTY=Math.max(8,Math.min(ccPos.y*innerHeight,ccPos.left?slot:bar.top-CC_D-10));
-  }else if(c.classList.contains('cc-high')){
-    b=document.querySelector('#'+(ccStore()||ccSheet)+' .mbox').getBoundingClientRect();
-    ccTX=b.right-18-CC_D;ccTY=Math.max(6,b.top-CC_D-8);
-  }else{ccTX=fab.left-12-CC_D;ccTY=slot;}
-  c.classList.toggle('cc-placed',!!ccPos&&ccTY+CC_D<=bar.top);
-  if(jump||ccCalm()){ccX=ccTX;ccY=ccTY;ccVX=ccVY=0;ccPut();return;}
-  ccK=[300,21];ccVX=vx||0;ccVY=vy||0;ccSpring();
+/* The window from below that is open, coming or going: its edge now. */
+function ccWindow(){
+  var o=document.querySelectorAll('.overlay.sheet:not(.hidden)'),q;
+  if(!o.length)return null;
+  q=o[o.length-1].querySelector('.mbox').getBoundingClientRect();
+  return {top:q.top,left:q.left,right:q.right};
 }
-function ccSpring(){
-  if(ccSpringOn)return;
-  ccSpringOn=true;var last=performance.now();
+/* His own place, with nothing pushing. */
+function ccHome(){
+  ccTX=ccPos.left?10:document.documentElement.clientWidth-CC_D-10;
+  ccTY=Math.max(8,Math.min(ccPos.y*innerHeight,ccEl('ccBar').getBoundingClientRect().top-CC_D-10));
+  if(ccWindow())return;
+  var y=ccTY,in_=Array.prototype.map.call(ccEl(view+'View').querySelectorAll('.mbtn,.fopt,.minput,.fhouse input'),function(e){return getComputedStyle(e).visibility==='hidden'?{}:e.getBoundingClientRect();}).filter(function(q){
+    return q.width&&q.right>ccTX-4&&q.left<ccTX+CC_D+4;}).sort(function(a,b){return b.top-a.top;});
+  in_.forEach(function(q){if(q.bottom>y-4&&q.top<y+CC_D+4)y=q.top-CC_D-8;}); /* never on something to be touched: he moves up until he is clear */
+  if(y>=60)ccTY=y;
+}
+/* The window's edge under the circle: it cannot be lower than this. */
+function ccCarry(w){
+  var was=ccCarried,lim,came=ccCarry.top===undefined||!w?0:ccCarry.top-w.top;
+  ccCarried=false;ccCarry.top=w?w.top:undefined;
+  if(!w||ccOver)ccCarry.jump=false;
+  if(w&&!ccOver&&!ccGrab&&ccX<w.right&&ccX+CC_D>w.left){
+    lim=Math.max(6,w.top-CC_D-8);
+    if(!was&&!ccCalm()&&(ccCarry.jump||lim<ccTY&&ccY-lim>12+Math.max(0,came))){ /* it was already there, it did not push: he goes up by himself */
+      ccCarry.jump=Math.abs(ccY-lim)>1||Math.abs(ccVY)>30;
+      if(ccCarry.jump)return;
+      ccCarried=true;
+    }else if(lim<ccTY&&(was||ccY>=lim)){ccCarried=true;ccY=lim;ccVY=0;}
+  }
+  if(was&&!ccCarried&&!ccGrab&&!ccOver){ccY=ccTY;ccVY=0;if(!ccState)ccLand();} /* set down where it was */
+}
+function ccPlace(jump,vx,vy){
+  ccHome();
+  if(jump||ccCalm()){ccX=ccTX;ccY=ccTY;ccVX=ccVY=0;ccCarry(ccWindow());ccPut();}
+  else{ccVX=vx||0;ccVY=vy||0;}
+  ccK=[300,21];ccWatch();
+}
+/* One loop for all of it; it rests when nothing can move him. */
+function ccWatch(ms){
+  if(ms)ccUntil=Math.max(ccUntil,performance.now()+ms); /* what is on the screen is still moving */
+  if(ccOn)return;
+  ccOn=true;var last=performance.now();
   (function step(now){
-    var left=Math.min(.05,Math.max(0,((now||last)-last)/1000)),h;last=now||last;
+    var left=Math.min(.05,Math.max(0,((now||last)-last)/1000)),h,w=ccWindow(),far;last=now||last;
+    h=!!w||!!document.querySelector('.lifted');
+    ccEl('ccCall').classList.toggle('cc-high',h);
+    if(ccState)ccEl('circui').classList.toggle('cc-top',h);
+    if(!w)ccOver=false;
+    if(!ccGrab)ccHome();
+    if(!ccGrab&&ccCarry.jump&&w)ccTY=Math.max(6,w.top-CC_D-8);
+    if(ccCalm()){ccX=ccTX;ccY=ccTY;}
     while(left>0){h=Math.min(left,.004);left-=h;
-      ccVX+=((ccTX-ccX)*ccK[0]-ccVX*ccK[1])*h;ccVY+=((ccTY-ccY)*ccK[0]-ccVY*ccK[1])*h;ccX+=ccVX*h;ccY+=ccVY*h;}
-    if(!ccGrab&&Math.abs(ccTX-ccX)+Math.abs(ccTY-ccY)<.3&&Math.abs(ccVX)+Math.abs(ccVY)<6){ccX=ccTX;ccY=ccTY;ccPut();ccSpringOn=false;return;}
-    ccPut();requestAnimationFrame(step);
+      ccVX+=((ccTX-ccX)*ccK[0]-ccVX*ccK[1])*h;ccX+=ccVX*h;
+      if(!ccCarried){ccVY+=((ccTY-ccY)*ccK[0]-ccVY*ccK[1])*h;ccY+=ccVY*h;}}
+    ccCarry(w);
+    far=Math.abs(ccTX-ccX)+Math.abs(ccVX)/20+(ccCarried?0:Math.abs(ccTY-ccY)+Math.abs(ccVY)/20);
+    if(!ccGrab&&far<.3){ccX=ccTX;if(!ccCarried)ccY=ccTY;}
+    ccPut();ccRide();
+    if(!ccGrab&&!w&&!ccState&&far<.3&&performance.now()>ccUntil){ccOn=false;return;}
+    requestAnimationFrame(step);
   })();
 }
-function ccShelf(){
-  var c=ccEl('ccCall'),on=!!ccStore();
-  if(ccState||ccGrab||on===c.classList.contains('cc-high'))return;
-  c.classList.toggle('cc-high',on);
-  ccPlace(false,0,ccPos?0:-500); /* a hop */
+/* He, looking over the edge of a card or a window: when it moves, it takes him along. */
+function ccRide(){
+  if(!ccState||ccState==='held'||ccState==='hi'||ccState==='out'&&ccFreed||!ccSheet&&!ccCard)return;
+  var e=document.querySelector(ccSheet?'#'+ccSheet+' .mbox':'.fcard'),d;
+  if(!e||!e.offsetParent&&!ccSheet)return;
+  d=e.getBoundingClientRect().top-ccVt-ccVh;
+  if(Math.abs(d)<.1)return;
+  ccVt+=d;ccEl('circui').style.top=ccVt+'px';ccFree(ccFreed);
 }
+function ccShelf(){ccWatch();}
+var ccScrollT=null;
+window.addEventListener('scroll',function(){clearTimeout(ccScrollT);ccScrollT=setTimeout(function(){ccWatch();},160);},{passive:true});
 /* The finger takes the circle; let go, it flies on to the side it was going to. */
 ccEl('ccCall').addEventListener('pointerdown',function(e){
   if(e.button||ccState==='out'||ccGrab)return;
@@ -1870,13 +2055,13 @@ ccEl('ccCall').addEventListener('pointermove',function(e){
   if(!g||e.pointerId!==g.id)return;
   if(!g.on){
     if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<7)return;
-    g.on=true;this.classList.add('cc-held','cc-placed');
+    g.on=true;this.classList.add('cc-held');
     if(!ccState)ccRun++; /* he does not come out while he is carried */
   }
   g.p.push([e.timeStamp,e.clientX,e.clientY]);
   while(g.p.length>2&&e.timeStamp-g.p[0][0]>90)g.p.shift();
   ccTX=g.ox+e.clientX-g.x;ccTY=g.oy+e.clientY-g.y;ccK=[1100,52];
-  if(ccCalm()){ccX=ccTX;ccY=ccTY;ccPut();}else ccSpring();
+  if(ccCalm()){ccX=ccTX;ccY=ccTY;ccPut();}else ccWatch();
 });
 function ccDrop(e){
   var g=ccGrab;
@@ -1888,8 +2073,9 @@ function ccDrop(e){
   var a=g.p[0],z=g.p[g.p.length-1],dt=(z[0]-a[0])/1000,fresh=dt>0&&e.timeStamp-z[0]<80,vx=fresh?(z[1]-a[1])/dt:0,vy=fresh?(z[2]-a[2])/dt:0;
   function cap(v){return Math.max(-2600,Math.min(2600,v));}
   vx=cap(vx);vy=cap(vy);
-  var left=ccTX+CC_D/2+vx*.16<innerWidth/2,y=ccTY+vy*.12,bar=ccEl('ccBar').getBoundingClientRect().top;
-  ccPos=!left&&y+CC_D/2>bar?null:{left:left,y:Math.max(0,Math.min(1,y/innerHeight))}; /* by the menu it goes back into its place */
+  var left=ccTX+CC_D/2+vx*.16<innerWidth/2,y=ccTY+vy*.12,w=ccWindow();
+  ccOver=!!w&&y+CC_D>w.top; /* put on the window itself: it stays there while the window is open */
+  ccPos={left:left,y:Math.max(0,Math.min(1,y/innerHeight))};
   lsSet('circuiLugar',JSON.stringify(ccPos));
   ccPlace(false,vx,vy);
   if(!ccState)ccLoop(view==='label'?ccQuiet:0);
@@ -1897,11 +2083,11 @@ function ccDrop(e){
 ccEl('ccCall').addEventListener('pointerup',ccDrop);
 ccEl('ccCall').addEventListener('pointercancel',ccDrop);
 function ccLand(){if(!ccCalm())ccEl('ccCall').animate([{transform:'none'},{transform:'scale(1.16,.84)'},{transform:'scale(.95,1.07)'},{transform:'none'}],{duration:320,easing:'ease-out'});}
-if(window.MutationObserver)document.querySelectorAll('.overlay,#bodegaLoading,#circuitMod .mbox').forEach(function(o){new MutationObserver(ccShelf).observe(o,{attributes:true,attributeFilter:['class']});});
+if(window.MutationObserver)document.querySelectorAll('.overlay').forEach(function(o){new MutationObserver(ccShelf).observe(o,{attributes:true,attributeFilter:['class']});});
 /* His button: he comes at once; touched again while he is here, he helps. */
 function ccCall(){
   if(ccSkip)return;
-  if(ccState){if(ccState!=='out')ccOut();return;} /* he is out: it closes him */
+  if(ccState){if(ccState!=='out'&&ccState!=='hi')ccOut();return;} /* he is out: it closes him */
   if(ccMute)ccSetMute(false);
   ccClear();ccWas=ccScene();
   var form=view==='form'&&!ccStore(),talk;
@@ -1912,9 +2098,9 @@ function ccCall(){
   ccAfter(420,function(){ccCalled=true;ccPop(talk);});
 }
 /* Where he is when his head is exactly the face on the button. */
-function ccInside(to){
-  var b={left:to?ccTX:ccX,top:to?ccTY:ccY,width:CC_D,height:CC_D},s=(b.width-4)*.898/(ccW*.781);
-  return {x:b.left+b.width/2-ccW/2+s*ccW*.092,y:b.top+b.height/2-ccVt-ccH/2+s*ccH*.2,s:s};
+function ccInside(){
+  var s=(CC_D-4)*.898/(ccW*.781);
+  return {x:ccX+CC_D/2-ccW/2+s*ccW*.092,y:ccY+CC_D/2-ccVt-ccH/2+s*ccH*.2,s:s};
 }
 function ccPop(talk){
   var form;
@@ -1979,6 +2165,7 @@ function ccLaunch(x,y,behind,done){
   var a=ccInside(),ms=ccCalm()?0:behind?960:860,top=behind?ccVh-ccH-10:Math.min(a.y,y)-ccH*.3;
   ccAt=a;ccFree(true);ccMorph(0);ccLook('hang','up');
   ccGo(a.x,a.y,0,'',null,a.s);
+  ccWatch();
   ccEl('circui').classList.remove('hidden');ccEl('ccCall').classList.add('cc-away');ccEl('ccCall').setAttribute('aria-label','Cerrar a Circui');
   ccGo(x,y,ms,'',[{x:a.x,y:a.y+5,s:a.s*.9,o:.12,e:'ease-out'},{x:a.x+(x-a.x)*.62,y:top-ccH*.1,s:.86,r:x<a.x?-9:7,o:.5},{x:x,y:top,r:x<a.x?4:-3,o:.7,e:'ease-in'}]);
   ccAfter(ms*.15,function(){ccMorph(1,380);});
@@ -1986,21 +2173,38 @@ function ccLaunch(x,y,behind,done){
   if(behind)ccAfter(ms*.7,function(){ccFree(false);});
   ccAfter(ms,done);
 }
-/* The only way out: up and over the edge if he is behind one, then back into the circle. */
+/* The only way out: up and over the edge if he is behind one, then back into the circle,
+   wherever the circle is on that frame. A window that opens meanwhile pushes him up too. */
 function ccIntoButton(ms,then){
-  var m=new DOMMatrix(getComputedStyle(ccEl('ccMan')).transform),x=m.e,y=m.f,back=!ccFreed,b=ccInside(true),up=back?.34:0,mid=[];
+  var man=ccEl('ccMan'),m=new DOMMatrix(getComputedStyle(man).transform),x=m.e,y=m.f,s=Math.hypot(m.a,m.b),back=!ccFreed,own=back?ccSheet:'',up=back?.34:0,run,t0,curl=false,line=false;
   ms=ccCalm()?0:ms||(back?940:760);
-  ccRun++;ccState='out';ccHush();ccFocus();ccFold();ccHands(false,false);
-  ccEl('ccCall').classList.add('cc-home'); /* the x goes first */
-  ccAt={x:x,y:y,s:Math.hypot(m.a,m.b)};
-  ccLeft=false;ccLook('hang',ccMute?'zzz':'right');
-  if(back)mid.push({x:x,y:Math.min(y,ccVh-ccH-10),o:up});
-  mid.push({x:x+(b.x-x)*.5,y:Math.min(y,b.y-ccH*.3,ccVh-ccH-10)-ccH*.22,s:.88,r:b.x>x?8:-8,o:up+(1-up)*.42,e:'ease-in'},{x:b.x,y:b.y-ccH*.34,s:b.s*1.25,o:up+(1-up)*.8,e:'ease-in'});
-  ccGo(b.x,b.y,ms,'',mid,b.s);
-  if(back)ccAfter(ms*up,function(){ccFree(true);});
-  ccAfter(ms*(up+(1-up)*.3),function(){ccMorph(0,ms*(1-up)*.5);});
-  ccAfter(ms*(up+(1-up)*.7),function(){ccLedge(false);});
-  ccAfter(ms,function(){if(then){ccClear();then();}else ccGone();ccLand();});
+  run=++ccRun;ccState='out';ccHush();ccFocus();ccFold();ccHands(false,false);
+  ccEl('ccCall').classList.remove('cc-gone');ccEl('ccCall').classList.add('cc-home'); /* the x goes first */
+  ccGo(x,y,0,'',null,s);
+  ccLeft=false;ccLook('hang',ccMute?'zzz':'right');ccWatch();
+  function ease(e,p){return e==='in'?p*p:e==='out'?p*(2-p):p<.5?2*p*p:1-2*(1-p)*(1-p);}
+  t0=performance.now();
+  (function step(){
+    if(run!==ccRun)return;
+    var p=ms?Math.min(1,(performance.now()-t0)/ms):1,b=ccInside(),k=[{x:x,y:y,s:s,r:0,o:0,e:'out'}],i=0,a,z,q,w=ccWindow(),lim;
+    if(back)k.push({x:x,y:Math.min(y,ccVh-ccH-10),s:s,r:0,o:up});
+    k.push({x:x+(b.x-x)*.5,y:Math.min(y,b.y-ccH*.3,ccVh-ccH-10)-ccH*.22,s:.88,r:b.x>x?8:-8,o:up+(1-up)*.42,e:'in'},{x:b.x,y:b.y-ccH*.34,s:b.s*1.25,r:0,o:up+(1-up)*.8,e:'in'},{x:b.x,y:b.y,s:b.s,r:0,o:1});
+    while(i<k.length-2&&p>=k[i+1].o)i++;
+    a=k[i];z=k[i+1];q=ease(a.e,(p-a.o)/(z.o-a.o));
+    ccAt={x:a.x+(z.x-a.x)*q,y:a.y+(z.y-a.y)*q,s:a.s+(z.s-a.s)*q,r:a.r+(z.r-a.r)*q};
+    if(ccFreed)ccAt.y=Math.max(ccAt.y,4-ccVt-ccH/2*(1-ccAt.s)); /* never out by the top */
+    if(!curl&&p>=up+(1-up)*.3){curl=true;ccMorph(0,ms*(1-up)*.5);}
+    if(!line&&p>=up+(1-up)*.7){line=true;ccLedge(false);}
+    if(w&&!ccOver&&!(own&&!ccFreed)){ /* his feet, or the circle he is becoming, on the window's edge */
+      lim=w.top-ccVt-ccH/2-(ccM*ccH/2*ccAt.s+(1-ccM)*(CC_D/2+8-.2*ccH*ccAt.s));
+      if(ccAt.y>lim){ccAt.y=lim;if(!ccFreed&&w.top<=ccVt+ccVh)ccFree(true);}
+    }
+    if(!ccFreed&&p>=up)ccFree(true);
+    man.style.transform='translate('+ccAt.x+'px,'+ccAt.y+'px) rotate('+ccAt.r+'deg) scale('+ccAt.s+')';
+    if(p<1){requestAnimationFrame(step);return;}
+    if(then){ccClear();then();}else ccGone();
+    ccLand();
+  })();
 }
 ccEl('ccCall').addEventListener('mousedown',function(e){e.preventDefault();});
 ccPlace(true);
@@ -2033,8 +2237,8 @@ function ccBox(){
     var c=document.querySelector('.fcard').getBoundingClientRect(),below=ccVt+ccVh-c.bottom,above=c.top-ccVt;
     if(below<205&&above>=112){ccCard=c;ccVh=above;ccLow=above<250;}
     else if(below<(ccScene()==='condo'?90:205)){
-      ccLow=below>=120&&ccEl('fabMain').getBoundingClientRect().left>=250;fits=ccLow;
-      if(ccCalled&&!fits)ccLow=ccEl('fabMain').getBoundingClientRect().left>=250; /* asked for: small, covering as little as possible */
+      ccLow=below>=120&&innerWidth>=340;fits=ccLow;
+      if(ccCalled&&!fits)ccLow=innerWidth>=340; /* asked for: small, covering as little as possible */
     }
   }
   ccWide=innerWidth;
@@ -2042,9 +2246,9 @@ function ccBox(){
   return fits;
 }
 function ccSize(){
-  var c=document.querySelector(ccSheet?'#'+ccSheet+' .mbox':view==='form'?'.fcard':'.hcards').getBoundingClientRect();
-  ccEl('circui').classList.toggle('cc-over',view==='label'&&!ccSheet);
-  ccH=ccSheet?Math.round(Math.min(150,(ccVh-5)/.704)):view==='label'?128:Math.round(Math.max(104,Math.min(150,ccLow?112:ccCard?150:ccVh-(c.bottom-ccVt)-14)));ccW=Math.round(ccH*1080/1520);
+  var c=document.querySelector('.fcard').getBoundingClientRect();
+  ccEl('circui').classList.toggle('cc-over',view!=='form'&&!ccSheet);
+  ccH=ccSheet?Math.round(Math.min(150,(ccVh-5)/.704)):view!=='form'?128:Math.round(Math.max(104,Math.min(150,ccLow?112:ccCard?150:ccVh-(c.bottom-ccVt)-14)));ccW=Math.round(ccH*1080/1520);
   var man=ccEl('ccMan'),g=ccEl('ccGrip');
   man.style.width=ccW+'px';man.style.height=ccH+'px';
   g.style.width=ccW+'px';g.style.height=ccW*190/1080+'px';
@@ -2053,14 +2257,14 @@ function ccSize(){
 function ccEdge(line){return ccVh-(line-255)/1520*ccH;}
 /* Each time from another place, always clear of the menu button. */
 function ccSillX(turn){
-  if(ccSheet)return Math.round(ccCard.right-ccW-(ccPos?5:64)); /* beside his circle, never over it */
-  var a=24,b=Math.max(a,innerWidth-ccW-88);
+  if(ccSheet)return Math.round(ccCard.right-ccW-(!ccOver&&ccX>innerWidth/2?64:5)); /* beside his circle, never over it */
+  var a=ccX<innerWidth/2&&ccY+CC_D>ccVh-160?66:24,b=Math.max(a,innerWidth-ccW-88);
   if(ccLow)return ccCard?Math.round(ccCard.left+26):19;
   if(ccCard){a=ccCard.left+46;b=Math.max(a,ccCard.right-ccW-46);}
   return Math.round(a+(b-a)*[.25,1,.6,0][turn%4]);
 }
 function ccGreet(){
-  ccTurn=0;ccWas='home';
+  ccTurn=0;ccWas='bodega';
   if(ccState){ccBye();return;} /* first he goes back to his button */
   ccClear();
   ccAfter(1000,function(){if(ccReady()&&!ccMute)ccPeek();else ccLoop();});
@@ -2069,16 +2273,16 @@ function ccGreet(){
 /* The window in front where he can help (id), once it has loaded and with nothing over it. */
 function ccRising(box){return !!box.getAnimations&&box.getAnimations().some(function(a){return a.animationName==='sheetIn'&&a.playState==='running';});}
 document.addEventListener('animationend',function(e){if(e.animationName==='sheetIn')ccShelf();});
-var CC_SHEETS={bodegaMod:'bodega',pickMod:'pick',circuitMod:'circ'};
+var CC_SHEETS={pickMod:'pick'};
 function ccStore(){
   var o=document.querySelectorAll('.overlay:not(.hidden)'),id=o.length===1?o[0].id:'';
-  return CC_SHEETS[id]&&!o[0].classList.contains('closing')&&!o[0].querySelector('.intro')&&!ccRising(o[0].querySelector('.mbox'))&&(id!=='bodegaMod'||ccEl('bodegaLoading').classList.contains('hidden'))?id:'';
+  return CC_SHEETS[id]&&!o[0].classList.contains('closing')&&!ccRising(o[0].querySelector('.mbox'))?id:'';
 }
 function ccScene(){
-  return CC_SHEETS[ccStore()]||(view==='home'||view==='label'?view:view!=='form'||formEdit?'':!draft.c?'condo':!houseOk()?(draft.b?'num':'house'):!draft.size?'size':'');
+  return CC_SHEETS[ccStore()]||(view==='bodega'?labelsKnown?view:'':/^(label|circ|ajustes)$/.test(view)?view:view!=='form'||formEdit?'':!draft.c?'condo':!houseOk()?(draft.b?'num':'house'):!draft.size?'size':'');
 }
 function ccReady(){
-  return !!ccScene()&&ccBox()&&!document.hidden&&(ccSheet||!document.querySelector('.overlay:not(.hidden)'))&&!ccEl('fab').classList.contains('open');
+  return !!ccScene()&&ccBox()&&!document.hidden&&(ccSheet||!document.querySelector('.overlay:not(.hidden),.welcome:not(.hidden),.lifted'));
 }
 /* Five quiet seconds, counted again if something was open. On the label the
    count goes on, so he also comes out while someone fills it in. */
@@ -2087,7 +2291,7 @@ function ccLoop(quiet){
   if(scene!==ccWas){
     var past=ccWas==='pick'?ccLabelQuiet+ccQuiet:0; /* choosing circuits counts as time on the label */
     if(scene==='pick'&&ccWas==='label')ccLabelQuiet=ccQuiet;
-    ccTurns[ccWas]=ccTurn;ccWas=scene;ccTurn=/^(home|label|pick)$/.test(scene)?ccTurns[scene]||0:0;
+    ccTurns[ccWas]=ccTurn;ccWas=scene;ccTurn=/^(bodega|circ|ajustes|label|pick)$/.test(scene)?ccTurns[scene]||0:0;
     quiet=scene==='label'?Math.min(past,(ccTurn?ccRest:CC_WAIT)-500):0;
   }
   ccQuiet=quiet=quiet||0;
@@ -2095,10 +2299,10 @@ function ccLoop(quiet){
   if(ccBack!==null&&ccRejoin(quiet))return;
   if(!scene){ccAfter(500,ccLoop);return;}
   var idle=scene==='label'&&ccTurn,wait=idle?ccRest:CC_WAIT;
-  if(quiet>=wait&&!(scene==='pick'&&ccTurn)){if(idle)ccFun();else ccPeek();return;}
+  if(quiet>=wait&&!(ccTurn&&/^(bodega|circ|ajustes|pick)$/.test(scene))){ /* there he offers once and lets them be */if(idle)ccFun();else ccPeek();return;}
   ccAfter(500,function(){ccLoop(ccReady()?quiet+500:scene==='label'&&!document.hidden?Math.min(quiet+500,wait-500):0);});
 }
-function ccSide(){return ccSheet?'left':ccLow||view==='home'?'right':'top';}
+function ccSide(){return ccSheet?'left':ccLow?'right':'top';}
 function ccPeek(joke){
   var turn=ccTurn++,talk=joke||ccLines(ccScene())[turn];
   ccTalk=talk;
@@ -2145,7 +2349,11 @@ function ccCount(){
   return !left?['¡Tablero lleno!','Ya podés imprimir la etiqueta']:!used?['¿Arrancamos?','Tocá un espacio y elegí el circuito']:
     left<=6?['¡Ya casi!',left===1?'Te falta 1 espacio':'Te faltan '+left+' espacios']:['¡Vas bien!','Llevás '+used+' de '+sz+' espacios'];
 }
-function ccRight(){return Math.max(30,ccEl('fabMain').getBoundingClientRect().left-ccW-8);}
+/* As far right as he can be without standing on his circle. */
+function ccClearX(){return ccX>innerWidth/2&&ccY+ccVt+CC_D>ccVh-150?ccX:innerWidth-10;}
+function ccRight(){return Math.max(30,ccClearX()-ccW-8);}
+/* Another label: about that one he has said nothing yet. */
+function ccAnew(){ccTurns[ccWas]=ccTurn;delete ccTurns.label;delete ccTurns.pick;ccTurn=0;ccWas='';}
 function ccStage(x,done){
   ccTurn++;ccState='gag';ccLeft=false;ccBox();ccSize();
   ccLaunch(x===null?ccRight():x,ccVh-ccH-4,false,done);
@@ -2195,7 +2403,7 @@ function ccNap(){
 /* While his hands hold the edge the arms reach from the shoulders to them. */
 function ccReach(run){
   var arms=ccEl('ccArms').children,g=document.querySelectorAll('.cc-g'),k=ccW/1080,c=ccEl('ccMan').getBoundingClientRect(),grip=ccEl('ccGrip').getBoundingClientRect();
-  var on=run===ccReachRun&&(ccState==='peek'||ccState==='climb'||ccSheet&&ccState==='in');
+  var on=run===ccReachRun&&(ccState==='peek'||ccState==='climb'||ccState==='held'&&!ccFreed||ccSheet&&ccState==='in');
   [-1,1].forEach(function(s,i){
     if(!on||!g[i].classList.contains('on')){arms[i].setAttribute('d','');return;}
     var mx=(c.left+c.right)/2-ccW/2+441*k,sx=mx+s*150*k,sy=c.top-ccVt+840*k,hx=grip.left+(441+s*328)*k,hy=ccVh-150*k;
@@ -2218,12 +2426,14 @@ function ccFollow(){
   clearTimeout(ccFollowT);
   ccFollowT=setTimeout(function(){
     if(ccState!=='peek'||view!=='form'||ccSheet||ccDrag)return;
-    var scene=ccScene(),was=[ccVt,ccVh,!!ccCard,ccLow].join();
+    var scene=ccScene(),on=function(){return [!!ccCard,ccLow,ccCard?0:Math.round(ccVt+ccVh)].join();},was=on(),top=ccVt;
     if(!scene&&!formEdit){ccBye();return;}
     if(scene!==ccWas){ccWas=scene;ccTurn=1;}
     var talk=ccLines(scene)[ccTurn>1?1:0],fits=ccBox();
     if(!fits){ccBye();return;}
-    if([ccVt,ccVh,!!ccCard,ccLow].join()!==was){ccIntoButton(420,function(){ccTurn=ccTurn>1?1:0;ccPeek(talk);});return;}
+    if(on()!==was){ccIntoButton(420,function(){ccTurn=ccTurn>1?1:0;ccPeek(talk);});return;}
+    ccGo(ccAt.x,ccAt.y+top-ccVt); /* the same spot, measured from the card as it is now */
+    ccEl('ccSay').style.translate='0 '+(top-ccVt)+'px';
     ccRun++;ccSize();ccTalk=talk;
     ccHands(true,false);ccLook('wave');ccGo(ccAt.x,ccEdge(1325),200);
     ccEl('ccGrip').style.transform='translateX('+ccAt.x+'px)';
@@ -2267,7 +2477,7 @@ function ccClimb(){
   ccAfter(1900,function(){ccShow(0);});
 }
 /* The buttons he points at are at the top of the label. */
-function ccTop(){if(view==='label'&&scrollY){ccStill=Date.now()+400;window.scrollTo(0,0);}}
+function ccTop(){if(view!=='form'&&scrollY){ccStill=Date.now()+400;window.scrollTo(0,0);}}
 function ccSquash(){
   var el=document.querySelector('.cc-svg');
   if(!ccCalm())el.animate([{transform:'none'},{transform:'scale(1.09,.9)'},{transform:'scale(.98,1.03)'},{transform:'none'}],{duration:280,easing:'ease-out'});
@@ -2277,7 +2487,7 @@ function ccSquash(){
 function ccSpot(i){
   var r=document.querySelector(ccTour()[i].q).getBoundingClientRect(),low=ccVh-ccH-6,rt=r.top-ccVt,rb=r.bottom-ccVt;
   var at=ccTour()[i].at;
-  if(at==='side')return {x:r.left-9-ccW*1.045,y:Math.min(rt+r.height/2-ccH*.6,innerHeight-ccVt-ccH-4),left:false,pose:'side',eyes:'right',say:'left'};
+  if(at==='stand')return {x:Math.max(12,Math.min(ccRight(),r.left+r.width/2-ccW*.41)),y:ccVh-ccH-4,left:false,pose:'hip',eyes:'down',say:'top'}; /* on the bar, over what he shows */
   var left=at==='left',inset=Math.min(22,r.width*.2);
   return {x:left?r.left+inset+ccW*.073:r.right-inset-ccW*.89,y:Math.min(rb+10,low),left:left,pose:'up',eyes:'up',say:left?'right':'left'};
 }
@@ -2330,6 +2540,19 @@ function ccShow(i){
   if(ccSheet){ccPoint(i);return;}
   ccRun++;ccStep=i;ccHush();ccFocus();
   if(i>=ccTour().length){ccEnd();return;}
+  var by=ccReachable(i);
+  if(by){ccLook('hip',by>0?'down':'up');ccStill=Date.now()+700;window.scrollBy({top:by,behavior:ccCalm()?'auto':'smooth'});ccAfter(ccCalm()?0:380,function(){ccGoShow(i);});}
+  else ccGoShow(i);
+}
+/* How far the page has to move for a thing to be seen whole, with room under it for him. */
+function ccReachable(i){
+  var t=ccTour()[i],e=document.querySelector(t.q),q=e&&e.getBoundingClientRect(),max=document.documentElement.scrollHeight-innerHeight-scrollY,d;
+  if(!q||t.at==='stand')return 0;
+  d=q.top<56?q.top-90:Math.max(0,q.bottom+16-(ccVt+ccVh-ccH));
+  d=Math.max(-scrollY,Math.min(max,Math.min(d,q.top-56)));
+  return Math.abs(d)<4?0:d;
+}
+function ccGoShow(i){
   var p=ccSpot(i),dx=p.x-ccAt.x,far=Math.hypot(dx,p.y-ccAt.y),ms=ccCalm()?0:Math.max(540,Math.min(1620,Math.round(far*6.500/270)*270));
   ccLeft=dx<0;ccLook('hang','right',true);
   ccGo(p.x,p.y,ms,'linear');
@@ -2342,7 +2565,7 @@ function ccShow(i){
 function ccTell(i,p){ccSay([[ccTour()[i].t,1],[ccTour()[i].m,0]],p.say,i<ccTour().length-1?'Siguiente':'Listo');}
 function ccEnd(){
   ccFold();ccLook('wave');
-  ccSay([['¡Eso es todo!',1],[ccSheet?{bodegaMod:'Ya podés buscar tu casa',pickMod:'Ahora elegí el circuito',circuitMod:'Ya sabés dónde va cada uno'}[ccSheet]:view==='label'?'Y todo se guarda solo':'Tocá mi botón si me ocupás',0]],ccSheet?'left':'top');
+  ccSay([['¡Eso es todo!',1],[ccSheet?'Ahora elegí el circuito':view==='label'?'Y todo se guarda solo':view==='circ'?'Ya sabés dónde va cada uno':'Tocá mi botón si me ocupás',0]],ccSheet?'left':'top');
   ccAfter(2800,ccOut);
 }
 function ccOut(){ccIntoButton();}
@@ -2363,7 +2586,7 @@ function ccPrev(){
 function ccGone(){ccClear();ccRest=CC_REST+Math.random()*6000;ccLoop();}
 function ccClear(){
   ccRun++;ccState='';ccCalled=false;ccFold();ccHush();ccFocus();ccHands(false,false);ccLedge(false);
-  ccEl('circui').classList.add('hidden');ccEl('ccCall').classList.remove('cc-away','cc-home');ccFace();ccFree(false);ccShelf();
+  ccEl('circui').classList.add('hidden');ccEl('circui').classList.remove('cc-hi');ccEl('ccCall').classList.remove('cc-away','cc-home','cc-gone');ccFace();ccFree(false);ccShelf();
 }
 function ccFocus(el){
   document.querySelectorAll('.cc-focus').forEach(function(e){e.classList.remove('cc-focus');});
@@ -2421,11 +2644,11 @@ function ccSay(parts,side,next){
   var el=ccEl('ccSay'),x=ccAt.x,y=ccAt.y,E=8,V=innerWidth,IN=.8;
   var bodyL=x,bodyR=x+ccW*(ccLow?1.040:.81); /* without the raised arm, unless they share the row */
   el.getAnimations&&el.getAnimations().forEach(function(a){a.cancel();});
-  var call=ccVh;
-  function edge(){return y+ccH*.1>call?ccEl('fabMain').getBoundingClientRect().left-4:V-E;} /* on the right, for a cloud over his head */
-  var room=side==='left'?bodyL-12-E:side==='right'?(ccLow&&!ccCard?ccEl('fabMain').getBoundingClientRect().left-10:V-E)-bodyR-12:edge()-E;
+  function edge(){return V-E;}
+  if(ccSheet&&!ccOver&&ccX<innerWidth/2)E=ccX+CC_D+6; /* his circle is there */
+  var room=side==='left'?bodyL-12-E:side==='right'?(ccLow&&!ccCard?ccClearX()-4:V-E)-bodyR-12:edge()-E;
   if(room<130){side='top';room=edge()-E;}
-  el.style.width=el.style.height='';
+  el.style.width=el.style.height=el.style.translate='';
   el.innerHTML='<div>'+ccWrite(parts,Math.min(side==='top'?(parts[1][0].length>20?172:145):230,room*IN-8))+'</div>'+
     (next?'<button class="cc-next">'+ccWrite([[next,0]],200)+'</button>':'')+
     '<div class="cc-ctl"><button class="cc-prev" aria-label="Atrás"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.500M7.500 3.500L3 8l4.500 4.500"/></svg></button>'+
@@ -2442,7 +2665,7 @@ function ccSay(parts,side,next){
   }else{
     l=side==='right'?bodyR+12:bodyL-12-w;
     if(ccSheet)l=Math.max(E,Math.min(l,document.querySelector('#'+ccSheet+' .sheet-top .icon-btn').getBoundingClientRect().left+2-w));
-    var fab=ccEl('fabMain').getBoundingClientRect(),low=ccSheet?ccEl({bodegaMod:'bodegaSearch',pickMod:'pickSearch',circuitMod:'circuitScroll'}[ccSheet]).getBoundingClientRect().top-6:Math.min(ccVh-(ccLow?3:E),l+w>fab.left-6?call:ccVh); /* the menu button stays free */
+    var low=ccState==='hi'?ccEl('welCard').getBoundingClientRect().top-6:ccSheet?ccEl('pickSearch').getBoundingClientRect().top-6:ccVh-(ccLow?3:E);
     t=Math.max(ccLow?3:E,Math.min(Math.max(ccLow?0:y+4,y+ccH*.36-h/2),low-h));
     tip=[side==='right'?-13:w+13,Math.max(h*.2,Math.min(h*.8,y+ccH*.5-t))];
   }
@@ -2461,41 +2684,139 @@ function ccBalloon(w,h,tip){
   var tail='M'+side(1)+'Q'+mid(1)+' '+tip[0]+' '+tip[1]+'Q'+mid(-1)+' '+side(-1)+'Z';
   return '<svg class="cc-cloud" aria-hidden="true"><path class="o" d="'+oval+'"/><path class="o" d="'+tail+'"/><path class="f" d="'+oval+'"/><path class="f" d="'+tail+'"/></svg>';
 }
-/* Pulled down with the finger he lets go and stays away until his button is touched. */
+/* Grabbed: he holds on and stretches after the finger; let go there, he springs back.
+   Past CC_SNAP he comes loose, arms and legs all over, and curls up into his circle in
+   the hand, which goes on carrying it. One spring moves his head all along. */
+var CC_SNAP=72,CC_FLAIL=640,CC_CURL=270;
 function ccPull(e){
-  if(e.button||!(ccState==='peek'||ccState==='in'||ccState==='gag')||e.target.closest('button:not(.cc-man)'))return;
-  ccDrag={id:e.pointerId,y:e.clientY,x:e.clientX,at:ccAt,t:Date.now(),d:0,on:false};
+  if(e.button||ccDrag||!(ccState==='peek'||ccState==='in'||ccState==='gag')||!e.target.closest('.cc-man'))return;
+  ccDrag={id:e.pointerId,x:e.clientX,y:e.clientY,fx:e.clientX,fy:e.clientY,p:[[e.timeStamp,e.clientX,e.clientY]],on:false};
 }
 function ccPulling(e){
   var d=ccDrag;
-  if(!d||e.pointerId!==d.id)return;
-  d.d=e.clientY-d.y;
-  if(!d.on){
-    if(Math.abs(d.d)<8&&Math.abs(e.clientX-d.x)<8)return;
-    d.on=true;d.state=ccState;
-    ccRun++;ccHush();ccFocus();ccFold();
-    var m=new DOMMatrix(getComputedStyle(ccEl('ccMan')).transform);
-    d.at={x:m.e,y:m.f}; /* he may have been on his way */
-    if(ccState==='peek'||ccSheet){ccHands(true,true);ccLook('grip','up');}else ccLook('hang','up');
+  if(!d||e.pointerId!==d.id||d.up)return;
+  d.fx=e.clientX;d.fy=e.clientY;
+  d.p.push([e.timeStamp,d.fx,d.fy]);
+  while(d.p.length>2&&e.timeStamp-d.p[0][0]>90)d.p.shift();
+  if(!d.on&&Math.hypot(d.fx-d.x,d.fy-d.y)>=8)ccGrip(d);
+}
+function ccGrip(d){
+  var man=ccEl('ccMan'),m=new DOMMatrix(getComputedStyle(man).transform); /* he may have been on his way */
+  d.on=true;d.state=ccState;d.edge=!ccFreed;
+  d.s=Math.hypot(m.a,m.b);d.r=0;d.at={x:m.e,y:m.f};
+  d.hx=d.cx=m.e+ccW*(.5-.092*d.s);d.hy=d.cy=m.f+ccVt+ccH*(.5-.2*d.s);d.vx=d.vy=0;
+  d.run=++ccRun;ccHush();ccFocus();ccFold();ccMorph(1);
+  ccGo(m.e,m.f,0,'',null,d.s);
+  ccState='held';
+  if(d.edge){ccHands(true,true);ccLook('grip','up');ccReach(++ccReachRun);}else ccLook('hang','up');
+  d.t=performance.now();ccHeld(d,d.t);
+}
+function ccHeld(d,now){
+  if(d.run!==ccRun){if(ccDrag===d)ccDrag=null;return;} /* something else took him */
+  var left=Math.min(.05,Math.max(0,(now-d.t)/1000)),dx=d.fx-d.x,dy=d.fy-d.y,far=Math.hypot(dx,dy),tx,ty,k,c,h,q=0;
+  d.t=now;
+  if(!d.loose&&!d.up&&far>CC_SNAP)ccLoose(d,now);
+  if(!d.loose){
+    var give=d.up||!far?0:48*(1-Math.exp(-far/64))/far;
+    tx=d.hx+dx*give;ty=d.hy+dy*give;k=d.up?420:900;c=d.up?19:42;
+  }else{
+    var age=now-d.loose,keep=Math.exp(-age/110);
+    if(!d.curl&&(age>CC_FLAIL||d.up&&age>240)){d.curl=now;d.s0=d.s;ccMorph(0,ccCalm()?0:CC_CURL*.9);}
+    if(d.curl)q=ccCalm()?1:Math.min(1,(now-d.curl)/CC_CURL);
+    tx=d.fx+d.ox*keep;ty=d.fy+d.oy*keep;k=d.curl?700:420;c=d.curl?46:25;
   }
-  ccGo(d.at.x,d.at.y+(d.d>0?d.d:d.d*.15));
+  if(ccCalm()){d.cx=tx;d.cy=ty;d.vx=d.vy=0;}
+  while(left>0){h=Math.min(left,.004);left-=h;
+    d.vx+=((tx-d.cx)*k-d.vx*c)*h;d.vy+=((ty-d.cy)*k-d.vy*c)*h;d.cx+=d.vx*h;d.cy+=d.vy*h;}
+  if(d.curl){
+    d.s=d.s0+((CC_D-4)*.898/(ccW*.781)-d.s0)*q*q*(3-2*q);
+    if(q===1){ccCurled(d);return;}
+  }
+  ccHang(d,q);
+  if(d.up&&!d.loose&&Math.abs(d.cx-d.hx)+Math.abs(d.cy-d.hy)<.5&&Math.abs(d.vx)+Math.abs(d.vy)<12){ccBackAgain(d);return;}
+  requestAnimationFrame(function(t){ccHeld(d,Math.max(t,d.t));});
+}
+/* Draws him from where his head is: standing, his feet stay and he stretches; behind an
+   edge his arms do; loose, he hangs from the finger and swings behind it. */
+function ccHang(d,q){
+  var man=ccEl('ccMan'),dx=d.cx-d.hx,dy=d.cy-d.hy,up=ccH*.7;
+  if(!d.loose&&!d.edge){
+    man.style.transform='translate('+d.at.x+'px,'+(d.at.y+ccH/2)+'px) matrix(1,0,'+(-dx/up)+','+(1-dy/up)+',0,0) translate(0,'+(-ccH/2)+'px)';
+    return;
+  }
+  var want=d.loose?Math.max(-38,Math.min(38,d.vx*.035)):dx*.16;
+  d.r+=(want-d.r)*.22;
+  var a=d.r*(1-q)*Math.PI/180,x=-.092*ccW*d.s,y=-.2*ccH*d.s;
+  ccAt={x:d.cx-ccW/2-(x*Math.cos(a)-y*Math.sin(a)),y:d.cy-ccVt-ccH/2-(x*Math.sin(a)+y*Math.cos(a)),s:d.s,r:d.r*(1-q)};
+  man.style.transform='translate('+ccAt.x+'px,'+ccAt.y+'px) rotate('+ccAt.r+'deg) scale('+ccAt.s+')';
+}
+function ccLoose(d,now){
+  d.loose=now;d.ox=d.cx-d.fx;d.oy=d.cy-d.fy;
+  ccHands(false,false);ccFree(true);ccLedge(false);
+  ccLook('hang');ccEl('ccMan').classList.remove('cc-sill');ccEl('ccMan').classList.add('cc-flail');
+  ccEl('ccCall').classList.add('cc-gone','cc-home'); /* he is about to be the circle himself */
+  if(ccCalm())d.loose-=CC_FLAIL;
+}
+/* The circle takes his place in the hand, at the same point and speed. */
+function ccCurled(d){
+  var c=ccEl('ccCall');
+  ccDrag=null;
+  c.style.transition='none';
+  ccClear();ccRest=CC_REST+Math.random()*6000;
+  ccX=d.cx-CC_D/2;ccY=d.cy-CC_D/2;ccPut();
+  c.offsetWidth;c.style.transition='';
+  ccTX=d.fx-CC_D/2;ccTY=d.fy-CC_D/2;ccVX=d.vx;ccVY=d.vy;ccK=[1100,52];
+  ccGrab={id:d.id,x:d.fx,y:d.fy,ox:ccTX,oy:ccTY,on:true,p:d.p};
+  if(d.up){ccDrop({pointerId:d.id,timeStamp:d.up});ccLand();return;}
+  c.classList.add('cc-held');
+  try{c.setPointerCapture(d.id);}catch(x){}
+  ccWatch();
 }
 function ccPulled(e){
   var d=ccDrag;
-  if(!d||e.pointerId!==d.id)return;
-  ccDrag=null;
-  if(!d.on)return;
+  if(!d||e.pointerId!==d.id||d.up)return;
+  if(!d.on){ccDrag=null;return;}
+  d.up=e.timeStamp||1;
   ccSkip=true;setTimeout(function(){ccSkip=false;},60); /* the click that follows is not a touch */
-  if(d.d>34||(d.d>14&&d.d/(Date.now()-d.t)>.35)){
-    ccSetMute(true);ccOut();
-  }else if(d.state==='gag')ccOut();
-  else if(d.state==='in'){
-    if(ccStep>=ccTour().length)ccOut();else ccAgain(220);
-  }else{
-    var talk=ccTalk;
-    ccGo(ccAt.x,ccEdge(talk?1325:1215),260,'cubic-bezier(.3,1.4,.5,1)');
-    ccAfter(260,function(){ccHands(true,false);ccLook('wave');if(talk)ccSay(talk,ccSide());ccAfter(CC_WAIT,ccOut);});
+}
+/* He held on: he goes back to what he was doing. */
+function ccBackAgain(d){
+  ccDrag=null;ccState=d.state;
+  ccGo(d.at.x,d.at.y,0,'',null,d.s);
+  if(d.state==='in'&&ccStep<ccTour().length){ccAgain(220);return;}
+  if(d.state==='in'||!ccTalk){ccOut();return;}
+  var talk=ccTalk;
+  if(d.edge)ccGo(d.at.x,ccEdge(1325),220,'cubic-bezier(.3,1.4,.5,1)');
+  ccAfter(d.edge?220:0,function(){if(d.edge)ccHands(true,false);ccLook('wave');ccSay(talk,ccSide());ccAfter(CC_WAIT,ccOut);});
+}
+/* The first time: he comes up over the edge of the card and stands on it. Called from the
+   settings he jumps there from his circle. Sent away, he goes into it. */
+function ccHiAt(){
+  var top=ccEl('welCard').getBoundingClientRect().top;
+  ccVt=0;ccCard=null;ccLow=false;ccSheet='';ccH=Math.round(Math.max(110,Math.min(240,top*.62)));ccW=Math.round(ccH*1080/1520);
+  ccEl('ccMan').style.width=ccW+'px';ccEl('ccMan').style.height=ccH+'px';
+  ccAt={x:Math.round(Math.max(20,Math.min(innerWidth/2-ccW*1.05,innerWidth-215-ccW*.81))),y:top+4-ccH};
+  return top;
+}
+function ccHi(jump){
+  var top,at,ms=ccCalm()?0:620;
+  ccClear();ccState='hi';ccLeft=false;
+  top=ccHiAt();at=ccAt;ccVh=innerHeight;
+  ccEl('circui').style.top='0px';ccEl('circui').style.bottom='auto';
+  ccEl('circui').classList.add('cc-hi');ccEl('circui').classList.remove('cc-over');
+  function there(){
+    ccVh=innerHeight;ccFree(true);ccLook('wave');ccSquash();
+    ccSay([['¡Hola! Soy Circui',1],['Yo te ayudo con las etiquetas',0]],'right');
   }
+  if(jump){ccLaunch(at.x,at.y,false,there);return;}
+  ccMorph(1);ccVh=top;ccFree(false);ccLook('hang','up');
+  ccGo(at.x,top+10,0);
+  ccEl('circui').classList.remove('hidden');ccEl('ccCall').classList.add('cc-away');
+  ccAfter(ms?260:0,function(){
+    ccGo(at.x,at.y,ms,'',[{x:at.x,y:at.y-ccH*.22,o:.58,e:'ease-in'}]);
+    ccAfter(ms*.6,function(){ccFree(true);});
+    ccAfter(ms,there);
+  });
 }
 var ccSkip=false;
 ccEl('circui').addEventListener('pointerdown',ccPull);
@@ -2507,6 +2828,7 @@ ccEl('ccMan').addEventListener('click',ccTouch);
 ccEl('ccSay').addEventListener('click',function(e){if(ccSkip)return;if(e.target.closest('.cc-prev'))ccPrev();else if(e.target.closest('.cc-x')){ccSetMute(true);ccOut();}else ccTouch();});
 function ccTouch(){
   if(ccSkip)return;
+  if(ccState==='hi'){ccSquash();return;}
   if(ccState==='gag'){ /* touched while he is busy: he helps */
     ccTop();ccState='in';ccShow(0);
   }else if(ccState==='peek'&&ccSheet){
@@ -2532,7 +2854,8 @@ function ccAgain(ms){
 }
 function ccResized(){
   if(!ccGrab)ccPlace(true);
-  if(ccSheet&&ccState&&Math.abs(document.querySelector('#'+ccSheet+' .mbox').getBoundingClientRect().top-ccVh)<2)return; /* the keyboard does not move the window */
+  if(ccState==='hi'){ccHiAt();ccGo(ccAt.x,ccAt.y,0);ccHush();return;}
+  if(ccSheet&&ccState)return; /* the keyboard does not move the window */
   if(view==='form'&&ccState==='peek'&&!ccSheet){ccFollow();return;}
   if(ccAside()&&innerWidth===ccWide){ /* the bars of the browser or the keyboard: he goes along with the edge */
     ccVt=ccEl('ccBar').getBoundingClientRect().top-ccVh;ccEl('circui').style.top=ccVt+'px';
@@ -2547,7 +2870,7 @@ window.addEventListener('scroll',function(){
   if(ccState==='in')ccAgain();else if(ccState==='peek'&&ccCard&&!ccSheet)ccFollow();
 },{passive:true});
 /* On the label, not being asked for help: nobody has to stop for him. */
-function ccAside(){return view==='label'&&!ccSheet&&(ccState==='peek'||ccState==='gag');}
+function ccAside(){return view!=='form'&&!ccSheet&&(ccState==='peek'||ccState==='gag');}
 if(window.visualViewport)visualViewport.addEventListener('scroll',function(){if(ccState&&Math.abs(visualViewport.offsetTop-ccVt)>20)ccResized();});
 /* ── Autosave ───────────────────────────────────────────────── */
 function markDirtyAndSave(){
@@ -2570,85 +2893,19 @@ function saveLabel(){
 function saveIfDirty(){
   if(gridRevealed&&labelDirty)saveLabel();
 }
-function newLabel(){
-  saveIfDirty();
-  clearAll('form');
-}
-
-/* The box leaves the menu icon, grows into place and only then opens. */
-var BOX_FLY=460,BOX_MIN=1500,bodegaRun=0;
-/* A closed copy of the box, over its place, and the transform that puts it on the icon. */
-function boxCopy(icon){
-  var box=document.getElementById('boxSvg'),mod=document.getElementById('bodegaMod');
-  var from=icon.getBoundingClientRect(),to=box.getBoundingClientRect();
-  var unit=to.width/36,k=from.width/24/unit;   /* the icon is the 24x24 part that starts at 6,12 of the drawing */
-  var fly=box.cloneNode(true);
-  fly.removeAttribute('id');fly.setAttribute('class','box-svg box-fly');
-  fly.style.left=to.left+'px';fly.style.top=to.top+'px';
-  box.classList.add('wait');
-  mod.appendChild(fly);
-  return {el:fly,at:'translate('+(from.left-to.left-6*unit*k)+'px,'+(from.top-to.top-12*unit*k)+'px) scale('+k+')'};
-}
-function flyBox(run,icon){
-  var box=document.getElementById('boxSvg'),mod=document.getElementById('bodegaMod'),old=mod.querySelector('.box-fly');
-  if(old)old.remove();
-  box.classList.remove('wait');
-  if(!box.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  var sheet=mod.querySelector('.mbox');
-  sheet.style.animation='none'; /* measure where it ends, not where it slides from */
-  var fly=boxCopy(icon||document.getElementById('boxIcon'));
-  sheet.style.animation='';
-  fly.el.animate([{transform:fly.at},{transform:'none'}],{duration:BOX_FLY,easing:'cubic-bezier(.35,.05,.2,1)',fill:'both'});
-  setTimeout(function(){fly.el.remove();if(run===bodegaRun)box.classList.remove('wait');},BOX_FLY);
-}
-/* The list goes, the lid shuts and the box flies back to its icon. */
-function leaveBox(mod,t){
-  var FADE=120,LID=190,box=document.getElementById('boxSvg'),old=mod.querySelector('.box-fly'),fly=null;
-  bodegaRun++; /* a list still on its way must not appear now */
-  if(old)old.remove();
-  box.classList.remove('wait');
-  var loading=!document.getElementById('bodegaLoading').classList.contains('hidden'),start=loading?0:FADE;
-  if(!loading){
-    ['bodegaFind','bodegaList'].forEach(function(id){t.move(document.getElementById(id),[{opacity:1},{opacity:0}],{duration:FADE});});
-    t.later(FADE,function(){showBodegaLoading(true);});
-  }
-  t.later(start+LID,function(){
-    var home=view==='home';
-    fly=boxCopy(home?document.getElementById('homeBox'):menuIcon());
-    t.move(fly.el,[{transform:'none'},{transform:fly.at}],{duration:BOX_FLY,easing:'cubic-bezier(.8,0,.65,.95)'});
-    if(!home)t.later(BOX_FLY-90,catchIcon);
-  });
-  return {total:start+LID+BOX_FLY,tidy:function(){if(fly)fly.el.remove();box.classList.remove('wait');}};
-}
-var bodegaFailed=false;
-function openBodega(icon){
-  var run=++bodegaRun,start=Date.now();
-  /* the list waits until the lid has been seen opening */
-  function done(){
-    setTimeout(function(){
-      if(run!==bodegaRun)return;
-      renderBodega();
-      showBodegaLoading(false);
-    },Math.max(0,BOX_MIN-(Date.now()-start)));
-  }
-  saveIfDirty();
-  document.getElementById('bodegaSearch').value='';
-  bodegaCondo=bodegaBlock='';
-  showBodegaLoading(true);
-  openMod('bodegaMod');
-  flyBox(run,icon);
-  dot('busy');
+var bodegaRun=0,bodegaFailed=false;
+/* What is already here is shown now; the sheet is asked meanwhile. */
+function showBodega(){
+  var run=++bodegaRun,known=labelsKnown,was=JSON.stringify(labels);
+  showBodegaLoading(!known&&!bodegaFailed);
+  renderBodega();
+  if(!known&&!bodegaFailed)return; /* the first load is still on its way */
   flushPending().then(function(){return apiGet({action:'getAll'});}).then(function(r){
-    if(r.ok)labels=withPending(r.data||[]);
+    if(r.ok){labels=withPending(r.data||[]);labelsKnown=true;bodegaFailed=false;}
     updateDupWarn();
-    bodegaFailed=!r.ok;
     dot(r.ok?'ok':'err');
-    done();
-  }).catch(function(){
-    bodegaFailed=true;
-    dot('err');
-    done();
-  });
+    if(run===bodegaRun&&view==='bodega'&&JSON.stringify(labels)!==was)renderBodega();
+  }).catch(function(){dot('err');});
 }
 function showBodegaLoading(on){
   document.getElementById('bodegaLoading').classList.toggle('hidden',!on);
@@ -2688,13 +2945,13 @@ function renderBodega(){
   all.forEach(function(x){if(x.c&&codes.indexOf(x.c)<0)codes.push(x.c);});
   if(codes.indexOf(bodegaCondo)<0)bodegaCondo='';
   renderChips('bodegaCondos',[{v:'',t:'Todas'}].concat(codes.map(function(c){return {v:c,t:condoName(c)};})),bodegaCondo,
-    function(v){bodegaCondo=v;bodegaBlock='';renderBodega();list.scrollTop=0;});
+    function(v){bodegaCondo=v;bodegaBlock='';renderBodega();});
   var blocks=[];
   if(bodegaCondo)all.forEach(function(x){if(x.c===bodegaCondo&&blocks.indexOf(x.p.b)<0)blocks.push(x.p.b);});
   if(blocks.indexOf(bodegaBlock)<0)bodegaBlock='';
   document.getElementById('bodegaBlocks').classList.toggle('hidden',blocks.length<2);
   renderChips('bodegaBlocks',blocks.sort().map(function(b){return {v:b,t:b};}),bodegaBlock,
-    function(v){bodegaBlock=v===bodegaBlock?'':v;renderBodega();list.scrollTop=0;});
+    function(v){bodegaBlock=v===bodegaBlock?'':v;renderBodega();});
   var items=all.filter(function(x){
     return (!bodegaCondo||x.c===bodegaCondo)&&(!bodegaBlock||x.p.b===bodegaBlock)&&matchesHouse(x.p,x.name,q);
   }).sort(function(a,b){
@@ -2709,13 +2966,13 @@ function renderBodega(){
     return;
   }
   items.forEach(function(x){
-    var d=document.createElement('div');d.className='bitem';
+    var d=document.createElement('div');d.className='bitem';d.dataset.id=x.l.id;
     d.innerHTML='<button class="bopen"><span class="btile">'+(x.p?shortHouse(x.p.b,x.p.n):'?')+'</span>'+
       '<span><span class="bname">'+esc(x.name)+'</span><span class="bmeta">'+(x.c?esc(condoName(x.c))+', ':'')+x.l.size+' espacios</span></span></button>'+
       '<button class="bdel">Eliminar</button>'+
       '<button class="icon-btn" aria-label="Opciones de '+esc(x.name)+'" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="2.800"/></svg></button>';
     var b=d.querySelectorAll('button');
-    b[0].addEventListener('click',function(){loadLabel(x.l.id);});
+    b[0].addEventListener('click',function(){openHouse(x.l.id);});
     b[1].addEventListener('click',function(){delLabel(x.l.id);});
     b[2].addEventListener('click',function(){
       var on=!d.classList.contains('more');
@@ -2725,10 +2982,14 @@ function renderBodega(){
     list.appendChild(d);
   });
 }
-function loadLabel(id){
+/* The row opens into the whole screen, over the storeroom. */
+function openHouse(id){openLabel(id,bodegaRow(id),'row');}
+function openLabel(id,el,kind){
   saveIfDirty();
-  var l=labels.find(function(x){return x.id===id;});
-  if(l){ccBack=null;ccTurns={};ccBye();ccWas='';loadData(l);closeMod('bodegaMod',0);}
+  var l=labels.find(function(x){return x.id===id;}),step={kind:kind,under:here()};
+  if(!l)return;
+  ccBack=null;ccAnew();
+  unfold(el,function(){trail.push(step);loadData(l);},kind==='row'?houseTexts(id):null);
 }
 /* Deleting needs the admin password. The script on the server checks it; the
    password is never stored here. checkAdmin goes first because a script without
@@ -2759,7 +3020,6 @@ function confirmDelete(){
     if(!r.ok)throw {msg:'La base de datos no pudo borrarla'};
     delete pending[id];storePending();
     labels=labels.filter(function(l){return l.id!==id;});
-    if(curId===id)clearAll('home');
     updateDupWarn();
     renderBodega();
     closeMod('delMod');
@@ -2774,117 +3034,25 @@ function confirmDelete(){
 }
 
 /* ── Circuit manager ────────────────────────────────────────── */
-/* The bolt leaves the menu icon, writes on a sheet of paper and the drawing
-   then moves up to its place while the list comes in. A tap skips it. */
-var BOLT_FLY=440,BOLT_WRITE=1000,BOLT_LIFT=70,BOLT_UP=460,BOLT_BIG=2,boltRun=0,boltSkip=null;
-/* The big drawing in the middle of the window, and the bolt over its first line. */
-function boltPlace(area,to){
-  var cx=area.left+area.width/2,cy=area.top+area.height*.4,unit=to.width/104*BOLT_BIG;
-  /* the tip of the bolt starts where the first line starts: 26,40 of the drawing */
-  var size=24*1.7*unit,x=cx-52*unit+(26-10*1.7)*unit,y=cy-48*unit+(40-22*1.7)*unit;
-  return {cy:cy,x:x,y:y,size:size,
-    big:'translate('+(cx-to.left-to.width/2)+'px,'+(cy-to.top-to.height/2)+'px) scale('+BOLT_BIG+')',
-    on:function(r){return 'translate('+(r.left-x)+'px,'+(r.top-y)+'px) scale('+r.width/size+')';}};
-}
-function boltCopy(p){
-  var fly=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  fly.setAttribute('viewBox','0 0 24 24');fly.setAttribute('class','bolt-fly');fly.setAttribute('aria-hidden','true');
-  fly.innerHTML='<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>';
-  fly.style.cssText='left:'+p.x+'px;top:'+p.y+'px;width:'+p.size+'px;height:'+p.size+'px';
-  document.getElementById('circuitMod').appendChild(fly);
-  return fly;
-}
-/* The list goes, the drawing returns to the middle while it is unwritten, and
-   the bolt flies back to the menu. */
-function leaveBolt(mod,t){
-  var FADE=120,BACK=300,sheet=mod.querySelector('.mbox'),svg=document.getElementById('boltSvg'),body=svg.querySelector('.bolt-body');
-  var scroll=document.getElementById('circuitScroll'),fly=null,run;
-  if(boltSkip)return null; /* still coming in: it just slides away */
-  run=++boltRun;
-  if(svg.getAnimations)svg.getAnimations().forEach(function(a){a.cancel();});
-  [mod.querySelector('.chero>div'),mod.querySelector('.cadd'),document.getElementById('circuitList')].forEach(function(e){t.move(e,[{opacity:1},{opacity:0}],{duration:FADE});});
-  t.later(FADE,function(){
-    scroll.scrollTop=0;
-    var place=boltPlace(scroll.getBoundingClientRect(),svg.getBoundingClientRect()),t0=performance.now();
-    var total=BOLT_WRITE+BOLT_LIFT*2,draw=scribble([].slice.call(svg.querySelectorAll('.bolt-ink')),document.getElementById('boltPen'),BOLT_WRITE,BOLT_LIFT);
-    sheet.classList.remove('landed');sheet.classList.add('intro');
-    t.move(svg,[{transform:'none'},{transform:place.big}],{duration:BACK,easing:'cubic-bezier(.45,.05,.2,1)'});
-    (function frame(){
-      if(run!==boltRun||fly)return;
-      draw(Math.max(0,total*(1-(performance.now()-t0)/BACK)));
-      requestAnimationFrame(frame);
-    })();
-    t.later(BACK,function(){
-      draw(0);
-      fly=boltCopy(place);
-      body.style.visibility='hidden';
-      t.move(fly,[{transform:'none'},{transform:place.on(menuIcon().getBoundingClientRect())}],{duration:BOLT_FLY,easing:'cubic-bezier(.8,0,.65,.95)'});
-      t.later(BOLT_FLY-90,catchIcon);
-    });
-  });
-  return {total:FADE+BACK+BOLT_FLY,tidy:function(){if(fly)fly.remove();body.style.visibility='';sheet.classList.remove('intro');}};
-}
+/* The drawing writes itself in its place while the list is already there to be used. */
+var BOLT_WRITE=420,BOLT_LIFT=40,boltRun=0;
 function introBolt(){
-  var run=++boltRun,mod=document.getElementById('circuitMod'),sheet=mod.querySelector('.mbox'),svg=document.getElementById('boltSvg');
-  var body=svg.querySelector('.bolt-body'),old=mod.querySelector('.bolt-fly'),cap=mod.querySelector('.bolt-cap');
+  var run=++boltRun,sheet=document.getElementById('circView'),svg=document.getElementById('boltSvg'),total=BOLT_WRITE+BOLT_LIFT*2,t0=performance.now()+160;
   var draw=scribble([].slice.call(svg.querySelectorAll('.bolt-ink')),document.getElementById('boltPen'),BOLT_WRITE,BOLT_LIFT);
-  var total=BOLT_WRITE+BOLT_LIFT*2;
-  if(old)old.remove();
-  if(cap)cap.remove();
-  if(svg.getAnimations)svg.getAnimations().forEach(function(a){a.cancel();});
-  sheet.classList.remove('intro','landed','writing');
-  body.style.visibility='';
-  boltSkip=null;
-  if(!svg.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){draw(total);return;}
-  draw(0);
-  sheet.style.animation='none'; /* measure where it ends, not where it slides from */
-  var area=document.getElementById('circuitScroll').getBoundingClientRect(),to=svg.getBoundingClientRect();
-  var from=document.getElementById('boltIcon').getBoundingClientRect();
-  sheet.style.animation='';
-  var place=boltPlace(area,to),cy=place.cy,big=place.big;
-  sheet.classList.add('intro');
-  cap=document.createElement('div');cap.className='bl-text bolt-cap';
-  cap.innerHTML='Cargando energía<span class="bl-dots"><span></span><span></span><span></span></span>';
-  cap.style.top=(cy-area.top+to.height/2*BOLT_BIG+14)+'px';
-  document.getElementById('circuitScroll').appendChild(cap);
-  var hold=svg.animate([{transform:big},{transform:big}],{duration:1,fill:'both'});
-  var fly=boltCopy(place);
-  body.style.visibility='hidden';
-  fly.animate([{transform:place.on(from)},{transform:'none'}],
-    {duration:BOLT_FLY,easing:'cubic-bezier(.35,.05,.2,1)',fill:'both'});
-  function land(){
-    if(run!==boltRun||!boltSkip)return;
-    boltSkip=null;
-    draw(total);
-    fly.remove();cap.remove();body.style.visibility='';
-    sheet.classList.remove('intro','writing');sheet.classList.add('landed');
-    hold.cancel();
-    svg.animate([{transform:big},{transform:'none'}],{duration:BOLT_UP,easing:'cubic-bezier(.45,.05,.2,1)'});
-  }
-  boltSkip=land;
-  setTimeout(function(){
-    if(run!==boltRun||!boltSkip)return;
-    fly.remove();body.style.visibility='';sheet.classList.add('writing');
-    var t0=performance.now();
-    (function frame(){
-      if(run!==boltRun||!boltSkip)return;
-      var t=performance.now()-t0;
-      if(t>=total){land();return;}
-      draw(t);
-      requestAnimationFrame(frame);
-    })();
-    setTimeout(land,total+120); /* also when the frames are paused */
-  },BOLT_FLY);
+  if(navCalm()){draw(total);return;}
+  sheet.classList.add('writing');draw(0);
+  (function frame(){
+    if(run!==boltRun)return;
+    var t=performance.now()-t0;
+    draw(Math.max(0,Math.min(total,t)));
+    if(t<total)requestAnimationFrame(frame);else sheet.classList.remove('writing');
+  })();
 }
-document.getElementById('circuitScroll').addEventListener('click',function(){if(boltSkip)boltSkip();});
-function openCircuitMgr(){
-  document.getElementById('newCInput').value='';
+var boltSeen=false;
+function showCircuits(){
   circMsg('');
-  circOpen={};
-  renderCircuitList();
-  openMod('circuitMod');
-  document.getElementById('circuitScroll').scrollTop=0;
-  introBolt();
+  renderCircuitList(boltSeen?'':undefined);
+  if(!boltSeen){boltSeen=true;introBolt();}
 }
 /* Circuits by kind, told from how they are written. */
 var CIRC_KINDS=[
@@ -2935,7 +3103,6 @@ function addCircuit(){
   if(!canEditCircuits())return;
   if(opts.includes(v)){circMsg('Ese circuito ya está en la lista.');return;}
   opts.push(v);
-  document.querySelector('#circuitMod .mbox').classList.remove('landed'); /* the groups do not enter again */
   circOpen[circKind(v)]=true;
   renderCircuitList(v).scrollIntoView({block:'center',behavior:'smooth'});
   document.getElementById('newCInput').value='';
@@ -2946,7 +3113,6 @@ function delCircuit(i){
   var name=opts[i];
   if(!confirm('¿Eliminar "'+name+'" de la lista?'))return;
   opts.splice(i,1);
-  document.querySelector('#circuitMod .mbox').classList.remove('landed');
   renderCircuitList('');
   debouncedSave(cloudSaveCircuits);
 }
@@ -2962,27 +3128,58 @@ document.getElementById('newCInput').addEventListener('keydown',function(e){if(e
 function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 /* ── Install as an app ──────────────────────────────────────── */
-var installPrompt=null;
+/* The first time it is the whole screen, with Circui; sent away, it goes into the
+   settings, and there it stays until the app is installed. */
+var installPrompt=null,welFrom=null;
 function isInstalled(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}
-function showInstall(text,button){
-  if(isInstalled()||lsGet('installHidden'))return;
-  document.getElementById('installText').textContent=text;
-  document.getElementById('installBtn').classList.toggle('hidden',!button);
-  document.getElementById('installBar').classList.remove('hidden');
+function showInstall(){document.getElementById('installCard').classList.toggle('hidden',isInstalled()||!!lsGet('instalada'));}
+/* With the browser's own prompt it is one button; without it, the two steps by hand. */
+function renderWelcome(){
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent),no=document.getElementById('welNo');
+  var share='<path d="M12 15V3M8 6.500L12 3l4 3.500M8 10H5v11h14V10h-3"/>',plus='<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>',dots='<path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="2.800"/>';
+  document.getElementById('welSteps').innerHTML=(ios?[[share,'Tocá <b>Compartir</b> en el navegador'],[plus,'Elegí <b>Agregar a inicio</b>']]:[[dots,'Abrí el menú del navegador'],[plus,'Elegí <b>Instalar app</b>']]).map(function(x){
+    return '<li><span class="ctile"><svg viewBox="0 0 24 24" aria-hidden="true">'+x[0]+'</svg></span><span>'+x[1]+'</span></li>';}).join('');
+  document.getElementById('welSteps').classList.toggle('hidden',!!installPrompt);
+  document.getElementById('welGo').classList.toggle('hidden',!installPrompt);
+  no.textContent=installPrompt?'Ahora no':'Entendido';no.classList.toggle('only',!installPrompt);
 }
-function hideInstall(){lsSet('installHidden','1');document.getElementById('installBar').classList.add('hidden');}
+/* What the app does once it has opened. */
+function arrive(){
+  if(isInstalled()||lsGet('bienvenida'))ccGreet();else openWelcome();
+}
+function openWelcome(card){
+  var w=document.getElementById('welcome'),st,q;
+  if(navEnd)navEnd();
+  welFrom=card||null;
+  renderWelcome();w.classList.remove('hidden');
+  document.getElementById('page').inert=true;
+  if(card&&!navCalm()){st=getComputedStyle(card);q=card.getBoundingClientRect();navGrow(w,q,parseFloat(st.borderRadius),true,st.backgroundColor,function(){});}
+  ccHi(!!card);
+}
+/* Back into where it came from; the first time, into the settings, where it stays. */
+function closeWelcome(){
+  var w=document.getElementById('welcome'),t=document.querySelector('[data-tab=ajustes]'),el=welFrom||t,q,done=function(){w.classList.add('hidden');ccWatch();};
+  if(navEnd)navEnd();
+  if(w.classList.contains('hidden'))return;
+  document.getElementById('page').inert=false;
+  if(!lsGet('bienvenida')&&!isInstalled()&&!lsGet('instalada'))t.classList.add('hint');
+  lsSet('bienvenida','1');
+  ccTurns.bodega=1; /* he has said hello */
+  if(navCalm())done();
+  else{q=el.getBoundingClientRect();navGrow(w,q,welFrom?22:16,false,getComputedStyle(document.getElementById('ccBar')).backgroundColor,done);}
+  if(ccState==='hi')ccOut();
+}
 function installApp(){
   if(!installPrompt)return;
   installPrompt.prompt();
   installPrompt=null;
-  document.getElementById('installBar').classList.add('hidden');
+  closeWelcome();
 }
 window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();installPrompt=e;
-  showInstall('Instalá la app en este dispositivo',true);
+  renderWelcome();
 });
-window.addEventListener('appinstalled',function(){document.getElementById('installBar').classList.add('hidden');});
-/* iPhone and iPad have no install button: it is done from the Share menu. */
+window.addEventListener('appinstalled',function(){lsSet('instalada','1');showInstall();});
 
 init();
 </script>
