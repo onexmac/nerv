@@ -1,0 +1,650 @@
+diff --git a/app/(red-queen)/kit/red-queen/tries/route.ts b/app/(red-queen)/kit/red-queen/tries/route.ts
+new file mode 100644
+index 0000000..a77083c
+--- /dev/null
++++ b/app/(red-queen)/kit/red-queen/tries/route.ts
+@@ -0,0 +1,36 @@
++import { checkTry, listTries, live, saveTry } from "@/lib/red-queen/tries";
++
++// Tries at the puzzles, recorded on magi0s (lib/red-queen/tries.ts). POST: a try as it stands, as plain text, kept over
++// its last save. GET: the tries, newest first, with their move lists (?n= up to 500; ?full=1 for every turn). With no
++// database connected: { live: false }, and nothing is kept.
++export const dynamic = "force-dynamic";
++
++const json = (body: unknown, status = 200) =>
++  Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
++
++export async function POST(request: Request) {
++  if (!live) return json({ live: false });
++  const text = await request.text().catch(() => "");
++  if (text.length > 400_000) return json({ live: true, error: "too big" }, 413);
++  let raw: unknown = null;
++  try { raw = JSON.parse(text); } catch { /* not a try */ }
++  const one = checkTry(raw);
++  if (!one) return json({ live: true, error: "bad try" }, 400);
++  const from = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
++  try {
++    if (!(await saveTry(one, from))) return json({ live: true, error: "slow down" }, 429);
++    return json({ live: true });
++  } catch {
++    return json({ live: false }, 503);
++  }
++}
++
++export async function GET(request: Request) {
++  if (!live) return json({ live: false });
++  const q = new URL(request.url).searchParams, n = Math.max(1, Math.min(500, Number.parseInt(q.get("n") || "100", 10) || 100));
++  try {
++    return json({ live: true, tries: await listTries(n, q.get("full") === "1") });
++  } catch {
++    return json({ live: false }, 503);
++  }
++}
+diff --git a/lib/red-queen/games.ts b/lib/red-queen/games.ts
+index 0f3e2e8..03e4ad2 100644
+--- a/lib/red-queen/games.ts
++++ b/lib/red-queen/games.ts
+@@ -41,7 +41,7 @@ export function checkGame(raw: unknown): Game | null {
+     if (!SQ.test(String(m.from)) || !SQ.test(String(m.to)) || !PIECE.test(String(m.piece)) || !BOARD.test(String(m.board))) return [];
+     return [{ t: num(m.t, 0, 864e5) ?? 0, ply: num(m.ply, 0, 2000) ?? 0, side: m.side === "b" ? "b" : "w", piece: m.piece, from: m.from, to: m.to,
+       took: PIECE.test(String(m.took)) ? m.took : undefined, promo: PIECE.test(String(m.promo)) ? m.promo : undefined,
+-      kinged: Array.isArray(m.kinged) ? m.kinged.filter((s) => SQ.test(String(s))).slice(0, 2) : undefined,
++      score: num(m.score, -32000, 32000), kinged: Array.isArray(m.kinged) ? m.kinged.filter((s) => SQ.test(String(s))).slice(0, 2) : undefined,
+       think: num(m.think, 0, 864e5) ?? 0, clocks: clocks(m.clocks), board: m.board }];
+   });
+   const events = g.events.slice(0, MAX.events).flatMap((x) => {
+@@ -70,7 +70,7 @@ export function checkGame(raw: unknown): Game | null {
+     : "playing";
+   const s = Array.isArray(g.screen) ? g.screen.slice(0, 3).map((n) => num(n, 0, 10000) ?? 0) : [];
+   return {
+-    id, at, v: word(g.v, 12), screen: s, clock: { min: num(c.min, 0, 60) ?? 0, inc: num(c.inc, 0, 60) ?? 0 }, start,
++    id, at, foe: num(g.foe, 1, 9), line: typeof g.line === "string" ? g.line.replace(/[^\w .+#=]/g, "").slice(0, 6000) : undefined, v: word(g.v, 12), screen: s, clock: { min: num(c.min, 0, 60) ?? 0, inc: num(c.inc, 0, 60) ?? 0 }, start,
+     result, ended: Number.isFinite(Date.parse(String(g.ended || ""))) ? Date.parse(String(g.ended)) : undefined, t: num(g.t, 0, 864e5),
+     moves, events, taps,
+   };
+@@ -81,11 +81,16 @@ async function hashOf(s: string) {
+   return Array.from(new Uint8Array(d).slice(0, 8), (x) => x.toString(16).padStart(2, "0")).join("");
+ }
+ 
+-/** Keeps a game (over its last save); false if the address sent too many this minute. */
+-export async function saveGame(g: Game, from: string): Promise<boolean> {
++/** Whether an address may save once more this minute; the puzzles' tries (tries.ts) count with the games. */
++export async function allow(from: string): Promise<boolean> {
+   const gate = `red-queen:rate:${await hashOf(from)}`;
+   const [count] = await redis([["INCR", gate], ["EXPIRE", gate, 60]]);
+-  if (Number(count) > PER_MINUTE) return false;
++  return Number(count) <= PER_MINUTE;
++}
++
++/** Keeps a game (over its last save); false if the address sent too many this minute. */
++export async function saveGame(g: Game, from: string): Promise<boolean> {
++  if (!(await allow(from))) return false;
+   await redis([["SET", KEY(g.id), JSON.stringify(g), "EX", KEEP], ["ZADD", INDEX, g.at, g.id]]);
+   return true;
+ }
+@@ -100,7 +105,7 @@ export async function listGames(limit: number) {
+     if (!s) return [];
+     try {
+       const g = JSON.parse(s) as Game & { result: unknown; clock: unknown; t?: number; v?: string };
+-      return [{ id: g.id, at: new Date(g.at).toISOString(), v: g.v, clock: g.clock, moves: g.moves.length, result: g.result, t: g.t }];
++      return [{ id: g.id, foe: g.foe, line: g.line, at: new Date(g.at).toISOString(), v: g.v, clock: g.clock, moves: g.moves.length, result: g.result, t: g.t }];
+     } catch { return []; }
+   });
+ }
+diff --git a/lib/red-queen/tries.ts b/lib/red-queen/tries.ts
+new file mode 100644
+index 0000000..84a0462
+--- /dev/null
++++ b/lib/red-queen/tries.ts
+@@ -0,0 +1,58 @@
++/**
++ * Every try at a puzzle on magi0s, with its move list (Marcos, 24 Dec: "let's save the move list from my games"), so Red
++ * Fish can learn which answers people go wrong against. The app (public/kit/red-queen/log.js) posts a try as it goes and
++ * when it ends, to tries/route.ts. Kept as the two-player games are (games.ts): a year in the portal's Redis, under a random id, with
++ * nothing about who played.
++ */
++import { live, redis } from "@/lib/axis-cube/scores";
++import { allow } from "./games";
++
++export { live };
++const KEY = (id: string) => `red-queen:try:${id}`;
++const INDEX = "red-queen:tries";
++const KEEP = 365 * 86400;
++const BOARD = /^[.#_*@nbrqkNBRQK]{20}$/;
++const RESULTS = ["playing", "won", "left", "reset", "pawn taken", "no moves", "stalemate"];
++const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[^\w .,:;'→#+=×()*@-]/g, "").slice(0, max) : undefined);
++const whole = (v: unknown, hi: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-hi, Math.min(hi, Math.round(v))) : undefined);
++
++export type Try = { id: string; at: number; start: string; puzzle: number; result: string; line: string; turns: unknown[] } & Record<string, unknown>;
++
++/** A try as the app sent it, or null: only known fields, short and plain. */
++export function checkTry(raw: unknown): Try | null {
++  if (!raw || typeof raw !== "object") return null;
++  const g = raw as Record<string, unknown>, at = Date.parse(String(g.at || ""));
++  if (typeof g.id !== "string" || !/^g[a-z0-9]{1,23}$/.test(g.id) || !Number.isFinite(at) || typeof g.start !== "string" || !BOARD.test(g.start) || !Array.isArray(g.turns)) return null;
++  const turns = g.turns.slice(0, 400).map((x) => {
++    const t = (x || {}) as Record<string, unknown>, b = (t.black || undefined) as Record<string, unknown> | undefined;
++    return { n: whole(t.n, 999), you: text(t.you, 24), eva: text(t.eva, 24), undo: t.undo === true || undefined, left: whole(t.left, 999),
++      black: b && { move: text(b.move, 32), why: text(b.why, 160) }, board: typeof t.board === "string" && BOARD.test(t.board) ? t.board : undefined };
++  });
++  const ended = Date.parse(String(g.ended || ""));
++  return {
++    id: g.id, at, v: text(g.v, 12), puzzle: whole(g.puzzle, 9999) ?? 0, start: g.start, result: RESULTS.includes(String(g.result)) ? String(g.result) : "playing",
++    line: text(g.line, 4000) ?? "", stars: whole(g.stars, 3), moves: whole(g.moves, 999), taken: whole(g.taken, 99), lost: whole(g.lost, 99), par: whole(g.par, 999),
++    ended: Number.isFinite(ended) ? ended : undefined, turns,
++  };
++}
++
++/** Keeps a try (over its last save); false if the address sent too many this minute. */
++export async function saveTry(g: Try, from: string): Promise<boolean> {
++  if (!(await allow(from))) return false;
++  await redis([["SET", KEY(g.id), JSON.stringify(g), "EX", KEEP], ["ZADD", INDEX, g.at, g.id]]);
++  return true;
++}
++
++/** The tries, newest first, a line each with its move list; `whole` gives every turn too. */
++export async function listTries(limit: number, full: boolean) {
++  const ids = (await redis([["ZREVRANGE", INDEX, 0, limit - 1]]))[0], list = Array.isArray(ids) ? (ids as string[]) : [];
++  if (!list.length) return [];
++  const docs = (await redis([["MGET", ...list.map(KEY)]]))[0] as (string | null)[];
++  return docs.flatMap((s) => {
++    if (!s) return [];
++    try {
++      const g = JSON.parse(s) as Try;
++      return [full ? g : { id: g.id, at: new Date(g.at).toISOString(), v: g.v, puzzle: g.puzzle, start: g.start, result: g.result, stars: g.stars, line: g.line }];
++    } catch { return []; }
++  });
++}
+diff --git a/public/kit/red-queen/chesslog.js b/public/kit/red-queen/chesslog.js
+index 3542fbb..5b29e5d 100644
+--- a/public/kit/red-queen/chesslog.js
++++ b/public/kit/red-queen/chesslog.js
+@@ -3,8 +3,13 @@
+ // games come only from magi0s"). A game is sent to the portal's games route (lib/red-queen/games.ts) as it goes and
+ // when it ends: the time control, every move with both clocks and how long it was thought over, every touch on the
+ // screen (where, on what, whose turn, how far the board had turned), each clock tap and when the board came to rest
+-// after it, the draw offers and how the game ended. The labs (eva01, eva02...) and How to chess send nothing.
++// after it, the draw offers and how the game ended, with its move list as a chess book prints it. The labs (eva01,
++// eva02...) and How to chess send nothing, but for one thing: a game against Red Fish in a lab is kept in that artifact's
++// own database, games/<id>, with the puzzle tries (log.js), without its touches (Marcos, 24 Dec: "let's save the move list from
++// my games"), for Red Fish to learn from.
+ const ON = /(^|\.)magi0s\.vercel\.app$/.test(location.hostname) && location.pathname.startsWith('/kit/red-queen');
++let db = null, against; (async () => {try {db = await window.claude?.use?.('db') || null} catch {db = null}})();
++export const foe = l => {against = l; if (cur) cur.foe = l};
+ let cur = null, t0 = 0, sent = 0, dirty = false;
+ const now = () => Math.round(performance.now() - t0);
+ export const on = () => !!cur;
+@@ -12,7 +17,7 @@ export function begin(start, clock) {
+   if (cur && cur.moves.length) end({left: 'new game'});
+   t0 = performance.now(); sent = 0;
+   cur = {id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(),
+-    v: document.documentElement.dataset.version || '', screen: [innerWidth, innerHeight, devicePixelRatio || 1], clock, start,
++    v: document.documentElement.dataset.version || '', screen: [innerWidth, innerHeight, devicePixelRatio || 1], clock, start, foe: against, line: '',
+     result: 'playing', moves: [], events: [], taps: []};
+ }
+ export function clock(c) {if (cur) cur.clock = c}
+@@ -25,13 +30,14 @@ export function tap(kind, x, y, what, cell, mover, view) {
+ }
+ export function event(kind, extra = {}) {if (!cur) return; cur.events.push({t: now(), kind, ...extra}); dirty = true; if (/^draw/.test(kind)) send()}
+ // sent every fourth move, so a game cut off (a phone that ends the page) loses at most a few
+-export function move(m) {if (!cur) return; cur.moves.push({t: now(), ...m}); dirty = true; if (cur.moves.length - sent >= 4) send()}
++export function move({note, ...m}) {if (!cur) return; cur.line += (m.side === 'w' ? `${cur.line ? ' ' : ''}${(m.ply + 1) >> 1}. ` : ' ') + note; cur.moves.push({t: now(), ...m}); dirty = true; if (cur.moves.length - sent >= 4) send()}
+ export function end(r) {
+   if (!cur) return;
+   cur.result = r; cur.ended = new Date().toISOString(); cur.t = now();
+   send(); cur = null;
+ }
+ function send(beacon = false) {
++  if (db && cur?.foe && cur.moves.length) {const {taps, ...g} = cur; sent = cur.moves.length; dirty = false; db.doc('games/' + g.id).set(JSON.parse(JSON.stringify(g))).catch(() => {}); return}
+   if (!ON || !cur || !cur.moves.length) return;
+   sent = cur.moves.length; dirty = false;
+   const body = JSON.stringify(cur);
+diff --git a/public/kit/red-queen/fish-worker.js b/public/kit/red-queen/fish-worker.js
+new file mode 100644
+index 0000000..88753cd
+--- /dev/null
++++ b/public/kit/red-queen/fish-worker.js
+@@ -0,0 +1,24 @@
++// Red Fish on the two-player board (Marcos, 24 Dec: Red Fish as the other player), off the page's own thread. The engine
++// is C++ made for the phone (scripts/red-queen/redfish/full) with what it learnt playing itself, both in
++// fish/full.js. As it starts it solves every ending of three pieces, a little at a time.
++// In: {id, board, turn, quiet, past: [[board, turn]...], level, ms}. Out: {id, from, to, promo, score, depth, looked}
++import {wasm, net} from './fish/full.js';
++let X = null, mem, left = 1, nextSet = 0;
++const say = s => {const at = X.words(), u = new Uint8Array(mem.buffer, at, 40); for (let i = 0; i < 36; i++) u[i] = s.charCodeAt(i); u[36] = 0};
++const ready = (async () => {
++  const [w, n] = [wasm, net].map(x => Uint8Array.from(atob(x), c => c.charCodeAt(0)));
++  X = (await WebAssembly.instantiate(w, {env: {now: () => performance.now()}})).instance.exports; mem = X.memory;
++  X.__wasm_call_ctors(); if (n.byteLength !== X.netSize()) throw new Error('full.js'); new Uint8Array(mem.buffer, X.netAt(), n.byteLength).set(n); X.ready();
++  const some = () => {const t = performance.now(); while (left > 0 && performance.now() - t < 40) left = X.solve(nextSet++); if (left > 0) setTimeout(some, 5)}; setTimeout(some, 0);
++})();
++// its levels: how far it looks and how far off its eye is, in hundredths of a pawn; the last looks as far as its time allows
++const LEVELS = [null, {depth: 1, blur: 420}, {depth: 3, blur: 220}, {depth: 6, blur: 90}, {deep: true}];
++self.onmessage = async ({data: d}) => {
++  try {
++    await ready; if (d.fresh) X.fresh_();
++    if (!d.board) {self.postMessage({id: d.id, ready: true}); return}
++    X.unpast(); for (const [b, t] of d.past || []) {say(b); X.past(t)} say(d.board); X.set(d.turn, d.quiet);
++    const l = LEVELS[d.level] || LEVELS[4], score = l.deep ? X.think(60, d.ms || 1500, 0) : X.human(l.depth, l.blur, (Math.random() * 2 ** 32) >>> 0), m = X.move();
++    self.postMessage({id: d.id, from: m & 255, to: m >> 8 & 255, promo: '..NBRQ'[m >> 16] || '', score, depth: X.depth(), looked: X.looked()});
++  } catch (e) {self.postMessage({id: d.id, error: String(e?.message || e)})}
++};
+diff --git a/public/kit/red-queen/game.js b/public/kit/red-queen/game.js
+index c61f9aa..418e312 100644
+--- a/public/kit/red-queen/game.js
++++ b/public/kit/red-queen/game.js
+@@ -456,6 +456,7 @@ const copied=(()=>{
+    say(t(ok?'Moves copied':"Couldn't copy"));timer=setTimeout(()=>{say(title(index));timer=setTimeout(()=>{e.style.minWidth=''},1200)},2400)}
+  };
+ })();
++log.from(()=>{const l=trail?trail.list:history;return l.map((h,k)=>`${k+1}. ${h.mv}${h.rep?' '+h.rep:''}`).join(' ')});
+ function copyMoves(){
+  const s=copied.text(trail?trail.list:history),old=()=>{const a=document.createElement('textarea');a.value=s;a.readOnly=true;
+   a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(a);a.select();a.setSelectionRange(0,s.length);
+@@ -802,7 +803,7 @@ function attempt(from,to,slid=false){
+  // decide ... The board and the enemy pieces has to punish the mistake, not by blocking usability"): whatever you play
+  // is played, and a hero left on a watched square is taken (punish, below)
+  clearTimeout(evaTimer);evaText='';
+- if(!log.active())log.begin(index+1,state);
++ if(!log.active())log.begin(index+1,state,isLesson(index));
+  if(blackTurn){blackTurn=false;history[history.length-1].hand=true}   // black left standing still
+  history.push({state,count,took,gave,lz:lz&&{k:lz.k,snap:lz.snap},mv:lz?'':notate(state,from,to)});trail=null;
+  const before=state[from],victim=state[to],ghost=isBlack(victim)?lift(to):null,a=board.children[from],v=board.children[to];
+@@ -1160,7 +1161,7 @@ function disband(g){
+ // slide, then black answers the moves in the order they were played
+ function commit(g){
+  const seq=g.seq,b=g.bounds,r=g.ride;g.crew=null;clearTimeout(evaTimer);evaText='';
+- if(!log.active())log.begin(index+1,state);
++ if(!log.active())log.begin(index+1,state,isLesson(index));
+  const start=state;let given=gave;const kicks=[];
+  for(const m of seq){
+   const h={state,count,took,gave:given,mv:notate(state,m.from,m.to)};if(m.go)m.go={...m.go,h};history.push(h);trail=null;
+@@ -1748,7 +1749,7 @@ $('eva').onclick=async()=>{
+  if(!answer||!answer.move){evaText=t('Cheat · no way through · undo');tally();evaTimer=setTimeout(()=>{evaText='';tally()},3200);return}
+  const [f,to]=answer.move,pc=state[f]==='*'?'P':state[f]==='@'?'Q':state[f];
+  evaText=`${t('Cheat')} · ${pc}${square(f,p)}→${square(to,p)} · `+tt(`${answer.left} left`,`faltan ${answer.left}`);
+- if(!log.active())log.begin(index+1,state);log.turn({n:count,eva:`${pc}${square(f,p)}-${square(to,p)}`,left:answer.left});
++ if(!log.active())log.begin(index+1,state,isLesson(index));log.turn({n:count,eva:`${pc}${square(f,p)}-${square(to,p)}`,left:answer.left});
+  // and plays it (Marcos, 17 Dec: "pressing Eva button should do the move"): the two squares light, then the piece goes
+  render();board.children[f]?.classList.add('hint-from');board.children[to]?.classList.add('hint-to');busy=true;
+  evaTimer=setTimeout(()=>{busy=false;board.querySelectorAll('.hint-from,.hint-to').forEach(c=>c.classList.remove('hint-from','hint-to'));if(state===at&&index===puzzle)attempt(f,to);evaText='';tally()},reduce.matches?0:420);
+diff --git a/public/kit/red-queen/index.html b/public/kit/red-queen/index.html
+index 074547c..3c50239 100644
+--- a/public/kit/red-queen/index.html
++++ b/public/kit/red-queen/index.html
+@@ -159,7 +159,7 @@ window.__rqLoad={
+   <div class="d-lesson"><div class="label"><span id="dLabel"></span><i></i><span class="d-count" id="dCount"></span></div><p class="say" id="dSay" aria-live="polite"></p></div>
+   <div class="d-stage" id="dStage"><div class="d-shell" id="dShell"><picture><source srcset="tall/dark.webp" media="(prefers-color-scheme: dark)"><img class="tray" src="tall/light.webp" alt="" draggable="false"></picture><div class="board d-board" id="dBoard" role="group" aria-label="Tall board, two players"></div><div class="d-men" id="dMen"></div></div></div>
+   <nav class="d-bar" id="dBarW" data-side="w" aria-label="White's clock"><div class="d-grow">
+-   <div class="d-draw"><b data-t="Draw?">Draw?</b><small data-t="Four moves each, no capture, no pawn move">Four moves each, no capture, no pawn move</small><span class="d-keys"><button class="d-key" type="button" data-act="play" data-t="Play on">Play on</button><button class="d-key go" type="button" data-act="draw" data-t="Draw" aria-pressed="false">Draw</button></span></div><div class="d-ask"><b data-t="Leave the game?">Leave the game?</b><span class="d-keys"><button class="d-key" type="button" data-act="stay" data-t="Stay">Stay</button><button class="d-key go" type="button" data-act="leave" data-t="Leave">Leave</button></span></div>
++   <div class="d-draw"><b data-t="Draw?">Draw?</b><small data-t="Four moves each, no capture, no pawn move">Four moves each, no capture, no pawn move</small><span class="d-keys"><button class="d-key" type="button" data-act="play" data-t="Play on">Play on</button><button class="d-key go" type="button" data-act="draw" data-t="Draw" aria-pressed="false">Draw</button></span></div><div class="d-who"><b data-t="Who plays black?">Who plays black?</b><small data-t="A friend, or Red Fish from easy to scary">A friend, or Red Fish from easy to scary</small><span class="d-keys"><button class="d-key" type="button" data-act="friend" data-t="Friend" aria-pressed="false">Friend</button><button class="d-key n" type="button" data-act="fish" data-l="1" aria-label="Red Fish 1" aria-pressed="false">1</button><button class="d-key n" type="button" data-act="fish" data-l="2" aria-label="Red Fish 2" aria-pressed="false">2</button><button class="d-key n" type="button" data-act="fish" data-l="3" aria-label="Red Fish 3" aria-pressed="false">3</button><button class="d-key n" type="button" data-act="fish" data-l="4" aria-label="Red Fish 4" aria-pressed="false">4</button></span></div><div class="d-ask"><b data-t="Leave the game?">Leave the game?</b><span class="d-keys"><button class="d-key" type="button" data-act="stay" data-t="Stay">Stay</button><button class="d-key go" type="button" data-act="leave" data-t="Leave">Leave</button></span></div>
+    <div class="d-end"><b class="d-end-t"></b><small class="d-end-w"></small><span class="d-keys"><button class="d-key" type="button" data-act="box" data-t="Home">Home</button><button class="d-key go" type="button" data-act="again" data-t="Again">Again</button></span></div>
+   </div><div class="row">
+    <button class="k d-menu" type="button" aria-label="Home" data-ta="Home"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button>
+diff --git a/public/kit/red-queen/lang.js b/public/kit/red-queen/lang.js
+index 08fe0bc..892c279 100644
+--- a/public/kit/red-queen/lang.js
++++ b/public/kit/red-queen/lang.js
+@@ -36,7 +36,7 @@ const ES = {
+   'Two players': 'Dos jugadores', 'Hold: 1 · 5 · 10': 'Mantené: 1 · 5 · 10', 'Pick a time': 'Elegí el tiempo', 'Wait for black': 'Esperá a las negras', 'Wait to start': 'Esperá la salida', 'Waiting': 'Esperando', 'Start clock': 'Arrancá el reloj', 'Your move': 'Te toca',
+   'Paused': 'En pausa', 'Pause': 'Pausa', 'Leave the game?': '¿Dejar la partida?', 'Stay': 'Seguir', 'Leave': 'Dejar', 'Again': 'Otra',
+   'Clock: tap when your move is done': 'Reloj: tocalo al terminar tu jugada',
+-  'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Draw?': '¿Tablas?', 'Play on': 'Seguir jugando', 'By agreement': 'De común acuerdo', 'Waiting for the other player': 'Esperando al otro jugador', 'Four moves each, no capture, no pawn move': 'Cuatro jugadas cada uno, sin capturas ni peones', 'Two against one': 'Dos contra uno',
++  'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Draw?': '¿Tablas?', 'Play on': 'Seguir jugando', 'By agreement': 'De común acuerdo', 'Who plays black?': '¿Quién juega con negras?', 'A friend, or Red Fish from easy to scary': 'Alguien más, o Red Fish, de fácil a temible', 'Friend': 'Amigo', 'Red Fish plays on': 'Red Fish sigue jugando', 'Waiting for the other player': 'Esperando al otro jugador', 'Four moves each, no capture, no pawn move': 'Cuatro jugadas cada uno, sin capturas ni peones', 'Two against one': 'Dos contra uno',
+   'On time': 'Por tiempo', 'The same position three times': 'La misma posición tres veces', 'Fifty moves without a capture or a pawn move': 'Cincuenta jugadas sin captura ni peón',
+   'No legal move': 'Sin jugadas legales', 'Pick a piece': 'Elegí una pieza', 'pawn': 'peón', 'rook': 'torre', 'knight': 'caballo', 'bishop': 'alfil', 'red queen': 'reina roja', 'king': 'rey',
+ };
+diff --git a/public/kit/red-queen/log.js b/public/kit/red-queen/log.js
+index 624e935..e8d14cc 100644
+--- a/public/kit/red-queen/log.js
++++ b/public/kit/red-queen/log.js
+@@ -1,17 +1,31 @@
+ // The move log (Marcos, 17 Dec: "log the moves. So we can review and I can understand why you moved or why you
+ // didn't"). Every attempt, from its first move to how it ended, is one document in the artifact's database, games/<id>:
+ // your moves, black's answer with the reason it gave and the moves it weighed, the board after each turn. Claude reads
+-// them from the chat. Nothing is kept when the page runs outside Claude.
+-let db=null,cur=null,chain=Promise.resolve();
++// them from the chat. On magi0s the same record goes to the portal's own store (lib/red-queen/tries.ts; Marcos, 24 Dec:
++// "let's save the move list from my games"), so Red Fish can learn from how a person plays. Its move list, as the row
++// over the board has it, goes with it. Nothing is kept anywhere else, nor of the lessons.
++let db=null,cur=null,chain=Promise.resolve(),list=null,late=0;
++const ON=/(^|\.)magi0s\.vercel\.app$/.test(location.hostname)&&location.pathname.startsWith('/kit/red-queen');
++export const from=f=>{list=f};
+ (async()=>{try{db=await window.claude?.use?.('db')||null}catch{db=null}})();
+ export const active=()=>!!cur;
+-export function begin(puzzle,start){
+-  cur={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),puzzle,start,at:new Date().toISOString(),result:'playing',turns:[]};
++export function begin(puzzle,start,lesson=false){
++  cur={v:document.documentElement.dataset.version||'',id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),puzzle,start,lesson:lesson||undefined,at:new Date().toISOString(),result:'playing',turns:[]};
+ }
+ export function turn(entry){if(!cur)return;cur.turns.push(entry);save()}
+ export function end(result,extra={}){if(!cur)return;Object.assign(cur,{result,...extra,ended:new Date().toISOString()});save();cur=null}
+ function save(){
+-  if(!db||!cur)return;
+-  const id=cur.id,doc=JSON.parse(JSON.stringify(cur));
+-  chain=chain.then(()=>db.doc('games/'+id).set(doc)).catch(()=>{});
++  if(!cur||!db&&(!ON||cur.lesson))return;
++  const me=cur;
++  // the list is read once the move is in it; an attempt left behind has none any more, and keeps the one it had
++  chain=chain.then(()=>{const l=list?.();if(l)me.line=l;if(db)return db.doc('games/'+me.id).set(JSON.parse(JSON.stringify(me)))}).catch(()=>{});
++  if(ON&&!me.lesson){clearTimeout(late);if(me.ended)send(me);else late=setTimeout(()=>send(me),2500)}
+ }
++// to magi0s a moment after the last move, at once when it ends or the page is put away
++const kept=new WeakMap();
++function send(me,beacon=false){
++  chain.then(()=>{const body=JSON.stringify(me);if(kept.get(me)===body)return;kept.set(me,body);
++    if(beacon&&navigator.sendBeacon?.('tries',new Blob([body],{type:'text/plain'})))return;
++    fetch('tries',{method:'POST',body,keepalive:body.length<60000,headers:{'content-type':'text/plain'}}).catch(()=>{})});
++}
++if(ON)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cur?.turns.length&&!cur.lesson)send(cur,true)});
+diff --git a/public/kit/red-queen/style.css b/public/kit/red-queen/style.css
+index 9c240dc..319b185 100644
+--- a/public/kit/red-queen/style.css
++++ b/public/kit/red-queen/style.css
+@@ -950,20 +950,29 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+ .d-bar.away[data-side="b"]{translate:0 calc(-100% - var(--sat) - 2*var(--gap) - 40px);transition:translate .34s cubic-bezier(.5,0,.8,.4)}
+ .d-grow{height:0;overflow:hidden;transition:height .55s cubic-bezier(.3,1.45,.5,1)}
+ .d-grow>div{display:none}
+-.d-bar[data-kind="times"] .d-times,.d-bar[data-kind="ask"] .d-ask,.d-bar[data-kind="end"] .d-end,.d-bar[data-kind="draw"] .d-draw{display:flex}
++.d-bar[data-kind="times"] .d-times,.d-bar[data-kind="ask"] .d-ask,.d-bar[data-kind="end"] .d-end,.d-bar[data-kind="draw"] .d-draw,.d-bar[data-kind="who"] .d-who{display:flex}
+ .d-times{gap:6px;padding:2px 0 8px}
+ .d-time{flex:1;height:54px;border-radius:11px;background:var(--key);display:flex;align-items:baseline;justify-content:center;gap:4px;padding-top:17px;
+  font:500 21px/1 var(--serif);font-variant-numeric:tabular-nums;transition:box-shadow .2s,background .2s}
+ .d-time small{font:600 10px/1 var(--ui);letter-spacing:.06em;color:var(--mute)}
+ .d-time[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--crimson)}
+-.d-ask,.d-end,.d-draw{flex-direction:column;gap:6px;padding:10px 0 8px}
+-.d-ask b,.d-end b,.d-draw b{font:500 22px/1.1 var(--serif);padding:2px 8px}
+-.d-end small,.d-draw small{font:600 10px/1.3 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:0 8px 6px}
++.d-ask,.d-end,.d-draw,.d-who{flex-direction:column;gap:6px;padding:10px 0 8px}
++.d-ask b,.d-end b,.d-draw b,.d-who b{font:500 22px/1.1 var(--serif);padding:2px 8px}
++.d-end small,.d-draw small,.d-who small{font:600 10px/1.3 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding:0 8px 6px}
+ .d-keys{display:flex;gap:6px;margin-top:6px}
+ .d-key{flex:1;height:54px;border-radius:11px;background:var(--key);font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
+ .d-key.go{background:var(--crimson);color:var(--on-crimson)}
+ /* a draw agreed on one side waits for the other: the key goes hollow, ringed in crimson */
+ .d-key.go[aria-pressed="true"]{background:var(--key);color:inherit;box-shadow:inset 0 0 0 1.5px var(--crimson)}
++/* who plays black: a friend, or Red Fish at one of its four levels, the last one picked ringed */
++.d-who .d-key{flex:1.7 1 0;min-width:0;padding:0 4px}
++.d-who .d-key.n{flex-grow:1;font:500 22px/1 var(--serif);letter-spacing:0}
++.d-who .d-key[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--crimson)}
++/* Red Fish has black: its bar stands the way you read it, and is all clock, with its name where your time would be */
++.duel.fish .d-bar[data-side="b"]{rotate:none}
++.duel.fish .d-bar[data-side="b"] .k{display:none}
++.duel.fish .d-bar[data-side="b"] .d-clock{pointer-events:none}
++.duel.fish .d-bar[data-side="b"] .d-o .d-dot{display:none}
+ .d-key:active,.d-time:active{scale:.97}
+ .d-clock{flex:1;height:54px;border-radius:11px;background:var(--key);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px 0 16px;
+  transition:background .25s,color .25s;-webkit-touch-callout:none;touch-action:manipulation}
+diff --git a/public/kit/red-queen/tall.js b/public/kit/red-queen/tall.js
+index 169453c..152f524 100644
+--- a/public/kit/red-queen/tall.js
++++ b/public/kit/red-queen/tall.js
+@@ -20,6 +20,7 @@ import {sets} from './lessons.js';
+ const $ = id => document.getElementById(id);
+ const rs = $('rs'), duel = $('duel'), stage = $('dStage'), shell = $('dShell'), boardEl = $('dBoard'), men = $('dMen');
+ const bars = {w: $('dBarW'), b: $('dBarB')};
++let fish = null;   // Red Fish plays black (its level), or none: a friend across the phone
+ let lz = null;   // a lesson on the tray (below), or none: the game
+ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+ for (const [k, v] of Object.entries(tall.css)) stage.style.setProperty('--' + k, v);
+@@ -49,7 +50,7 @@ function fresh() {
+   S = initial(); ids = Array(W * H).fill(0); els = new Map(); nextId = 1; dropLost(); men.textContent = '';
+   if (window.RQ_DUEL) S = {...S, b: window.RQ_DUEL, seen: {[window.RQ_DUEL + 'w']: 1}};   // a test's position
+   for (const x of mateT) clearTimeout(x); mateT = []; for (const c of cells) c.classList.remove('threatened', 'grow', 'watcher');
+-  sel = -1; moved = false; mover = 'w'; started = false; ready = false; paused = false; over = null; busy = false; asking = false; promo = null; offer = null;
++  sel = -1; moved = false; mover = 'w'; started = false; ready = false; paused = false; over = null; busy = false; asking = false; promo = null; offer = null; fishTurn++;
+   clocks = {w: base * 60e3, b: base * 60e3};
+   rec.begin(S.b, null);
+   [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
+@@ -71,7 +72,7 @@ function place(el, i) {
+ }
+ const restack = () => {for (const el of els.values()) place(el, +el.dataset.i)};
+ const mine = i => S.b[i] !== '.' && (mover === 'w' ? white(S.b[i]) : black(S.b[i]));
+-const canTouch = () => !over && !busy && !paused && !asking && !promo && !moved && !duel.classList.contains('flipping') && duel.classList.contains('live');
++const canTouch = () => !over && !(fish && mover === 'b') && !busy && !paused && !asking && !promo && !moved && !duel.classList.contains('flipping') && duel.classList.contains('live');
+ function marks() {
+   const to = sel >= 0 ? legal(S, sel) : [];
+   cells.forEach((c, i) => {
+@@ -91,6 +92,7 @@ boardEl.addEventListener('pointerdown', e => {
+   // before the clock is tapped the game hasn't begun (Marcos, 20 Dec: "the timer starts the game, touching the pieces
+   // before the timer makes them ripple shake"): the clock flashes and the pieces ripple from the touch
+   if (!started && !over && !busy && !asking && duel.classList.contains('live')) {flash(ready ? 'b' : 'w'); wave(i); return}
++  if (fish && started && mover === 'b' && !over && !promo) {if (S.b[i] !== '.') wave(i); return}   // its move
+   if (!canTouch()) {if (moved && !over && !promo && !busy && !paused && !asking) {flash(); nudge(true); if (S.b[i] !== '.') wave(i)} return}
+   if (S.b[i] !== '.' && !mine(i) && sel < 0) {wave(i); haptic([6, 40, 6]); return}
+   if (mine(i)) {g = {from: i, x0: e.clientX, y0: e.clientY, id: e.pointerId, el: els.get(ids[i])}; boardEl.setPointerCapture?.(e.pointerId)}
+@@ -141,10 +143,10 @@ function go(ms, carried = false) {
+   commit(m);
+ }
+ function commit(m, picked = false) {
+-  const el = els.get(ids[m.from]), took = ids[m.to], piece = S.b[m.from];
++  const el = els.get(ids[m.from]), took = ids[m.to], piece = S.b[m.from], was = S;
+   S = play(S, m);
+   if (!lz) {movedT = performance.now(); rec.move({ply: S.ply, side: mover, piece, from: sq(m.from), to: sq(m.to), took: S.took || undefined, promo: m.promo || undefined,
+-    kinged: S.kinged.length ? S.kinged.map(sq) : undefined, think: Math.round(movedT - handT), clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}, board: S.b})}
++    kinged: S.kinged.length ? S.kinged.map(sq) : undefined, think: Math.round(movedT - handT), clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}, board: S.b, score: fish && mover === 'b' ? fish.score : undefined, note: note(was, m)})}
+   if (lz) cells[m.to].classList.remove('watcher');
+   if (took) {const v = els.get(took); els.delete(took); knock(v, m.from, m.to); snd.kick?.(.05)}
+   ids[m.to] = ids[m.from]; ids[m.from] = 0;
+@@ -155,7 +157,7 @@ function commit(m, picked = false) {
+   if (m.promo) crown(el, m.promo, picked ? 0 : 360);
+   for (const i of S.kinged) crown(els.get(ids[i]), S.b[i], 360);
+   if (lz) {if (!lz.black) lessonAfter(m, picked); paintClocks(true); return}
+-  clearTimeout(nudgeT); nudgeT = setTimeout(() => nudge(true), 2000);   // moved, and the clock not tapped: it flashes
++  clearTimeout(nudgeT); if (!(fish && mover === 'b')) nudgeT = setTimeout(() => nudge(true), 2000);   // moved, and the clock not tapped: it flashes
+   paintClocks(true);
+   const r = result(S); if (r) setTimeout(() => end(r), m.promo || S.kinged.length ? 1500 : 420);
+   else if (started) turnTo(mover === 'w' ? 'b' : 'w', true);
+@@ -273,9 +275,9 @@ function paintClocks(all = false) {
+     // to start instead of owns clock, and black time small (no under message never), on the other side same thing
+     // white clock small and big letters saying start clock")
+     // (and while white picks, black's reads Waiting: Marcos, 20 Dec: "While white picks above it say waiting")
+-    const words = started || over ? '' : side === 'b' ? (ready ? t('Start clock') : t('Waiting')) : ready ? t('Wait to start') : '';
++    const words = started || over || fish && side === 'b' ? '' : side === 'b' ? (ready ? t('Start clock') : t('Waiting')) : ready ? t('Wait to start') : '';
+     const dt = bar.querySelector('.d-t'); dt.textContent = words || fmt(clocks[side]); dt.classList.toggle('words', !!words);
+-    bar.querySelector('.d-ot').textContent = fmt(clocks[other]);
++    bar.querySelector('.d-ot').textContent = fish && side === 'b' ? `Red Fish ${fish.level}` : fmt(clocks[other]);
+     bar.classList.toggle('low', started && clocks[side] < 10e3);
+   }
+   duel.classList.toggle('idle', !started);
+@@ -322,6 +324,24 @@ function flash(side = mover) {const k = bars[side]?.querySelector('.d-clock'); i
+ function nudge(on) {for (const b of Object.values(bars)) b.classList.toggle('nudge', on && moved && !over && b.dataset.side === mover)}
+ 
+ // the clock key: done with the move, hand the phone's other end the game; before the game a long press sets the time
++// white's time starts
++function start() {
++  started = true; mover = 'w'; lastTick = handT = performance.now(); haptic(12); snd.clock(); paintClocks(true);
++  rec.clock({min: base, inc}); rec.event('start', {clock: {min: base, inc}});
++}
++// the clock tapped: the turn goes over
++function hand() {
++  clearTimeout(nudgeT); nudge(false); haptic(12); snd.clock();
++  const turned = view, gone = performance.now() - movedT;
++  clocks[mover] += inc * 1000; moved = false; mover = mover === 'w' ? 'b' : 'w'; lastTick = handT = performance.now();
++  rec.event('clock', {side: mover, after: Math.round(gone), view: +turned.toFixed(2)});
++  turnTo(mover); paintClocks(true);
++  // four moves each without a capture or a pawn move: the two players are asked if it's a draw, and again every four
++  // after that (Marcos, 22 Dec: a king and a knight against a red queen, "nobody wanted to give in, after the 4th move
++  // offer a draw to the players above the clock")
++  if (S.quiet && S.quiet % 8 === 0) offerDraw(true);
++  if (fish && mover === 'b') fishMove();
++}
+ for (const [side, bar] of Object.entries(bars)) {
+   const clock = bar.querySelector('.d-clock');
+   clock.addEventListener('contextmenu', e => e.preventDefault());
+@@ -339,28 +359,19 @@ for (const [side, bar] of Object.entries(bars)) {
+       if (side === 'w') {
+         const m = bar.classList.contains('picking') && e.target.closest('[data-m]');
+         if (m) {
+-          base = +m.dataset.m; inc = +m.dataset.i; clocks = {w: base * 60e3, b: base * 60e3}; ready = true; haptic(8); snd.key('on');
+-          picking(bar, false); paintClocks(true);
+-        } else picking(bar, !ready || !bar.classList.contains('picking'));   // nothing picked yet: it stays open
++          base = +m.dataset.m; inc = +m.dataset.i; clocks = {w: base * 60e3, b: base * 60e3}; ready = false; haptic(8); snd.key('on');
++          picking(bar, false); paintClocks(true); whoPlays(true);
++        } else {if (bar.classList.contains('who')) whoPlays(false); if (fish) seat(null); picking(bar, !ready || !bar.classList.contains('picking')); ready = false; paintClocks(true)}   // nothing picked yet: it stays open
+         return;
+       }
+       if (!ready) {flash('w'); haptic([8, 60, 8]); snd.key('nope'); return}
+       picking(bars.w, false);
+-      started = true; mover = 'w'; lastTick = handT = performance.now(); haptic(12); snd.clock(); paintClocks(true);
+-      rec.clock({min: base, inc}); rec.event('start', {clock: {min: base, inc}}); return;
++      start(); return;
+     }
+     if (paused && !over && !asking) {pause(false); return}   // either clock takes the game off pause
+     if (side !== mover || over || busy || promo || asking) return;
+     if (!moved) {clock.classList.remove('nope'); void clock.offsetWidth; clock.classList.add('nope'); haptic([8, 60, 8]); snd.key('nope'); return}
+-    clearTimeout(nudgeT); nudge(false); haptic(12); snd.clock();
+-    const turned = view, gone = performance.now() - movedT;
+-    clocks[mover] += inc * 1000; moved = false; mover = mover === 'w' ? 'b' : 'w'; lastTick = handT = performance.now();
+-    rec.event('clock', {side: side, after: Math.round(gone), view: +turned.toFixed(2)});
+-    turnTo(mover); paintClocks(true);
+-    // four moves each without a capture or a pawn move: the two players are asked if it's a draw, and again every four
+-    // after that (Marcos, 22 Dec: a king and a knight against a red queen, "nobody wanted to give in, after the 4th move
+-    // offer a draw to the players above the clock")
+-    if (S.quiet && S.quiet % 8 === 0) offerDraw(true);
++    hand();
+   });
+   // either side may pause the game or ask to leave it, whoever's move it is (Marcos, 20 Dec: "Either side should be
+   // able to pause and to tap the leave game")
+@@ -383,6 +394,7 @@ for (const [side, bar] of Object.entries(bars)) {
+     if (a === 'stay') ask(bar, false);
+     else if (a === 'play' && offer) {rec.event('draw-declined', {side}); offerDraw(false)}
+     else if (a === 'draw' && offer) agree(side);
++    else if (a === 'friend' || a === 'fish') whoPicked(a === 'fish' ? +e.target.closest('[data-l]').dataset.l : 0);
+     else if (a === 'leave' || a === 'box') leave();
+     else if (a === 'again') again();
+   });
+@@ -397,7 +409,7 @@ for (const [side, bar] of Object.entries(bars)) {
+ // the bar grows up into what it holds (the times, the question, the result), a touch past its height and back, and
+ // shrinks back into the row; one element changing
+ function grow(bar, kind, on, quiet = false) {
+-  for (const k of ['times', 'ask', 'end', 'draw']) bar.classList.toggle(k, on && k === kind);
++  for (const k of ['times', 'ask', 'end', 'draw', 'who']) bar.classList.toggle(k, on && k === kind);
+   if (on) bar.dataset.kind = kind;   // what it holds stays while it shrinks back
+   const in_ = bar.querySelector('.d-grow'), part = bar.querySelector('.d-' + kind);
+   in_.style.height = on ? part.offsetHeight + 'px' : '0px';
+@@ -406,7 +418,7 @@ function grow(bar, kind, on, quiet = false) {
+ // the draw offer: the same card rises from both clocks at once, the clocks stop, and it is a draw when both players have
+ // tapped Draw; Play on from either folds both and the game goes on
+ function offerDraw(on) {
+-  const both = Object.values(bars);
++  const both = fish ? [bars.w] : Object.values(bars);
+   if (on) {
+     offer = {w: false, b: false}; asking = true; duel.classList.add('paused');
+     both.forEach((b, k) => {const c = b.querySelector('.d-draw'); c.querySelector('[data-act="draw"]').setAttribute('aria-pressed', 'false');
+@@ -422,6 +434,9 @@ function agree(side) {
+   offer[side] = true; haptic(8); snd.key('on'); rec.event('draw-agreed', {side});
+   const c = bars[side].querySelector('.d-draw'), s = c.querySelector('small');
+   c.querySelector('[data-act="draw"]').setAttribute('aria-pressed', 'true'); s.dataset.t = 'Waiting for the other player'; s.textContent = t(s.dataset.t);
++  // Red Fish takes a draw when it sees nothing better coming, and says so when it does
++  if (fish && !offer.b) {const me = offer, yes = fish.score < 40; setTimeout(() => {if (offer !== me) return; if (yes) {offer.b = true; offerDraw(false); setTimeout(() => end({draw: true, why: 'agreed'}), 420); return}
++    s.dataset.t = 'Red Fish plays on'; s.textContent = t(s.dataset.t); snd.key('nope'); setTimeout(() => {if (offer === me) offerDraw(false)}, 1100)}, 700); return}
+   if (offer.w && offer.b) {offerDraw(false); setTimeout(() => end({draw: true, why: 'agreed'}), 420)}
+ }
+ // the clock's face turns into the three times and back (one element: its time folds away, the times unfold in its place)
+@@ -430,6 +445,56 @@ function picking(bar, on) {
+   for (const x of bar.querySelectorAll('.d-pk [data-m]')) x.setAttribute('aria-pressed', ready && +x.dataset.m === base);
+   bar.classList.toggle('picking', on); snd.key(on ? 'open' : 'close'); haptic(6);
+ }
++// ---------- Red Fish as black (Marcos, 24 Dec) ----------
++// Once the time is picked the bar grows into who plays black; the engine thinks in its own worker (fish-worker.js), and
++// taps its own clock. With it the board stays on your side and its clock stands your way up
++let who = 0, fishTurn = 0, worker = null, asks = 0; const waits = new Map();
++try {who = +localStorage.getItem('rq-foe') || 0} catch {}
++function askFish(d) {
++  if (!worker) {worker = new Worker(new URL('./fish-worker.js', import.meta.url), {type: 'module'}); const gone = e => {for (const f of waits.values()) f({error: String(e?.message || 'worker')}); waits.clear(); worker = null};
++    worker.onmessage = e => {waits.get(e.data.id)?.(e.data); waits.delete(e.data.id)}; worker.onerror = gone}
++  return new Promise(res => {const id = ++asks; waits.set(id, res); worker.postMessage({id, ...d})});
++}
++function whoPlays(on) {
++  if (on) {for (const k of bars.w.querySelectorAll('.d-who [data-act]')) k.setAttribute('aria-pressed', +(k.dataset.l || 0) === who); askFish({}).catch(() => {})}
++  grow(bars.w, 'who', on);
++}
++function whoPicked(level) {
++  if (started || over || busy || !bars.w.classList.contains('who')) return;
++  who = level; try {localStorage.setItem('rq-foe', level)} catch {} haptic(8); snd.key('on'); whoPlays(false); ready = true; seat(level || null); paintClocks(true);
++  if (level) {const me = ++fishTurn; setTimeout(() => {if (me === fishTurn && fish && ready && !started && !over && !duel.hidden && duel.classList.contains('live')) start()}, reduce.matches ? 500 : 1300)}
++}
++// who sits at black's end: its bar goes out past the edge and comes back the other way up
++function seat(level, now = false) {
++  const was = !!fish; fish = level ? {level, score: 0} : null; rec.foe?.(level || undefined);
++  if (was === !!level) return;
++  const turn = () => {duel.classList.toggle('fish', !!fish); paintClocks(true)};
++  if (now || reduce.matches) {turn(); return}
++  bars.b.classList.add('away'); setTimeout(() => {turn(); void bars.b.offsetWidth; bars.b.classList.remove('away')}, 340);
++}
++const held = me => new Promise(res => {const look = () => me !== fishTurn ? res(false) : paused || asking || offer ? setTimeout(look, 120) : res(true); look()});
++async function fishMove() {
++  const me = ++fishTurn, from = performance.now(), wait = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
++  const past = Object.keys(S.seen).map(k => [k.slice(0, 36), k[36] === 'b' ? 1 : 0]).filter(([b]) => b !== S.b);
++  const ms = Math.min(2500, clocks.b / 25 + inc * 500), a = await askFish({board: S.b, turn: 1, quiet: S.quiet, past, level: fish.level, ms, fresh: S.ply < 2});
++  if (me !== fishTurn || over) return;
++  // no engine (a phone that can't run it): it still moves, taking what it can
++  let m = legal(S, a.from).find(x => !a.error && x.to === a.to && (x.promo || '').toUpperCase() === (a.promo || ''));
++  if (!m) {const all = legal(S), worth = x => 'PBNRQ'.indexOf(S.b[x.to].toUpperCase()); m = all.sort((x, y) => worth(y) - worth(x))[0]}
++  if (!m) return;
++  fish.score = a.score || 0; fish.look = a;
++  await wait(750 - (performance.now() - from)); if (!await held(me) || over) return;
++  if (!els.get(ids[m.from])) return;
++  commit(m); if (over) return;
++  await wait(m.promo || S.kinged.length ? 1500 : 620); if (!await held(me) || over || result(S)) return;
++  hand();
++}
++// a move as a chess book prints it, for the record's move list
++function note(s, m) {
++  const p = s.b[m.from].toUpperCase(), took = s.b[m.to] !== '.', at = sq(m.from), twins = p === 'P' || p === 'K' ? [] : [...s.b].flatMap((q, i) => q === s.b[m.from] && i !== m.from && legal(s, i).some(x => x.to === m.to) ? [sq(i)] : []);
++  const tell = twins.length ? twins.every(q => q[0] !== at[0]) ? at[0] : at.slice(1) : '', o = play(s, m), r = result(o), k = kingOf(o.b, o.side), check = k >= 0 && [...o.b].some((q, i) => q !== '.' && (o.side === 'w' ? black(q) : white(q)) && reach(o.b, i, k));
++  return (p === 'P' ? took ? at[0] : '' : p + tell) + (took ? 'x' : '') + sq(m.to) + (m.promo ? '=' + m.promo.toUpperCase() : '') + (r?.why === 'mate' ? '#' : check ? '+' : '');
++}
+ let wasPaused = false;
+ function ask(bar, on) {
+   if (on) {wasPaused = paused; asking = true} else {asking = false; lastTick = performance.now()}
+@@ -440,7 +505,7 @@ function end(r) {
+   if (over) return; over = r;
+   if (promo) {place(promo.el, promo.ms[0].from); promo = null; dropLost()}   // out of time with the pawn still to choose: it goes back
+   if (!lz) rec.end({...r, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}}); clearTimeout(nudgeT); nudge(false); sel = -1; marks();
+-  const bar = bars[mover], why = {queen: tt('No red queen and no pawn left', 'Sin reina roja ni peones'), two: t('Two against one'), time: t('On time'),
++  const bar = bars[fish ? 'w' : mover], why = {queen: tt('No red queen and no pawn left', 'Sin reina roja ni peones'), two: t('Two against one'), time: t('On time'),
+     repeat: t('The same position three times'), fifty: t('Fifty moves without a capture or a pawn move'), stale: t('No legal move'),
+     mate: tt('Checkmate', 'Jaque mate'), agreed: t('By agreement')}[r.why];
+   bar.querySelector('.d-end-t').textContent = r.draw ? t('Draw') : r.win === 'w' ? t('White wins') : t('Black wins');
+@@ -511,7 +576,7 @@ function fallDir(i, away = -1) {
+ }
+ function again() {
+   const back = view > .5;
+-  grow(bars[mover], 'end', false); for (const el of els.values()) el.classList.add('eaten');
++  grow(bars[fish ? 'w' : mover], 'end', false); for (const el of els.values()) el.classList.add('eaten');
+   setTimeout(() => {fresh(); for (const el of els.values()) {el.classList.add('fresh'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('fresh')))} if (back) turnTo('w')}, 320);
+ }
+ 
+@@ -523,6 +588,7 @@ const crit = w => t => 1 - (1 + w * t) * Math.exp(-w * t);
+ const sstep = (a, b, x) => {x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x)};
+ let turning = 0, turnGoal = 0;
+ function turnTo(side, early = false) {
++  if (fish && side === 'b') return;   // only you look at the board
+   // a plain turn, no bounce at its end (Marcos, 20 Dec: "Don't bounce the board just 3d turn it"), and both bars stay
+   // where they are, each at its player's end (Marcos: "both footers fit on red chess so keep them both").
+   // In a game it starts as the move is made, not at the clock (Marcos, 22 Dec: "As soon as the player makes a move on
+@@ -646,7 +712,7 @@ async function leave() {
+   const was = lz; if (was) clearTimeout(lz.noT);
+   if (!was && rec.on()) rec.end({left: true, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}});
+   offer = null;
+-  for (const b of Object.values(bars)) {const k = ['ask', 'end', 'draw'].find(k => b.classList.contains(k)); if (k) grow(b, k, false); b.classList.add('away')}
++  for (const b of Object.values(bars)) {const k = ['ask', 'end', 'draw', 'who'].find(k => b.classList.contains(k)); if (k) grow(b, k, false); b.classList.add('away')}
+   duel.classList.remove('live', 'paused'); snd.fly();
+   if (view > .01) {turnTo('w'); bars.w.classList.add('away'); await new Promise(r => setTimeout(r, 700))}
+   // main under it, at its top, or at the lesson's tile (game.js; it may have laid the box again, so the tile is found anew)
+@@ -657,11 +723,11 @@ async function leave() {
+   else if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
+   rs.classList.remove('duel-on');
+   const landed = reduce.matches ? null : await fly(true);
+-  duel.hidden = true; landed?.(); busy = false; over = null; started = false; snd.duck(1);
++  duel.hidden = true; landed?.(); busy = false; over = null; started = false; snd.duck(1); seat(null, true);
+   if (was) {lz = null; duel.classList.remove('lesson'); bars.w.classList.remove('on')}
+ }
+ // for the bench: read the game, or lay a position to try (a promotion, an ending)
+-window.__rqDuel = {get S() {return S}, get lesson() {return lz && {key: lz.d.key, k: lz.k, done: lz.done, failed: lz.failed}}, get busy() {return busy}, get mover() {return mover}, get view() {return view}, tip: 0,
++window.__rqDuel = {get S() {return S}, get fish() {return fish}, get over() {return over}, get clocks() {return clocks}, get lesson() {return lz && {key: lz.d.key, k: lz.k, done: lz.done, failed: lz.failed}}, get busy() {return busy}, get mover() {return mover}, get view() {return view}, tip: 0,
+   set(b, eaten = {w: '', b: ''}, side = 'w') {S = {...initial(), b, eaten, side, seen: {}}; mover = side; moved = false; sel = -1; clearTimeout(nudgeT); for (const x of Object.values(bars)) x.classList.remove('nudge'); ids.fill(0); els.clear(); men.textContent = ''; [...b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)}); marks()}};
+ 
+ // ---------- How to Red Queen's last lessons, on this tray (duel-lessons.js; Marcos, 20 Dec: "8 in all including red
