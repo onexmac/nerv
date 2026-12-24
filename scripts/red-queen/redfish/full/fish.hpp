@@ -86,6 +86,9 @@ inline void moves(const Board& p, List& L, bool takes = false) {
 // under fire with nobody behind them, 4 its pawns no pawn can stop, 5 those a pawn guards, 6 those side by side, 7 those alone
 // (Marcos, 24 Dec: "learn positional chess ... Pawn structure seems to be important")
 inline void eyes(const Board& p, u64 e[SETS][2], bool pawns = true) {   // pawns: whether one moved or went; if none did, what is said of them stands
+#ifdef BLIND   // a build that sees pieces on squares and nothing more, for a network taught that way (SEARCH.md): off by default
+  for (int k = 0; k < SETS; k++) e[k][0] = e[k][1] = 0; return;
+#endif
   u64 all = p.own[0] | p.own[1], pw[2] = {p.on[P] & p.own[0], p.on[P] & p.own[1]};
   for (int w = 0; w < 2; w++) {
     u64 l = w ? (pw[1] & ~FA) << 3 : (pw[0] & ~FA) >> 5, r = w ? (pw[1] & ~FD) << 5 : (pw[0] & ~FD) >> 3; l &= ALL; r &= ALL; u64 one = l | r, two = l & r; if (pawns) e[1][w] = one;
@@ -174,11 +177,14 @@ inline Move loose(uint16_t m) {return {(u8)(m & 63), (u8)(m >> 6 & 63), (u8)(m >
 constexpr double ln(double x) {int k = 0; while (x >= 2) x /= 2, k++; double y = (x - 1) / (x + 1), y2 = y * y, t = y, s = 0; for (int j = 1; j < 40; j += 2) {s += t / j; t *= y2;} return 2 * s + k * .6931471805599453;}
 struct Late {u8 r[64][64]{}; constexpr Late() {double l[64]{}; for (int i = 1; i < 64; i++) l[i] = ln(i); for (int d = 1; d < 64; d++) for (int i = 1; i < 64; i++) {double x = .75 + l[d] * l[i] / 2.3; r[d][i] = x < 0 ? 0 : (u8)x;}}};
 inline constexpr Late LMR;
+// the engine that plays: its search's switches. 37 (0, 2, 5) until 24 Dec; then switch 10 too (memory in the capture
+// search), the judge's exam: level in play, 10 to 12% faster (SEARCH.md). One line to change; @37 stays reachable in tests
+constexpr int PLAYS = 1061;
 struct Fish {
   const Net* net = nullptr; const Ends* ends = nullptr; Slot* tt = nullptr; uint32_t mask = 0; u64 salt = 0;
   u64 past[512]; int np = 0;                       // the game's positions since the last capture or pawn move
   Board st[PLY + 2]; Acc ac[PLY + 2]; u64 path[PLY + 2]; Move kill[PLY + 2][2], came[PLY + 2], best; int hist[2][SQ][SQ]; int root = 0, reached = 0;
-  int opt = 37, seen_[PLY + 2]; i16 cont[15 * SQ][15 * SQ]; int lean[2][16384]; int skipAt = -1; Move skip{};   // opt: which tricks are on, a bit each, for trying them against one another; these three won 57% of 1,200 games against none
+  int opt = PLAYS, seen_[PLY + 2]; i16 cont[15 * SQ][15 * SQ]; int lean[2][16384]; int skipAt = -1; Move skip{};   // opt: which tricks are on, a bit each, for trying them against one another; these three won 57% of 1,200 games against none
   long nodes = 0, limit = 0; bool out = false; int (*late)() = nullptr;
   void forget() {for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0; for (auto& a : cont) for (i16& c : a) c = 0; for (auto& a : lean) for (int& c : a) c = 0;}
   bool has(int k) const {return opt >> k & 1;}

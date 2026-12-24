@@ -1,13 +1,30 @@
 # The search at real depth (Red Fish chat, 24 Dec)
 
-**In short (23:00 UTC):** nothing found today makes Red Fish measurably stronger at phone depth. Switch 10 (memory in the
-capture search) is neutral and 10 to 12% faster: worth keeping. Switch 3 leans +1.2 at both depths, unproven. At phone
-depth equals draw 83 to 92% of games, so a real gain needs thousands of games or starts further from level. The clearest
-lever found is speed on the phone: what each side hits is a third of a narrow network's time there, and a blind narrow
-network reads some 35% more positions a second than today's.
+**In short (23:00 UTC):**
 
-Marcos: "First let's make it scary strong." The search was tuned where it looks 5 to 6 half-moves ahead; a phone looks
-14 to 17. This file is what was tried there, what it scored, and what was dropped. Ready by 6 pm Costa Rica.
+- **The engine that plays is now `fish256 @1061`** (switch 10 added: memory in the capture search). The judge's exam:
+  50.1 ±0.6 at 30,000 (1,200 games), 50.4 ±0.8 at 300,000 (500 games, 200 uneven): level in play, and 10 to 12% faster,
+  which a phone thinking for a time turns into depth. Accepted.
+- **Candidate 2, `@13349`** (10 + the late-move table 12 + deeper pruning 13): the judge's exam at 30,000 gave 51.1 ±0.6
+  (1,200 games, 126 won, 99 lost), better than my own 300,000 runs suggested; 11.1 deep against 10.0, 8% faster. Its 300,000
+  exam was still running at the last push: if it holds, `PLAYS` becomes 13349.
+- **Switch 3** leans +1.2 at both depths on my starts, unproven: the best lead left.
+- **At phone depth equals draw 83 to 92%**: a real gain needs thousands of games or starts further from level.
+- **Speed**: what each side hits is a third of a narrow network's time on the phone. A blind 64-wide network (the judge's)
+  plays level with today's at equal phone time (49.6 ±0.7, 1,200 games): a quarter of the size, not stronger. Kept as a
+  build flag, off by default.
+
+## Where the engine that plays is named
+
+- `fish.hpp`, `constexpr int PLAYS = 1061;` (just above `struct Fish`), and `int opt = PLAYS` in `Fish`. That is the one
+  line to change. `wasm.cpp` and every tool's `Player` take it from there; `build.mjs` and the parked patch name no
+  switches. `@37` stays reachable: `lab match ... 37 ...` or `train match <net>@37`.
+
+## The blind build
+
+`fish.hpp` under `-DBLIND` sees pieces on squares only (`eyes()` returns nothing): only for a network taught that way. The
+phone engine: `WIDE=64 BLIND=1 node build.mjs <folder> <packed fresh64-blind net>`; natively `g++ -DHIDE=64 -DBLIND`
+(AVX2, not AVX-512, at 64 wide). Off by default: nothing that plays today changes.
 
 ## The yardstick
 
