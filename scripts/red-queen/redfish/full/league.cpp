@@ -8,6 +8,7 @@
 //   g++ -DHIDE=512 -Ofast -fno-finite-math-only -march=native -std=c++20 -fopenmp -w league.cpp -o league
 //   league run <net> <seconds> <folder> <ends> [positions a move] [base.rec]    goes on from what the folder holds
 //   league report <folder> [lines.txt]                                         what they found
+//   league merge <out> <folder> <folder> ...                                   leagues that grew up apart, put together
 //   league duo <net> <lines.txt> <ends> <games a line and side> [k/N]           two of them over the book: one keeps to a line, the other may leave it
 #define LEAGUE
 #include "train.cpp"
@@ -52,6 +53,9 @@ int choose(const Node& x, int t, Rng& g, double wide = .3) {
     double u = say(e, t) + wide * p * N / (1 + e.n) + (t < 5 ? e.want[t] / 32. * (.005 + .015 / (1 + mine / 40.)) : 0) + .008 * (g() / 4294967296. - .5); if (u > best) best = u, k = i;}
   return k;
 }
+// what the archive says when it counts: a move that has been tried the most, never one that merely did well a few times. The best score of many small samples is mostly luck:
+// chosen by score, the first league's openings did worse against a stranger (53.5% of 1,200 games) than Red Fish with none (55.1%)
+bool settled(const Node& x, Rng& g, FM& m) {uint32_t top = 0; for (auto& q : x.e) top = std::max(top, q.n); if (x.n < 24 || top < 12) return false; std::vector<const Edge*> c; double best = -1; for (auto& q : x.e) if (q.n * 2 >= top) best = std::max(best, say(q, OLD)); for (auto& q : x.e) if (q.n * 2 >= top && say(q, OLD) >= best - .015) c.push_back(&q); m = c[g() % c.size()]->m; return true;}
 // the judge at a position of the archive: the moves most played and most promising, each looked at deeper the more the position is played
 void study(Archive& A, Player& J, const FB& p, int moves = 4) {
   std::vector<Edge> e; uint32_t n; {auto& s = A.of(p.key); std::lock_guard l(s.mu); auto it = s.at.find(p.key); if (it == s.at.end() || it->second.n < 4 || it->second.n < 4 * it->second.looked) return; it->second.looked = n = it->second.n; e = it->second.e;}
@@ -67,11 +71,13 @@ struct Hands {std::unique_ptr<Player> two[2], small, judge; Hands(const fish::Ne
 struct Step {u64 key; int k, t, turn;};
 // one game. t[w]: who has each side. follow: a line one side keeps to (the duo); -1 nobody
 int game(Archive& A, Team* T, const int t[2], Hands& H, Rng& g, bool e, std::vector<Rec>* lessons, long& fixes, long& nodes) {
-  Game G; std::vector<Step> path; std::vector<FB> at; struct Seen {int ply, v; FB p; FM m;}; std::vector<Seen> own[2]; bool in = true; int res = 9, end = -1, mid = NO; for (int w = 0; w < 2; w++) H.two[w]->f->net = &T[t[w]].q, H.two[w]->anew(g());
-  std::vector<Rec> kept; float eps = g() % 4 ? 0 : .03f;
+  Game G; std::vector<Step> path; std::vector<FB> at; struct Seen {int ply, v; FB p; FM m;}; std::vector<Seen> own[2]; bool in = true; const bool exam = t[0] == OLD || t[1] == OLD; int res = 9, end = -1, mid = NO;   // exam: a game against the old champion. Its results stay out of the archive and the lessons, or the teams would be studying the exam
+  for (int w = 0; w < 2; w++) H.two[w]->f->net = &T[t[w]].q, H.two[w]->anew(g());
+  std::vector<Rec> kept; float eps = exam || g() % 4 ? 0 : .03f;
   for (int ply = 0; ply < 260 && G.end == fish::ON; ply++) {
     int w = G.p.turn, me = t[w]; FM m{}; bool got = false;
-    if (in && ply < BOOK && me != OLD) {
+    if (exam) {if (in && me != OLD && ply < BOOK) {auto& s = A.of(G.p.key); std::lock_guard l(s.mu); auto it = s.at.find(G.p.key); got = in = it != s.at.end() && settled(it->second, g, m);}}
+    else if (in && ply < BOOK) {
       auto& s = A.of(G.p.key); {std::lock_guard l(s.mu); got = s.at.count(G.p.key);} if (!got) {H.small->f->net = &T[me].q; Node x = open(*H.small, G.p, ply); std::lock_guard l(s.mu); s.at.try_emplace(G.p.key, std::move(x)); in = false;}
       std::lock_guard l(s.mu); Node& x = s.at[G.p.key]; int k = choose(x, me, g); m = x.e[k].m; path.push_back({G.p.key, k, me, w}); at.push_back(G.p); end = ply; got = true;}
     if (!got) {
@@ -79,10 +85,11 @@ int game(Archive& A, Team* T, const int t[2], Hands& H, Rng& g, bool e, std::vec
       if (!got) {int x; Player& P = *H.two[w]; FM b = P.move(G.p, &x); nodes += P.f->nodes; if (mid == NO && ply >= end + 8) mid = w ? -x : x;
         if (std::abs(x) > fish::SURE) {res = (x > 0) == (w == 0) ? 1 : -1; break;} int n; if (e && fish::pop(G.p.own[0] | G.p.own[1]) <= 4 && ENDS.probe(G.p, n)) {res = 0; break;}
         m = b; if (!G.p.b[b.to] && !b.promo && !fish::checked(G.p, w)) {Rec r; packB(G.p, r); r.v = std::clamp(x, -4000, 4000); kept.push_back(r);} if (ply < 44) own[w].push_back({ply, x, G.p, b});
-        if (in && ply < BOOK && me == OLD) {auto& s = A.of(G.p.key); std::lock_guard l(s.mu); auto it = s.at.find(G.p.key); if (it != s.at.end()) {for (int i = 0; i < (int)it->second.e.size(); i++) if (it->second.e[i].m == m) path.push_back({G.p.key, i, OLD, w}), at.push_back(G.p), end = ply;} else in = false;}
+        if (exam && me == OLD && ply < 6) H.two[w]->f->human(G.p, 4, 30, g() * 77ull + ply, &m);   // the champion plays its first three moves a little loosely, or every exam would be the same one
         if (!in && eps && g() / 4294967296.f < eps) m = G.L.m[g() % G.L.n];}}
     FB was = G.p; G.go(m); for (auto& q : H.two) q->stood(was, G.p);}
   if (res == 9) res = G.end == fish::WIN_W ? 1 : G.end == fish::WIN_B ? -1 : 0;
+  if (exam) return res;
   double y = (res + 1) / 2.; if (mid != NO) y = .75 * y + .25 * S(mid);
   for (auto& p : path) {auto& s = A.of(p.key); std::lock_guard l(s.mu); Node& x = s.at[p.key]; Edge& q = x.e[p.k]; float v = p.turn ? 1 - y : y; x.n++; q.n++; q.w += v; if (p.t < TEAMS) q.tn[p.t]++, q.tw[p.t] += v;}
   for (auto& r : kept) r.res = r.turn ? -res : res; if (lessons) for (int w = 0; w < 2; w++) if (t[w] < TEAMS) lessons[t[w]].insert(lessons[t[w]].end(), kept.begin(), kept.end());
@@ -114,7 +121,7 @@ int run(int n, char** v) {
     double t1 = nowS(); total += ROUND; printf("round %d | %.0f games/min | white %.1f%%, drawn %.0f%% | archive %zu | judges' corrections %ld\n", round, ROUND / (t1 - t0) * 60, 100 * (white + drawn / 2.) / ROUND, 100. * drawn / ROUND, A.size(), fixes);
     for (int t = 0; t < TEAMS; t++) {Team& q = T[t]; long w = 0, d = 0, l = 0, ow = 0, od = 0, ol = 0; for (int o = 0; o <= TEAMS; o++) {auto& a = r[t][o]; auto& b = r[o][t]; (o == OLD ? ow : w) += a[2] + b[0]; (o == OLD ? od : d) += a[1] + b[1]; (o == OLD ? ol : l) += a[0] + b[2];}
       q.w += w; q.d += d; q.l += l; q.games += w + d + l; q.ow += ow; q.od += od; q.ol += ol; for (int k = 0; k < th; k++) {auto& x = got[k * TEAMS + t]; q.own.insert(q.own.end(), x.begin(), x.end());}
-      double m = w + d + l, om = q.ow + q.od + q.ol; printf("   %-9s %.1f%% this round, %.1f%% in all | against the old champion %.1f%% of %.0f | %zu notes\n", TEAM[t], 100 * (w + d / 2.) / m, 100 * q.rate(), 100 * (q.ow + q.od / 2.) / om, om, q.notes.size());}
+      double m = w + d + l, om = q.ow + q.od + q.ol; printf("   %-9s %.1f%% this round, %.1f%% in all | exam against the old champion %.1f%% of %.0f | %zu notes\n", TEAM[t], 100 * (w + d / 2.) / m, 100 * q.rate(), 100 * (q.ow + q.od / 2.) / om, om, q.notes.size());}
     if (round % 4 == 0 && base.size()) {double t2 = nowS(); for (auto& q : T) {if (&q == &T[OLD]) continue; std::vector<Rec> mix = q.own; for (size_t i = 0; i < q.own.size(); i++) mix.push_back(base[g() % base.size()]); double x = study2(q.r, q.a, mix, std::min<long>(300, mix.size() * 3 / 8192), 4e-5f, g); whole(q.r, q.q); if (q.own.size() > 900000) q.own.erase(q.own.begin(), q.own.end() - 900000);} printf("   all studied, %.0f s\n", nowS() - t2);}
     if (round % 16 == 0) {int hi = 0, lo = 0; for (int t = 0; t < TEAMS; t++) {if (T[t].rate() > T[hi].rate()) hi = t; if (T[t].rate() < T[lo].rate()) lo = t;} if (T[hi].rate() - T[lo].rate() > .03) {T[lo].r = T[hi].r; T[lo].a = T[hi].a; T[lo].q = T[hi].q; printf("   %s, last, takes up what %s has learnt (its own aim and notes stay)\n", TEAM[lo], TEAM[hi]);} for (auto& q : T) q.games = q.w = q.d = q.l = 0;}
     save(A, dir + "archive"); for (int t = 0; t < TEAMS; t++) {std::string f = dir + "team" + std::to_string(t); keep(T[t].r, f); std::ofstream o(f + ".notes", std::ios::binary); for (auto& [k, x] : T[t].notes) o.write((char*)&k, 8), o.write((char*)&x, sizeof x);} std::ofstream(dir + "round") << round; fflush(stdout);
@@ -154,4 +161,28 @@ int duo(int n, char** v) {
       {puts(out[i].c_str()); fflush(stdout);}}}
   return 0;
 }
-int main(int n, char** v) {std::string how = n > 1 ? v[1] : ""; return how == "run" ? run(n, v) : how == "report" ? report(n, v) : how == "duo" ? duo(n, v) : (puts("league run|report|duo"), 1);}
+// is the archive worth anything? One side takes its opening from it, the other is a network that never met it; and the same games again without it
+//   league book <folder> <net> <rival> <games> <positions> <ends> [the rival's own folder]   with it, the second half is book against book
+int book(int n, char** v) {
+  static Archive A, Z; load(A, std::string(v[2]) + "/archive"); bool both = n > 8 && load(Z, std::string(v[8]) + "/archive"); static Team T[2]; for (int t = 0; t < 2; t++) take(T[t].r, v[3 + t]), whole(T[t].r, T[t].q); int games = atoi(v[5]); long pos = atol(v[6]); bool e = loadEnds(v[7]); int R[2][3] = {}; long used = 0;
+#pragma omp parallel reduction(+ : used)
+  {Hands H(&T[0].q, pos, e);
+#pragma omp for schedule(dynamic, 1)
+    for (int i = getenv("ONLYBOOK") ? games : 0; i < games * 2; i++) {int with = i >= games, k0 = i % games, side = k0 & 1; Rng g(k0 * 31 + 9), h(k0 * 77 + 5); Game G; for (int w = 0; w < 2; w++) H.two[w]->f->net = &T[w == side ? 0 : 1].q, H.two[w]->anew(k0 + 1); bool in[2] = {bool(with), with && both}; int res = 9;   // the same luck for both halves: the rival plays its first three moves a little loosely, so no two games are one
+      for (int ply = 0; ply < 260 && G.end == fish::ON; ply++) {int w = G.p.turn, x = 0; FM m{}; bool got = false;
+        int mine = w == side ? 0 : 1; if (ply < 44) {if (in[mine]) {auto& a = (mine ? Z : A).of(G.p.key).at; auto it = a.find(G.p.key); if (it == a.end() || !settled(it->second, h, m)) in[mine] = false; else got = true, used += !mine;}}
+        if (!got) {if (ply < 6 && !(with && (w == side || both))) H.two[w]->f->human(G.p, 4, 30, g() * 77ull + ply, &m); else m = H.two[w]->move(G.p, &x); if (std::abs(x) > fish::SURE) {res = (x > 0) == (w == 0) ? 1 : -1; break;}}
+        FB was = G.p; G.go(m); for (auto& q : H.two) q->stood(was, G.p);}
+      if (res == 9) res = G.end == fish::WIN_W ? 1 : G.end == fish::WIN_B ? -1 : 0; if (side) res = -res;
+#pragma omp critical
+      R[with][res + 1]++;}}
+  for (int w = getenv("ONLYBOOK") ? 1 : 0; w < 2; w++) {double r = (R[w][2] + R[w][1] / 2.) / games; printf("%s the archive: won %d drawn %d lost %d, %.1f%% +-%.1f\n", w ? "with" : "without", R[w][2], R[w][1], R[w][0], 100 * r, 50 * std::sqrt(1 - (double)R[w][1] / games) / std::sqrt((double)games)); } printf("%.1f moves a game from it\n", (double)used / games); return 0;
+}
+// two leagues that grew up apart, put together: every move's games added up, the judge who looked deeper believed, the first folder's networks and notes kept. merge <out> <folder> <folder> ...
+int merge(int n, char** v) {
+  static Archive A; for (int k = 3; k < n; k++) {static Archive B; for (auto& x : B.s) x.at.clear(); if (!load(B, std::string(v[k]) + "/archive")) {printf("no archive in %s\n", v[k]); return 1;} long met = 0, fresh = 0;
+    for (int z = 0; z < 256; z++) for (auto& [key, x] : B.s[z].at) {auto [it, isNew] = A.s[z].at.try_emplace(key, x); if (isNew) {fresh++; continue;} met++; Node& y = it->second; bool deeper = x.looked > y.looked; y.n += x.n; y.looked = std::max(y.looked, x.looked); y.ply = std::min(y.ply, x.ply); for (auto& q : x.e) for (auto& r : y.e) if (r.m == q.m) {r.n += q.n; r.w += q.w; for (int t = 0; t < TEAMS; t++) r.tn[t] += q.tn[t], r.tw[t] += q.tw[t]; if (q.judged != NO && (r.judged == NO || deeper)) r.judged = q.judged;}}
+    printf("%s: %ld positions new, %ld known already\n", v[k], fresh, met);}
+  save(A, std::string(v[2]) + "/archive"); printf("%zu positions\n", A.size()); return 0;
+}
+int main(int n, char** v) {std::string how = n > 1 ? v[1] : ""; return how == "run" ? run(n, v) : how == "report" ? report(n, v) : how == "duo" ? duo(n, v) : how == "book" ? book(n, v) : how == "merge" ? merge(n, v) : (puts("league run|report|duo|book|merge"), 1);}

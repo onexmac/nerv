@@ -90,4 +90,11 @@ int teach(char** v) {
   auto miss = [&] {double e = 0, w = 0; for (auto& l : ask) {Pass q; q.n = l.n; memcpy(q.f, l.f, l.n * 2); double y = run(N, q); e += (y - l.y) * (y - l.y); w += (y > .9) != (l.y >= 1);} printf("%.0f s: on the puzzles, error %.4f, held or not wrong %.1f%%\n", el(), e / ask.size(), 100 * w / ask.size()); fflush(stdout);};
   printf("%zu solved positions from %ld boards made up\n", book.size(), made); miss(); Adam A; Rng g(3); double a0 = el(); for (int k = 0; el() < secs; k++) {double f = (el() - a0) / (secs - a0); study(N, A, book, 500, f < .4 ? 5e-4f : f < .7 ? 2e-4f : f < .9 ? 7e-5f : 2e-5f, g); if (k % 40 == 0) miss();} miss(); std::ofstream o(v[5], std::ios::binary); o.write((char*)&N, sizeof N); return 0;
 }
-int main(int n, char** v) {std::string h = n > 1 ? v[1] : ""; return h == "play" ? play_(v, n) : h == "teach" ? teach(v) : 1;}
+// black alone: positions where its answers are not all as good, and how often it finds the best. duo black <puzzles.txt> <net> <looks>
+int black_(char** v) {
+  auto P = load(v[2]); static Net N; {std::ifstream f(v[3], std::ios::binary); f.read((char*)&N, sizeof N);} long think = atol(v[4]); auto X = exam(P); int n[2]{}, best[2]{}, fair[2]{}, held[2]{}, hold[2]{};
+#pragma omp parallel for schedule(dynamic, 4) reduction(+ : n, best, fair, held, hold)
+  for (size_t i = 0; i < X.size(); i++) {auto& q = X[i]; Head H(N, P[q.p]); Board r = H.black(q.a, q.c, think); int k = q.seen; auto in = [&](auto& z) {return std::find(z.begin(), z.end(), r) != z.end();}; n[k]++; best[k] += in(q.good); fair[k] += in(q.fair); hold[k] += q.hold; held[k] += q.hold && in(q.good);}
+  for (int k = 0; k < 2; k++) printf("%s: best %.1f%%, points right %.1f%%, holds kept %.1f%% of %d\n", k ? "puzzles the old one had studied" : "puzzles new to both", 100. * best[k] / n[k], 100. * fair[k] / n[k], 100. * held[k] / std::max(1, hold[k]), n[k]); return 0;
+}
+int main(int n, char** v) {std::string h = n > 1 ? v[1] : ""; return h == "play" ? play_(v, n) : h == "teach" ? teach(v) : h == "black" ? black_(v) : 1;}
