@@ -17,8 +17,19 @@ Lecciones (de Marcos, mientras se armaba):
 - Lo que se afirma de la app original se mide en ella (toques contados con clics de verdad, tiempos con los datos al instante), y lo que es supuesto se dice.
 - Donde hay algo que leer, Circui espera en la barra, y tocarlo no mueve la página.
 - Lo que se lleva en la mano se ve alrededor del dedo: crece y sube, y no se corta en los bordes.
+- El resorte de Circui es el de Facebook (Rebound, 230,2 y 22): se pasa un 4 % y se queda. Más rebote ya no se siente que encaja; más rápido se probó y no gustó.
 
 Abierto: nada. Falta probarla en un teléfono de verdad.
+
+## 0.2.0 · 2026-12-24 10:46
+
+**Claude:** Circui dejó el trampolín. Ahora usa el resorte que Facebook publicó en 2013: llega, se pasa un pelito y se queda.
+
+Lo reportó Marcos, 24 dic: "Too much bounce now, doesn't feel Like it snaps into place. Can you find Facebook og spring values?" Probó dos y eligió: "I favor A."
+
+- La causa: en la 0.1.9 el resorte (280 y 14) se pasaba un 23 % y tardaba unos 0,7 segundos en quedarse quieto. Qué no hacer: bajar el freno para que rebote más; lo que se pierde es el encaje.
+- Ahora es el resorte por defecto de Rebound, la biblioteca de Facebook (40 y 7 en Origami, 230,2 y 22 aquí): se pasa un 4 % y queda en su lugar en unos 0,4 segundos. Los números exactos de los chat heads no son públicos.
+- El mismo resorte lo hace crecer en la mano, y mientras lo llevan sigue al dedo más de cerca, como antes de la 0.1.9. ([#643](https://github.com/onexmac/nerv/pull/643))
 
 ## 0.1.9 · 2026-12-24 10:31
 
