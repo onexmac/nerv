@@ -77,11 +77,62 @@ Each switch added to `@37`, against `@37`. Drawn 80 to 83% throughout; games las
 | | won | drawn | lost | score | depth (it / @37) | thousand positions a second (it / @37) |
 |---|---|---|---|---|---|---|
 | 10 | 31 | 347 | 22 | 51.1 ±0.9 | 15.4 / 15.2 | 1,821 / 1,657 |
-| 10 + 12 + 13 | | | | (running) | | |
+| 10 + 12 + 13 | 23 | 360 | 17 | 50.7 ±0.8 | 17.5 / 15.4 | 1,636 / 1,556 |
 
 - Uneven starts helped a little (87% drawn, not 92%). At this depth the game is very drawn: telling equals apart takes
   thousands of games, or starts further from level.
 
 ## Handed to the judge
 
-1. **Switch 10, `@1061`** (21:33 UTC): leans the same way in all three tests (52.6, 50.5, 51.1) and is 10% faster.
+Both at commit `d7eee0d` or later, on `magi/red-queen-board`. Neither needs a new network.
+
+1. **Switch 10, `@1061`** (21:33 UTC), my recommendation: it leans the same way in all three tests (52.6, 50.5, 51.1),
+   about 10 Elo, and it is 10% faster, which a phone turns into depth. The switch was already in the engine, judged at 1,000
+   to 3,000 positions and turned down there.
+2. **Switches 10 + 12 + 13, `@13349`** (21:58 UTC), weaker: two half-moves deeper for the same thinking, but no better
+   than 10 alone on my starts (50.6 and 50.7 at 300,000).
+
+## The phone build's speed
+
+WebAssembly built from `wasm.cpp` as `build.mjs` builds it, run in Node (V8), the same four positions, 1.5 million positions
+each, measured while a match ran beside it (so the absolute figures are low; the comparison is fair):
+
+| engine | thousand positions a second | depth at 1.5 million |
+|---|---|---|
+| `@37` (as it plays) | 857 to 861 | 14.5 |
+| `@1061` | 936 to 950 (+10%) | 15.0 |
+| `@13349` | 901 to 904 (+5%) | 17.3 |
+
+On a quiet machine the build reads 1.0 to 1.7 million a second in V8, about 60% of native. Where the time goes (callgrind,
+native): updating the network's running sums after a move 45% (the sums 25%, working out which rows change 13%, the rest
+7%), recounting what each side hits 9%, the network's answer 7%, the search itself 11%, making the moves 8%. The work is
+the network's; the search is cheap. Making the sums cheaper without changing a single move is possible (for one, what is
+hit could be updated, not recounted), but it was not done today: it is the next speed step.
+
+A bug found on the way: the late-move table first used the maths library's logarithm, which the phone build does not have,
+and the build failed. It is now worked out when compiled, identical to the library's cell for cell.
+
+## What I learnt, for whoever tests next
+
+- **At phone depth the game is very drawn.** 92% of games between equals from fair starts at 300,000 positions, 87 to 90%
+  from slightly uneven ones. A 1% gain needs thousands of games to see. Starts further from level, or decided-in-the-end
+  measures (who was winning when it was adjudicated), would see more for the same time.
+- **The screens at 30,000 do not see the depth tricks.** There the search is 10 deep and the late-move table barely acts;
+  at 300,000 it gave two half-moves. Screen depth tricks at 100,000 or more.
+- **Count speed too.** These matches give each side the same number of positions. A change that is faster (switch 10) or
+  slower gains or loses depth on a phone that the match does not credit. An equal-time test is running for switch 10.
+- **Tables at phone size.** Every test used 20-bit memory (a million slots, as the phone has); smaller tables at 300,000
+  would understate what remembering is worth.
+
+## Dropped
+
+- 15 (bolder null move): 48.5 ±1.0 at 30,000. 14 (losing moves skipped near the leaves): 49.4 ±1.0. 1 (history of the last
+  two moves): 49.7. 6 (more cutting past depth 9): 50.0. Not tried further.
+- 3 (51.2), 4 (50.7), 16 (50.5) lean positive at 30,000 but within noise; not taken to 300,000 for lack of time.
+
+## Next, if the long run goes on
+
+1. Switch 10 at equal time, then 3, 4 and 16 at 300,000 on uneven starts, in thousands of games.
+2. The depth tricks (12, 13) tuned at 300,000, where they act: how much to cut, from which move.
+3. Speed: what is hit updated, not recounted; then the network's sums.
+4. Time on the phone: more for unclear moves, less when the best move stands alone.
