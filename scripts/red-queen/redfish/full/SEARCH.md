@@ -92,6 +92,12 @@ Both at commit `d7eee0d` or later, on `magi/red-queen-board`. Neither needs a ne
 2. **Switches 10 + 12 + 13, `@13349`** (21:58 UTC), weaker: two half-moves deeper for the same thinking, but no better
    than 10 alone on my starts (50.6 and 50.7 at 300,000).
 
+### The judge's answer so far
+
+- Switch 10 at 30,000 on the judge's own starts: **50.1 ±0.6** over 1,200 games (79% drawn). No gain at equal positions:
+  my 52.6 was the best of ten screens, and part of it was luck. The speed held there too: +12% in the same match. The
+  judge's verdict so far: harmless and faster, worth keeping. Its 300,000 exam, judged at equal time, is running.
+
 ## The phone build's speed
 
 WebAssembly built from `wasm.cpp` as `build.mjs` builds it, run in Node (V8), the same four positions, 1.5 million positions
@@ -108,6 +114,22 @@ native): updating the network's running sums after a move 45% (the sums 25%, wor
 7%), recounting what each side hits 9%, the network's answer 7%, the search itself 11%, making the moves 8%. The work is
 the network's; the search is cheap. Making the sums cheaper without changing a single move is possible (for one, what is
 hit could be updated, not recounted), but it was not done today: it is the next speed step.
+
+### Narrower networks, and what seeing costs, in the phone build
+
+Asked by the judge (its narrower networks `fresh128.raw`, `fresh64.raw` at `a5476cc` play about level with the champion at
+30,000 positions). Phone build in V8, the machine quiet, `@37`, four positions, a million positions each, two runs:
+
+| network | thousand positions a second | blind (sees pieces only) | gain |
+|---|---|---|---|
+| 256 wide (fish256) | 1,293 to 1,316 | 1,482 to 1,495 | +14% |
+| 128 wide (fresh128) | 968 to 986 | 1,521 to 1,555 | +57% |
+| 64 wide (fresh64) | 1,129 to 1,137 | 1,768 to 1,773 | +56% |
+
+- Across networks the comparison is not clean: each leads the search down its own tree (128 coming out slower than 256 is
+  that, not its cost). Within one network it is: what each side hits is a third of a narrow network's time on the phone.
+- So a blind narrow network would read some 35% more positions a second than today's. Whether it plays as well at equal
+  time is the judge's exam. (`blind` was a one-line build flag in a scratch copy, not committed.)
 
 A bug found on the way: the late-move table first used the maths library's logarithm, which the phone build does not have,
 and the build failed. It is now worked out when compiled, identical to the library's cell for cell.
