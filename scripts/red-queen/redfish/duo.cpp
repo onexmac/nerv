@@ -21,7 +21,9 @@ struct Head {   // Red Fish at a puzzle: both sides from one search, with a memo
   // where the game has stood already: to come back is to have got nowhere, and that's black holding
   void past(const std::vector<std::pair<Board, int>>& h) {been.clear(); for (auto& [b, c] : h) {Key k = at(b, c); been.insert({k.a, k.b});} mw.clear(); mb.clear();}
   Key at(const Board& b, int c) const {return keyOf(b, std::min(c, p.last));}
-  float glance(const Board& b, int c) {auto [it, fresh] = seen.try_emplace(at(b, c)); if (fresh) looks++, it->second = judge(N, b, p, c); return it->second;}
+  float glance(const Board& b, int c) {auto [it, fresh] = seen.try_emplace(at(b, c)); if (fresh) looks++, it->second = std::max(judge(N, b, p, c), least(b)); return it->second;}
+  // what is lost stays lost: no win from here can cost white less than the pieces already gone, nor come sooner than next move. Without it, a won queen wanders, sure of something better
+  float least(const Board& b) const {int w = 0; for (auto t : b) if (::white(t)) w += PTS[t]; float f = POINTS * std::max(0, p.full - w) / p.full; return f + LAST * (1 - f);}
   static float back(float v) {return (v - LAST) / (1 - LAST);}
   float ours(const Board& b, int c, int d, float lo, float hi, Move* mv = nullptr) {
     if (!mv && been.size()) {Key k = at(b, c); if (been.count({k.a, k.b})) return 1;} if (!d) return glance(b, c); if (looks > most) {out = true; return .5f;} Key k = at(b, c); int first = -1; auto it = mw.find(k); if (it != mw.end()) {auto& s = it->second; first = s.m; if (!mv && s.d >= d && (s.kind == 0 || (s.kind == 1 && s.v >= hi) || (s.kind == 2 && s.v <= lo))) return s.v;}
