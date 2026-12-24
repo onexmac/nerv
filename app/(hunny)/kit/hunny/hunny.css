@@ -614,7 +614,7 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 ::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
 
 /* Shepard's drawings: one element per picture, drawn in the page's own ink through its own outline */
-.ill { position: relative; margin: 1.6em auto; text-align: center; cursor: zoom-in; }
+.ill { position: relative; margin: 1.6em auto; text-align: center; }
 .ill .box { position: relative; margin: 0 auto; }
 /* the height every drawing but a map is held to (reader.ts, blockHtml): about a wide drawing's on a phone */
 .hb-page { --ill-h: 12.5em; }
