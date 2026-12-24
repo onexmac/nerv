@@ -185,4 +185,25 @@ int merge(int n, char** v) {
     printf("%s: %ld positions new, %ld known already\n", v[k], fresh, met);}
   save(A, std::string(v[2]) + "/archive"); printf("%zu positions\n", A.size()); return 0;
 }
-int main(int n, char** v) {std::string how = n > 1 ? v[1] : ""; return how == "run" ? run(n, v) : how == "report" ? report(n, v) : how == "duo" ? duo(n, v) : how == "book" ? book(n, v) : how == "merge" ? merge(n, v) : (puts("league run|report|duo|book|merge"), 1);}
+// the duo's finds, tried again: a find is the best of many, so some of it is luck. Each is played out with fresh luck by two different networks in turn, the book's move and the other
+// over the same games; and the end of every line, with how many rows further up its pawns stand
+//   league again <net> <net> <lines.txt> <duo.txt> <ends> <games a move> <positions> [least the duo made of it]
+int again(int n, char** v) {
+  static Team T[2]; for (int t = 0; t < 2; t++) take(T[t].r, v[2 + t]), whole(T[t].r, T[t].q); bool e = loadEnds(v[6]); int games = atoi(v[7]); long pos = atol(v[8]); double least = n > 9 ? atof(v[9]) : 5; struct Job {std::string name, book, other; FB a, b; int turn, ply; double had[2]; double s[2][2]{}; bool end; float up;}; std::vector<Job> J; std::map<std::string, std::vector<FM>> L; std::vector<std::string> order;
+  {std::ifstream f(v[4]); for (std::string l; std::getline(f, l);) {auto bar = l.find('|'); std::istringstream is(l.substr(bar + 1)); std::vector<FM> m; std::string w; while (is >> w) {int a, b, c = 0; sscanf(w.c_str(), "%d-%d-%d", &a, &b, &c); m.push_back({(u8)a, (u8)b, (u8)c, 0});} L[l.substr(0, bar)] = m; order.push_back(l.substr(0, bar));}}
+  for (auto& k : order) {FB p; fish::read(p, fish::START, 0); for (auto m : L[k]) {FB q; fish::play(p, m, q); p = q;} float f[2][5]; has(p, 0, f[0]); has(p, 1, f[1]); Job j{k, "", "", p, p, 0, (int)L[k].size(), {}, {}, true, f[0][0] - f[1][0]}; J.push_back(j);}
+  {std::ifstream f(v[5]); for (std::string l; std::getline(f, l);) {std::string name = l.substr(0, 52); while (name.size() && name.back() == ' ') name.pop_back(); if (!L.count(name)) continue; size_t at = l.find("scores"); while ((at = l.find(" | ", at)) != std::string::npos) {at += 3; int mv; char dots[8] = {}, bk[16], ot[16]; float x, y; if (sscanf(l.c_str() + at, "%d%7[.] %15s %f, %15s %f", &mv, dots, bk, &x, ot, &y) != 6 || y - x < least) continue;
+        int ply = (mv - 1) * 2 + (strlen(dots) > 1); FB p; fish::read(p, fish::START, 0); for (int k = 0; k < ply; k++) {FB q; fish::play(p, L[name][k], q); p = q;} fish::List M; fish::moves(p, M); Job j{name, bk, ot, p, p, p.turn, ply, {x, y}, {}, false, 0}; int got = 0; for (int i = 0; i < M.n; i++) {FB q; fish::play(p, M.m[i], q); if (san(p, M.m[i]) == bk) j.a = q, got |= 1; if (san(p, M.m[i]) == ot) j.b = q, got |= 2;} if (got == 3) J.push_back(j); else printf("? %s %s %s\n", name.c_str(), bk, ot);}}}
+#pragma omp parallel
+  {Hands H(&T[0].q, pos, e);
+#pragma omp for schedule(dynamic, 4) collapse(2)
+    for (int k = 0; k < games; k++) for (int i = 0; i < (int)J.size(); i++) {Job& j = J[i]; int net = k & 1; for (int z = 0; z < (j.end ? 1 : 2); z++) {Game G; uint32_t salt = 900001 + k / 2 * 131 + i * 7; for (auto& q : H.two) q->f->net = &T[net].q, q->anew(fish::Tables::mix(salt)); G.p = z ? j.b : j.a; G.seen.clear(); G.stand(); Rng h(salt); int res = 9;
+        for (int ply = 0; ply < 240 && G.end == fish::ON; ply++) {int x; FM m; if (ply < 4) H.two[0]->f->human(G.p, 4, 30, h() * 77ull + ply, &m); else {m = H.two[G.p.turn]->move(G.p, &x); if (std::abs(x) > fish::SURE) {res = (x > 0) == (G.p.turn == 0) ? 2 : 0; break;}} FB was = G.p; G.go(m); for (auto& q : H.two) q->stood(was, G.p);}
+        if (res == 9) res = G.end == fish::WIN_W ? 2 : G.end == fish::WIN_B ? 0 : 1; if (j.turn) res = 2 - res;
+#pragma omp atomic
+        j.s[z][net] += res / 2.;}}}
+  double h = games / 2 / 100.; printf("the end of each line, white's score (two networks), and how many rows further up white's pawns stand\n"); for (auto& j : J) if (j.end) printf("%-52s %.1f  (%.1f, %.1f)  %+.0f\n", j.name.c_str(), (j.s[0][0] + j.s[0][1]) / h / 2, j.s[0][0] / h, j.s[0][1] / h, j.up);
+  printf("\nthe finds again: what the duo had, and now (two networks), for the side that moves\n"); for (auto& j : J) if (!j.end) printf("%-52s %d%s %-5s %.1f %-5s %.1f | now %.1f %.1f = %+.1f (%+.1f, %+.1f)\n", j.name.c_str(), j.ply / 2 + 1, j.turn ? "..." : ".", j.book.c_str(), j.had[0], j.other.c_str(), j.had[1], (j.s[0][0] + j.s[0][1]) / h / 2, (j.s[1][0] + j.s[1][1]) / h / 2, (j.s[1][0] + j.s[1][1] - j.s[0][0] - j.s[0][1]) / h / 2, (j.s[1][0] - j.s[0][0]) / h, (j.s[1][1] - j.s[0][1]) / h);
+  return 0;
+}
+int main(int n, char** v) {std::string how = n > 1 ? v[1] : ""; return how == "run" ? run(n, v) : how == "report" ? report(n, v) : how == "duo" ? duo(n, v) : how == "book" ? book(n, v) : how == "merge" ? merge(n, v) : how == "again" ? again(n, v) : (puts("league run|report|duo|book|merge|again"), 1);}
