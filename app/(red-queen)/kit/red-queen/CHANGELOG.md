@@ -121,6 +121,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **3.6.1** Black never picks the first of several moves it finds equal: standing still comes first, and a piece sat
   where it was taken. It looks further, then at what each move leaves to be taken. After any change to black, every
   stored answer is worked out again (`scripts/red-queen/puzzles/reline.mjs`).
+- **3.6.8** Whatever the app finds out while the player is away is shown where they come back to, a puzzle included: never
+  kept for the main page. And no answer is not "nothing new": it asks again.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -128,6 +130,16 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 3.6.8 · 2026-12-23 22:15
+
+**Claude:** The game always knew there was a new version. It was waiting for a good moment to tell you. It has been told there are none.
+
+Bug reported by Marcos, 23 Dec: "Magi0s Red queen is not checking for update when I open the app. We have it working on the cubes, maybe you could check how it works there."
+
+- The cause: it did check, but coming back into a puzzle it kept the Update key hidden until the player went to the main page. And it asked once, for 4 seconds: a phone whose line was still waking up got no answer, and it read that as nothing new. Never hide what was found because of the page it was found on, and never take silence for a no. ([#633](https://github.com/onexmac/nerv/pull/633))
+- Update now comes up over a puzzle or a lesson too, 4 seconds after you open the app. It waits only for a two-player game, the rulebook or a finished board's card.
+- With no answer it asks again, up to four times, and a new version is loaded past any copy the phone keeps, as The Cubes does.
 
 ## 3.6.7 · 2026-12-23 22:00
 
