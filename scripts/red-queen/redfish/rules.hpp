@@ -84,11 +84,11 @@ struct Solved {
   std::vector<Board> pos; std::vector<int> cost, fast; Table t; int last = 0;
   int id(const Board& b, int c) const {return t.find(keyOf(b, std::min(c, last)));}
 };
-inline Solved solve(const Puzzle& p) {
+inline Solved solve(const Puzzle& p, size_t most = SIZE_MAX) {   // most: give up on a board with more positions than this, and say so with no costs
   Solved S; S.last = p.last; std::vector<int> cnt{0}, moveAt{0}, owner, win, kid; std::vector<uint8_t> dead; std::vector<Move> ms; std::vector<Board> as, tmp;
   S.pos.push_back(p.start); S.t.add(keyOf(p.start, 0), 0);
   for (size_t i = 0; i < S.pos.size(); i++) {
-    Board b = S.pos[i]; int c = cnt[i]; whiteMoves(b, ms);
+    if (S.pos.size() > most) return S; Board b = S.pos[i]; int c = cnt[i]; whiteMoves(b, ms);
     for (Move m : ms) {
       Board a = play(b, m); owner.push_back(i); win.push_back(0); dead.push_back(0);
       if (won(a, p, tmp)) win.back() = shortfall(a, p) * 1000 + 1;
