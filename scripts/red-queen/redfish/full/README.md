@@ -19,6 +19,11 @@ This folder is the two-player game: a 4 by 9 board, start `rnqbpppp.............
 | `duo-first-look.txt` | the book duo's raw results (measured with an unfair start: leads, not findings) |
 | `book-replayed.txt` | the book's 38 lines and the duo's 34 best finds, replayed fairly by two networks |
 | `OPENINGS.md`, `POSITIONAL.md`, `LEAGUE.md` | what was found, in the order it was found. `LEAGUE.md` has how to set up on a fresh machine |
+| `JUDGE.md`, `SEARCH.md`, `exam/` | 24 Dec, afternoon, at real depth: the judge's exam and every verdict; what the search tried. Read `JUDGE.md` first |
+| `lab.cpp` | matches with the switches named on both sides (`match`), starting positions (`gen`), the opening tree (`tree`) and the games played on from a line (`mid`) |
+| `fresh.cpp`, `deepen.cpp`, `pad.py` | a network taught from nothing in minutes; kept positions looked at again, far longer; a narrow network in a wider build's shape |
+| `fresh128.raw`, `fresh64.raw`, `blind64.raw` | trial networks: half as wide, a quarter, and a quarter without the extra inputs (level with the champion on equal phone time) |
+| `tree.txt.gz`, `tree-read.txt`, `claims-*`, `middle-games.txt.gz`, `pawn-or-piece.txt` | the opening tree (70,198 positions), what held when played out, the games after each book line, the check for the pawn leaning |
 | `../duo.cpp`, `../rules.hpp` | the puzzles (4 by 5 boards, solved exactly): Red Fish on both sides |
 
 ## What we know
@@ -39,6 +44,18 @@ This folder is the two-player game: a 4 by 9 board, start `rnqbpppp.............
 - **Where longer thought pays:** almost nothing in moves 3 to 10, 13 points by move 17, 27 over the whole game. It measures what this network
   can find by looking longer. It does not measure what a setup is worth: that needs the middle games it leads to.
 - **Puzzles:** Red Fish as white wins 237 of 280 against Red Fish as black; black has an answer the app doesn't use in 17.
+
+## What changed at real depth (24 Dec, afternoon; `JUDGE.md`, `SEARCH.md`, `OPENINGS.md`)
+
+Everything above was measured at 1,000 to 3,000 positions a move. A phone thinks 14 to 17 half-moves, 1.5 to 4 million.
+
+- **The engine that plays is `fish256.raw` with switches 1061** (`PLAYS` in `fish.hpp`): level with 37 move for move, a tenth faster.
+- **At depth, speed beats knowledge.** The narrow network is at least as good as the wide one on equal time; one a quarter as wide,
+  without the extra inputs, is level too. Equal players draw 74 to 92% of their games.
+- **Looking longer teaches nothing new**, and the network over-values pawns up the board: its small preferences for a pawn move over a
+  piece move gain nothing when played out. Only its large claims hold.
+- **The first moves are level; a setup is worth about 5 points, not 33.** Twelve moves in six book lines should be replaced.
+- **Trading the red queens is how a game is held; keeping them is how it is won.**
 
 ## Three things that fooled us
 

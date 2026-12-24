@@ -44,6 +44,7 @@ int LOOK = getenv("LOOK") ? atoi(getenv("LOOK")) : 255;   // which sets of squar
 float FADE = getenv("FADE") ? atof(getenv("FADE")) : 0;   // how much every weight fades a step, against learning games by heart
 float WEIGH = getenv("WEIGH") ? atof(getenv("WEIGH")) : .1f;   // how much of a lesson is the game's end; the rest is what the search saw. At .3, gone over dozens of times, it learned games by heart: better on those, no better on new ones
 float RATE = getenv("RATE") ? atof(getenv("RATE")) : 1;   // how big the steps of `study` are: a network that already plays well forgets with big ones
+static const bool BLINDF = getenv("BLIND");   // BLIND=1: the weights of every input past the 432 pieces-on-squares stay at zero, so the network can be played without eyes()
 double study2(Real& N, Adam2& A, const std::vector<Rec>& book, long batches, float lr, Rng& g) {
   const int B = 8192, T = omp_get_max_threads(); static std::vector<std::vector<float>> G; if (G.empty()) G.assign(T, std::vector<float>(RP)); double loss = 0; std::vector<uint32_t> seeds(T);
   for (long b = 0; b < batches; b++) {
@@ -63,7 +64,7 @@ double study2(Real& N, Adam2& A, const std::vector<Rec>& book, long batches, flo
       }}
     loss += L / B; A.t++; float* w = (float*)&N; float c1 = 1 - std::pow(.9f, (float)A.t), c2 = 1 - std::pow(.999f, (float)A.t);
 #pragma omp parallel for schedule(static)
-    for (int i = 0; i < RP; i++) {float s = 0; for (auto& gr : G) s += gr[i]; s /= B; A.m[i] = .9f * A.m[i] + .1f * s; A.v[i] = .999f * A.v[i] + .001f * s * s; w[i] = std::clamp(w[i] * (1 - lr * FADE) - lr * (A.m[i] / c1 / (std::sqrt(A.v[i] / c2) + 1e-8f)), -1.98f, 1.98f);}
+    for (int i = 0; i < RP; i++) {float s = 0; for (auto& gr : G) s += gr[i]; s /= B; A.m[i] = .9f * A.m[i] + .1f * s; A.v[i] = .999f * A.v[i] + .001f * s * s; w[i] = (BLINDF && i >= 432 * HH && i < fish::IN * HH) ? 0.f : std::clamp(w[i] * (1 - lr * FADE) - lr * (A.m[i] / c1 / (std::sqrt(A.v[i] / c2) + 1e-8f)), -1.98f, 1.98f);}
   }
   return loss / std::max(1l, batches);
 }
