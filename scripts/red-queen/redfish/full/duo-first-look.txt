@@ -1,0 +1,76 @@
+The Seabiscuit / Twin Rims Variation                 black may leave it | at its end that side scores 55.4 | 2... d6 47.1, Rb9 48.8
+The Seabiscuit / Twin Rims Variation                 white may leave it | at its end that side scores 61.2 | 2. c3 51.7, Rb1 52.3
+The Seabiscuit / Wedge Defense                       white may leave it | at its end that side scores 55.0 | 2. c3 51.9, c4 51.7
+The Seabiscuit / Wedge Defense                       black may leave it | at its end that side scores 58.8 | 2... Nc7 46.9, c6 55.8
+The Seabiscuit / Dancing Queen                       white may leave it | at its end that side scores 49.6 | 2. b4 52.5, Nc4 47.7
+The Seabiscuit / Dancing Queen                       black may leave it | at its end that side scores 52.5 | 2... Qa7 51.7, c7 49.8
+Fischer's Gate / Spassky's Mirror                    white may leave it | at its end that side scores 45.8 | 2. d3 48.5, b4 53.8
+Fischer's Gate / Spassky's Mirror                    black may leave it | at its end that side scores 51.2 | 3... Ba6 45.6, Qc7 53.1
+Fischer's Gate / Tbilisi Shield                      white may leave it | at its end that side scores 42.5 | 2. Bb3 55.0, b4 54.0
+Fischer's Gate / Tbilisi Shield                      black may leave it | at its end that side scores 48.8 | 2... Qb8 56.9, c7 62.9
+Fischer's Gate / Karpov's Corner Defense             white may leave it | at its end that side scores 53.8 | 2. Ba4 57.3, c5 50.0
+Fischer's Gate / Karpov's Corner Defense             black may leave it | at its end that side scores 46.2 | 2... b7 50.6, d6 52.5
+Linares Window / Karpov's Corner Defense             white may leave it | at its end that side scores 51.2 | 2. Qa3 45.2, d4 56.0
+Linares Window / Karpov's Corner Defense             black may leave it | at its end that side scores 52.5 | 3... Rb9 49.4, Bc8 48.1
+Linares Window / Counter-Gate Defense                white may leave it | at its end that side scores 42.5 | 2. Qa3 50.2, b4 54.0
+Linares Window / Counter-Gate Defense                black may leave it | at its end that side scores 49.6 | 2... Qc7 52.5, a6 55.6
+Linares Window / Rook's Step Variation               white may leave it | at its end that side scores 47.5 | 2. Nc3 40.6, a4 53.5
+Linares Window / Rook's Step Variation               black may leave it | at its end that side scores 53.8 | 2... b6 56.0, a6 54.4
+Wall Street Ram / Karpov's Corner Defense            white may leave it | at its end that side scores 40.4 | 2. c4 54.6, c3 52.3
+Wall Street Ram / Karpov's Corner Defense            black may leave it | at its end that side scores 33.8 | 2... d6 50.0, b6 48.5
+Wall Street Ram / Dancing Queen                      white may leave it | at its end that side scores 56.2 | 2. d4 50.8, d3 57.3
+Wall Street Ram / Dancing Queen                      black may leave it | at its end that side scores 50.4 | 2... Qa7 45.0, c6 51.2
+Wall Street Ram / Bear Defense                       white may leave it | at its end that side scores 41.7 | 2. d3 43.8, a5 54.4
+Wall Street Ram / Bear Defense                       black may leave it | at its end that side scores 72.1 | 2... b6 49.0, a5 52.3
+Havana Wicket / Counter-Gate Defense                 white may leave it | at its end that side scores 54.6 | 2. d3 53.1, a3 52.9
+Havana Wicket / Counter-Gate Defense                 black may leave it | at its end that side scores 54.2 | 3... Bc8 53.3, a6 63.8 | 2... b6 48.5, d6 51.7
+Havana Wicket / Rook's Step Variation                white may leave it | at its end that side scores 49.6 | 2. Ba4 46.9, b4 54.0
+Havana Wicket / Rook's Step Variation                black may leave it | at its end that side scores 52.1 | 2... b6 51.9, d6 52.5
+Havana Wicket / Wedge Defense                        white may leave it | at its end that side scores 42.9 | 3. c4 46.0, d4 47.1
+Havana Wicket / Wedge Defense                        black may leave it | at its end that side scores 64.2 | 2... Na7 58.3, c6 54.0
+Tal's Lance / Quiet Wedge Variation                  white may leave it | at its end that side scores 50.0 | 2. Nc3 51.9, d4 49.4
+Tal's Lance / Wedge Defense                          white may leave it | at its end that side scores 50.4 | 2. a4 47.1, d4 44.2
+Tal's Lance / Quiet Wedge Variation                  black may leave it | at its end that side scores 47.5 | 3... Qd8 67.1, Qb8 47.9 | 2... b6 58.1, c6 46.2
+Tal's Lance / Low Shield Variation                   white may leave it | at its end that side scores 50.8 | 2. Qa3 52.7, c4 64.8
+Tal's Lance / Wedge Defense                          black may leave it | at its end that side scores 44.6 | 2... d5 58.5, b6 49.4 | 3... c6 53.8, Qd8 48.1
+Botvinnik's Sentry / Closed Gate Variation           white may leave it | at its end that side scores 42.5 | 2. d4 49.8, a4 47.7
+Tal's Lance / Low Shield Variation                   black may leave it | at its end that side scores 49.6 | 2... b6 56.0, a6 58.3
+Botvinnik's Sentry / Closed Gate Variation           black may leave it | at its end that side scores 58.3 | 2... c5 42.3, b6 60.0
+Botvinnik's Sentry / Quiet Wedge Variation           white may leave it | at its end that side scores 57.9 | 2. Nb5 51.0, a4 58.5
+Botvinnik's Sentry / Quiet Wedge Variation           black may leave it | at its end that side scores 60.0 | 3... c6 52.9, a6 56.9
+Botvinnik's Sentry / Karpov's Corner Defense         white may leave it | at its end that side scores 53.8 | 2. Na4 49.4, d4 56.2 | 3. Rb1 48.1, c3 53.3
+Botvinnik's Sentry / Karpov's Corner Defense         black may leave it | at its end that side scores 55.8 | 3... Qb9 50.2, d6 49.2 | 2... Nc6 44.0, d6 51.9
+Petrosian's Patience / Wedge Defense                 white may leave it | at its end that side scores 57.5 | 3. Qd2 47.7, d5 60.6
+Petrosian's Patience / Wedge Defense                 black may leave it | at its end that side scores 47.9 | 2... b6 38.5, d5 62.5
+Petrosian's Patience / Quiet Wedge Variation         white may leave it | at its end that side scores 67.1 | 3. a4 48.5, Qd2 54.6
+Petrosian's Patience / Quiet Wedge Variation         black may leave it | at its end that side scores 46.7 | 2... Na7 45.8, Nd8 49.4
+Petrosian's Patience / Dancing Queen                 black may leave it | at its end that side scores 32.9 | 2... Qa7 47.1, Qb8 49.4
+Petrosian's Patience / Dancing Queen                 white may leave it | at its end that side scores 62.1 | 4. b4 57.9, a4 63.1 | 3. d5 49.0, a4 58.1
+Polgar Wedge / Rook's Step Variation                 black may leave it | at its end that side scores 52.5 | 2... d7 46.5, c6 54.4
+Polgar Wedge / Rook's Step Variation                 white may leave it | at its end that side scores 52.5 | 2. a3 48.5, d5 56.5
+Polgar Wedge / Rook's Ram Variation                  white may leave it | at its end that side scores 46.2 | 2. c3 49.4, c4 53.3
+Polgar Wedge / Rook's Ram Variation                  black may leave it | at its end that side scores 55.8 | 2... Ra8 51.7, b6 51.5
+Polgar Wedge / Dancing Queen                         white may leave it | at its end that side scores 53.8 | 2. b4 52.3, a4 51.0
+Polgar Wedge / Dancing Queen                         black may leave it | at its end that side scores 56.2 | 2... b5 49.2, a6 50.0
+Oslo Window / Dancing Queen                          white may leave it | at its end that side scores 52.1 | 2. d4 51.9, a4 49.0
+Oslo Window / Dancing Queen                          black may leave it | at its end that side scores 41.7 | 2... Nc7 36.7, a6 57.3
+Oslo Window / Low Shield Variation                   black may leave it | at its end that side scores 53.8 | 2... Qb8 46.7, c6 55.2
+Oslo Window / Low Shield Variation                   white may leave it | at its end that side scores 49.2 | 2. c3 51.5, d4 50.2
+Oslo Window / Counter-Gate Defense                   white may leave it | at its end that side scores 58.3 | 3. b4 47.9, a4 58.1
+Oslo Window / Counter-Gate Defense                   black may leave it | at its end that side scores 47.1 | 2... Bb7 46.9, a6 52.3
+Quiet Wedge / against Fischer's Gate                 white may leave it | at its end that side scores 49.6 | 2. d4 48.1, b4 59.6
+Quiet Wedge / against Fischer's Gate                 black may leave it | at its end that side scores 49.6 | 2... Nd8 44.2, a6 53.5
+Rook's Step / against the Seabiscuit                 white may leave it | at its end that side scores 47.9 | 2. b4 47.1, c4 56.2
+Rook's Step / against the Seabiscuit                 black may leave it | at its end that side scores 57.9 | 2... Ra8 51.0, c6 52.9
+Rook's Ram / against the Seabiscuit                  white may leave it | at its end that side scores 44.6 | 2. d4 52.5, c4 55.6
+Rook's Ram / against the Seabiscuit                  black may leave it | at its end that side scores 52.9 | 3... c6 62.3, d6 54.0
+Rook's Ram / against the Linares Window              white may leave it | at its end that side scores 46.2 | 2. Na3 40.2, b4 51.5
+Rook's Ram / against the Linares Window              black may leave it | at its end that side scores 57.9 | 2... d6 58.1, b6 56.7
+Low Shield / against the Linares Window              black may leave it | at its end that side scores 48.3 | 2... c7 37.3, a6 58.5
+Low Shield / against the Linares Window              white may leave it | at its end that side scores 54.6 | 2. c4 43.1, a4 57.7
+Half Gate / against Havana Wicket                    white may leave it | at its end that side scores 55.0 | 2. a3 49.8, Bb3 49.4
+Half Gate / against Havana Wicket                    black may leave it | at its end that side scores 44.6 | 2... d7 51.0, b6 55.8
+Half Gate / against Petrosian's Patience             white may leave it | at its end that side scores 49.2 | 2. c4 56.5, a4 56.5
+Half Gate / against Petrosian's Patience             black may leave it | at its end that side scores 50.4 | 2... Na7 51.9, d6 53.5
+Sentry Knight / against Botvinnik's Sentry           white may leave it | at its end that side scores 52.1 | 2. Na4 49.2, a4 48.3
+Sentry Knight / against Botvinnik's Sentry           black may leave it | at its end that side scores 53.8 | 3... Nb5 52.7, b7 53.8

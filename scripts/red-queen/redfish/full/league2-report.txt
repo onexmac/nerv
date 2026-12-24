@@ -1,0 +1,110 @@
+8246 positions, 8250 games
+a4      3293 games  scores 51.1 ±0.4  judge +0.27 | a7 c4 a6 a5 Na7  {up +3 mid +5 out -1 safe +0 press +1}
+Na3     1535 games  scores 50.8 ±0.6  judge -0.07 | b6 d4 Qa7 Qd2  {up +0 mid +1 out +1 safe +0 press -2}
+a3      1270 games  scores 51.0 ±0.7  judge -0.32 | c6 d3 a6 c4  {up +0 mid +0 out +0 safe +2 press +0}
+c4       552 games  scores 51.0 ±1.1  judge -0.38 | a6 a4 a5  {up +1 mid +2 out +0 safe +0 press -1}
+b4       531 games  scores 49.9 ±1.1  judge +0.02 | c6 a4 b6 c4 Qb8  {up +2 mid +0 out -1 safe +0 press +0}
+d3       411 games  scores 49.8 ±1.2  judge -0.46 | d6 a3 a6  {up -2 mid -3 out +0 safe +2 press +0}
+b3       361 games  scores 49.6 ±1.3  judge -0.48 | a6 Qb2 b6  {up -3 mid -3 out +1 safe +1 press +0}
+d4       200 games  scores 47.8 ±1.8  judge +0.02 | a6 Qd2  {up +0 mid +2 out +1 safe +0 press +0}
+c3        50 games  scores 46.3 ±3.5  judge -0.47 | b6  {up -1 mid +0 out +0 safe +1 press +0}
+Nc3       47 games  scores 42.4 ±3.6  judge -0.52 | c6  {up -2 mid -2 out +1 safe +0 press +0}
+
+after a4, black:
+    a7      1239 games  scores 49.2 ±0.7  judge -0.26 | c4 a6 a5 Na7  {up +3 mid +5 out -1 safe +0 press +1}
+    d6       727 games  scores 50.5 ±0.9  judge -0.27 | d4 Na7 a5  {up +3 mid +2 out -1 safe +0 press +1}
+    c6       575 games  scores 48.0 ±1.0  judge -0.33 | a5 d6 d3 d5  {up -1 mid -2 out +0 safe +0 press +0}
+    b7       302 games  scores 50.7 ±1.4  judge -0.89 | c4 a6 a5  {up +2 mid +4 out +0 safe -2 press +1}
+    a6       129 games  scores 46.3 ±2.2  judge -0.48 | a5 d6 b4  {up +1 mid +1 out +0 safe +1 press +1}
+    b6        95 games  scores 44.6 ±2.6  judge -0.43 | c4 a6  {up +0 mid +0 out +0 safe +0 press +0}
+    d7        83 games  scores 48.0 ±2.7  judge -0.74 | c4 c6  {up +1 mid +1 out +0 safe -1 press +0}
+
+after Na3, black:
+    b6       472 games  scores 50.2 ±1.2  judge +0.19 | d4 Qa7 Qd2  {up +0 mid +1 out +1 safe +0 press -2}
+    c7       342 games  scores 49.6 ±1.4  judge +0.16 | b4 d6  {up -1 mid +0 out +1 safe -2 press +0}
+    Na7      200 games  scores 50.1 ±1.8  judge -0.27 | b4 d6  {up +0 mid +1 out +0 safe +0 press +0}
+    b7       175 games  scores 49.9 ±1.9  judge -0.36 | c4 a6  {up -1 mid +1 out +1 safe -2 press +0}
+    a6       148 games  scores 49.8 ±2.1  judge +0.10 | c4 Nc7  {up +0 mid +1 out +0 safe +0 press +0}
+    c6        77 games  scores 44.2 ±2.8  judge +0.08 | c4  {up +0 mid +0 out +1 safe +0 press +0}
+    d6        50 games  scores 42.8 ±3.5  judge +0.15 | c4  {up +0 mid +3 out +1 safe +0 press +0}
+    a7        39 games  scores 47.1 ±4.0  judge -0.30 | b3  {up +0 mid +2 out +1 safe +0 press +0}
+
+after a3, black:
+    c6       419 games  scores 50.9 ±1.2  judge -0.13 | d3 a6 c4  {up +0 mid +0 out +0 safe +2 press +0}
+    d6       392 games  scores 49.6 ±1.3  judge +0.01 | c4 Na7 b4  {up +3 mid +5 out -1 safe +1 press +0}
+    a6       127 games  scores 47.6 ±2.2  judge +0.15 | c3 b6  {up -2 mid -3 out +0 safe +2 press +0}
+    a7       105 games  scores 50.1 ±2.4  judge -0.39 | d4 b6  {up +0 mid -1 out +0 safe +0 press +0}
+    Nc7       77 games  scores 48.2 ±2.8  judge -0.62 | b4 b6  {up +1 mid -2 out -1 safe +1 press +0}
+    d7        54 games  scores 45.6 ±3.4  judge -0.46 | a4  {up +1 mid +2 out +0 safe -1 press +0}
+    b6        33 games  scores 36.4 ±4.4  judge +0.06 | d4  {up +1 mid +0 out +0 safe +1 press +0}
+    c7        32 games  scores 46.3 ±4.4  judge -0.47 | b4  {up +2 mid +1 out +0 safe +0 press +0}
+
+after c4, black:
+    a6       162 games  scores 50.5 ±2.0  judge +0.00 | a4 a5  {up +1 mid +2 out +0 safe +0 press -1}
+    b7       133 games  scores 51.0 ±2.2  judge -0.78 | b4 c6  {up +1 mid +3 out +0 safe -2 press +0}
+    c6        72 games  scores 45.6 ±2.9  judge -0.02 | d4  {up +2 mid +2 out +0 safe +0 press +0}
+    d6        71 games  scores 48.5 ±3.0  judge -0.19 | d4 c6  {up +0 mid +0 out +0 safe +0 press +0}
+    a7        54 games  scores 48.8 ±3.4  judge -0.34 | b4  {up +3 mid +7 out +0 safe -1 press +0}
+    c7        27 games  scores 49.4 ±4.8  judge -0.76 |  {up +1 mid +2 out +0 safe -1 press +0}
+
+after b4, black:
+    c6       243 games  scores 53.4 ±1.6  judge -0.16 | a4 b6 c4 Qb8  {up +2 mid +0 out -1 safe +0 press +0}
+    d7       129 games  scores 49.1 ±2.2  judge -0.36 | c4 a7  {up +2 mid +6 out +0 safe -2 press +0}
+    d6        56 games  scores 47.9 ±3.3  judge -0.09 | Nc3  {up +0 mid +4 out +1 safe +0 press +0}
+    b6        28 games  scores 48.5 ±4.7  judge -0.30 |  {up +0 mid +0 out +0 safe +0 press +0}
+    a6        27 games  scores 41.2 ±4.8  judge -0.04 |  {up +0 mid +0 out +0 safe +0 press +0}
+    a7        21 games  scores 46.1 ±5.5  judge -0.55 |  {up +1 mid +2 out +0 safe -1 press +0}
+
+after d3, black:
+    d6       183 games  scores 52.8 ±1.8  judge -0.20 | a3 a6  {up -2 mid -3 out +0 safe +2 press +0}
+    c6        50 games  scores 45.7 ±3.5  judge -0.16 | a4 Qc7  {up +1 mid -4 out -1 safe +1 press +0}
+    a6        44 games  scores 49.7 ±3.8  judge +0.00 | b4  {up +1 mid +1 out +0 safe +1 press +0}
+    d7        43 games  scores 49.0 ±3.8  judge -0.41 | a4  {up +2 mid +3 out +0 safe +0 press +0}
+    b6        29 games  scores 46.3 ±4.6  judge -0.04 |  {up -1 mid -2 out +0 safe +1 press +0}
+
+Climbers  (pawns up the board) as white: a4 d6 d4 b6  {up +0 mid +1 out +0 safe +0 press +0}
+Middle    (the middle rows) as white: a4 c6 b4 b6 c4 Qb8  {up +2 mid +0 out -1 safe +0 press +0}
+Pieces    (the pieces out first) as white: Na3 Na7 d4 d6  {up +0 mid +0 out +0 safe +0 press +0}
+Fortress  (the red queen safe, a pawn at home) as white: a3 d7 d4  {up +2 mid +2 out +0 safe +0 press +0}
+Pressure  (the other half under fire) as white: a4 d6 a5 d5 d3  {up +1 mid +3 out +0 safe +1 press +0}
+Free      (whatever scores) as white: a4 a7 c4 a6 a5 d6  {up +1 mid +3 out +0 safe +0 press +1}
+
+the book's lines: how far the league went along each, and what it plays instead
+The Seabiscuit / Twin Rims Variation                 Na3(51/1535, a4 51/3293) Na7(50/200, b6 50/472) c3(38/3, b4 54/63)
+The Seabiscuit / Wedge Defense                       Na3(51/1535, a4 51/3293) d6(43/50, b6 50/472)
+The Seabiscuit / Dancing Queen                       Na3(51/1535, a4 51/3293) b6(50/472) b4(46/27, d4 52/174)
+Fischer's Gate / Spassky's Mirror                    c4(51/552, a4 51/3293) c6(46/72, a6 51/162)
+Fischer's Gate / Tbilisi Shield                      c4(51/552, a4 51/3293) b6(50/10, a6 51/162)
+Fischer's Gate / Karpov's Corner Defense             c4(51/552, a4 51/3293) Na7(38/10, a6 51/162)
+Linares Window / Karpov's Corner Defense             b3(50/361, a4 51/3293) Na7(52/23, a6 55/140)
+Linares Window / Counter-Gate Defense                b3(50/361, a4 51/3293) c6(48/70, a6 55/140)
+Linares Window / Rook's Step Variation               b3(50/361, a4 51/3293) a7(47/23, a6 55/140)
+Wall Street Ram / Karpov's Corner Defense            a4(51/3293) Na7(45/80, a7 49/1239)
+Wall Street Ram / Dancing Queen                      a4(51/3293) b6(45/95, a7 49/1239)
+Wall Street Ram / Bear Defense                       a4(51/3293) a6(46/129, a7 49/1239) d3(37/3, a5 57/90)
+Havana Wicket / Counter-Gate Defense                 c3(46/50, a4 51/3293)
+Havana Wicket / Rook's Step Variation                c3(46/50, a4 51/3293)
+Havana Wicket / Wedge Defense                        c3(46/50, a4 51/3293)
+Tal's Lance / Quiet Wedge Variation                  b4(50/531, a4 51/3293) d7(49/129, c6 53/243) Nc3(50/4, c4 56/52)
+Tal's Lance / Wedge Defense                          b4(50/531, a4 51/3293) d6(48/56, c6 53/243)
+Tal's Lance / Low Shield Variation                   b4(50/531, a4 51/3293) b7(46/12, c6 53/243)
+Botvinnik's Sentry / Closed Gate Variation           Nc3(42/47, a4 51/3293)
+Botvinnik's Sentry / Quiet Wedge Variation           Nc3(42/47, a4 51/3293)
+Botvinnik's Sentry / Karpov's Corner Defense         Nc3(42/47, a4 51/3293)
+Petrosian's Patience / Wedge Defense                 a3(51/1270, a4 51/3293) d6(50/392, c6 51/419) d4(45/33, c4 50/129)
+Petrosian's Patience / Quiet Wedge Variation         a3(51/1270, a4 51/3293) d7(46/54, c6 51/419)
+Petrosian's Patience / Dancing Queen                 a3(51/1270, a4 51/3293) b6(36/33, c6 51/419)
+Polgar Wedge / Rook's Step Variation                 d4(48/200, a4 51/3293) a7(56/55, a6 53/56)
+Polgar Wedge / Rook's Ram Variation                  d4(48/200, a4 51/3293) a6(53/56)
+Polgar Wedge / Dancing Queen                         d4(48/200, a4 51/3293) b6(47/12, a6 53/56)
+Oslo Window / Dancing Queen                          d3(50/411, a4 51/3293) b6(46/29, d6 53/183)
+Oslo Window / Low Shield Variation                   d3(50/411, a4 51/3293) b7(50/11, d6 53/183)
+Oslo Window / Counter-Gate Defense                   d3(50/411, a4 51/3293) c6(46/50, d6 53/183)
+Quiet Wedge / against Fischer's Gate                 c4(51/552, a4 51/3293) d7(43/6, a6 51/162)
+Rook's Step / against the Seabiscuit                 Na3(51/1535, a4 51/3293) a7(47/39, b6 50/472)
+Rook's Ram / against the Seabiscuit                  Na3(51/1535, a4 51/3293) a6(50/148, b6 50/472) d4(50/18, c4 53/83)
+Rook's Ram / against the Linares Window              b3(50/361, a4 51/3293) a6(55/140) Na3(24/3, Qb2 50/38)
+Low Shield / against the Linares Window              b3(50/361, a4 51/3293) b7(45/8, a6 55/140)
+Half Gate / against Havana Wicket                    c3(46/50, a4 51/3293)
+Half Gate / against Petrosian's Patience             a3(51/1270, a4 51/3293) c7(46/32, c6 51/419)
+Sentry Knight / against Botvinnik's Sentry           Nc3(42/47, a4 51/3293)

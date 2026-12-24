@@ -14,6 +14,8 @@ cd <work> && ./train ends ends.bin          # the endings of four pieces, 155 MB
 ONLY=1 ./train learn 1200 ends.bin <repo>/fish512.raw /dev/null 1800 - base.rec      # games to mix into the teams' lessons
 mkdir a && ./league run <repo>/fish512.raw 6000 a ends.bin 3000 base.rec             # stops on time, goes on from the folder when run again
 ./league report a          ./league merge <out> a b          ./league book a <net> <rival> 1200 1000 ends.bin [b]
+./league again <net> <net> <repo>/book-lines.txt <repo>/duo-first-look.txt ends.bin 400 1500 5      # the duo's finds and the book's lines, replayed
+./league early <net> <rival> 700 1000 30000 8 ends.bin                                                 # what longer thought is worth, and where
 ```
 
 It saves after every round, so a run that is cut short loses one round at most (`ROUND`, 3,000 games).
@@ -30,6 +32,30 @@ It saves after every round, so a run that is cut short loses one round at most (
   repeating (275), with no move left (50) or after 100 quiet half-moves (13). Nothing to mend there.
 - **More of the same lessons stopped helping.** 4.3 million new positions of the wide network's own play, studied twice: 48.6%
   against the version before (1,600 games). What comes next has to come from other rivals and other openings.
+
+## The second stop (24 Dec, noon)
+
+A second league with the exam kept apart: three rounds, 8,250 games. `book` plays 1,000 games each way against a network that
+never met the archive, both starting with the same loose moves.
+
+| | with the archive | without |
+|---|---|---|
+| first league (exam mixed in), best-scoring move | 53.5 | 55.1 |
+| first league, most-tried move | 53.3 | 55.1 |
+| second league | 53.2 | 54.3 |
+| both merged | 53.8 | 54.3 |
+
+- Some two moves a game come from the archive. All four are about a point below, none far enough to be sure of (±1.2 each).
+- **Leagues lock on to what won early.** The first scored 1. a4 at 39% (613 games), the second at 51% (3,293): the first had found a4 c6 a5
+  a7 for black (66% in 430 games). Played out by two other networks, white keeps 52% there: it was a trick against its own opponents.
+- **A test game must begin fairly.** The loose first moves came from a short look, and one trap filled the test: after 1. b4 a6 it walked white
+  into 2. a4 a5 in 56 of 200 games, and b4 came out at 36%. With each loose move checked by a proper look (`loose`), 44 to 50%. The book duo
+  (`duo-first-look.txt`) was measured the old way: treat its finds as leads until `again` has replayed them.
+- First moves, fair start, 200 games each (±2.5): d4 54, a4 54, c4 50, d3 49, a3 47, c3 47, b4 47, b3 46, Na3 44. Close to level.
+- **Where longer thought pays** (`early`: 700 pairs of games, 30,000 positions a move against 1,000, only in some of one side's moves): moves 3 to 5
+  +1.9 (±1.9), 3 to 10 +1.4 (±2.0), 3 to 17 +13.2 (±2.0). It says that this network, looking longer, does not find better opening moves. It does
+  not say that openings don't matter: the same eyes judge the position a long look reaches. Marcos: "the beginning marks the setup the game is
+  going to have. Of course games are decided by the middle game." What a setup is worth has to be measured by the middle games it leads to.
 
 ## The puzzle duo
 
