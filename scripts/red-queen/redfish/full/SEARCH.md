@@ -74,4 +74,14 @@ Each switch added to `@37`, against `@37`. Drawn 80 to 83% throughout; games las
 
 ## At 300,000, slightly uneven starts (400 games each)
 
-(filled in as they come)
+| | won | drawn | lost | score | depth (it / @37) | thousand positions a second (it / @37) |
+|---|---|---|---|---|---|---|
+| 10 | 31 | 347 | 22 | 51.1 ±0.9 | 15.4 / 15.2 | 1,821 / 1,657 |
+| 10 + 12 + 13 | | | | (running) | | |
+
+- Uneven starts helped a little (87% drawn, not 92%). At this depth the game is very drawn: telling equals apart takes
+  thousands of games, or starts further from level.
+
+## Handed to the judge
+
+1. **Switch 10, `@1061`** (21:33 UTC): leans the same way in all three tests (52.6, 50.5, 51.1) and is 10% faster.
