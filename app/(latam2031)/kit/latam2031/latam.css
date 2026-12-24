@@ -5,7 +5,9 @@
   --lib-bg: #e6e0d5; --lib-panel: #efeae1; --lib-ink: #241b19; --lib-mute: #6b5e57; --lib-line: #cbc1b2; --lib-key: #d9d1c4; --lib-wave: #b8ab9a; --lib-gold: #97192b;
   --red: #97192b; --off: #a99d8f;
 }
-.latam .hb-dock[data-at="lib"] { color-scheme: light; }
+/* the dock is one white card on both screens, as it is in the book: in the page's own beige it was a slab (Marcos,
+   24 Dec: "Have the footer be friendlier like hunny app") */
+.latam .hb-dock[data-at="lib"] { color-scheme: light; --surf: #ffffff; --bg: #fbf8f1; --line: #ddd3c5; --accent: var(--red); --knob: #ffffff; --knob-shade: rgba(0, 0, 0, .2); }
 /* the veil is the book's own cloth */
 .latam .hb-veil { --lib-bg: #97192b; --foil: #f3ecdc; --foil-hi: #ffffff; --foil-lo: #d8cfbc; }
 .latam .hb-veil-s { aspect-ratio: 1100 / 990; width: min(52vw, 220px); }
