@@ -3,6 +3,9 @@
 //   npm i --no-save esbuild@0.24.2
 //   node scripts/latam2031/artifact/build.mjs <outDir>
 //
+// It is eva01, the workshop: the version says so, and Hunny's turntable is on (spread two fingers on the book, or
+// option-click it, to turn it in the hand). The site has neither.
+//
 // What is published: latam2031.html (as index.html), book3d.js, and everything in img/, books/ and fonts/.
 import fs from "node:fs";
 import path from "node:path";
@@ -33,10 +36,11 @@ const changelog = fs.readFileSync(path.join(app, "CHANGELOG.md"), "utf8");
 const version = /^## (\d+\.\d+\.\d+) ·/m.exec(changelog)?.[1] ?? "";
 const css = fs.readFileSync(path.join(root, "app/(hunny)/kit/hunny/hunny.css"), "utf8") + fs.readFileSync(path.join(app, "latam.css"), "utf8");
 const fonts = /const FONTS =\s*"([^"]+)"/.exec(fs.readFileSync(path.join(app, "layout.tsx"), "utf8"))[1];
-const payload = JSON.stringify({ shelf, base: "img/", fonts: "fonts/", version, changelog }).replace(/</g, "\\u003c");
+const payload = JSON.stringify({ shelf, base: "img/", fonts: "fonts/", version: `${version} · eva01`, changelog, bench: true }).replace(/</g, "\\u003c");
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000"><title>LATAM 2031</title>
+<meta name="theme-color" content="#000000"><title>LATAM 2031 eva01</title>
+<meta name="claude:search" content="LATAM 2031, eva01: a red clothbound 3D book that opens. A story in letters between two cousins, one in Costa Rica and one in Guadalajara, from 2026 to 2031, about AI reaching Latin America, in English and Spanish. Under the book, yearly figures and a timeline. Fiction.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${fonts}">
 <style>${css}</style></head><body class="latam"><script>${VEIL0}</script><div id="latam"></div>
