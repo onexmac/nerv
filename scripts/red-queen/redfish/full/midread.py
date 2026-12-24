@@ -45,17 +45,14 @@ else:   # the elements: what one more of each is worth, in points of result out 
             rw, rk = rows(b); ammo = [sum(1 for t in 'NBRQ' if c[t] == 0) for c in (w, k)]
             far = [max([7 - i // 4 for i, c in enumerate(b) if c == 'P'], default=0), max([i // 4 - 1 for i, c in enumerate(b) if c == 'p'], default=0)]
             f.append(rw - rk)                                             # pawn rows
-            f.append((ammo[0] > 0) * rw - (ammo[1] > 0) * rk)             # pawn rows of a side that has something to crown into
             f.append((far[0] >= 5 and ammo[0] > 0) - (far[1] >= 5 and ammo[1] > 0))   # a pawn 5 rows up or more with something to crown into
             f.append((far[0] >= 6 and ammo[0] == 0) - (far[1] >= 6 and ammo[1] == 0)) # a pawn at the door with nothing to crown into
-            f.append(ammo[0] - ammo[1])                                   # pieces in the eaten pile (kinds off the board)
             lives = [w['Q'] + w['P'] + w['K'], k['Q'] + k['P'] + k['K']]
             f.append((lives[0] <= 2) - (lives[1] <= 2))                   # down to two lives or fewer
             f.append((w['Q'] and w['P'] <= 1) - (k['Q'] and k['P'] <= 1)) # a red queen with one pawn or none behind her
-            f.append(sum(w.values()) - sum(k.values()))                   # men (beyond what each is worth)
             X.append(f); Y.append(1 / (1 + math.exp(-v / 400))); M.append(sum(w.values()) + sum(k.values())); gid.append(gi)
     X = np.array(X, float); Y = np.array(Y); M = np.array(M); gid = np.array(gid)
-    names = ['pawn', 'knight', 'bishop', 'rook', 'red queen', 'a pawn row', 'a pawn row, with something to crown into', 'a pawn 5+ rows up with something to crown into', 'a pawn at the door with nothing to crown into', 'a kind in the eaten pile', 'two lives or fewer', 'red queen with one pawn or none', 'one more man']
+    names = ['pawn', 'knight', 'bishop', 'rook', 'red queen', 'a pawn row', 'a pawn 5+ rows up with something to crown into', 'a pawn at the door with nothing to crown into', 'two lives or fewer', 'red queen with one pawn or none']
     print(f'{len(Y)} positions of {len(P)} games, by the look taken at each move (white\'s chance), in points out of 100; ± from games\n')
     print(f'{"":48s}' + ''.join(f'{h:>16s}' for h in ('13-16 men', '9-12', '5-8')))
     out = []
