@@ -52,3 +52,26 @@ result out of 100 (a pawn is worth 5 to 7, a knight 21 to 26), for 13-16, 9-12 a
 - **Pawns first** against pieces first: 53.9 (4,000 games, first 3 or 5 moves, both colours), up from 52.8. Against a side that plays as it
   likes, pawns first is about level (49.7); pieces first loses ground (46.1). So the mistake is bringing the pieces out first, more than the pawns being a weapon.
 - **Momentum**: still nothing. Pawn 49.4, piece 49.9 (4,000 positions, ±0.8); after two or more pawn moves running -1.5 ±1.6.
+
+## Pawns further up the board (Marcos's momentum: "having them higher up the board")
+
+4.5 million positions of 270,352 games, same pieces and as many pawns each, by how many rows ahead a side's pawns are. What it scores:
+
+| rows ahead | 13-16 men | 9-12 | 5-8 |
+|---|---|---|---|
+| 5 or more behind | 46.4 | 44.7 | 35.2 |
+| level | 50.1 | 49.5 | 49.7 |
+| 3 or 4 | 52.4 | 52.1 | 56.9 |
+| 5 or more | 53.3 | 53.8 | 62.9 |
+
+- So it is an advantage, and it grows as men leave: a row is worth 0.7, 0.8 and 2.3 points of result.
+- Red Fish already counts it, by a hair too much (-0.1 to -0.3 a row once its confidence is set right).
+- Made to want it more (2,400 games each, ±0.7; control 49.8): 4 hundredths of a pawn a row 49.9, 8 47.8, 16 46.6; only in the first 30 moves 8 50.3,
+  16 47.0. Made to hold its pawns back, 48.3. Forcing them up costs more than it brings.
+
+## Faster (24 Dec)
+
+- The board is read with whole rows of bits at a time, the network's changes go in one pass and for both sides together, and what it said
+  of a position is remembered. Same moves, same scores: some 1.4 times as fast, here and in the phone's build.
+- The double network now costs a quarter of the speed instead of 40%, and is as fast as the single one was before.
+- Remembering capture lines as well (`opt` 1024): 50.5% (±0.8), no gain, off.
