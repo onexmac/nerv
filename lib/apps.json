@@ -35,6 +35,13 @@
           "code": "app/(red-queen)/kit/red-queen"
         },
         {
+          "slug": "eva05",
+          "name": "Red Queen · eva05",
+          "description": "La pantalla de carga de Red Queen y su tablero en 3D, para mostrarla",
+          "code": "app/(red-queen)/kit/eva05",
+          "unlisted": true
+        },
+        {
           "slug": "sr-cubo",
           "name": "Sr. Cubo",
           "description": "Un puzzle de cubitos en pixel: girá las filas como un cubo plano, armá cajas de un color con Sr. Cubo, cargá el camión y despachalo antes de que se acabe el tiempo",
