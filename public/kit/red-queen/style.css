@@ -743,6 +743,15 @@ html:not([data-cheat]) #eva{display:none}
 .bar.fail #reset .g-rs{rotate:-360deg;transition:opacity .2s,scale .3s cubic-bezier(.3,1.6,.5,1),rotate .8s cubic-bezier(.3,1.35,.5,1) .2s}
 .bar.fail .row>#undo{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#reset .kr{transition:none!important}}
+/* the stars' lesson won short of three (Marcos, 23 Dec: "have the next small as a button with just and arrow, and on his
+   left big red button that says try again"): the reset key takes the row, red, with its word; Next is a plain square
+   with its arrow, and the bookmark stays folded */
+.bar.open.again .row>#mark{flex:0 0 0;opacity:0;scale:.5;margin-left:-6px;visibility:hidden}
+.bar.open.again .row>.slide{flex:1 1 0}
+.bar.open.again .slide #reset{background:var(--crimson);color:var(--on-crimson)}
+.bar.open.again #reset .kr{max-width:10em;opacity:1;margin-right:8px;transition:max-width .55s cubic-bezier(.3,1.2,.5,1) .15s,margin .55s cubic-bezier(.3,1.2,.5,1) .15s,opacity .3s .25s}
+.bar.open.again .row>#next{flex:0 0 54px;background:var(--key);color:var(--ink)}
+.bar.open.again #next .kl{max-width:0;opacity:0;margin-right:0}
 .slide #reset{overflow:hidden}
 .tally b,.tally small{white-space:nowrap}
 #next .kl{transition:max-width .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),opacity .08s}
@@ -841,6 +850,7 @@ html:not([data-cheat]) #eva{display:none}
 @property --rimfade{syntax:'<number>';inherits:false;initial-value:1}
 .duel.slid .d-gl{--rimfade:1;transition:--rimfade .45s ease;-webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/var(--rimfade)),#000 11%,#000 89%,rgb(0 0 0/var(--rimfade))),linear-gradient(rgb(0 0 0/var(--rimfade)) 14.5%,#000 20%,#000 80.5%,rgb(0 0 0/var(--rimfade)) 87%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,rgb(0 0 0/var(--rimfade)),#000 11%,#000 89%,rgb(0 0 0/var(--rimfade))),linear-gradient(rgb(0 0 0/var(--rimfade)) 14.5%,#000 20%,#000 80.5%,rgb(0 0 0/var(--rimfade)) 87%);mask-composite:intersect}
 .duel.slid.sliding .d-gl{--rimfade:0;transition:none}
+.duel.slid.going .d-gl{--rimfade:0;transition:--rimfade .2s ease}
 .rs .top,#bar{transition:opacity .25s ease}
 .rs.duel-on .top,.rs.duel-on #bar{opacity:0;pointer-events:none}
 .rs.duel-on #home{pointer-events:none}
@@ -1218,7 +1228,7 @@ html:not([data-cheat]) #eva{display:none}
 /* the lesson learnt or gone wrong: Next and Retry are red, as under the small boards */
 .duel.lesson .d-bar.on .d-clock{background:var(--crimson);color:var(--on-crimson);box-shadow:none}
 /* and it comes and goes with the board, never left lying over the box */
-.duel.lesson.flying .d-lesson,.duel.lesson.sliding .d-lesson{opacity:0}
+.duel.lesson:is(.flying,.sliding,.going) .d-lesson{opacity:0}
 /* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status
    bar, their own --sat keeping what they hold below it (Marcos, 20 Dec, the rulebook: "Above the book it looks like this"; "look how much margin the page has above":
    the box showed in a strip over the page, and the page's top margin counted the status bar twice) */

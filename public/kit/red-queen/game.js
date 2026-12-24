@@ -129,7 +129,7 @@ const title=i=>{const q=puzzles[i];return t(i<L?'Lesson':'Puzzle')+' '+pad(i)+(q
 // material line showed a dash)
 const stakes=()=>/[nbrq]/.test(p.start)||!!(p.rise||[]).length||took>0||gave>0;
 // a lesson has no stars (Marcos, 22 Dec: "Lesson stars don't count. Let's not even have them"): learnt, a tick. Only the
-// card of How to Red Queen's last, the one that teaches the stars, shows what they look like
+// two of How to Red Queen's that teach them show the card: Her way home and Stars (lessons.js stars)
 const TICK='<svg class="tick" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.8 9.2 10 3.2"/></svg>';
 const starsFor=m=>haul(state)<could()?1:m>p.par?2:3;
 let resultTimer,spinT=0;
@@ -140,20 +140,27 @@ function spinStars(){
  const at=(e,a)=>{const f=Math.max(0,Math.min(14,Math.round((a+72)/6)));e.style.setProperty('--f',f);e.style.setProperty('--r',(a+72-f*6).toFixed(2)+'deg')};
  const tick=now=>{let on=false;el.forEach((e,k)=>{const t=(now-t0)/1000-.3-k*.15;if(still||t>1.1)at(e,0);else{on=true;at(e,-72*(1-go(Math.max(0,t))))}});if(on)spinT=requestAnimationFrame(tick)};tick(t0);
 }
-// a lesson learnt (all but the last, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
+// a lesson learnt (all but the two of the stars, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
 // "once finish next button should appear at the footer")
 function showResult(){
- if(lz&&(index<L-1||!lastOfSet(index))){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
+ if(lz&&!p.stars){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
  const st=starsFor(count);
  [...$('stars').children].forEach((s,k)=>s.classList.toggle('on',k<st));$('stars').setAttribute('aria-label',tt(st+' of 3 stars',st+' de 3 estrellas'));
-  $('rEaten').innerHTML=stakes()?`${haul(state)}<small> / ${could()}</small>`:'—';$('rMoves').innerHTML=`${count}<small> / ${p.par}</small>`;$('rEff').textContent=score(count)+'%';
+  $('rEaten').innerHTML=stakes()&&!(lz&&!could())?`${haul(state)}<small> / ${could()}</small>`:'—';$('rMoves').innerHTML=`${count}<small> / ${p.par}</small>`;$('rEff').textContent=score(count)+'%';
  const H=$('result').firstElementChild.offsetHeight,shell=document.querySelector('.board-shell').getBoundingClientRect();
- // the card pushes the board up rather than cover it, as far as the room under the puzzle's label allows
- const room=shell.top-$('label').getBoundingClientRect().bottom-6,need=shell.bottom-($('bar').getBoundingClientRect().top-H)+10;
+ // the card pushes the board up rather than cover it, as far as the room under the puzzle's label, or a lesson's words, allows
+ const words=document.createRange();words.selectNodeContents($('lesson'));const over=Math.max($('label').getBoundingClientRect().bottom,lz?words.getBoundingClientRect().bottom:0);
+ const room=shell.top-over-6,need=shell.bottom-($('bar').getBoundingClientRect().top-H)+10;
  rs.style.setProperty('--lift',Math.max(0,Math.min(room,need))+'px');
+ // short of three on a lesson of the stars, trying again is the big red key and Next only its arrow (Marcos, 23 Dec:
+ // "have the next small as a button with just and arrow, and on his left big red button that says try again")
+ const again=!!(lz&&p.stars&&st<3);$('bar').classList.toggle('again',again);
+ if(again){redWord('Try again');$('reset').setAttribute('aria-label',t('Try again'))}
  spinStars();$('bar').classList.add('open');$('result').style.height=H+'px';
 }
-function hideResult(){clearTimeout(resultTimer);$('bar').classList.remove('open');$('result').style.height='0px';rs.style.setProperty('--lift','0px')}
+// the red key's word: Retry on a failed board, Try again on the stars' lesson. Set while it is folded away
+function redWord(w){const e=$('reset').querySelector('.kr');e.dataset.t=w;e.textContent=t(w)}
+function hideResult(){clearTimeout(resultTimer);$('bar').classList.remove('open','again');$('result').style.height='0px';rs.style.setProperty('--lift','0px')}
 let holdGather=false;
 const CROWN_HINT=4;   // how many puzzles show the red mark on the far rail
 // the column the pawn is crowned in, on the puzzle's own line: the rail above that square is the one marked
@@ -182,7 +189,7 @@ function sayIt(text,no=false){
 }
 function say(){
  if(!lz)return;clearTimeout(lz.noT);
- const s=lz.done?(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):p.king&&!p.chess&&count&&frame().no||frame().say;   // the king has moved on: "in one move" no longer holds
+ const s=lz.done?p.done?p.done(count,starsFor(count)):(lastOfSet(index)?sets[p.set].end:{en:'Well played. On to the next lesson.',es:'Bien jugado. A la siguiente lección.'}):p.king&&!p.chess&&count&&frame().no||frame().say;   // the king has moved on: "in one move" no longer holds
  sayIt(tt(s.en,s.es));
 }
 function refuse(n=frame().no||{en:'Not that move, not yet.',es:'Esa jugada no, todavía no.'}){
@@ -314,7 +321,7 @@ function miss(m,to=history.length-1,quiet=false){
 // Retry beside the back key. Back goes to just before it went wrong (failTo, an index into history), Retry sets the whole
 // puzzle up again (a lesson from its first step).
 let failTo=-1;
-function fail(to=history.length-1){failTo=Math.max(0,to);busy=ending=true;$('bar').classList.add('fail');tally()}
+function fail(to=history.length-1){failTo=Math.max(0,to);busy=ending=true;redWord('Retry');$('bar').classList.add('fail');tally()}
 function unfail(){failTo=-1;evaText='';jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
 // A lesson's pawn left stuck for good while your other pieces can still move (How to Red Queen 06, the rook taking the
 // bishop; Marcos, 23 Dec: "after any attempted touch on the board or after 3 seconds (whichever happens first), have the
@@ -669,7 +676,7 @@ function attempt(from,to){
  crowned=before==='*'&&state[to]==='@';crownAt=crowned?to:-1;if(crowned)yours+=', promotes';
  if(solved(state,p)){
   const s=score(count),st=starsFor(count);
-  // a lesson learnt counts in full; the card's stars, on the last one, are the run's own
+  // a lesson learnt counts in full; the card's stars, on the two that teach them, are the run's own
   if(lz){saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;lz.done=true;say()}
   else{if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
   log.turn({n:count,you:yours,board:state});
@@ -1668,7 +1675,8 @@ function titleHome(){
   tally();rs.classList.remove('swap');requestAnimationFrame(()=>requestAnimationFrame(()=>home.classList.remove('out')));
  },d);
 }
-// and from the box (the last Red Chess lesson closes there), the title page comes up in its place
+// and after the last of the full board's lessons (tall.js lessonNext), with the box under it, the title page comes up in
+// the board's place
 function titleFromHome(i){
  undock();snd.setScene('play');stage(()=>open(i));snd.setSong(song());rs.classList.add('swap');show('play');
  setTimeout(()=>{document.querySelector('.top').style.translate='';titleIn();rs.classList.remove('swap')},reduce.matches?0:220);

@@ -4,7 +4,7 @@
 // gives (duel-lessons answer); frames are passed in turn (a frame asking for a tap is passed by tapping the piece the
 // next move starts from), and the line must end the lesson: the last frame's want, or a win for white. A free lesson has
 // no line: whatever white plays first, black must do what the frame hunts for, and from there twenty games a first move, of any
-// moves at all may never stick or be lost, and a king walked straight up must get there. No piece starts on rank 1, which
+// moves at all may never stick or be lost before she is back, and a king walked straight up must get there and win soon after. No piece starts on rank 1, which
 // the bar covers.
 import {initial, legal, play, result, sq} from '../../../public/kit/red-queen/tall-rules.js';
 import {duels, refusal, answer, reply} from '../../../public/kit/red-queen/duel-lessons.js';
@@ -21,26 +21,37 @@ for (const d of duels) {
   if (s.b.length !== 36) {fail(d, 'start is not 36 squares'); continue}
   if (/[^.]/.test(s.b.slice(32))) fail(d, 'a piece starts on rank 1, under the bar');
   if (d.free) {
-    const f0 = d.frames[0], f1 = d.frames[1], end = x => f1.want(x) || result(x)?.win === 'w'; let firsts = 0, most = 0;
+    // black's turn as the lesson has it, and the frames passed; lost, won (the lesson's end) or going on
+    const won = z => result(z)?.win === 'w';
+    const step = ({s: z, k}, m) => {
+      z = play(z, m); if (won(z)) return {s: z, k, won: true};
+      const q = reply(d.frames[k], z); z = q ? play(z, q) : {...z, side: 'w'};
+      if (d.frames[k].lost?.when(z)) return {s: z, k, lost: true};
+      while (k < d.frames.length - 1 && d.frames[k].want(z, {selected: -1})) k++;
+      return {s: z, k};
+    };
+    // the fewest moves to the end from where a run stands (black answers one way, so white alone is searched)
+    const fewest = (g, max) => {let lv = [g]; const seen = new Set(); for (let n = 1; n <= max; n++) {const nx = []; for (const x of lv) for (const m of legal(x.s)) {const y = step(x, m); if (y.won) return n; if (y.lost || seen.has(y.k + y.s.b)) continue; seen.add(y.k + y.s.b); nx.push(y)} lv = nx} return null};
+    let firsts = 0, most = 0, lostRuns = 0, wonRuns = 0, checked = 0, far = 0;
     for (const m of legal(s)) {
-      firsts++; const a = play(s, m), r = reply(f0, a), b = r && play(a, r);
-      if (!b || !f0.want(b)) {fail(d, `after ${name([m.from, m.to])} black does not bring the king about (${r && name([r.from, r.to])})`); continue}
+      firsts++; const g = step({s, k: 0}, m);
+      if (g.k !== 1 || !g.s.b.includes('K')) {fail(d, `after ${name([m.from, m.to])} black does not bring the king about`); continue}
       // the king straight up, whatever black does
-      let w = b, t = 1; while (!end(w) && t < 30) {
-        const K = w.b.indexOf('K'), up = legal(w, K).sort((x, y) => (x.to >> 2) - (y.to >> 2))[0]; if (!up) {fail(d, `the king has no move after ${name([m.from, m.to])}`); break}
-        w = play(w, up); t++; if (end(w)) break; const q = reply(f1, w); w = q ? play(w, q) : {...w, side: 'w'};
-      }
-      if (!end(w)) fail(d, `the king cannot get up after ${name([m.from, m.to])}`); most = Math.max(most, t);
-      for (let g = 0; g < 20; g++) {
-        let z = b, n = 0; while (!end(z) && n < 80) {
-          const ms = legal(z); if (!ms.length) {fail(d, 'white is left without a move'); break}
-          if (!z.b.includes('K')) {fail(d, 'the king is gone'); break}
-          z = play(z, ms[Math.floor(Math.random() * ms.length)]); n++; if (end(z)) break; const q = reply(f1, z); z = q ? play(z, q) : {...z, side: 'w'};
-          if (result(z)?.win === 'b') {fail(d, 'black wins the lesson'); break}
+      let w = g, t = 1; while (w.k === 1 && !w.won && t < 30) {const K = w.s.b.indexOf('K'), up = legal(w.s, K).sort((x, y) => (x.to >> 2) - (y.to >> 2))[0]; if (!up) {fail(d, `the king has no move after ${name([m.from, m.to])}`); break} w = step(w, up); t++}
+      if (w.k === 1 && !w.won) fail(d, `the king cannot get up after ${name([m.from, m.to])}`); most = Math.max(most, t);
+      if (!w.won) {const n = fewest(w, 3); if (!n) fail(d, `no win in three once crowned, after ${name([m.from, m.to])}: ${w.s.b}`); else far = Math.max(far, n)}
+      for (let r = 0; r < 20; r++) {
+        let z = g; for (let n = 0; n < 80 && !z.won && !z.lost; n++) {
+          const ms = legal(z.s); if (!ms.length) {fail(d, `white is left without a move: ${z.s.b}`); break}
+          if (z.k === 1 && !z.s.b.includes('K')) {fail(d, 'the king is gone'); break}
+          // a few boards on the way, once she is back: the win is still there
+          if (z.k === 2 && r < 4 && n % 9 === 0) {checked++; if (!fewest(z, 3)) fail(d, `no win in three from ${z.s.b}`)}
+          z = step(z, ms[Math.floor(Math.random() * ms.length)]); if (z.lost && z.k < 2) fail(d, 'lost before she is back');
         }
+        if (z.lost) lostRuns++; if (z.won) wonRuns++;
       }
     }
-    if (!bad) console.log(`✓ ${d.key} ${d.name}: free, ${firsts} first moves all bring the king about, crowned in ${most} moves at most going straight up`);
+    if (!bad) console.log(`✓ ${d.key} ${d.name}: free, ${firsts} first moves all bring the king about, crowned in ${most} moves at most going straight up, won in ${far} more at most; ${firsts * 20} runs at random: ${wonRuns} won, ${lostRuns} left her by the king, ${checked} boards on the way still winnable`);
     continue;
   }
   const line = [...d.line];
