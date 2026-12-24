@@ -42,6 +42,15 @@ Marcos: "the beginning marks the setup the game is going to have. Of course game
   of 7 different games in 30). Those were thrown away. `lab mid` now gives every game four loose moves and each side a slightly
   different amount of thinking; all 14 games a line below are different.
 
+- **The 98 places by class** (each confirmed by the 3-million look): 34 are a first move (all under 80, the same few moves counted once a
+  line); 12 are later moves of 80 or more (2 a pawn for a piece, 7 a pawn for another pawn move, 3 a piece move); 52 are later moves of 30
+  to 79 (26 a pawn for a piece, 19 a pawn for another pawn move, 7 a piece move). Played out so far: 5 of the 12, 5 of the 26, 3 first moves.
+- **The check, for any network**: `pawn-or-piece.txt` holds all 26 "pawn for a piece" places and the 12 large ones, each as the position
+  after the book's move and after the tree's. Build `lab.cpp` for the network's width, then
+  `lab mid <net> pawn-or-piece.txt 100000 20 18 <ends> out.txt` (1,520 games, about 50 minutes on four threads) and
+  `python3 claimsread.py out.txt`. A network without the leaning should bring "pawn-for-piece" to zero or above and keep "big" well above it.
+  The players here were the wide champion on both sides; with another network the games change, not the positions.
+
 ## The first move
 
 | move | by the tree, for white | the tree's main line |

@@ -1,0 +1,76 @@
+big: Botvinnik's Sentry / Closed Gate Variation 3. d5 book|33-26 6-14 31-23 14-18 23-19
+big: Botvinnik's Sentry / Closed Gate Variation 3. d5 tree dxc5|33-26 6-14 31-23 14-18 23-18
+big: Petrosian's Patience / Dancing Queen 4... c6 book|28-24 5-13 31-23 2-8 23-19 8-12 29-21 6-14
+big: Petrosian's Patience / Dancing Queen 4... c6 tree Qc4|28-24 5-13 31-23 2-8 23-19 8-12 29-21 12-22
+big: Botvinnik's Sentry / Closed Gate Variation 2... c5 book|33-26 6-14 31-23 14-18
+big: Botvinnik's Sentry / Closed Gate Variation 2... c5 tree a6|33-26 6-14 31-23 4-12
+big: Rook's Step / against the Seabiscuit 6. Nc3 book|33-24 4-8 29-21 0-4 34-33 7-15 33-25 5-13 24-17 6-14 17-26
+big: Rook's Step / against the Seabiscuit 6. Nc3 tree Nxd6|33-24 4-8 29-21 0-4 34-33 7-15 33-25 5-13 24-17 6-14 17-15
+big: Polgar Wedge / Dancing Queen 3... Na7 book|31-23 5-13 29-21 13-17 30-26 1-8
+big: Polgar Wedge / Dancing Queen 3... Na7 tree c6|31-23 5-13 29-21 13-17 30-26 6-14
+big: Petrosian's Patience / Dancing Queen 5. c4 book|28-24 5-13 31-23 2-8 23-19 8-12 29-21 6-14 30-22
+big: Petrosian's Patience / Dancing Queen 5. c4 tree dxc6|28-24 5-13 31-23 2-8 23-19 8-12 29-21 6-14 19-14
+big: Wall Street Ram / Bear Defense 5... d6 book|28-20 4-12 31-27 5-13 34-31 12-16 30-22 6-10 29-21 7-15
+big: Wall Street Ram / Bear Defense 5... d6 tree axb4|28-20 4-12 31-27 5-13 34-31 12-16 30-22 6-10 29-21 16-21
+big: Wall Street Ram / Bear Defense 6. Qb2 book|28-20 4-12 31-27 5-13 34-31 12-16 30-22 6-10 29-21 7-15 31-29
+big: Wall Street Ram / Bear Defense 6. Qb2 tree b5|28-20 4-12 31-27 5-13 34-31 12-16 30-22 6-10 29-21 7-15 21-17
+big: Wall Street Ram / Bear Defense 2. d3 book|28-20 4-12 31-27
+big: Wall Street Ram / Bear Defense 2. d3 tree a5|28-20 4-12 20-16
+big: Polgar Wedge / Dancing Queen 6. c4 book|31-23 5-13 29-21 13-17 30-26 1-8 34-30 6-14 28-20 2-5 26-22
+big: Polgar Wedge / Dancing Queen 6. c4 tree d5|31-23 5-13 29-21 13-17 30-26 1-8 34-30 6-14 28-20 2-5 23-19
+big: Petrosian's Patience / Dancing Queen 6... Qd3 book|28-24 5-13 31-23 2-8 23-19 8-12 29-21 6-14 30-22 14-19 22-19 12-27
+big: Petrosian's Patience / Dancing Queen 6... Qd3 tree Qb7|28-24 5-13 31-23 2-8 23-19 8-12 29-21 6-14 30-22 14-19 22-19 12-9
+big: Wall Street Ram / Dancing Queen 5... a6 book|28-20 5-13 31-23 2-8 30-26 7-11 32-28 8-2 20-16 4-12
+big: Wall Street Ram / Dancing Queen 5... a6 tree c7|28-20 5-13 31-23 2-8 30-26 7-11 32-28 8-2 20-16 6-10
+pawn-for-piece: Fischer's Gate / Spassky's Mirror 3... Ba6 book|30-22 6-14 31-27 5-13 33-26 3-12
+pawn-for-piece: Fischer's Gate / Spassky's Mirror 3... Ba6 tree a6|30-22 6-14 31-27 5-13 33-26 4-12
+pawn-for-piece: The Seabiscuit / Twin Rims Variation 4... Rb9 book|33-24 1-8 30-26 7-15 31-23 5-13 29-21 0-1
+pawn-for-piece: The Seabiscuit / Twin Rims Variation 4... Rb9 tree d5|33-24 1-8 30-26 7-15 31-23 5-13 29-21 15-19
+pawn-for-piece: Linares Window / Counter-Gate Defense 2. Qa3 book|29-25 6-14 34-24
+pawn-for-piece: Linares Window / Counter-Gate Defense 2. Qa3 tree a4|29-25 6-14 28-20
+pawn-for-piece: Tal's Lance / Quiet Wedge Variation 5... Qb8 book|29-21 7-11 33-26 5-13 26-19 2-7 31-23 6-14 19-26 7-5
+pawn-for-piece: Tal's Lance / Quiet Wedge Variation 5... Qb8 tree a6|29-21 7-11 33-26 5-13 26-19 2-7 31-23 6-14 19-26 4-12
+pawn-for-piece: Oslo Window / Dancing Queen 2... Nc7 book|31-27 5-13 27-23 1-10
+pawn-for-piece: Oslo Window / Dancing Queen 2... Nc7 tree a6|31-27 5-13 27-23 4-12
+pawn-for-piece: Linares Window / Counter-Gate Defense 6... Rc9 book|29-25 6-14 34-24 2-10 24-21 3-12 30-22 14-18 21-26 1-8 31-23 0-2
+pawn-for-piece: Linares Window / Counter-Gate Defense 6... Rc9 tree b6|29-25 6-14 34-24 2-10 24-21 3-12 30-22 14-18 21-26 1-8 31-23 5-13
+pawn-for-piece: Fischer's Gate / Tbilisi Shield 3... Na7 book|30-22 5-13 35-25 2-5 34-30 1-8
+pawn-for-piece: Fischer's Gate / Tbilisi Shield 3... Na7 tree a6|30-22 5-13 35-25 2-5 34-30 4-12
+pawn-for-piece: Wall Street Ram / Karpov's Corner Defense 4... Rb9 book|28-20 1-8 30-22 7-15 34-26 6-14 31-27 0-1
+pawn-for-piece: Wall Street Ram / Karpov's Corner Defense 4... Rb9 tree c5|28-20 1-8 30-22 7-15 34-26 6-14 31-27 14-18
+pawn-for-piece: Oslo Window / Counter-Gate Defense 2... Bb7 book|31-27 6-14 27-23 3-9
+pawn-for-piece: Oslo Window / Counter-Gate Defense 2... Bb7 tree a6|31-27 6-14 27-23 4-12
+pawn-for-piece: Fischer's Gate / Tbilisi Shield 2. Bb3 book|30-22 5-13 35-25
+pawn-for-piece: Fischer's Gate / Tbilisi Shield 2. Bb3 tree a4|30-22 5-13 28-20
+pawn-for-piece: The Seabiscuit / Wedge Defense 2... Nc7 book|33-24 7-15 30-26 1-10
+pawn-for-piece: The Seabiscuit / Wedge Defense 2... Nc7 tree b6|33-24 7-15 30-26 5-13
+pawn-for-piece: Tal's Lance / Low Shield Variation 2. Qa3 book|29-21 5-9 34-24
+pawn-for-piece: Tal's Lance / Low Shield Variation 2. Qa3 tree a4|29-21 5-9 28-20
+pawn-for-piece: Polgar Wedge / Dancing Queen 4. Qc2 book|31-23 5-13 29-21 13-17 30-26 1-8 34-30
+pawn-for-piece: Polgar Wedge / Dancing Queen 4. Qc2 tree d5|31-23 5-13 29-21 13-17 30-26 1-8 23-19
+pawn-for-piece: Botvinnik's Sentry / Quiet Wedge Variation 2. Nb5 book|33-26 7-11 26-17
+pawn-for-piece: Botvinnik's Sentry / Quiet Wedge Variation 2. Nb5 tree a4|33-26 7-11 28-20
+pawn-for-piece: Botvinnik's Sentry / Closed Gate Variation 4... Qd8 book|33-26 6-14 31-23 14-18 23-19 7-15 26-17 2-7
+pawn-for-piece: Botvinnik's Sentry / Closed Gate Variation 4... Qd8 tree a6|33-26 6-14 31-23 14-18 23-19 7-15 26-17 4-12
+pawn-for-piece: Tal's Lance / Quiet Wedge Variation 2. Nc3 book|29-21 7-11 33-26
+pawn-for-piece: Tal's Lance / Quiet Wedge Variation 2. Nc3 tree c4|29-21 7-11 30-22
+pawn-for-piece: Low Shield / against the Linares Window 4. Nc3 book|29-25 5-9 30-22 6-10 34-30 7-11 33-26
+pawn-for-piece: Low Shield / against the Linares Window 4. Nc3 tree a4|29-25 5-9 30-22 6-10 34-30 7-11 28-20
+pawn-for-piece: Botvinnik's Sentry / Karpov's Corner Defense 6... Na5 book|33-26 1-8 26-20 8-14 32-33 2-1 29-21 4-12 30-22 6-10 21-17 14-16
+pawn-for-piece: Botvinnik's Sentry / Karpov's Corner Defense 6... Na5 tree axb5|33-26 1-8 26-20 8-14 32-33 2-1 29-21 4-12 30-22 6-10 21-17 12-17
+pawn-for-piece: Wall Street Ram / Bear Defense 3. Qd2 book|28-20 4-12 31-27 5-13 34-31
+pawn-for-piece: Wall Street Ram / Bear Defense 3. Qd2 tree a5|28-20 4-12 31-27 5-13 20-16
+pawn-for-piece: Linares Window / Counter-Gate Defense 3... Ba6 book|29-25 6-14 34-24 2-10 24-21 3-12
+pawn-for-piece: Linares Window / Counter-Gate Defense 3... Ba6 tree a6|29-25 6-14 34-24 2-10 24-21 4-12
+pawn-for-piece: Fischer's Gate / Karpov's Corner Defense 2. Ba4 book|30-22 1-8 35-20
+pawn-for-piece: Fischer's Gate / Karpov's Corner Defense 2. Ba4 tree d4|30-22 1-8 31-23
+pawn-for-piece: Fischer's Gate / Tbilisi Shield 3. Qc2 book|30-22 5-13 35-25 2-5 34-30
+pawn-for-piece: Fischer's Gate / Tbilisi Shield 3. Qc2 tree a4|30-22 5-13 35-25 2-5 28-20
+pawn-for-piece: The Seabiscuit / Dancing Queen 2... Qa7 book|33-24 5-13 29-21 2-8
+pawn-for-piece: The Seabiscuit / Dancing Queen 2... Qa7 tree a6|33-24 5-13 29-21 4-12
+pawn-for-piece: Petrosian's Patience / Quiet Wedge Variation 5. Qd2 book|28-24 7-11 31-23 1-8 24-20 2-1 23-19 5-13 34-31
+pawn-for-piece: Petrosian's Patience / Quiet Wedge Variation 5. Qd2 tree a5|28-24 7-11 31-23 1-8 24-20 2-1 23-19 5-13 20-16
+pawn-for-piece: Linares Window / Rook's Step Variation 2. Nc3 book|29-25 4-8 33-26
+pawn-for-piece: Linares Window / Rook's Step Variation 2. Nc3 tree a4|29-25 4-8 28-20
+pawn-for-piece: Rook's Ram / against the Linares Window 5. Qc6 book|29-25 4-12 33-24 7-15 34-29 5-13 29-26 2-8 26-14
+pawn-for-piece: Rook's Ram / against the Linares Window 5. Qc6 tree b4|29-25 4-12 33-24 7-15 34-29 5-13 29-26 2-8 25-21
