@@ -12,6 +12,15 @@ Lessons:
   board is true of the board (checked move by move), and says something plain.
 - The book names no publisher and no portal, on its title page or in its credits.
 - The mark is few lines: a white pawn cut out by hand and one black line round it that doesn't close.
+- The line over the book keeps its distance from it: the language key is underlined, so it needs more room than plain
+  words would.
+
+## 0.1.2 · 2026-12-24 10:05
+
+**Claude:** The book asked for some personal space. Also, the ribbon has been let go: the book remembers your page without it.
+
+- Reported by Marcos, 24 Dec: "Padding on main … the language picker above is too close to the book." The cause: the line over the book kept 14 under it, measured from its words, and the language key's underline and the book's own tilt used it up. It keeps 40 now. Don't measure a gap from the words when what is under them has a line of its own.
+- No bookmarks. Marcos: "remove the bookmark system." The ribbon, its key in the dock, its list in the contents and the pull that drew it are gone; the book still opens where it was left. Hunny keeps its own (`bookmarks: false` in `mount.ts`).
 
 ## 0.1.0 · 2026-12-24 01:54
 

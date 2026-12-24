@@ -49,6 +49,8 @@ export type HunnyData = { shelf: ShelfBook[]; base: string; fonts?: string; keep
    *  each time it is kept (`onStore`, so a place can follow the reader to another device). */
   /** its name over the shelf (`name`, Hunny's when not said) */
   name?: string; key?: string; edits?: Record<string, { md: string; was: string }>; edit?: (e: Edit) => void; onStore?: (json: string) => void;
+  /** false: a book kept without bookmarks: no ribbon, no key for it, no list of them (LATAM 2031) */
+  bookmarks?: boolean;
   /** One book with a page of its own instead of a shelf (LATAM 2031): the book lies alone at the head, its name over it
    *  and a key for the other language, and `below` is what the page holds under it, made once for each language
    *  (`open` opens the book at a unit). The app's own words go by the book's language, not the device's. `cover`: the
@@ -1689,7 +1691,8 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   [kToc, kAa, kMark].forEach((k) => (k.type = "button"));
   // the title at the left, then the three keys together (Marcos, 3 Dec: "Mueve el título del footer hacia la
   // izquierda y la Aa next to the bookmark"): Aa, the bookmark, the burger
-  bar.append(mid, kAa, kMark, kToc);
+  const MARKS = data.bookmarks !== false;
+  bar.append(...(MARKS ? [mid, kAa, kMark, kToc] : [mid, kAa, kToc]));
   dock.append(panel, cut, bar);
   const sel = h("div", "hb-sel");
   // how far through the chapter, as a short upright line at the page's lower right (Marcos, 3 Dec: "put it vertically
@@ -3750,7 +3753,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
           sideLeft = false;
           ribArmed = false;
           ribBlock = S.mode === "pages" ? null : blockAtY(y0);
-          ribCan = S.mode === "pages" ? !!visibleMark() || !!capture() : !!ribBlock;
+          ribCan = MARKS && (S.mode === "pages" ? !!visibleMark() || !!capture() : !!ribBlock);
         } else {
           dir = dy < 0 ? 1 : -1;
           col = x0 - sr.left;
@@ -4078,7 +4081,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   let ribShown: Mark | null = null;
   const ribbonTo = (show: boolean, instant = false) => ribbon.show(show, instant);
   function visibleMark(): Mark | null {
-    if (!book || !unit) return null;
+    if (!MARKS || !book || !unit) return null;
     const paged = S.mode === "pages";
     const top = paged ? (pg[pn]?.A ?? 0) : scroller.scrollTop;
     const bottom = paged ? (pg[pn]?.B ?? 0) : top + scroller.clientHeight - 60;
@@ -4114,7 +4117,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     ribbonTo(!!m, instant);
   }
   function toggleMark(at?: HTMLElement | null) {
-    if (!book || !unit) return;
+    if (!MARKS || !book || !unit) return;
     // read as a scroll and slid at a paragraph: the mark is that paragraph's, laid or taken up
     if (at && S.mode !== "pages") {
       const i = +at.dataset.i!;
@@ -4517,7 +4520,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     const seg = segmented(
       [
         { v: "toc", html: t().contents },
-        { v: "marks", html: t().marks },
+        ...(MARKS ? [{ v: "marks", html: t().marks }] : []),
         { v: "highs", html: t().highs },
       ],
       tocTab,
@@ -5522,7 +5525,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
         sel.querySelector("button")?.classList.toggle("marked", !m);
       },
     };
-    showSel([key], undefined, t().popHigh);
+    showSel(MARKS ? [key] : [], undefined, t().popHigh);
     haptic.select();
   }
   function showHighMenu(mk: HTMLElement) {
