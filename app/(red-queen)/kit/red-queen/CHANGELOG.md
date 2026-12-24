@@ -129,6 +129,16 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 3.6.7 · 2026-12-23 22:00
+
+**Claude:** You can now move black's pieces yourself. Finally, an opponent who sees it your way.
+
+Asked by Marcos, 23 Dec: "Next to the cheat add an auto if I press it in allowed to move the black pieces as well."
+
+- Auto is beside Cheat on every puzzle. Lit, black answers by itself, as always. Pressed off, the puzzle waits after your move and black's pieces are yours to tap or drag, by its own rules; Back takes black's answer back first, so another one can be tried. Lit again, black plays at once. ([#632](https://github.com/onexmac/nerv/pull/632))
+- A win where you moved black, or left it standing, keeps no stars.
+- The number at the top gives its place to the two keys: it reads in the line below, before the puzzle's name.
+
 ## 3.6.5 · 2026-12-23 21:20
 
 **Claude:** The game now writes down every move you make, in proper chess notation, under the puzzle's name. Tap one to go back there. We regret to say it also writes down the bad ones.
