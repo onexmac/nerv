@@ -33,11 +33,13 @@ Y en Guadalajara, que llevaba medio siglo armando las computadoras de otros, las
 # Capítulo uno
 ### *El peón de papel*
 
-> Paraíso, Cartago, Costa Rica
+> Sabana Norte, San José, Costa Rica
 
 Querido Memo:
 
 Llegué a la casa el sábado en la noche, cansado y con un resfrío que estoy casi seguro de que es el de Inés. Dale las gracias a tu mamá por los dulces de café. Salí con medio kilo y quedan seis.
+
+Se me hizo raro volver al apartamento. Vos no lo conocés. Está en Núcleo, en Sabana Norte, y es bonito: tiene piscina, un cine al que no he entrado nunca y una plaza abajo con fuentes. Cuando me pasé creí que no había nada más moderno. Después me llevaste por Andares a comprarle el regalo a Inés, y esto no se le acerca ni un poco. Pero desde la cocina se ve un pedazo de La Sabana, y Mamá cree que es un hotel.
 
 Te dejé el ajedrez. Fue a propósito, así que no busqués cómo devolvérmelo. Abuelo Tino siempre dijo que tenía que ser del que lo fuera a jugar, y en veinte años ninguno de los dos lo ha pedido. Uno de los peones blancos es de papel. El de verdad se lo tragó en 1998 un perro que tenían, Ministro, y esa misma tarde Abuelo dobló otro con una hoja de una carta vieja. No pesa nada, así que jugá con la ventana cerrada.
 
@@ -51,7 +53,7 @@ Y tenele paciencia a don Chuy. Fue muy educado conmigo toda la semana y no me hi
 
 Yo creo que esto lo va a cambiar todo, Memo, y más pronto de lo que la gente piensa. Vos creés que exagero. Ya veremos quién tiene razón.
 
-Armé la partida aquí, en el tablero de plástico de la pulpería, con un botón de camisa donde va tu peón de papel. Mi caballo se devuelve una casilla. Parece que me estoy echando para atrás, pero le tengo planes.
+Armé la partida aquí en la cocina, en un tablero de plástico del súper, con un botón de camisa donde va tu peón de papel. Mi caballo se devuelve una casilla. Parece que me estoy echando para atrás, pero le tengo planes.
 
 Un abrazo a Paulina y a Inés.
 
@@ -89,7 +91,7 @@ La ventana está cerrada. Saqué un alfil detrás de los peones.
 # Capítulo tres
 ### *El comité*
 
-> San José, Costa Rica
+> Sabana Norte, San José
 
 Querido Memo:
 
@@ -101,7 +103,7 @@ Yo siempre creí que la gente le tenía miedo a la máquina. La semana pasada un
 
 Entonces sigo creyendo que todo va a cambiar, pero retiro lo de pronto. Va a tardar bastante más de lo que dicen los que la hacen.
 
-Aquí no llueve desde noviembre. Están racionando el agua y solo llega de cuatro a siete de la mañana, así que Mamá se levanta a las cuatro y llena las ollas, los baldes y la sopera buena. Casi toda la luz de este país sale de las represas, y las represas están bajísimas. La están completando con combustible, que está caro desde que se cerró el estrecho de Ormuz, así que el recibo ha subido dos veces. En las noticias dicen que es El Niño y que va para todo el año. En Guanacaste ya están vendiendo el ganado.
+Aquí no llueve desde noviembre. Donde Mamá, en Moravia, están racionando el agua y solo llega de cuatro a siete de la mañana, así que ella se levanta a las cuatro y llena las ollas, los baldes y la sopera buena. Mi edificio tiene tanque, y si ella no me lo cuenta ni me entero. Casi toda la luz de este país sale de las represas, y las represas están bajísimas. La están completando con combustible, que está caro desde que se cerró el estrecho de Ormuz, así que el recibo ha subido dos veces. En las noticias dicen que es El Niño y que va para todo el año. En Guanacaste ya están vendiendo el ganado.
 
 Otra cosa. Me llamó una muchacha de Ciudad de México para preguntarme si estaba contento en mi trabajo. Le dije que sí, y desde entonces no he dejado de pensarlo. Si llega a algo te cuento. Sos el único que lo sabe.
 
@@ -145,7 +147,7 @@ Ya salió mi otro alfil. Está vigilando la casilla que quiere tu caballo, así 
 # Capítulo cinco
 ### *El DF*
 
-> Paraíso, Cartago
+> Sabana Norte, San José
 
 Querido Memo:
 
@@ -157,11 +159,11 @@ En la firma se portaron muy bien. Uno de los socios me dijo que me estaba equivo
 
 Mamá me preguntó si venía con seguro médico. El domingo, saliendo de misa, le oí decirle a doña Flor que voy a trabajar con robots, y lo dejé así.
 
-Pero te quería contar lo de Natalia. Vos sabés que lleva nueve años en esa empresa de Heredia, revisando reclamos de seguro de un hospital de Ohio. Este mes les pidieron a todos los de su piso que escribieran exactamente lo que hacen, paso por paso, y sobre todo las decisiones pequeñas. A ella le salieron treinta y una páginas. El supervisor le dijo que era el mejor de todos y que lo iban a usar de ejemplo. Estaba muy contenta. Nos lo contó en la comida, la misma noche que yo conté lo de mi trabajo, y Mamá dijo que qué lindo, los dos con buenas noticias.
+Pero te quería contar lo de Natalia. Vos sabés que lleva nueve años en esa empresa de Heredia, revisando reclamos de seguro de un hospital de Ohio. Este mes les pidieron a todos los de su piso que escribieran exactamente lo que hacen, paso por paso, y sobre todo las decisiones pequeñas. A ella le salieron treinta y una páginas. El supervisor le dijo que era el mejor de todos y que lo iban a usar de ejemplo. Estaba muy contenta. Nos lo contó comiendo donde Mamá, la misma noche que yo conté lo de mi trabajo, y Mamá dijo que qué lindo, los dos con buenas noticias.
 
 Yo sé para qué son esas páginas. Yo se las he pedido a clientes. No dije nada en la mesa, y no he dicho nada después. Cada vez que voy a hacerlo pienso que tal vez me equivoco, y que la voy a asustar por gusto.
 
-Vamos a quedar a quinientos cuarenta kilómetros, y hay bus. Me llevo el tablero de plástico. Ya nadie le dice el DF más que tu mamá y yo, y no pienso dejar de decirle así.
+Entrego el apartamento, y mis cosas se van en cajas para donde Mamá. Vos y yo vamos a quedar a quinientos cuarenta kilómetros, y hay bus. Me llevo el tablero de plástico. Ya nadie le dice el DF más que tu mamá y yo, y no pienso dejar de decirle así.
 
 Mi caballo está en el centro, enfrente de tu alfil. Si te lo comés, yo como con el peón. Hacé la cuenta primero.
 
@@ -265,13 +267,13 @@ Ya salió mi caballo, y anda detrás del peón con el que te comiste mi alfil.
 # Capítulo nueve
 ### *Diecinueve días en papel*
 
-> Paraíso, Cartago
+> Moravia, San José
 
 Querido Memo:
 
 Sí, he visto otras. Dos en Monterrey y una en las afueras de São Paulo. Necesitan la décima parte de la gente. Te lo debí contestar en enero y no supe cómo decírtelo. No creo que se metan con los rieles, porque un riel deja muy poquito. Pero buscá otra cosa que hacer, y que sea este año, mientras te va bien.
 
-Llevo dos semanas en Paraíso. Vine por un fin de semana, y ese domingo, a las tres de la mañana, alguien se metió en el sistema de la Caja. La Caja, para Paulina, son todos los hospitales y las clínicas públicas del país. Primero se fueron los expedientes, después las farmacias, después la planilla. Dicen que eran cuatro personas, con máquinas alquiladas que hacían el trabajo de cientos. Entraron por una falla que se conocía desde hacía cuarenta y un días. El arreglo estaba publicado, y alguien lo tenía en la lista para marzo. En 2022 nos pasó lo mismo, y dijimos que no volvía a pasar.
+Llevo dos semanas donde Mamá. Vine por un fin de semana, y ese domingo, a las tres de la mañana, alguien se metió en el sistema de la Caja. La Caja, para Paulina, son todos los hospitales y las clínicas públicas del país. Primero se fueron los expedientes, después las farmacias, después la planilla. Dicen que eran cuatro personas, con máquinas alquiladas que hacían el trabajo de cientos. Entraron por una falla que se conocía desde hacía cuarenta y un días. El arreglo estaba publicado, y alguien lo tenía en la lista para marzo. En 2022 nos pasó lo mismo, y dijimos que no volvía a pasar.
 
 Estuvieron diecinueve días sin sistema. Al tercero llegó un carro por Mamá.
 
@@ -369,7 +371,7 @@ Mi caballo va por ese peón que cubriste.
 # Capítulo trece
 ### *Tamales*
 
-> Paraíso, Cartago
+> Moravia, San José
 
 Querido Memo:
 
@@ -563,7 +565,7 @@ Ayer fui a ver una aseguradora que conocía de antes. Tenía novecientas persona
 
 Yo no puedo hablar. Hice la cuenta en el avión. Si vendiera las acciones que me han dado, podría comprar la casa de Abuelo, y todas las casas de la calle hasta el puente. Tengo treinta y cuatro años. Natalia trabaja más horas que yo, y este mes le pagaron con huevos y una gallina.
 
-Ya le llegan cuarenta personas los jueves, y la parroquia le prestó el salón. Vienen por recibos del agua, por becas, por un desalojo. Claude escribe, y ella se sienta con cada uno y averigua qué es lo que necesita, que no siempre es por lo que venía. En los países ricos ya la usan seis de cada diez, y en los nuestros tres. En Paraíso, un jueves, la usan todos. En el trabajo pregunté si se la dejaban gratis, y dijeron que sí de una vez. Tardó tres semanas y pasó por dos comités.
+Ya le llegan cuarenta personas los jueves, y la parroquia le prestó el salón. Vienen por recibos del agua, por becas, por un desalojo. Claude escribe, y ella se sienta con cada uno y averigua qué es lo que necesita, que no siempre es por lo que venía. En los países ricos ya la usan seis de cada diez, y en los nuestros tres. En Moravia, un jueves, la usan todos. En el trabajo pregunté si se la dejaban gratis, y dijeron que sí de una vez. Tardó tres semanas y pasó por dos comités.
 
 También hay buenas noticias, y se me olvida contártelas. Ha llovido. Hay menos hambre que el año pasado, y menos asesinatos en casi todos los países a los que voy. El que leyera nuestras cartas creería que todo va mal.
 

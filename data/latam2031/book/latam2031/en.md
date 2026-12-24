@@ -33,11 +33,13 @@ And in Guadalajara, which had been putting other people's computers together for
 # Chapter One
 ### *The Paper Pawn*
 
-> Paraíso, Cartago, Costa Rica
+> Sabana Norte, San José, Costa Rica
 
 Dear Memo,
 
 I got home on Saturday night, tired, and with a cold that I'm fairly sure is Inés's. Thank your mother for the coffee sweets. There was half a kilo when I left and there are six sweets now.
+
+It was strange coming back to the apartment. You've never seen it. It's in Núcleo, in Sabana Norte, and it's nice: there's a pool, a cinema I've never been into, and a square downstairs with fountains. When I moved in I thought there was nothing more modern. Then you drove me through Andares to buy Inés's present, and it isn't even close. But I can see a bit of the park from the kitchen, and Mamá thinks that it's a hotel.
 
 I left you the chess set. I did it on purpose, so don't go looking for a way to send it back. Abuelo Tino always said it should go to whichever of us would play with it, and in twenty years neither of us has asked for it. One of the white pawns is made of paper. A dog they had, Ministro, swallowed the real one in 1998, and that same afternoon Abuelo folded another out of a page of an old letter. It weighs nothing, so play with the window shut.
 
@@ -51,7 +53,7 @@ And be patient with don Chuy. He was very polite to me all week and he didn't as
 
 I believe this is going to change everything, Memo, and sooner than people think. You believe I'm exaggerating. We'll see which of us is right.
 
-I've set up the game here on the plastic board from the corner shop, with a shirt button where your paper pawn goes. My knight goes back a square. It looks like a retreat, but I've got plans for it.
+I've set up the game here in the kitchen, on a plastic board from the supermarket, with a shirt button where your paper pawn goes. My knight goes back a square. It looks like a retreat, but I've got plans for it.
 
 A hug for Paulina and for Inés.
 
@@ -89,7 +91,7 @@ The window's shut. I've brought a bishop out behind the pawns.
 # Chapter Three
 ### *The Committee*
 
-> San José, Costa Rica
+> Sabana Norte, San José
 
 Dear Memo,
 
@@ -101,7 +103,7 @@ I always thought people were afraid of the machine. Last week a man in an office
 
 So I still believe that everything is going to change, but I take back *soon*. It'll take a good deal longer than the people who make it say.
 
-It hasn't rained here since November. They're rationing the water, and it only comes from four to seven in the morning, so Mamá gets up at four and fills the pots, the buckets and the good soup tureen. Nearly all our electricity comes from the dams and the dams are very low. They're burning fuel to make up for it, and fuel has been dear ever since the Strait of Hormuz was closed, so the electricity bill has gone up twice. On the news they say that it's El Niño and that it'll last until the end of the year. In Guanacaste they're already selling off the cattle.
+It hasn't rained here since November. At Mamá's, in Moravia, they're rationing the water, and it only comes from four to seven in the morning, so she gets up at four and fills the pots, the buckets and the good soup tureen. My building has a tank, and I wouldn't have known if she hadn't told me. Nearly all our electricity comes from the dams and the dams are very low. They're burning fuel to make up for it, and fuel has been dear ever since the Strait of Hormuz was closed, so the electricity bill has gone up twice. On the news they say that it's El Niño and that it'll last until the end of the year. In Guanacaste they're already selling off the cattle.
 
 Something else. A woman rang me from Mexico City to ask if I was happy in my job. I told her I was, and I've been thinking about it ever since. If it comes to anything I'll tell you. You're the only one who knows.
 
@@ -145,7 +147,7 @@ My other bishop's out. He's watching the square your knight wants, so think abou
 # Chapter Five
 ### *El DF*
 
-> Paraíso, Cartago
+> Sabana Norte, San José
 
 Dear Memo,
 
@@ -157,11 +159,11 @@ At the firm they were very good about it. One of the partners told me I was maki
 
 Mamá asked if it came with health insurance. On Sunday, after Mass, I heard her tell doña Flor that I'm going to work with robots, and I left it at that.
 
-But I wanted to tell you about Natalia. You know that she's been nine years at that company in Heredia, going over insurance claims for a hospital in Ohio. This month they've asked everyone on her floor to write down exactly what they do, step by step, and above all the small decisions. Hers came to thirty-one pages. Her supervisor told her that it was the best one and that they were going to use it as the example. She was very pleased. She told us over dinner, the same night I told them about my job, and Mamá said how lovely, both of you with good news.
+But I wanted to tell you about Natalia. You know that she's been nine years at that company in Heredia, going over insurance claims for a hospital in Ohio. This month they've asked everyone on her floor to write down exactly what they do, step by step, and above all the small decisions. Hers came to thirty-one pages. Her supervisor told her that it was the best one and that they were going to use it as the example. She was very pleased. She told us over dinner at Mamá's, the same night I told them about my job, and Mamá said how lovely, both of you with good news.
 
 I know what those pages are for. I've asked clients for the same ones. I didn't say anything at the table, and I haven't said anything since. Every time I'm about to, I think that perhaps I'm wrong and I'd be frightening her for nothing.
 
-There'll be five hundred and forty kilometres between us, and there's a bus. I'm taking the plastic board with me. Nobody calls it the DF any more except your mother and me, and I'm not going to stop.
+I'm giving up the apartment, and my things are going to Mamá's in boxes. There'll be five hundred and forty kilometres between you and me, and there's a bus. I'm taking the plastic board with me. Nobody calls it the DF any more except your mother and me, and I'm not going to stop.
 
 My knight is in the middle, right in front of your bishop. If you take it, I take back with the pawn. Work it out first.
 
@@ -265,13 +267,13 @@ My knight is out, and he's after the pawn you took my bishop with.
 # Chapter Nine
 ### *Nineteen Days on Paper*
 
-> Paraíso, Cartago
+> Moravia, San José
 
 Dear Memo,
 
 Yes, I've seen others. Two in Monterrey and one outside São Paulo. They need a tenth of the people. I ought to have answered you in January, and I didn't know how to put it. I don't think they'll bother with rails, because there's so little money in a rail. But look for something else to make, and do it this year, while things are going well for you.
 
-I've been in Paraíso for two weeks. I came for a weekend, and that Sunday, at three in the morning, somebody got into the Caja's system. The Caja, for Paulina, is all the public hospitals and clinics in the country. The patients' records went first, then the pharmacies, then the payroll. They say that it was four people, with rented machines doing the work of hundreds. They got in through a fault that had been public knowledge for forty-one days. The repair was there to be downloaded, and somebody had it on the list for March. The same thing happened to us in 2022, and we said that it would never happen again.
+I've been at Mamá's for two weeks. I came for a weekend, and that Sunday, at three in the morning, somebody got into the Caja's system. The Caja, for Paulina, is all the public hospitals and clinics in the country. The patients' records went first, then the pharmacies, then the payroll. They say that it was four people, with rented machines doing the work of hundreds. They got in through a fault that had been public knowledge for forty-one days. The repair was there to be downloaded, and somebody had it on the list for March. The same thing happened to us in 2022, and we said that it would never happen again.
 
 They were nineteen days without a system. On the third day a car came for Mamá.
 
@@ -369,7 +371,7 @@ My knight is going for that pawn you covered.
 # Chapter Thirteen
 ### *Tamales*
 
-> Paraíso, Cartago
+> Moravia, San José
 
 Dear Memo,
 
@@ -563,7 +565,7 @@ Yesterday I went to see an insurance company that I knew from before. It used to
 
 I'm in no position to talk. I worked it out on the plane. If I sold the shares they've given me, I could buy Abuelo's house, and every house on the street as far as the bridge. I'm thirty-four. Natalia works more hours than I do, and this month she was paid in eggs and a hen.
 
-She has forty people on Thursdays now, and the parish has lent her the hall. They come about water bills, scholarships, an eviction. Claude writes, and she sits down with each person and finds out what it is that they need, which isn't always what they came in for. In the rich countries six people out of ten use it by now, and in ours it's three. In Paraíso on a Thursday, it's everybody. I asked at work if they'd let her have it for free, and they said yes at once. It took three weeks and two committees.
+She has forty people on Thursdays now, and the parish has lent her the hall. They come about water bills, scholarships, an eviction. Claude writes, and she sits down with each person and finds out what it is that they need, which isn't always what they came in for. In the rich countries six people out of ten use it by now, and in ours it's three. In Moravia on a Thursday, it's everybody. I asked at work if they'd let her have it for free, and they said yes at once. It took three weeks and two committees.
 
 There's good news too, and I forget to tell you. It has rained. There's less hunger than last year, and fewer murders in nearly all the countries I go to. If anybody read our letters, they'd think that everything was going wrong.
 

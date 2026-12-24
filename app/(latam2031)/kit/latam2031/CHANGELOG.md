@@ -25,3 +25,4 @@ Lessons:
 - The page under the book: the figures year by year, what happens (each line opens its letter), and the sources.
 - The author is Magi. Marcos, 24 Dec: "Written by Magi a personalized version of Claude by Marcos Navarro. Develop during chat conversations while walking with his dog Benito."; "Cartago, Costa Rica (published)."
 - The cousin in Costa Rica is called Mario. Marcos, 24 Dec: "Change the name Fabian. Mario."
+- Where they live. Marcos, 24 Dec: "Mario is not from Cartago. I'm from there. That's where I wrote it. Mario actually lives in a nice apartment in sabana norte. Núcleo"; the family, "Moravia they live". Cartago is only on the title page, as the place it was published.

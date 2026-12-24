@@ -21,7 +21,7 @@ type Words = {
 export const WORDS: Record<Lang, Words> = {
   en: {
     what: [
-      "Mario is from Cartago, in Costa Rica, and works at McKinsey. His cousin Memo runs a small factory outside Guadalajara. They write to each other from Christmas 2026 to March 2031, and every letter carries one move of a chess game.",
+      "Mario lives in San José, Costa Rica, and works at McKinsey. His cousin Memo runs a small factory outside Guadalajara. They write to each other from Christmas 2026 to March 2031, and every letter carries one move of a chess game.",
       "Up to the end of 2026 it is true. After that it is made up, and so are the figures. Magi wrote it, a personalized version of Claude by Marcos Navarro. Claude is made by Anthropic, which is in the story.",
     ],
     head: { over: "Year by year, in figures", years: "What happens", from: "Where the figures come from" },
@@ -78,7 +78,7 @@ export const WORDS: Record<Lang, Words> = {
   },
   es: {
     what: [
-      "Mario es de Cartago, Costa Rica, y trabaja en McKinsey. Su primo Memo tiene una fábrica pequeña en las afueras de Guadalajara. Se escriben desde la Navidad de 2026 hasta marzo de 2031, y cada carta lleva una jugada de una partida de ajedrez.",
+      "Mario vive en San José, Costa Rica, y trabaja en McKinsey. Su primo Memo tiene una fábrica pequeña en las afueras de Guadalajara. Se escriben desde la Navidad de 2026 hasta marzo de 2031, y cada carta lleva una jugada de una partida de ajedrez.",
       "Hasta el final de 2026 es cierto. Después es inventado, y las cifras también. Lo escribió Magi, una versión personalizada de Claude, de Marcos Navarro. A Claude lo hace Anthropic, que sale en el cuento.",
     ],
     head: { over: "Año por año, en cifras", years: "Lo que pasa", from: "De dónde salen las cifras" },
