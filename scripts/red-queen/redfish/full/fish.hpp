@@ -141,23 +141,53 @@ struct Slot {u64 key; Move m; i16 v; int8_t d; u8 k;};
 struct Fish {
   const Net* net = nullptr; const Ends* ends = nullptr; Slot* tt = nullptr; uint32_t mask = 0; u64 salt = 0;
   u64 past[512]; int np = 0;                       // the game's positions since the last capture or pawn move
-  Board st[PLY + 2]; Acc ac[PLY + 2]; u64 path[PLY + 2]; Move kill[PLY + 2][2], best; int hist[2][SQ][SQ]; int root = 0, reached = 0;
+  Board st[PLY + 2]; Acc ac[PLY + 2]; u64 path[PLY + 2]; Move kill[PLY + 2][2], came[PLY + 2], best; int hist[2][SQ][SQ]; int root = 0, reached = 0;
+  int opt = 37, seen_[PLY + 2]; i16 cont[15 * SQ][15 * SQ]; int lean[2][16384]; int skipAt = -1; Move skip{};   // opt: which tricks are on, a bit each, for trying them against one another; these three won 57% of 1,200 games against none
   long nodes = 0, limit = 0; bool out = false; int (*late)() = nullptr;
-  void forget() {for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0;}
+  void forget() {for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0; for (auto& a : cont) for (i16& c : a) c = 0; for (auto& a : lean) for (int& c : a) c = 0;}
+  bool has(int k) const {return opt >> k & 1;}
   int plain(const Board& p) {int m = 0; for (int s = 0; s < SQ; s++) if (int t = p.b[s]) m += side(t) == p.turn ? WORTH[kind(t)] : -WORTH[kind(t)]; return m + int(T.mix(p.key ^ salt) % 21) - 10;}
   int judge(int y) {if (!net) return plain(st[y]); int k = y; while (!ac[k].ok) k--; while (k < y) {k++; next(*net, ac[k - 1], st[k], ac[k]);} return value(*net, st[y], ac[y]);}
-  void down(int y, Move m) {play(st[y], m, st[y + 1]); ac[y + 1].ok = false;}
+  u64 pawnsOf(const Board& p) const {u64 h = 0; for (int w = 0; w < 2; w++) {u64 o = p.own[w]; while (o) {int s = low(o); if (kind(p.b[s]) == P) h ^= T.z[P + 8 * w][s];}} return (h ^ h >> 20) & 16383;}
+  // a plan leaned on: a say of its own in what a position is worth, for the side that follows it (Marcos, 24 Dec: "a queen with
+  // 4 extra lives"). 1 two pawns run side by side, 2 all of them go, 3 they go and the red queen is kept like a king, 4 one pawn
+  // stays home like a king and the rest play, 5 one stays home and two run
+  int plan = 0, planner = 0, push = 0;
+  int planned(const Board& p) const {
+    int w = planner, up[4], at[4], n = 0, q = -1; u64 o = p.own[w], h[2]; hits(p, h); while (o) {int s = low(o); if (kind(p.b[s]) == P && n < 4) {at[n] = s; up[n++] = w ? s / 4 - 1 : 7 - s / 4;} if (kind(p.b[s]) == Q) q = s;}
+    for (int i = 1; i < n; i++) for (int j = i; j && up[j] > up[j - 1]; j--) {int a = up[j]; up[j] = up[j - 1]; up[j - 1] = a; a = at[j]; at[j] = at[j - 1]; at[j - 1] = a;}
+    int v = 0; auto run = [&] {if (n > 0) v += up[0] * 10; if (n > 1) {v += up[1] * 10; int f = at[0] % 4 - at[1] % 4; if ((f == 1 || f == -1) && up[0] - up[1] < 2) v += 15;}};
+    auto home = [&] {if (!n) return; int k = n - 1; v += up[k] < 2 ? 30 : 0; if (!(h[1 - w] >> at[k] & 1)) v += 15; if (h[w] >> at[k] & 1) v += 15;};
+    if (plan == 1 || plan == 5) run(); if (plan == 4 || plan == 5) home(); if (plan == 2 || plan == 3) for (int i = 0; i < n; i++) v += up[i] * 8;
+    if (plan == 3 && q >= 0) {int back = w ? q / 4 : 8 - q / 4; v += back < 2 ? 30 : 0; v -= 8 * pop(T.step[q] & h[1 - w]);}
+    v = v * push / 100; return p.turn == w ? v : -v;
+  }
+  int judged(int y) {int v = judge(y); if (has(9)) v += (int)(st[y].key >> 40) % 3 - 1; if (plan) {v += planned(st[y]); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (!has(4)) return v; v += lean[st[y].turn][pawnsOf(st[y])] / 256; return v > LIM ? LIM : v < -LIM ? -LIM : v;}
+  void down(int y, Move m) {came[y + 1] = m; play(st[y], m, st[y + 1]); ac[y + 1].ok = false;}
   static int over(End e, int w, int y) {return e == DRAW ? 0 : (e == WIN_W) == (w == 0) ? WON - y : y - WON;}
   bool known(const Board& p, int y, int& v) {int n; if (!ends || !ends->probe(p, n)) return false; v = n == 0 ? 0 : n > 0 ? WON - y - n : n == -1000 ? y - WON : y - WON - n; return true;}
+  // what a trade on a square comes to: each side takes back with its least piece for as long as it pays
+  static int least(const Board& p, u64 men, int q, int w, int& at) {
+    int best = 0; u64 h = T.pawn[1 - w][q] & p.own[w] & men; while (h) {int s = low(h); if (kind(p.b[s]) == P) {at = s; return P;}}
+    h = T.hop[q] & p.own[w] & men; while (h) {int s = low(h); if (kind(p.b[s]) == N) {at = s; best = N; break;}}
+    for (int d = 0; d < 8; d++) for (int k = 0; k < T.n[q][d]; k++) {int s = T.to[q][d][k]; if (!(men >> s & 1)) continue; int t = p.b[s], u = kind(t); if (side(t) == w && (u == Q || u == (d < 4 ? R : B) || (u == K && !k)) && (!best || WORTH[u] < WORTH[best] || best == K) && !(u == K && best)) {best = u; at = s;} break;}
+    return best;
+  }
+  int trade(const Board& p, Move m) {
+    int g[40], n = 0, w = p.turn, at = m.from, on = kind(p.b[m.from]); u64 men = p.own[0] | p.own[1]; g[0] = WORTH[kind(p.b[m.to])] + (m.promo ? WORTH[m.promo] - 100 : 0); if (m.promo) on = m.promo; men &= ~(1ull << at);
+    for (w = 1 - w; n < 32; w = 1 - w) {int u = least(p, men & ~(1ull << m.to), m.to, w, at); if (!u) break; n++; g[n] = WORTH[on] - g[n - 1]; on = u; men &= ~(1ull << at);}
+    while (n) {g[n - 1] = -(-g[n - 1] > g[n] ? -g[n - 1] : g[n]); n--;} return g[0];
+  }
+  int slotOf(int y) const {Move m = came[y]; return y > 0 && m.some() ? st[y].b[m.to] * SQ + m.to : -1;}
   void order(const Board& p, List& L, Move first, int y) {
-    for (int i = 0; i < L.n; i++) {Move m = L.m[i]; int c = kind(p.b[m.to]), s = hist[p.turn][m.from][m.to]; if (c || m.promo) s = 1000000 + (c ? WORTH[c] * 16 - WORTH[kind(p.b[m.from])] : 0) + (m.promo ? WORTH[m.promo] * 8 : 0); else if (m == kill[y][0]) s = 900000; else if (m == kill[y][1]) s = 800000; if (first.some() && m == first) s = 9000000; L.v[i] = s;}
+    for (int i = 0; i < L.n; i++) {Move m = L.m[i]; int c = kind(p.b[m.to]), s = hist[p.turn][m.from][m.to]; if (c || m.promo) s = 1000000 + (c ? WORTH[c] * 16 - WORTH[kind(p.b[m.from])] : 0) + (m.promo ? WORTH[m.promo] * 8 : 0) - (has(0) && !m.promo && WORTH[c] < WORTH[kind(p.b[m.from])] && trade(p, m) < 0 ? 1500000 : 0); else if (m == kill[y][0]) s = 900000; else if (m == kill[y][1]) s = 800000; else if (has(1)) {int c1 = slotOf(y), c2 = y > 1 ? slotOf(y - 1) : -1, me = p.b[m.from] * SQ + m.to; if (c1 >= 0) s += cont[c1][me]; if (c2 >= 0) s += cont[c2][me];} if (first.some() && m == first) s = 9000000; L.v[i] = s;}
   }
   static Move pick(List& L, int i) {int b = i; for (int k = i + 1; k < L.n; k++) if (L.v[k] > L.v[b]) b = k; Move m = L.m[b]; int v = L.v[b]; L.m[b] = L.m[i]; L.v[b] = L.v[i]; L.m[i] = m; L.v[i] = v; return m;}
   int calm(int y, int lo, int hi, int d) {
     nodes++; const Board& p = st[y]; if (End e = quick(p); e != ON) return over(e, p.turn, y); int v; if (known(p, y, v)) return v; if (y >= PLY) return judge(y);
-    bool chk = checked(p, p.turn); int b = -WON, still = 0; if (!chk || d <= -8) {still = b = judge(y); if (b >= hi || d <= -8) return b; if (b > lo) lo = b;}
+    bool chk = checked(p, p.turn); int b = -WON, still = 0; if (!chk || d <= -8) {still = b = judged(y); if (b >= hi || d <= -8) return b; if (b > lo) lo = b;}
     List L; moves(p, L, !chk); if (chk && !L.n) return y - WON; order(p, L, {}, y);
-    for (int i = 0; i < L.n; i++) {Move m = pick(L, i); if (!chk && !m.promo && still + WORTH[kind(p.b[m.to])] + 250 < lo && pop(p.own[1 - p.turn]) > 3) continue; down(y, m); int v = -calm(y + 1, -hi, -lo, d - 1); if (v > b) b = v; if (v > lo) lo = v; if (lo >= hi) break;}
+    for (int i = 0; i < L.n; i++) {Move m = pick(L, i); if (!chk && !m.promo && still + WORTH[kind(p.b[m.to])] + 250 < lo && pop(p.own[1 - p.turn]) > 3) continue; if (has(0) && !chk && !m.promo && L.v[i] < 0) continue; down(y, m); int v = -calm(y + 1, -hi, -lo, d - 1); if (v > b) b = v; if (v > lo) lo = v; if (lo >= hi) break;}
     return b;
   }
   int go(int y, int d, int lo, int hi, bool nul = true) {
@@ -166,28 +196,35 @@ struct Fish {
     if (p.quiet >= 100) return 0; bool chk = checked(p, p.turn); if (chk && y < 2 * root) d++; if (d <= 0) return calm(y, lo, hi, 0); if (y >= PLY) return judge(y);
     nodes++; if (limit ? nodes >= limit : (nodes & 2047) == 0 && late && late()) out = true; if (out) return 0;
     path[y] = p.key; u64 k = p.key ^ salt; Slot& t = tt[k & mask]; Move first{}; bool pv = hi - lo > 1;
-    if (t.key == k) {first = t.m; int tv = t.v > SURE ? t.v - y : t.v < -SURE ? t.v + y : t.v; if (y && !pv && t.d >= d && (t.k == 0 || (t.k == 1 && tv >= hi) || (t.k == 2 && tv <= lo))) return tv;}
-    int still = chk ? -WON : judge(y), men = pop(p.own[0] | p.own[1]);
-    if (!pv && !chk && y && lo > -SURE && hi < SURE && men > 5) {
-      if (d <= 5 && still - 90 * d >= hi) return still;
-      if (nul && d >= 3 && still >= hi && men > 7) {Board& o = st[y + 1]; o = p; o.nc = 0; o.turn = 1 - p.turn; o.key ^= T.zt; o.quiet = p.quiet + 1; ac[y + 1].ok = false; int v = -go(y + 1, d - 3 - d / 4, -hi, 1 - hi, false); if (out) return 0; if (v >= hi) return v > SURE ? hi : v;}
+    if (t.key == k && skipAt != y) {first = t.m; int tv = t.v > SURE ? t.v - y : t.v < -SURE ? t.v + y : t.v; if (y && !pv && t.d >= d && (t.k == 0 || (t.k == 1 && tv >= hi) || (t.k == 2 && tv <= lo))) return tv;}
+    int still = chk ? -WON : judged(y), men = pop(p.own[0] | p.own[1]);
+    seen_[y] = still; bool better = has(2) && !chk && y > 1 && seen_[y - 2] != -WON && still > seen_[y - 2]; bool apart = skipAt == y; if (has(3) && !first.some() && d >= 4 && !apart) d--;
+    if (!pv && !chk && y && !apart && lo > -SURE && hi < SURE && men > 5) {
+      if (d <= (has(2) ? 7 : 5) && still - (has(2) ? 85 * (d - better) : 90 * d) >= hi) return still;
+      if (nul && d >= 3 && still >= hi && men > 7) {Board& o = st[y + 1]; came[y + 1] = {}; o = p; o.nc = 0; o.turn = 1 - p.turn; o.key ^= T.zt; o.quiet = p.quiet + 1; ac[y + 1].ok = false; int v = -go(y + 1, d - 3 - d / 4, -hi, 1 - hi, false); if (out) return 0; if (v >= hi) return v > SURE ? hi : v;}
     }
-    List L; moves(p, L); if (!L.n) return chk ? y - WON : 0; order(p, L, first, y); int b = -WON - 1, lo0 = lo; Move bm = L.m[0], tried[64]; int nt = 0;
+    List L; moves(p, L); if (!L.n) return chk ? y - WON : 0; order(p, L, first, y); int b = -WON - 1, lo0 = lo; Move bm = L.m[0], tried[64]; int nt = 0, n1 = 0;
     for (int i = 0; i < L.n; i++) {
-      Move m = pick(L, i); bool dull = !p.b[m.to] && !m.promo; if (!pv && !chk && dull && i && b > -SURE && men > 5 && d <= 3 && (i > 5 + 5 * d * d || still + 110 * d + 60 < lo)) continue;
+      Move m = pick(L, i); if (apart && m == skip) continue; bool dull = !p.b[m.to] && !m.promo; if (!pv && !chk && dull && i && b > -SURE && men > 5 && d <= 3 && (i > (has(2) && !better ? 3 + 3 * d * d : 5 + 5 * d * d) || still + 110 * d + 60 < lo)) continue;
+      // a move that stands alone (the others all fall well short of what was remembered of it) is looked at one further
+      int more = 0; if (has(5) && y && d >= 6 && m == first && !apart && t.key == k && t.k != 2 && t.d >= d - 3 && t.v < SURE && t.v > -SURE && y < 2 * root) {
+        int aim = t.v - 2 * d; Move sk = skip; int sa = skipAt; skip = m; skipAt = y; int v = go(y, (d - 1) / 2, aim - 1, aim, false); skip = sk; skipAt = sa; if (out) return 0; path[y] = p.key; if (v < aim) more = 1; else if (aim >= hi) return aim; }
       down(y, m); int v;
-      if (!i) v = -go(y + 1, d - 1, -hi, -lo); else {
-        int cut = 0; if (d >= 3 && i >= 3 && dull && !chk) {cut = 1 + (i >= 8) + (d >= 7 && i >= 16); if (pv && cut) cut--; if (hist[p.turn][m.from][m.to] > 4000 && cut) cut--;}
+      if (!n1++) v = -go(y + 1, d - 1 + more, -hi, -lo); else {
+        int cut = 0; if (d >= 3 && i >= 3 && dull && !chk) {cut = 1 + (i >= 8) + (d >= 7 && i >= 16); if (pv && cut) cut--; if (has(2) && !better && d >= 4) cut++; if (has(6) && d >= 9) cut++; if (hist[p.turn][m.from][m.to] > 4000 && cut) cut--;}
         v = -go(y + 1, d - 1 - cut, -lo - 1, -lo); if (v > lo && cut) v = -go(y + 1, d - 1, -lo - 1, -lo); if (v > lo && v < hi) v = -go(y + 1, d - 1, -hi, -lo);}
       if (out) return 0; if (!y && (v > lo || !i)) best = m; if (v > b) {b = v; bm = m;} if (v > lo) lo = v;
-      if (lo >= hi) {if (dull) {if (!(m == kill[y][0])) kill[y][1] = kill[y][0], kill[y][0] = m; auto up = [&](Move q, int g) {int& h = hist[p.turn][q.from][q.to]; h += g - h * (g < 0 ? -g : g) / 16384;}; int g = 32 * d * d; if (g > 1600) g = 1600; up(m, g); for (int j = 0; j < nt; j++) up(tried[j], -g);} break;}
+      if (lo >= hi) {if (dull) {if (!(m == kill[y][0])) kill[y][1] = kill[y][0], kill[y][0] = m; auto up = [&](Move q, int g) {int& h = hist[p.turn][q.from][q.to]; h += g - h * (g < 0 ? -g : g) / 16384;}; int g = 32 * d * d; if (g > 1600) g = 1600; up(m, g); for (int j = 0; j < nt; j++) up(tried[j], -g); if (has(1)) for (int back = 0; back < 2; back++) {int c = y - back > 0 ? slotOf(y - back) : -1; if (c < 0) continue; auto uc = [&](Move q, int g) {i16& h = cont[c][p.b[q.from] * SQ + q.to]; h += g - h * (g < 0 ? -g : g) / 16384;}; uc(m, g); for (int j = 0; j < nt; j++) uc(tried[j], -g);}} break;}
       if (dull && nt < 64) tried[nt++] = m;
     }
+    if (apart) return b; if (n1 == 0) return still > lo0 ? lo0 : still;
+    if (has(4) && !chk && !p.b[bm.to] && !bm.promo && b > -SURE && b < SURE && !(b <= lo0 && b >= still) && !(b >= hi && b <= still)) {int& c = lean[p.turn][pawnsOf(p)]; int e = (b - still) * 256, w = d < 16 ? d + 1 : 16; e = e > 65536 ? 65536 : e < -65536 ? -65536 : e; c += (e - c) * w / 256;}
     t.key = k; t.m = bm; t.v = b > SURE ? b + y : b < -SURE ? b - y : b; t.d = d; t.k = b <= lo0 ? 2 : b >= hi ? 1 : 0; return b;
   }
   // the best move and what it thinks of it, a move deeper at a time until its depth, its count of positions or its time
   int think(const Board& p, int depth, long most, Move* m) {
-    st[0] = p; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; int v = 0; reached = 0; Move keep{};
+    if (has(7)) for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; if (has(8)) for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0;   // memory cleared between moves, to see what keeping it is worth
+    st[0] = p; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
     List L; moves(p, L); if (!L.n) return 0; keep = L.m[0];
     for (int d = 1; d <= depth && d < PLY - 20; d++) {
       root = d; int a = d >= 5 && v > -SURE && v < SURE ? 40 : 2 * WON, lo = v - a, hi = v + a, r;
@@ -198,9 +235,9 @@ struct Fish {
   }
   // its easier levels: every move looked at `depth` moves ahead, and how good each seems blurred by up to about `blur`
   // hundredths of a pawn, so it goes wrong where a person might, by a little often and by a lot seldom. The score is the true one
-  int human(const Board& p, int depth, int blur, u64 dice, Move* m) {
-    st[0] = p; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = 0; out = false; for (auto& k : kill) k[0] = k[1] = {}; root = depth; reached = depth; path[0] = p.key;
-    List L; moves(p, L); int b = -99999, v = 0; for (int i = 0; i < L.n; i++) {
+  int human(const Board& p, int depth, int blur, u64 dice, Move* m, int only = 0) {   // only: 1 its pawns, 2 its pieces, when it can
+    st[0] = p; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = 0; out = false; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; root = depth; reached = depth; path[0] = p.key;
+    List L; moves(p, L); if (only) {List K; for (int i = 0; i < L.n; i++) if ((kind(p.b[L.m[i].from]) == P) == (only == 1)) K.m[K.n++] = L.m[i]; if (K.n) L = K;} int b = -99999, v = 0; for (int i = 0; i < L.n; i++) {
       down(0, L.m[i]); int x = -go(1, depth - 1, -WON - 2, WON + 2), n = 0; for (int k = 0; k < 3; k++) {dice = T.mix(dice + i); n += (int)(dice % 2001) - 1000;}   // near a bell
       int y = x + n * blur / 1700; if (x > SURE && WON - x <= 1) y = 90000; if (y > b) {b = y; v = x; *m = L.m[i];}}
     return v;
