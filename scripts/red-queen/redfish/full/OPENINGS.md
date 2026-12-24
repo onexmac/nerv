@@ -8,8 +8,9 @@ Marcos: "the beginning marks the setup the game is going to have. Of course game
   there. No first move is a mistake; none is an advantage.
 - **Twelve moves in six of the book's lines should be replaced.** They are large and concrete (three are a capture the book walks past),
   and they held when played out: +14 points (±2.8) for the side that changes.
-- **The tree's many small preferences for a pawn move over a piece move are the network's taste, not a finding.** Played out, they score
-  5.5 points worse (±2.9). Red Fish likes pawns up the board more than play rewards, and looking longer does not cure it.
+- **The tree's many small preferences for a pawn move over a piece move are the network's taste, not a finding.** The look says each is
+  worth about 3 points; played out, all 26 of them together gain nothing (+0.2 ±1.3). Red Fish likes pawns up the board more than play
+  rewards, and looking longer does not cure it.
 - **A setup is worth about 5 points either way at this depth, not 33.** The gap seen at 1,500 positions a move was mostly the short
   thinking: the same lines played out at 60,000 mostly run from 40 to 60 for white (two stand out, 29 and 68, each good to 7 or 10).
 - **Most of our 38 lines lead to the same kind of middle game.** Nine differ in what happens to the red queens (they come off early, or
@@ -32,10 +33,13 @@ Marcos: "the beginning marks the setup the game is going to have. Of course game
 | which of the tree's claims | by the long look | played out, for the side that changes |
 |---|---|---|
 | the five largest (after move 1) | +99 to +148 | **+14.0 ±2.8** |
-| five typical "pawn where the book moved a piece" | +48 to +63 | **-5.5 ±2.9** |
+| all 26 "pawn where the book moved a piece" (12 games a side, `pawn-or-piece-played.txt.gz`) | +30 to +69 | **+0.2 ±1.3** (10 better, 8 worse, 8 the same) |
+| five of those 26, first try (20 games a side) | +48 to +63 | -5.5 ±2.9 |
 | 1. a4 in place of 1. b3, 1. Nc3, 1. Na3 | +42 to +51 | **-5.0 ±3.1** |
 
-  So a claim of about 100 or more is real; one of 40 to 60 for a pawn move is not. Between 65 and 95 nothing was played out.
+  So a claim of about 100 or more is real. A pawn move the look prefers by 30 to 70 gains nothing in play: not worse, as the first five
+  suggested, but not the 3 points the look promises either. Between 80 and 95 nothing was played out, and the first-move figure rests
+  on 60 games a side: thin.
 - **A long look and play agree on the lines as wholes, loosely**: across the 38 lines, the tree's value at a line's end against its score
   played out at 60,000 positions, 0.47 (with 14 games a line the most it could show is about 0.7).
 - **A trap I fell into first**: from one position the engine plays the same game again and again (my first 1,440 middle games had a median
@@ -44,11 +48,13 @@ Marcos: "the beginning marks the setup the game is going to have. Of course game
 
 - **The 98 places by class** (each confirmed by the 3-million look): 34 are a first move (all under 80, the same few moves counted once a
   line); 12 are later moves of 80 or more (2 a pawn for a piece, 7 a pawn for another pawn move, 3 a piece move); 52 are later moves of 30
-  to 79 (26 a pawn for a piece, 19 a pawn for another pawn move, 7 a piece move). Played out so far: 5 of the 12, 5 of the 26, 3 first moves.
+  to 79 (26 a pawn for a piece, 19 a pawn for another pawn move, 7 a piece move). Played out so far: 5 of the 12, all 26, 3 first moves.
 - **The check, for any network**: `pawn-or-piece.txt` holds all 26 "pawn for a piece" places and the 12 large ones, each as the position
   after the book's move and after the tree's. Build `lab.cpp` for the network's width, then
   `lab mid <net> pawn-or-piece.txt 100000 20 18 <ends> out.txt` (1,520 games, about 50 minutes on four threads) and
-  `python3 claimsread.py out.txt`. A network without the leaning should bring "pawn-for-piece" to zero or above and keep "big" well above it.
+  `python3 claimsread.py out.txt`. The measure of a network is whether its long look and its play agree: here the look promises about +3
+  for "pawn-for-piece" and play gives +0.2 ±1.3, while "big" keeps +14. A network without the leaning would not prefer those pawn moves
+  in the first place, so the sounder test is to build its own tree's claims the same way and play them out.
   The players here were the wide champion on both sides; with another network the games change, not the positions.
 
 ## The first move
@@ -136,8 +142,8 @@ when the first capture comes. With 14 games a score is good to 5 or 10 points: t
 | Wall Street Ram / Dancing Queen | 5... a6 | 5... c7 | +84 | not played |
 
 - A line changed at move 2 or 3 is a different line after it: its later moves need writing again, not only the one move.
-- The other 86 moves the long look would change (40 to 80, nearly all a pawn move) are in `claims-deep.txt`. Do not change the book on
-  them: that is the kind that failed when played out.
+- The other 86 moves the long look would change (30 to 79, nearly all a pawn move) are in `claims-deep.txt`. Do not change the book on
+  them: that is the kind that gained nothing when played out.
 
 ## Lines the tree plays that the book does not have
 
@@ -218,8 +224,8 @@ that move in those games: the network's judgement at depth, so its liking for pa
 
 ## What this says about Red Fish, and what is next
 
-- **The network leans to pawn moves and a long look inherits the leaning.** Lessons made by looking again with the same network will
-  keep it. What can correct it is the result of games played at real depth, weighed more than a tenth (`WEIGH`), and a test made for
+- **The network leans to pawn moves and a long look inherits the leaning** (about 3 points promised where play gives none). Lessons made
+  by looking again with the same network will keep it. What can correct it is the result of games played at real depth, weighed more than a tenth (`WEIGH`), and a test made for
   it: a pawn move against a piece move, played out.
 - **The tree is worth building again once the network is better**: every position is kept in `tree.txt.gz` (`lab tree` goes on from
   the file), so it can be looked at again. Its large claims are sound now; its small ones wait for a network without the leaning.
