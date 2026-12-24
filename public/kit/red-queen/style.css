@@ -22,6 +22,7 @@
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
  --queen-red:linear-gradient(#e5503f,#a81d15);   /* the loading mark's */
  --frame-r:28px;--gap:8px;
+ --toast:linear-gradient(100deg,#15100d 0%,#241814 52%,#4a1f18 100%);--toast-line:#ffffff1a;--toast-ink:#f3e9dc;
  color-scheme:dark;
 }
 /* light: the felt and the bar in creams and beiges, the tray in maple and walnut (Marcos, 16 Dec) */
@@ -530,6 +531,19 @@ html:not([data-cheat]) #eva{display:none}
 .ld-again .ld-film{animation-duration:.4s;animation-delay:0s}
 .ld-line i{position:absolute;inset:0;border-radius:1px;background:rgba(243,233,220,.7);transform:translateX(-100%);transition:transform .3s ease}
 @media(prefers-reduced-motion:reduce){.ld-gr,.ld-nap i{animation:none}}
+/* a new version: the screen comes back black over the app, and the page that loads opens on the same black */
+.ld-bare{transition-duration:.45s}.ld-bare>*{display:none}
+/* and the toast that says there is one (update.js; Marcos, 23 Dec: "a nearly dark with gradient toast button above the
+   footer"): it comes up from behind the footer, on the app's pages only; anywhere else it waits */
+.newer-key{--dx:0px;--dy:0px;position:absolute;z-index:2;left:50%;bottom:calc(var(--gap) + 72px + 10px);height:46px;min-width:128px;padding:0 26px;display:grid;place-items:center;white-space:nowrap;
+ border-radius:12px;border:1px solid var(--toast-line);background:var(--toast);color:var(--toast-ink);font:400 16px/1 var(--serif);box-shadow:0 10px 26px -6px color-mix(in srgb,var(--drop) 70%,transparent),inset 0 1px 0 var(--toast-line);
+ translate:calc(-50% + var(--dx)) var(--dy);touch-action:none;transition:translate .55s cubic-bezier(.3,1.35,.5,1),scale .55s cubic-bezier(.3,1.35,.5,1),opacity .22s ease,visibility 0s}
+.newer-key:active{scale:.97}.newer-key.held{transition:none}
+.rs:not(.newer.at-home) .newer-key{translate:-50% 58px;scale:.9;opacity:0;visibility:hidden;pointer-events:none;transition:translate .32s cubic-bezier(.5,0,.8,.5),scale .32s ease,opacity .26s ease .04s,visibility 0s .34s}
+.rs:not(.newer.at-home) .newer-key.aside{translate:60% 0;scale:1}
+/* room under the pages' ends for it, kept once given: taking it back would move a page read to its end */
+.newer-room .box{padding-bottom:calc(166px + var(--gap))}.newer-room #settings{padding-bottom:152px}
+@media(prefers-reduced-motion:reduce){.newer-key,.rs:not(.newer.at-home) .newer-key{transition:opacity .2s ease,visibility 0s;translate:-50% 0;scale:1}}
 /* the version and its list of changes (changes.js). The sheet sits a gutter in from the frame, so its corners are the
    frame's drawn in by the gap (harmonics: 28 − 8 = 20), as the bar's are. */
 .ver{font:500 11px/1 var(--ui);letter-spacing:.06em;color:var(--mute);padding:8px 2px 8px 6px;margin:-8px 0;font-variant-numeric:tabular-nums}
@@ -1193,14 +1207,16 @@ html:not([data-cheat]) #eva{display:none}
 .duel.lesson .d-lesson{display:block;position:absolute;left:16px;right:16px;top:calc(var(--sat) + 31px);z-index:0;pointer-events:none}   /* under the board: it turns over the words, never they over it (Marcos, 23 Dec, lesson 21) */
 .duel.lesson .d-lesson .say{display:block}
 .d-lesson .d-count{font:500 12px/1 var(--ui);letter-spacing:.16em;color:var(--mute)}
-.duel.lesson .d-stage{top:calc(var(--sat) + 170px)}
+/* the board as big as in a game, moved down for the words: its foot goes under the bar (Marcos, 23 Dec: "don't reduce the size
+   of the board lower it, we aren't playing with the bottom part anyway"), so no lesson starts with a piece on rank 1 */
+.duel.lesson .d-stage{top:calc(var(--sat) + 170px);bottom:6px}
 .duel.lesson #dBarB,.duel.lesson .d-pause,.duel.lesson .d-them{display:none}
 /* their tiles in the box: the tall tray lying on its side, as Red Chess's, two columns wide */
 .tile.dl-tile{grid-column:span 2}
 .dl-tile b small{letter-spacing:.08em}
 .d-lesson{transition:opacity .25s ease}
-/* a lesson gone wrong: the key is a red Retry, as under the small boards */
-.duel.lesson .d-bar.on.fail .d-clock{background:var(--crimson);color:var(--on-crimson);box-shadow:none}
+/* the lesson learnt or gone wrong: Next and Retry are red, as under the small boards */
+.duel.lesson .d-bar.on .d-clock{background:var(--crimson);color:var(--on-crimson);box-shadow:none}
 /* and it comes and goes with the board, never left lying over the box */
 .duel.lesson.flying .d-lesson,.duel.lesson.sliding .d-lesson{opacity:0}
 /* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status

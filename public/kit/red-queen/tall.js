@@ -14,7 +14,7 @@ import tall from './tall/tall.js';
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
 import {t, tt, words} from './lang.js';
-import {duels, set as duelSet, refusal, answer} from './duel-lessons.js';
+import {duels, set as duelSet, refusal, answer, reply} from './duel-lessons.js';
 import {sets} from './lessons.js';
 
 const $ = id => document.getElementById(id);
@@ -730,13 +730,13 @@ function lessonAfter(m, picked = false) {
     if (lz !== me) return;
     const r = result(S), lastF = lz.k === lz.d.frames.length - 1;
     if (r?.win === 'w' || lastF && frame().want?.(S, {selected: -1})) {learnt(); return}
-    const a = answer(frame(), S, lz.used, legal);
+    const own = lz.d.free ? reply(frame(), S) : null, a = own ? {k: lz.used - 1, m: own} : answer(frame(), S, lz.used, legal);
     if (!a) {S = {...S, side: 'w'}; moved = false; busy = false; advance(); return}
     lz.used = a.k + 1; mover = 'b'; paintClocks(true);
     const turn = lz.d.turn && !reduce.matches;
     const black = () => {
       if (lz !== me) return;
-      moved = false; lz.black = true; commit(legal(S, a.m.from).find(x => x.to === a.m.to)); lz.black = false;
+      moved = false; lz.black = true; commit(legal(S, a.m.from).find(x => x.to === a.m.to && x.promo === (a.m.promo ?? x.promo))); lz.black = false;
       setTimeout(() => {
         if (lz !== me) return;
         if (frame().lost?.when(S)) {missed(); return}

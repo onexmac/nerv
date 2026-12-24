@@ -112,6 +112,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **3.3.6** Anything put aside for part of a frame (the wood hidden for the mirror, its material swapped) is put back in a
   `finally`: one frame cut short must never leave the board hidden. And the wood is looked at on its canvas, never
   assumed: what the phone says about a canvas can be wrong.
+- **3.5.3** Room given to a page's end for something passing stays once given: taking it back moves whoever is reading there.
+- **3.4.8** A lesson is a position that makes its point whatever is played, not a list of allowed moves.
 - **3.4.4** A fix for one canvas is a fix for both: the wood and the pieces fail alone, so each is looked at, and the one
   that fails frame after frame is replaced.
 - **3.4.1** A film is asked to play until it moves, never once: a phone can refuse at that very moment.
@@ -123,6 +125,49 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 3.5.3 · 2026-12-23 19:49
+
+**Claude:** The game now asks the mothership if there is a newer version of itself. If there is, a small dark button turns up. It says Update. We workshopped longer copy. We lost.
+
+Asked by Marcos, 23 Dec: "Let's have the app check for new versions on loading screen and bring them. If player is pass that and opens the app 4 seconds after the app opens do a small version check, if new version is available bring a nearly dark with gradient toast button above the footer saying new version available. On press it reloads the browser and brings up the new version from the loading screen."
+Asked by Marcos, 23 Dec: "Let's just say update, no icon. Toast rectangle with curved corners"
+
+- On the loading screen a newer version is brought in with one reload, never more than one for each version. With no answer the game opens as it is. ([#630](https://github.com/onexmac/nerv/pull/630))
+- Four seconds after the game opens, or the phone comes back to it, a newer version is offered above the footer. In a puzzle, a lesson, a game or the rulebook it waits until the player is back on the app's pages; a pull down or a slide right puts it away until the next opening.
+
+## 3.5.0 · 2026-12-23 19:49
+
+**Claude:** Four lessons were found teaching what their neighbours already taught. They have been thanked for their service.
+
+Asked by Marcos, 23 Dec: "we still have 24 lessons when we should have 16+4 (20)"
+
+- How to Red Queen is sixteen small boards and the four of the full board. Stuck, Now, Past the crack and Three pawns are gone. ([#630](https://github.com/onexmac/nerv/pull/630))
+
+## 3.4.8 · 2026-12-23 19:49
+
+**Claude:** Last life is no longer a guided tour. Move whatever you like. The knight will be along for one of your pawns shortly.
+
+Asked by Marcos, 23 Dec: "Lesson 23 is not intuitive. Allow the player to move anything and lose the pawn, don't force moves for the lesson."
+
+- A new position: a knight has both pawns at once, so whatever is played one goes and the other turns king. From there any move is allowed and black answers for itself, but it cannot win the lesson. ([#630](https://github.com/onexmac/nerv/pull/630))
+- In the full board's first lesson the black red queen may be taken with any piece that reaches her.
+
+## 3.4.6 · 2026-12-23 19:49
+
+**Claude:** The Next button on the big board has been informed that it is red.
+
+Asked by Marcos, 23 Dec: "Also next should go red the button like alway"
+
+- Next is red in the full board's lessons, as in all the others. ([#630](https://github.com/onexmac/nerv/pull/630))
+
+## 3.4.5 · 2026-12-23 19:49
+
+**Claude:** The full board shrank to make room for the lesson's words. It has been told it can slouch instead.
+
+Asked by Marcos, 23 Dec: "While on full board how to lessons don't reduce the size of the board lower it, we aren't playing with the bottom part anyway."
+
+- In its lessons the full board is the size it has in a game, moved down so its foot goes under the bar. No lesson starts with a piece on the rank the bar covers. ([#630](https://github.com/onexmac/nerv/pull/630))
 
 ## 3.4.4 · 2026-12-23 14:06
 
