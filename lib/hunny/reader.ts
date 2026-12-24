@@ -127,7 +127,7 @@ const T = {
     highlight: "Highlight", quote: "Quote", copy: "Copy", remove: "Remove", copied: "Copied", marked: "Bookmarked", unmarked: "Bookmark removed",
     wide: "Wide", square: "Square", shareBtn: "Share", save: "Save", hold: "Or hold the picture to keep it.", left: "min left", end2: "Read",
     themes: { paper: "Paper", hunny: "Hunny", wood: "Wood", night: "Night" }, pagesN: (n: number) => `${n} pages`, toList: "Show the books as a list", toGrid: "Show the books' covers",
-    pages: "Chapter", start: "Start", lay: "Bound after it", tapMap: "Pinch or double-tap to look closer",
+    pages: "Chapter", start: "Start", lay: "Bound after it", tapMap: "Pinch to look closer",
     langs: { en: "English", es: "Spanish" }, markKey: "Bookmark", popHigh: "Popular highlight",
     noMarksLib: "No bookmarks yet. In a book, the ribbon key keeps your place.", noHighsLib: "Nothing highlighted yet. In a book, hold a word and drag, then choose Highlight.",
     changes: "Changes", close: "Close", asked: "Marcos", bug: "Marcos, a bug",
@@ -149,7 +149,7 @@ const T = {
     highlight: "Subrayar", quote: "Citar", copy: "Copiar", remove: "Quitar", copied: "Copiado", marked: "Marcado", unmarked: "Marcador quitado",
     wide: "Ancha", square: "Cuadrada", shareBtn: "Compartir", save: "Guardar", hold: "O mantené el dedo en la imagen para guardarla.", left: "min", end2: "Leído",
     themes: { paper: "Papel", hunny: "Hunny", wood: "Bosque", night: "Noche" }, pagesN: (n: number) => `${n} páginas`, toList: "Ver los libros en lista", toGrid: "Ver las portadas de los libros",
-    pages: "Capítulo", start: "Inicio", lay: "Encuadernado después", tapMap: "Pellizcá o tocá dos veces para acercarte",
+    pages: "Capítulo", start: "Inicio", lay: "Encuadernado después", tapMap: "Pellizcá para acercarte",
     langs: { en: "Inglés", es: "Español" }, markKey: "Marcador", popHigh: "Subrayado popular",
     noMarksLib: "Todavía no hay marcadores. En un libro, la tecla de la cinta guarda tu lugar.", noHighsLib: "Todavía no hay nada subrayado. En un libro, mantené el dedo en una palabra y arrastrá, después elegí Subrayar.",
     changes: "Cambios", close: "Cerrar", asked: "Marcos", bug: "Marcos, un bicho",
@@ -3628,8 +3628,6 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   scroller.addEventListener("click", (e) => {
     const tgt = e.target as HTMLElement;
     if (performance.now() - downAt > 400 || Math.abs(scroller.scrollTop - downScroll) > 2) return;
-    const fig = tgt.closest(".ill") as HTMLElement | null;
-    if (fig) return openPicture(fig);
     const mk = tgt.closest("mark") as HTMLElement | null;
     if (mk) return showHighMenu(mk);
     if (tgt.closest(".pg-end")) return;
@@ -3643,6 +3641,51 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     if (S.mode === "pages" && turnMoved) return;
     showDock(dockHidden);
   });
+
+  // A drawing (a map too) opens by a pinch on it, never by a tap (Marcos, 24 Dec: "Remove the tap to zoom on the
+  // images of the books. Only pinch to zoom enables this"): two fingers on it that spread apart open it, and the same
+  // pinch goes on zooming it. A tap on a drawing is a tap on the page.
+  {
+    const pts = new Map<number, { x: number; y: number }>();
+    let fig: HTMLElement | null = null;
+    let d0 = 0;
+    const figAt = (x: number, y: number) => (document.elementFromPoint(x, y) as HTMLElement | null)?.closest(".ill .box")?.closest<HTMLElement>(".ill") ?? null;
+    scroller.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse") return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      fig = null;
+      if (pts.size !== 2 || flying || going) return;
+      const [a, b] = [...pts.values()];
+      fig = figAt(a.x, a.y) ?? figAt(b.x, b.y) ?? figAt((a.x + b.x) / 2, (a.y + b.y) / 2);
+      d0 = Math.hypot(a.x - b.x, a.y - b.y);
+      // the first finger's turn or slide is over: two fingers on a drawing are a pinch
+      if (fig) {
+        dropTurn();
+        dropBack();
+      }
+    });
+    scroller.addEventListener("pointermove", (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (!fig || pts.size !== 2 || flying) return;
+      const [a, b] = [...pts.values()];
+      if (Math.hypot(a.x - b.x, a.y - b.y) < d0 * 1.06) return;
+      const f = fig;
+      fig = null;
+      openPicture(f, [...pts.entries()]);
+    });
+    const lift = (e: PointerEvent) => {
+      pts.delete(e.pointerId);
+      if (pts.size < 2) fig = null;
+    };
+    // (on the window: a finger can lift over the opened drawing, and a finger kept would be counted in the next pinch)
+    window.addEventListener("pointerup", lift, true);
+    window.addEventListener("pointercancel", lift, true);
+    cleanups.push(() => {
+      window.removeEventListener("pointerup", lift, true);
+      window.removeEventListener("pointercancel", lift, true);
+    });
+  }
 
   // ---------- pages: the finger turns the page ----------
   // As a writing pad's (Marcos, 3 Dec: "Page turn gotta be vertical"): drawn upward, this page peels from its foot
@@ -3661,6 +3704,8 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   // right there is no room for the box, so there is only the friction. The strip at the left edge is the swipe back
   // to the shelf.
   let turnMoved = false;
+  let dropTurn = () => {}; // a touch taken over by a pinch on a drawing: the turn it began falls back
+  let dropBack = () => {}; // and so does a slide back to the shelf
   {
     let id = -1;
     let x0 = 0;
@@ -3843,6 +3888,9 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       const commit = !cancel && (speed > 0.3 || (speed > -0.3 && pull > 84));
       if (commit) haptic.select();
       endFlip(commit, v);
+    };
+    dropTurn = () => {
+      if (id !== -1) up({ pointerId: id, clientX: x0, clientY: y0 } as PointerEvent, true);
     };
     scroller.addEventListener("pointerup", (e) => up(e));
     scroller.addEventListener("pointercancel", (e) => up(e, true));
@@ -4062,6 +4110,11 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       id = -1;
       if (lock === "x") readX.to(0, SPRINGS.snappy);
     });
+    dropBack = () => {
+      if (id === -1) return;
+      id = -1;
+      if (lock === "x") readX.to(0, SPRINGS.snappy);
+    };
     // Safari's own back swipe would leave the app: guard the left edge (not on buttons)
     read.addEventListener(
       "touchstart",
@@ -6088,7 +6141,8 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
 
   // ---------- pictures: the drawing itself flies up to fill the page, and home again ----------
   let flying = false;
-  function openPicture(fig: HTMLElement) {
+  /** `pinch`: the two fingers that opened it, by their pointers (client coordinates): the pinch goes on as a zoom. */
+  function openPicture(fig: HTMLElement, pinch?: [number, { x: number; y: number }][]) {
     const box = fig.querySelector(".box") as HTMLElement;
     const ink = box.querySelector(".ink") as HTMLElement;
     if (!ink || flying || ink.classList.contains("wait")) return; // a drawing that is not there yet has nothing to fly
@@ -6146,7 +6200,6 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     const ptrs = new Map<number, { x: number; y: number }>();
     let start: { d: number; z: number; mx: number; my: number; px: number; py: number } | null = null;
     let one: { x: number; y: number; px: number; py: number; lock: "" | "y" | "x" | "pan" } | null = null;
-    let lastTap = 0;
     const tr = new Tracker();
     const zs = new Spring(1, (v) => {
       z = v;
@@ -6189,9 +6242,9 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     };
     const close = (vy = 0) => {
       fly.removeEventListener("pointerdown", down);
-      fly.removeEventListener("pointermove", move);
-      fly.removeEventListener("pointerup", up);
-      fly.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
       fly.classList.remove("on");
       zs.to(1, SPRINGS.snappy);
       pxs.to(0, SPRINGS.snappy);
@@ -6247,7 +6300,10 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       const dy = p.y - one.y;
       if (!one.lock) {
         if (Math.hypot(dx, dy) < 8) return;
-        one.lock = z > 1.05 ? "pan" : Math.abs(dy) > Math.abs(dx) ? "y" : dx > 0 ? "x" : "pan";
+        // zoomed, a finger pans; but a slide to the right with the drawing's left edge already in sight goes back,
+        // as it does from a drawing at its open size (Marcos, 24 Dec: "Slide to go back works inside the image")
+        const atLeft = px >= -(tw * (z - 1)) / 2 + Math.max(0, (tw * z - fr.width) / 2 + 20) - 2;
+        one.lock = z > 1.05 ? (dx > 0 && Math.abs(dx) > Math.abs(dy) && atLeft ? "x" : "pan") : Math.abs(dy) > Math.abs(dx) ? "y" : dx > 0 ? "x" : "pan";
         if (one.lock === "pan" && z <= 1.05) one.lock = "y";
       }
       tr.add(p.x, p.y);
@@ -6279,33 +6335,8 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       const o = one;
       one = null;
       if (!o.lock) {
-        // a tap: double tap zooms (in at the tap, out to fit), a single tap on a plain drawing closes it
-        const now = performance.now();
-        if (now - lastTap < 300) {
-          lastTap = 0;
-          clearTimeout(tapT);
-          const nz = z > 1.05 ? 1 : 2.6;
-          const fx = o.x;
-          const fy = o.y;
-          const z0 = z;
-          const px0 = px;
-          const py0 = py;
-          zoomAt(nz, fx, fy);
-          const ptx = nz === 1 ? 0 : px;
-          const pty = nz === 1 ? 0 : py;
-          z = z0;
-          px = px0;
-          py = py0;
-          zs.to(nz, SPRINGS.soft);
-          pxs.to(ptx, SPRINGS.soft);
-          pys.to(pty, SPRINGS.soft, bound);
-          haptic.select();
-        } else {
-          lastTap = now;
-          tapT = window.setTimeout(() => {
-            if (z <= 1.05) close();
-          }, 300);
-        }
+        // a tap on a drawing at its open size closes it; there is no tap to zoom, only the pinch (Marcos, 24 Dec)
+        if (z <= 1.05) close();
         return;
       }
       if (o.lock === "pan") {
@@ -6320,11 +6351,17 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
         else dxs.to(0, SPRINGS.lively);
       }
     };
-    let tapT = 0;
+    // the moves and lifts are listened for on the window: the fingers of a pinch that opened it are still the
+    // page's, captured by it
     fly.addEventListener("pointerdown", down);
-    fly.addEventListener("pointermove", move);
-    fly.addEventListener("pointerup", up);
-    fly.addEventListener("pointercancel", up);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    if (pinch?.length === 2) {
+      for (const [pid, q] of pinch) ptrs.set(pid, { x: q.x - fr.left, y: q.y - fr.top });
+      const [a, b] = [...ptrs.values()];
+      start = { d: Math.hypot(a.x - b.x, a.y - b.y), z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, px, py };
+    }
     const esc = (e: KeyboardEvent) => {
       if (e.key === "Escape" && flying) {
         close();
