@@ -11,6 +11,7 @@
 //   league merge <out> <folder> <folder> ...                                   leagues that grew up apart, put together
 //   league duo <net> <lines.txt> <ends> <games a line and side> [k/N]           two of them over the book: one keeps to a line, the other may leave it
 #define LEAGUE
+#include <filesystem>
 #include "train.cpp"
 #undef main
 #include <mutex>
@@ -178,12 +179,35 @@ int book(int n, char** v) {
       R[with][res + 1]++;}}
   for (int w = getenv("ONLYBOOK") ? 1 : 0; w < 2; w++) {double r = (R[w][2] + R[w][1] / 2.) / games; printf("%s the archive: won %d drawn %d lost %d, %.1f%% +-%.1f\n", w ? "with" : "without", R[w][2], R[w][1], R[w][0], 100 * r, 50 * std::sqrt(1 - (double)R[w][1] / games) / std::sqrt((double)games)); } printf("%.1f moves a game from it\n", (double)used / games); return 0;
 }
+// a loose move to begin a game with, so that no two are alike, but never a mistake: a short look proposes it, a proper one has to agree it costs next to nothing. Without that one trap can fill
+// a whole test: after 1. b4 a6 the short look walked white into 2. a4 a5 in 56 of 200 games, and b4 came out at 36%
+inline void loose(Hands& H, const FB& p, uint64_t dice, FM& m) {
+  int best, now; FM good = H.two[p.turn]->move(p, &best); H.two[p.turn]->f->human(p, 4, 60, dice, &m); if (m.from == good.from && m.to == good.to) return;
+  FB q; fish::play(p, m, q); H.two[q.turn]->move(q, &now); if (-now < best - 25) m = good;
+}
+// what an opening could be worth at the very most: one side thinks <long> positions a move for its own first moves (from which on it plays as ever), and the same games again without it
+//   league early <net> <rival> <games> <positions> <long> <its own moves> <ends>
+int early(int n, char** v) {
+  static Team T[2]; for (int t = 0; t < 2; t++) take(T[t].r, v[2 + t]), whole(T[t].r, T[t].q); int games = atoi(v[4]); long pos = atol(v[5]), deep = atol(v[6]); int own = atoi(v[7]); bool e = loadEnds(v[8]); int R[2][3] = {}; double dif = 0, dif2 = 0; std::vector<int> got(games * 2);
+#pragma omp parallel
+  {Hands H(&T[0].q, pos, e); auto sage = std::make_unique<Player>(&T[0].q, deep, e, 18);
+#pragma omp for schedule(dynamic, 1)
+    for (int i = 0; i < games * 2; i++) {int with = i & 1, k0 = i >> 1, side = k0 & 1; uint64_t salt = fish::Tables::mix(k0 / 2 + 1); Rng h(salt); Game G; for (int w = 0; w < 2; w++) H.two[w]->f->net = &T[w == side ? 0 : 1].q, H.two[w]->anew(salt); sage->anew(salt); int res = 9;
+      for (int ply = 0; ply < 260 && G.end == fish::ON; ply++) {int w = G.p.turn, x = 0; FM m{}; if (ply < 4) loose(H, G.p, h() * 77ull + ply, m); else {bool long_ = with && w == side && (ply - 4) / 2 < own; m = (long_ ? *sage : *H.two[w]).move(G.p, &x); if (std::abs(x) > fish::SURE) {res = (x > 0) == (w == 0) ? 1 : -1; break;}}
+        FB was = G.p; G.go(m); for (auto& q : H.two) q->stood(was, G.p); sage->stood(was, G.p);}
+      if (res == 9) res = G.end == fish::WIN_W ? 1 : G.end == fish::WIN_B ? -1 : 0; got[i] = side ? -res : res;}}
+  for (int i = 0; i < games * 2; i++) R[i & 1][got[i] + 1]++; for (int k = 0; k < games; k++) {double d = (got[k * 2 + 1] - got[k * 2]) / 2.; dif += d; dif2 += d * d;}
+  for (int w = 0; w < 2; w++) printf("%s: won %d drawn %d lost %d, %.1f%%\n", w ? "with the long look" : "without           ", R[w][2], R[w][1], R[w][0], 100 * (R[w][2] + R[w][1] / 2.) / games);
+  dif /= games; printf("worth %+.1f +-%.1f (%ld for its first %d moves after the loose ones, else %ld)\n", 100 * dif, 100 * std::sqrt((dif2 / games - dif * dif) / games), deep, own, pos); return 0;
+}
 // two leagues that grew up apart, put together: every move's games added up, the judge who looked deeper believed, the first folder's networks and notes kept. merge <out> <folder> <folder> ...
 int merge(int n, char** v) {
   static Archive A; for (int k = 3; k < n; k++) {static Archive B; for (auto& x : B.s) x.at.clear(); if (!load(B, std::string(v[k]) + "/archive")) {printf("no archive in %s\n", v[k]); return 1;} long met = 0, fresh = 0;
     for (int z = 0; z < 256; z++) for (auto& [key, x] : B.s[z].at) {auto [it, isNew] = A.s[z].at.try_emplace(key, x); if (isNew) {fresh++; continue;} met++; Node& y = it->second; bool deeper = x.looked > y.looked; y.n += x.n; y.looked = std::max(y.looked, x.looked); y.ply = std::min(y.ply, x.ply); for (auto& q : x.e) for (auto& r : y.e) if (r.m == q.m) {r.n += q.n; r.w += q.w; for (int t = 0; t < TEAMS; t++) r.tn[t] += q.tn[t], r.tw[t] += q.tw[t]; if (q.judged != NO && (r.judged == NO || deeper)) r.judged = q.judged;}}
     printf("%s: %ld positions new, %ld known already\n", v[k], fresh, met);}
-  save(A, std::string(v[2]) + "/archive"); printf("%zu positions\n", A.size()); return 0;
+  std::filesystem::create_directories(v[2]); save(A, std::string(v[2]) + "/archive"); {static Archive B; if (!load(B, std::string(v[2]) + "/archive") || B.size() != A.size()) {printf("NOT SAVED: %s\n", v[2]); return 1;}}
+  for (auto& f : std::filesystem::directory_iterator(v[3])) if (f.path().filename() != "archive") std::filesystem::copy_file(f.path(), std::filesystem::path(v[2]) / f.path().filename(), std::filesystem::copy_options::overwrite_existing);   // the first league's players and notes go on
+  printf("%zu positions\n", A.size()); return 0;
 }
 // the duo's finds, tried again: a find is the best of many, so some of it is luck. Each is played out with fresh luck by two different networks in turn, the book's move and the other
 // over the same games; and the end of every line, with how many rows further up its pawns stand
@@ -198,7 +222,7 @@ int again(int n, char** v) {
   {Hands H(&T[0].q, pos, e);
 #pragma omp for schedule(dynamic, 4) collapse(2)
     for (int k = 0; k < games; k++) for (int i = 0; i < (int)J.size(); i++) {Job& j = J[i]; int net = k & 1; for (int z = 0; z < (j.end ? 1 : 2); z++) {Game G; uint32_t salt = 900001 + k / 2 * 131 + i * 7; for (auto& q : H.two) q->f->net = &T[net].q, q->anew(fish::Tables::mix(salt)); G.p = z ? j.b : j.a; G.seen.clear(); G.stand(); Rng h(salt); int res = 9;
-        for (int ply = 0; ply < 240 && G.end == fish::ON; ply++) {int x; FM m; if (ply < 4) H.two[0]->f->human(G.p, 4, 30, h() * 77ull + ply, &m); else {m = H.two[G.p.turn]->move(G.p, &x); if (std::abs(x) > fish::SURE) {res = (x > 0) == (G.p.turn == 0) ? 2 : 0; break;}} FB was = G.p; G.go(m); for (auto& q : H.two) q->stood(was, G.p);}
+        for (int ply = 0; ply < 240 && G.end == fish::ON; ply++) {int x; FM m; if (ply < 4) loose(H, G.p, h() * 77ull + ply, m); else {m = H.two[G.p.turn]->move(G.p, &x); if (std::abs(x) > fish::SURE) {res = (x > 0) == (G.p.turn == 0) ? 2 : 0; break;}} FB was = G.p; G.go(m); for (auto& q : H.two) q->stood(was, G.p);}
         if (res == 9) res = G.end == fish::WIN_W ? 2 : G.end == fish::WIN_B ? 0 : 1; if (j.turn) res = 2 - res;
 #pragma omp atomic
         j.s[z][net] += res / 2.;}}}
@@ -206,4 +230,4 @@ int again(int n, char** v) {
   printf("\nthe finds again: what the duo had, and now (two networks), for the side that moves\n"); for (auto& j : J) if (!j.end) printf("%-52s %d%s %-5s %.1f %-5s %.1f | now %.1f %.1f = %+.1f (%+.1f, %+.1f)\n", j.name.c_str(), j.ply / 2 + 1, j.turn ? "..." : ".", j.book.c_str(), j.had[0], j.other.c_str(), j.had[1], (j.s[0][0] + j.s[0][1]) / h / 2, (j.s[1][0] + j.s[1][1]) / h / 2, (j.s[1][0] + j.s[1][1] - j.s[0][0] - j.s[0][1]) / h / 2, (j.s[1][0] - j.s[0][0]) / h, (j.s[1][1] - j.s[0][1]) / h);
   return 0;
 }
-int main(int n, char** v) {std::string how = n > 1 ? v[1] : ""; return how == "run" ? run(n, v) : how == "report" ? report(n, v) : how == "duo" ? duo(n, v) : how == "book" ? book(n, v) : how == "merge" ? merge(n, v) : how == "again" ? again(n, v) : (puts("league run|report|duo|book|merge|again"), 1);}
+int main(int n, char** v) {std::string how = n > 1 ? v[1] : ""; return how == "run" ? run(n, v) : how == "report" ? report(n, v) : how == "duo" ? duo(n, v) : how == "book" ? book(n, v) : how == "merge" ? merge(n, v) : how == "again" ? again(n, v) : how == "early" ? early(n, v) : (puts("league run|report|duo|book|merge|again|early"), 1);}
