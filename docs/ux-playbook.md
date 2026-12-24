@@ -234,7 +234,7 @@ matched; when they differ, Updatr is the newer and better-tested one.
     - Short and never in the way: 380 ms on `cubic-bezier(.32,.72,0,1)`; a tap
       in the middle finishes it and is answered. Reduced motion changes at once.
     - Code: `unfold`, `fold`, `navGrow` and `navText` in
-      `scripts/etiquetas/artifact/etiquetas.html`.
+      `app/(bombillo)/ad/bombillo/bombillo.html`.
 
 ## Patterns and where they live
 
@@ -904,7 +904,7 @@ animation needs to be tied with the loading speed"):
 - Entrances follow the same rule: what is on screen can be touched from the
   first frame, whatever is still arriving.
 - Try it slow and fast before showing it: `runSplash` and `loadStep` in
-  `scripts/etiquetas/artifact/etiquetas.html`, whose sample connection has
+  `app/(bombillo)/ad/bombillo/bombillo.html`, whose sample connection has
   three speeds.
 
 ## Starting a new app
