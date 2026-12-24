@@ -33,6 +33,11 @@ export function keyboardNear(): boolean {
  * Safari's bar + gutter, where the bar is the largest of what the small and dynamic viewports and the visual
  * viewport leave out of the large one, or the home indicator (safe-area bottom) when there is no bar. Calls
  * `onChange` now and again on resize and as the visual viewport changes; returns the stop.
+ *
+ * An iPhone can give a page opened from the home screen its safe areas and its height late, or give it new ones as it
+ * comes back from the background, and send no resize: a frame measured once stayed wrong until the app was force quit
+ * (Marcos, 23 Dec: "The vvv on iOS [doesn't] load properly sometimes, I have to force quit the app to fix it"). So the
+ * probes themselves are watched, whatever changes them, and a page that is shown again is measured until it settles.
  */
 export function watchVvvInset(gutter: number, onChange: (inset: VvvInset) => void): () => void {
   const probe = document.createElement("div");
@@ -47,6 +52,7 @@ export function watchVvvInset(gutter: number, onChange: (inset: VvvInset) => voi
     document.body.appendChild(el);
   }
   document.body.appendChild(probe);
+  let told = "";
   const measure = () => {
     const cs = getComputedStyle(probe);
     const sat = parseFloat(cs.paddingTop) || 0;
@@ -58,9 +64,12 @@ export function watchVvvInset(gutter: number, onChange: (inset: VvvInset) => voi
     // only as far as a bar could reach (`holdVvv`)
     const short = L - seen;
     const bar = Math.max(0, L - svh.getBoundingClientRect().height, L - dvh.getBoundingClientRect().height, short <= BAR_MAX && !keyboardNear() ? short : 0);
-    onChange({ top: Math.round(sat + gutter), bottom: Math.round(Math.max(bar, sab) + gutter), sat: Math.round(sat) });
+    const inset = { top: Math.round(sat + gutter), bottom: Math.round(Math.max(bar, sab) + gutter), sat: Math.round(sat) };
+    const now = `${inset.top},${inset.bottom},${inset.sat}`;
+    if (now === told) return; // measured often, told only when it changes
+    told = now;
+    onChange(inset);
   };
-  measure();
   // the keyboard going down sends its last resize before the focus has gone: measure again once it has settled
   let later = 0;
   let settled = 0;
@@ -71,6 +80,22 @@ export function watchVvvInset(gutter: number, onChange: (inset: VvvInset) => voi
     later = window.setTimeout(measure, 450);
     settled = window.setTimeout(measure, KB_SETTLE + 50);
   };
+  // the safe areas are the probe's padding: its border box is what changes
+  const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+  for (const el of [probe, lvh, svh, dvh]) sizes?.observe(el, { box: "border-box" });
+  let waits: number[] = [];
+  const settle = () => {
+    waits.forEach(clearTimeout);
+    measure();
+    waits = [100, 400, 1000, 2500].map((ms) => window.setTimeout(measure, ms));
+  };
+  const onShown = () => {
+    if (!document.hidden) settle();
+  };
+  settle();
+  window.addEventListener("pageshow", settle);
+  window.addEventListener("orientationchange", settle);
+  document.addEventListener("visibilitychange", onShown);
   window.addEventListener("resize", measure);
   window.visualViewport?.addEventListener("resize", measure);
   document.addEventListener("focusin", onFocus);
@@ -78,6 +103,11 @@ export function watchVvvInset(gutter: number, onChange: (inset: VvvInset) => voi
   return () => {
     clearTimeout(later);
     clearTimeout(settled);
+    waits.forEach(clearTimeout);
+    sizes?.disconnect();
+    window.removeEventListener("pageshow", settle);
+    window.removeEventListener("orientationchange", settle);
+    document.removeEventListener("visibilitychange", onShown);
     window.removeEventListener("resize", measure);
     window.visualViewport?.removeEventListener("resize", measure);
     document.removeEventListener("focusin", onFocus);

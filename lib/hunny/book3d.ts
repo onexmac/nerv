@@ -75,6 +75,8 @@ export type FlightPose = {
   yaw: number; // and turned about its middle, to the side
   deg: number; // degrees the front board has swung
   curl: number; // how far the blank leaf under the board has rolled away over the top, 0 to 1
+  lift?: number; // with `carryShadow`: how far it is up off the shelf, 0 to 1
+  shade?: number; // and how far the page's ground has come in over the shelf, taking its shadow with it, 0 to 1
   sheets?: number[]; // and each sheet under it (FlightPages), top first
 };
 /** The sheets a book passes as it opens, under its blank leaf (sheets.ts): how many, what is on each as the page
@@ -108,6 +110,7 @@ export type Shelf3DOpts = {
   scroller: HTMLElement; // the shelf
   fronts: Covers;
   can(): boolean; // whether a book may be turned or taken now
+  carryShadow?: boolean; // Red Queen's rulebook: a book in flight throws its own shadow all the way, not the one it left
   bench?: boolean; // eva01: the turntable
   start?: string; // Bookish: this book goes up onto the turntable as soon as it is drawn, and a tap lifts a book there
   /** A card now shows its book in depth as it is, or its book that lay in calf begins to arrive (reader.ts lets a
@@ -2298,7 +2301,8 @@ export function shelf3d(o: Shelf3DOpts): Shelf3D | null {
         cm.uniforms.uReach.value = Math.max(0.05, Math.cos(rad));
         // the blank leaf over the page, and over the top once it has rolled away, until a sheet comes down on it
         const s = p.sheets ?? [];
-        b.fly.userData.on = !(s[0] >= 1);
+        // (unseen under the board until it moves: its square corners stood out past the board's rounded ones)
+        b.fly.userData.on = !(s[0] >= 1) && (!o.carryShadow || p.deg > 0.5);
         curl(b, p.curl);
         if (pages && b.sheets.length) {
           // the part of the page's picture the book's page shows: cut to it at the sides and the foot (reader.ts)
@@ -2337,7 +2341,22 @@ export function shelf3d(o: Shelf3DOpts): Shelf3D | null {
         }
         // the perspective comes in over the first moments (the shelf has none)
         view(proj, W, H, W / 2, -H * 0.45, smooth(p.ms / 200), 1500);
-        const sh = rt ? { rt, at: shAt, o: 1 - smooth(p.ms / 300) } : null;
+        let sh: Shadow | null = rt ? { rt, at: shAt, o: 1 - smooth(p.ms / 300) } : null;
+        if (o.carryShadow) {
+          // its own, from where it is: softer, fainter and further off as it comes up, and back as it is put down
+          const u = p.lift ?? 0;
+          const dim = 1 - (p.shade ?? 0);
+          sh = null;
+          if (dim > 0.01) {
+            live ??= new WebGLRenderTarget(4, 4, rtOpts);
+            cam.projectionMatrix.copy(proj);
+            cam.projectionMatrixInverse.copy(proj).invert();
+            const P = 24;
+            const z = -T - 0.02;
+            castShadow(b, new Matrix4().makeTranslation(0, 0, 46 * u).multiply(a), -P, W + P, -H - P, P, z, live, 1 + 2.2 * u, 90 + 120 * u);
+            sh = { rt: live, at: new Matrix4().makeTranslation(W / 2, -H / 2, z).multiply(new Matrix4().makeScale(W + 2 * P, H + 2 * P, 1)), o: dim };
+          }
+        }
         render(b, lo, W, H, k, proj, a, "body", sh);
         render(b, hi, W, H, k, proj, a, "board", null);
       },

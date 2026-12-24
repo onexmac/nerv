@@ -1,4 +1,4 @@
-// The diagram Sr. Cubo opens: nine figures, one idea each, drawn as hairline SVG on a 320-wide grid (it scales with
+// The diagram Sr. Cubo opens: eleven figures, one idea each, drawn as hairline SVG on a 320-wide grid (it scales with
 // the panel). Strokes keep 1 px at any size (vector-effect), caps are square, joins mitred, every colour a class whose
 // token lives in the page's stylesheet. Where a figure shows a fingerprint, it is a real one, worked out here with the
 // library itself, so the drawing can't drift from the code.
@@ -272,7 +272,7 @@ function signatures(): Figure {
     n: "06",
     title: "Three signatures",
     svg: svg(156, "Three signatures: the device signs each key moment, the door seals each block, an anchor outside witnesses the head", body),
-    text: `<p class="bc-p">A fingerprint only shows that something changed; anyone could work out a new one. Signatures show <b>who</b>. The person's device signs each key moment with a key no one can lift, not even whoever runs the servers. A web app can't hold a secret, so the service seals each block with a key of its own. The keyring itself is in the chain.</p>`,
+    text: `<p class="bc-p">A fingerprint only shows that something changed; anyone could work out a new one. Signatures show <b>who</b>. The person's device signs each key moment with a key no one can lift, not even whoever runs the servers. A web app can't hold a secret, so the service seals each block with a key of its own. The keyring itself is in a chain: in a family of them, their Mommychain (figure 11).</p>`,
   };
 }
 
@@ -349,6 +349,66 @@ function fork(): Figure {
   };
 }
 
+function recorded(): Figure {
+  // two streams that each meet a bad event, and the door's own record of it between them: one repaired and released,
+  // one lost and gone past. Time runs left to right; the records sit over (or under) the events they're about.
+  const y1 = 40, y2 = 132;
+  const E: [number, string][] = [[86, "REFUSED"], [146, "REFUSED"], [206, "RELEASED"], [266, "LOST"]];
+  const ev = (x: number, y: number, cls: string) => R(x - 7, y - 7, 14, 14, cls);
+  let body = T(0, 10, "MATERIAL/MAT-01", "tl");
+  // the first stream: #17 refused, the stream held while the rest of the chain seals on, then #17 repaired
+  body += L(27, y1, 79, y1, "f") + L(93, y1, 199, y1, "d") + L(213, y1, 265, y1, "f");
+  const one: [number, string, boolean][] = [[20, "#15", false], [53, "#16", false], [86, "#17", true], [206, "#17", false], [239, "#18", false], [272, "#19", false]];
+  for (const [x, label, bad] of one) body += ev(x, y1, bad ? "x fp" : "k fp") + T(x, 27, label, bad ? "tl tx" : "tl", "middle");
+  body += T(146, 27, "HELD", "tl", "middle");
+  // the door's records: signed, in the chain's own errors stream
+  body += T(0, 80, "ERRORS", "tl") + T(0, 90, "THE DOOR", "tl");
+  for (const [x, what] of E) body += R(x - 26, 72, 52, 20, "k fi") + T(x, 85, what, "tw", "middle");
+  body += L(86, 71, 86, 49, "s", "$AS") + L(206, 71, 206, 49, "s", "$AS") + L(146, 93, 146, 123, "s", "$AS") + L(266, 93, 266, 123, "s", "$AS");
+  // the second stream: #17 refused, held, then recorded as lost: a stand-in takes its place and the stream goes on
+  body += L(27, y2, 139, y2, "f") + L(153, y2, 259, y2, "d") + L(273, y2, 292, y2, "f");
+  const two: [number, string, string][] = [[20, "#13", "k fp"], [53, "#14", "k fp"], [86, "#15", "k fp"], [119, "#16", "k fp"], [146, "#17", "x fp"], [266, "LOST", "x xd fp"], [299, "#18", "k fp"]];
+  for (const [x, label, cls] of two) body += ev(x, y2, cls) + T(x, 151, label, cls.startsWith("x") ? "tl tx" : "tl", "middle");
+  body += T(206, 151, "HELD", "tl", "middle") + T(0, 170, "MATERIAL/MAT-02", "tl");
+  body += T(0, 190, "NOTHING IS DELETED · THE DAMAGED ROW IS KEPT AS FOUND", "tl ts");
+  return {
+    n: "10",
+    title: "Errors, recorded",
+    svg: svg(194, "Two streams each meet a bad event; the door records each refusal in the chain; one stream is released once its event is repaired, the other goes on past a stand-in once its event is recorded as lost", body),
+    text: `<p class="bc-p">Errors are <b>recorded, not deleted</b>. When the sealer refuses an event (its contents no longer match its fingerprint, say), the door writes a signed <b>refusal</b> into the chain's own errors stream: what was claimed, a fingerprint of what was found, and why. Only that stream waits; the rest of the chain seals on. Repaired, a <b>release</b> lets it go on. If the original is gone for good, a record says it's <b>lost</b>, and the stream goes on past it. The damaged row stays as it was found: the mistakes are part of the history too.</p>`,
+  };
+}
+
+function family(): Figure {
+  // the Mommychain on top, two Babychains under it. Each door writes its chain's head up as a checkpoint (green),
+  // and one anchor of the Mommychain, outside, stands for every chain. The Babychain rows sit half a block apart so
+  // each checkpoint climbs straight up through a gap.
+  const mx = [1, 35, 80, 125, 170]; // 24 wide, centred on 13, 47, 92, 137, 182
+  let body = T(0, 10, "MOMMYCHAIN · WHO COULD SIGN, FROM WHEN", "tl");
+  mx.forEach((x, i) => {
+    body += R(x, 19, 24, 24, i === 0 ? "k fi" : "k fp") + T(x + 12, 34, `${i}`, i === 0 ? "th tw" : "th", "middle");
+    if (i) body += L(x - 1, 31, mx[i - 1] + 25, 31, "k", "$AH");
+  });
+  body += L(195, 31, 212, 31, "s", "$AS") + R(214, 18, 106, 26, "s fp") + T(267, 34.5, "ANCHOR · OUTSIDE", "tk", "middle");
+  body += T(320, 62, "ONE ANCHOR STANDS", "tl", "end") + T(320, 74, "FOR THE WHOLE FAMILY", "tl", "end");
+  const row = (y: number, x0: number, name: string) => {
+    let s = L(x0, y + 9, x0 + 198, y + 9, "f");
+    for (let i = 0; i < 7; i++) s += R(x0 + i * 30, y, 18, 18, i === 6 ? "k fi" : "k fp");
+    return s + T(320, y + 12, name, "tl", "end");
+  };
+  body += row(96, 8, "INVENTORY") + row(146, 23, "PAYROLL");
+  // checkpoints: from a Babychain block's top to the Mommychain block that records it
+  for (const [x, y] of [[47, 96], [92, 146], [137, 96], [182, 146]]) body += L(x, y - 1, x, 45, "s", "$AS");
+  body += P("M4 194 V182", "s", "$AS") + T(14, 191, "CHECKPOINT · A DOOR WRITES ITS HEAD UP", "tl");
+  body += R(0, 201, 8, 8, "k fi") + T(14, 208, "BLOCK 0 · EVERY ROOT AND RECOVERY KEY SIGNS IT", "tl");
+  return {
+    n: "11",
+    title: "Mommychain",
+    svg: svg(212, "A Mommychain on top and two Babychains under it; each Babychain's door writes its head up into the Mommychain as a checkpoint, and one anchor of the Mommychain outside stands for the whole family", body),
+    text: `<p class="bc-p">A family of Babychains shares one <b>Mommychain</b>: a Babychain on a stricter rule book that holds no business data, only keys and their standing. Every key that may act is in it: the <b>root</b> (a quorum of the directors' keys), the registrars that enrol phones, each phone, each chain's door, and a recovery set held apart. Every Babychain block names the Mommychain block its keys came from, and every door writes its head back up as a <b>checkpoint</b>. So the chains hold each other, and one anchor of the Mommychain stands for all of them.</p>`,
+  };
+}
+
 export function figures(): Figure[] {
-  return [hash(), chain(), block(), proof(), blocks(), signatures(), keyMoments(), stronger(), fork()];
+  return [hash(), chain(), block(), proof(), blocks(), signatures(), keyMoments(), stronger(), fork(), recorded(), family()];
 }

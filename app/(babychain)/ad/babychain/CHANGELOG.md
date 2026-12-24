@@ -24,6 +24,17 @@ None yet. Found in the code review of 0.1.0 (0.1.1), so the next change doesn't 
 
 Open: none.
 
+## 0.4.0 · 2026-12-21 17:05
+
+**Claude:** Mom's in the building. The page now explains the chain above the chains, and shows the practice month where we broke things on purpose twelve times. Nobody was hurt; 60 imaginary people lost their phones.
+
+Asked by Marcos, 20 Dec: "The magi0s overview doesn't explain the Mommychain system. Adjust accordingly, with all the new info that you deem relevant like the benchmark and runs we have done on the system. Unison fix"
+
+- New panel, **The Mommychain**, after The mesh. What it is: a Babychain on a stricter rule book that holds keys and their standing, never business data; people only as handles. Why it helps: the door only seals, and phones are enrolled by a registrar under a root the door isn't part of. A table of who can do what (root, registrar, device, door, recovery set) and how often; a table of one Babychain against a family. The genesis (every root and recovery key signs block 0, and its fingerprint is published where no operator can edit it) and root recovery (a week, an alarm, a veto). Where it stands: built and rehearsed in memory, not on a database, not in use; the live chain is one Babychain on its own.
+- New panel, **Rehearsed**, before Numbers. The simulated month: two Babychains and a Mommychain, 60 made-up people, four weeks, twelve drills, the same seed three times. The three runs and what each found; the twelve drills and their verdict in the third run; four readings (a revocation in both chains with one Mommychain block; 0.8 s to verify 11,962 payroll events for 300 people over eight weeks; proofs of 16 to 21 KiB checked in 3.6 to 3.9 ms; 12 alarms in the month). What a rehearsal can't show, and that every review so far has been by AI agents.
+- Two figures in Sr. Cubo's diagram: **10 Errors, recorded** (two streams each meet a bad event; one is released once repaired, the other goes on past a stand-in once recorded as lost; nothing deleted) and **11 Mommychain** (two Babychains writing checkpoints up into a Mommychain, and one anchor standing for the family). Figure 06 now says where the keyring lives in a family.
+- Features: errors recorded, not deleted; a family under one Mommychain. Threat model: a refused or damaged row, a lost or stolen phone, a stolen door, a copy passed off as the original, two of three root keys lost.
+
 ## 0.3.5 · 2026-12-20 19:59
 
 **Claude:** Every fingerprint just doubled in length. Collisions used to need a warehouse of hardware; now they need a planet's worth. The page got one line taller to fit them.

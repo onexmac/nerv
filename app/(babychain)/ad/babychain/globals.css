@@ -195,6 +195,15 @@ a { color: inherit; }
 .bc-row > :last-child { color: var(--ink); }
 .bc-row.head > * { color: var(--ink-faint) !important; }
 .bc-row .no { color: var(--fault); }
+.bc-row .ok { color: var(--signal-deep); }
+/* a drill's verdict is one word: it takes only the room it needs */
+.bc-drills .bc-row { grid-template-columns: 1fr auto; }
+/* a run is one word: its findings take the rest of the line */
+.bc-runs .bc-row { grid-template-columns: 4.5em 1fr; }
+/* a second table opens on its own head row, under the first one's last line: no second line above it */
+.bc-rows + .bc-rows { margin-top: 26px; border-top: 0; }
+/* a table, or the readings, then more to read */
+.bc-rows + .bc-p, .bc-reads + .bc-p { margin-top: 22px; }
 .bc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; }
 .bc-ver { font: 500 10px/1 var(--font-label); color: var(--ink-faint); letter-spacing: .06em; padding: 8px 0 8px 12px; margin: -8px 0 -8px -12px; }
 .bc-ver:empty { display: none; }

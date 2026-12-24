@@ -250,6 +250,16 @@
   ask the correction"): a correction to a motion (its speed, its ease, its
   timing) applies to the way back too, unless he names one direction. Beehive:
   he asked the explosion faster and eased out, and the assembly had to match.
+- **Root to branch** (Marcos, 24 Dec: "going from root to branch should always
+  happen on top of each other, going back the path is inverted"): what a tap
+  opens grows out of the thing touched, on top of where it was, until it fills
+  the screen; back folds it into that same thing by the same path. Tabs are
+  roots, side by side: between them nothing opens (playbook, Principles 12).
+- **Loading follows the real load** (Marcos, 24 Dec): a loading animation moves
+  as the answers arrive, and once all is there it runs to its end at once,
+  never a fixed length someone has to sit through. Entrances the same: nothing
+  waits on an animation to be used (playbook, "A loading that brings its own
+  drawing").
 - **Zero jerks** (Eva lingo; Marcos, 4 Dec): nothing on screen jumps. A row
   whose status sends it to another section gets one-tap keys (both off is
   undecided), never a dropdown. It stays put for 2 s showing its new state, then shrinks out on a

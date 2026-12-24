@@ -112,22 +112,59 @@ def wood(name, base, dark, rough=.52, grain=.5, sheen=.18):
 # the photograph's woods (Marcos, 21 Dec: "Your texture as well is subpar"): boxwood a pale cream-yellow with its grain
 # barely there under a satin varnish, ebony jet black under a hard polish that throws the room back in sharp lights
 BOX = wood('Boxwood', (.80, .58, .30), (.70, .47, .21), rough=.42, grain=.14)
-CRIMSON = wood('Crimson stain', (.74, .07, .02), (.56, .045, .014), rough=.55, grain=.2)
 EBONY = wood('Ebony', (.010, .008, .007), (.005, .004, .004), rough=.32, grain=.15, sheen=.05)
-# two players, a crowned queen each, on par (Marcos, 19 Dec: "one have white red queen be a bit lighter and blacks be
-# darker crimson", and again, after trying the game's crimson for both: "let's do the darker red queen and lighter red
-# queen approach"): the same crimson stain, over boxwood it comes out scarlet, over ebonised wood garnet. The bead says
-# whose she is: boxwood for white, ebony for black.
-SCARLET = wood('Scarlet stain', (.88, .15, .05), (.70, .09, .03), rough=.4, grain=.2)
-# lacquered, a touch glossier than every other piece (Marcos, 19 Dec: "May be the scarlet queen can be a bit glossier
-# than the rest of the pieces"): a clear coat over the stain, the wood under it a little smoother
-GARNET = wood('Garnet stain', (.30, .022, .026), (.19, .012, .016), rough=.36, grain=.2, sheen=.24)
-# and garnet too, the two crowned queens alike (Marcos: "Oh I thought the darker one was the scarlet. The other red queen
-# too then")
-for _m in (SCARLET, GARNET):
-    _bs = _m.node_tree.nodes.get('Principled BSDF'); _bs.inputs['Coat Weight'].default_value = .75; _bs.inputs['Coat Roughness'].default_value = .09
-for _m, _w, _r in ((BOX, .45, .18), (EBONY, 1, .05), (CRIMSON, .45, .15)):
+for _m, _w, _r in ((BOX, .45, .18), (EBONY, 1, .05)):
     _bs = _m.node_tree.nodes.get('Principled BSDF'); _bs.inputs['Coat Weight'].default_value = _w; _bs.inputs['Coat Roughness'].default_value = _r
+# the red pieces as the live ones are dyed (scene3d dyed; Marcos, 21 Dec: "do the coloring of the pieces, high bar renders
+# all, no cheap shortcuts"): the board's maple scan at its real size (a scene unit is 6.1 cm, the sheet 50 cm), its grain
+# running up the piece, under an aniline stain that is a filter crossed twice: the wood keeps its light and dark, and the
+# dye soaks deepest in the grain's open dark lines and the end grain of every tread, then a hard gloss over it all
+MAPLE_TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'public', 'kit', 'red-queen', 'tex', 'maple_board-diff.webp')
+MAPLE_MEAN = (.774, .664, .484)
+def dyed(name, target):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; nd = nt.nodes; ln = nt.links
+    bs = nd.get('Principled BSDF')
+    for k, v in (('Roughness', .4), ('Specular IOR Level', .28), ('Sheen Weight', 0), ('Coat Weight', 1), ('Coat Roughness', .07),
+                 ('Subsurface Weight', .03)):
+        bs.inputs[k].default_value = v
+    bs.inputs['Subsurface Radius'].default_value = (.03, .01, .01)
+    def math(op, a, b=None, c=None):
+        n = nd.new('ShaderNodeMath'); n.operation = op
+        for i, x in enumerate((a, b, c)):
+            if x is None: continue
+            if isinstance(x, (int, float)): n.inputs[i].default_value = x
+            else: ln.new(x, n.inputs[i])
+        return n.outputs[0]
+    geo = nd.new('ShaderNodeNewGeometry')
+    p = nd.new('ShaderNodeSeparateXYZ'); ln.new(geo.outputs['Position'], p.inputs[0])
+    K = .061 / .5
+    uv = nd.new('ShaderNodeCombineXYZ')
+    ln.new(math('MULTIPLY_ADD', p.outputs['Z'], K, .31), uv.inputs['X']); ln.new(math('MULTIPLY_ADD', p.outputs['X'], K, .5), uv.inputs['Y'])
+    img = nd.new('ShaderNodeTexImage'); img.image = bpy.data.images.load(MAPLE_TEX, check_existing=True)
+    img.interpolation = 'Cubic'; img.extension = 'MIRROR'; ln.new(uv.outputs[0], img.inputs['Vector'])
+    bw = nd.new('ShaderNodeRGBToBW'); ln.new(img.outputs['Color'], bw.inputs[0])
+    def ramp(x, a, b):
+        r = nd.new('ShaderNodeMapRange'); r.interpolation_type = 'SMOOTHSTEP'; r.clamp = True
+        ln.new(x, r.inputs['Value']); r.inputs['From Min'].default_value = a; r.inputs['From Max'].default_value = b
+        return r.outputs['Result']
+    nz = nd.new('ShaderNodeSeparateXYZ'); ln.new(geo.outputs['Normal'], nz.inputs[0])
+    th = math('MULTIPLY_ADD', ramp(math('ABSOLUTE', nz.outputs['Z']), .6, .95), .3,
+              math('MULTIPLY_ADD', ramp(bw.outputs[0], .72, .62), .42, .8))
+    t0 = .8 + .42 * .44
+    cc = nd.new('ShaderNodeCombineColor')
+    for i in range(3): ln.new(math('POWER', (target[i] / MAPLE_MEAN[i]) ** (1 / t0), th), cc.inputs[i])
+    mix = nd.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'; mix.inputs['Factor'].default_value = 1
+    ln.new(img.outputs['Color'], mix.inputs['A']); ln.new(cc.outputs[0], mix.inputs['B']); ln.new(mix.outputs['Result'], bs.inputs['Base Color'])
+    bump = nd.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .03; bump.inputs['Distance'].default_value = .002
+    ln.new(bw.outputs[0], bump.inputs['Height']); ln.new(bump.outputs[0], bs.inputs['Normal'])
+    return m
+# the live crimson and garnet, matched by eye to the live board's (the studio's light is greyer than its sun). Two players, a crowned queen each, on par (Marcos, 19 Dec:
+# "let's do the darker red queen and lighter red queen approach"): white's a shade lighter, scarlet, black's garnet; the
+# bead says whose she is, boxwood for white, ebony for black. All three under the same hard gloss
+CRIMSON = dyed('Crimson dye', (.40, .008, .007))
+SCARLET = dyed('Scarlet dye', (.52, .02, .011))
+GARNET = dyed('Garnet dye', (.17, .003, .005))
 # the green baize glued under every foot
 FELT = bpy.data.materials.new('Baize'); FELT.use_nodes = True
 _bs = FELT.node_tree.nodes.get('Principled BSDF'); _bs.inputs['Base Color'].default_value = (.035, .10, .028, 1)

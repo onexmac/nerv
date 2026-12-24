@@ -2,14 +2,16 @@
 // (scripts: the arena's tall/rules.mjs), with the king rule on.
 // The tall tray: 4 files (a-d) by 9 ranks, index 0 = a9 (top left), 35 = d1 (on the ledge). White moves up, black down.
 // White P R N B Q, black p r n b q; Q and q are the sides' RED QUEENS (they move as chess queens). No king at the start,
-// no check.
+// so no check until a side's last pawn turns king (below).
 // - A side that has lost its red queen and all its pawns has lost.
 // - A pawn steps one forward into an empty square, two from its home rank (2 for white, 8 for black) through empty
 //   squares, and takes one diagonally forward. No en passant.
 // - Promotion: a pawn reaching the last rank becomes one of its own pieces that has been eaten (red queen included), the
 //   player's choice; with nothing eaten it may not step onto the last rank.
 // - The last pawn becomes a king (Marcos, 19 Dec): the moment a side has no red queen and a single pawn, that pawn turns
-//   into a king (K/k), which steps one square any way. It is the side's last life. A king reaching its last rank is
+//   into a king (K/k), which steps one square any way. It is the side's last life, and as in chess it is never taken
+//   (Marcos, 21 Dec: "Even on red chess the king is never eaten"): no move may leave its own king attacked, and a king
+//   attacked with no move out of it is checkmate, and that side has lost. A king reaching its last rank is
 //   crowned there and then, the red queen (Marcos: "King doesn't go to the felt, he promotes on the spot"): with no red
 //   queen on the board, she is in its eaten pile.
 // - Two against one (Marcos, 19 Dec): when a capture leaves a side with a single piece and the other with two or more,
@@ -17,7 +19,7 @@
 //   goes on, and the win comes the moment that side crowns one while the other is still down to one. Pawns and kings
 //   count. Nothing marks a pawn about to become a king: the surprise is Marcos's.
 // - Draws are chess's: the same position with the same side to move three times; fifty moves each (100 plies) without a
-//   capture or a pawn move; a side with no legal move.
+//   capture or a pawn move; a side with no legal move and its king not attacked (or no king).
 export const W = 4, H = 9;
 // what each piece is worth in Red Chess, in pawns (Marcos, 20 Dec: "Pawn 1, bishop 2, knight 3, the others stay as you
 // mention"): the bishop drops to 2 (one colour of four files, half its reach of 8×8), the knight keeps 3, the rook 5.
@@ -41,7 +43,44 @@ function crown(b) {
   }
   return {b, at};
 }
+// does the piece on f reach square q (a pawn only diagonally forward), over empty squares?
+function hits(b, f, q) {
+  const t = b[f], u = t.toUpperCase(), dir = white(t) ? -1 : 1;
+  const fx = f % W, fy = (f / W) | 0, dx = q % W - fx, dy = ((q / W) | 0) - fy;
+  if (u === 'P') return dy === dir && Math.abs(dx) === 1;
+  if (u === 'N') return Math.abs(dx * dy) === 2;
+  if (u === 'K') return Math.max(Math.abs(dx), Math.abs(dy)) === 1;
+  const line = dx === 0 || dy === 0, diag = Math.abs(dx) === Math.abs(dy);
+  if (!(dx || dy) || !(u === 'R' ? line : u === 'B' ? diag : line || diag)) return false;
+  const sx = Math.sign(dx), sy = Math.sign(dy);
+  for (let k = 1; fx + sx * k !== fx + dx || fy + sy * k !== fy + dy; k++) if (b[(fy + sy * k) * W + fx + sx * k] !== '.') return false;
+  return true;
+}
+// what a side's pieces attack: does any of them reach square q?
+export function attacked(b, q, by) {
+  for (let f = 0; f < b.length; f++) if (b[f] !== '.' && own(b[f], by) && hits(b, f, q)) return true;
+  return false;
+}
+// one piece's line to square q: the squares it runs through to it, q last, or null if it does not reach it
+export function reach(b, f, q) {
+  if (b[f] === '.' || !hits(b, f, q)) return null;
+  const u = b[f].toUpperCase(); if (u === 'N' || u === 'P' || u === 'K') return [q];
+  const fx = f % W, fy = (f / W) | 0, dx = q % W - fx, dy = ((q / W) | 0) - fy, sx = Math.sign(dx), sy = Math.sign(dy);
+  return Array.from({length: Math.max(Math.abs(dx), Math.abs(dy))}, (_, k) => (fy + sy * (k + 1)) * W + fx + sx * (k + 1));
+}
+// the side's king, if it has one, and whether the other side attacks it
+export const kingOf = (b, side) => b.indexOf(side === 'w' ? 'K' : 'k');
+export function inCheck(b, side) {const k = kingOf(b, side); return k >= 0 && attacked(b, k, side === 'w' ? 'b' : 'w')}
+// the board after a move, the last pawns crowned (both sides), with nothing else of the game's bookkeeping
+function after(b, m) {
+  const a = [...b]; a[m.to] = m.promo || a[m.from]; a[m.from] = '.';
+  return crown(a.join('')).b;
+}
+// the moves a side may make: its pieces' moves, less any that would leave its own king attacked; a king is never taken
 export function legal(s, from = -1) {
+  return moves(s, from).filter(m => !/[Kk]/.test(s.b[m.to]) && !inCheck(after(s.b, m), s.side));
+}
+function moves(s, from = -1) {
   const out = [], b = s.b, side = s.side, dir = side === 'w' ? -1 : 1, last = side === 'w' ? 0 : H - 1, home = side === 'w' ? H - 2 : 1;
   const promos = [...new Set(s.eaten[side].replace(/[PpKk]/g, ''))], Q = side === 'w' ? 'Q' : 'q';
   for (let f = 0; f < b.length; f++) {
@@ -85,8 +124,11 @@ export function result(s) {
   const qw = s.b.includes('Q'), qb = s.b.includes('q');
   if (cw === 1 && cb >= 2 && qb) return {win: 'b', why: 'two'};
   if (cb === 1 && cw >= 2 && qw) return {win: 'w', why: 'two'};
+  // no move: checkmate if its king is attacked (before any count of moves or positions), else a draw
+  const none = !legal(s).length;
+  if (none && inCheck(s.b, s.side)) return {win: s.side === 'w' ? 'b' : 'w', why: 'mate'};
   if (s.seen[s.b + s.side] >= 3) return {draw: true, why: 'repeat'};
   if (s.quiet >= 100) return {draw: true, why: 'fifty'};
-  if (!legal(s).length) return {draw: true, why: 'stale'};
+  if (none) return {draw: true, why: 'stale'};
   return null;
 }
