@@ -30,7 +30,7 @@ Lo pidió Marcos, 24 dic: "Spring animation a bit more bouncy, like chat heads o
 - Cerca de un borde se corre hacia adentro, para no salir cortado.
 - El resorte al soltarlo rebota más: se pasa del borde, vuelve y se acomoda. En la mano también sigue al dedo con más soltura. Pasado el borde de la pantalla cede cada vez menos, así que un tiro fuerte no lo saca.
 - Cuando lo jalan y se suelta, se enrolla ya del tamaño que tiene en la mano. Si lo sueltan sin moverlo, sale del círculo grande, sin saltos.
-- Crece de verdad (ancho y alto), no estirado, para que se vea nítido. ([#__PR__](https://github.com/onexmac/nerv/pull/__PR__))
+- Crece de verdad (ancho y alto), no estirado, para que se vea nítido. ([#641](https://github.com/onexmac/nerv/pull/641))
 
 ## 0.1.7 · 2026-12-24 10:18
 
