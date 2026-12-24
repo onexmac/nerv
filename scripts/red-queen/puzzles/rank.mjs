@@ -39,6 +39,7 @@ import {moves, apply, solved, lost, rise, turn, stuck, attacked, hold, whiteSees
 import {blackAnswers} from '../../../public/kit/red-queen/forced.js';
 import {narrowness} from './solve.mjs';
 import {solveLean} from './solve-lean.mjs';
+import {teach} from '../../../public/kit/red-queen/redfish.js';
 
 const arg = (k, d) => {const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]};
 const LEVELS = resolvePath(arg('levels', new URL('../../../public/kit/red-queen/levels.js', import.meta.url).pathname));
@@ -46,6 +47,8 @@ const OUT = arg('out', null), TRIES = +arg('tries', 6), PEOPLE = +arg('people', 
 const ONLY = arg('only', null), REUSE = arg('reuse', null), SEED = +arg('seed', 1);
 const CACHE = arg('cache', tmpdir() + '/red-queen-rank-cache.json'), PART = arg('part', null), ROWS = arg('rows', null), WORKER = process.argv.includes('--worker');
 const {puzzles, chapters = []} = await import(pathToFileURL(LEVELS).href);
+// black is Red Fish, as in the game (Marcos, 24 Dec: "Yes reorder"): each puzzle's solved answers, whatever set's file they are in
+const FISH = {}; for (let k = 0; k < chapters.length; k++) Object.assign(FISH, (await import(new URL(`../../../public/kit/red-queen/fish/${k}.js`, import.meta.url))).default);
 
 // ---- the board as a player reads it ----
 const VAL = {Q: 9, R: 5, B: 3, N: 3, '*': 1, '@': 1}, BV = {q: 9, r: 5, b: 3, n: 3};
@@ -199,8 +202,9 @@ const SETTINGS = `${TRIES}/${CAREFUL}/${PEOPLE}/${SEED}`;
 const ROW = 2;
 const HASH = (() => {
   const h = createHash('sha256'), here = readFileSync(new URL(import.meta.url), 'utf8');
-  for (const f of ['../../../public/kit/red-queen/engine.js', '../../../public/kit/red-queen/black.js', '../../../public/kit/red-queen/forced.js', './solve.mjs', './solve-lean.mjs']) h.update(readFileSync(new URL(f, import.meta.url)));
+  for (const f of ['../../../public/kit/red-queen/engine.js', '../../../public/kit/red-queen/black.js', '../../../public/kit/red-queen/forced.js', '../../../public/kit/red-queen/redfish.js', './solve.mjs', './solve-lean.mjs']) h.update(readFileSync(new URL(f, import.meta.url)));
   h.update(here.slice(here.indexOf('// ---- the board as a player reads it ----'), here.indexOf('// ---- every puzzle' + ' ----')));
+  for (const k of Object.keys(FISH).sort()) h.update(k + FISH[k]);
   h.update(`${SETTINGS}/${CAP}/${ROW}`);
   return h.digest('hex').slice(0, 16);
 })();
@@ -209,7 +213,7 @@ const pos = i => puzzles.slice(0, i).filter(q => q.chapter === puzzles[i].chapte
 // one puzzle played: what depends only on the puzzle (the row the cache keeps)
 function playOne(i) {
   const p = puzzles[i], key = pkey(p), t0 = Date.now(), s = seedOf(key);
-  P = p; B0 = blackPts(p.start);
+  P = p; B0 = blackPts(p.start); if (!FISH[p.start]) throw new Error('no Red Fish answers for ' + p.start); teach(p, FISH[p.start]);
   const S = solveLean(p.start, p, CAP), nar = S.overflow ? null : narrowness(S).nar, forced = S.overflow ? p.forced : S.forced;
   const tSolve = Date.now() - t0;
   const res = {careful: [], casual: []};
