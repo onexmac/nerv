@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 52,
   "date": "2026-12-23",
-  "updatedAt": "2026-12-23T18:02:14.039Z",
+  "updatedAt": "2026-12-24T00:08:02.218Z",
   "isSample": false,
   "items": [
     {
@@ -48,6 +48,124 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-avengers-doomsday-directors-officially-a",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Avengers: Doomsday Directors Officially Address Worries Secret Wars Could Be Delayed",
+      "dek": "Now that Avengers: Doomsday has arrived in movie theaters — and already earned more than $1 billion at the global box office — Marvel…",
+      "body": [
+        "Now that Avengers: Doomsday has arrived in movie theaters — and already earned more than $1 billion at the global box office — Marvel fans are turning their attention to what's next: 2027's Avengers: Secret Wars . One of the biggest questions about Secret Wars is whether Marvel Studios and directors Joe and Anthony Russo can actually deliver the follow-up to Doomsday in just one year. After all, the Russos say that Secret Wars hasn't actually started filming ."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "release"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/avengers-secret-wars-2027-release-date-delay-russo-brothers",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/secret-wars-alex-ross.jpg",
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.629,
+        "y": 0.47
+      },
+      "nodes": [
+        "games",
+        "avengers-doomsday",
+        "studios"
+      ]
+    },
+    {
+      "id": "rdr-the-54th-annual-saturn-awards-date-revea",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "The 54th Annual Saturn Awards Date Revealed, IGN to Livestream the Show Worldwide",
+      "dek": "The Academy of Science Fiction, Fantasy, and Horror Films have announced that the 54th Annual Saturn Awards will take place on March 7,…",
+      "body": [
+        "The Saturn Awards have celebrated excellence in genre film and television since 1973, and nominees for this upcoming show will be revealed in early January 2027. In the coming weeks, the recipients of the special Saturn Awards Honors will also be announced.",
+        "“Mark your calendars for March 7. The Saturn Awards have always belonged to the fans, and with IGN we can invite more of them than ever, everywhere in the world, to the party. From the first arrival on the red carpet to the final award of the night, they’ll be…"
+      ],
+      "date": "2026-12-23",
+      "when": "2027-03-07",
+      "tags": [
+        "reveal"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/the-54th-annual-saturn-awards-date-revealed-ign-to-livestream-the-show-worldwide",
+      "image": "https://assets-prd.ignimgs.com/2026/12/22/saturn-awards-br-1797952404235.png",
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.488,
+        "y": 0.246
+      },
+      "nodes": [
+        "games",
+        "fantasy",
+        "science",
+        "horror"
+      ]
+    },
+    {
+      "id": "rdr-marvel-s-wolverine-star-reveals-how-endi",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Marvel’s Wolverine Star Reveals How Ending Sets the Stage for Insomniac’s Rumored X-Men Game",
+      "dek": "Actor Liam Mcintyre explains why state-of-the-art mocap still hasn't cracked smooching",
+      "body": [
+        "The art of performance capture can bring the most unreal fantasy moments to (almost) real life . Kissing, apparently, is not one of them. Gollum never had to do kissing!!",
+        "Liam McIntyre, who plays Logan in Insomniac Games’ Marvel’s Wolverine , learned this the hard way while working on the game’s romantic moments. “Much the same with [real] kissing, you're like, ‘Hmm, what am I, like a 14-year-old trying to figure out if I ever get to kiss someone?’”"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/wolverine-kiss",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/wolverinekiss-1.jpg",
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.649,
+        "y": 0.246
+      },
+      "nodes": [
+        "games",
+        "x-men",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "rdr-massive-path-of-exile-2-patch-fixes-one",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Massive Path of Exile 2 Patch Fixes One of the Game's Most Annoying Bugs",
+      "dek": "Update: Path of Exile 2 1.0.1's patch notes are now live, and I've went ahead and included them at the bottom of this article.",
+      "body": [
+        "Update: Path of Exile 2 1.0.1's patch notes are now live, and I've went ahead and included them at the bottom of this article. Original story continues below.",
+        "Path of Exile 2 is still riding an incredibly successful launch, but now that we're about two weeks into the new league, a new update is on the way. However, it seems the patch notes were accidentally published early.",
+        "Grinding Gear Games immediately pulled the early patch notes, but they were backed up on PoE2DB , and if this is the final version of patch…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "update"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/path-of-exile-2-patch-notes-published-early-and-immediately-pulled-but-it-seems-like-they-fix-one-of-the-games-most-annoying-bugs",
+      "image": "https://assets-prd.ignimgs.com/2026/12/11/path-of-exile-2-review-blogroll-1797023942382.jpg",
+      "added": "2026-12-23",
+      "nodes": [
+        "games",
+        "path-of-exile-2",
+        "patch-notes"
+      ]
+    },
     {
       "id": "rdr-inside-echoes-of-spencer-with-resident-e",
       "franchise": "radar",
@@ -110,7 +228,6 @@
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/salt-and-sacrilege-combat.jpg",
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/chums-clown-fish.jpeg"
       ],
-      "away": "2026-12-23T18:02:08.170Z",
       "nodes": [
         "games",
         "game-awards",
@@ -644,6 +761,338 @@
       ]
     },
     {
+      "id": "rdr-afterzero-the-last-drive-old-grizzly-gam",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "AfterZero: The Last Drive ‘Old Grizzly’ gameplay trailer, screenshots",
+      "dek": "3DClouds [26 articles]\" href=\"https://www.gematsu.com/companies/3dclouds\">3DClouds has released a new gameplay trailer and screenshots…",
+      "body": [
+        "The trailer introduces “Old Grizzly,” The versatile 4×4 off-road vehicle full of gadgets that players will need to master and upgrade to successfully navigate the frozen wilderness.",
+        "AfterZero: The Last Drive is a story-driven single-player experience which takes place in a post-industrial wasteland that has been suddenly plunged into a seemingly endless winter. Players are tasked with venturing out into this hostile world with only their upgradable off-road vehicle to help them as they scavenge for resources,…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer",
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/afterzero-the-last-drive-old-grizzly-gameplay-trailer-screenshots",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/AfterZero-The-Last-Drive_2026_12-23-26_005.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "photos": [
+        "https://www.gematsu.com/wp-content/uploads/2026/12/AfterZero-The-Last-Drive_2026_12-23-26_005.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/AfterZero-The-Last-Drive_2026_12-23-26_001.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/AfterZero-The-Last-Drive_2026_12-23-26_002.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/AfterZero-The-Last-Drive_2026_12-23-26_003.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/AfterZero-The-Last-Drive_2026_12-23-26_004.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/AfterZero-The-Last-Drive_2026_12-23-26_006.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/AfterZero-The-Last-Drive_2026_12-23-26_007.jpg"
+      ],
+      "nodes": [
+        "games",
+        "trailer",
+        "single-player"
+      ]
+    },
+    {
+      "id": "rdr-dev-watches-as-streamer-xqc-plays-their",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Dev watches as streamer xQc plays their Steam demo live and immediately makes an AI clone of it",
+      "dek": "The use of generative AI in video games is taking a yet darker turn due to indie devs having their releases replicated wholesale by…",
+      "body": [
+        "The use of generative AI in video games is taking a yet darker turn due to indie devs having their releases replicated wholesale by other people right after they come out. The latest notable occurrence of this comes from streamer Félix \"xQc\" Lengyel, who copied another developer's project live on streaming.",
+        "On a livestream on Kick yesterday , December 21, 2026, Lengyel took a look at the demo for upcoming aircraft sim, Basement to the Sky. The game involves building a small bottlerocket in your back garden using…"
+      ],
+      "date": "2026-12-22",
+      "when": "2026-12-21",
+      "tags": [
+        "video",
+        "demo"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/what-if-i-stole-this-guys-game-i-would-feel-terrible-dev-watches-as-streamer-xqc-plays-their-steam-demo-live-and-immediately-makes-an-ai-clone-of-it",
+      "image": "https://cdn.mos.cms.futurecdn.net/4RAqygh9VarQeJteXPpqKG-1920-80.jpg",
+      "video": {
+        "id": "z1iC4ry722Q",
+        "kind": "video",
+        "title": "Basement To The Sky - Demo Update Trailer",
+        "by": "Orange3000k",
+        "thumb": "https://i.ytimg.com/vi/z1iC4ry722Q/hqdefault.jpg"
+      },
+      "random": true,
+      "added": "2026-12-23",
+      "nodes": [
+        "games",
+        "demo",
+        "indie"
+      ]
+    },
+    {
+      "id": "rdr-platinumgames-finally-gives-an-official",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "PlatinumGames finally gives an official update on Hideki Kamiya's Project GG, and it's not good",
+      "dek": "Project GG, about which we've heard literally nothing since PlatinumGames revealed it in February 2020 —that's right, nearly seven years…",
+      "body": [
+        "Inaba opened the roundtable by talking about how PlatinumGames has changed since he assumed the top role in 2022. One of his chief concerns was that the studio had \"become a company that couldn’t carry games past a certain scale all the way to the finish line.\"",
+        "\"Back in the old days, PlatinumGames ran on an 'anything goes if it’s fun' mindset—build it, break it, build it again,\" Inaba said. \"As development grew larger, that style stopped holding together. We’d stall out mid-development and start over again and…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "update"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/action/platinumgames-finally-gives-an-official-update-on-hideki-kamiyas-project-gg-and-its-not-good",
+      "image": "https://cdn.mos.cms.futurecdn.net/igajSXiy2ZCVAo7VLQEyMU-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "nodes": [
+        "games"
+      ]
+    },
+    {
+      "id": "rdr-haruka-beyond-the-stars-delayed-to-2027",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "HARUKA: Beyond the Stars delayed to 2027, crowdfunding campaign announced",
+      "dek": "Publisher PLAYISM [378 articles]\" href=\"https://www.gematsu.com/companies/playism\">PLAYISM and developer atelier mimina [12 articles]\"…",
+      "body": [
+        "“ HARUKA: Beyond the Stars is currently in the final stages of development,” atelier mimina said in a Steam post . “Now that the finish line is in sight, we have decided to take on additional development to polish the game even further. To deliver an even more enjoyable and unforgettable HARUKA: Beyond the Stars experience to everyone, we will be moving the release window to 2027. We are just one step away from completion. We will continue pouring our hearts into the game right up to the very end so that we can…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "release",
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/haruka-beyond-the-stars-delayed-to-2027-crowdfunding-campaign-announced",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Haruka-Delay_12-23-26.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.611,
+        "y": 0.323
+      },
+      "nodes": [
+        "games"
+      ]
+    },
+    {
+      "id": "rdr-silksong-s-new-dlc-steelslayer-is-coming",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Silksong's new DLC Steelslayer is coming in 2027, bringing an enemy we've been waiting 9 years for",
+      "dek": "We aren't even two weeks removed from Sea of Sorrow, and the next Hollow Knight: Silksong DLC is on the calendar.",
+      "body": [
+        "We aren't even two weeks removed from Sea of Sorrow, and the next Hollow Knight: Silksong DLC is on the calendar. After a little bit of speculation among the community, Team Cherry's confirmed the next expansion is based on a certain assassin, and we'll be playing it next year.",
+        "Per a neat little teaser, the new Hollow Knight: Silksong DLC is called Steelslayer, and it will involve the one and only Steel Assassin Sharpe. A mercenary with a penchant for theatrics, Sharpe is bringing some companions too, just to make…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "release",
+        "update"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/action/hollow-knight-silksongs-second-dlc-steelslayer-is-coming-next-year-and-it-includes-an-enemy-fans-have-been-waiting-9-years-for",
+      "image": "https://cdn.mos.cms.futurecdn.net/BgGYpgTpKTAvTFvaMGumCL-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/BgGYpgTpKTAvTFvaMGumCL-1920-80.jpg",
+        "https://img.youtube.com/vi/CEJm5_Rj8VY/maxresdefault.jpg"
+      ],
+      "nodes": [
+        "games",
+        "hollow-knight-silksong",
+        "team-cherry"
+      ]
+    },
+    {
+      "id": "rdr-team-cherry-delivers-for-the-holidays-a",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Team Cherry delivers for the holidays: A new Silksong expansion is coming next year",
+      "dek": "Less than two weeks after the release of the first Hollow Knight: Silksong expansion Sea of Sorrow , Team Cherry has announced that the…",
+      "body": [
+        "\"The sleeping blades have woken, and they’re bringing with them all the exciting stuff you’d expect—new lethal boss fights, new tools to expand your arsenal, awesome new music from Chris, and more!\" Team Cherry revealed on its website . \"Leading the deadly unit is a very important character in the Hollow Knight universe: Steel Assassin Sharpe—a Kickstarter backer character originally conceived by Jaspal Boodram. Sharpe’s squad, and the whole Steelslayer adventure, will be descending on Pharloom in 2027, free for…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "update"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/action/team-cherry-delivers-for-the-holidays-a-new-silksong-expansion-is-coming-next-year",
+      "image": "https://cdn.mos.cms.futurecdn.net/XhzM96SBnwvZNqobaFNQVY-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/XhzM96SBnwvZNqobaFNQVY-1920-80.jpg",
+        "https://img.youtube.com/vi/CEJm5_Rj8VY/maxresdefault.jpg",
+        "https://img.youtube.com/vi/QHjX-ikqgNQ/maxresdefault.jpg"
+      ],
+      "nodes": [
+        "games",
+        "team-cherry",
+        "hollow-knight-silksong",
+        "adventure"
+      ]
+    },
+    {
+      "id": "rdr-inazuma-eleven-re-delayed-to-unannounced",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Inazuma Eleven RE delayed to unannounced date",
+      "dek": "LEVEL-5 [853 articles]\" href=\"https://www.gematsu.com/companies/level-5\">LEVEL-5 has delayed character collection and football…",
+      "body": [
+        "We have decided to postpone the release of Inazuma Eleven RE , which was originally scheduled for 2026.",
+        "We are currently reviewing various aspects of the game, including potential changes to its design and features, to deliver a more satisfying experience for our players. As a result, a new release timeframe has yet to be determined. We will share an update once it has been confirmed.",
+        "We sincerely apologize for any concern and inconvenience this may cause to everyone who has been looking forward to the game’s…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/inazuma-eleven-re-delayed-to-unannounced-date",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Inazuma-Eleven-RE-Delay_12-23-26.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "nodes": [
+        "games"
+      ]
+    },
+    {
+      "id": "rdr-console-archives-raiden-dx-launches-dece",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Console Archives Raiden DX launches December 24",
+      "dek": "Console Archives Raiden DX\" href=\"https://www.gematsu.com/games/console-archives-raiden-dx\">Console Archives Raiden DX will launch for…",
+      "body": [
+        "Raiden DX was a shooting game released by Seibu Kaihatsu in 1997 for a 32-bit home console.",
+        "You can freely select from three courses with different stage configurations and game content: “Training,” “Novice,” and “Expert.”",
+        "Furthermore, each course is equipped with a skill rating function!",
+        "With numerous mysteries and bonus features scattered throughout the course, you can enjoy it for a long time even after clearing all levels."
+      ],
+      "date": "2026-12-23",
+      "when": "2026-12-24",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/console-archives-raiden-dx-launches-december-24",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Console-Archives-Raiden-DX_12-23-26.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "nodes": [
+        "games",
+        "console"
+      ]
+    },
+    {
+      "id": "rdr-arcade-archives-gaiapolis-launches-decem",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Arcade Archives Gaiapolis launches December 24",
+      "dek": "Arcade Archives 2 Gaiapolis will launch for PS5 [13,759 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation…",
+      "body": [
+        "Arcade Archives 2 Gaiapolis will launch for PS5 [13,759 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 , Xbox Series [10,481 articles]\" href=\"https://www.gematsu.com/platforms/xbox/xbox-series\">Xbox Series , and Switch 2 [2,357 articles]\" href=\"https://www.gematsu.com/platforms/nintendo/switch-2\">Switch 2 , and Arcade Archives Gaiapolis for PS4 [29,220 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps4\">PlayStation 4 and Switch [19,489 articles]\"…"
+      ],
+      "date": "2026-12-23",
+      "when": "2026-12-24",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/arcade-archives-gaiapolis-launches-december-24",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Arcade-Archives-Gaiapolis_12-23-6.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "nodes": [
+        "games",
+        "xbox-series",
+        "switch-2",
+        "switch"
+      ]
+    },
+    {
+      "id": "rdr-aria-blue-i-natsuoto-delayed-to-february",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "ARIA BLUE I. Natsuoto delayed to February 25, 2027 in Japan",
+      "dek": "Entergram [222 articles]\" href=\"https://www.gematsu.com/companies/entergram\">Entergram and RICOL [1 article]\"…",
+      "body": [
+        "Entergram [222 articles]\" href=\"https://www.gematsu.com/companies/entergram\">Entergram and RICOL [1 article]\" href=\"https://www.gematsu.com/companies/ricol\">RICOL delayed coming-of-age fantasy visual novel ARIA BLUE I. Natsuoto [1 article]\" href=\"https://www.gematsu.com/games/aria-blue-i-natsuoto\">ARIA BLUE I. Natsuoto from its preivously planned January 28, 2027 release date to February 25 in Japan, due to “production circumstances.” It will be available for PS5 [13,765 articles]\"…"
+      ],
+      "date": "2026-12-23",
+      "when": "2027-02-25",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/aria-blue-i-natsuoto-delayed-to-february-25-2027-in-japan",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/ARIA-BLUE-Delay_12-23-26.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "nodes": [
+        "games",
+        "japan",
+        "release-date",
+        "fantasy"
+      ]
+    },
+    {
+      "id": "rdr-serial-world-delayed-to-2027",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Serial World delayed to 2027",
+      "dek": "Publisher Kakehashi Games [13 articles]\" href=\"https://www.gematsu.com/companies/combined-effect/kakehashi-games\">Kakehashi Games and…",
+      "body": [
+        "Publisher Kakehashi Games [13 articles]\" href=\"https://www.gematsu.com/companies/combined-effect/kakehashi-games\">Kakehashi Games and developer Serial Project [3 articles]\" href=\"https://www.gematsu.com/companies/serial-project\">Serial Project have delayed roguelike dungeon crawler RPG Serial World [3 articles]\" href=\"https://www.gematsu.com/games/serial-world\">Serial World from its previously planned 2026 release window to 2027. It will be available for PC [28,366 articles]\"…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/serial-world-delayed-to-2027",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Serial-World_2026_12-23-26_002.jpg",
+      "random": true,
+      "added": "2026-12-23",
+      "photos": [
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Serial-World_2026_12-23-26_002.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Serial-World_2026_12-23-26_001.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Serial-World_2026_12-23-26_003.jpg"
+      ],
+      "nodes": [
+        "games",
+        "roguelike"
+      ]
+    },
+    {
       "id": "rdr-first-trailer-for-obsession-director-cur",
       "franchise": "radar",
       "kind": "game",
@@ -663,6 +1112,13 @@
       "source": "GamesRadar+",
       "url": "https://gamesradar.com/entertainment/horror-movies/anything-but-ghosts-trailer",
       "image": "https://cdn.mos.cms.futurecdn.net/TqMh5JbRp68afGVyoHUTUh-1920-80.jpg",
+      "video": {
+        "id": "d5Vr5VhYBZA",
+        "kind": "video",
+        "title": "Anything But Ghosts - Official Trailer (2027) Curry Barker, Aaron Paul, Bryce Dallas Howard",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/d5Vr5VhYBZA/maxresdefault.jpg"
+      },
       "random": true,
       "added": "2026-12-23",
       "photos": [
@@ -740,7 +1196,6 @@
         "x": 0.559,
         "y": 0.398
       },
-      "away": "2026-12-23T18:02:08.170Z",
       "nodes": [
         "games",
         "trailer",
@@ -890,6 +1345,13 @@
       "source": "GamesRadar+",
       "url": "https://gamesradar.com/games/from-slay-the-spire-2-to-fields-of-mistria-1-0-2026-has-been-a-victory-lap-for-steam-early-access",
       "image": "https://cdn.mos.cms.futurecdn.net/QGCW3PX73FNFqEiqZkXNUT-1920-80.jpg",
+      "video": {
+        "id": "-jj6Z5O70s8",
+        "kind": "video",
+        "title": "BLIGHTEN - Official Early Access Release Date Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/-jj6Z5O70s8/maxresdefault.jpg"
+      },
       "random": true,
       "added": "2026-12-22",
       "photos": [
@@ -1336,6 +1798,221 @@
       ]
     },
     {
+      "id": "trl-fortnite-x-murder-drones",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Fortnite x Murder Drones – Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "body": [
+        "Watch the Fortnite x Murder Drones trailer for this upcoming collaboration between the Battle Royale game and the animated series. Murder Drones comes to Fortnite tonight, December 23, 2026.",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=UCHx3fufL1U",
+      "image": "https://i.ytimg.com/vi/UCHx3fufL1U/maxresdefault.jpg",
+      "video": {
+        "id": "UCHx3fufL1U",
+        "kind": "video",
+        "title": "Fortnite x Murder Drones - Official Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/UCHx3fufL1U/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-gate-guard-simulator-release-date",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Gate Guard Simulator – Release Date Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "body": [
+        "Gate Guard Simulator gets a new trailer showcasing gameplay and a release date. Watch the latest trailer for Gate Guard Simulator, an upcoming job simulator game. Step into Ramberg and take on this new role when Gate Guard Simulator launches on PC (Steam) on January 26, 2027.",
+        "In Gate Guard Simulator, you are the last bastion of justice and the law, the stalwart defense against ne’er do wells and villains entering your castle. They take many forms and it is your task to root out these malcontents before they can enter your stronghold.",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer",
+        "release date"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=oGCaH4Hn4tc",
+      "image": "https://i.ytimg.com/vi/oGCaH4Hn4tc/maxresdefault.jpg",
+      "video": {
+        "id": "oGCaH4Hn4tc",
+        "kind": "video",
+        "title": "Gate Guard Simulator - Official Release Date Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/oGCaH4Hn4tc/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.756,
+        "y": 0.284
+      }
+    },
+    {
+      "id": "trl-monster-hunter-outlanders-yumia-adventurer-s",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Monster Hunter Outlanders – Yumia Adventurer Skill Overview Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "body": [
+        "Take a look at Yumia's skills in this new trailer for Monster Hunter Outlanders, an action RPG. Yumia is a Dragon Specialization Adventurer who wields the heavy Charge Blade with surprising agility. Yumia uses different amounts of Phial Energy depending on her current form to unleash attacks.",
+        "Monster Hunter Outlanders is available now on the App Store and Google Play.",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=SvIHldkYEhw",
+      "image": "https://i.ytimg.com/vi/SvIHldkYEhw/maxresdefault.jpg",
+      "video": {
+        "id": "SvIHldkYEhw",
+        "kind": "video",
+        "title": "Monster Hunter Outlanders - Official Yumia Adventurer Skill Overview Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/SvIHldkYEhw/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.748,
+        "y": 0.161
+      }
+    },
+    {
+      "id": "trl-sekiro-no-defeat",
+      "franchise": "tv",
+      "kind": "tv",
+      "status": "upcoming",
+      "importance": 1,
+      "title": "Sekiro: No Defeat – Trailer 3",
+      "dek": "Trailer from Crunchyroll's channel.",
+      "body": [
+        "ABOUT SEKIRO: NO DEFEAT: The time is Sengoku.",
+        "Japan is fractured into many independent nations entangled in ceaseless war. At the center lies Ashina, a land of sacred earth and ancient mystery. Two decades after Sword Saint Isshin Ashina reclaimed the region in a brutal coup, a new threat emerges from within: The Interior Ministry. Desperate to protect his homeland, Isshin’s grandson Genichiro turns to forbidden powers.",
+        "That is Crunchyroll's own description of the video."
+      ],
+      "date": "2026-12-23",
+      "when": "2027-01-06",
+      "tags": [
+        "trailer",
+        "series"
+      ],
+      "source": "Crunchyroll",
+      "url": "https://www.youtube.com/watch?v=9uAqB6fFYIk",
+      "image": "https://i.ytimg.com/vi/9uAqB6fFYIk/maxresdefault.jpg",
+      "video": {
+        "id": "9uAqB6fFYIk",
+        "kind": "video",
+        "title": "Sekiro: No Defeat | Official Trailer 3 | Crunchyroll",
+        "by": "Crunchyroll",
+        "thumb": "https://i.ytimg.com/vi/9uAqB6fFYIk/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.498,
+        "y": 0.294
+      }
+    },
+    {
+      "id": "trl-winter-whiskers-accolades",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Winter Whiskers – Accolades Trailer",
+      "dek": "Trailer from GameTrailers' channel; the same one is on Indie Games Hub.",
+      "body": [
+        "Get another look at Winter Whiskers in the latest trailer, and see what some critics are saying about the short, cozy snow-cleaning adventure game. In Winter Whiskers, help bring Winterlight Harbor back to life after a sudden blizzard! Vacuum up snow, turn it into steam, and power the town. Melt icy paths, help your neighbors, and prepare for the Winter Festival!",
+        "That is GameTrailers' own description of the video. The same trailer is on Indie Games Hub too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=NfiJcfoxeRo",
+      "image": "https://i.ytimg.com/vi/NfiJcfoxeRo/maxresdefault.jpg",
+      "video": {
+        "id": "NfiJcfoxeRo",
+        "kind": "video",
+        "title": "Winter Whiskers - Official Accolades Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/NfiJcfoxeRo/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-wonderpaws-closed-beta",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "WonderPaws: Closed Beta Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "body": [
+        "Get your latest look at WonderPaws, a very cozy and very adorable multiplayer life sim in which you can build your own life in Paw City, a busy borough bustling with anthropomorphic animal life. Sign up for closed beta test on the official website at www.wonderpawsgame.com",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=LXRxbB3ZGi0",
+      "image": "https://i.ytimg.com/vi/LXRxbB3ZGi0/maxresdefault.jpg",
+      "video": {
+        "id": "LXRxbB3ZGi0",
+        "kind": "video",
+        "title": "WonderPaws: Official Closed Beta Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/LXRxbB3ZGi0/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-digimon-crest-azul-teaser",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Digimon Crest Azul – Teaser Trailer (2027)",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Check out the official teaser revealed for Digimon's 30th anniversary anime, Digimon Crest Azul! We can do it, Doppelmon. The latest Digimon anime series is coming. The setting is an academy! Coming April 2027.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer",
+        "teaser"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=XYjIAW89Vqw",
+      "image": "https://i.ytimg.com/vi/XYjIAW89Vqw/maxresdefault.jpg",
+      "video": {
+        "id": "XYjIAW89Vqw",
+        "kind": "video",
+        "title": "Digimon Crest Azul - Official Teaser Trailer (2027)",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/XYjIAW89Vqw/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-fortnite-x-smiling-friends",
       "franchise": "radar",
       "kind": "game",
@@ -1396,6 +2073,34 @@
         "x": 0.708,
         "y": 0.356
       }
+    },
+    {
+      "id": "trl-maiden-blood",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Maiden Blood – Trailer (2027)",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "A Brand-new Dark Fantasy Anime Series “Maiden Blood” Set to Premiere in April 2027! Armageddon—the final war between good and evil, fought at the end of the world. Its destined outcome was overturned. “I don’t want to die.” That desperate wish, that hopeless human ego, gave power to the Evil God.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=8IfZGNkAARM",
+      "image": "https://i.ytimg.com/vi/8IfZGNkAARM/maxresdefault.jpg",
+      "video": {
+        "id": "8IfZGNkAARM",
+        "kind": "video",
+        "title": "Maiden Blood - Official Trailer (2027)",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/8IfZGNkAARM/maxresdefault.jpg"
+      },
+      "reel": true
     },
     {
       "id": "trl-naruto-card-game-reveal",
@@ -1921,6 +2626,38 @@
       }
     },
     {
+      "id": "sht-get-call-of-duty-modern-warfare-4-at-the-bes",
+      "franchise": "cod",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Get Call of Duty: Modern Warfare 4 at the best price of the year as low as $48.99 for a limited time",
+      "dek": "Short from Call of Duty's channel.",
+      "body": [
+        "Get Call of Duty: Modern Warfare 4 at the best price of the year as low as $48.99 for a limited time.",
+        "From Call of Duty's channel."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "short"
+      ],
+      "source": "Call of Duty",
+      "url": "https://www.youtube.com/shorts/veJZozUmfNU",
+      "image": "https://i.ytimg.com/vi/veJZozUmfNU/oar2.jpg",
+      "video": {
+        "id": "veJZozUmfNU",
+        "kind": "short",
+        "title": "Get Call of Duty: Modern Warfare 4 at the best price of the year as low as $48.99 for a limited time",
+        "by": "Call of Duty",
+        "thumb": "https://i.ytimg.com/vi/veJZozUmfNU/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    {
       "id": "sht-ranked-returns-marathon",
       "franchise": "radar",
       "kind": "game",
@@ -2016,6 +2753,358 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-wired-hzxgq2b7a3q",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Marine Biologist Fact Checks Deep Sea Slop",
+      "dek": "From WIRED's channel.",
+      "body": [
+        "AI slop is littering your feed and spreading misinformation, so WIRED’s here to set the record straight. Join Marine biologist David Gruber as we fact check the internet, Deep Sea edition.",
+        "That is WIRED's own description of the video."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "tech",
+        "video",
+        "explainer"
+      ],
+      "source": "WIRED",
+      "url": "https://www.youtube.com/watch?v=HzxGq2B7A3Q",
+      "image": "https://i.ytimg.com/vi/HzxGq2B7A3Q/maxresdefault.jpg",
+      "video": {
+        "id": "HzxGq2B7A3Q",
+        "kind": "video",
+        "title": "Marine Biologist Fact Checks Deep Sea Slop",
+        "by": "WIRED",
+        "thumb": "https://i.ytimg.com/vi/HzxGq2B7A3Q/maxresdefault.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.735,
+        "y": 0.313
+      },
+      "nodes": [
+        "tech",
+        "misinformation",
+        "david-gruber",
+        "wired"
+      ]
+    },
+    {
+      "id": "mag-popmech-the-7-best-external-hard-drives-for-ps5-to-make",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The 7 Best External Hard Drives for PS5 to Make Room for Your Backlog",
+      "dek": "Big games like Grand Theft Auto VI can eat up PS5 storage fast, but these drives help make room for more of your library.",
+      "body": [
+        "Big games like Grand Theft Auto VI can eat up PS5 storage fast, but these drives help make room for more of your library.",
+        "Gear-obsessed editors choose every product we review. We may earn commission if you buy from a link. Why Trust Us?",
+        "The PlayStation 5 is still one of the best game consoles you can buy, but its storage fills up quickly. Big modern games often take 100 GB or more each, and after the system software takes its share, you’re not left with much for titles like Grand Theft Auto VI . The newer Slim and Pro models have more room, but a few major releases and a backlog of downloads can fill them faster than you think.",
+        "An external drive is the easiest fix. You plug it into a USB port on your PS5 and it’s ready to use. The catch, though, is that the console can’t play PS5 games directly from an external drive. You can store them there and move them back to the internal drive when you want to play, which is much faster than downloading them again. You can, however, play PS4 games straight from an external drive, which makes it a good place to keep your back catalog. If you want to play PS5 games from your extra storage, you’ll need an internal M.2 solid-state drive (SSD) that fits the console’s expansion slot, like the ones in our guide to the best SSDs for PS5 .",
+        "For most players, we recommend a portable SSD. Though SSDs cost more per terabyte than traditional hard disk drives (HDDs), they move games faster and can reduce load times for PS4 titles played from the drive. HDDs still make sense if you mainly want lots of cheap storage for games you aren’t playing right now. And if you’re upgrading your whole setup, our guide to the best TVs can help you get the most out of your console.",
+        "Below are our top external hard drive picks, from fast SSDs to high-capacity options.",
+        "Every drive on this list meets Sony’s requirements for PS5 extended storage: a USB connection of SuperSpeed 5 Gbps or faster and between 250 GB and 8 TB of space.",
+        "From there, we compared specs, focusing on read speed, capacity, and connection type, since those decide how quickly you can move games back and forth and how well PS4 titles run from the drive. We also weighed size, build quality, and price per terabyte. To round out our research, we looked at reviews from expert sources like Wirecutter and CNET , along with owner feedback at retailers like Amazon, Best Buy, and Walmart, to catch long-term issues like overheating or failed connections.",
+        "We included both SSDs and HDDs. SSDs are the better choice if you plan to play PS4 games from the drive, while HDDs make sense if you just want the most space for the money."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "tech",
+        "magazine",
+        "games"
+      ],
+      "source": "Popular Mechanics",
+      "url": "https://popularmechanics.com/technology/g39430046/best-external-hard-drives-ps5",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/8b1be662-c44d-4cb5-8a12-ed063bbb4597.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/8b1be662-c44d-4cb5-8a12-ed063bbb4597.jpg",
+        "https://hips.hearstapps.com/hmg-prod/images/6c1a7a29-d235-41c2-abf9-ba8f23c56cd3.jpg?resize=1600:*"
+      ],
+      "buy": {
+        "https://hips.hearstapps.com/hmg-prod/images/8b1be662-c44d-4cb5-8a12-ed063bbb4597.jpg": "https://www.amazon.com/dp/B0H6K928WL"
+      },
+      "nodes": [
+        "tech",
+        "console",
+        "review"
+      ]
+    },
+    {
+      "id": "mag-bazaar-fmhyw39mybw",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Kim Kardashian’s First Big Purchase Was a Diamond Cross",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "A full-circle moment: In the latest episode of , speaks about her first luxury purchase—which ended up being a defining piece in her collection. Click the link in our bio for the full episode.",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/fmHyw39Mybw",
+      "image": "https://i.ytimg.com/vi/fmHyw39Mybw/oar2.jpg",
+      "video": {
+        "id": "fmHyw39Mybw",
+        "kind": "short",
+        "title": "Kim Kardashian’s First Big Purchase Was a Diamond Cross",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/fmHyw39Mybw/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.446,
+        "y": 0.432
+      },
+      "nodes": [
+        "style",
+        "kim-kardashian",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-ft-atenjmayfts",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "What exactly is happening in the UN? – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "The United Nations is to appoint an interim secretary-general for the first time in more than six decades after Security Council powers failed to agree on a successor to incumbent António Guterres, who steps down at the end of the year.⁠",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/AtENjMAyFTs",
+      "image": "https://i.ytimg.com/vi/AtENjMAyFTs/oar2.jpg",
+      "video": {
+        "id": "AtENjMAyFTs",
+        "kind": "short",
+        "title": "What exactly is happening in the UN? | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/AtENjMAyFTs/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.481,
+        "y": 0.232
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-pagesix-ekbxgyyd9e8",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Emmy Rossum remembering the late Clint Eastwood and working with him on \"Mystic River\"",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "\"Furious\" star Emmy Rossum is remembering the late Clint Eastwood and working with him on \"Mystic River\" during her appearance on \"Good Morning America.\" 🥹❤️",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/ekBxGYYD9e8",
+      "image": "https://i.ytimg.com/vi/ekBxGYYD9e8/oar2.jpg",
+      "video": {
+        "id": "ekBxGYYD9e8",
+        "kind": "short",
+        "title": "Emmy Rossum remembering the late Clint Eastwood and working with him on \"Mystic River\" 🥹❤️ #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/ekBxGYYD9e8/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.539,
+        "y": 0.371
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-verge-b-pymx1fvwo",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "How we made the food-themed holiday gift guide",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "Take a look back at the making of one of our holiday gift guides from years past. And check out the link in bio for this year’s gift guide if you’re still looking for some last minute gifts",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-21",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/B-pymX1Fvwo",
+      "image": "https://i.ytimg.com/vi/B-pymX1Fvwo/oar2.jpg",
+      "video": {
+        "id": "B-pymX1Fvwo",
+        "kind": "short",
+        "title": "How we made the food-themed holiday gift guide",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/B-pymX1Fvwo/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "tech",
+        "gift-guide",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-a16z-jgvexp-jady",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Dylan Field's advice on how to choose what to build",
+      "dek": "Short from a16z's channel.",
+      "body": [
+        "Dylan Field, co-founder and CEO of Figma, on why founders should pick a problem they can see themselves working on for 10 or 20 years.",
+        "He left Brown University to start Figma with co-founder Evan Wallace. The design tool launched to the public in 2016.",
+        "From a16z's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "a16z",
+      "url": "https://www.youtube.com/shorts/JGVexP-jaDY",
+      "image": "https://i.ytimg.com/vi/JGVexP-jaDY/oar2.jpg",
+      "video": {
+        "id": "JGVexP-jaDY",
+        "kind": "short",
+        "title": "Dylan Field's advice on how to choose what to build",
+        "by": "a16z",
+        "thumb": "https://i.ytimg.com/vi/JGVexP-jaDY/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.531,
+        "y": 0.302
+      },
+      "nodes": [
+        "tech",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-vanityfair-gmuflj2ceqo",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "\"She slowly loses her youth, her humanity.\"",
+      "dek": "Short from Vanity Fair's channel.",
+      "body": [
+        "Denis Villeneuve breaks down the subtle production design and camera details used to show a character unraveling from the inside out.",
+        "ABOUT VANITY FAIR: Arts and entertainment, business and media, politics, and world affairs—Vanity Fair’s features and exclusive videos capture the people, places, and ideas that define modern culture.",
+        "From Vanity Fair's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Vanity Fair",
+      "url": "https://www.youtube.com/shorts/GmufLj2ceQo",
+      "image": "https://i.ytimg.com/vi/GmufLj2ceQo/oar2.jpg",
+      "video": {
+        "id": "GmufLj2ceQo",
+        "kind": "short",
+        "title": "\"She slowly loses her youth, her humanity.\"",
+        "by": "Vanity Fair",
+        "thumb": "https://i.ytimg.com/vi/GmufLj2ceQo/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.508,
+        "y": 0.14
+      },
+      "nodes": [
+        "culture",
+        "politics",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-hbr-feu4u41sj7w",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "When \"Convenience\" Diminishes the Customer Experience",
+      "dek": "Short from Harvard Business Review's channel.",
+      "body": [
+        "Can making a product too convenient actually reduce its appeal?",
+        "Businesses often look for ways to make the customer experience more effortless. But when customers contribute to the creation of a product, they can develop a stronger sense of attachment to it.",
+        "From Harvard Business Review's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Harvard Business Review",
+      "url": "https://www.youtube.com/shorts/fEu4u41sJ7w",
+      "image": "https://i.ytimg.com/vi/fEu4u41sJ7w/oar2.jpg",
+      "video": {
+        "id": "fEu4u41sJ7w",
+        "kind": "short",
+        "title": "When \"Convenience\" Diminishes the Customer Experience",
+        "by": "Harvard Business Review",
+        "thumb": "https://i.ytimg.com/vi/fEu4u41sJ7w/oar2.jpg"
+      },
+      "added": "2026-12-23",
+      "focus": {
+        "x": 0.527,
+        "y": 0.319
+      },
+      "nodes": [
+        "business",
+        "review",
+        "short"
+      ]
     },
     {
       "id": "mag-pagesix-uabdrqaz1um",
@@ -4527,6 +5616,233 @@
       ]
     },
     {
+      "id": "ps-marieclaire-my-2027-fashion-in-and-out-list",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "My 2027 Fashion In-and-Out List",
+      "dek": "I'm slightly embarrassed to admit that my closet is packed to the brim.",
+      "body": [
+        "I'm slightly embarrassed to admit that my closet is packed to the brim. I know, I know—it sounds like a good problem to have. But as someone who gravitates toward a minimalist wardrobe , I find an abundance of options more overwhelming than inspiring. With 2027 on the horizon, I'm giving my closet a much-needed edit, taking stock of the fashion trends worth carrying into the new year and those I'm ready to leave behind.",
+        "My approach is simple: If I haven't worn something in the past year and can't envision styling it in the months ahead, it goes into the donation pile. That includes pieces that no longer align with my personal style , as well as trends I've simply fallen out of love with. What earns a permanent place in my wardrobe, however, is a combination of personal preference, versatility, and staying power. Many of the pieces I'm holding onto have already resurfaced in designers' latest Resort and Spring 2027 collections , reaffirming their relevance for the season ahead.",
+        "Of course, a successful closet cleanout isn't about blindly following a list of what's in and what's out. It's about identifying which pieces still resonate with your personal aesthetic and make getting dressed easier. Ahead, I'm sharing the fashion trends I'm retiring in 2027 and the ones I'm keeping in rotation. Consider it a starting point for your own new-year wardrobe reset."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/fashion-trends-keeping-retiring-2027",
+      "image": "https://cdn.mos.cms.futurecdn.net/zysMh5kJnbzS3FZtG6CKQi-1600-80.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/zysMh5kJnbzS3FZtG6CKQi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/2TGUGp3kFB9nhhYcBPc8QZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/AzGZVzuY625y38GYaL7KEW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/YrvEKb5fYEGX5X5LkYzvRo-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/vqtFKncD6YMiWUfJm6CzW4-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/P3h2rWXaFeKZQGRoqrsU6W-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/4dnu4z6rKtbUZtYgcuAQQK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qNBhb2gz9ne5DEEPvwrpDU-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/gw6RhwkPgjLPV9EF3WGeaD-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/RD7DopDYd8qLzxwAGqBCra-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/EYzSAcwdPYSi2fBn5hpQDW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/5aJudhsKPqcJhLexHZR6mM-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/JRLCtZgnQb6UgayfkADTp7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/wnSDMEjkBUQ7vSVV7ZAy3J-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qkCVDvoo83gQuPm3z6Kqzg-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/GDMupBG7TDjj2Gn4q5ggM6-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/9D2Hpc3k2QQTVNRczzk3S5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/4gwJo35qMs4rYPaVNgfLnm-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/fHzCrnqP5BehJAmrmVV3Ue-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ctnfSaSC6M2rvZrotds5hG-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/tjWBYMsynZg6pKo8HkpsbT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ehisKwadp87XLx5n3we7x6-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ekmSiVUmvSN3g5HLH6yR8P-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/CRQ8KA3pCepbNp4Tjwo2Tc-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.512,
+        "y": 0.086
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "trend"
+      ]
+    },
+    {
+      "id": "ps-elle-the-13-fashion-moments-that-defined-2026",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "The 13 Fashion Moments That Defined 2026",
+      "dek": "From Zendaya’s McQueen dress to Taylor Swift’s mystery Dior gown, these looks ruled the year.",
+      "body": [
+        "From Zendaya’s McQueen dress to Taylor Swift’s mystery Dior gown, these looks ruled the year.",
+        "The year in fashion had everything: archival fever, runway drama, and a naked shoe or two. There was no single place to look for what was new and next. On the runways, Demna debuted at Gucci, Prada made a case for the skirt, and Anthony Vaccarello closed out 13 years at Saint Laurent. Off the runway, Zendaya’s many, many press tours (five!) kept the red carpet buzzing, while Wuthering Heights brought a dose of gothic romance to Valentine’s Day. Pop culture had its fashion moments, too, from Ryan Murphy’s Love Story to Bad Bunny’s history-making Super Bowl halftime show. Here are the moments that made 2026 a year in fashion to remember.",
+        "With five press tours in 2026— The Drama , Euphoria , The Odyssey , Spider-Man: Brand New Day , and Dune: Part Three —Zendaya’s red-carpet run brought everything from ultra-rare John Galliano and Giorgio Armani to custom and fresh-off-the-runway pieces. But nothing sparked quite the same frenzy and pure delight as the rare scaled dress from Alexander McQueen’s legendary “Plato’s Atlantis” show."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/a74722648/best-fashion-moments-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/4a200916-c335-452b-8b76-9267a285ba03.jpg?resize=1600:*",
+      "added": "2026-12-23",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/4a200916-c335-452b-8b76-9267a285ba03.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f4845819-d6db-4734-9f50-7d75098d0f93.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/5832f41a-9059-4557-b925-38a2c2417724.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f8147488-b2b2-401c-ad27-c12f86f94789.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/ba96938e-066c-4c1b-9e52-8a5fe84ee540.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/87a9d50d-0b23-438b-b0c3-422d5f708299.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/7d5a5c81-2ef7-4ad7-8669-5b27855a7c38.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/2ecf9e9d-7d80-418f-a52c-fc34b78c5ed9.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/2f855bdc-3937-49bb-8205-30405e6aa44d.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/1ee611fe-ceb5-47d5-9553-64b2ea406bb1.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/eca21c2d-4364-453f-b825-6e4cf137eee8.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/a8dd1754-7339-4efd-9978-26723f32c6ab.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/27ec2144-4674-4448-91d8-285452acf9d3.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/e591583f-bbf2-4328-9423-b920a8c36b52.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b58efcea-70a0-4106-8756-e0d8945df3e3.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3433219f-9611-4d49-830d-052d1dc4758b.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f98034af-095a-468b-86a8-e028b1ed75d4.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/24489704-056a-4799-bc70-bd6f4a3c26fe.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/ff330df3-e8c3-476f-aeb8-a89851c74b4a.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4545241b-e771-425a-9771-9eddf4f1c81f.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/92370200-313b-4389-b40a-bbef6db673cf.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/82a7f4fb-a17c-47e6-89e2-82224652cbb5.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/0f585a08-b0e4-4845-9b1e-cfebfbc6f4a1.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/14b15ebe-ea67-4b02-a308-a69075a89b61.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.499,
+        "y": 0.127
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "taylor-swift",
+        "mystery",
+        "romance",
+        "zendaya",
+        "prada",
+        "dior"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-harriet-sperling-is-embarking-on-a-royal-family",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Harriet Sperling Is Embarking on a Royal Family First",
+      "dek": "Back in June, Harriet Sperling married into the Royal Family when she wed Princess Anne's son , Peter Phillips .",
+      "body": [
+        "Back in June, Harriet Sperling married into the Royal Family when she wed Princess Anne's son , Peter Phillips . The NHS nurse has since started embracing life as a new member of the Royal Family, which will reportedly involve joining the clan at Sandringham for Christmas .",
+        "Despite being engaged to Phillips in 2025, Sperling reportedly didn't spend Christmas Day at King Charles's family celebration on the Sandringham estate . As a result, if she does attend the 2026 celebration, it will be a Royal Family first for the new bride.",
+        "According to Hello! magazine, Sperling is \"widely expected\" to attend the Royal Family's festive events at Sandringham this year. If she does, there's one particular thing she will have to contend with, which previously left Princess Kate feeling rather \"worried.\""
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/royal-bride-harriet-sperling-princess-kate-christmas",
+      "image": "https://cdn.mos.cms.futurecdn.net/xgXVkbdacEtFNwPi7BgreW-1600-80.jpg",
+      "added": "2026-12-23",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/xgXVkbdacEtFNwPi7BgreW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/nvAbhGeRwHkECRNeNPj4if-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/LLfxpctDiTWZRMVboq5KgJ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/eR3KrSWxdCSx9SQsLjBkrD-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/UnGkbcJYfaQLi9wEPdcEsk-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/EKCGD47FpZwDLqDFnZXXTj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/KuEaLGEQtLdfY3pdSfGoD5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ZN6m4gsBt6pCbaDLHarTR7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/49BynuHALW3mHbDPq2G7K8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/a85w2D5CejkG2XmtWW2sF9-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/D7eiKYWTfVGij8rqoUWoxD-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/xMJwFZfBFauJaQ4vpYCBVG-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/jVtFhRLv7MnHLzS6oT4XV6-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.478,
+        "y": 0.203
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "royal-family"
+      ]
+    },
+    {
+      "id": "ps-elle-3-apre-s-ski-trends-to-try-now",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "3 Après-Ski Trends to Try Now",
+      "dek": "If you need proof that post-slope style can be worn anywhere, start here.",
+      "body": [
+        "If you need proof that post-slope style can be worn anywhere, start here.",
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "When it comes to winter style, no one does it quite like the après-ski set. They are simply built differently, able to endure bone-chilling temperatures in style while also experimenting with various challenging silhouettes (puffers, fleece-lined fantasies, and big pants included). Celebs like Tessa Thompson, Bella Hadid, and Jennifer Lopez manage to look stylish from St. Moritz to Aspen in attire that is built for the luxurious side of winter ski-life: shopping, happy hours, spa days, and cozy nights by the fireplace."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74733727/apres-ski-outfit-trends-2027",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/1b319601-e948-465e-ab73-3b300f58d946.jpeg?resize=1600:*",
+      "added": "2026-12-23",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/1b319601-e948-465e-ab73-3b300f58d946.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/8655dabc-8086-4d71-a92f-9c703546c8eb.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/b2f58de4-df9c-4974-b807-458e78e2cbf8/bd5818ec-9435-4d57-8f96-5bee52d3812b.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/8991cf77-5d68-485c-8209-5cf8d6c0e058/5b8c08ec-71da-4e3f-92b6-bb02ec8a0bb3.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/78ecb554-bb29-4adb-98ee-872a487ecbfa/2eeadd7a-9fec-4320-bdf1-77dab57d567d.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/bcf18b89-4dd3-4c25-9846-b32f289da285/78bd51df-001d-4355-9870-b8162880bd4b.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/ef45d458-48cd-4104-9a3c-e9a8fe901674/c7d56f4f-df7e-4242-a72e-d40e479ce152.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/c5df25f9-5b4d-4363-ac0a-318190ab0199/709caadd-dbae-46f3-b2e8-dbcdb81507c5.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/5b56a959-c674-4937-9432-9e228f923e53.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/5fe27a53-5112-4994-986b-8cdffce0fa2e/6500c45a-03b7-4fe6-9655-69b96def3d12.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/179134d6-3336-43f4-9c7f-0f3e85b26a5d/c08f72a6-10da-477f-b4a5-0ce22bbcc783.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/1c89ac18-0315-4fd7-b148-6635d57769f8/6d0c0f6f-72cc-49c2-9074-a34175b7e771.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/ca3a3bf9-ac9c-41e9-ab5d-627373aca1fd/e959d7d1-bd0a-41d6-a170-7c025413aa3f.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/f0fc3624-c5c3-4bed-99b0-d864c849921f/6fb3d905-5bc5-4d3f-86f5-8a9be1d38925.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/bb4a862b-1ed4-4551-89e4-3a10df3e6166/622b31ae-a475-4097-9184-030225386b8f.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/89df8abf-1ca5-4f3a-b875-df471ff30985.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/ef5c2b0d-fe6a-496a-bf4c-a0e96be58f03/9d61f837-331e-40cb-83c6-d9c928c13c42.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/71686f3b-b080-4f4d-b4b0-005c616b56e0/7d2498e5-5a1c-463c-8a81-ccc60ec9f09d.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/88837909-7a8f-4560-9d98-7d65dce1d3c2/de31aed2-2171-445c-b92b-32c56dc8c019.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/5ca3e480-61a4-433a-be39-11cdde95793f/10b620a1-9988-40df-af7a-1a092ddb99ea.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/5069c0a5-98c4-4887-95f7-c8eb5398c52a/2cff19d5-72a1-40d5-88a2-6d86c485b39b.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/d43f498c-6ddd-408a-9b8a-b4bd0803958e/44da40de-ee91-4083-9f2f-6c264db31218.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/31b329d2-5894-4a64-b5b4-266094d289b1.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f22ada2b-d8f9-4f60-a51c-c383a096e161.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.726,
+        "y": 0.104
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "trend",
+        "cozy"
+      ]
+    },
+    {
       "id": "ps-ellemx-7-formas-de-llevar-el-cuello-de-tortuga-este-inv",
       "franchise": "shoots",
       "kind": "shoot",
@@ -5329,7 +6645,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "refresh",
+  "run": "full",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f"
   ],
