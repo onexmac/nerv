@@ -6,6 +6,7 @@ import {lessons,sets,kingNo,CASTLE,eats} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
 import {blackAnswers,forced} from './forced.js';
 import {teach} from './redfish.js';
+import {moved} from './moved.js';
 import {useMind} from './engine.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
@@ -60,6 +61,14 @@ if(!saved.kinder){
  if(typeof saved.at==='number'&&saved.at<20)saved.at=to[saved.at]??0;
  saved.kinder=1;
 }
+// the sets put in order against Red Fish (Marcos, 24 Dec: "Yes reorder"; arrange.mjs): each puzzle's stars and bookmark
+// go to its new place, once, and as many puzzles as were open stay open, whichever they are now
+if(!saved.order){
+ let open=0;while(saved.best[open])open++;if(open)saved.open=open;
+ for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)now[/^\d+$/.test(i)?moved[i]??i:i]=was[i];saved[k]=now}
+ if(typeof saved.at==='number')saved.at=moved[saved.at]??saved.at;
+ saved.order=1;
+}
 // the secret chapter (Marcos, 19 Dec: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer
 // set"): out of the box until every puzzle before it has three stars; always there in the labs
 const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
@@ -69,7 +78,7 @@ const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
 // eva01's bench (Marcos, 21 Dec: "Unlock grandmaster in eva01"): every set up to the one it names (RQ_OPEN, set only by
 // the lab's build) is open and shown, to be played in any order; the app never sets it
 const openTo=(()=>{const c=window.RQ_OPEN&&chapters?.findIndex(c=>c.name===window.RQ_OPEN);return c>=0?puzzles.findLastIndex(q=>q.chapter===c):-1})();
-const locked=i=>i>L&&i>openTo&&!saved.best[sk(i-1)]&&!saved.best[sk(i)];   // and one already solved never shuts again
+const locked=i=>i>L&&i>openTo&&i-L>(saved.open||0)&&!saved.best[sk(i-1)]&&!saved.best[sk(i)];   // and one already solved never shuts again
 const lab=()=>document.documentElement.hasAttribute('data-lab');
 // the masters' sets after it open one after another (Marcos, 20 Dec: "Capablanca, Kasparov, Magnus, Bobby. In this
 // order, Bobby is last"): each secret chapter shows once every puzzle before it has three stars
