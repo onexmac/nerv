@@ -2122,7 +2122,10 @@ ccFace();
    somewhere else. That place is remembered and he always goes back to it. What comes in
    his way moves him itself: a window that rises carries the circle on its upper edge,
    read from the window on every frame, and sets it down again when it leaves. */
-var CC_D=46,ccX=0,ccY=0,ccTX=0,ccTY=0,ccVX=0,ccVY=0,ccK=[280,14],ccOn=false,ccUntil=0,ccPos=null,ccGrab=null,ccCarried=false,ccOver=false;
+/* Facebook's own spring (Rebound's default, 40 and 7 in Origami, is 230.2 and 22 here):
+   it goes past its place by 4 % and stops. */
+var CC_SPRING=[230.2,22];
+var CC_D=46,ccX=0,ccY=0,ccTX=0,ccTY=0,ccVX=0,ccVY=0,ccK=CC_SPRING,ccOn=false,ccUntil=0,ccPos=null,ccGrab=null,ccCarried=false,ccOver=false;
 try{ccPos=JSON.parse(lsGet('circuiLugar')||'null');}catch(e){}
 if(!ccPos)ccPos={left:false,y:1};
 /* Held, he grows out from under the finger and rises over it, so he can be seen in the
@@ -2188,7 +2191,7 @@ function ccPlace(jump,vx,vy){
   ccHome();
   if(jump||ccCalm()){ccX=ccTX;ccY=ccTY;ccVX=ccVY=0;ccCarry(ccWindow());ccPut();}
   else{ccVX=vx||0;ccVY=vy||0;}
-  ccK=[280,14];ccWatch();
+  ccK=CC_SPRING;ccWatch();
 }
 /* One loop for all of it; it rests when nothing can move him. */
 function ccWatch(ms){
@@ -2205,7 +2208,7 @@ function ccWatch(ms){
     if(!ccGrab&&ccCarry.jump&&w)ccTY=Math.max(6,w.top-CC_D-8);
     if(ccCalm()){ccX=ccTX;ccY=ccTY;ccG=ccGT;ccGV=0;}
     while(left>0){h=Math.min(left,.004);left-=h;
-      ccGV+=((ccGT-ccG)*380-ccGV*17)*h;ccG+=ccGV*h;
+      ccGV+=((ccGT-ccG)*CC_SPRING[0]-ccGV*CC_SPRING[1])*h;ccG+=ccGV*h;
       ccVX+=((ccTX-ccX)*ccK[0]-ccVX*ccK[1])*h;ccX+=ccVX*h;
       if(!ccCarried){ccVY+=((ccTY-ccY)*ccK[0]-ccVY*ccK[1])*h;ccY+=ccVY*h;}}
     ccCarry(w);
@@ -2250,7 +2253,7 @@ ccEl('ccCall').addEventListener('pointermove',function(e){
   }
   g.p.push([e.timeStamp,e.clientX,e.clientY]);
   while(g.p.length>2&&e.timeStamp-g.p[0][0]>90)g.p.shift();
-  ccTX=g.ox+e.clientX-g.x;ccTY=g.oy+e.clientY-g.y;ccK=[900,38];
+  ccTX=g.ox+e.clientX-g.x;ccTY=g.oy+e.clientY-g.y;ccK=[1100,52];
   ccWatch();
 });
 function ccDrop(e){
@@ -2963,7 +2966,7 @@ function ccCurled(d){
   var o=ccOff(d.fx,d.fy,d.big);
   ccG=ccGT=d.big;ccGV=0;ccX=d.cx-o.x-CC_D/2;ccY=d.cy-o.y-CC_D/2;ccPut();
   c.offsetWidth;c.style.transition='';
-  ccTX=d.fx-CC_D/2;ccTY=d.fy-CC_D/2;ccVX=d.vx;ccVY=d.vy;ccK=[900,38];
+  ccTX=d.fx-CC_D/2;ccTY=d.fy-CC_D/2;ccVX=d.vx;ccVY=d.vy;ccK=[1100,52];
   ccGrab={id:d.id,x:d.fx,y:d.fy,ox:ccTX,oy:ccTY,on:true,up:true,p:d.p};
   if(d.up){ccDrop({pointerId:d.id,timeStamp:d.up});ccLand();return;}
   try{c.setPointerCapture(d.id);}catch(x){}
