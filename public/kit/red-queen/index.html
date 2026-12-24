@@ -84,13 +84,17 @@ var stall=setInterval(function(){if(ready)clearInterval(stall);else if(performan
 // a new version is brought in as the game loads (Marcos, 23 Dec: "have the app check for new versions on loading screen and
 // bring them"): the one that is live is asked for as soon as this runs, and a newer one than this page's reloads it, still
 // on this screen. Once for each version, so a page the network keeps handing back old never goes round; no answer in 4 s,
-// or none at all, and the game opens as it is. After the screen has lifted it is the toast's to say (update.js)
+// or none at all, and the game opens as it is. After the screen has lifted it is the toast's to say (update.js), which
+// asks again when nobody answered (null, never the same as '', nothing newer). The way in is past any copy the phone
+// keeps, as in The Cubes: an address with a query, put clean again once here
+if(/[?&]fresh=/.test(location.search))history.replaceState(null,'',location.pathname);
+window.__rqFresh=function(){location.replace(location.pathname+'?fresh='+Date.now())};
 window.__rqNew=function(){var mine=R.dataset.version;if(window.RQ_CHANGELOG||!mine||!window.AbortController)return Promise.resolve('');
  var c=new AbortController(),t=setTimeout(function(){c.abort()},4000);
- return fetch('version',{cache:'no-store',signal:c.signal}).then(function(a){return a.ok?a.text():''}).then(function(s){s=s.trim();
-  if(!/^\d+\.\d+\.\d+$/.test(s))return '';var a=s.split('.'),b=mine.split('.'),i=0;while(i<2&&+a[i]===+b[i])i++;return +a[i]>+b[i]?s:''})
-  .catch(function(){return ''}).then(function(s){clearTimeout(t);return s})};
-window.__rqNew().then(function(s){if(!s||gone)return;try{if(sessionStorage.getItem('rq-new')===s)return;sessionStorage.setItem('rq-new',s)}catch(e){return}location.reload()});
+ return fetch('version?t='+Date.now(),{cache:'no-store',signal:c.signal}).then(function(a){return a.ok?a.text():''}).then(function(s){s=s.trim();
+  if(!/^\d+\.\d+\.\d+$/.test(s))return null;var a=s.split('.'),b=mine.split('.'),i=0;while(i<2&&+a[i]===+b[i])i++;return +a[i]>+b[i]?s:''})
+  .catch(function(){return null}).then(function(s){clearTimeout(t);return s})};
+window.__rqNew().then(function(s){if(!s||gone)return;try{if(sessionStorage.getItem('rq-new')===s)return;sessionStorage.setItem('rq-new',s)}catch(e){return}window.__rqFresh()});
 window.__rqLoad={
  // the screen comes back whole over the app, black first, for a new version to load behind it; again() plays it through
  // with nothing to load (eva01)
