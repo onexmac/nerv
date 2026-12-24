@@ -170,8 +170,10 @@ inline uint16_t tight(Move m) {return m.from | m.to << 6 | m.promo << 12;}
 inline Move loose(uint16_t m) {return {(u8)(m & 63), (u8)(m >> 6 & 63), (u8)(m >> 12), 0};}
 // late moves cut by depth and by how late (switch 12): the cut grows as log(depth) times log(move number), as the
 // engines that look 20 deep do. Built once
-struct Late {u8 r[64][64]; Late() {for (int d = 0; d < 64; d++) for (int i = 0; i < 64; i++) {double x = d && i ? .75 + __builtin_log(d) * __builtin_log(i) / 2.3 : 0; r[d][i] = x < 0 ? 0 : (u8)x;}}};
-inline const Late LMR;
+// (its own logarithm, worked out when compiled: the phone build has no maths library)
+constexpr double ln(double x) {int k = 0; while (x >= 2) x /= 2, k++; double y = (x - 1) / (x + 1), y2 = y * y, t = y, s = 0; for (int j = 1; j < 40; j += 2) {s += t / j; t *= y2;} return 2 * s + k * .6931471805599453;}
+struct Late {u8 r[64][64]{}; constexpr Late() {double l[64]{}; for (int i = 1; i < 64; i++) l[i] = ln(i); for (int d = 1; d < 64; d++) for (int i = 1; i < 64; i++) {double x = .75 + l[d] * l[i] / 2.3; r[d][i] = x < 0 ? 0 : (u8)x;}}};
+inline constexpr Late LMR;
 struct Fish {
   const Net* net = nullptr; const Ends* ends = nullptr; Slot* tt = nullptr; uint32_t mask = 0; u64 salt = 0;
   u64 past[512]; int np = 0;                       // the game's positions since the last capture or pawn move
