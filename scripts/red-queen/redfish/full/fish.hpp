@@ -14,14 +14,14 @@ constexpr int SQ = 36, PLY = 96, WON = 30000, SURE = 28000, LIM = 20000;
 #ifndef WIDE
 #define WIDE 128
 #endif
-constexpr int IN = 504, H = WIDE, OUT = 8, QA = 255, QB = 64, SCALE = 400;
+constexpr int SETS = 8, IN = 432 + 72 * SETS, H = WIDE, OUT = 8, QA = 255, QB = 64, SCALE = 400;
 inline int kind(int t) {return t & 7;}
 inline int side(int t) {return t >> 3;}
 inline int pop(u64 x) {return __builtin_popcountll(x);}
 inline int low(u64& x) {int s = __builtin_ctzll(x); x &= x - 1; return s;}
 struct Move {u8 from, to, promo, z; bool operator==(const Move& o) const {return from == o.from && to == o.to && promo == o.promo;} bool some() const {return from != to;}};
 struct Tables {
-  u64 hop[SQ]{}, step[SQ]{}, pawn[2][SQ]{}; u8 n[SQ][8]{}, to[SQ][8][8]{}; u64 z[16][SQ]{}, zt = 0;
+  u64 hop[SQ]{}, step[SQ]{}, pawn[2][SQ]{}; u8 n[SQ][8]{}, to[SQ][8][8]{}; u64 z[16][SQ]{}, zt = 0, ahead[2][SQ]{}, near[SQ]{}, beside[SQ]{};   // ahead: where a foe's pawn would stop this one; near: the files next to it; beside: the squares next to it
   static constexpr u64 mix(u64 x) {x += 0x9e3779b97f4a7c15ull; x = (x ^ x >> 30) * 0xbf58476d1ce4e5b9ull; x = (x ^ x >> 27) * 0x94d049bb133111ebull; return x ^ x >> 31;}
   constexpr Tables() {
     const int D[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
@@ -29,6 +29,7 @@ struct Tables {
       for (int d = 0; d < 8; d++) for (int k = 1; k < 9; k++) {int c = x + D[d][0] * k, r = y + D[d][1] * k; if (c < 0 || c > 3 || r < 0 || r > 8) break; to[s][d][n[s][d]++] = r * 4 + c; if (k == 1) step[s] |= 1ull << (r * 4 + c);}
       for (int t = 0; t < SQ; t++) {int a = t % 4 - x, b = t / 4 - y; if ((a * a == 1 && b * b == 4) || (a * a == 4 && b * b == 1)) hop[s] |= 1ull << t;}
       for (int w = 0; w < 2; w++) {int r = y + (w ? 1 : -1); if (r >= 0 && r < 9) for (int c = x - 1; c <= x + 1; c += 2) if (c >= 0 && c < 4) pawn[w][s] |= 1ull << (r * 4 + c);}}
+    for (int s = 0; s < SQ; s++) for (int t = 0; t < SQ; t++) {int f = s % 4 - t % 4, d = s / 4 - t / 4; if (f == 1 || f == -1) {near[s] |= 1ull << t; if (!d) beside[s] |= 1ull << t;} if (f > 1 || f < -1) continue; if (d > 0) ahead[0][s] |= 1ull << t; if (d < 0) ahead[1][s] |= 1ull << t;}
     for (int i = 1; i < 16; i++) for (int s = 0; s < SQ; s++) z[i][s] = mix(i * 64 + s); zt = mix(77777);
   }
 };
@@ -82,6 +83,15 @@ inline void hits(const Board& p, u64 h[2]) {
   for (int w = 0; w < 2; w++) {u64 o = p.own[w], a = 0; while (o) {int s = low(o), u = kind(p.b[s]); if (u == P) a |= T.pawn[w][s]; else if (u == N) a |= T.hop[s]; else if (u == K) a |= T.step[s];
       else for (int d = u == B ? 4 : 0; d < (u == R ? 4 : 8); d++) for (int k = 0; k < T.n[s][d]; k++) {int q = T.to[s][d][k]; a |= 1ull << q; if (p.b[q]) break;}} h[w] = a;}
 }
+// what a player of positions sees, a set of squares a side: 0 what it hits, 1 what its pawns hit, 2 what it hits twice, 3 its men
+// under fire with nobody behind them, 4 its pawns no pawn can stop, 5 those a pawn guards, 6 those side by side, 7 those alone
+// (Marcos, 24 Dec: "learn positional chess ... Pawn structure seems to be important")
+inline void eyes(const Board& p, u64 e[SETS][2], bool pawns = true) {   // pawns: whether one moved or went; if none did, what is said of them stands
+  u64 pw[2] = {};
+  for (int w = 0; w < 2; w++) {u64 o = p.own[w], one = 0, two = 0, ph = 0; while (o) {int s = low(o), u = kind(p.b[s]); u64 a = 0; if (u == P) {a = T.pawn[w][s]; if (pawns) ph |= a, pw[w] |= 1ull << s;} else if (u == N) a = T.hop[s]; else if (u == K) a = T.step[s];
+      else for (int d = u == B ? 4 : 0; d < (u == R ? 4 : 8); d++) for (int k = 0; k < T.n[s][d]; k++) {int q = T.to[s][d][k]; a |= 1ull << q; if (p.b[q]) break;} two |= one & a; one |= a;} e[0][w] = one; if (pawns) e[1][w] = ph; e[2][w] = two;}
+  for (int w = 0; w < 2; w++) {e[3][w] = p.own[w] & e[0][1 - w] & ~e[0][w]; if (!pawns) continue; e[5][w] = pw[w] & e[1][w]; u64 a = 0, b = 0, c = 0, o = pw[w]; while (o) {int s = low(o); if (!(T.ahead[w][s] & pw[1 - w])) a |= 1ull << s; if (T.beside[s] & pw[w]) b |= 1ull << s; if (!(T.near[s] & pw[w])) c |= 1ull << s;} e[4][w] = a; e[6][w] = b; e[7][w] = c;}
+}
 enum End {ON, WIN_W, WIN_B, DRAW};
 // the endings that need no list of moves: a side with no life left, or two against one with the red queen
 inline End quick(const Board& p) {
@@ -91,10 +101,10 @@ inline End quick(const Board& p) {
 // ---------- the network: what stands where and what each side hits, seen from both sides; one of eight last layers, by
 // how many pieces are left. Whole numbers only, so the phone and the trainer agree to the last digit ----------
 struct Net {i16 w[IN][H], b[H], o[OUT][2 * H]; int32_t ob[OUT];};
-struct Acc {alignas(32) i16 v[2][H]; u64 h[2]; bool ok;};
+struct Acc {alignas(32) i16 v[2][H]; u64 h[SETS][2]; bool ok;};
 inline int rel(int w, int s) {return w ? (8 - s / 4) * 4 + s % 4 : s;}
 inline int fPiece(int w, int t, int s) {return (kind(t) - 1 + 6 * (side(t) != w)) * 36 + rel(w, s);}
-inline int fHit(int w, int by, int s) {return 432 + 36 * (by != w) + rel(w, s);}
+inline int fHit(int w, int set, int by, int s) {return 432 + 72 * set + 36 * (by != w) + rel(w, s);}
 inline void add(i16* __restrict a, const i16* __restrict w) {
 #ifdef __wasm_simd128__
   for (int k = 0; k < H; k += 8) wasm_v128_store(a + k, wasm_i16x8_add(wasm_v128_load(a + k), wasm_v128_load(w + k)));
@@ -119,14 +129,14 @@ inline int32_t dot(const i16* __restrict a, const i16* __restrict w) {   // the 
 #endif
 }
 inline void fresh(const Net& n, const Board& p, Acc& a) {
-  for (int w = 0; w < 2; w++) for (int k = 0; k < H; k++) a.v[w][k] = n.b[k]; hits(p, a.h);
-  for (int w = 0; w < 2; w++) {for (int s = 0; s < SQ; s++) if (p.b[s]) add(a.v[w], n.w[fPiece(w, p.b[s], s)]); for (int by = 0; by < 2; by++) {u64 h = a.h[by]; while (h) add(a.v[w], n.w[fHit(w, by, low(h))]);}} a.ok = true;
+  for (int w = 0; w < 2; w++) for (int k = 0; k < H; k++) a.v[w][k] = n.b[k]; eyes(p, a.h);
+  for (int w = 0; w < 2; w++) {for (int s = 0; s < SQ; s++) if (p.b[s]) add(a.v[w], n.w[fPiece(w, p.b[s], s)]); for (int e = 0; e < SETS; e++) for (int by = 0; by < 2; by++) {u64 h = a.h[e][by]; while (h) add(a.v[w], n.w[fHit(w, e, by, low(h))]);}} a.ok = true;
 }
 inline void next(const Net& n, const Acc& from, const Board& p, Acc& a) {
-  a = from; hits(p, a.h);
+  a = from; bool pw = false; for (int i = 0; i < p.nc; i++) pw |= kind(p.ch[i][0]) == P; eyes(p, a.h, pw);
   for (int w = 0; w < 2; w++) {i16* v = a.v[w];
     for (int i = 0; i < p.nc; i++) p.ch[i][2] ? add(v, n.w[fPiece(w, p.ch[i][0], p.ch[i][1])]) : sub(v, n.w[fPiece(w, p.ch[i][0], p.ch[i][1])]);
-    for (int by = 0; by < 2; by++) {u64 on = a.h[by] & ~from.h[by], gone = from.h[by] & ~a.h[by]; while (on) add(v, n.w[fHit(w, by, low(on))]); while (gone) sub(v, n.w[fHit(w, by, low(gone))]);}} a.ok = true;
+    for (int e = 0; e < SETS; e++) for (int by = 0; by < 2; by++) if (a.h[e][by] != from.h[e][by]) {u64 on = a.h[e][by] & ~from.h[e][by], gone = from.h[e][by] & ~a.h[e][by]; while (on) add(v, n.w[fHit(w, e, by, low(on))]); while (gone) sub(v, n.w[fHit(w, e, by, low(gone))]);}} a.ok = true;
 }
 inline int bucket(const Board& p) {int c = pop(p.own[0] | p.own[1]); return c < 3 ? 0 : (c - 1) / 2 > 7 ? 7 : (c - 1) / 2;}
 inline int value(const Net& n, const Board& p, const Acc& a) {

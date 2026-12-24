@@ -4,7 +4,7 @@
 //   train check <games>                       this engine against tall.hpp's rules, and its running sums against fresh ones
 //   train ends <file>                         solves the endings
 //   train boot <old net> <seconds> <out>      (or - <games> <out>) a first network, from games the first Red Fish plays itself
-//   train learn <seconds> <ends|-> <net> <out> [positions a move is looked at]
+//   train learn <seconds> <ends|-> <net> <out> [positions a move is looked at] [positions to start from] [file its games are added to]   (ONLY=1: only plays)
 //   train match <A> <B> <games> <posA> <posB> [ends|-] [seed]   A, B: a net, "-" (counts material), <net>@<switches of its search, bits> or old:<net>, whose number is a depth
 //   train opening <net> <positions> <games> <ends|->     every first move, and pawns first against pieces first
 //   train pack <net> <out>                    the network for the phone
@@ -39,17 +39,19 @@ void packB(const FB& p, Rec& r) {for (int i = 0; i < 18; i++) r.b[i] = p.b[2 * i
 void unpack(const Rec& r, FB& p, bool mirror) {fish::clear(p); for (int s = 0; s < 36; s++) if (int t = r.b[s / 2] >> (s % 2 * 4) & 15) {p.nc = 0; p.put(t, mirror ? s / 4 * 4 + 3 - s % 4 : s);} p.nc = 0; p.turn = r.turn;}
 struct Adam2 {std::vector<float> m = std::vector<float>(RP), v = std::vector<float>(RP); long t = 0;};
 float sig(float x) {return 1 / (1 + std::exp(-x));}
-float WEIGH = .3f;   // how much of a lesson is the game's end; the rest is what the search saw
+int LOOK = getenv("LOOK") ? atoi(getenv("LOOK")) : 255;   // which sets of squares it studies, a bit each: to see what each is worth
+float FADE = getenv("FADE") ? atof(getenv("FADE")) : 0;   // how much every weight fades a step, against learning games by heart
+float WEIGH = getenv("WEIGH") ? atof(getenv("WEIGH")) : .1f;   // how much of a lesson is the game's end; the rest is what the search saw. At .3, gone over 35 times, it learned games by heart: better on those, no better on new ones
 double study2(Real& N, Adam2& A, const std::vector<Rec>& book, long batches, float lr, Rng& g) {
   const int B = 8192, T = omp_get_max_threads(); static std::vector<std::vector<float>> G; if (G.empty()) G.assign(T, std::vector<float>(RP)); double loss = 0; std::vector<uint32_t> seeds(T);
   for (long b = 0; b < batches; b++) {
     for (auto& s : seeds) s = g(); double L = 0;
 #pragma omp parallel num_threads(T) reduction(+ : L)
-    {int me = omp_get_thread_num(); auto& gr = G[me]; std::fill(gr.begin(), gr.end(), 0.f); Real& D = *(Real*)gr.data(); Rng h(seeds[me]); FB p; short f[2][96]; alignas(64) float a[2][HH], c[2][HH], e[2][HH];
+    {int me = omp_get_thread_num(); auto& gr = G[me]; std::fill(gr.begin(), gr.end(), 0.f); Real& D = *(Real*)gr.data(); Rng h(seeds[me]); FB p; short f[2][400]; alignas(64) float a[2][HH], c[2][HH], e[2][HH];
       for (int i = 0; i < B / T; i++) {
-        const Rec& r = book[h() % book.size()]; unpack(r, p, h() & 1); int n = 0; uint64_t hs[2]; fish::hits(p, hs);
+        const Rec& r = book[h() % book.size()]; unpack(r, p, h() & 1); int n = 0; uint64_t hs[fish::SETS][2]; fish::eyes(p, hs);
         for (int s = 0; s < 36; s++) if (p.b[s]) {for (int w = 0; w < 2; w++) f[w][n] = fish::fPiece(w, p.b[s], s); n++;}
-        for (int by = 0; by < 2; by++) {uint64_t x = hs[by]; while (x) {int s = fish::low(x); for (int w = 0; w < 2; w++) f[w][n] = fish::fHit(w, by, s); n++;}}
+        for (int e = 0; e < fish::SETS; e++) if (LOOK >> e & 1) for (int by = 0; by < 2; by++) {uint64_t x = hs[e][by]; while (x) {int s = fish::low(x); for (int w = 0; w < 2; w++) f[w][n] = fish::fHit(w, e, by, s); n++;}}
         for (int w = 0; w < 2; w++) {memcpy(a[w], N.b, sizeof N.b); for (int q = 0; q < n; q++) {const float* x = N.w[f[w][q]]; for (int k = 0; k < HH; k++) a[w][k] += x[k];}}
         int k8 = fish::bucket(p); float z = N.ob[k8];
         for (int s = 0; s < 2; s++) {int w = s ? 1 - p.turn : p.turn; const float* o = N.o[k8] + s * HH; float t = 0; for (int k = 0; k < HH; k++) {c[w][k] = std::min(1.f, std::max(0.f, a[w][k])); t += c[w][k] * c[w][k] * o[k];} z += t;}
@@ -59,7 +61,7 @@ double study2(Real& N, Adam2& A, const std::vector<Rec>& book, long batches, flo
       }}
     loss += L / B; A.t++; float* w = (float*)&N; float c1 = 1 - std::pow(.9f, (float)A.t), c2 = 1 - std::pow(.999f, (float)A.t);
 #pragma omp parallel for schedule(static)
-    for (int i = 0; i < RP; i++) {float s = 0; for (auto& gr : G) s += gr[i]; s /= B; A.m[i] = .9f * A.m[i] + .1f * s; A.v[i] = .999f * A.v[i] + .001f * s * s; w[i] = std::clamp(w[i] - lr * (A.m[i] / c1 / (std::sqrt(A.v[i] / c2) + 1e-8f)), -1.98f, 1.98f);}
+    for (int i = 0; i < RP; i++) {float s = 0; for (auto& gr : G) s += gr[i]; s /= B; A.m[i] = .9f * A.m[i] + .1f * s; A.v[i] = .999f * A.v[i] + .001f * s * s; w[i] = std::clamp(w[i] * (1 - lr * FADE) - lr * (A.m[i] / c1 / (std::sqrt(A.v[i] / c2) + 1e-8f)), -1.98f, 1.98f);}
   }
   return loss / std::max(1l, batches);
 }
@@ -85,7 +87,9 @@ struct Game {
 };
 struct Net2 {fish::Net q; Real r;};
 void keep(const Real& r, const std::string& f) {std::ofstream o(f, std::ios::binary); o.write((const char*)&r, sizeof r);}
-void take(Real& r, const char* f) {std::ifstream i(f, std::ios::binary); if (!i.read((char*)&r, sizeof r)) {printf("no net %s\n", f); exit(1);}}
+void take(Real& r, const char* f) {std::ifstream i(f, std::ios::binary | std::ios::ate); size_t n = i.tellg(), was = 504 * HH * 4, rest = sizeof(Real) - sizeof r.w; i.seekg(0);
+  if (n == was + rest) {memset(&r, 0, sizeof r); i.read((char*)r.w, was); i.read((char*)r.b, rest); return;}   // one from before it saw more than what is hit: the rest starts at nothing, so it plays just the same
+  if (!i.read((char*)&r, sizeof r)) {printf("no net %s\n", f); exit(1);}}
 struct Score {int w = 0, d = 0, l = 0; long plies = 0; int white = 0, black = 0; double rate() const {return (w + d / 2.) / (w + d + l);} double elo() const {double s = std::clamp(rate(), .001, .999); return -400 * std::log10(1 / s - 1);}};
 using Maker = std::function<std::unique_ptr<Player>()>;
 Score play2(const Maker& a, const Maker& b, int games, unsigned seed) {
@@ -186,6 +190,26 @@ int main(int argc, char** v) {
           for (; ply < 300 && G.end == fish::ON; ply++) {if (ply == until) A.f->plan = 0, A.f->forget(); bool mine = G.p.turn == me; FM m; if (ply < loose) m = G.L.m[g() % G.L.n]; else m = (mine ? A : B).move(G.p); if (m.promo) (mine ? crown : theirs)++; FB was = G.p; G.go(m); A.stood(was, G.p); B.stood(was, G.p);}
           pl += ply; if (G.end == fish::ON || G.end == fish::DRAW) d++; else if ((G.end == fish::WIN_W) == (me == 0)) {w++; (me ? asB : asW)++;} else l++;}}
       printf("push %d%% until %d | %-26s %.1f%% (won %d drawn %d lost %d) | wins as white %d, as black %d | pawns crowned a game: %.2f, theirs %.2f | %ld plies\n", push, until, W[k], 100 * (w + d / 2.) / games, w, d, l, asW, asB, (double)crown / games, (double)theirs / games, pl / games); fflush(stdout);}
+  } else if (how == "momentum") {   // train momentum <net> <pairs> <positions> <ends|->: the same position played on twice, once from its best pawn move and once from its best piece move, by whether that side's last moves were with pawns
+    static Real R; take(R, v[2]); static fish::Net Q; whole(R, Q); int pairs = atoi(v[3]); long pos = atol(v[4]); bool e = loadEnds(v[5]); std::vector<std::string> out(pairs);
+#pragma omp parallel
+    {Player A(&Q, pos, e, 16); Player S(&Q, 500, e, 14);
+#pragma omp for schedule(dynamic, 4)
+      for (int i = 0; i < pairs; i++) {Rng h(777 + i); for (int tries = 0; tries < 60 && out[i].empty(); tries++) {Game G; A.anew(h()); int at = 6 + h() % 22, run[2] = {}, wild = 3 + h() % 5; for (int ply = 0; ply < at && G.end == fish::ON; ply++) {FM m; if (ply < wild) m = G.L.m[h() % G.L.n]; else S.f->human(G.p, 4, 40, h() * 77ull + ply, &m); int w = G.p.turn; run[w] = fish::kind(G.p.b[m.from]) == fish::P ? run[w] + 1 : 0; G.go(m);}
+          if (G.end != fish::ON || fish::checked(G.p, G.p.turn)) continue; int me = G.p.turn, bv[2] = {-99999, -99999}; FM bm[2]; bool take = false;
+          for (int k = 0; k < G.L.n; k++) {FM m = G.L.m[k]; if (G.p.b[m.to] || m.promo) continue; FB o; fish::play(G.p, m, o); int x; FM r; x = -S.f->think(o, 60, 500, &r); int c = fish::kind(G.p.b[m.from]) != fish::P; if (x > bv[c]) bv[c] = x, bm[c] = m;}
+          if (bv[0] < -300 || bv[1] < -300 || bv[0] > 300 || bv[1] > 300 || std::abs(bv[0] - bv[1]) > 40) continue;   // judged about the same, and nothing decided
+          double r[2]; for (int c = 0; c < 2; c++) {Game B = G; A.anew(i + 5); B.go(bm[c]); for (int ply = 0; ply < 300 && B.end == fish::ON; ply++) {FM m = A.move(B.p); FB was = B.p; B.go(m); A.stood(was, B.p);} r[c] = B.end == fish::WIN_W ? (me == 0) : B.end == fish::WIN_B ? (me == 1) : .5;}
+          char b[80]; snprintf(b, sizeof b, "%d %d %d %.1f %.1f %d %d", std::min(run[me], 4), std::min(run[1 - me], 4), at, r[0], r[1], bv[0], bv[1]); out[i] = b;}}}
+    for (auto& s : out) if (!s.empty()) puts(s.c_str());
+  } else if (how == "exam") {   // train exam <games> <net> ...: how far each is from what the search saw and how the game ended, on games it hasn't studied
+    std::ifstream i(v[2], std::ios::binary | std::ios::ate); std::vector<Rec> book(i.tellg() / sizeof(Rec)); i.seekg(0); i.read((char*)book.data(), book.size() * sizeof(Rec));
+    for (int k = 3; k < argc; k++) {static Real R; take(R, v[k]); static fish::Net Q; whole(R, Q); double a = 0, b = 0, c = 0;
+#pragma omp parallel for reduction(+ : a, b, c)
+      for (size_t j = 0; j < book.size(); j++) {FB p; unpack(book[j], p, false); fish::Acc x; fish::fresh(Q, p, x); double y = sig(fish::value(Q, p, x) / 400.f), s = sig(book[j].v / 400.f), r = (book[j].res + 1) / 2., w = .7 * s + .3 * r; a += (y - w) * (y - w); b += (y - s) * (y - s); c += (y - r) * (y - r);}
+      printf("%-10s lesson %.5f | search %.5f | result %.5f\n", v[k], a / book.size(), b / book.size(), c / book.size());}
+  } else if (how == "study") {   // train study <net> <games> <batches> <out>: studies kept games, half the batches quick, half slow
+    static Real R; take(R, v[2]); std::ifstream i(v[3], std::ios::binary | std::ios::ate); std::vector<Rec> book(i.tellg() / sizeof(Rec)); i.seekg(0); i.read((char*)book.data(), book.size() * sizeof(Rec)); long n = atol(v[4]); Adam2 A; Rng g(5); double a = 0; for (int k = 0; k < 10; k++) {a = study2(R, A, book, n / 10, k < 5 ? 5e-4f : k < 8 ? 2e-4f : 5e-5f, g); if (k % 3 == 0) printf("%.0f s error %.5f\n", nowS(), a), fflush(stdout);} printf("%zu positions, %.0f s, error %.5f\n", book.size(), nowS(), a); keep(R, v[5]);
   } else if (how == "lines") {   // each line of a file (a name, then its moves as from-to[-promo] numbers): what every move gave away
     static Real R; take(R, v[2]); static fish::Net Q; whole(R, Q); long pos = atol(v[4]); bool e = loadEnds(v[5]); std::vector<std::string> in, out; std::ifstream f(v[3]); for (std::string l; std::getline(f, l);) in.push_back(l); out.resize(in.size());
 #pragma omp parallel for schedule(dynamic, 1)
@@ -196,13 +220,13 @@ int main(int argc, char** v) {
   } else if (how == "pack") {
     static Real R; take(R, v[2]); static fish::Net Q; whole(R, Q); std::ofstream(v[3], std::ios::binary).write((char*)&Q, sizeof Q); printf("%zu bytes\n", sizeof Q);
   } else if (how == "learn") {
-    double secs = atof(v[2]); bool e = loadEnds(v[3]); static Real R, best; take(R, v[4]); best = R; static fish::Net champ, cand; whole(best, champ); std::string out = v[5]; long pos = argc > 6 ? atol(v[6]) : 3000; int T = omp_get_max_threads(); Adam2 A; std::vector<Rec> book; const size_t CAP = 9000000; size_t at = 0; long games = 0, white = 0, black = 0, total = 0; int won = 0, sat = 0; Rng g(77);
+    double secs = atof(v[2]); bool e = loadEnds(v[3]); static Real R, best; take(R, v[4]); best = R; static fish::Net champ, cand; whole(best, champ); std::string out = v[5]; long pos = argc > 6 ? atol(v[6]) : 3000; int T = omp_get_max_threads(); Adam2 A; std::vector<Rec> book; const size_t CAP = 9000000; size_t at = 0; long games = 0, white = 0, black = 0, total = 0, fed = 0; int won = 0, sat = 0; Rng g(77);
     std::vector<Rng> gs; for (int i = 0; i < T; i++) gs.emplace_back(9000 + i + std::random_device{}() % 1000);
-    if (argc > 7) {std::ifstream i(v[7], std::ios::binary | std::ios::ate); size_t n = i.tellg() / sizeof(Rec); i.seekg(0); book.resize(n); i.read((char*)book.data(), n * sizeof(Rec)); if (n > 800000) book.resize(800000);}
+    if (argc > 7 && strcmp(v[7], "-")) {std::ifstream i(v[7], std::ios::binary | std::ios::ate); size_t n = i.tellg() / sizeof(Rec); i.seekg(0); book.resize(n); i.read((char*)book.data(), n * sizeof(Rec));}
     for (int gen = 1; nowS() < secs; gen++) {
       std::vector<std::vector<Rec>> got(T); long gm = 0, wh = 0, bl = 0, deep = 0, looked = 0; double t1 = nowS();
 #pragma omp parallel reduction(+ : gm, wh, bl, deep, looked)
-      {int me = omp_get_thread_num(); Rng& h = gs[me]; Player two[2] = {Player(&champ, pos, e, 15), Player(&champ, pos, e, 15)}; while (got[me].size() < 320000u / T) {
+      {int me = omp_get_thread_num(); Rng& h = gs[me]; Player two[2] = {Player(&champ, pos, e, 15), Player(&champ, pos, e, 15)}; while (got[me].size() < (getenv("ONLY") ? 80000u : 320000u) / T) {
           Game G; bool styled = h() % 2; for (int w = 0; w < 2; w++) {auto& f = *two[w].f; two[w].anew(h()); f.plan = styled ? h() % 6 : 0; f.planner = w; f.push = 25 + h() % 50;}   // half the games, each side with a plan of its own: it learns only what it meets
           size_t from = got[me].size(); int wild = 2 + h() % 9, res = 9, bored = 0; float eps = h() % 3 ? .02f : .1f;
           for (int ply = 0; ply < 260 && G.end == fish::ON; ply++) {FM m = G.L.m[h() % G.L.n]; if (ply >= wild) {int x; Player& P = two[G.p.turn]; FM b = P.move(G.p, &x); deep += P.f->reached; looked++;
@@ -211,9 +235,12 @@ int main(int argc, char** v) {
             FB was = G.p; G.go(m); for (auto& q : two) q.stood(was, G.p);}
           if (res == 9) res = G.end == fish::WIN_W ? 1 : G.end == fish::WIN_B ? -1 : 0; gm++; wh += res > 0; bl += res < 0; for (size_t i = from; i < got[me].size(); i++) got[me][i].res = got[me][i].turn ? -res : res;}}
       games += gm; white += wh; black += bl; for (auto& x : got) for (auto& r : x) {total++; if (book.size() < CAP) book.push_back(r); else {book[at] = r; at = (at + 1) % CAP;}}
-      double t2 = nowS(), f = t2 / secs; double loss = study2(R, A, book, std::min(1400l, (long)book.size() / 8192 * 5), f < .5 ? 5e-4f : f < .8 ? 2e-4f : 7e-5f, g); whole(R, cand); double t3 = nowS();
+      if (argc > 8) {std::ofstream o(v[8], std::ios::binary | std::ios::app); for (auto& x : got) o.write((const char*)x.data(), x.size() * sizeof(Rec));}   // on disk as they come: memory goes with the program
+      if (getenv("ONLY")) {printf("%5.0f s | %ld games, %ldk positions kept\n", nowS(), games, total / 1000); fflush(stdout); continue;}
+      double t2 = nowS(), f = t2 / secs; long fresh = 0; double unseen = 0; for (auto& x : got) {for (size_t j = 0; j < x.size(); j += 7) {FB p; unpack(x[j], p, false); fish::Acc c; fish::fresh(champ, p, c); double y = sig(fish::value(champ, p, c) / 400.f) - (1 - WEIGH) * sig(x[j].v / 400.f) - WEIGH * (x[j].res + 1) / 2.; unseen += y * y; fresh++;}} for (auto& x : got) fed += x.size(); long many = fed / 8192 * 8; fed = 0;   // each position is gone over some 8 times in all, no more
+      double loss = study2(R, A, book, many, f < .5 ? 5e-4f : f < .8 ? 2e-4f : 7e-5f, g); whole(R, cand); double t3 = nowS();
       auto mk = [&](const fish::Net* n) -> Maker {return [=] {return std::make_unique<Player>(n, pos, e, 15);};}; Score s = play2(mk(&cand), mk(&champ), 400, gen); bool up = s.rate() >= .52; if (up) {best = R; champ = cand; won++; keep(best, out); sat = 0;} else if (++sat >= 6) {R = best; A = Adam2(); sat = 0;}
-      printf("%5.0f s gen %d | %ld games, %ldk positions, %.1f deep, white %.0f%% black %.0f%% | error %.5f | new against old %.1f%% %s | play %.0f study %.0f match %.0f s\n", nowS(), gen, games, total / 1000, (double)deep / looked, 100. * wh / gm, 100. * bl / gm, loss, 100 * s.rate(), up ? "TAKES OVER" : "stays out", t2 - t1, t3 - t2, nowS() - t3); fflush(stdout);
+      printf("%5.0f s gen %d | %ld games, %ldk positions, %.1f deep, white %.0f%% black %.0f%% | error %.5f, on unseen %.5f | new against old %.1f%% %s | play %.0f study %.0f match %.0f s\n", nowS(), gen, games, total / 1000, (double)deep / looked, 100. * wh / gm, 100. * bl / gm, loss, unseen / fresh, 100 * s.rate(), up ? "TAKES OVER" : "stays out", t2 - t1, t3 - t2, nowS() - t3); fflush(stdout);
       if (up && won % 5 == 0) keep(best, out + "-" + std::to_string(won));
     }
     keep(best, out);
