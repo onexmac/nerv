@@ -1,5 +1,7 @@
 // Crimson Fish's bench: small measurements on Red Fish, outside the repo. Built on train.cpp as league.cpp is.
-//   lab gen <net> <count> <ends> <out>                       fair, varied starting positions
+//   lab gen <net> <count> <ends> <out> [seed] [lo hi]        fair, varied starting positions (a new seed, starts nobody else has);
+//                                                            lo hi: kept only if the long look's score is that far from level (default 0 45),
+//                                                            slightly uneven starts, so equals at depth stop drawing nearly every game
 //   lab match <netA> <nodesA> <optA> <netB> <nodesB> <optB> <openings> <pairs> <ttbits> <ends> [seed]
 //   lab labels <net> <openings> <samples> <ends> <play nodes>   what a short look gets wrong, judged by a long one
 #define LEAGUE
@@ -25,14 +27,14 @@ static fish::End stands(const FB& p, fish::List& L) {auto x = fish::quick(p); if
 int main(int n, char** v) {
   std::string how = n > 1 ? v[1] : ""; nowS();
   if (how == "gen") {
-    fish::Net* q = loadNet(v[2]); int count = atoi(v[3]); bool e = loadEnds(v[4]); std::map<u64, Start> got; std::mutex mu; int tries = 0;
+    fish::Net* q = loadNet(v[2]); int count = atoi(v[3]); bool e = loadEnds(v[4]); unsigned seed = n > 6 ? atoi(v[6]) : 1234; int lo = n > 7 ? atoi(v[7]) : 0, hi = n > 8 ? atoi(v[8]) : 45; std::map<u64, Start> got; std::mutex mu; int tries = 0;
 #pragma omp parallel
-    {Player S(q, 3000, e, 16), J(q, 400000, e, 20); Rng g(1234 + omp_get_thread_num() * 77);
+    {Player S(q, 3000, e, 16), J(q, 400000, e, 20); Rng g(seed + omp_get_thread_num() * 77);
       for (;;) {{std::lock_guard l(mu); if ((int)got.size() >= count) break; tries++;}
         Game G; int plies = 4 + g() % 5; bool ok = true;
         for (int ply = 0; ply < plies && ok; ply++) {std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); for (int i = 0; i < G.L.n; i++) {FB o; fish::play(G.p, G.L.m[i], o); FM r; int x = -S.f->think(o, 60, 3000, &r); c.push_back({x, G.L.m[i]}); top = std::max(top, x);}
           std::vector<FM> near; for (auto& [x, m] : c) if (x >= top - 30) near.push_back(m); G.go(near[g() % near.size()]); if (G.end != fish::ON) ok = false;}
-        if (!ok) continue; J.f->forget(); J.f->np = 0; FM r; int x = J.f->think(G.p, 60, 400000, &r); if (std::abs(x) > 45) continue;
+        if (!ok) continue; J.f->forget(); J.f->np = 0; FM r; int x = J.f->think(G.p, 60, 400000, &r); if (std::abs(x) > hi || std::abs(x) < lo) continue;
         std::lock_guard l(mu); got.try_emplace(G.p.key, Start{str(G.p), G.p.turn});}}
     std::ofstream o(v[5]); for (auto& [k, s] : got) o << s.b << " " << s.turn << "\n"; printf("%zu starts from %d tries, %.0f s\n", got.size(), tries, nowS());
   } else if (how == "match") {

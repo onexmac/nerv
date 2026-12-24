@@ -168,6 +168,12 @@ struct Slot {u64 key; uint16_t m; i16 v, e; int8_t d; u8 k;};   // 16 bytes: the
 constexpr i16 UNSAID = -32768;
 inline uint16_t tight(Move m) {return m.from | m.to << 6 | m.promo << 12;}
 inline Move loose(uint16_t m) {return {(u8)(m & 63), (u8)(m >> 6 & 63), (u8)(m >> 12), 0};}
+// late moves cut by depth and by how late (switch 12): the cut grows as log(depth) times log(move number), as the
+// engines that look 20 deep do. Built once
+// (its own logarithm, worked out when compiled: the phone build has no maths library)
+constexpr double ln(double x) {int k = 0; while (x >= 2) x /= 2, k++; double y = (x - 1) / (x + 1), y2 = y * y, t = y, s = 0; for (int j = 1; j < 40; j += 2) {s += t / j; t *= y2;} return 2 * s + k * .6931471805599453;}
+struct Late {u8 r[64][64]{}; constexpr Late() {double l[64]{}; for (int i = 1; i < 64; i++) l[i] = ln(i); for (int d = 1; d < 64; d++) for (int i = 1; i < 64; i++) {double x = .75 + l[d] * l[i] / 2.3; r[d][i] = x < 0 ? 0 : (u8)x;}}};
+inline constexpr Late LMR;
 struct Fish {
   const Net* net = nullptr; const Ends* ends = nullptr; Slot* tt = nullptr; uint32_t mask = 0; u64 salt = 0;
   u64 past[512]; int np = 0;                       // the game's positions since the last capture or pawn move
@@ -232,17 +238,23 @@ struct Fish {
     seen_[y] = still; bool better = has(2) && !chk && y > 1 && seen_[y - 2] != -WON && still > seen_[y - 2]; bool apart = skipAt == y; if (has(3) && !first.some() && d >= 4 && !apart) d--;
     if (!pv && !chk && y && !apart && lo > -SURE && hi < SURE && men > 5) {
       if (d <= (has(2) ? 7 : 5) && still - (has(2) ? 85 * (d - better) : 90 * d) >= hi) return still;
-      if (nul && d >= 3 && still >= hi && men > 7) {Board& o = st[y + 1]; came[y + 1] = {}; o = p; o.nc = 0; o.turn = 1 - p.turn; o.key ^= T.zt; o.quiet = p.quiet + 1; ac[y + 1].ok = false; int v = -go(y + 1, d - 3 - d / 4, -hi, 1 - hi, false); if (out) return 0; if (v >= hi) return v > SURE ? hi : v;}
+      if (nul && d >= 3 && still >= hi && men > 7) {Board& o = st[y + 1]; came[y + 1] = {}; o = p; o.nc = 0; o.turn = 1 - p.turn; o.key ^= T.zt; o.quiet = p.quiet + 1; ac[y + 1].ok = false; int nr = has(15) ? 3 + d / 3 + ((still - hi) / 150 < 3 ? (still - hi) / 150 : 3) : 3 + d / 4; int v = -go(y + 1, d - nr, -hi, 1 - hi, false); if (out) return 0; if (v >= hi) return v > SURE ? hi : v;}
     }
     List L; moves(p, L); if (!L.n) return chk ? y - WON : 0; order(p, L, first, y); int b = -WON - 1, lo0 = lo; Move bm = L.m[0], tried[64]; int nt = 0, n1 = 0;
     for (int i = 0; i < L.n; i++) {
-      Move m = pick(L, i); if (apart && m == skip) continue; bool dull = !p.b[m.to] && !m.promo; if (!pv && !chk && dull && i && b > -SURE && men > 5 && d <= 3 && (i > (has(2) && !better ? 3 + 3 * d * d : 5 + 5 * d * d) || still + 110 * d + 60 < lo)) continue;
+      Move m = pick(L, i); if (apart && m == skip) continue; bool dull = !p.b[m.to] && !m.promo; if (!pv && !chk && dull && i && b > -SURE && men > 5 && d <= 3 && !has(13) && (i > (has(2) && !better ? 3 + 3 * d * d : 5 + 5 * d * d) || still + 110 * d + 60 < lo)) continue;
+      // switch 13: late quiet moves left out further from the leaves, how many by depth, and quiet moves that cannot reach
+      // the bound by a margin that grows with depth
+      if (has(13) && !pv && !chk && dull && i && b > -SURE && men > 5 && d <= 8 && (i > (3 + d * d) * (better ? 2 : 1) || (d <= 6 && still + 80 + 100 * d < lo))) continue;
+      // switch 14: near the leaves, a move that loses material on its square by more than the depth can win back is left out
+      if (has(14) && !pv && !chk && i && b > -SURE && men > 5 && d <= 6 && !m.promo && trade(p, m) < (dull ? -40 * d * d : -110 * d)) continue;
       // a move that stands alone (the others all fall well short of what was remembered of it) is looked at one further
       int more = 0; if (has(5) && y && d >= 6 && m == first && !apart && t.key == k && t.k != 2 && t.d >= d - 3 && t.v < SURE && t.v > -SURE && y < 2 * root) {
         int aim = t.v - 2 * d; Move sk = skip; int sa = skipAt; skip = m; skipAt = y; int v = go(y, (d - 1) / 2, aim - 1, aim, false); skip = sk; skipAt = sa; if (out) return 0; path[y] = p.key; if (v < aim) more = 1; else if (aim >= hi) return aim; }
       down(y, m); int v;
       if (!n1++) v = -go(y + 1, d - 1 + more, -hi, -lo); else {
-        int cut = 0; if (d >= 3 && i >= 3 && dull && !chk) {cut = 1 + (i >= 8) + (d >= 7 && i >= 16); if (pv && cut) cut--; if (has(2) && !better && d >= 4) cut++; if (has(6) && d >= 9) cut++; if (hist[p.turn][m.from][m.to] > 4000 && cut) cut--;}
+        int cut = 0; if (!has(12)) {if (d >= 3 && i >= 3 && dull && !chk) {cut = 1 + (i >= 8) + (d >= 7 && i >= 16); if (pv && cut) cut--; if (has(2) && !better && d >= 4) cut++; if (has(6) && d >= 9) cut++; if (hist[p.turn][m.from][m.to] > 4000 && cut) cut--;}}
+        else if (d >= 2 && i >= 2 && dull && !chk) {int hh = hist[p.turn][m.from][m.to]; cut = LMR.r[d < 63 ? d : 63][i < 63 ? i : 63] - pv + (has(2) && !better) - hh / 5000 - (m == kill[y][0] || m == kill[y][1]); cut = cut < 0 ? 0 : cut > d - 2 ? d - 2 : cut;}
         v = -go(y + 1, d - 1 - cut, -lo - 1, -lo); if (v > lo && cut) v = -go(y + 1, d - 1, -lo - 1, -lo); if (v > lo && v < hi) v = -go(y + 1, d - 1, -hi, -lo);}
       if (out) return 0; if (!y && (v > lo || !i)) best = m; if (v > b) {b = v; bm = m;} if (v > lo) lo = v;
       if (lo >= hi) {if (dull) {if (!(m == kill[y][0])) kill[y][1] = kill[y][0], kill[y][0] = m; auto up = [&](Move q, int g) {int& h = hist[p.turn][q.from][q.to]; h += g - h * (g < 0 ? -g : g) / 16384;}; int g = 32 * d * d; if (g > 1600) g = 1600; up(m, g); for (int j = 0; j < nt; j++) up(tried[j], -g); if (has(1)) for (int back = 0; back < 2; back++) {int c = y - back > 0 ? slotOf(y - back) : -1; if (c < 0) continue; auto uc = [&](Move q, int g) {i16& h = cont[c][p.b[q.from] * SQ + q.to]; h += g - h * (g < 0 ? -g : g) / 16384;}; uc(m, g); for (int j = 0; j < nt; j++) uc(tried[j], -g);}} break;}
@@ -258,8 +270,8 @@ struct Fish {
     st[0] = p; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
     List L; moves(p, L); if (!L.n) return 0; keep = L.m[0];
     for (int d = 1; d <= depth && d < PLY - 20; d++) {
-      root = d; int a = d >= 5 && v > -SURE && v < SURE ? 40 : 2 * WON, lo = v - a, hi = v + a, r;
-      for (;;) {r = go(0, d, lo < -WON - 2 ? -WON - 2 : lo, hi > WON + 2 ? WON + 2 : hi); if (out) break; if (r <= lo) lo -= a *= 4; else if (r >= hi) hi += a *= 4; else break;}
+      root = d; int a = d >= (has(16) ? 4 : 5) && v > -SURE && v < SURE ? (has(16) ? 20 : 40) : 2 * WON, lo = v - a, hi = v + a, r;
+      for (;;) {r = go(0, d, lo < -WON - 2 ? -WON - 2 : lo, hi > WON + 2 ? WON + 2 : hi); if (out) break; if (r <= lo) lo -= a *= has(16) ? 2 : 4; else if (r >= hi) hi += a *= has(16) ? 2 : 4; else break;}
       if (out) {if (best.some() && d > 1) keep = best; break;} v = r; keep = best; reached = d; if (L.n == 1 && d >= 4) break; if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
     }
     *m = keep; return v;
