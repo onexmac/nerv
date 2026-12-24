@@ -24,6 +24,7 @@ const ES = {
   'Pawn kicked out': 'Peón expulsado', 'Queen under attack': 'Reina amenazada', 'Pawn under attack': 'Peón amenazado',
   'Auto: black answers by itself': 'Auto: las negras responden solas', 'Black to move': 'Juegan las negras',
   'You moved black · no stars': 'Moviste las negras · sin estrellas',
+  'Moves copied': 'Jugadas copiadas', 'Couldn\'t copy': 'No se pudo copiar',
   'Looking…': 'Buscando…', 'Cheat · no way through · undo': 'Trampa · sin salida · deshacé',
   'Settings': 'Ajustes', 'Red Queen, two players': 'Red Queen, de a dos', 'Rulebook': 'Libro de reglas', 'Sound': 'Sonido', 'Tilt': 'Inclinación',
   'The light follows the phone': 'La luz sigue al teléfono', 'The board plays along': 'El tablero toca con vos', 'Music': 'Música', 'Flute and piano, in time with you': 'Flauta y piano, a tu ritmo',
@@ -61,7 +62,8 @@ const UP = 'ABCDEFGHKLNOPRSTUXYZ', LO = 'abcdeghknopqrsuvxyz', NUM = '0123456789
 const glyph = c => {const g = /[0-9]/.test(c) ? NUM : c === c.toLowerCase() && c !== c.toUpperCase() ? LO : UP; return g[Math.random() * g.length | 0]};
 const esc = c => c === '<' ? '&lt;' : c === '&' ? '&amp;' : c;
 let flapping = 0;
-function flap(el, from, to) {
+export function flap(el, from, to) {
+  if (still()) {el.textContent = to; return}
   const outGap = Math.min(50, 420 / Math.max(1, from.length)), inGap = Math.min(40, 480 / Math.max(1, to.length)), TURN = 40;
   const outEnd = from.length * outGap + 40, spins = [...to].map(() => 2 + (Math.random() * 3 | 0)), t0 = performance.now(), id = el._flap = (el._flap || 0) + 1;
   el._to = to; const end = outEnd + (to.length - 1) * inGap + 4 * TURN + 20; flapping++;

@@ -90,7 +90,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mv{position:relative;display:flex;align-items:baseline;gap:6px;height:34px;padding:0 10px;border-radius:17px;font:400 17px/34px var(--serif);color:var(--ink);touch-action:none;transition:background .2s ease,opacity .2s ease}
 .mv::after{content:'';position:absolute;inset:-6px 0}
 .mv b{font:600 10px/1 var(--ui);letter-spacing:.06em;color:var(--mute)}.mv em{font-style:normal;color:var(--mute)}
-.mv.now{background:var(--key)}.mv.ahead{opacity:.42}.mv:disabled{cursor:default}
+.mv.now{background:var(--key)}
+/* held, to copy them all: every move lights and the row is pressed in, until the finger lifts */
+.mv{scale:1;transition:background .2s ease,opacity .2s ease,scale .45s cubic-bezier(.3,1.5,.5,1)}.moves.hold .mv{background:var(--key);opacity:1;scale:.96}
+.mv.ahead{opacity:.42}.mv:disabled{cursor:default}
 @media(max-height:620px){.rs:not(.lesson) .stage{padding-top:52px}}
 @media(prefers-reduced-motion:reduce){.moves,.mv{transition:none}}
 .stage{flex:1;display:grid;place-items:center;padding:12px 0 calc(92px + var(--gap));translate:0 calc(-1 * var(--lift,0px));transition:translate .55s cubic-bezier(.3,1.25,.5,1)}

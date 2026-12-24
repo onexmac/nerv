@@ -7,7 +7,7 @@ import {duels,set as duelSet} from './duel-lessons.js';
 import {blackAnswers,forced} from './forced.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
-import {t,tt,paint as paintWords,words} from './lang.js';
+import {t,tt,flap,paint as paintWords,words} from './lang.js';
 // How to play (lessons.js), in two sets before the puzzles, How to chess and How to Red Queen (Marcos, 20 Dec: "So it's a
 // how to chess and how to red queen"): a chapter each at the top of the box, unnumbered as Red Chess is, so the puzzles'
 // chapters still count from 01. They sit at the front of the one list the game walks; what is kept for each is keyed
@@ -389,7 +389,7 @@ function open(i){
  // part ought to be red so player knows that's where the pawn needs to go ... the rest won't need them")
  const cc=(lz?p.crown:i-L<CROWN_HINT)?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
  defend(i);
- setName();$('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
+ setName();copied.off();$('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
  render();
  // a board whose pieces gather later is laid out bare until they do: the 3D canvas draws each piece where the page has
  // it, and the board's fade during the flight hides the page's copy but not the canvas's, so a piece at rest for the
@@ -432,6 +432,25 @@ function goTo(k){
  selected=-1;taken='';crowned=false;chessWon='';lastAct=null;ending=busy=false;
  snd.undo();log.turn({n:count,undo:true,board:state});render();if(over)gather();
 }
+// Held, the row copies the whole run (Marcos, 23 Dec: "Allow me to long press to copy to clipboard the whole puzzle
+// nomenclature"): the puzzle's name, then its moves as a chess book prints them, the dimmed ones past where you are too.
+// The line over the row, the puzzle's own, says so for a moment and flaps back
+const copied=(()=>{
+ let timer=0;const el=()=>$('label');
+ const say=s=>{const e=el(),was=e._to??e.textContent;if(was===s)return;flap(e,was,s)};
+ return {
+  off(){clearTimeout(timer);const e=el();e._flap=(e._flap||0)+1;e._to=undefined;e.removeAttribute('data-flap');e.style.minWidth=''},
+  text(list){return `Red Queen · ${title(index)}\n`+list.map((h,k)=>`${k+1}. ${h.mv}${h.rep?' '+h.rep:''}`).join(' ')},
+  now(ok){const e=el();clearTimeout(timer);if(!e.style.minWidth)e.style.minWidth=e.offsetWidth+'px';   // the wave after it stays where it is
+   say(t(ok?'Moves copied':"Couldn't copy"));timer=setTimeout(()=>{say(title(index));timer=setTimeout(()=>{e.style.minWidth=''},1200)},2400)}
+ };
+})();
+function copyMoves(){
+ const s=copied.text(trail?trail.list:history),old=()=>{const a=document.createElement('textarea');a.value=s;a.readOnly=true;
+  a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(a);a.select();a.setSelectionRange(0,s.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();copied.now(ok)};
+ try{navigator.clipboard.writeText(s).then(()=>copied.now(true),old)}catch{old()}
+}
 // The row itself: one x, held by the finger, pulled past its ends against friction, and on a spring for the rest: let go it
 // lands with a move at its edge, and a new move, or one gone back to, brings itself into view
 const moveRow=(()=>{
@@ -442,12 +461,18 @@ const moveRow=(()=>{
   if(Math.abs(x-to)<.3&&Math.abs(v)<6){x=to;v=0;raf=0;put();return}put();raf=requestAnimationFrame(run)};
  const glide=q=>{to=clamp(q);if(reduce.matches){x=to;v=0;put();return}if(!raf){last=performance.now();raf=requestAnimationFrame(run)}};
  const stop=()=>{cancelAnimationFrame(raf);raf=0};
- rail.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;drag={id:e.pointerId,x0:e.clientX,at:x,on:Math.abs(v)>40,t:[[e.timeStamp,e.clientX]]};stop();v=0});
+ let holdT=0;const unhold=()=>{clearTimeout(holdT);rail.classList.remove('hold')};
+ rail.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;drag={id:e.pointerId,x0:e.clientX,at:x,on:Math.abs(v)>40,t:[[e.timeStamp,e.clientX]]};stop();v=0;
+  unhold();holdT=setTimeout(()=>{if(!drag||drag.held)return;drag.copy=true;rail.classList.add('hold');haptic(12)},420)});
+ rail.addEventListener('contextmenu',e=>e.preventDefault());
  rail.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=e.clientX-drag.x0;
-  if(!drag.on&&Math.abs(d)<6)return;if(!drag.held){drag.on=drag.held=true;rail.setPointerCapture(e.pointerId)}
+  if(!drag.held&&Math.abs(d)<(drag.copy?14:drag.on?1:6))return;if(!drag.held){unhold();drag.copy=false;drag.on=drag.held=true;rail.setPointerCapture(e.pointerId)}
   drag.t.push([e.timeStamp,e.clientX]);if(drag.t.length>6)drag.t.shift();
   const q=drag.at+d,c=clamp(q);x=c+(q-c)*.32;put()});
- const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;gone=g.on?e.timeStamp:0;if(!g.on&&x===to)return;
+ const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;unhold();
+  // the copy is made as the finger lifts: a phone lets a page write to the clipboard only then
+  if(g.copy){gone=e.timeStamp;if(e.type==='pointerup'){haptic(12);copyMoves()}if(x!==to)glide(to);return}
+  gone=g.on?e.timeStamp:0;if(!g.on&&x===to)return;
   const a=g.t[0],b=g.t[g.t.length-1];v=g.held&&e.timeStamp-b[0]<60&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
   // where the flick would carry it, then the nearest move's own edge
   const q=clamp(x+v*.22);let best=q;if(q<0&&q>least()){let d=1e9;for(const el of row.children){const s=PAD-el.offsetLeft;if(Math.abs(s-q)<d){d=Math.abs(s-q);best=s}}}glide(best)};
@@ -1824,7 +1849,7 @@ $('undo').onclick=()=>{
  log.turn({n:count+1,undo:true,board:state});render();
 };
 // a change of language rewrites what is up now (lang.js)
-addEventListener('rq-lang',()=>{if(p)setName();if(p)$('label').textContent=title(index);say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
+addEventListener('rq-lang',()=>{if(p)setName();if(p){copied.off();$('label').textContent=title(index)}say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
 paintWords();
 // in a lab, what goes wrong is shown on the screen, a line above the bar, so a phone's failure can be read off it
 // (Marcos, 20 Dec, on an iPhone: "Rulebook still doesn't open"): uncaught errors, refused promises and warnings
