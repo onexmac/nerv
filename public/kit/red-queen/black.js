@@ -6,7 +6,7 @@
 // black covers, a piece standing in front of it, and how free black's pieces are. The weights were trained against the
 // perfect black (the whole game solved), which it matches on 97–98% of its moves, in a few milliseconds and with no
 // table to build (research, 19 Dec). The puzzles are still proved forced wins against any black (forced.js).
-import {moves,apply,solved,lost,attacked,hold,whiteSees,isSentry,goalOf} from './engine.js';
+import {moves,apply,solved,lost,attacked,hold,whiteSees,isSentry,goalOf,stalemated} from './engine.js';
 import {blackAnswers} from './forced.js';
 export const WEIGHTS={eat:160,keep:100,pawn:400,hold:25,guard:25,block:20,mob:2,bite:.6,loss:500,depth:4};
 const W=WEIGHTS,WIN=1e6,WV={Q:9,R:5,B:3,N:3,'*':1,'@':1},BV={q:9,r:5,b:3,n:3};
@@ -31,6 +31,7 @@ function read(b,p){
   if(lost(b))return WIN;
   const hn=heroes(b);let s=W.eat*(W0-matW(b))+W.keep*matB(b)+W.pawn*(H0-hn);
   if(solved(b,p))return s-W.loss;
+  if(stalemated(b,p))return WIN/2;
   for(let i=0;i<b.length;i++)if((b[i]==='*'||b[i]==='@')&&attacked(b,p,i))return hn===1?WIN/2:s+W.pawn*.9;
   s+=W.hold*Math.min(hold(b,p),12);
   let g=0;for(const j of lane(b,p))if(b[j]==='.'&&attacked(b,p,j))g++;
@@ -45,7 +46,11 @@ function bNode(b,p,d,alpha,beta){
   const key=d+b,hit=tt.get(key);if(hit!==undefined)return hit;
   let best=-Infinity;
   for(const nb of order(b,blackAnswers(b,p))){const v=wNode(nb,p,d-1,alpha,beta);if(v>best)best=v;if(best>alpha)alpha=best;if(alpha>=beta)break}
-  if(best>-Infinity&&best<beta)tt.set(key,best);
+  // no answer at all, and not mated (wNode sees a mate first): a stalemate, a draw, which loses you the hunt. It used to
+  // count as the worst for black, so with one ahead on every line all its moves looked lost and it stood still, its king
+  // left in check (Marcos, 23 Dec: "crimson king cannot stay checked, he has to move")
+  if(best===-Infinity)best=WIN/2+d;
+  if(best<beta)tt.set(key,best);
   return best}
 function wNode(b,p,d,alpha,beta){
   if(lost(b))return WIN+d;
@@ -56,6 +61,21 @@ function wNode(b,p,d,alpha,beta){
     else if(lost(nb))v=WIN;else v=bNode(nb,p,d-1,alpha,beta);
     if(v<best)best=v;if(best<beta)beta=best;if(alpha>=beta)break}
   return best}
+// what white could take next, in points, less what black takes back: a piece left hanging counts whole, a guarded one what
+// the trade loses
+function hanging(b,p){let worst=0;for(const w of whiteMoves(b,p)){const lose=matB(b)-matB(w);if(!lose||solved(w,p))continue;
+  let back=0;for(const r of blackAnswers(w,p))back=Math.max(back,lost(r)?99:matW(w)-matW(r));worst=Math.max(worst,lose-back)}
+  return worst}
+// Several moves the short search calls equal (Marcos, 23 Dec, Kinder 12: "the bishop doesn't behave smart. It could force
+// more moves in some cases and it could evade rook"): it used to keep the first, and standing still comes first, so
+// with the puzzle as good as lost a bishop sat where the rook took it. Now each is looked at two moves deeper; then the
+// one that leaves the least to be taken, then the one that holds the pawn or the red queen off longest, and only
+// then the first
+function settle(tied,p){
+  const seen=tied.map(nb=>({nb,far:wNode(nb,p,W.depth+1,-Infinity,Infinity)})),top=Math.max(...seen.map(x=>x.far));
+  let best=null;for(const x of seen){if(x.far<top-1e-9)continue;x.risk=hanging(x.nb,p);x.hold=hold(x.nb,p);
+    if(!best||x.risk<best.risk||x.risk===best.risk&&x.hold>best.hold)best=x}
+  return best.nb}
 // black's move: the board after it (the same board when it stays), and every answer it weighed, best first
 const memo=new Map();
 export function think(b,p){
@@ -63,9 +83,10 @@ export function think(b,p){
   tt.clear();
   const kids=blackAnswers(b,p);let out=null;
   for(const nb of kids)if(lost(nb)){out={b:nb,scores:[[nb,WIN]]};break}
-  if(!out){const scores=[];let best=-Infinity,pick=b;
+  if(!out){const scores=[];let best=-Infinity,pick=kids.includes(b)?b:kids[0]??b;   // standing still is a move only where the rules allow it, never in a king hunt
     for(const nb of order(b,kids)){const v=wNode(nb,p,W.depth-1,-Infinity,Infinity);scores.push([nb,v]);if(v>best+1e-9){best=v;pick=nb}}
-    scores.sort((x,y)=>y[1]-x[1]);out={b:pick,scores}}
+    const tied=scores.filter(x=>x[1]>=best-1e-9).map(x=>x[0]);if(tied.length>1&&best<WIN/4)pick=settle(tied,p);
+    scores.sort((x,y)=>y[1]-x[1]||(y[0]===pick)-(x[0]===pick));out={b:pick,scores}}
   if(memo.size>2e5)memo.clear();memo.set(key,out);return out}
 // which piece went where between two boards
 export function diff(b,nb){let from=-1,to=-1;for(let i=0;i<b.length;i++)if(b[i]!==nb[i]){if(nb[i]==='.')from=i;else to=i}return {from,to}}

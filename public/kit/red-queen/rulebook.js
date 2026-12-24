@@ -1,4 +1,4 @@
-// The book of Red Chess (Marcos, 20 Dec: "Let's put a hunny style book on the right of the board, that has the red
+// The book of Red Queen's rules, called Red Chess until 22 Dec (Marcos, 20 Dec: "Let's put a hunny style book on the right of the board, that has the red
 // queen as cover (red book white queen actually, when it opens it has the rulebook and the explanation of the openings
 // (interactive pages inside the book)"). Hunny's way: a bound thing, boards past a block of leaves, cloth with a stamp,
 // bound at the top as a notepad is, so its cover and its leaves turn up and over. The book on its tile is the book that
@@ -41,7 +41,7 @@ const RULES = [
   // chess's basics come first (Marcos, 20 Dec: "Red chess rule book should have the chess basics as well"): how each piece
   // moves and takes, one leaf a piece with its board, marked as chess's, before the rules that are Red Chess's own; the
 // contents name only their part, so it still fits its leaf
-  {kind: 'part', h: L('Chess, first', 'Primero, el ajedrez'), p: [L('Red Chess is played with chess\'s pieces, and they move as they do in chess. The next five pages show how. If you know them, the rules start after.', 'El Red Chess se juega con las piezas del ajedrez, y se mueven como en el ajedrez. Las cinco páginas que siguen muestran cómo. Si ya las conocés, las reglas empiezan después.')]},
+  {kind: 'part', h: L('Chess, first', 'Primero, el ajedrez'), p: [L('Red Queen is played with chess\'s pieces, and they move as they do in chess. The next five pages show how. If you know them, the rules start after.', 'Red Queen se juega con las piezas del ajedrez, y se mueven como en el ajedrez. Las cinco páginas que siguen muestran cómo. Si ya las conocés, las reglas empiezan después.')]},
   {kind: 'basic', h: L('The pawn', 'El peón'), p: [
     L('A pawn steps one square straight ahead, or two from its first rank. It never steps back.', 'Un peón avanza una casilla derecho hacia adelante, o dos desde su primera fila. Nunca retrocede.'),
     L('It takes one square diagonally forward, never straight ahead.', 'Come una casilla en diagonal hacia adelante, nunca de frente.')],
@@ -60,7 +60,7 @@ const RULES = [
    line: steps(at({b1: 'N', a2: 'P', b2: 'P', c2: 'P', b6: 'p'}), ['b1-c3', 'c3-d5', 'd5xb6'])},
   {kind: 'basic', h: L('The queen', 'La dama'), p: [
     L('The queen moves as a rook and as a bishop: any way, in a straight line, as far as she likes.', 'La dama se mueve como torre y como alfil: para cualquier lado, en línea recta, todo lo que quiera.'),
-    L('In Red Chess she is the red queen, and your life.', 'En el Red Chess es la reina roja, y es tu vida.')],
+    L('In this game she is the red queen, and your life.', 'En este juego es la reina roja, y es tu vida.')],
    line: steps(at({c1: 'Q', a8: 'p'}), ['c1-c6', 'c6xa8'])},
   {h: L('The board', 'El tablero'), p: [
     L('Four files, a to d, and nine ranks. White sits at rank 1, black at rank 9, the phone flat on the table between you.', 'Cuatro columnas, de la a a la d, y nueve filas. Las blancas se sientan en la fila 1, las negras en la 9, con el teléfono plano en la mesa entre los dos.'),
@@ -91,7 +91,7 @@ const RULES = [
   {h: L('Draws, and the clock', 'Tablas, y el reloj'), p: [
     L('Draws are chess\'s: the same position three times, fifty moves each without a capture or a pawn move, or a side with no legal move and its king not attacked.', 'Las tablas son las del ajedrez: la misma posición tres veces, cincuenta jugadas cada uno sin capturas ni movimientos de peón, o un lado sin jugada legal y con su rey sin atacar.'),
     L('Each player has a clock, set as grandmasters play: 1 minute and 1 second a move, 5 minutes and 3 seconds, or 10 minutes and 5 seconds. White taps theirs to pick the time, and black starts the game by tapping theirs. Move, then tap your clock: your seconds are added and the board turns to the other side.', 'Cada jugador tiene su reloj, como juegan los grandes maestros: 1 minuto y 1 segundo por jugada, 5 minutos y 3 segundos, o 10 minutos y 5 segundos. Las blancas tocan el suyo para elegir el tiempo y las negras arrancan la partida tocando el suyo. Mové y después tocá tu reloj: se te suman tus segundos y el tablero gira hacia el otro lado.'),
-    L('A side whose time runs out loses. In chess that is a draw when the other side could never win; in Red Chess the other side always can, so the flag always loses.', 'Pierde el lado al que se le acaba el tiempo. En el ajedrez es tablas si el otro lado ya no podría ganar nunca; en el Red Chess siempre puede, así que quedarse sin tiempo siempre pierde.')]},
+    L('A side whose time runs out loses. In chess that is a draw when the other side could never win; in Red Queen the other side always can, so the flag always loses.', 'Pierde el lado al que se le acaba el tiempo. En el ajedrez es tablas si el otro lado ya no podría ganar nunca; en Red Queen siempre puede, así que quedarse sin tiempo siempre pierde.')]},
   {kind: 'part', h: L('Openings', 'Aperturas'), p: [L('The first moves most played in the arena, by its players and its engine, each with how it went: white\'s wins, the draws, black\'s wins.', 'Las primeras jugadas más jugadas en la arena, por sus jugadores y su motor, cada una con cómo le fue: victorias de las blancas, tablas, victorias de las negras.')]},
 ];
 const sorted = xs => xs.slice().sort((a, b) => b.n - a.n).map(o => ({...o, vars: o.vars.slice().sort((a, b) => b.n - a.n)}));
@@ -181,7 +181,7 @@ const drop = x => `<span class="rb-drop">${x[0]}</span>${x.slice(1)}`;
 function ruleLeaf(page, r, n) {
   if (r.kind === 'title') {
     page.classList.add('rb-title');
-    page.innerHTML = `<div><h1>Red Chess</h1><p class="rb-sub">${L('The rules, and the openings', 'Las reglas, y las aperturas')}</p></div>
+    page.innerHTML = `<div><h1>Red Queen</h1><p class="rb-sub">${L('The rules, and the openings', 'Las reglas, y las aperturas')}</p></div>
       <div class="rb-imp"><b>Red Queen</b><span>2026</span></div>`;
     return;
   }
@@ -258,10 +258,10 @@ function press() {
 }
 
 // ---------- the book ----------
-const book = document.createElement('section'); book.className = 'rb shut'; book.setAttribute('aria-label', L('The book of Red Chess', 'El libro del Red Chess'));
+const book = document.createElement('section'); book.className = 'rb shut'; book.setAttribute('aria-label', L('The book of Red Queen', 'El libro de Red Queen'));
 book.innerHTML = `<div class="rb-bg"></div><div class="rb-stage"><div class="rb-bk"><i class="rb-back"></i><i class="rb-edge"></i><div class="rb-leaves"></div>
   <div class="rb-lid"><i class="rb-out rb-cloth"><i class="rb-plate"><i class="rb-queen"></i></i></i><i class="rb-in"></i></div></div></div>
-  <button type="button" class="rb-home" aria-label="${L('Back to the box', 'Volver a la caja')}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button>`;
+  <button type="button" class="rb-home" aria-label="${L('Back to settings', 'Volver a los ajustes')}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg></button>`;
 rs.append(book);
 const stage = book.querySelector('.rb-stage'), bk = book.querySelector('.rb-bk'), lid = book.querySelector('.rb-lid'), leavesEl = book.querySelector('.rb-leaves');
 // the shade the book brings in (the felt behind it, the key) is set on the two things it shades, never on the book: a
@@ -289,7 +289,10 @@ LEAVES.forEach((r, j) => {
 let page = 0, open = false, busy = false, tile = null;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // only the open leaf and the two beside it are laid out (the rest skipped, style.css): a sheet turns to one of them
-function show(n) {leaves.forEach((pg, j) => {pg.classList.toggle('on', j === n); pg.classList.toggle('near', Math.abs(j - n) === 1)})}
+// the book opens where it was left (Marcos, 22 Dec: "when openning the rulebook, it should remember the page I was at"),
+// in this session and the next
+const PAGE_KEY = 'rq-rulebook-page';
+function show(n) {leaves.forEach((pg, j) => {pg.classList.toggle('on', j === n); pg.classList.toggle('near', Math.abs(j - n) === 1)}); try {localStorage.setItem(PAGE_KEY, String(n))} catch {}}
 let curl = null, flip = null, paper = null, tilt = .14, snapT = 0, grain = null;
 const ver = new Uint16Array(LEAVES.length);   // a leaf's look changed (a step on its board, a variation): its picture is old
 const scratch = document.createElement('canvas'), probe = document.createElement('i');
@@ -529,13 +532,12 @@ const cardOf = t => (t || document).querySelector('.rq-card');
   planOf = m.planOf;   // first: the painted opening needs only this, whatever the rest manages on this phone
   await new Promise(r => {const go = () => cardOf() ? r() : setTimeout(go, 200); go()});
   fronts = m.covers(rs);
-  // the box is laid again now and then: each new card is laid (cover.ts carries the cover's one canvas to it)
   // the one book on the shelf is the one to be opened (Marcos, 20 Dec: "Remember loading should preload expected taps,
   // rulebook, red chess, next puzzle"): primed, its lining is made as fine as the page and the drawing surface as large
-  // as the flight's while it arrives, not on the tap; a box laid again primes its new card
+  // as the flight's while it arrives, not on the tap
   const lay = () => {const c = cardOf(); if (c && !c._laid) {c._laid = true; fronts.lay(c); deep?.prime(c)}};
-  lay(); new MutationObserver(lay).observe($('box'), {childList: true, subtree: true});
-  try {deep = m.shelf3d({frame: rs, scroller: $('home'), fronts, can: () => !open && !busy && !rs.classList.contains('book-on')})} catch (err) {console.warn('book in depth: shelf', err?.message || err)}
+  lay();
+  try {deep = m.shelf3d({frame: rs, scroller: $('settings'), fronts, carryShadow: true, can: () => !open && !busy && !rs.classList.contains('book-on')})} catch (err) {console.warn('book in depth: shelf', err?.message || err)}
   deep?.prime(cardOf());
   warm();
 })().catch(e => console.warn('book in depth', e));
@@ -570,6 +572,11 @@ const openS = new Clock(0, k => {
   shadeIn(B.shade.toFixed(3));
   const sx = w / o.w, sy = hh / o.h, body = `${turn} translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale3d(${sx.toFixed(4)},${sy.toFixed(4)},${sy.toFixed(4)})`;
   for (const l of o.lids) {l.style.transform = body; l.style.setProperty('--up', t.toFixed(3))}
+  // its shadow goes with it, up and down (style.css; the book in depth throws its own the same way): Marcos, 23 Dec:
+  // "Rulebook still has a shadow flicker when I try to open it"
+  o.lids[0].style.setProperty('--lift', B.up.toFixed(3)); o.lids[0].style.setProperty('--sh', (1 - B.shade).toFixed(3));
+  // the page is under the board until the board moves: unseen, or its corners stand out past the board's rounded ones
+  bk.style.visibility = deg < .5 ? 'hidden' : '';
   const rad = deg * Math.PI / 180;
   o.leaf.style.transform = `rotateX(${deg.toFixed(2)}deg)`;
   o.fly.style.transform = `translateZ(calc(.2px - var(--b))) rotateX(${(175 * curl).toFixed(2)}deg)`;
@@ -587,7 +594,7 @@ const openS = new Clock(0, k => {
     console.warn('rulebook: painted flight'); try {o.fl.end()} catch {} o.fl = null; for (const l of lifts) l.classList.remove('b3fly');
   }
   o.at = now;
-  if (o.fl) try {o.fl.frame({ms: B.e, x, y, w, h: hh, ow: o.w, oh: o.h, W: o.W, H: o.H, tip, yaw, deg, curl, sheets: []})} catch (err) {
+  if (o.fl) try {o.fl.frame({ms: B.e, x, y, w, h: hh, ow: o.w, oh: o.h, W: o.W, H: o.H, tip, yaw, deg, curl, sheets: [], lift: B.up, shade: B.shade})} catch (err) {
     console.warn('book in depth: frame', err?.message || err); try {o.fl.end()} catch {} o.fl = null; for (const l of lifts) l.classList.remove('b3fly');
   }
 });
@@ -615,7 +622,7 @@ function takeUp(card) {
     bkc.append(body, leaf); bkc.classList.remove('up'); leaf.style.transform = '';
     for (const l of lids) l.remove();
     fl?.end(); for (const l of lifts) l.classList.remove('b3fly');
-    op = null; bk.classList.remove('carried'); bk.style.transformOrigin = bk.style.clipPath = bk.style.transform = '';
+    op = null; bk.classList.remove('carried'); bk.style.transformOrigin = bk.style.clipPath = bk.style.transform = bk.style.visibility = '';
   };
 }
 
@@ -655,24 +662,23 @@ async function shut() {
   if (!open || busy) return; busy = true; open = false; haptic(8); snd.key?.('close');
   stage.style.translate = '';
   finishFlip();
-  // the box brought to the book's place first, behind the page (reader.ts `closeCover`)
-  const home = $('home'), card = cardOf(tile);
-  if (card) {const hr = home.getBoundingClientRect(), cr = card.getBoundingClientRect(); if (cr.top < hr.top + 12) home.scrollTop += cr.top - hr.top - 12; else if (cr.bottom > hr.bottom - 120) home.scrollTop += cr.bottom - (hr.bottom - 120)}
+  // its page (the settings, the book lying on top; Marcos, 22 Dec) brought to the book's place first, behind the page (reader.ts `closeCover`)
+  const card = cardOf(tile), home = card?.closest('.view');
+  if (home) {const hr = home.getBoundingClientRect(), cr = card.getBoundingClientRect(); if (cr.top < hr.top + 12) home.scrollTop += cr.top - hr.top - 12; else if (cr.bottom > hr.bottom - 120) home.scrollTop += cr.bottom - (hr.bottom - 120)}
   let back = null;
   try {back = takeUp(card)} catch (err) {console.warn('book in depth: take up', err); back = null}
   if (back) {
     try {
-      snd.fly?.();
+      snd.fly?.(); rs.classList.add('book-back');
       await within(new Promise(r => {openS.jump(1); openS.to(0, SHUT_MS, r)}), SHUT_MS + 1500);
-      back(); rs.classList.remove('book-on'); book.classList.add('shut'); busy = false; return;
+      back(); rs.classList.remove('book-on', 'book-back'); book.classList.add('shut'); busy = false; return;
     } catch (err) {console.warn('book in depth: shut', err); try {back()} catch {}}
   }
-  if (page) await goTo(0);
   await swing(() => lidAt, setLid, 0, {w: 11, z: .9});
   const mini = card?.querySelector('.bk') || tile, A = mini.getBoundingClientRect(), B = bk.getBoundingClientRect();
   snd.fly?.();
   await swing(() => 1, p => {carry(p, A, B); shadeIn(Math.max(0, p).toFixed(3))}, 0, {w: 15, z: 1});
-  tile.classList.remove('hold'); rs.classList.remove('book-on'); book.classList.add('shut'); unlay(); busy = false;
+  tile.classList.remove('hold'); rs.classList.remove('book-on', 'book-back'); book.classList.add('shut'); unlay(); busy = false;
 }
-show(0);
+{let n = 0; try {n = +localStorage.getItem(PAGE_KEY) || 0} catch {} page = Math.max(0, Math.min(leaves.length - 1, n | 0)); show(page)}
 void LANG;

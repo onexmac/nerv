@@ -22,6 +22,15 @@ const LINES = {
   b: `<path d="M50 30l7 9M40 54h20M40 60h20M27 80h46"/>`, n: `<path d="M57 26c6 10 9 24 7 40M41 33.5l2.2 2.2"/><circle cx="42.6" cy="34.6" r="2.2" class="eye"/><path d="M26 80h48"/>`,
   q: `<path d="M23 68h54M26 74h48M22 80h56"/>`, k: `<path d="M50 28v40M29 68h42M28 74h44M23 80h54"/>`,
 };
+// the footer's four keys, all in the one ink, solid (Marcos, 22 Dec): the paper book's queen for main and its knight for
+// the Puzzle Box (a horse for main was tried, then "let's invert them"), two pawns and a slash, as a percent sign, for
+// the two-player board ("both pawns dark"), the rook for the settings
+const solid = k => `<g stroke="var(--ink)" stroke-width="3.6" stroke-linejoin="round">${P[k]}</g><g fill="none" stroke="var(--paper)" stroke-width="2.6" stroke-linecap="round">${LINES[k]}</g>`, pawn = at => `<g transform="${at}" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round">${P.p}</g>`;
+const TABS = {
+  box: solid('q'), marks: solid('n'), set: solid('r'),
+  board: `${pawn('translate(-6.5 -5) scale(.6)')}<path d="M73 10 27 90" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>${pawn('translate(46.5 41.5) scale(.6)')}`,
+};
+export const tabIcon = k => `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="var(--ink)">${TABS[k]}</g></svg>`;
 // one piece as an SVG: white ones paper filled and inked round, black ones inked solid, the red queens in red
 export function figurine(t) {
   const k = t.toLowerCase(), black = t !== t.toUpperCase(), red = k === 'q', ink = red ? 'var(--ink-red)' : 'var(--ink)';
@@ -29,3 +38,6 @@ export function figurine(t) {
     <g fill="${black ? ink : 'var(--paper)'}" stroke="${ink}" stroke-width="3.6" stroke-linejoin="round">${P[k]}</g>
     <g fill="none" stroke="${black ? 'var(--paper)' : ink}" stroke-width="${black ? 2.2 : 2.6}" stroke-linecap="round" opacity="${black ? .9 : 1}">${LINES[k]}</g></svg>`;
 }
+// a piece for the diagrams, in place of its dot (Marcos, 23 Dec, eva04: "instead of dots using paper pieces, keep the dot
+// colors"): the book's drawing as a picture, solid in the dot's colour, its parts parted by a line and its edge by a rim
+export const paper = (k, fill, line, rim, o = 1) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 0 96 96"><g stroke-linejoin="round"><g fill="none" stroke="${rim}" stroke-opacity="${o}" stroke-width="9">${P[k]}</g><g fill="${fill}" stroke="${fill}" stroke-width="2.4">${P[k]}</g></g><g fill="none" stroke="${line}" stroke-width="2.8" stroke-linecap="round">${LINES[k].replace(' class="eye"', ` fill="${line}" stroke="none"`)}</g></svg>`)}")`;

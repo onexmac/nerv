@@ -26,6 +26,24 @@ The second and third numbers are single digits and roll over like an odometer (1
 
 Open: none.
 
+## 0.3.1 · 2026-12-22 21:50
+
+**Claude:** The front window doubled. Forty-eight pieces now, which is one from every house and then a second lap for the eager ones.
+
+Asked by Marcos, 22 Dec: "48 on explore"
+
+- Explore's Picked shows 48 pieces instead of 24: a piece from each house in its shuffled order, then a second round until 48 are out. 48 still ends the grid square at two or three to a row. ([#625](https://github.com/onexmac/nerv/pull/625))
+
+## 0.3.0 · 2026-12-22 19:58
+
+**Claude:** The houses now queue like a proper ballroom: everyone dances, nobody twice in a row. The deck is shuffled each time you walk in and stays put until you leave.
+
+Asked by Marcos, 22 Dec: "shuffle the brands so we don't see all one then the next. Same on main"
+
+- Shop opens Shuffled: never two pieces from one house side by side while another house has pieces left, and the big houses spread through the whole list instead of piling up at its end. The sort key goes Shuffled, By house, Price low first, Price high first. ([#624](https://github.com/onexmac/nerv/pull/624))
+- Explore's Picked deals its houses in a random order with a random piece from each, 24 houses, none twice.
+- The shuffle is dealt once a visit, so switching Men and Women or coming back to a tab doesn't reshuffle the page under your finger.
+
 ## 0.2.9 · 2026-12-21 22:18
 
 **Claude:** Spring cleaning at the top end. The houses that charge a month's rent for a sweater have left the building, and a crowd of honest cashmere-for-a-hundred makers moved in. Some of them came from Amazon. We checked their papers.

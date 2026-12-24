@@ -12,14 +12,17 @@
 @font-face{font-family:"RQ Bodoni 20";font-weight:400;font-display:block;src:url(type/bodoni-20.woff2) format("woff2")}
 :root{
  --felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .62' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
- --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%2351657b' stroke-width='1.4'/%3E%3C/svg%3E");
- --bg:#1d2731;--panel:#27333f;--ink:#e4e9ee;--mute:#8794a2;--line:#364452;--key:#33414f;--gold:#e2b04a;--on-gold:#1d2731;--crimson:#d9482b;--on-crimson:#fff4ee;--red-square:#a4493d;--drop:#0a0f14;--well:#0c1116;--on-well:#9aa7b4;
- /* the tray in wood stained blue-black (Marcos, 16 Dec: "dark should have darker blueish wood") */
+ --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%237d6253' stroke-width='1.4'/%3E%3C/svg%3E");
+ --bg:#2a1f1a;--panel:#362922;--ink:#efe6de;--mute:#a59286;--line:#4a3a31;--key:#45352c;--gold:#e2b04a;--on-gold:#2a1f1a;--crimson:#d9482b;--on-crimson:#fff4ee;--red-square:#a4493d;--drop:#100a07;--well:#140e0b;--on-well:#b3a294;
+ /* the night earthy, a reddish brown like the board's wood (Marcos, 21 Dec: "a more reddish brown for the dark mode instead of
+    blueish, more earthy so it does better match with the board"; it was blue-black since 16 Dec) */
 --block:url(blocks/dark.webp);--block-shade:url(shadows/block-dark.webp);
  --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#ff3418;   /* the red square's own red, read off the render, over the rail's light and dark */
- --tray-hi:#41220f;--tray:#3a1e0e;--tray-lo:#331a0b;--tray-face:#2f1907;--mini-a:#bca27c;--mini-b:#28130a;--mini-block:#a07a5e;--mini-block-lo:#7a5a44;--mini-red:#8e2a22;--mini-crown:#6a1a14;--rail-hi:#3c4a5c;--rail:#232c38;--rail-lo:#121820;--edge-b:#0b0f14;--sq-a1:#5d6876;--sq-b2:#252d38;--coord:#4b5969;--coord-dark:#414a57;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
+ --rail-g:linear-gradient(to bottom right,#451c0a 4%,#5c2c12 22%,#6a3618 32%,#723e1d 49%,#784421 68%,#7f4626 95%);--sq-g:linear-gradient(to bottom right,#612a0f,#713413 25%,#84411c 50%,#81411c);--rail-w:linear-gradient(to left,#3d1a0b 2%,#623219 24%,#804625 48%,#814c2a 72%,#7e4a2a 95%);--sq-w:linear-gradient(to left,#5a2812,#773a1b 28%,#864320 45%,#904b21);--tray-face:#3b1706;--mini-a:#cdb086;--mini-block:#8f5126;--mini-block-lo:#3f1c0b;--mini-red:radial-gradient(85% 85% at 50% 30%,#a7290d,#a0230b 55%,#982108);--mini-crown:#6a1a14;--rail-hi:#5a4436;--rail:#382920;--rail-lo:#1c1410;--edge-b:#110b08;--sq-a1:#7a685b;--sq-b2:#3a2c24;--coord:#6b5748;--coord-dark:#574639;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
+ --queen-red:linear-gradient(#e5503f,#a81d15);   /* the loading mark's */
  --frame-r:28px;--gap:8px;
+ --toast:linear-gradient(100deg,#15100d 0%,#241814 52%,#4a1f18 100%);--toast-line:#ffffff1a;--toast-ink:#f3e9dc;
  color-scheme:dark;
 }
 /* light: the felt and the bar in creams and beiges, the tray in maple and walnut (Marcos, 16 Dec) */
@@ -28,7 +31,7 @@
  --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
 --block:url(blocks/light.webp);--block-shade:url(shadows/block-light.webp);
  --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#c8101c;   /* the rail × this is the red square's red */
- --tray-hi:#4e2918;--tray:#472414;--tray-lo:#40210f;--tray-face:#43240a;--mini-a:#f3dab2;--mini-b:#3d1e11;--mini-block:#d09e7d;--mini-block-lo:#b0805f;--mini-red:#b6322a;--mini-crown:#7c1f17;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
+ --rail-g:linear-gradient(to bottom right,#4e1f0f 4%,#6a341b 22%,#794225 32%,#844b2e 49%,#8d5334 68%,#91573a 95%);--sq-g:linear-gradient(to bottom right,#6d3118,#7f3d1e 25%,#974e2b 50%,#924e2b);--rail-w:linear-gradient(to left,#421a10 2%,#703b26 24%,#925539 48%,#955d40 72%,#915c3e 95%);--sq-w:linear-gradient(to left,#652c1a,#884628 28%,#975030 45%,#a55a34);--tray-face:#4d200d;--mini-a:#f0d1a3;--mini-block:#a4633a;--mini-block-lo:#4a2011;--mini-red:radial-gradient(85% 85% at 50% 30%,#be331a,#b62b12 55%,#ae2910);--mini-crown:#7c1f17;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
  color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
@@ -47,19 +50,28 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [data-vvv]{overflow:clip!important;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto}
 .rs{position:relative;height:100%;display:flex;flex-direction:column;padding:0 16px}
 .top{display:flex;align-items:baseline;justify-content:space-between;padding:18px 4px 0}
-.brand{font:600 13px/1 var(--ui);letter-spacing:.22em}
+.brand{font:600 13px/1.25 var(--ui);letter-spacing:.22em;text-transform:uppercase;text-wrap:balance;min-width:0;padding-right:12px}.brand.long{font-size:12px;letter-spacing:.12em}
+.brand{transition:opacity .25s ease}.rs.titled .brand{opacity:0}   /* a set's title page says it already */
 .count{font:500 12px/1 var(--ui);letter-spacing:.16em;color:var(--mute)}
 /* Eva's perch (Marcos, 17 Dec): top right, a quiet key that shows the next step from where you are */
-.perch{display:flex;align-items:center;gap:12px;margin:-7px 0}
+.perch{display:flex;align-items:center;gap:6px;margin:-7px 0;flex:none;white-space:nowrap}
 .eva{display:flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border-radius:14px;border:1px solid var(--line);color:var(--gold);font:600 10px/1 var(--ui);letter-spacing:.2em;transition:background .2s,opacity .2s}
 .eva svg{width:12px;height:12px;fill:currentColor}
 .eva:active,.eva.busy{background:var(--key)}
 .eva.busy svg{animation:eva-spin 1s linear infinite}
 @keyframes eva-spin{to{rotate:90deg}}
 .eva:disabled{opacity:.35}
-/* Eva lives only in the labs (Marcos, 19 Dec: "Remove the Eva button! That one lives only on eva01. Never on magi0s"):
-   a lab's build marks the page data-lab (scripts/red-queen/artifact/build.mjs); the app has no such mark, so no Eva */
-html:not([data-lab]) #eva{display:none}
+/* Cheat (once Eva) lived only on eva01 until Marcos asked for it on magi0s too (24 Dec: "Let's add cheat ... here"). A
+   lesson has its own hints, so it is out of the way there */
+.rs.lesson #eva{display:none}
+.eva{text-transform:uppercase}
+/* Auto, beside Cheat: lit while black answers by itself, hollow while its pieces are yours to move (eva01's until 23 Dec) */
+.eva.auto{padding:0 8px 0 9px;color:var(--mute)}.eva.auto i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;transition:background .2s}
+.eva.auto[aria-pressed=true]{color:var(--gold)}.eva.auto[aria-pressed=true] i{background:currentColor}
+.rs.lesson #auto{display:none}
+/* the two keys take the count's place, or a long set's name runs under them; its number stands right below, in the label */
+.rs:not(.lesson) #count{display:none}
+@media(max-width:380px){#eva{padding:0 7px}#eva span{display:none}}   /* the smaller phones: Cheat's star alone */
 .cell.hint-from{box-shadow:inset 0 0 0 2px var(--gold)}
 .cell.hint-to{animation:hint-to 1.1s ease-in-out 3}
 @keyframes hint-to{0%,100%{box-shadow:inset 0 0 0 2px #e2b04a00}50%{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 18px 2px #e2b04a66}}
@@ -68,6 +80,22 @@ html:not([data-lab]) #eva{display:none}
 
 .view{flex:1;display:flex;flex-direction:column;min-height:0;transition:opacity .28s ease}
 .view.out{opacity:0}
+/* the moves played, in order and in chess notation, under the puzzle's label (Marcos, 24 Dec: "add ... nomenclature order
+   here and being able to slide the scroll of moves as the list goes bigger so we can revert"): one row that runs to the
+   screen's edges, slid by the finger and landing on a move (game.js moveRow). It takes no height of its own, so the
+   first move never pushes the board */
+.moves{position:relative;z-index:3;height:0;margin:0 -16px;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.moves.on{opacity:1;pointer-events:auto}.moves.tuck{opacity:0;pointer-events:none}
+.mv-row{position:absolute;left:0;top:10px;display:flex;gap:2px;padding:0 10px;white-space:nowrap;touch-action:none;will-change:transform}
+.mv{position:relative;display:flex;align-items:baseline;gap:6px;height:34px;padding:0 10px;border-radius:17px;font:400 17px/34px var(--serif);color:var(--ink);touch-action:none;transition:background .2s ease,opacity .2s ease}
+.mv::after{content:'';position:absolute;inset:-6px 0}
+.mv b{font:600 10px/1 var(--ui);letter-spacing:.06em;color:var(--mute)}.mv em{font-style:normal;color:var(--mute)}
+.mv.now{background:var(--key)}
+/* held, to copy them all: every move lights and the row is pressed in, until the finger lifts */
+.mv{scale:1;transition:background .2s ease,opacity .2s ease,scale .45s cubic-bezier(.3,1.5,.5,1)}.moves.hold .mv{background:var(--key);opacity:1;scale:.96}
+.mv.ahead{opacity:.42}.mv:disabled{cursor:default}
+@media(max-height:620px){.rs:not(.lesson) .stage{padding-top:52px}}
+@media(prefers-reduced-motion:reduce){.moves,.mv{transition:none}}
 .stage{flex:1;display:grid;place-items:center;padding:12px 0 calc(92px + var(--gap));translate:0 calc(-1 * var(--lift,0px));transition:translate .55s cubic-bezier(.3,1.25,.5,1)}
 
 /* the tray is a render (Marcos, 16 Dec: "3d render the board with texture and put it in place instead of faking it in
@@ -221,6 +249,10 @@ html:not([data-lab]) #eva{display:none}
 @keyframes try{0%,100%{translate:0 0}42%{translate:calc(var(--tx)*.34) calc(var(--ty)*.34)}}
 .cell.try .figure{z-index:6}
 .cell.hint .figure,.cell.hint .shade{animation:hint .5s cubic-bezier(.4,0,.3,1) both}
+/* a stuck pawn steps up, meets the stone and comes back (game.js giveUp): no further than its foot has room for */
+.cell.bump .figure,.cell.bump .shade{animation:bump .56s cubic-bezier(.3,0,.5,1) both}
+.cell.bump .figure{z-index:6}
+@keyframes bump{0%,100%{translate:0 0}42%,54%{translate:calc(var(--tx)*.2) calc(var(--ty)*.2)}}
 @keyframes hint{0%,100%{translate:0 0}50%{translate:calc(var(--tx)*.14) calc(var(--ty)*.14)}}
 .cell.fallen .figure{rotate:80deg;filter:brightness(.92);z-index:6}
 .cell.fallen .shade{opacity:.25}
@@ -282,6 +314,31 @@ html:not([data-lab]) #eva{display:none}
  86%{translate:0 -22%;rotate:0deg;scale:1;--spin:4;--blur:0;animation-timing-function:cubic-bezier(.45,0,.6,1)}
  100%{translate:0 0;rotate:0deg;scale:1;--spin:4;--blur:0}}
 @keyframes promote-shade{0%,100%{opacity:.85;scale:1}18%,84%{opacity:.35;scale:.8}}
+/* a king hunt won: she goes to the red square a hop a square, as the Pixar lamp does (game.js crownWin): down into a
+   crouch leaning back, off it stretched and leaning in, onto the next square, down on her weight and up. --go is how far
+   along the hop she is, --hop how high, on a thrown thing's curve; --hopsq her height, --lean her lean forward: scene3d
+   takes the four from here. --ox and --oy are the hops already made */
+@property --go{syntax:'<number>';inherits:false;initial-value:0}
+@property --hop{syntax:'<number>';inherits:false;initial-value:0}
+@property --hopsq{syntax:'<number>';inherits:false;initial-value:1}   /* never --sq: that is a menu tile's square colour, and typed as a number here it painted no light squares (23 Dec) */
+@property --lean{syntax:'<number>';inherits:false;initial-value:0}
+.cell.hop .figure{z-index:8;translate:calc(var(--ox) + var(--mx)*var(--go)) calc(var(--oy) + var(--my)*var(--go) - var(--hh)*var(--hop));
+ scale:calc(1.5 - var(--hopsq)*.5) var(--hopsq);rotate:calc(var(--lean)*var(--dx)*1deg);animation:hop var(--ht) linear both,hop-go var(--ht) linear both}
+.cell.hop .shade{translate:calc(var(--ox) + var(--mx)*var(--go)) calc(var(--oy) + var(--my)*var(--go));animation:hop-go var(--ht) linear both}
+@keyframes hop{
+ 0%{--hop:0;--hopsq:1;--lean:0;animation-timing-function:cubic-bezier(.3,0,.5,1)}
+ 24%{--hop:0;--hopsq:.84;--lean:-7;animation-timing-function:cubic-bezier(.33,.67,.67,1)}
+ 34%{--hopsq:1.08;--lean:12}
+ 52%{--hop:1;--hopsq:1.02;--lean:5;animation-timing-function:cubic-bezier(.33,0,.67,.33)}
+ 80%{--hop:0;--hopsq:1.06;--lean:-5;animation-timing-function:ease-out}
+ 90%{--hopsq:.86;--lean:3;animation-timing-function:ease-in-out}
+ 100%{--hop:0;--hopsq:1;--lean:0}}
+@keyframes hop-go{0%,24%{--go:0}80%,100%{--go:1}}
+/* the king she beat stays where he fell, beside the squares, so she can stand on his. In 3D he is a body she knocks aside;
+   drawn flat, he slides over a little as she lands */
+.cell.laid{position:absolute;inset:0;grid-column:calc(var(--c) + 1);grid-row:calc(var(--r) + 1);background:none;pointer-events:none}
+.cell.laid .figure,.cell.laid .shade{transition:translate .4s cubic-bezier(.2,.8,.4,1)}
+.cell.laid.tapped .figure,.cell.laid.tapped .shade{translate:42cqw 0}
 /* the win: she crouches, hops with a full turn, lands on a squash and wiggles it off (game.js celebrate) */
 .cell.celebrate .figure{z-index:7;animation:celebrate 1.4s linear both}
 @keyframes celebrate{
@@ -342,22 +399,27 @@ html:not([data-lab]) #eva{display:none}
    side (padding is a share of the width), the corner .22 (5.1% across, 4.25% down). No front face: from above it is
    not seen. Pressed, it gives under the finger and springs back when let go */
 .mini{aspect-ratio:.8263;border-radius:5.1%/4.25%;padding:7.94%;
- background:linear-gradient(151deg,var(--tray-hi),var(--tray) 50%,var(--tray-lo));   /* the box's diagrams in the board's rosewood (Marcos, 21 Dec: "the menu puzzle diagram in dark wood") */
+ background:var(--rail-g);   /* the box's diagrams in the board's rosewood (Marcos, 21 Dec: "the menu puzzle diagram in dark wood"), and
+   its fade from ox-blood to blonde (22 Dec: "Eva01 this board, match diagram"): the stops read off the 3D board at the flight's
+   first frame (scene3d.js FADE holds the fade at the play angle all flight), the rails' in --rail-g, the dark squares' in --sq-g;
+   -w are the tall tray's, lying on its side. A new wood or fade is measured again, never guessed */
  box-shadow:0 8px 16px color-mix(in srgb,var(--drop) 55%,transparent);
  transition:scale .62s linear(0,0.075,0.26,0.496,0.734,0.941,1.095,1.19,1.231,1.226,1.191,1.139,1.082,1.031,0.99,0.962,0.948,0.946,0.952,0.963,0.976,0.989,0.999,1.007,1.011,1.013,1.012,1.01,1.007,1.004,1.001)}
 .tile.press .mini{scale:.94;transition:scale .14s cubic-bezier(.3,0,.4,1)}
 /* the crown's edge on the far rail, over its column: 88% of a square wide, the rail's depth (6.56% of the height) */
-.mini.crown{background:linear-gradient(var(--mini-crown),var(--mini-crown)) calc(11.3% + 25.8%*var(--cc)) 0 / 18.5% 6.56% no-repeat,linear-gradient(151deg,var(--tray-hi),var(--tray) 50%,var(--tray-lo))}
-.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;border-radius:1px;overflow:hidden} /* harmonics: the tray's corner (~5.6 px) drawn in by its rail (~8.7 px) asks no more than its own 1 px */
+.mini.crown{background:linear-gradient(var(--mini-crown),var(--mini-crown)) calc(11.3% + 25.8%*var(--cc)) 0 / 18.5% 6.56% no-repeat,var(--rail-g)}
+.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;background:var(--sq-g) 0 0/100% 80% no-repeat;border-radius:1px;overflow:hidden} /* harmonics: the tray's corner (~5.6 px) drawn in by its rail (~8.7 px) asks no more than its own 1 px */
 /* the diagrams are the 3D board seen from straight above, where the flight starts (Marcos, 21 Dec: "The board after
    touch is not starting like the diagram"): its maple and rosewood, its blocks standing on their squares, its red */
 .mini-grid i{display:grid;place-items:center;--sq:var(--mini-a);background:var(--sq)}
-.mini-grid i:nth-child(8n+2),.mini-grid i:nth-child(8n+4),.mini-grid i:nth-child(8n+5),.mini-grid i:nth-child(8n+7){--sq:var(--mini-b)}
+.mini-grid i:nth-child(8n+2),.mini-grid i:nth-child(8n+4),.mini-grid i:nth-child(8n+5),.mini-grid i:nth-child(8n+7){--sq:transparent}   /* the dark squares are one sheet behind the light ones, so the fade crosses them unbroken */
 /* the ledge and its pockets in the board's rosewood, as the 3D board has them (Marcos, 21 Dec: "it's not replicating the dark wood on the bottom") */
-.mini-grid i.x{background:var(--tray)}.mini-grid i.g{background:var(--mini-red)}
+.mini-grid i.x{background:none}.mini-grid i.g{background:var(--mini-red);border-radius:7%;box-shadow:inset 0 0 0 .5px #2a0a04b3}   /* the red square's felt (22 Dec): the icon's radial gradient, its reds read off the 3D board as the woods are; its rolled edge and the seam round it */
 .mini-grid i.w{background:linear-gradient(var(--mini-block),var(--mini-block)) 42% 40%/66% 66% no-repeat,linear-gradient(var(--mini-block-lo),var(--mini-block-lo)) 58% 58%/66% 66% no-repeat,var(--sq)}
 .mini-grid i::after{content:"";width:38%;aspect-ratio:1;border-radius:50%}
 .mini-grid i.p::after{background:#f3dfae;box-shadow:0 1px #6d4b28}.mini-grid i.s::after{background:#2b2420;box-shadow:0 0 0 1px #f3dab259}.mini-grid i.h::after{background:#f3dfae;outline:2px solid var(--gold)}
+/* eva04: the paper book's pieces in the dots' place (game.js pc) */
+.mini-grid i[data-p]{position:relative}.mini-grid i[data-p]::after{position:absolute;inset:7%;width:auto;aspect-ratio:auto;border-radius:0;outline:0;box-shadow:none;background:center/contain no-repeat}
 .tile.current .mini{outline:2px solid var(--gold);outline-offset:3px;transition:outline-color .3s}
 /* in flight the drawing is the board: the ring that marks the current puzzle and the tile's name stay out of it, and
    come back once it is down in its tile */
@@ -370,6 +432,7 @@ html:not([data-lab]) #eva{display:none}
 .tile b{font:500 17px/1 var(--serif);display:flex;justify-content:space-between;align-items:baseline;padding:0 2px}
 .tile b small{font:600 10px/1 var(--ui);letter-spacing:.14em;color:var(--mute)}
 .tile b small.done{color:var(--crimson)}
+.tick{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px}
 /* locked until the one before is solved, shown only by the fade, no padlock (Marcos, 19 Dec: "Remove the lock icon") */
 .tile.locked .mini{opacity:.42;filter:saturate(.4)}
 .tile.locked b{opacity:.55}
@@ -388,7 +451,6 @@ html:not([data-lab]) #eva{display:none}
 .tile.swoosh .mini::before{transition:height .15s cubic-bezier(.3,.7,.6,1)}
 .tile.mark-tick .mini{animation:mark-tick .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mark-tick{0%{scale:.92}100%{scale:1}}
-.chap.bm b{color:var(--crimson)}
 .tile.nope .mini{animation:nope .42s cubic-bezier(.3,0,.3,1)}
 @keyframes nope{0%,100%{translate:0}20%{translate:-5px}40%{translate:4px}60%{translate:-2.5px}80%{translate:1px}}
 
@@ -405,12 +467,19 @@ html:not([data-lab]) #eva{display:none}
    Repeat and Next. harmonics: the bar's 20 less its 1 border and 8 padding asks 11 of the keys; a 48 pill is 24 */
 .result{height:0;overflow:hidden;transition:height .55s cubic-bezier(.3,1.45,.5,1)}
 .result-in{padding:16px 8px 12px}
-.stars{display:flex;justify-content:center;gap:12px}
-.stars svg{width:42px;height:42px;scale:.2;opacity:0;rotate:-25deg;transition:scale .5s cubic-bezier(.3,1.8,.5,1),opacity .15s,rotate .5s cubic-bezier(.3,1.6,.5,1)}
+/* the stars won are cushions in the red square's own cloth (Marcos, 22 Dec: "Can we try the red beveled red felp for the
+   big stars after a puzzle? ... spin fade in spring grow"), rendered with the game's scene (scripts/red-queen/felt-star.mjs)
+   as a strip of the star turned 6 degrees a picture, so it spins under a light that stays at the window: game.js spinStars
+   picks the picture, the growing and the fade are here. One not won is the same star's outline */
+.stars{display:flex;justify-content:center;gap:6px}
+.stars span{position:relative;width:56px;height:56px;scale:.2;opacity:0;transition:scale .6s cubic-bezier(.3,1.65,.5,1),opacity .2s}
+.stars svg{position:absolute;inset:0;width:100%;height:100%}
 .stars path{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linejoin:round}
-.stars svg.on path{fill:var(--crimson);stroke:var(--crimson)}
-.bar.open .stars svg{scale:1;opacity:1;rotate:0deg}
-.bar.open .stars svg:nth-child(1){transition-delay:.3s}.bar.open .stars svg:nth-child(2){transition-delay:.45s}.bar.open .stars svg:nth-child(3){transition-delay:.6s}
+.stars i{position:absolute;inset:0;display:none;background:url(stars/light.webp) calc(var(--f,12)/14*100%) 0/1500% 100%;rotate:var(--r,0deg);filter:drop-shadow(0 2px 2.5px color-mix(in srgb,var(--drop) 50%,transparent))}
+@media(prefers-color-scheme:dark){.stars i{background-image:url(stars/dark.webp)}}
+.stars .on svg{display:none}.stars .on i{display:block}
+.bar.open .stars span{scale:1;opacity:1}
+.bar.open .stars span:nth-child(1){transition-delay:.3s}.bar.open .stars span:nth-child(2){transition-delay:.45s}.bar.open .stars span:nth-child(3){transition-delay:.6s}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;text-align:center}
 .stats div{display:flex;flex-direction:column-reverse;gap:7px}
 .stats dt{font:600 10px/1 var(--ui);letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
@@ -448,29 +517,57 @@ html:not([data-lab]) #eva{display:none}
 .k:disabled{opacity:.3;cursor:default}
 .k.go{background:var(--crimson);color:var(--on-crimson)}
 
-@media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars svg{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.flood.on,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
+@media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars span{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.cell.hop .figure,.cell.hop .shade,.flood.on,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
 
-/* loading (the portal's BarGate on black: components/loading/BarGate.tsx): the red queen at the middle, the pill three
-   quarters down; both spring in after 140 ms (a quick load shows nothing), spring out, then the black fades.
-   harmonics: the pill's 6 less its 1.5 border and 2 padding asks 2.5 of the fill */
-.ld{position:fixed;inset:0;z-index:2147483000;background:#000;transition:opacity .42s cubic-bezier(.4,0,.6,1)}
-/* the mark and the pill as one group, centred on the screen (Marcos, 17 Dec: "Can you center the assets of the loading
-   screen"), the group a touch above the middle, where the eye puts the centre (core) */
-.ld-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(5vh,36px);padding-bottom:2vh;box-sizing:border-box;animation:ld-fade .26s cubic-bezier(.2,.8,.3,1) .14s both,ld-grow .64s cubic-bezier(.34,1.4,.64,1) .14s both}
-@supports (animation-timing-function:linear(0,1)){.ld-stage{animation-timing-function:cubic-bezier(.2,.8,.3,1),linear(0,.037,.133,.266,.417,.573,.719,.849,.958,1.042,1.103,1.141,1.16,1.162,1.153,1.135,1.112,1.087,1.062,1.039,1.019,1.002,.99,.981,.976,.974,.974,.976,1)}}
-.ld-mark{display:block;height:min(13vh,92px)}
-.ld-bar{box-sizing:border-box;display:block;flex:none;width:min(48vw,200px);height:12px;
- padding:2px;border:1.5px solid #c9352a;border-radius:6px}
-.ld-track{display:block;height:100%;border-radius:2.5px;overflow:hidden}
-.ld-fill{display:block;height:100%;border-radius:2.5px;background:#c9352a;transform:translateX(-100%);transition:transform .32s cubic-bezier(.2,.8,.3,1)}
-.ld.ld-out .ld-stage{animation:ld-shrink .46s cubic-bezier(.34,1.4,.64,1) both,ld-unfade .3s cubic-bezier(.4,0,.6,1) both}
+/* loading: the film on black, cut where Marcos drew it, the game's name under it with room around both, all of it out of
+   black (Marcos, 23 Dec: "Can we have black frame and make the video smaller ... have the title Red Queen below it ...
+   Fade in from black"; "gotta feel like minimal ui"). index.html runs it; the film is made by scripts/red-queen/blender */
+.ld{position:fixed;inset:0;z-index:2147483000;background:#000;transition:opacity .7s ease;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30px;box-sizing:border-box;--paper-white:#f3e9dc}
+.ld[hidden]{display:none}
 .rq-in .ld{opacity:0;pointer-events:none}
-.ld.ld-skip .ld-stage{display:none}
-@keyframes ld-fade{from{opacity:0}to{opacity:1}}
-@keyframes ld-unfade{from{opacity:1}to{opacity:0}}
-@keyframes ld-grow{from{transform:scale(.94)}to{transform:scale(1)}}
-@keyframes ld-shrink{from{transform:scale(1)}to{transform:scale(.94)}}
-@media(prefers-reduced-motion:reduce){.ld-stage,.ld.ld-out .ld-stage{animation-duration:1ms}}
+.ld-film{position:relative;flex:none;height:min(108cqw,54cqh,520px);aspect-ratio:450/1058;overflow:hidden;border-radius:8px;animation:ld-in 1.4s cubic-bezier(.3,0,.3,1) .1s both}
+.ld-name{margin:44px 0 0;font:400 28px/1 var(--serif);letter-spacing:-.015em;color:var(--paper-white);white-space:nowrap;opacity:0}
+.ld-type .ld-name{animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .5s both;opacity:1}
+/* the rulebook's queen in paper white, laid on the film where he drew her ("a paper white queen inside the video") */
+.ld-q{position:absolute;left:50%;top:90.3%;height:8%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;animation:ld-in 1.2s cubic-bezier(.3,0,.3,1) .7s both}
+@keyframes ld-in{from{opacity:0}}
+/* the picture goes to black while the queen still dances, then the rest lifts ("video first, black later") */
+.ld-pic{position:absolute;inset:0;background:#000 url(film/poster.webp) center/cover}
+.ld-pic{clip-path:inset(0 round 8px)}
+/* the picture closes as it fades, its two sides coming together to a standing line (Marcos, 23 Dec: "let's close
+   vertically its frame so it feels like it's closing"; "the frame shrink is on the other axis"): slowly at the film's end, quick when a known player's game is
+   ready and the whole screen lifts */
+.ld-dusk .ld-pic{opacity:0;clip-path:inset(0 50% round 8px);transition:opacity 2.6s cubic-bezier(.55,0,.75,.6),clip-path 2.6s cubic-bezier(.5,0,.25,1)}
+.rq-in .ld:not(.ld-dusk) .ld-pic{clip-path:inset(0 50% round 8px);transition:clip-path .62s cubic-bezier(.4,0,.3,1)}
+@media(prefers-reduced-motion:reduce){.ld-dusk .ld-pic,.rq-in .ld:not(.ld-dusk) .ld-pic{clip-path:inset(0 round 8px)}}
+.ld video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ld video::-webkit-media-controls,.ld video::-webkit-media-controls-start-playback-button{display:none!important}
+.ld-gr,.ld-nap i{position:absolute;inset:-128px;pointer-events:none;animation:ld-gr .8s steps(1) infinite}
+.ld-gr{opacity:.06}
+.ld-nap{position:absolute;inset:0;overflow:hidden;opacity:.34;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 42%,#000);mask-image:linear-gradient(transparent 42%,#000)}
+@keyframes ld-gr{0%{transform:translate(0,0)}12%{transform:translate(-61px,37px)}25%{transform:translate(43px,-72px)}37%{transform:translate(-24px,-49px)}50%{transform:translate(77px,58px)}62%{transform:translate(-88px,-13px)}75%{transform:translate(19px,81px)}87%{transform:translate(66px,-31px)}}
+.ld-line{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));width:56px;height:2px;margin-left:-28px;border-radius:1px;background:rgba(243,233,220,.16);overflow:hidden;animation:ld-in 1.2s ease 1s both}
+/* again, inside the app, when the board has to be built anew: the film alone on the app's ground (Marcos, 23 Dec: "just
+   the video on the app background, no black or title"), in the frame as any page of it is */
+.ld-again{position:absolute;z-index:200;padding-bottom:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto}
+.ld-again>:not(.ld-film),.ld-again .ld-q{display:none}
+.ld-again .ld-film{animation-duration:.4s;animation-delay:0s}
+.ld-line i{position:absolute;inset:0;border-radius:1px;background:rgba(243,233,220,.7);transform:translateX(-100%);transition:transform .3s ease}
+@media(prefers-reduced-motion:reduce){.ld-gr,.ld-nap i{animation:none}}
+/* a new version: the screen comes back black over the app, and the page that loads opens on the same black */
+.ld-bare{transition-duration:.45s}.ld-bare>*{display:none}
+/* and the toast that says there is one (update.js; Marcos, 23 Dec: "a nearly dark with gradient toast button above the
+   footer"): it comes up from behind the footer, on the app's pages and over a puzzle being played; under a
+   finished board's card, a two-player game or the rulebook it waits */
+.newer-key{--dx:0px;--dy:0px;position:absolute;z-index:2;left:50%;bottom:calc(var(--gap) + 72px + 10px);height:46px;min-width:128px;padding:0 26px;display:grid;place-items:center;white-space:nowrap;
+ border-radius:12px;border:1px solid var(--toast-line);background:var(--toast);color:var(--toast-ink);font:400 16px/1 var(--serif);box-shadow:0 10px 26px -6px color-mix(in srgb,var(--drop) 70%,transparent),inset 0 1px 0 var(--toast-line);
+ translate:calc(-50% + var(--dx)) var(--dy);touch-action:none;transition:translate .55s cubic-bezier(.3,1.35,.5,1),scale .55s cubic-bezier(.3,1.35,.5,1),opacity .22s ease,visibility 0s}
+.newer-key:active{scale:.97}.newer-key.held{transition:none}
+.rs:is(:not(.newer),.won,.duel-on,.book-on) .newer-key{translate:-50% 58px;scale:.9;opacity:0;visibility:hidden;pointer-events:none;transition:translate .32s cubic-bezier(.5,0,.8,.5),scale .32s ease,opacity .26s ease .04s,visibility 0s .34s}
+.rs:is(:not(.newer),.won,.duel-on,.book-on) .newer-key.aside{translate:60% 0;scale:1}
+/* room under the pages' ends for it, kept once given: taking it back would move a page read to its end */
+.newer-room .box{padding-bottom:calc(166px + var(--gap))}.newer-room #settings{padding-bottom:152px}
+@media(prefers-reduced-motion:reduce){.newer-key,.rs:is(:not(.newer),.won,.duel-on,.book-on) .newer-key{transition:opacity .2s ease,visibility 0s;translate:-50% 0;scale:1}}
 /* the version and its list of changes (changes.js). The sheet sits a gutter in from the frame, so its corners are the
    frame's drawn in by the gap (harmonics: 28 − 8 = 20), as the bar's are. */
 .ver{font:500 11px/1 var(--ui);letter-spacing:.06em;color:var(--mute);padding:8px 2px 8px 6px;margin:-8px 0;font-variant-numeric:tabular-nums}
@@ -526,14 +623,14 @@ html:not([data-lab]) #eva{display:none}
 .rs.to-play #play>:not(.stage){opacity:1;transition:opacity .3s .25s}
 .rs.flying #home{pointer-events:none}
 /* the chrome changing screens: out, its words and keys swapped half way, back in (game.js fly) */
-.tally,#count,#eva,#undo,#slide,#next,#menuKey{transition:filter .16s ease}
-.rs.swap :is(.tally,#count,#eva,#undo,#slide,#next,#menuKey){filter:opacity(0)}
+.tally,#count,#eva,#auto,#undo,#slide,#next,#homeKey,.tabs{transition:filter .16s ease}
+.rs.swap :is(.tally,#count,#eva,#auto,#undo,#slide,#next,#homeKey,.tabs){filter:opacity(0)}
 /* the two frames before a flight starts: going home the box is shown already, its tiles and title not yet */
-.rs.pre-home #home .tile:not(.hold),.rs.pre-home #home .label{opacity:0}
-.rs.to-home #home .label{animation:label-in .35s .12s both}
+.rs.pre-home #home .tile:not(.hold),.rs.pre-home #home .hero{opacity:0}
+.rs.to-home #home .hero{animation:label-in .35s .12s both}
 @keyframes label-in{from{opacity:0}}
 .rs.to-home #home .tile:not(.hold){animation:tile-in .42s both}
-.rs.to-play #home .tile:not(.hold),.rs.to-play #home .label{transition:opacity .25s;opacity:0}
+.rs.to-play #home .tile:not(.hold),.rs.to-play #home .hero{transition:opacity .25s;opacity:0}
 @keyframes tile-in{from{opacity:0;scale:.94}}
 /* while the board tips (game.js fly, scene3d.js), what the page lays on its squares, laid out for the angle it is played
    at, steps aside, and is back as it comes down to it */
@@ -544,30 +641,56 @@ html:not([data-lab]) #eva{display:none}
    from the cracks"): the block waits sunk in its square, its seam dark; the seam lights only on the turn before it comes
    up, steady, and the block rises as that move lands (Marcos: "the crack is off, it turns on the turn before it pops.
    No numbering") */
-.rs{--crack:#ff7a2e;--crack-hot:#ffb36b}
+/* and white, not amber, up out of the cut (Marcos, 23 Dec: "a seam which have a shadow in it and glows into white light") */
+.rs{--seam:#1d120a;--seam-lit:#fffaf0}
 .slot{position:absolute;inset:5%;border-radius:7%;z-index:0;pointer-events:none;
  background:linear-gradient(#0000001f,#00000008);box-shadow:inset 0 3px 5px #0000004d,inset 0 -1px 0 #ffffff26,0 0 0 1px #0000002e;transition:box-shadow .6s}
-.cell.due .slot{box-shadow:inset 0 3px 5px #0000004d,inset 0 -1px 0 #ffffff26,0 0 0 1.5px var(--crack-hot),0 0 14px var(--crack)}
+.cell.due .slot{box-shadow:inset 0 3px 5px #0000004d,inset 0 -1px 0 #ffffff26,0 0 0 1.5px var(--seam-lit),0 0 0 2.5px var(--seam),0 0 12px #fff6e680}
 .cell.rising .figure.block{animation:rise .52s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% 100%}
 @keyframes rise{from{scale:1 0}}
-.mini-grid i.r{box-shadow:inset 0 0 0 1.5px var(--crack)}
+.mini-grid i.r{position:relative}
+.mini-grid i.r::before{content:"";position:absolute;inset:5%;border-radius:10%;border:1px solid var(--seam);opacity:.8}
+.mini-grid i.r.due::before{border-color:var(--seam-lit);opacity:1;box-shadow:0 0 0 .5px var(--seam),inset 0 0 0 .5px var(--seam),0 0 4px #fff6e6b3}
 
-/* the settings (Marcos, 17 Dec: "On menu, the right corner on the footer remove the puzzle ui, and have a burger menu
-   that expands the footer as a card"): on the puzzle box, back and reset give way to the burger; the bar grows up into
-   the card the way it grows into the win card, a touch past its height and back, and folds without the overshoot.
-   harmonics: the bar's 20 less its 1 border and 8 padding is 11, the language key's corners; the switches are pills */
-#menuKey{display:none}
-.rs.at-home #menuKey{display:grid}
-.rs.at-home #undo,.rs.at-home #slide{display:none}
-#menuKey path{transform-box:fill-box;transform-origin:center;transition:translate .32s cubic-bezier(.3,1.4,.5,1),rotate .32s cubic-bezier(.3,1.4,.5,1),opacity .18s,scale .25s}
-.bar.menu #menuKey .b1{translate:0 4.5px;rotate:45deg}
-.bar.menu #menuKey .b2{opacity:0;scale:0 1}
-.bar.menu #menuKey .b3{translate:0 -4.5px;rotate:-45deg}
-.prefs{height:0;overflow:hidden;transition:height .36s cubic-bezier(.4,0,.2,1)}
-.bar.menu .prefs{transition:height .55s cubic-bezier(.3,1.45,.5,1)}
-.bar.dragging .prefs,.bar.dragging{transition:none!important}
-.bar{transition:transform .45s cubic-bezier(.3,1.35,.5,1);-webkit-touch-callout:none}
-.prefs-in{display:flex;flex-direction:column;padding:4px 0 10px}
+/* the footer on the main screens (menu.js; Marcos, 22 Dec): four keys in the bar's own row, the mark sliding under the page
+   you are on. harmonics: the bar's 20 less its 1 border and 8 padding is 11, the mark's corners and the keys' */
+.tabs{display:none;flex:1;position:relative;grid-template-columns:repeat(4,1fr)}
+.rs.at-home .tabs{display:grid}
+.rs.at-home .row>:is(#homeKey,.tally,#undo,#slide){display:none}
+.tabs-at{position:absolute;left:0;top:0;width:25%;height:100%;border-radius:11px;background:var(--key);translate:0 0}
+.tab{position:relative;height:54px;border-radius:11px;display:grid;place-items:center;color:var(--ink);--paper:var(--panel);-webkit-tap-highlight-color:transparent}
+.tab[aria-current]{--paper:var(--key)}
+.tab>svg{width:31px;height:31px;display:block;transition:scale .45s cubic-bezier(.3,1.7,.5,1),opacity .25s}
+#tabBoard>svg{width:36px;height:36px}
+.tab:active>svg{scale:.84;transition-duration:.12s,.25s}
+/* the title of the main screens, set as a set's title page is (.set-title; Marcos, 22 Dec: "have the queen icon in red a bit
+   bigger and same title you used for the complete sets") */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 12px 14px}
+/* over each page's name its key's piece, solid, in the page's one ink (Marcos, 22 Dec: "Monochrome the big queen icon",
+   "Filled"), the queen a little bigger */
+.hero :is(.hq,.hk){width:84px;height:84px;margin:20px 0 0;--paper:var(--bg)}.hero :is(.hq,.hk) svg{width:100%;height:100%;display:block}
+.hero .hq{width:96px;height:96px;margin-top:8px}
+/* the bookmarked puzzles' page: the box with only them in it */
+#home:not(.marks) :is(.hm,.tile.bm),#home.marks>.hero:not(.hm),#home.marks .box>:not(.bm){display:none}
+#marksCount{max-width:290px;text-wrap:balance}
+#boxCount{position:relative}#boxCount svg{width:19px;height:19px;margin-left:6px;vertical-align:-2px;fill:var(--crimson)}
+#boxCount .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the rulebook, under the settings' title and its line (Marcos, 22 Dec), at the size it lies at; it opens from here (rulebook.js) */
+.book-key{width:100px;margin-top:4px;padding:0;-webkit-tap-highlight-color:transparent;transition:scale .4s cubic-bezier(.3,1.7,.5,1)}
+.book-key .rq-card{width:100%}.book-key:active{scale:.96}
+.book-cap{margin:14px 0 12px;font:italic 400 20px/1.2 var(--serif);color:var(--ink)}
+.hero h1{margin:16px 0 0;font:400 min(68px,calc((min(100vw,460px) - 56px)/(var(--n,9)*.56)))/1.04 var(--serif);letter-spacing:-.015em;color:var(--ink);white-space:nowrap}
+.hero .hw{width:128px;height:8px;margin:20px 0 18px;background:var(--wave) repeat-x left center/16px 8px}
+.hero p{margin:0;font:italic 400 20px/1.4 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}
+/* the header is the board's: on the main screens the title stands for it */
+.top{transition:translate .28s ease,opacity .25s ease!important}
+.rs.at-home .top{opacity:0;pointer-events:none}
+:is(#home,#settings).away,.rs:not(.at-home) #settings{visibility:hidden;pointer-events:none}
+#settings{position:absolute;inset:0;top:calc(-1*var(--sat,env(safe-area-inset-top,0px)));z-index:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+ padding:calc(var(--top-h,31px) + var(--sat,env(safe-area-inset-top,0px))) 16px 96px;transition:none}
+#settings::-webkit-scrollbar{display:none}
+#settings .hero{padding-bottom:0}
+.prefs-in{display:flex;flex-direction:column;width:100%;max-width:420px;margin:0 auto;padding:4px 0 10px}
 .pref{display:flex;align-items:center;gap:12px;min-height:62px;padding:0 6px 0 10px;text-align:left;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);font:inherit}
 .pref[hidden]{display:none}
 .pref .pl{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -581,7 +704,7 @@ html:not([data-lab]) #eva{display:none}
 .pref[aria-checked=true] .sw i{translate:18px 0;background:var(--on-gold)}
 .lang-key{margin-top:12px;height:54px;border-radius:11px;border:0;background:var(--key);color:var(--ink);font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
 .lang-key:active,.pref:active{filter:brightness(1.06)}
-@media(prefers-reduced-motion:reduce){.prefs,.bar.menu .prefs,.sw i,#menuKey path{transition:none}}
+@media(prefers-reduced-motion:reduce){.sw i,.tab>svg{transition:none}}
 
 /* the win card's row (Marcos, 18 Dec: "Once a puzzle is done the repeat transforms into the same on the complete screen
    fade out shrink pushing (no overlap) the other elements on its left and spring fade in grow the next button (like a
@@ -644,6 +767,15 @@ html:not([data-lab]) #eva{display:none}
 .bar.fail #reset .g-rs{rotate:-360deg;transition:opacity .2s,scale .3s cubic-bezier(.3,1.6,.5,1),rotate .8s cubic-bezier(.3,1.35,.5,1) .2s}
 .bar.fail .row>#undo{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#reset .kr{transition:none!important}}
+/* the stars' lesson won short of three (Marcos, 23 Dec: "have the next small as a button with just and arrow, and on his
+   left big red button that says try again"): the reset key takes the row, red, with its word; Next is a plain square
+   with its arrow, and the bookmark stays folded */
+.bar.open.again .row>#mark{flex:0 0 0;opacity:0;scale:.5;margin-left:-6px;visibility:hidden}
+.bar.open.again .row>.slide{flex:1 1 0}
+.bar.open.again .slide #reset{background:var(--crimson);color:var(--on-crimson)}
+.bar.open.again #reset .kr{max-width:10em;opacity:1;margin-right:8px;transition:max-width .55s cubic-bezier(.3,1.2,.5,1) .15s,margin .55s cubic-bezier(.3,1.2,.5,1) .15s,opacity .3s .25s}
+.bar.open.again .row>#next{flex:0 0 54px;background:var(--key);color:var(--ink)}
+.bar.open.again #next .kl{max-width:0;opacity:0;margin-right:0}
 .slide #reset{overflow:hidden}
 .tally b,.tally small{white-space:nowrap}
 #next .kl{transition:max-width .3s cubic-bezier(.4,0,.2,1),margin .3s cubic-bezier(.4,0,.2,1),opacity .08s}
@@ -656,6 +788,29 @@ html:not([data-lab]) #eva{display:none}
 .fx{visibility:hidden}
 .fl{position:relative;display:inline-block;color:transparent;clip-path:inset(-30% 0)}
 .fl i{position:absolute;left:50%;top:0;translate:-50% 0;font-style:inherit;color:var(--fc)}
+
+/* a set's title page (game.js, titleIn; Marcos, 22 Dec: "Title elegant text with a squiggly line and super brief explanation"):
+   centred on the page where the board stands, over the felt, no box; each piece rises into place out of a fade a touch
+   after the one above it (upr) and the squiggle is drawn out from its middle; leaving, they rise on into a fade */
+.set-title{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 28px 118px;text-align:center;cursor:pointer}
+.set-title small{font:600 12px/1 var(--ui);letter-spacing:.24em;margin-right:-.24em;color:var(--mute);text-transform:uppercase}
+.set-title h2{margin:20px 0 0;font:400 min(68px,calc((min(100vw,460px) - 56px)/(var(--n,8)*.56)))/1.04 var(--serif);letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+.set-title i{width:128px;height:8px;margin:24px 0 22px;background:var(--wave) repeat-x left center/16px 8px}
+.set-title p{margin:0;max-width:17em;font:italic 400 20px/1.4 var(--serif);color:var(--ink);text-wrap:balance}
+.set-title>*{animation:st-in .62s cubic-bezier(.25,1.3,.45,1) both}
+.set-title>:nth-child(2){animation-delay:.08s}.set-title>:nth-child(4){animation-delay:.42s}
+.set-title>i{animation:st-draw .75s .24s cubic-bezier(.4,0,.2,1) both}
+.set-title.out>*{animation:st-out .28s ease-in both}
+.set-title.out>:nth-child(2){animation-delay:.03s}
+@keyframes st-in{from{opacity:0;translate:0 26px;scale:.94}}
+@keyframes st-draw{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+@keyframes st-out{to{opacity:0;translate:0 -18px;scale:.97}}
+#count,#eva,#auto,#play>.label{transition:filter .16s ease,opacity .28s ease}
+.rs.titled :is(#count,#eva,#auto,#play>.label,#play>.moves){opacity:0;pointer-events:none}
+/* the bar keeps Next alone, as Begin: the bookmark and reset beside it fold away */
+.bar.title .row>.slide{flex:0 0 0;opacity:0;scale:.5;margin-right:-6px;pointer-events:none}
+.bar.title .row>#mark{flex:0 0 0;opacity:0;scale:.5;margin-left:-6px;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.set-title>*,.set-title.out>*{animation:none}}
 
 /* the box of 200 (Marcos, 18 Dec): ten chapters, each a row of four per theme under its name, the mix last. Four
    tiles a row, so a theme reads as one line; the chapter's number and name open it over the squiggle */
@@ -672,6 +827,8 @@ html:not([data-lab]) #eva{display:none}
 .sect.closed{grid-template-rows:0fr}
 .sect.moving .sect-in,.sect.closed .sect-in{clip-path:inset(-14px -30px 0 -30px)}
 .sect.shut .sect-in{visibility:hidden}
+/* clip-path cuts what is seen, not what scrolls: a set lying shut left its height as empty scroll under the box's foot */
+.sect.shut{overflow:hidden}
 /* the key: the paper book's pawn while the set is shut, its red queen while open (figurines.js), one turning into the
    other in the same spot */
 .chap .fold{flex:0 0 auto;width:32px;height:32px;margin:-4px 0 -4px 2px;padding:0;border:1.5px solid var(--ink);border-radius:8px;background:none;display:grid;place-items:center;
@@ -684,12 +841,14 @@ html:not([data-lab]) #eva{display:none}
 .fold .fp{opacity:0;scale:.4;rotate:-30deg}
 .chap.shut .fold .fp{opacity:1;scale:1;rotate:0deg}
 .chap.shut .fold .fq{opacity:0;scale:.4;rotate:30deg}
-.fold:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}.fold:active>span{scale:.86}
+.chap:has(.fold){position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}.chap:has(.fold)::before{content:"";position:absolute;inset:-10px 0}   /* the header is a key too: a full finger's height, and it presses the piece */
+.chap:active .fold{background:color-mix(in srgb,var(--ink) 10%,transparent)}.chap:active .fold>span{scale:.86}
 @media(prefers-reduced-motion:reduce){.fold>span{transition:none!important}}
 .th{grid-column:1/-1;margin:8px 2px -2px;font:600 10px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
 .box .tile{gap:6px}
 .box .tile b{font-size:14px;padding:0 1px}
-.box .tile b small{font-size:8px;letter-spacing:.04em}
+/* bigger (Marcos, 22 Dec: "Stars behind the puzzle let's make them a bit bigger") */
+.box .tile b small{font-size:12px;letter-spacing:0}@media(max-width:350px){.box .tile b small{font-size:9.5px}}
 .rs.pre-home #home :is(.chap,.th){opacity:0}
 .rs.to-home #home :is(.chap,.th){animation:label-in .35s .12s both}
 .rs.to-play #home :is(.chap,.th){transition:opacity .25s;opacity:0}
@@ -699,22 +858,29 @@ html:not([data-lab]) #eva{display:none}
    its side, white's ranks to the left. Seen from above it is 8.78 deep (nine rows of .9 and its rail) and 4.28 wide: the
    rail is .34 all round (3.87% of the width on every side), the corner .22 */
 .cut{grid-column:1/-1;height:1px;background:var(--line);margin:24px 2px 6px}
-.duel-tile{grid-column:span 2}
-.mini.wide{aspect-ratio:2.0514;border-radius:2.5%/5.14%;padding:3.87%}
-.mini.wide .mini-grid{grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(4,1fr)}
+.mini.wide{background:var(--rail-w);aspect-ratio:2.0514;border-radius:2.5%/5.14%;padding:3.87%}
+.mini.wide .mini-grid{background:var(--sq-w);grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(4,1fr)}
 .mini.wide .mini-grid i{background:var(--mini-a)}
-.mini.wide .mini-grid i.d{background:var(--mini-b)}
-.duel-tile b small{letter-spacing:.08em}
+.mini.wide .mini-grid i.d{background:none}
 /* the game lies over the box, on the same felt */
 .duel{position:absolute;inset:0;z-index:20;--man-w:#f3dfae;--man-w-edge:#6d4b28;--man-b:#2b2420;--sat:env(safe-area-inset-top,0px)}
 .d-bg{position:absolute;inset:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto;opacity:0;transition:opacity .35s ease}
 .rs.duel-on .d-bg{opacity:1}
+/* on its way from the footer or back, the board passes behind it (tall.js fly) */
+.duel.flying{z-index:2}.duel.flying .d-shell{will-change:transform,opacity}
+/* and the shadow it throws fades out before its canvas ends, or the canvas shows as a box round the board */
+.duel.flying .d-gl{-webkit-mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000),linear-gradient(#0000 14.5%,#000 20%,#000 80.5%,#0000 87%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000),linear-gradient(#0000 14.5%,#000 20%,#000 80.5%,#0000 87%);mask-composite:intersect}
+/* sliding in from the right the same edges cross the screen: faded the same way, and let out again as the board settles */
+@property --rimfade{syntax:'<number>';inherits:false;initial-value:1}
+.duel.slid .d-gl{--rimfade:1;transition:--rimfade .45s ease;-webkit-mask-image:linear-gradient(90deg,rgb(0 0 0/var(--rimfade)),#000 11%,#000 89%,rgb(0 0 0/var(--rimfade))),linear-gradient(rgb(0 0 0/var(--rimfade)) 14.5%,#000 20%,#000 80.5%,rgb(0 0 0/var(--rimfade)) 87%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,rgb(0 0 0/var(--rimfade)),#000 11%,#000 89%,rgb(0 0 0/var(--rimfade))),linear-gradient(rgb(0 0 0/var(--rimfade)) 14.5%,#000 20%,#000 80.5%,rgb(0 0 0/var(--rimfade)) 87%);mask-composite:intersect}
+.duel.slid.sliding .d-gl{--rimfade:0;transition:none}
+.duel.slid.going .d-gl{--rimfade:0;transition:--rimfade .2s ease}
 .rs .top,#bar{transition:opacity .25s ease}
 .rs.duel-on .top,.rs.duel-on #bar{opacity:0;pointer-events:none}
 .rs.duel-on #home{pointer-events:none}
 /* the tray between the two bars' places: both kept free, so the board never moves when one goes and the other comes */
 .d-stage{position:absolute;left:0;right:0;top:calc(var(--sat) + 88px);bottom:88px;display:grid;place-items:center;
- translate:0 0;transition:translate .55s cubic-bezier(.3,1.25,.5,1)}
+ z-index:1;translate:0 0;transition:translate 1.25s cubic-bezier(.45,0,.2,1)}
 .d-shell{position:relative;width:300px;aspect-ratio:var(--tray-ar);scale:var(--dip,1) calc(var(--dip,1)*var(--tall,1));transform-origin:50% 50%}
 /* seen from black's side the tray's picture is turned about, its field laid back over the squares (the render's field is
    4.97% from its top and 6.94% from its bottom, where its front face is) */
@@ -734,6 +900,7 @@ html:not([data-lab]) #eva{display:none}
 .dp.held{transition:none;z-index:40!important}
 .dp.held .figure{scale:1.08}
 .dp.held .shade{opacity:.45}
+.dp.taker{transition:left .3s cubic-bezier(.4,0,.2,1),top .3s cubic-bezier(.4,0,.2,1),translate .3s cubic-bezier(.4,0,.2,1)}
 .dp.eaten{opacity:0;scale:.55;transition:opacity .2s .12s,scale .28s .06s cubic-bezier(.5,0,.8,.4)}
 .dp.fresh{opacity:0;scale:.7;transition:none}
 .duel .dp .figure{transform:rotate(calc(var(--turn,0)*180deg)) scale(1,var(--squash,1)) rotateY(calc(var(--spin)*1turn));filter:blur(calc(var(--blur)*1.6px))}
@@ -749,27 +916,27 @@ html:not([data-lab]) #eva{display:none}
 .dp.king .crown{display:block}
 .duel{--crown-shape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M1 6l6 5 6-10 6 10 6-5-2.5 13h-19z'/%3E%3C/svg%3E")}
 
-/* the felt: a pawn on its last rank sends the board off toward the far end, and its side's lost pieces stand up on the
-   felt where it was; picked, one spins, pops and is gone, and the board comes back */
-.duel.promo[data-mover="w"] .d-stage{translate:0 calc(-1*var(--push,0px))}
-.duel.promo[data-mover="b"] .d-stage{translate:0 var(--push,0px)}
-.d-felt{position:absolute;left:var(--gap);right:var(--gap);bottom:calc(72px + 2*var(--gap));height:calc(var(--sqw,70px)*2.1);z-index:3;
- display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--sqw,70px)*.18);pointer-events:none}
-.d-felt[data-side="b"]{bottom:auto;top:calc(var(--sat) + 72px + 2*var(--gap));rotate:180deg}
-.duel.promo .d-felt{pointer-events:auto}
-.d-pick{position:relative;width:calc(var(--sqw,70px)*1.2);height:100%;opacity:0;translate:0 24px;scale:.8;
- transition:opacity .2s,translate .2s,scale .2s}
-.duel.promo .d-pick{opacity:1;translate:0 0;scale:1;transition:opacity .3s,translate .5s cubic-bezier(.3,1.5,.5,1),scale .5s cubic-bezier(.3,1.5,.5,1)}
-.duel.promo .d-pick:nth-child(1){transition-delay:.22s}.duel.promo .d-pick:nth-child(2){transition-delay:.3s}.duel.promo .d-pick:nth-child(3){transition-delay:.38s}.duel.promo .d-pick:nth-child(4){transition-delay:.46s}
-.d-sq{position:absolute;left:0;bottom:calc(var(--sqw,70px)*.12);width:100%;height:calc(var(--sqw,70px)*1.2*.788);container-type:size;pointer-events:none}
-.d-pick small{position:absolute;right:0;bottom:0;font:600 10px/1 var(--ui);letter-spacing:.08em;color:var(--mute)}
-.d-pick:active .d-sq{scale:.94}
-.d-felt.picked .d-pick:not(.chosen){opacity:0;scale:.7;transition:opacity .2s,scale .3s cubic-bezier(.5,0,.8,.4)}
-.d-pick.chosen .figure{animation:d-chosen .56s cubic-bezier(.45,0,.55,1) both}
-.d-pick.chosen .shade{opacity:0;transition:opacity .3s}
-@keyframes d-chosen{0%{transform:none;opacity:1}
- 35%{transform:translateY(-12%) rotateY(1turn) scale(1.18);opacity:1;filter:blur(.6px)}
- 100%{transform:translateY(-18%) rotateY(2.5turn) scale(1.45);opacity:0;filter:blur(2px)}}
+/* a pawn on its last rank: its side's lost pieces lie on the table past the far edge (tall.js layLost), the board come
+   toward its player to make room; the one picked stands as it hops, spins into a blur and is gone at its height */
+.duel.promo[data-mover="w"] .d-stage{translate:0 var(--push,0px)}
+.duel.promo[data-mover="b"] .d-stage{translate:0 calc(-1*var(--push,0px))}
+/* they have been lying there all along, past the edge of the view (Marcos, 23 Dec: "from above as if we where scrolling
+   down bringing the board lower, and showing the pieces as if they were always there just out of view"): they ride with
+   the board, and tall.js sets how much of each shows by how far it has come out from under what stands over the board */
+.dp.d-pick{opacity:0;transition:none}
+.duel.promo .dp.d-pick{pointer-events:auto}
+.dp.d-pick::before{content:"";position:absolute;inset:-26% -10%}
+.duel .dp.d-pick.left{pointer-events:none}
+.duel:not(.lesson) .dp.d-pick.left{opacity:0!important;transition:opacity .5s ease}   /* in a game the board turns away at once, so they go */
+.duel .dp.d-pick.chosen{pointer-events:none;animation:pick-out .86s linear both}
+.duel .dp.d-pick.chosen .figure{animation:pick-go .86s linear both}
+@keyframes pick-out{0%,46%{opacity:1}88%,100%{opacity:0}}
+/* --go: how far it has stood up; --hop: how high it is */
+@keyframes pick-go{
+ 0%{rotate:0deg;--go:0;--hop:0;--spin:0;--blur:0;animation-timing-function:cubic-bezier(.3,.1,.3,1)}
+ 34%{rotate:4deg;--go:1;--hop:.8;--spin:.12;--blur:.1;animation-timing-function:cubic-bezier(.4,0,1,1)}
+ 58%{rotate:15deg;--go:1;--hop:.96;--spin:.95;--blur:.85;animation-timing-function:linear}
+ 100%{rotate:15deg;--go:1;--hop:1;--spin:2.9;--blur:1}}
 
 /* the bars, one a player: white's at the foot, black's at the head turned to face its player. The one whose move it is
    is in; the other is out past its end. harmonics as the game's bar: 28 drawn in by the 8 gap is 20, and 20 less its
@@ -831,7 +998,7 @@ html:not([data-lab]) #eva{display:none}
 .duel.paused .d-pause .g-pl{display:block}
 .duel.idle .d-pause,.duel.ended .d-pause{opacity:.3}
 .duel.ended .d-clock{pointer-events:none}
-@media(prefers-reduced-motion:reduce){.dp,.d-bar,.d-grow,.d-stage,.d-pick,.d-bg{transition:none!important}.duel .dp.promoting .figure,.duel .dp.promoting .shade,.d-pick.chosen .figure,.d-bar.nudge .d-clock{animation:none}}
+@media(prefers-reduced-motion:reduce){.dp,.d-bar,.d-grow,.d-stage,.duel .dp.d-pick,.d-bg{transition:none!important}.duel .dp.d-pick.chosen{animation:none;opacity:0}.duel .dp.promoting .figure,.duel .dp.promoting .shade,.duel .dp.d-pick.chosen .figure,.d-bar.nudge .d-clock{animation:none}}
 .duel.paused .d-bar.nudge .d-clock{animation:none}
 
 /* the clock running is lit: its key turns white, the time on it dark (Marcos, 20 Dec: "Once clock starts the clock frame
@@ -860,11 +1027,6 @@ html:not([data-lab]) #eva{display:none}
 
 /* ---- the Red Chess row in the box (Marcos, 20 Dec): its name as big as a set's beside a plain line; the board in the
    middle of the row, the book of its rules and openings at its right */
-.chap.duel-h{margin-top:34px}
-.chap.duel-h i{height:1px;background:var(--line);opacity:1}
-.duel-tile{grid-column:2/span 2}
-.book-tile{grid-column:4;align-self:start}
-.book-tile.hold .rq-card{opacity:0}
 /* the book in the box is Hunny's card (hunnybook.css): its cover painted and stamped by cover.ts, the book rendered in
    depth by book3d.ts. Where neither can be (no WebGL 2), the book opens as it did: its lid, below, is cloth with the
    same stamping, drawn here */
@@ -896,12 +1058,19 @@ html:not([data-lab]) #eva{display:none}
 .rb-bg{position:absolute;inset:0;background:var(--felt),var(--bg);background-blend-mode:overlay,normal;background-size:220px,auto;opacity:var(--in,0)}
 .rs.book-on .top,.rs.book-on #bar{opacity:0;pointer-events:none}
 .rs.book-on #home{pointer-events:none}
+/* the book on its way home: the footer is back under it before it lands, its key there to take it */
+.rs.book-on.book-back #bar{opacity:1;transition:opacity .35s .3s ease}
+.rs.book-on #settings{pointer-events:none}
 .rb-stage{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 0%;z-index:3}
 /* carried open as Hunny carries a book (rulebook.js, "the book in depth"): the page is the book's top leaf, its own
    perspective in its transform, the book about it in the lift layers (hunnybook.css), nothing of the old lid */
 .rb-stage:has(.carried){perspective:none}
 .rb-bk.carried>.rb-back,.rb-bk.carried>.rb-edge,.rb-bk.carried>.rb-lid{visibility:hidden}
 .rb-bk{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d}
+/* the painted book's shadow in flight, for a phone the book in depth is too slow on: it goes with the book, wider and
+   fainter as it comes up (--lift), and out as the page's ground comes in (--sh) */
+.rq-lift.under>.bk-lid::before{content:"";position:absolute;inset:0;border-radius:3px 3px 5px 5px;transform:translateZ(calc(-1*var(--T)));opacity:var(--sh,1);
+ box-shadow:0 0 calc(1.5px + 6px*var(--lift,0)) rgba(0,0,0,calc(.7 - .5*var(--lift,0))),calc(4px + 8px*var(--lift,0)) calc(7px + 14px*var(--lift,0)) calc(10px + 18px*var(--lift,0)) rgba(0,0,0,calc(.36 - .1*var(--lift,0))),calc(9px + 10px*var(--lift,0)) calc(16px + 18px*var(--lift,0)) calc(28px + 16px*var(--lift,0)) rgba(0,0,0,calc(.3 - .1*var(--lift,0)))}
 .rb-back{position:absolute;inset:0;border-radius:var(--r,0);background:linear-gradient(140deg,var(--cloth),var(--cloth-lo) 80%);
  box-shadow:0 18px 40px color-mix(in srgb,var(--drop) 55%,transparent),0 4px 10px color-mix(in srgb,var(--drop) 40%,transparent)}
 .rb-edge{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(0deg,#efe6d2 0 1px,#d6c9ae 1px 2px)}
@@ -1069,17 +1238,21 @@ html:not([data-lab]) #eva{display:none}
    4×5 lessons have theirs, under the frame's top, ink on the felt; the tray steps down to give them room. Black's bar
    stays out and white's clock is no clock: its face says whose move it is, then lights as the key on */
 .d-lesson{display:none}
-.duel.lesson .d-lesson{display:block;position:absolute;left:16px;right:16px;top:calc(var(--sat) + 31px);z-index:4;pointer-events:none}
+.duel.lesson .d-lesson{display:block;position:absolute;left:16px;right:16px;top:calc(var(--sat) + 31px);z-index:0;pointer-events:none}   /* under the board: it turns over the words, never they over it (Marcos, 23 Dec, lesson 21) */
 .duel.lesson .d-lesson .say{display:block}
 .d-lesson .d-count{font:500 12px/1 var(--ui);letter-spacing:.16em;color:var(--mute)}
-.duel.lesson .d-stage{top:calc(var(--sat) + 170px)}
+/* the board as big as in a game, moved down for the words: its foot goes under the bar (Marcos, 23 Dec: "don't reduce the size
+   of the board lower it, we aren't playing with the bottom part anyway"), so no lesson starts with a piece on rank 1 */
+.duel.lesson .d-stage{top:calc(var(--sat) + 170px);bottom:6px}
 .duel.lesson #dBarB,.duel.lesson .d-pause,.duel.lesson .d-them{display:none}
 /* their tiles in the box: the tall tray lying on its side, as Red Chess's, two columns wide */
 .tile.dl-tile{grid-column:span 2}
 .dl-tile b small{letter-spacing:.08em}
-/* while a pawn picks on the felt the board is pushed up over the card's place: the card steps out and comes back */
 .d-lesson{transition:opacity .25s ease}
-.duel.lesson.promo .d-lesson{opacity:0}
+/* the lesson learnt or gone wrong: Next and Retry are red, as under the small boards */
+.duel.lesson .d-bar.on .d-clock{background:var(--crimson);color:var(--on-crimson);box-shadow:none}
+/* and it comes and goes with the board, never left lying over the box */
+.duel.lesson:is(.flying,.sliding,.going) .d-lesson{opacity:0}
 /* vvt: the frame runs to the screen's top, so the book and Red Chess do too, as the box does (#home): up under the status
    bar, their own --sat keeping what they hold below it (Marcos, 20 Dec, the rulebook: "Above the book it looks like this"; "look how much margin the page has above":
    the box showed in a strip over the page, and the page's top margin counted the status bar twice) */
@@ -1091,3 +1264,21 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
 #next{position:relative;isolation:isolate}
 #next .glint{position:absolute;inset:-2px;pointer-events:none;z-index:1;opacity:0;transform:translateX(-120%);
  background:linear-gradient(105deg,transparent 22%,rgba(255,255,255,.08) 34%,rgba(255,255,255,.5) 47%,rgba(255,255,255,.16) 55%,transparent 68%)}
+
+/* eva04's trial: main opens on one diagram (game.js coverIn): the set's name over it, its number and stars under it, the
+   way down to the sets at the foot. --cy, --cw: where the 3D board stands */
+.cover{position:relative;height:calc(var(--ch,100svh) - var(--top-h,31px) - var(--sat,env(safe-area-inset-top,0px)));margin:0 -16px}
+.cover{--up:calc(var(--top-h,31px) + var(--sat,env(safe-area-inset-top,0px)))}
+.cover .tile{position:absolute;left:50%;top:calc(var(--cy) - var(--up));width:var(--cw);translate:-50% 0;gap:14px}
+.cover .tile .mini{outline:0}
+.cover .tile b{font-size:26px;padding:0 4px}
+.cover .tile b small{font-size:20px;letter-spacing:.04em}
+.cover h2{position:absolute;left:16px;right:16px;bottom:calc(100% - var(--cy) + var(--up) + 20px);margin:0;text-align:center;font:400 clamp(28px,9vw,40px)/1.05 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+.cov-all{position:absolute;left:50%;bottom:calc(var(--cb) + 6px);translate:-50% 0;height:44px;padding:0 14px;display:flex;align-items:center;gap:6px;font:italic 400 17px/1 var(--serif);color:var(--mute);white-space:nowrap}
+.cov-all svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#home.marks .cover{display:none}
+.rs.pre-home #home .cover>:not(.tile){opacity:0}
+.rs.to-home #home .cover>:not(.tile){animation:label-in .35s .12s both}
+.rs.to-play #home .cover>:not(.tile){transition:opacity .25s;opacity:0}
+.cover .tile.locked .mini{opacity:1;filter:none}.cover .tile.locked b{opacity:1}   /* the one in hand is never dimmed */
+@media(max-height:620px){.cover .tile{gap:8px}.cover .tile b{font-size:20px}.cover .tile b small{font-size:16px}.cov-all{height:30px;bottom:calc(var(--cb) + 2px)}}

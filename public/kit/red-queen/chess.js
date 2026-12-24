@@ -148,7 +148,9 @@ const worth=(b,side)=>{let v=0;for(const t of b)if(mine(t,side))v+=VAL[t.toUpper
 export const ahead=b=>worth(b,'w')-worth(b,'b');
 // the lesson is won: by checkmate, any lesson, as soon as it is given; or, where the lesson has a win of its own (material,
 // a piece taken), once black has answered your move and win(board) holds, so what black takes back is counted
-export const mated=(b,p)=>status(b,p,'b')==='mate';
+// never with your own king left where black can take him (Marcos, 22 Dec, lesson 20: "King is mating king here. This is
+// an error"): a king beside a king watches him, but walking him there is your mistake, and black's king takes yours first
+export const mated=(b,p)=>!kingHangs(b,p)&&status(b,p,'b')==='mate';
 export const won=(b,p)=>!p.mate&&!!p.win&&p.win(b);
 // your king taken (only where the lesson gave you one)
 export const kingLost=(b,p)=>p.start.includes('K')&&kingAt(b,'w')<0;

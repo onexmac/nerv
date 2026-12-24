@@ -14,24 +14,25 @@ const P = {n: 4, rows: 5, hero: 'P', forward: [0, -1]};
 // Grandmaster is new: crowded boards, black pieces, up to three pawns, and material to keep. After it, a secret
 // chapter (Marcos: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer set").
 // D: the difficulty a chapter aims at (moves forced + .4 × narrowness, + .6 × the material at stake where it counts)
+// about: the set's one line on its title page (game.js, titleIn)
 export const CHAPTERS = [
-  {name: 'Kinder', es: 'Kínder', F: [5, 7], D: 15},
-  {name: 'School', es: 'Escuela', F: [7, 10], D: 19},
-  {name: 'University', es: 'Universidad', F: [9, 12], D: 22},
-  {name: 'Pairs', es: 'Parejas', F: [10, 13], D: 24.5},
-  {name: 'Intrigue', es: 'Intriga', F: [10, 14], D: 25.5},
-  {name: 'Pressure', es: 'Presión', F: [11, 15], D: 26.5},
-  {name: 'Crowds', es: 'Multitudes', F: [11, 16], D: 27.5},
-  {name: 'Hunters', es: 'Cazadores', F: [12, 17], D: 28.5},
-  {name: 'Gridlock', es: 'Embotellamiento', F: [12, 18], D: 29.5},
-  {name: 'Grandmaster', es: 'Gran maestro', F: [14, 20], D: 28.5},
+  {name: 'Kinder', about: {en: 'Short roads. Clear the way and crown your pawn.', es: 'Caminos cortos. Abrile paso a tu peón y coronalo.'}, es: 'Kínder', F: [5, 7], D: 15},
+  {name: 'School', about: {en: 'Longer roads, and the first mazes.', es: 'Caminos más largos y los primeros laberintos.'}, es: 'Escuela', F: [7, 10], D: 19},
+  {name: 'University', about: {en: 'Rook endings, two pawns, and a king to mate.', es: 'Finales de torre, dos peones y un rey al que dar mate.'}, es: 'Universidad', F: [9, 12], D: 22},
+  {name: 'Pairs', about: {en: 'Rooks, knights and bishops in twos. Make them work together.', es: 'Torres, caballos y alfiles de a dos. Hacelos trabajar juntos.'}, es: 'Parejas', F: [10, 13], D: 24.5},
+  {name: 'Intrigue', about: {en: 'Your pieces hang, and a black queen is watching.', es: 'Tus piezas cuelgan y una reina negra vigila.'}, es: 'Intriga', F: [10, 14], D: 25.5},
+  {name: 'Pressure', about: {en: 'Watched squares, tight mazes, blocks that rise.', es: 'Casillas vigiladas, laberintos y bloques que suben.'}, es: 'Presión', F: [11, 15], D: 26.5},
+  {name: 'Crowds', about: {en: 'Black comes in pairs, and the queen has far to walk.', es: 'Las negras vienen de a dos y la reina tiene largo camino.'}, es: 'Multitudes', F: [11, 16], D: 27.5},
+  {name: 'Hunters', about: {en: 'Hunt black’s pieces down, then walk home.', es: 'Cazá las piezas negras y después andá a casa.'}, es: 'Cazadores', F: [12, 17], D: 28.5},
+  {name: 'Gridlock', about: {en: 'Packed boards. Make one gap, then another.', es: 'Tableros llenos. Abrí un hueco y después otro.'}, es: 'Embotellamiento', F: [12, 18], D: 29.5},
+  {name: 'Grandmaster', about: {en: 'Everything so far, with no room for error.', es: 'Todo lo anterior, sin margen de error.'}, es: 'Gran maestro', F: [14, 20], D: 28.5},
   // the secret sets, one after another, each opening once the one before has every star (Marcos, 20 Dec: "Let's have
   // this secret sets: Capablanca, Kasparov, Magnus, Bobby. In this order, Bobby is last ... Bobby the hardest"): each
   // master's way of playing, in four themes and a mix
-  {name: 'Capablanca', es: 'Capablanca', F: [13, 20], D: 29, secret: true},
-  {name: 'Kasparov', es: 'Kasparov', F: [14, 21], D: 30.5, secret: true},
-  {name: 'Magnus', es: 'Magnus', F: [15, 22], D: 31, secret: true},
-  {name: 'Bobby Fischer', es: 'Bobby Fischer', F: [16, 24], D: 43, secret: true},
+  {name: 'Capablanca', about: {en: 'Trade down, keep it simple, win the ending.', es: 'Cambiá piezas, simplificá y ganá el final.'}, es: 'Capablanca', F: [13, 20], D: 29, secret: true},
+  {name: 'Kasparov', about: {en: 'Give up a rook to win the attack.', es: 'Entregá una torre para ganar el ataque.'}, es: 'Kasparov', F: [14, 21], D: 30.5, secret: true},
+  {name: 'Magnus', about: {en: 'No hurry. Squeeze until black runs out of good moves.', es: 'Sin apuro. Apretá hasta que a las negras no les quede jugada buena.'}, es: 'Magnus', F: [15, 22], D: 31, secret: true},
+  {name: 'Bobby Fischer', about: {en: 'The last twenty, and the hardest.', es: 'Los últimos veinte, y los más difíciles.'}, es: 'Bobby Fischer', F: [16, 24], D: 43, secret: true},
 ];
 // the best line's facts (line: [from, to] moves, boards: the board before each move and after the last)
 const by = (r, f) => r.line.filter(([a, b], k) => f(r.boards[k][a], r.boards[k][b], a, b, k));
