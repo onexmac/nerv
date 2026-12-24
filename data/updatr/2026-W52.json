@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 52,
   "date": "2026-12-24",
-  "updatedAt": "2026-12-24T11:02:26.070Z",
+  "updatedAt": "2026-12-24T18:01:51.910Z",
   "isSample": false,
   "items": [
     {
@@ -300,6 +300,7 @@
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/salt-and-sacrilege-combat.jpg",
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/chums-clown-fish.jpeg"
       ],
+      "away": "2026-12-24T18:01:46.530Z",
       "nodes": [
         "games",
         "game-awards",
@@ -7549,7 +7550,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "morning",
+  "run": "refresh",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f"
   ],
