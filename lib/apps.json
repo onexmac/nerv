@@ -66,6 +66,12 @@
           "code": "app/(hunny)/kit/hunny"
         },
         {
+          "slug": "latam2031",
+          "name": "LATAM 2031",
+          "description": "Cartas entre dos primos, de la Navidad de 2026 a marzo de 2031: un futuro inventado de América Latina, contado desde cifras reales",
+          "code": "app/(latam2031)/kit/latam2031"
+        },
+        {
           "slug": "s2engine",
           "name": "s2 Engine",
           "description": "El motor s2 de Updatr como plano técnico: la ruta de una noticia, sus librerías, las trece compuertas y el libro de gastos",

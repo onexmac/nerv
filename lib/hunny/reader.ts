@@ -48,7 +48,12 @@ export type HunnyData = { shelf: ShelfBook[]; base: string; fonts?: string; keep
    *  each with the words it replaced, so a change lands only on the block it was made on (`edits`); where a change goes (`edit`, and with it the Edit key on a selection); and where the store goes
    *  each time it is kept (`onStore`, so a place can follow the reader to another device). */
   /** its name over the shelf (`name`, Hunny's when not said) */
-  name?: string; key?: string; edits?: Record<string, { md: string; was: string }>; edit?: (e: Edit) => void; onStore?: (json: string) => void };
+  name?: string; key?: string; edits?: Record<string, { md: string; was: string }>; edit?: (e: Edit) => void; onStore?: (json: string) => void;
+  /** One book with a page of its own instead of a shelf (LATAM 2031): the book lies alone at the head, its name over it
+   *  and a key for the other language, and `below` is what the page holds under it, made once for each language
+   *  (`open` opens the book at a unit). The app's own words go by the book's language, not the device's. `cover`: the
+   *  drawing on the veil, by its path under the pictures. Hunny itself never sets it. */
+  solo?: { cover: string; below: (o: { lang: Lang; open: (u: string) => void }) => HTMLElement } };
 /** A change to a block's words: its book, language, unit and block, its words now and before, as markdown. */
 export type Edit = { book: string; lang: Lang; u: string; i: number; k: string; md: string; was: string };
 
@@ -460,7 +465,10 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   };
   const S = store.s;
   // the app's own words are in the device's language; a book's pages are in the book's (`tb`)
-  const UI = deviceLang();
+  // (a book with a page of its own: the page is in the language it is read in, `data.solo`)
+  let UI = (data.solo && S.lang) || deviceLang();
+  /** What the shelf is called: the library, or the book with a page of its own. */
+  const shelfWord = () => (data.solo && data.name) || t().library;
   const t = () => T[UI];
   const tb = () => T[book?.lang ?? UI];
   const ids = data.shelf.map((b) => b.id);
@@ -662,7 +670,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   function veil(full: boolean, s?: string) {
     const v = h("div", "hb-veil");
     v.dataset.foil = "gold";
-    const sanders = s ? `<img class="hb-veil-img" alt="" src="${s}">` : `<span class="ink" data-src="${addr("hunny/cover")}"></span>`;
+    const sanders = s ? `<img class="hb-veil-img" alt="" src="${s}">` : `<span class="ink" data-src="${addr(data.solo?.cover ?? "hunny/cover")}"></span>`;
     v.innerHTML = `<span class="hb-veil-s">${sanders}</span><i class="hb-veil-bar"><i></i></i>`;
     if (full) v.classList.add("on", "full");
     frame.appendChild(v);
@@ -684,7 +692,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     const st = getComputedStyle(v);
     const out = { f: at(v), r: st.borderRadius || "0", bg: st.backgroundColor, k: at(sp), b: at(v.querySelector(".hb-veil-bar")!), gold: st.getPropertyValue("--foil").trim(), s: "" };
     try {
-      const im = await Promise.race([picture(addr("hunny/cover")), new Promise<null>((r) => setTimeout(() => r(null), 800))]);
+      const im = await Promise.race([picture(addr(data.solo?.cover ?? "hunny/cover")), new Promise<null>((r) => setTimeout(() => r(null), 800))]);
       if (im) {
         const k = 2;
         const [, , w, hh] = out.k;
@@ -941,7 +949,8 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     // its binding: the cloth and the foil it names, whose colours are the stylesheet's (hunny.css, "the binder's cloths")
     card.dataset.cloth = b.cover.cloth;
     card.dataset.foil = b.cover.foil;
-    if (b.cover.words || b.cover.by) card.dataset.words = b.cover.words ?? b.cover.by;
+    const second = b.cover.words ?? b.cover.by ?? b.cover.art?.ink; // (a drawing in two foils: book.ts, `art.ink`)
+    if (second) card.dataset.words = second;
     else delete card.dataset.words;
     // leather of its cloth's colours (book.ts, `Cover.leather`)
     if (b.cover.leather) card.dataset.leather = "1";
@@ -1503,6 +1512,32 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     keys.append(...(newer ? [reloadKey()] : []), viewKey());
     top.append(h("span", "lib-mark", data.name ?? "Hunny"), keys);
     inner.appendChild(top);
+    if (data.solo) {
+      // the one book, and its page under it
+      const l = S.lang ?? UI;
+      const other = langs.find((x) => x !== l);
+      keys.querySelector(".lib-view")?.remove();
+      if (other) {
+        const k = h("button", "lib-lang", OWN[other]);
+        k.type = "button";
+        k.lang = other;
+        k.onclick = () => {
+          haptic.select();
+          setLang(other);
+        };
+        keys.appendChild(k);
+      }
+      inner.appendChild(secOf("bed", "", ids, ""));
+      let under = unders.get(l);
+      if (!under) unders.set(l, (under = data.solo.below({ lang: l, open: openAt })));
+      inner.appendChild(under);
+      under.dispatchEvent(new Event("lt:laid"));
+      inner.appendChild(footLine());
+      lib.appendChild(inner);
+      footNote(true);
+      lib.scrollTop = y;
+      return aheadSoon();
+    }
     // the book being read, alone and larger, over the rest (`bed`)
     const b0 = bed();
     inner.appendChild(secOf("bed", t().bed, b0 ? [b0] : [], t().noneBed));
@@ -1515,7 +1550,22 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     // always there, so nothing moves when a book is lifted; it only shows then.
     inner.appendChild(h("div", "lib-new", `<span>${t().newShelf}</span>`));
     inner.appendChild(secOf("lib", t().theLib, libIds(), t().noneLib));
-    // at the foot: what the books on the shelf say of themselves (whose drawings, whose translation), each once
+    inner.appendChild(footLine());
+    lib.appendChild(inner);
+    footNote(true);
+    lib.scrollTop = y;
+    aheadSoon();
+  }
+  const unders = new Map<Lang, HTMLElement>();
+  /** The one book opened at a unit, from the page under it. */
+  const openAt = (id: string) => {
+    const b = ed(ids[0]);
+    const u = b?.units.find((x) => x.id === id);
+    if (b && u && shelf && !opening) goKept(b, u, 0);
+  };
+  /** At the foot: what the books on the shelf say of themselves (whose drawings, whose translation), each once, and
+   *  the version. */
+  function footLine() {
     const note = h("p", "lib-note", "<span></span>");
     if (data.version) {
       // the version, quiet, at the foot; a tap opens the list of changes
@@ -1524,11 +1574,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       ver.onclick = openLog;
       note.appendChild(ver);
     }
-    inner.appendChild(note);
-    lib.appendChild(inner);
-    footNote(true);
-    lib.scrollTop = y;
-    aheadSoon();
+    return note;
   }
   /** The foot's line says what the books in hand say of themselves. It is written when the shelf is laid, and once
    *  more when the books have come (not at each one: the line would grow under the reader's eye), fading in. */
@@ -1550,7 +1596,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       fresh: ".lib-new",
       also: ".lib-sh, .lib-none, .lib-new, .lib-note",
       inset: { bottom: 84 }, // the dock
-      can: () => shelf && !paneId && !opening,
+      can: () => shelf && !paneId && !opening && !data.solo,
       onLift: () => {
         wanted = ""; // a book that was tapped before it had arrived is not opened under a held one
         haptic.select();
@@ -2274,7 +2320,9 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     // a drop cap never splits a number: a diary's day ("24 de Rethe") read as a big 2 and a small 4 (Marcos, 14 Dec:
     // "the 2 next to the 4 should have the same size"). A first paragraph that opens on a figure keeps its line flush
     // and its figures in one size.
-    const num = first && b.k === "p" && /^\d/.test((b.html ?? "").replace(/<[^>]*>/g, "").trimStart());
+    // (nor does a letter open on one: its first line is who it is to, LATAM 2031)
+    const words = (b.html ?? "").replace(/<[^>]*>/g, "").trim();
+    const num = first && b.k === "p" && (/^\d/.test(words) || (!!data.solo && /^.{1,40}[,:]$/.test(words)));
     const el = h(tag as "div", b.k === "p" ? (num ? "first-n" : first ? "first" : "") : b.k, b.html ?? "");
     el.dataset.i = `${b.i}`;
     return el;
@@ -2500,7 +2548,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     leaf(
       "tp",
       `<div><h1 class="pg-title lf-title" style="--tw:${longest}">${b.title}</h1><p class="lf-sub">${b.subtitle}</p><p class="lf-by"><small>${tb().by}</small>${b.author}</p></div>
-       <div class="lf-imp"><b>${b.publisher}</b><span>${[b.place, b.year].filter(Boolean).join(" · ")}</span></div>`,
+       <div class="lf-imp">${b.publisher ? `<b>${b.publisher}</b>` : ""}<span>${[b.place, b.year].filter(Boolean).join(" · ")}</span></div>`,
     );
     const who = [b.publisher, b.place].filter(Boolean).join(", ");
     // the imprint: a book still in copyright says its name and whose it is; any book says where it was first
@@ -2695,6 +2743,9 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
                 out.push(cur);
               }
             }
+            // a letter's foot is never parted: its last line, its move and who signs it (LATAM 2031)
+            const next = b.nextElementSibling;
+            if (data.solo && cur && ((b.classList.contains("v") && next?.classList.contains("q")) || (next?.classList.contains("v") && next.nextElementSibling?.classList.contains("q")))) (cur as Piece).keep = true;
           }
         }
     }
@@ -3243,7 +3294,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     if (shelf) {
       // on the shelf the bar says where you are, as it does in a book
       if (!paneId) {
-        fBarT.set(t().library);
+        fBarT.set(shelfWord());
         fBarS.set(shelfSub());
       }
       return;
@@ -4459,7 +4510,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     const head = h("div", "pn-h");
     // the cottage alone, no word beside it (Marcos, 3 Dec: "the icon for the library lives alone no text"); the word is its label for a screen reader
     const lnk = h("button", "lnk", ICON.home);
-    lnk.setAttribute("aria-label", t().library);
+    lnk.setAttribute("aria-label", shelfWord());
     lnk.onclick = () => closeBook();
     head.append(h("div", "toc-book", b.title), lnk);
     el.appendChild(head);
@@ -4850,7 +4901,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   const shelfName = () => (shelfTab === "marks" ? t().marks : t().highs);
   function buildShelf(): HTMLElement {
     const el = h("div", "pn");
-    el.appendChild(h("div", "pn-h", `<span class="pn-t">${t().library}</span>`));
+    el.appendChild(h("div", "pn-h", `<span class="pn-t">${shelfWord()}</span>`));
     const seg = segmented(
       [
         { v: "marks", html: t().marks },
@@ -4916,12 +4967,16 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     if (l === S.lang) return;
     if (!shelf) savePos();
     S.lang = l;
+    if (data.solo) {
+      UI = l;
+      document.documentElement.lang = l;
+    }
     save();
     clearTimeout(langT);
     clearTimeout(langWait);
     const turn = ++langN;
     if (shelf || !book) {
-      if (paneId) fBarS.set(shelfSub());
+      if (paneId || data.solo) fBarS.set(shelfSub()); // (alone, the language is changed from the page, with no sheet up)
       // The covers are stamped again once the books are in hand in that language (the books, in parts), so the
       // shelf goes from one language to the other and not by way of plain bindings. A moment is waited for them
       // and no more: a book slower than that lies plainly bound until it comes.
@@ -4959,6 +5014,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       page.classList.add("swap");
       langT = window.setTimeout(() => {
         openBook(id, true, undefined, undefined, true);
+        if (data.solo) renderLibrary(); // (its page under the book, in the language it is now read in)
         if (paneId) fBarS.set(book?.title ?? "");
         requestAnimationFrame(() => page.classList.remove("swap"));
       }, 160);
@@ -6318,7 +6374,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   function fillLog() {
     logClose.textContent = t().close;
     logList.innerHTML = "";
-    logList.appendChild(h("div", "lg-h", `<span class="pn-t">${t().changes}</span><span class="lg-v">Hunny ${data.version ?? ""}</span>`));
+    logList.appendChild(h("div", "lg-h", `<span class="pn-t">${t().changes}</span><span class="lg-v">${data.solo ? shelfWord() : "Hunny"} ${data.version ?? ""}</span>`));
     const items = parseLog(logText ?? "");
     items.forEach((e, n) => {
       const it = h("div", "lg-it");
