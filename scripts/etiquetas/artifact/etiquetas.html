@@ -1955,10 +1955,10 @@ function ccBox(){
   var fits=true;
   ccSheet=ccStore();ccEl('circui').classList.toggle('cc-top',!!ccSheet);
   if(ccSheet){ /* behind the window, looking over its upper edge */
-    ccCard=document.querySelector('#'+ccSheet+' .mbox').getBoundingClientRect();ccVt=0;ccVh=ccCard.top;fits=ccVh>=70;
+    ccCard=document.querySelector('#'+ccSheet+' .mbox').getBoundingClientRect();ccVt=0;ccVh=ccCard.top-3;fits=ccVh>=70;
   }else if(view==='form'){
     var c=document.querySelector('.fcard').getBoundingClientRect(),below=ccVt+ccVh-c.bottom,above=c.top-ccVt;
-    if(below<205&&above>=112){ccCard=c;ccVh=above;ccLow=above<250;}
+    if(below<205&&above>=112){ccCard=c;ccVh=above-3;ccLow=above<250;}
     else if(below<(ccScene()==='condo'?90:205)){
       ccLow=below>=120&&ccEl('fabMain').getBoundingClientRect().left>=250;fits=ccLow;
       if(ccCalled&&!fits)ccLow=ccEl('fabMain').getBoundingClientRect().left>=250; /* asked for: small, covering as little as possible */
@@ -1982,7 +1982,7 @@ function ccEdge(line){return ccVh-(line-255)/1520*ccH;}
 function ccSillX(turn){
   if(ccSheet)return Math.round(ccCard.right-ccW-5);
   var a=24,b=Math.max(a,innerWidth-ccW-88);
-  if(ccLow)return ccCard?Math.round(ccCard.left+10):19;
+  if(ccLow)return ccCard?Math.round(ccCard.left+26):19;
   if(ccCard){a=ccCard.left+46;b=Math.max(a,ccCard.right-ccW-46);}
   return Math.round(a+(b-a)*[.25,1,.6,0][turn%4]);
 }
@@ -2458,7 +2458,7 @@ function ccAgain(ms){
   ccFocus(document.querySelector(ccTour()[ccStep].q));ccTell(ccStep,p);
 }
 function ccResized(){
-  if(ccSheet&&ccState&&Math.abs(document.querySelector('#'+ccSheet+' .mbox').getBoundingClientRect().top-ccVh)<2)return; /* the keyboard does not move the window */
+  if(ccSheet&&ccState&&Math.abs(document.querySelector('#'+ccSheet+' .mbox').getBoundingClientRect().top-ccVh)<5)return; /* the keyboard does not move the window */
   if(view==='form'&&ccState==='peek'&&!ccSheet){ccFollow();return;}
   if(ccAside()&&innerWidth===ccWide){ /* the bars of the browser or the keyboard: he goes along with the edge */
     ccVt=ccEl('ccBar').getBoundingClientRect().top-ccVh;ccEl('circui').style.top=ccVt+'px';
