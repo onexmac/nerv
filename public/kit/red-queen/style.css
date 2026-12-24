@@ -22,6 +22,7 @@
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
  --queen-red:linear-gradient(#e5503f,#a81d15);   /* the loading mark's */
  --frame-r:28px;--gap:8px;
+ --toast:linear-gradient(100deg,#15100d 0%,#241814 52%,#4a1f18 100%);--toast-line:#ffffff1a;--toast-ink:#f3e9dc;
  color-scheme:dark;
 }
 /* light: the felt and the bar in creams and beiges, the tray in maple and walnut (Marcos, 16 Dec) */
@@ -530,6 +531,20 @@ html:not([data-cheat]) #eva{display:none}
 .ld-again .ld-film{animation-duration:.4s;animation-delay:0s}
 .ld-line i{position:absolute;inset:0;border-radius:1px;background:rgba(243,233,220,.7);transform:translateX(-100%);transition:transform .3s ease}
 @media(prefers-reduced-motion:reduce){.ld-gr,.ld-nap i{animation:none}}
+/* a new version: the screen comes back black over the app, and the page that loads opens on the same black */
+.ld-bare{transition-duration:.45s}.ld-bare>*{display:none}
+/* and the toast that says there is one (update.js; Marcos, 23 Dec: "a nearly dark with gradient toast button above the
+   footer"): it comes up from behind the footer, on the app's pages only; anywhere else it waits */
+.newer-key{--dx:0px;--dy:0px;position:absolute;z-index:2;left:50%;bottom:calc(var(--gap) + 72px + 10px);height:46px;padding:0 15px 0 19px;display:flex;align-items:center;gap:11px;white-space:nowrap;
+ border-radius:23px;border:1px solid var(--toast-line);background:var(--toast);color:var(--toast-ink);font:400 16px/1 var(--serif);box-shadow:0 10px 26px -6px color-mix(in srgb,var(--drop) 70%,transparent),inset 0 1px 0 var(--toast-line);
+ translate:calc(-50% + var(--dx)) var(--dy);touch-action:none;transition:translate .55s cubic-bezier(.3,1.35,.5,1),scale .55s cubic-bezier(.3,1.35,.5,1),opacity .22s ease,visibility 0s}
+.newer-key svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.72}
+.newer-key:active{scale:.97}.newer-key.held{transition:none}
+.rs:not(.newer.at-home) .newer-key{translate:-50% 58px;scale:.9;opacity:0;visibility:hidden;pointer-events:none;transition:translate .32s cubic-bezier(.5,0,.8,.5),scale .32s ease,opacity .26s ease .04s,visibility 0s .34s}
+.rs:not(.newer.at-home) .newer-key.aside{translate:60% 0;scale:1}
+/* room under the pages' ends for it, kept once given: taking it back would move a page read to its end */
+.newer-room .box{padding-bottom:calc(166px + var(--gap))}.newer-room #settings{padding-bottom:152px}
+@media(prefers-reduced-motion:reduce){.newer-key,.rs:not(.newer.at-home) .newer-key{transition:opacity .2s ease,visibility 0s;translate:-50% 0;scale:1}}
 /* the version and its list of changes (changes.js). The sheet sits a gutter in from the frame, so its corners are the
    frame's drawn in by the gap (harmonics: 28 − 8 = 20), as the bar's are. */
 .ver{font:500 11px/1 var(--ui);letter-spacing:.06em;color:var(--mute);padding:8px 2px 8px 6px;margin:-8px 0;font-variant-numeric:tabular-nums}

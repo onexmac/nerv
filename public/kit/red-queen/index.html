@@ -81,7 +81,22 @@ var stall=setInterval(function(){if(ready)clearInterval(stall);else if(performan
 // again when the board has to be built anew (scene3d.js, a canvas iOS took back), but inside the app: the film alone on
 // the app's own ground, within its frame, no black, no name (Marcos, 23 Dec: "if it needs to load have just the video on
 // the app background, no black or title"), off as soon as the board stands
-window.__rqLoad={show:function(){var rs=D.getElementById('rs');if(rs&&g.parentNode!==rs.parentNode)rs.parentNode.appendChild(g);g.classList.add('ld-again');g.hidden=false;g.classList.remove('ld-dusk');shown=real=0;f.style.transition='none';f.style.transform='translateX(-100%)';void f.offsetWidth;f.style.transition='';R.classList.remove('rq-in');
+// a new version is brought in as the game loads (Marcos, 23 Dec: "have the app check for new versions on loading screen and
+// bring them"): the one that is live is asked for as soon as this runs, and a newer one than this page's reloads it, still
+// on this screen. Once for each version, so a page the network keeps handing back old never goes round; no answer in 4 s,
+// or none at all, and the game opens as it is. After the screen has lifted it is the toast's to say (update.js)
+window.__rqNew=function(){var mine=R.dataset.version;if(window.RQ_CHANGELOG||!mine||!window.AbortController)return Promise.resolve('');
+ var c=new AbortController(),t=setTimeout(function(){c.abort()},4000);
+ return fetch('version',{cache:'no-store',signal:c.signal}).then(function(a){return a.ok?a.text():''}).then(function(s){s=s.trim();
+  if(!/^\d+\.\d+\.\d+$/.test(s))return '';var a=s.split('.'),b=mine.split('.'),i=0;while(i<2&&+a[i]===+b[i])i++;return +a[i]>+b[i]?s:''})
+  .catch(function(){return ''}).then(function(s){clearTimeout(t);return s})};
+window.__rqNew().then(function(s){if(!s||gone)return;try{if(sessionStorage.getItem('rq-new')===s)return;sessionStorage.setItem('rq-new',s)}catch(e){return}location.reload()});
+window.__rqLoad={
+ // the screen comes back whole over the app, black first, for a new version to load behind it; again() plays it through
+ // with nothing to load (eva01)
+ cover:function(then){D.body.appendChild(g);g.classList.remove('ld-again','ld-dusk');g.classList.add('ld-bare');g.hidden=false;v.pause();shown=real=0;f.style.transform='translateX(-100%)';void g.offsetWidth;R.classList.remove('rq-in');setTimeout(then,calm?60:720)},
+ again:function(){g.classList.remove('ld-bare');try{v.playbackRate=1;v.currentTime=0;if(!calm)play()}catch(e){}watch();var L=window.__rqLoad;setTimeout(function(){L.progress(.6)},700);setTimeout(L.done,2200)},
+ show:function(){var rs=D.getElementById('rs');if(rs&&g.parentNode!==rs.parentNode)rs.parentNode.appendChild(g);g.classList.add('ld-again');g.hidden=false;g.classList.remove('ld-dusk');shown=real=0;f.style.transition='none';f.style.transform='translateX(-100%)';void f.offsetWidth;f.style.transition='';R.classList.remove('rq-in');
   try{v.playbackRate=1;v.currentTime=0;if(!calm)play()}catch(e){}watch()},
  progress:function(p){real=Math.max(real,p);shown=real;f.style.transform='translateX('+(shown*100-100)+'%)'},
  done:function(){real=shown=1;f.style.transform='translateX(0)';setTimeout(function(){R.classList.add('rq-in');away()},400)}};
@@ -111,6 +126,7 @@ window.__rqLoad={show:function(){var rs=D.getElementById('rs');if(rs&&g.parentNo
    <button class="lang-key" id="pLang" type="button"></button>
   </div>
  </section>
+ <div role="status"><button class="newer-key" id="newer" type="button" inert><span data-t="New version available">New version available</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.5 4.5v4h4"/></svg></button></div>
  <nav class="bar" id="bar" aria-label="Game">
   <div class="result" id="result"><div class="result-in">
    <div class="stars" id="stars" role="img" aria-label=""><span><svg viewBox="0 0 56 56"><path d="M30.5 8.5Q28.0 3.8 25.5 8.5L21.6 15.6Q20.1 18.4 17.0 18.9L9.0 20.4Q3.8 21.4 7.5 25.2L13.1 31.1Q15.2 33.4 14.8 36.5L13.7 44.6Q13.1 49.8 17.8 47.5L25.2 44.0Q28.0 42.7 30.8 44.0L38.2 47.5Q42.9 49.8 42.3 44.6L41.2 36.5Q40.8 33.4 42.9 31.1L48.5 25.2Q52.2 21.4 47.0 20.4L39.0 18.9Q35.9 18.4 34.4 15.6z"/></svg><i></i></span><span><svg viewBox="0 0 56 56"><path d="M30.5 8.5Q28.0 3.8 25.5 8.5L21.6 15.6Q20.1 18.4 17.0 18.9L9.0 20.4Q3.8 21.4 7.5 25.2L13.1 31.1Q15.2 33.4 14.8 36.5L13.7 44.6Q13.1 49.8 17.8 47.5L25.2 44.0Q28.0 42.7 30.8 44.0L38.2 47.5Q42.9 49.8 42.3 44.6L41.2 36.5Q40.8 33.4 42.9 31.1L48.5 25.2Q52.2 21.4 47.0 20.4L39.0 18.9Q35.9 18.4 34.4 15.6z"/></svg><i></i></span><span><svg viewBox="0 0 56 56"><path d="M30.5 8.5Q28.0 3.8 25.5 8.5L21.6 15.6Q20.1 18.4 17.0 18.9L9.0 20.4Q3.8 21.4 7.5 25.2L13.1 31.1Q15.2 33.4 14.8 36.5L13.7 44.6Q13.1 49.8 17.8 47.5L25.2 44.0Q28.0 42.7 30.8 44.0L38.2 47.5Q42.9 49.8 42.3 44.6L41.2 36.5Q40.8 33.4 42.9 31.1L48.5 25.2Q52.2 21.4 47.0 20.4L39.0 18.9Q35.9 18.4 34.4 15.6z"/></svg><i></i></span></div>
@@ -157,5 +173,5 @@ window.__rqLoad={show:function(){var rs=D.getElementById('rs');if(rs&&g.parentNo
 </div>
 <script src="vvv.js"></script>
 <script>{const v=VVV.mountVvv(document.body,{fit:"tall"});v.frame.append(document.getElementById("rs"));v.frame.style.overflow="hidden";}</script>
-<script src="game.js" type="module"></script><script src="changes.js" type="module"></script><script src="menu.js" type="module"></script><script src="scene3d.js" type="module"></script><script src="tall.js" type="module"></script><script src="rulebook.js" type="module"></script>
+<script src="game.js" type="module"></script><script src="changes.js" type="module"></script><script src="update.js" type="module"></script><script src="menu.js" type="module"></script><script src="scene3d.js" type="module"></script><script src="tall.js" type="module"></script><script src="rulebook.js" type="module"></script>
 </body></html>
