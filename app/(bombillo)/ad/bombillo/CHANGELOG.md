@@ -16,8 +16,21 @@ Lecciones (de Marcos, mientras se armaba):
 
 - Lo que se afirma de la app original se mide en ella (toques contados con clics de verdad, tiempos con los datos al instante), y lo que es supuesto se dice.
 - Donde hay algo que leer, Circui espera en la barra, y tocarlo no mueve la página.
+- Lo que se lleva en la mano se ve alrededor del dedo: crece y sube, y no se corta en los bordes.
 
 Abierto: nada. Falta probarla en un teléfono de verdad.
+
+## 0.1.9 · 2026-12-24 10:31
+
+**Claude:** Circui comió bien: en la mano crece casi al doble y se asoma por encima del dedo. Al soltarlo rebota, y le gusta.
+
+Lo pidió Marcos, 24 dic: "Spring animation a bit more bouncy, like chat heads on press and hold the minimized version ought to be bigger in finger touch so the finger doesn't hide him whole."
+
+- Al mantenerlo apretado, el círculo pasa de 46 a 83 px y sube 30 px sobre el dedo, con un resorte. Antes crecía un 10 %, y solo cuando ya se movía. Un toque corto sigue llamándolo, sin crecer.
+- Cerca de un borde se corre hacia adentro, para no salir cortado.
+- El resorte al soltarlo rebota más: se pasa del borde, vuelve y se acomoda. En la mano también sigue al dedo con más soltura. Pasado el borde de la pantalla cede cada vez menos, así que un tiro fuerte no lo saca.
+- Cuando lo jalan y se suelta, se enrolla ya del tamaño que tiene en la mano. Si lo sueltan sin moverlo, sale del círculo grande, sin saltos.
+- Crece de verdad (ancho y alto), no estirado, para que se vea nítido. ([#__PR__](https://github.com/onexmac/nerv/pull/__PR__))
 
 ## 0.1.7 · 2026-12-24 10:18
 
