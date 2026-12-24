@@ -408,10 +408,8 @@ html.dark{--line:#cae064}
 .fcard,.sheet .mbox{transition:box-shadow .3s ease}
 .fcard.cc-held,.sheet .mbox.cc-held{box-shadow:inset 0 3px 0 var(--line)}
 .cc-call{left:0;top:0;right:auto;bottom:auto;box-shadow:0 4px 14px rgba(26,31,2,.24);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .2s,transform .24s cubic-bezier(.3,1.4,.5,1),scale .3s cubic-bezier(.3,1.6,.5,1)}
-.cc-call.cc-held{scale:1.1}
 /* while he is out, what is left of the circle is what closes him: smaller, black, and an x grows in it */
 .cc-call.cc-away{scale:.82;border-color:transparent;background:#000 border-box}
-.cc-call.cc-away.cc-held{scale:.92}
 .cc-away .cc-face{visibility:hidden}
 .cc-shut{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;scale:0;rotate:-90deg;transition:scale .18s ease-in,rotate .18s ease-in}
 .cc-away:not(.cc-home) .cc-shut{scale:1;rotate:0deg;transition:scale .34s .2s cubic-bezier(.3,1.7,.5,1),rotate .34s .2s cubic-bezier(.3,1.4,.5,1)}
@@ -749,7 +747,7 @@ html.dark .welcome{background:#262d14}
           <dt>Por qué</dt><dd>Un personaje convence cuando sigue reglas. Si hay dos a la vez, deja de ser alguien y pasa a ser un dibujo.</dd></dl></article>
         <article class="ccard chg"><h3>Circui no estorba</h3>
           <dl><dt>Antes</dt><dd>Tenía un lugar fijo, encima del menú.</dd>
-          <dt>Ahora</dt><dd>Lo ponés donde querás y se acuerda. Sus globos tienen una flecha para devolverse. Y si lo jalás mucho, se suelta.</dd>
+          <dt>Ahora</dt><dd>Lo ponés donde querás y se acuerda. En la mano crece, para que el dedo no lo tape. Sus globos tienen una flecha para devolverse. Y si lo jalás mucho, se suelta.</dd>
           <dt>Por qué</dt><dd>Una ayuda que tapa lo que ibas a tocar deja de ser ayuda. Lo de soltarse no hace falta: es para que dé gusto.</dd></dl></article>
       </section>
 
@@ -2124,10 +2122,35 @@ ccFace();
    somewhere else. That place is remembered and he always goes back to it. What comes in
    his way moves him itself: a window that rises carries the circle on its upper edge,
    read from the window on every frame, and sets it down again when it leaves. */
-var CC_D=46,ccX=0,ccY=0,ccTX=0,ccTY=0,ccVX=0,ccVY=0,ccK=[300,21],ccOn=false,ccUntil=0,ccPos=null,ccGrab=null,ccCarried=false,ccOver=false;
+var CC_D=46,ccX=0,ccY=0,ccTX=0,ccTY=0,ccVX=0,ccVY=0,ccK=[280,14],ccOn=false,ccUntil=0,ccPos=null,ccGrab=null,ccCarried=false,ccOver=false;
 try{ccPos=JSON.parse(lsGet('circuiLugar')||'null');}catch(e){}
 if(!ccPos)ccPos={left:false,y:1};
-function ccPut(){ccEl('ccCall').style.translate=ccX+'px '+ccY+'px';}
+/* Held, he grows out from under the finger and rises over it, so he can be seen in the
+   hand: ccG goes from 0 (at rest) to 1 (in the hand) on its own spring. */
+var CC_BIG=.8,CC_LIFT=30,ccG=0,ccGV=0,ccGT=0,ccHold=null;
+function ccGrow(on){clearTimeout(ccHold);ccGT=on?1:0;ccWatch();}
+/* How far a circle in the hand is from the finger: up, and never cut by the screen. */
+function ccOff(x,y,g){
+  var m=CC_D/2*(1+CC_BIG*g)+6,w=document.documentElement.clientWidth;y-=CC_LIFT*g;g=Math.max(0,Math.min(1,g));
+  return {x:(Math.max(m,Math.min(w-m,x))-x)*g,y:-CC_LIFT*g+(Math.max(m,y)-y)*g};
+}
+/* Past the edge of the screen he gives less and less: a bounce never takes him away. */
+function ccSoft(v,max){
+  var d=v<0?-v:v>max?v-max:0,e=16*(1-Math.exp(-d/16));
+  return v<0?-e:v>max?max+e:v;
+}
+/* The circle as it is seen now: its middle and its size. */
+function ccAsSeen(){
+  var x=ccX,y=ccY,o;
+  if(!ccGrab){x=ccSoft(x,document.documentElement.clientWidth-CC_D);y=ccSoft(y,innerHeight-CC_D);}
+  x+=CC_D/2;y+=CC_D/2;o=ccOff(x,y,ccG);
+  return {x:x+o.x,y:y+o.y,k:1+CC_BIG*ccG};
+}
+function ccPut(){
+  var q=ccAsSeen(),c=ccEl('ccCall').style,d=CC_D*q.k;
+  c.translate=(q.x-d/2)+'px '+(q.y-d/2)+'px';
+  c.width=c.height=ccG?d+'px':'';c.borderWidth=ccG?2*q.k+'px':'';
+}
 /* The window from below that is open, coming or going: its edge now. */
 function ccWindow(){
   var o=document.querySelectorAll('.overlay.sheet:not(.hidden)'),q;
@@ -2165,7 +2188,7 @@ function ccPlace(jump,vx,vy){
   ccHome();
   if(jump||ccCalm()){ccX=ccTX;ccY=ccTY;ccVX=ccVY=0;ccCarry(ccWindow());ccPut();}
   else{ccVX=vx||0;ccVY=vy||0;}
-  ccK=[300,21];ccWatch();
+  ccK=[280,14];ccWatch();
 }
 /* One loop for all of it; it rests when nothing can move him. */
 function ccWatch(ms){
@@ -2180,13 +2203,14 @@ function ccWatch(ms){
     if(!w)ccOver=false;
     if(!ccGrab)ccHome();
     if(!ccGrab&&ccCarry.jump&&w)ccTY=Math.max(6,w.top-CC_D-8);
-    if(ccCalm()){ccX=ccTX;ccY=ccTY;}
+    if(ccCalm()){ccX=ccTX;ccY=ccTY;ccG=ccGT;ccGV=0;}
     while(left>0){h=Math.min(left,.004);left-=h;
+      ccGV+=((ccGT-ccG)*380-ccGV*17)*h;ccG+=ccGV*h;
       ccVX+=((ccTX-ccX)*ccK[0]-ccVX*ccK[1])*h;ccX+=ccVX*h;
       if(!ccCarried){ccVY+=((ccTY-ccY)*ccK[0]-ccVY*ccK[1])*h;ccY+=ccVY*h;}}
     ccCarry(w);
-    far=Math.abs(ccTX-ccX)+Math.abs(ccVX)/20+(ccCarried?0:Math.abs(ccTY-ccY)+Math.abs(ccVY)/20);
-    if(!ccGrab&&far<.3){ccX=ccTX;if(!ccCarried)ccY=ccTY;}
+    far=Math.abs(ccTX-ccX)+Math.abs(ccVX)/20+(ccCarried?0:Math.abs(ccTY-ccY)+Math.abs(ccVY)/20)+Math.abs(ccGT-ccG)*40+Math.abs(ccGV)*2;
+    if(!ccGrab&&far<.3){ccG=ccGT;ccGV=0;ccX=ccTX;if(!ccCarried)ccY=ccTY;}
     ccPut();ccRide();
     if(!ccGrab&&!w&&!ccState&&far<.3&&performance.now()>ccUntil){ccOn=false;return;}
     requestAnimationFrame(step);
@@ -2209,26 +2233,31 @@ ccEl('ccCall').addEventListener('pointerdown',function(e){
   if(e.button||ccState==='out'||ccGrab)return;
   ccGrab={id:e.pointerId,x:e.clientX,y:e.clientY,ox:ccX,oy:ccY,on:false,p:[[e.timeStamp,e.clientX,e.clientY]]};
   try{this.setPointerCapture(e.pointerId);}catch(x){}
+  clearTimeout(ccHold);ccHold=setTimeout(ccLift,130); /* a tap is shorter than this */
 });
+function ccLift(){
+  var g=ccGrab;
+  if(!g||g.up)return;
+  g.up=true;ccGrow(true);
+  if(!ccState)ccRun++; /* he does not come out while he is in the hand */
+}
 ccEl('ccCall').addEventListener('pointermove',function(e){
   var g=ccGrab;
   if(!g||e.pointerId!==g.id)return;
   if(!g.on){
     if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<7)return;
-    g.on=true;this.classList.add('cc-held');
-    if(!ccState)ccRun++; /* he does not come out while he is carried */
+    g.on=true;ccLift();
   }
   g.p.push([e.timeStamp,e.clientX,e.clientY]);
   while(g.p.length>2&&e.timeStamp-g.p[0][0]>90)g.p.shift();
-  ccTX=g.ox+e.clientX-g.x;ccTY=g.oy+e.clientY-g.y;ccK=[1100,52];
-  if(ccCalm()){ccX=ccTX;ccY=ccTY;ccPut();}else ccWatch();
+  ccTX=g.ox+e.clientX-g.x;ccTY=g.oy+e.clientY-g.y;ccK=[900,38];
+  ccWatch();
 });
 function ccDrop(e){
   var g=ccGrab;
   if(!g||e.pointerId!==g.id)return;
-  ccGrab=null;
-  if(!g.on)return;
-  ccEl('ccCall').classList.remove('cc-held');
+  ccGrab=null;ccGrow(false);
+  if(!g.on){if(g.up&&!ccState)ccLoop(view==='label'?ccQuiet:0);return;}
   ccSkip=true;setTimeout(function(){ccSkip=false;},60); /* the click that follows is not a touch */
   var a=g.p[0],z=g.p[g.p.length-1],dt=(z[0]-a[0])/1000,fresh=dt>0&&e.timeStamp-z[0]<80,vx=fresh?(z[1]-a[1])/dt:0,vy=fresh?(z[2]-a[2])/dt:0;
   function cap(v){return Math.max(-2600,Math.min(2600,v));}
@@ -2260,8 +2289,8 @@ function ccCall(){
 }
 /* Where he is when his head is exactly the face on the button. */
 function ccInside(){
-  var s=(CC_D-4)*.898/(ccW*.781);
-  return {x:ccX+CC_D/2-ccW/2+s*ccW*.092,y:ccY+CC_D/2-ccVt-ccH/2+s*ccH*.2,s:s};
+  var q=ccAsSeen(),s=(CC_D-4)*q.k*.898/(ccW*.781);
+  return {x:q.x-ccW/2+s*ccW*.092,y:q.y-ccVt-ccH/2+s*ccH*.2,s:s};
 }
 function ccPop(talk){
   var form;
@@ -2888,15 +2917,16 @@ function ccHeld(d,now){
     tx=d.hx+dx*give;ty=d.hy+dy*give;k=d.up?420:900;c=d.up?19:42;
   }else{
     var age=now-d.loose,keep=Math.exp(-age/110);
-    if(!d.curl&&(age>CC_FLAIL||d.up&&age>240)){d.curl=now;d.s0=d.s;ccMorph(0,ccCalm()?0:CC_CURL*.9);}
+    if(!d.curl&&(age>CC_FLAIL||d.up&&age>240)){d.curl=now;d.big=d.up?0:1;d.s0=d.s;ccMorph(0,ccCalm()?0:CC_CURL*.9);}
     if(d.curl)q=ccCalm()?1:Math.min(1,(now-d.curl)/CC_CURL);
     tx=d.fx+d.ox*keep;ty=d.fy+d.oy*keep;k=d.curl?700:420;c=d.curl?46:25;
+    if(d.curl){var o=ccOff(d.fx,d.fy,d.big);tx+=o.x*q;ty+=o.y*q;} /* he closes at the size and the place he has in the hand */
   }
   if(ccCalm()){d.cx=tx;d.cy=ty;d.vx=d.vy=0;}
   while(left>0){h=Math.min(left,.004);left-=h;
     d.vx+=((tx-d.cx)*k-d.vx*c)*h;d.vy+=((ty-d.cy)*k-d.vy*c)*h;d.cx+=d.vx*h;d.cy+=d.vy*h;}
   if(d.curl){
-    d.s=d.s0+((CC_D-4)*.898/(ccW*.781)-d.s0)*q*q*(3-2*q);
+    d.s=d.s0+((CC_D-4)*(1+CC_BIG*d.big)*.898/(ccW*.781)-d.s0)*q*q*(3-2*q);
     if(q===1){ccCurled(d);return;}
   }
   ccHang(d,q);
@@ -2930,12 +2960,12 @@ function ccCurled(d){
   ccDrag=null;
   c.style.transition='none';
   ccClear();ccRest=CC_REST+Math.random()*6000;
-  ccX=d.cx-CC_D/2;ccY=d.cy-CC_D/2;ccPut();
+  var o=ccOff(d.fx,d.fy,d.big);
+  ccG=ccGT=d.big;ccGV=0;ccX=d.cx-o.x-CC_D/2;ccY=d.cy-o.y-CC_D/2;ccPut();
   c.offsetWidth;c.style.transition='';
-  ccTX=d.fx-CC_D/2;ccTY=d.fy-CC_D/2;ccVX=d.vx;ccVY=d.vy;ccK=[1100,52];
-  ccGrab={id:d.id,x:d.fx,y:d.fy,ox:ccTX,oy:ccTY,on:true,p:d.p};
+  ccTX=d.fx-CC_D/2;ccTY=d.fy-CC_D/2;ccVX=d.vx;ccVY=d.vy;ccK=[900,38];
+  ccGrab={id:d.id,x:d.fx,y:d.fy,ox:ccTX,oy:ccTY,on:true,up:true,p:d.p};
   if(d.up){ccDrop({pointerId:d.id,timeStamp:d.up});ccLand();return;}
-  c.classList.add('cc-held');
   try{c.setPointerCapture(d.id);}catch(x){}
   ccWatch();
 }
