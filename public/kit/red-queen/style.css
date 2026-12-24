@@ -66,6 +66,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .rs.lesson #eva{display:none}
 @media(max-width:350px){#eva{padding:0 7px}#eva span{display:none}}   /* the smallest phones: its star alone, so a long set's name keeps clear of the number */
 .eva{text-transform:uppercase}
+/* Auto, beside Cheat: lit while black answers by itself, hollow while its pieces are yours to move. In the labs only */
+.eva.auto{padding:0 8px 0 9px;color:var(--mute)}.eva.auto i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;transition:background .2s}
+.eva.auto[aria-pressed=true]{color:var(--gold)}.eva.auto[aria-pressed=true] i{background:currentColor}
+html:not([data-lab]) #auto,.rs.lesson #auto{display:none}
+html[data-lab] .perch{gap:6px}
+/* the two keys take the count's place, or a long set's name runs under them; its number stands right below, in the label */
+html[data-lab] .rs:not(.lesson) #count{display:none}
+@media(max-width:380px){html[data-lab] #eva{padding:0 7px}html[data-lab] #eva span{display:none}}
 .cell.hint-from{box-shadow:inset 0 0 0 2px var(--gold)}
 .cell.hint-to{animation:hint-to 1.1s ease-in-out 3}
 @keyframes hint-to{0%,100%{box-shadow:inset 0 0 0 2px #e2b04a00}50%{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 18px 2px #e2b04a66}}
@@ -613,8 +621,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .rs.to-play #play>:not(.stage){opacity:1;transition:opacity .3s .25s}
 .rs.flying #home{pointer-events:none}
 /* the chrome changing screens: out, its words and keys swapped half way, back in (game.js fly) */
-.tally,#count,#eva,#undo,#slide,#next,#homeKey,.tabs{transition:filter .16s ease}
-.rs.swap :is(.tally,#count,#eva,#undo,#slide,#next,#homeKey,.tabs){filter:opacity(0)}
+.tally,#count,#eva,#auto,#undo,#slide,#next,#homeKey,.tabs{transition:filter .16s ease}
+.rs.swap :is(.tally,#count,#eva,#auto,#undo,#slide,#next,#homeKey,.tabs){filter:opacity(0)}
 /* the two frames before a flight starts: going home the box is shown already, its tiles and title not yet */
 .rs.pre-home #home .tile:not(.hold),.rs.pre-home #home .hero{opacity:0}
 .rs.to-home #home .hero{animation:label-in .35s .12s both}
@@ -795,8 +803,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @keyframes st-in{from{opacity:0;translate:0 26px;scale:.94}}
 @keyframes st-draw{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
 @keyframes st-out{to{opacity:0;translate:0 -18px;scale:.97}}
-#count,#eva,#play>.label{transition:filter .16s ease,opacity .28s ease}
-.rs.titled :is(#count,#eva,#play>.label,#play>.moves){opacity:0;pointer-events:none}
+#count,#eva,#auto,#play>.label{transition:filter .16s ease,opacity .28s ease}
+.rs.titled :is(#count,#eva,#auto,#play>.label,#play>.moves){opacity:0;pointer-events:none}
 /* the bar keeps Next alone, as Begin: the bookmark and reset beside it fold away */
 .bar.title .row>.slide{flex:0 0 0;opacity:0;scale:.5;margin-right:-6px;pointer-events:none}
 .bar.title .row>#mark{flex:0 0 0;opacity:0;scale:.5;margin-left:-6px;visibility:hidden}

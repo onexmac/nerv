@@ -22,6 +22,8 @@ const ES = {
   'Back to the menu': 'Volver al menú', 'Reset (slide left)': 'Reiniciar (deslizá a la izquierda)',
   'Queen taken': 'Reina capturada', 'Pawn taken': 'Peón capturado', 'Queen kicked out': 'Reina expulsada',
   'Pawn kicked out': 'Peón expulsado', 'Queen under attack': 'Reina amenazada', 'Pawn under attack': 'Peón amenazado',
+  'Auto: black answers by itself': 'Auto: las negras responden solas', 'Black to move': 'Juegan las negras',
+  'You moved black · no stars': 'Moviste las negras · sin estrellas',
   'Looking…': 'Buscando…', 'Cheat · no way through · undo': 'Trampa · sin salida · deshacé',
   'Settings': 'Ajustes', 'Red Queen, two players': 'Red Queen, de a dos', 'Rulebook': 'Libro de reglas', 'Sound': 'Sonido', 'Tilt': 'Inclinación',
   'The light follows the phone': 'La luz sigue al teléfono', 'The board plays along': 'El tablero toca con vos', 'Music': 'Música', 'Flute and piano, in time with you': 'Flauta y piano, a tu ritmo',
