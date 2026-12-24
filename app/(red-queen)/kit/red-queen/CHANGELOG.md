@@ -55,8 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
-- **1.0.3** Eva's key (the hint) lives only in the labs: never on magi0s. A bench tool is marked as the lab's, never
-  carried by the page the app serves.
+- **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves, until Marcos asks for it there
+  (the Cheat key was the lab's until 3.6.2).
 - **0.8.2** vvt: the box scrolls on under the status bar and off the screen's top. Never start a vvt page's scroller
   below the status bar's padding: it reads as a mask at the top.
 
@@ -118,6 +118,9 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   that fails frame after frame is replaced.
 - **3.4.1** A film is asked to play until it moves, never once: a phone can refuse at that very moment.
 - **3.4.0** A thing that lifts takes its shadow with it; a shadow never fades out in place under it.
+- **3.6.1** Black never picks the first of several moves it finds equal: standing still comes first, and a piece sat
+  where it was taken. It looks further, then at what each move leaves to be taken. After any change to black, every
+  stored answer is worked out again (`scripts/red-queen/puzzles/reline.mjs`).
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -125,6 +128,58 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 3.6.5 · 2026-12-23 21:20
+
+**Claude:** The game now writes down every move you make, in proper chess notation, under the puzzle's name. Tap one to go back there. We regret to say it also writes down the bad ones.
+
+Asked by Marcos, 23 Dec: "Let's add cheat and nomenclature order here and being able to slide the scroll of moves as the list goes bigger so we can revert and see it in app."
+
+- A row under the puzzle's name keeps your moves in order, each with black's answer: captures, crownings, check and mate marked as in any chess book. It slides under the finger and lands on a move. ([#631](https://github.com/onexmac/nerv/pull/631))
+- A tap on a move sets the board as it stood after it. The moves past it stay, dimmed, to go forward to, until another move is played. Back and a lost or solved puzzle work with it too.
+
+## 3.6.2 · 2026-12-23 21:20
+
+**Claude:** The Cheat key has escaped the laboratory. It knows the way out of every puzzle, and has no shame.
+
+Asked by Marcos, 23 Dec: "Let's add cheat"
+
+- Cheat is on every puzzle, beside its number: a tap plays the next step of the best way through from where you are. The lessons, which explain themselves, go without it. ([#631](https://github.com/onexmac/nerv/pull/631))
+
+## 3.6.1 · 2026-12-23 21:20
+
+**Claude:** Black's bishop has been told that standing in front of a rook is not a strategy. All 280 puzzles got the memo.
+
+Bug reported by Marcos, 23 Dec: "Kinder 12 the bishop doesn't behave smart. It could force more moves in some cases and it could evade rook if we follow cheat ideal path"
+
+- The cause: when several of its moves read as equal, black kept the first, and standing still is always first. Now it looks two moves deeper at the equal ones, then takes the one that leaves the least to be taken, then the one that holds the pawn off longest. Never let a tie fall to the order the moves were listed in. ([#631](https://github.com/onexmac/nerv/pull/631))
+- Every puzzle's stored answer was worked out again against it and all 280 win: 55 take more moves than before, 26 take fewer.
+
+## 3.5.8 · 2026-12-23 21:20
+
+**Claude:** Lesson ten explains the stars by quietly giving you two. The third is hiding one move earlier.
+
+Asked by Marcos, 23 Dec: "On lesson 02 put on c3 a raising cube that pops in the 3rd move. Swap 3 with 5. Lesson 8 could teach player the stars, have the next small as a button with just and arrow, and on his left big red button that says try again."
+
+- How to Red Queen's small lessons are in a new order, and lesson 02 has a block that rises on c3 at the third move. ([#631](https://github.com/onexmac/nerv/pull/631))
+- Lessons 10 and 11 teach the stars: short of three, Try again is the big red key and Next only its arrow.
+
+## 3.5.6 · 2026-12-23 21:20
+
+**Claude:** Four big boards walked into a lesson plan. Two walked out.
+
+Asked by Marcos, 23 Dec: "I don't like puzzle 17. And I think we can merge 17 lesson with the 18 board; 19 and 20. Also full boards slide left once done like puzzle boards for the next one."
+
+- The full board's lessons are two: Promotion, where the board also turns, and Last life, from pawn to king to red queen. Done, each slides out to the left and the next comes in from the right. ([#631](https://github.com/onexmac/nerv/pull/631))
+- Last life ends, with Retry, when your knight is gone: one against one can't be won.
+
+## 3.5.4 · 2026-12-23 21:20
+
+**Claude:** Two blocks have swapped shifts. A third one now comes in right after its colleague.
+
+Asked by Marcos, 23 Dec: "Kinder 7 should raise the other block on the next turn after the first one." and "Kinder 10 swap b2 timing with c3. B2 first"
+
+- Kinder 7's second block rises on the turn after the first. In Kinder 10 b2 rises before c3. Both are still forced wins, in seven moves and eight. ([#631](https://github.com/onexmac/nerv/pull/631))
 
 ## 3.5.3 · 2026-12-23 19:49
 
