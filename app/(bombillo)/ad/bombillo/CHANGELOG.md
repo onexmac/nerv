@@ -14,7 +14,34 @@ Lecciones (de Marcos, mientras se armaba):
 - Una animación nunca hace esperar: si los datos llegaron, termina.
 - Lo que se toca se abre desde ahí, y al volver hace el camino inverso.
 
+- Lo que se afirma de la app original se mide en ella (toques contados con clics de verdad, tiempos con los datos al instante), y lo que es supuesto se dice.
+- Donde hay algo que leer, Circui espera en la barra, y tocarlo no mueve la página.
+
 Abierto: nada. Falta probarla en un teléfono de verdad.
+
+## 0.1.7 · 2026-12-24 10:18
+
+**Claude:** Circui ya no dice hola: llega con noticias. Tocalo y salta a la pantalla a contártelas.
+
+Lo pidió Marcos, 24 dic: "bombillo instead of hello it says: te cuento lo nuevo (ok button there) that opens the changelog. When user taps him, he hops onto the screen and has the same message."
+
+- «Te cuento lo nuevo», con su botón OK, reemplaza al saludo de la primera pantalla y al «¿Ocupás ayuda?» de Bodega hasta que se lee. Después, en Bodega vuelve a ofrecer ayuda.
+- Tocar su círculo, o tocarlo cuando se asoma, lo trae de un salto con el mismo mensaje. Tocarlo a él, ya afuera, sigue abriendo la explicación de la pantalla.
+- OK abre Lo nuevo desde el globo: el globo crece hasta ser la página y Circui vuelve a su círculo por encima. Al volver, la página se dobla en su círculo y queda lo que había, incluida la etiqueta abierta y su lugar.
+- El mensaje queda 9 segundos (los demás, 5), porque tiene un botón. En la ventana de elegir circuito y al corregir una etiqueta sigue dando la ayuda de ahí, para no perder lo que se estaba haciendo.
+- Va en el mismo push que la 0.1.5. ([#__PR__](https://github.com/onexmac/nerv/pull/__PR__))
+
+## 0.1.5 · 2026-12-24 10:18
+
+**Claude:** Cada cambio, con cómo era, cómo quedó y por qué. Contamos los toques uno por uno: del inicio al PDF eran cinco y ahora son dos.
+
+Lo pidió Marcos, 24 dic: "Have a very detailed changelog [...] in Spanish to understand the changes and why we made them, information architecture, the changes where we save taps [...], ui hierarchy fixes to orient the user, the flair to make it feel polish"
+
+- Lo nuevo es una página entera, desde la tarjeta de Ajustes o desde Circui. Reemplaza a la línea de la versión; las versiones quedan al final.
+- Dieciocho cambios en cuatro partes (Menos toques, Cada cosa en su lugar, Saber dónde estás, El pulido), cada uno con Antes, Ahora y Por qué, y una quinta con lo que falta comprobar.
+- Los toques, contados en la original y en esta: abrir una casa 2 y 1, sacar el PDF 3 y 1, pasar a otra casa 3 y 2, ir a los circuitos 2 y 1, del inicio al PDF 5 y 2. Quedan igual la etiqueta nueva, el modo oscuro y la clave del administrador, y la página lo dice.
+- Que Bodega sea lo más usado se dice como lo que es: un supuesto.
+- Una tira arriba marca la parte que se lee y salta a las otras. En esta página Circui espera en la barra, salvo que le hayan puesto otro lugar. ([#__PR__](https://github.com/onexmac/nerv/pull/__PR__))
 
 ## 0.1.0 · 2026-12-24 10:09
 

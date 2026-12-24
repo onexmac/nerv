@@ -484,7 +484,31 @@ html.dark{--line:#cae064}
 @keyframes fromLeft{from{opacity:0;transform:translateX(-18px)}}
 .scards,.setup-body{display:flex;flex-direction:column;gap:12px}
 .scard{width:100%;overflow:hidden}
-.ver{display:block;margin:14px auto 0;min-height:44px;padding:0 18px;border:none;border-radius:14px;background:none;color:var(--muted);font-size:13px;cursor:pointer}
+.cchev.side{transform:none!important}
+.lead,.nsec>p{font-size:16px;line-height:1.5;color:var(--ink2)}
+#newsNav{position:sticky;top:0;z-index:20;margin-top:14px;padding-top:10px;padding-bottom:10px;background:var(--bg);border-bottom:1.500px solid transparent;transition:border-color .2s}
+#newsNav.stuck{border-color:var(--g2)}
+#newsNav .chip:not(.on){background:var(--surface)}
+.nsec{display:flex;flex-direction:column;gap:12px;padding-top:26px;scroll-margin-top:48px}
+.nsec h2{font-size:26px;line-height:1.15;letter-spacing:-.7px}
+.nsec>p{margin-bottom:6px}
+.nsec h3{font-size:18px;line-height:1.25;letter-spacing:-.3px}
+.chg,.taps,.todo{padding:18px 18px 20px}
+.chg dl{display:grid;grid-template-columns:64px 1fr;gap:9px 12px;margin-top:12px;font-size:15px;line-height:1.45}
+.chg dt{font-size:13px;line-height:21.750px;color:var(--muted)}
+.chg dd:nth-of-type(1){color:var(--muted)}
+.chg dt:nth-of-type(2),.chg dt:nth-of-type(3){color:var(--ink);font-weight:600}
+.taps ul{margin:8px 0 14px;list-style:none}
+.taps li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--g2)}
+.taps li b{font-size:15px;font-weight:600;line-height:1.3}
+.taps li small{font-size:13px;color:var(--muted)}
+.taps .n{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:12px;font-size:26px;font-weight:700;letter-spacing:-.5px}
+.taps .pips{display:flex;gap:5px}
+.taps .pips i{width:12px;height:12px;border-radius:50%;border:1.500px dashed var(--muted)}
+.taps .pips i.on{border:none;background:var(--g4)}
+.todo{display:flex;flex-direction:column;gap:14px;list-style:none;font-size:15px;line-height:1.45}
+.todo b{display:block}
+.newsing #page.lifted{z-index:502}.newsing .navghost{z-index:502}.newsing .circui,.newsing .circui.cc-hi{z-index:504}.newsing .cc-call{z-index:503}
 .rel{display:block;padding:18px 18px 20px;border:none;color:var(--ink);text-align:left;font-size:16px;line-height:1.45;cursor:pointer}
 .rel h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-size:20px;letter-spacing:-.4px}
 .rel time{font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted)}
@@ -621,14 +645,128 @@ html.dark .welcome{background:#262d14}
             <p id="pinErr" class="err" role="alert"></p>
             <button class="mbtn btn-ok" id="pinBtn" onclick="confirmSetup()">Entrar</button>
           </div></div></div></div>
+        <button class="scard ccard srow" id="newsCard" onclick="openChanges(this)"><span class="ctile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.500h14v17H5zM8.500 8h7M8.500 12h7M8.500 16h4"/></svg></span><span><b>Lo nuevo</b><small id="newsSub">Qué cambió y por qué</small></span><svg class="cchev side" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
-      <button class="ver hidden" id="verBtn" onclick="openChanges()">Versión <span></span></button>
     </section>
 
-    <!-- What has changed, version by version -->
+    <!-- What has changed from the app as it was, and why; then version by version -->
     <section class="hidden" id="cambiosView">
-      <h1 class="tab-title">Cambios</h1>
-      <div class="scards" id="rels"></div>
+      <h1 class="tab-title">Lo nuevo</h1>
+      <p class="lead">La app de antes ya funcionaba. Lo que cambiamos es cómo se llega a cada cosa y cómo sabés dónde estás. Aquí va cada cambio: cómo era, cómo quedó y por qué.</p>
+      <nav class="chips" id="newsNav" aria-label="Partes"></nav>
+
+      <section class="nsec" id="nToques" data-n="Menos toques">
+        <h2>Menos toques</h2>
+        <p>Cada toque es una pausa y una decisión. Lo que se hace todos los días tiene que quedar más cerca que lo que se hace una vez al mes.</p>
+        <div class="ccard taps" id="tapsCard">
+          <h3>Toques para cada cosa</h3>
+          <ul id="tapsList"></ul>
+          <p class="note">Contados en las dos versiones. Quedan igual: empezar una etiqueta nueva (1), el modo oscuro (2) y llegar a la clave del administrador (2).</p>
+        </div>
+        <article class="ccard chg"><h3>Abre en Bodega</h3>
+          <dl><dt>Antes</dt><dd>La app preguntaba «¿Qué hacemos hoy?» y había que elegir entre dos tarjetas.</dd>
+          <dt>Ahora</dt><dd>Abre en la lista de casas, lista para buscar.</dd>
+          <dt>Por qué</dt><dd>Suponemos que Bodega es lo que más se usa: una etiqueta se crea una vez, pero se abre muchas para revisarla, corregirla o imprimirla. Es un supuesto, no un dato. Si el uso dice otra cosa, se cambia cuál pestaña va primero.</dd></dl></article>
+        <article class="ccard chg"><h3>Se fue el menú flotante</h3>
+          <dl><dt>Antes</dt><dd>Bodega, Nueva, Circuitos, Imprimir y el modo oscuro vivían detrás de un botón.</dd>
+          <dt>Ahora</dt><dd>Hay cuatro pestañas abajo, siempre a la vista.</dd>
+          <dt>Por qué</dt><dd>Un menú escondido cobra un toque extra cada vez, y además hay que acordarse de qué tiene adentro. Una barra se ve sin abrirla y queda al alcance del pulgar.</dd></dl></article>
+        <article class="ccard chg"><h3>PDF e Imagen, a la mano</h3>
+          <dl><dt>Antes</dt><dd>Menú, después Imprimir, después PDF.</dd>
+          <dt>Ahora</dt><dd>Los dos botones están en la barra de abajo cuando abrís una etiqueta, y solo ahí.</dd>
+          <dt>Por qué</dt><dd>Sacar la etiqueta es para lo que existe la app. El último paso no puede ser el más escondido.</dd></dl></article>
+        <article class="ccard chg"><h3>La carga no te retiene</h3>
+          <dl><dt>Antes</dt><dd>La pantalla del lápiz duraba al menos 1,4 segundos, aunque los datos ya estuvieran.</dd>
+          <dt>Ahora</dt><dd>El lápiz escribe a medida que llegan los datos y termina apenas están todos.</dd>
+          <dt>Por qué</dt><dd>Una animación de carga sirve para acompañar la espera, no para crearla. Con buena señal se nota todos los días.</dd></dl></article>
+      </section>
+
+      <section class="nsec" id="nLugar" data-n="Cada cosa en su lugar">
+        <h2>Cada cosa en su lugar</h2>
+        <p>Esto es la arquitectura de información: decidir qué va junto y cómo se llama, para que cada quien busque las cosas donde de verdad están.</p>
+        <article class="ccard chg"><h3>Cuatro lugares, cuatro tareas</h3>
+          <dl><dt>Antes</dt><dd>Bodega y Circuitos eran ventanas que se abrían encima de otra pantalla.</dd>
+          <dt>Ahora</dt><dd>Bodega es para encontrar una casa. Etiquetas, para hacer una nueva. Circuitos, para la lista del equipo. Ajustes, para lo que se toca de vez en cuando. Cada una recuerda por dónde ibas.</dd>
+          <dt>Por qué</dt><dd>Una ventana dice «esto es un momento». Un lugar dice «aquí siempre vas a encontrar esto». Las casas y los circuitos son lugares.</dd></dl></article>
+        <article class="ccard chg"><h3>De lo más usado a lo menos usado</h3>
+          <dl><dt>Antes</dt><dd>Bodega era lo primero del menú, pero había que abrirlo para saberlo.</dd>
+          <dt>Ahora</dt><dd>El orden de la barra es el orden de uso que suponemos, con Ajustes de último.</dd>
+          <dt>Por qué</dt><dd>El orden también informa. Y los ajustes van al final en casi todas las apps, así que nadie tiene que aprenderlo.</dd></dl></article>
+        <article class="ccard chg"><h3>El engranaje salió de Bodega</h3>
+          <dl><dt>Antes</dt><dd>La configuración del administrador se abría desde arriba de la lista de casas.</dd>
+          <dt>Ahora</dt><dd>Está en Ajustes, con su clave, junto al modo oscuro.</dd>
+          <dt>Por qué</dt><dd>Condominios, logo y base de datos los toca una persona de vez en cuando. No tienen que competir con la búsqueda que usan todos.</dd></dl></article>
+        <article class="ccard chg"><h3>Instalar se explica una vez</h3>
+          <dl><dt>Antes</dt><dd>Un aviso ocupaba la parte de arriba de cada pantalla hasta que lo cerraras.</dd>
+          <dt>Ahora</dt><dd>Es una pantalla completa la primera vez que abrís la app. Después queda como tarjeta en Ajustes.</dd>
+          <dt>Por qué</dt><dd>Explicarlo bien una vez funciona mejor que recordarlo a medias siempre. Y quien lo quiera después sabe dónde está.</dd></dl></article>
+        <article class="ccard chg"><h3>Un lugar para las sugerencias</h3>
+          <dl><dt>Antes</dt><dd>No había cómo avisar de un problema desde la app.</dd>
+          <dt>Ahora</dt><dd>Hay un espacio en Ajustes para escribirlo. En esta copia todavía no se envía.</dd>
+          <dt>Por qué</dt><dd>Quien está frente al tablero es quien ve lo que falla. Si escribirlo cuesta un minuto, lo escribe.</dd></dl></article>
+      </section>
+
+      <section class="nsec" id="nDonde" data-n="Saber dónde estás">
+        <h2>Saber dónde estás</h2>
+        <p>La jerarquía visual ordena la mirada: qué es esta pantalla, qué es lo importante y cómo se sale. Si eso se responde solo, nadie se pierde.</p>
+        <article class="ccard chg"><h3>Un título grande por pantalla</h3>
+          <dl><dt>Antes</dt><dd>Bodega y Circuitos llevaban título de ventana, más pequeño que el de las pantallas.</dd>
+          <dt>Ahora</dt><dd>Cada lugar abre con su nombre en grande, y la pestaña encendida lo repite abajo.</dd>
+          <dt>Por qué</dt><dd>Es la primera pregunta de cualquiera que abre una app: ¿dónde estoy?</dd></dl></article>
+        <article class="ccard chg"><h3>El verde marca una sola cosa</h3>
+          <dl><dt>Antes</dt><dd>El menú abría hasta cuatro botones verdes del mismo tamaño, más el del menú.</dd>
+          <dt>Ahora</dt><dd>En la barra, el verde lleno marca dónde estás. En una pantalla, marca lo que sigue: Agregar, PDF, Entrar.</dd>
+          <dt>Por qué</dt><dd>Cuando todo resalta, nada resalta.</dd></dl></article>
+        <article class="ccard chg"><h3>Cada casa es una tarjeta</h3>
+          <dl><dt>Antes</dt><dd>Las casas eran filas sueltas sobre el fondo.</dd>
+          <dt>Ahora</dt><dd>Cada una tiene su propia tarjeta.</dd>
+          <dt>Por qué</dt><dd>Una tarjeta se ve como algo que se puede tocar, y separa una casa de la siguiente sin leer.</dd></dl></article>
+        <article class="ccard chg"><h3>Lo que tocás es lo que se abre</h3>
+          <dl><dt>Antes</dt><dd>Tocabas una casa, se cerraba la ventana y aparecía otra pantalla.</dd>
+          <dt>Ahora</dt><dd>La tarjeta crece hasta ser la pantalla. Al volver se dobla en la misma tarjeta.</dd>
+          <dt>Por qué</dt><dd>De la raíz a la rama siempre se va hacia encima, y se vuelve por el mismo camino. El ojo sigue una sola cosa y no hay que reubicarse.</dd></dl></article>
+        <article class="ccard chg"><h3>La flecha dice a dónde vuelve</h3>
+          <dl><dt>Antes</dt><dd>Para salir de una etiqueta había que tocar el logo, arriba, o abrir el menú.</dd>
+          <dt>Ahora</dt><dd>Abajo a la izquierda hay una flecha con el nombre del lugar: Bodega, Etiquetas, Ajustes.</dd>
+          <dt>Por qué</dt><dd>Volver es de lo que más se hace. Tiene que estar cerca del pulgar y decir qué va a pasar.</dd></dl></article>
+      </section>
+
+      <section class="nsec" id="nPulido" data-n="El pulido">
+        <h2>El pulido</h2>
+        <p>La gente se inclina por lo que se ve cuidado. Si la interfaz está pulida, supone que la app es sólida y que todo está puesto a propósito. Es un sesgo, y casi siempre acierta: quien cuida lo que se ve suele cuidar lo que no se ve.</p>
+        <p>Por eso el pulido no es decoración. Es la primera prueba de confianza que da la app. Tampoco hace milagros: abre la puerta, y después la app tiene que cumplir.</p>
+        <article class="ccard chg"><h3>Todo movimiento tiene una causa</h3>
+          <dl><dt>Antes</dt><dd>Algunas cosas aparecían o desaparecían en su lugar.</dd>
+          <dt>Ahora</dt><dd>Lo que se mueve sale de algún lado y va a otro. Si una ventana sube, su borde empuja a Circui, a la misma velocidad.</dd>
+          <dt>Por qué</dt><dd>Cuando las cosas se comportan como cosas, la app se entiende sin explicación.</dd></dl></article>
+        <article class="ccard chg"><h3>Bonito, pero sin hacerte esperar</h3>
+          <dl><dt>Antes</dt><dd>Algunas animaciones había que verlas completas.</dd>
+          <dt>Ahora</dt><dd>Abrir una casa toma 0,38 segundos, y si tocás antes de que termine, te hace caso.</dd>
+          <dt>Por qué</dt><dd>Una animación se disfruta la primera vez. La número cien solo se perdona si es corta.</dd></dl></article>
+        <article class="ccard chg"><h3>Circui es uno solo</h3>
+          <dl><dt>Antes</dt><dd>Su botón y él podían verse al mismo tiempo, como si hubiera dos.</dd>
+          <dt>Ahora</dt><dd>Sale de su círculo, ayuda y vuelve a ser el círculo. Mientras está afuera, el círculo se vuelve la equis para cerrarlo.</dd>
+          <dt>Por qué</dt><dd>Un personaje convence cuando sigue reglas. Si hay dos a la vez, deja de ser alguien y pasa a ser un dibujo.</dd></dl></article>
+        <article class="ccard chg"><h3>Circui no estorba</h3>
+          <dl><dt>Antes</dt><dd>Tenía un lugar fijo, encima del menú.</dd>
+          <dt>Ahora</dt><dd>Lo ponés donde querás y se acuerda. Sus globos tienen una flecha para devolverse. Y si lo jalás mucho, se suelta.</dd>
+          <dt>Por qué</dt><dd>Una ayuda que tapa lo que ibas a tocar deja de ser ayuda. Lo de soltarse no hace falta: es para que dé gusto.</dd></dl></article>
+      </section>
+
+      <section class="nsec" id="nFalta" data-n="Lo que falta">
+        <h2>Lo que falta comprobar</h2>
+        <p>Esto es una copia con datos de muestra, para probar ideas. Antes de darlas por buenas:</p>
+        <ul class="ccard todo">
+          <li><b>Si Bodega es lo más usado.</b> Se sabe contando qué abre la gente durante una semana.</li>
+          <li><b>Cómo se siente en la obra.</b> Con mala señal, con sol y con una mano ocupada.</li>
+          <li><b>Si alguien nuevo se ubica solo.</b> Dale el teléfono, pedile el PDF de una casa y no le ayudés.</li>
+        </ul>
+      </section>
+
+      <section class="nsec hidden" id="nVersiones" data-n="Versiones">
+        <h2>Versiones</h2>
+        <div class="scards" id="rels"></div>
+      </section>
     </section>
 
     <!-- What only the administrator changes -->
@@ -1432,7 +1570,7 @@ function showBar(){
   document.getElementById('ccBar').classList.toggle('deep',deep);
   document.getElementById('tabs').inert=deep;document.getElementById('keys').inert=!deep;
   document.getElementById('printKeys').classList.toggle('hidden',view!=='label');
-  if(deep)document.querySelector('#backKey span').textContent=view==='form'?'Etiqueta':view==='admin'||view==='cambios'?'Ajustes':l?l.name:t&&t.kind==='row'?'Bodega':'Etiquetas';
+  if(deep)document.querySelector('#backKey span').textContent=view==='form'?'Etiqueta':view==='admin'?'Ajustes':view==='cambios'&&!l?{bodega:'Bodega',form:'Etiquetas',circ:'Circuitos'}[t&&t.under.view]||'Ajustes':l?l.name:t&&t.kind==='row'?'Bodega':'Etiquetas';
   if(deep)return;
   document.getElementById('tabs').style.setProperty('--i',i);
   document.querySelectorAll('#tabs .tab').forEach(function(b,n){if(n===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -1521,12 +1659,12 @@ function unfold(el,change,texts,done){
   if(navCalm()||!el){change();scrollTo(0,0);if(done)done();return;}
   var page=document.getElementById('page'),q=el.getBoundingClientRect(),st=getComputedStyle(el),under=shot(),gone=[];
   q={left:q.left,top:q.top,right:q.right,bottom:q.bottom};
-  var color=st.backgroundColor==='rgba(0, 0, 0, 0)'?getComputedStyle(document.querySelector('.mbox')).backgroundColor:st.backgroundColor,from=texts?texts(under,true):[];
+  var color=el.id==='ccSay'?'#fff':st.backgroundColor==='rgba(0, 0, 0, 0)'?getComputedStyle(document.querySelector('.mbox')).backgroundColor:st.backgroundColor,from=texts?texts(under,true):[];
   cutBar(change);scrollTo(0,0);
   page.classList.add('lifted');ccWatch();
   var to=texts?texts(page,false):[];
   from.forEach(function(a,i){gone.push(navText(a,to[i]));});
-  navGrow(page,q,Math.max(14,parseFloat(st.borderRadius)||0),true,color,function(){
+  navGrow(page,q,el.id==='ccSay'?46:Math.max(14,parseFloat(st.borderRadius)||0),true,color,function(){
     page.classList.remove('lifted');under.remove();
     gone.forEach(function(f){if(f)f();});
     if(done)done();
@@ -1558,6 +1696,7 @@ function houseTexts(id){
     return e?[e.querySelector('.bname'),e.querySelector('.bmeta')]:[];
   };
 }
+function newsTexts(root,row){return [root.querySelector(row?'#newsCard b':'#cambiosView .tab-title')];}
 function adminTexts(root,row){return [root.querySelector(row?'#adminCard b':'#adminView .tab-title')];}
 /* What was under the page that goes away. */
 function putBack(u){
@@ -1572,7 +1711,7 @@ function goBack(){
   var t=trail.pop()||{kind:'row',under:{view:'bodega',y:0}},id=curId;
   if(t.kind==='new'){fold(function(){showRoot('form');},function(){return document.querySelector('.fcard');});return;}
   if(t.kind==='admin'){fold(function(){putBack(t.under);},function(){return document.getElementById('adminCard');},adminTexts);return;}
-  if(t.kind==='cambios'){fold(function(){putBack(t.under);},function(){return document.getElementById('verBtn');});return;}
+  if(t.kind==='cambios'){fold(function(){putBack(t.under);},function(){return document.getElementById(t.told?'ccCall':'newsCard');},t.told?null:newsTexts);return;}
   if(t.kind==='dup'){
     fold(function(){putBack(t.under);},function(){
       var e=document.getElementById(view==='form'?'fDup':'dupWarn');
@@ -1888,6 +2027,7 @@ function loadData(d){
 /* He looks in over the lower edge of the screen, as over a window sill. If
    nobody answers he leaves; if he is touched he climbs in and shows the buttons.
    He comes back to wave, without a word, until something is chosen. */
+var CC_NEWS=[['Te cuento lo nuevo',1]],ccNews=false,ccNewsSeen=!!lsGet('novedades');
 var CC_REST=9000,ccRest=CC_REST,ccQuiet=0,ccTalk=null,ccBags={},ccStill=0;
 var CC_WAIT=5000,ccTurn=0,ccMute=!!lsGet('circuiOff'),ccReachRun=0,ccVt=0,ccVh=0,ccCard=null,ccLow=false,ccWas='',ccSeen='',ccDrag=null,ccWide=0,ccCalled=false,ccSheet='',ccLabelQuiet=0,ccArm=null,ccArmRun=0,ccTurns={ajustes:1},ccBack=null,ccBackSaid=false,ccFollowT=null,ccRun=0,ccState='',ccAt={x:0,y:0},ccH=0,ccW=0,ccStep=0,ccLeft=false;
 /* In the form he says one thing the first time, another the second, and then only waves. */
@@ -1898,7 +2038,7 @@ function ccLines(scene){
   if(scene==='circ')return [[['¿Cómo se ordenan?',1],['Tocame y te explico los grupos',0]]];
   if(scene==='ajustes')return [];
   if(scene==='pick')return [[['¿Cuál circuito es?',1],['Tocame y te explico los iconos',0]]];
-  if(scene==='bodega')return [[['¡Hola! Soy Circui',1],['¿Ocupás ayuda?',0]]];
+  if(scene==='bodega')return [ccNewsSeen?[['¿Ocupás ayuda?',1],['Tocame y te explico',0]]:CC_NEWS];
   if(scene==='label')return [[['¿Ocupás ayuda?',1],['Tocame y te explico la etiqueta',0]]];
   if(scene==='condo')return [
     [['¿En cuál está la casa?',1],['Tocá el condominio para seguir',0]],
@@ -1939,7 +2079,7 @@ var CC_TOUR={bodega:[
   {q:'[data-kind=t240] summary',at:'right',t:'Tomas de 240',m:'Los que dicen 240 en el nombre'},
   {q:'[data-kind=otro] summary',at:'right',t:'Equipos y otros',m:'Los demás, como lavadora o microondas'},
   {q:'#newCInput',at:'left',t:'Agregar',m:'Escribilo y se acomoda solo en su grupo'}
-],ajustes:[
+],cambios:[],ajustes:[
   {q:'#themeCard',at:'right',t:'Modo oscuro',m:'Para cuando hay poca luz'},
   {q:'#feedCard',at:'right',t:'Sugerencias',m:'Contanos qué mejorarías'},
   {q:'#adminCard',at:'right',t:'Administrador',m:'Condominios, logo y base de datos, con la clave'}
@@ -2000,6 +2140,7 @@ function ccHome(){
   ccTX=ccPos.left?10:document.documentElement.clientWidth-CC_D-10;
   ccTY=Math.max(8,Math.min(ccPos.y*innerHeight,ccEl('ccBar').getBoundingClientRect().top-CC_D-10));
   if(ccWindow())return;
+  if(view==='cambios'&&ccPos.y===1){ccTY=ccEl('ccBar').getBoundingClientRect().top+(68-CC_D)/2;return;} /* there is a text to read: he waits on the bar, which has room */
   var y=ccTY,in_=Array.prototype.map.call(ccEl(view+'View').querySelectorAll('.mbtn,.fopt,.minput,.fhouse input'),function(e){return getComputedStyle(e).visibility==='hidden'?{}:e.getBoundingClientRect();}).filter(function(q){
     return q.width&&q.right>ccTX-4&&q.left<ccTX+CC_D+4;}).sort(function(a,b){return b.top-a.top;});
   in_.forEach(function(q){if(q.bottom>y-4&&q.top<y+CC_D+4)y=q.top-CC_D-8;}); /* never on something to be touched: he moves up until he is clear */
@@ -2111,7 +2252,8 @@ function ccCall(){
   ccClear();ccWas=ccScene();
   var form=view==='form'&&!ccStore(),talk;
   ccTurn=form&&ccTurn===1?1:0;
-  talk=form?ccLines(ccWas)[ccTurn]:[['¡Aquí estoy!',1],['Tocame y te explico',0]];
+  talk=form&&formEdit?ccLines(ccWas)[ccTurn]:view==='cambios'?[['¡Esto es lo nuevo!',1],['Leelo con calma',0]]:ccStore()||view==='admin'?[['¡Aquí estoy!',1],['Tocame y te explico',0]]:CC_NEWS;
+  if(form&&talk===CC_NEWS)ccTurn=1; /* touched there, he helps with the step */
   if(ccBox()){ccPop(talk);return;}
   if(document.activeElement)document.activeElement.blur(); /* the keyboard makes room for him */
   ccAfter(420,function(){ccCalled=true;ccPop(talk);});
@@ -2133,7 +2275,7 @@ function ccPop(talk){
     }else ccSquash();
     ccLook('wave');
     ccSay(talk,ccSide());
-    ccAfter(CC_WAIT,ccOut);
+    ccAfter(ccNews?9000:CC_WAIT,ccOut);
   });
 }
 /* The line is only for the hop: drawn along the edge from where he comes down, both
@@ -2347,7 +2489,7 @@ function ccRise(talk,shy){
   ccAfter(at+720,function(){
     ccHands(true,false);ccLook('wave');
     if(talk)ccSay(talk,ccSide());
-    ccAfter(CC_WAIT,ccOut);
+    ccAfter(talk===CC_NEWS?9000:CC_WAIT,ccOut);
   });
 }
 /* Draws from a shuffled bag: all of them come out before any is repeated. */
@@ -2447,8 +2589,8 @@ function ccFollow(){
     if(ccState!=='peek'||view!=='form'||ccSheet||ccDrag)return;
     var scene=ccScene(),on=function(){return [!!ccCard,ccLow,ccCard?0:Math.round(ccVt+ccVh)].join();},was=on(),top=ccVt;
     if(!scene&&!formEdit){ccBye();return;}
-    if(scene!==ccWas){ccWas=scene;ccTurn=1;}
-    var talk=ccLines(scene)[ccTurn>1?1:0],fits=ccBox();
+    var ccWas0=ccWas;if(scene!==ccWas){ccWas=scene;ccTurn=1;}
+    var talk=ccNews&&scene===ccWas0?CC_NEWS:ccLines(scene)[ccTurn>1?1:0],fits=ccBox();
     if(!fits){ccBye();return;}
     if(on()!==was){ccIntoButton(420,function(){ccTurn=ccTurn>1?1:0;ccPeek(talk);});return;}
     ccGo(ccAt.x,ccAt.y+top-ccVt); /* the same spot, measured from the card as it is now */
@@ -2481,7 +2623,7 @@ function ccRejoin(quiet){
 }
 /* He climbs in: a try that slips, then all the way, and he lands standing. */
 function ccClimb(){
-  var x=ccAt.x,h=ccH;
+  var x=ccAt.x,h=ccH,news=ccNews; /* he brings what he was saying up with him */
   ccTop();
   ccRun++;ccState='climb';
   ccHush();ccLook('grip','up');ccHands(true,true);
@@ -2493,7 +2635,10 @@ function ccClimb(){
   ]);
   ccAfter(1180,function(){ccHands(false,false);ccLook('hang','up');});
   ccAfter(1500,function(){ccState='in';ccFree(true);ccLook('hip');ccSquash();});
-  ccAfter(1900,function(){ccShow(0);});
+  ccAfter(news?1700:1900,function(){
+    if(!news){ccShow(0);return;}
+    ccState='gag';ccTurn=1;ccTalk=CC_NEWS;ccLook('wave');ccSay(CC_NEWS,ccSide());ccAfter(9000,ccOut);
+  });
 }
 /* The buttons he points at are at the top of the label. */
 function ccTop(){if(view!=='form'&&scrollY){ccStill=Date.now()+400;window.scrollTo(0,0);}}
@@ -2595,6 +2740,7 @@ function ccBye(){
 }
 /* The arrow on the bubbles: the thing he said before, or back into his button. */
 function ccPrev(){
+  if(ccNews){ccOut();return;}
   if(ccState==='in'&&ccStep>0){
     var t=ccTour(),i=Math.min(ccStep,t.length)-1;
     while(i>0&&!ccAim(t[i]))i--;
@@ -2660,6 +2806,7 @@ function ccWrite(parts,max){
 }
 /* The balloon: an oval around the writing with a curved tail towards his face. */
 function ccSay(parts,side,next){
+  ccNews=parts===CC_NEWS;if(ccNews)next='OK';
   var el=ccEl('ccSay'),x=ccAt.x,y=ccAt.y,E=8,V=innerWidth,IN=.8;
   var bodyL=x,bodyR=x+ccW*(ccLow?1.040:.81); /* without the raised arm, unless they share the row */
   el.getAnimations&&el.getAnimations().forEach(function(a){a.cancel();});
@@ -2668,10 +2815,10 @@ function ccSay(parts,side,next){
   var room=side==='left'?bodyL-12-E:side==='right'?(ccLow&&!ccCard?ccClearX()-4:V-E)-bodyR-12:edge()-E;
   if(room<130){side='top';room=edge()-E;}
   el.style.width=el.style.height=el.style.translate='';
-  el.innerHTML='<div>'+ccWrite(parts,Math.min(side==='top'?(parts[1][0].length>20?172:145):230,room*IN-8))+'</div>'+
+  el.innerHTML='<div>'+ccWrite(parts,Math.min(side==='top'?(parts[1]&&parts[1][0].length>20?172:145):230,room*IN-8))+'</div>'+
     (next?'<button class="cc-next">'+ccWrite([[next,0]],200)+'</button>':'')+
     '<div class="cc-ctl"><button class="cc-prev" aria-label="Atrás"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.500M7.500 3.500L3 8l4.500 4.500"/></svg></button>'+
-    (next&&next!=='Listo'?'<button class="cc-x" aria-label="Cerrar la ayuda"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>':'')+'</div>';
+    (next&&next!=='Listo'&&!ccNews?'<button class="cc-x" aria-label="Cerrar la ayuda"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>':'')+'</div>';
   el.classList.toggle('cc-air',ccAside()&&ccTurn>1); /* what is under it can be touched */
   el.classList.remove('hidden');
   var w=Math.min(room,Math.ceil(el.offsetWidth/IN)+10),h=Math.ceil(el.offsetHeight/IN)+8,l,t,tip,cx=(bodyL+bodyR)/2;
@@ -2685,7 +2832,8 @@ function ccSay(parts,side,next){
     l=side==='right'?bodyR+12:bodyL-12-w;
     if(ccSheet)l=Math.max(E,Math.min(l,document.querySelector('#'+ccSheet+' .sheet-top .icon-btn').getBoundingClientRect().left+2-w));
     var low=ccState==='hi'?ccEl('welCard').getBoundingClientRect().top-6:ccSheet?ccEl('pickSearch').getBoundingClientRect().top-6:ccVh-(ccLow?3:E);
-    t=Math.max(ccLow?3:E,Math.min(Math.max(ccLow?0:y+4,y+ccH*.36-h/2),low-h));
+    if(ccNews&&ccLow&&h>low-14){h=Math.max(94,low-14);el.style.height=h+'px';}
+    t=Math.max(ccLow?ccNews?14:3:E,Math.min(Math.max(ccLow?0:y+4,y+ccH*.36-h/2),low-h));
     tip=[side==='right'?-13:w+13,Math.max(h*.2,Math.min(h*.8,y+ccH*.5-t))];
   }
   el.insertAdjacentHTML('afterbegin',ccBalloon(w,h,tip));
@@ -2825,7 +2973,7 @@ function ccHi(jump){
   ccEl('circui').classList.add('cc-hi');ccEl('circui').classList.remove('cc-over');
   function there(){
     ccVh=innerHeight;ccFree(true);ccLook('wave');ccSquash();
-    ccSay([['¡Hola! Soy Circui',1],['Yo te ayudo con las etiquetas',0]],'right');
+    ccSay(CC_NEWS,'right');
   }
   if(jump){ccLaunch(at.x,at.y,false,there);return;}
   ccMorph(1);ccVh=top;ccFree(false);ccLook('hang','up');
@@ -2844,10 +2992,11 @@ window.addEventListener('pointerup',ccPulled);
 window.addEventListener('pointercancel',ccPulled);
 ccEl('circui').addEventListener('mousedown',function(e){e.preventDefault();}); /* the keyboard stays as it is */
 ccEl('ccMan').addEventListener('click',ccTouch);
-ccEl('ccSay').addEventListener('click',function(e){if(ccSkip)return;if(e.target.closest('.cc-prev'))ccPrev();else if(e.target.closest('.cc-x')){ccSetMute(true);ccOut();}else ccTouch();});
+ccEl('ccSay').addEventListener('click',function(e){if(ccSkip)return;if(e.target.closest('.cc-prev'))ccPrev();else if(e.target.closest('.cc-x')){ccSetMute(true);ccOut();}else if(ccNews)openChanges(ccEl('ccSay'));else ccTouch();});
 function ccTouch(){
   if(ccSkip)return;
   if(ccState==='hi'){ccSquash();return;}
+  if(view==='cambios'&&ccState!=='peek'){ccOut();return;} /* they are reading: he does not move the page */
   if(ccState==='gag'){ /* touched while he is busy: he helps */
     ccTop();ccState='in';ccShow(0);
   }else if(ccState==='peek'&&ccSheet){
@@ -3191,7 +3340,7 @@ function closeWelcome(){
 /* ── The version and its list ───────────────────────────────── */
 /* The page is given its version when it is built, and in an artifact the list too; the lab has neither. */
 var VERSION=document.documentElement.dataset.version||'',changes=window.CAMBIOS||'',changesAsked=false;
-if(VERSION){document.querySelector('#verBtn span').textContent=VERSION;document.getElementById('verBtn').classList.remove('hidden');}
+if(VERSION){document.getElementById('newsSub').textContent='Qué cambió y por qué. Versión '+VERSION;document.getElementById('nVersiones').classList.remove('hidden');}
 function loadChanges(){
   if(!VERSION||changes||changesAsked)return;
   changesAsked=true;
@@ -3199,6 +3348,7 @@ function loadChanges(){
   .catch(function(){changesAsked=false;if(view==='cambios')renderChanges();});
 }
 function renderChanges(){
+  if(!VERSION)return;
   var box=document.getElementById('rels'),cur=null,list=[];
   changes.split('\n').forEach(function(l){
     var m=/^## (\d+\.\d+\.\d+) · (\S+)/.exec(l);
@@ -3221,10 +3371,55 @@ function renderChanges(){
     box.appendChild(b);
   });
 }
-function openChanges(){
-  loadChanges();
-  var step={kind:'cambios',under:here()};
-  unfold(document.getElementById('verBtn'),function(){renderChanges();trail=[step];setView('cambios');});
+/* What was saved, in taps: before and now, counted in both. */
+[['Abrir una casa guardada','Desde que abre la app',2,1],['Sacar el PDF','Con la etiqueta abierta',3,1],['Pasar a otra casa','Con una etiqueta abierta',3,2],['Ir a los circuitos','Desde donde abre la app',2,1],['De abrir la app al PDF','El recorrido completo',5,2]].forEach(function(x){
+  var li=document.createElement('li'),p='';
+  for(var i=0;i<x[2];i++)p+='<i'+(i<x[3]?' class="on"':'')+'></i>';
+  li.innerHTML='<b>'+x[0]+'</b><small>'+x[1]+', antes '+x[2]+'</small><span class="n"><span class="pips" aria-hidden="true">'+p+'</span>'+x[3]+'</span>';
+  document.getElementById('tapsList').appendChild(li);
+});
+/* The strip with the parts: it says which one is being read, and a touch goes to it. */
+var newsParts=[].slice.call(document.querySelectorAll('.nsec:not(.hidden)')),newsAt=-1,newsGo=0;
+newsParts.forEach(function(e){
+  var b=document.createElement('button');b.className='chip';b.textContent=e.dataset.n;
+  b.onclick=function(){newsGo=Date.now()+(navCalm()?0:700);newsMark(newsParts.indexOf(e));window.scrollTo({top:scrollY+e.getBoundingClientRect().top-48,behavior:navCalm()?'auto':'smooth'});};
+  document.getElementById('newsNav').appendChild(b);
+});
+function newsMark(i){
+  if(i===newsAt)return;
+  newsAt=i;
+  var n=document.getElementById('newsNav'),b=n.children[i];
+  [].forEach.call(n.children,function(c,k){c.classList.toggle('on',k===i);if(k===i)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current');});
+  n.scrollTo({left:b.offsetLeft-20,behavior:navCalm()?'auto':'smooth'});
+}
+function newsRead(){
+  if(view!=='cambios')return;
+  document.getElementById('newsNav').classList.toggle('stuck',document.getElementById('newsNav').getBoundingClientRect().top<=0);
+  if(Date.now()<newsGo)return;
+  var i=0;
+  newsParts.forEach(function(e,k){if(e.getBoundingClientRect().top<innerHeight*.35)i=k;});
+  if(scrollY>10&&scrollY+innerHeight>=document.documentElement.scrollHeight-4)i=newsParts.length-1;
+  newsMark(i);
+}
+window.addEventListener('scroll',newsRead,{passive:true});
+/* Opened from its card in the settings, or out of what Circui says: then it folds back into him. */
+function openChanges(el){
+  var told=el.id==='ccSay',w=document.getElementById('welcome'),first=!w.classList.contains('hidden'),root=document.documentElement;
+  if(navEnd)navEnd();
+  saveIfDirty();loadChanges();
+  lsSet('novedades','1');ccNewsSeen=true;
+  if(first){
+    document.getElementById('page').inert=false;
+    if(!lsGet('bienvenida')&&!isInstalled()&&!lsGet('instalada'))document.querySelector('[data-tab=ajustes]').classList.add('hint');
+    lsSet('bienvenida','1');ccTurns.bodega=1;
+  }
+  if(told)root.classList.add('newsing');
+  var step={kind:'cambios',told:told,under:here()};
+  unfold(el,function(){renderChanges();trail.push(step);setView('cambios');newsAt=-1;newsMark(0);},told?null:newsTexts,function(){
+    if(first)w.classList.add('hidden');
+    if(told)setTimeout(function(){root.classList.remove('newsing');},700); /* he is still on his way to his circle */
+    newsRead();ccWatch();
+  });
 }
 function installApp(){
   if(!installPrompt)return;
