@@ -6,20 +6,19 @@
 // the one it needs and plays it. The rules it writes by:
 //   1. Everything starts on a beat of the song (Marcos, 25 Dec: "the event tune has to go with the beat of the song, not
 //      arrive in between"). It is the only one that is never bent.
-//   2. The tune is in front: every note is weighed against the tune and the chords sounding with it, in the song's own mode
-//      and in its clouded one (tense), and never rubs a half step against either if there is any other way.
+//   2. The tune is in front: every note is weighed against the tune and the chords sounding with it, and never rubs a half
+//      step against either if there is any other way.
 //   3. An event is a phrase, never a note: it goes somewhere and lands.
 //   4. Every part is a tune of its own, worth singing alone; what the tune does, it doesn't.
 import fs from 'node:fs';import {SONGS,BLACK,FANFARES} from './songs.mjs';
 const OUT=new URL('../../../public/kit/red-queen/songs/',import.meta.url).pathname;
 let seed=1;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const PC={c:0,'c#':1,'d#':3,eb:3,d:2,e:4,f:5,'f#':6,g:7,a:9,bb:10,b:11},midi=s=>s==='-'?0:12*(+s.at(-1)+1)+PC[s.slice(0,-1)];
-export const CH={G:[7,11,2],Em:[4,7,11],C:[0,4,7],D:[2,6,9],D7:[2,6,9,0],Am:[9,0,4],Bm:[11,2,6],F:[5,9,0],Cm:[0,3,7],B7:[11,3,6,9]};
-const scale=c=>c==='F'?[7,9,11,0,2,4,5]:c==='Cm'?[7,9,10,0,2,3,6]:c==='B7'?[4,6,7,9,11,0,3]:[7,9,11,0,2,4,6];
+const PC={c:0,'c#':1,'g#':8,'d#':3,eb:3,d:2,e:4,f:5,'f#':6,g:7,a:9,bb:10,b:11},midi=s=>s==='-'?0:12*(+s.at(-1)+1)+PC[s.slice(0,-1)];
+export const CH={G:[7,11,2],Em:[4,7,11],C:[0,4,7],D:[2,6,9],D7:[2,6,9,0],Am:[9,0,4],Bm:[11,2,6],F:[5,9,0],Cm:[0,3,7],B7:[11,3,6,9],E7:[4,8,11,2],A7:[9,1,4,7]};
+const scale=c=>c==='F'?[7,9,11,0,2,4,5]:c==='Cm'?[7,9,10,0,2,3,6]:c==='B7'?[4,6,7,9,11,0,3]:c==='E7'?[4,6,8,9,11,0,2]:c==='A7'?[9,11,1,2,4,6,7]:[7,9,11,0,2,4,6];
 const read=s=>s.split('|').map(b=>{const [c,r]=b.split(':'),t=r.trim().split(/\s+/),n=[];for(let i=0;i<t.length;i+=2)n.push([midi(t[i]),+t[i+1]]);return{c:c.trim(),n}});
 const wrap=(m)=>((m%12)+12)%12;
-// the clouded mode: the third and sixth of the key a half step down
-const tint=(m,on)=>on&&(wrap(m)===11||wrap(m)===4)?m-1:m;
+const tint=m=>m;
 export function compose(S){
  seed=[...S.id].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const BAR=S.beats*4,A=read(S.a),Z=read(S.z),B=read(S.b);
  // the last time round, the tune dresses up a little: a long note steps up and back, a pair is dotted
@@ -29,7 +28,7 @@ export function compose(S){
  const sung=[];   // everything written so far: {x,m,l,w}: w how much it matters to what comes after
  const at=Array.from({length:T},()=>[]);const put=(part,notes,w)=>{for(const n of notes)for(let y=0;y<Math.max(1,Math.ceil(n.l));y++)at[(Math.floor(n.x)+y)%T].push({m:n.m,x:n.x,w,on:y===0});return part};
  const tune=[];bars.forEach((b,i)=>{let s=0;for(const [m,l] of b.n){if(m)tune.push({x:i*BAR+s,m,l});s+=l}});put('tune',tune,1);
- const minor=!!S.minor,modes=minor?[[0,1]]:[[0,1],[1,.5]];
+ const minor=!!S.minor,modes=[[0,1]];
  // what a note costs where it falls
  function price(m,e,c){
   const pcs=CH[c],d=e.l;let p=0,s=Math.floor(e.x)%4;
@@ -75,7 +74,7 @@ export function compose(S){
  const phrase=(lo,hi,mid,plan,opt)=>{const es=[];for(let x=0;x<T;)for(const [l,g,o] of plan(x)){if(g!=null)es.push({x,l,g:mid+g,...o});x+=l}return solve(es,lo,hi,opt).n};
  const arc=(x,p)=>Math.sin(x/(BAR*p)*Math.PI*2);
  const H=S.beats===3?12:8;
- parts.r=phrase(43,62,52,x=>{const b=x/BAR|0;return x%(BAR*8)>=BAR*7&&H===8?[[BAR,arc(x,8)*4]]:S.beats===3?(b%2?[[8,arc(x,4)*5],[4,arc(x+8,4)*5]]:[[12,arc(x,4)*5]]):[[8,arc(x,4)*5],[b%2?4:8,arc(x+8,4)*5],...(b%2?[[4,arc(x+12,4)*5]]:[])]},{pull:.2});put('r',parts.r,.4);
+ parts.r=phrase(48,67,57,x=>{const b=x/BAR|0;return x%(BAR*8)>=BAR*7&&H===8?[[BAR,arc(x,8)*4]]:S.beats===3?(b%2?[[8,arc(x,4)*5],[4,arc(x+8,4)*5]]:[[12,arc(x,4)*5]]):[[8,arc(x,4)*5],[b%2?4:8,arc(x+8,4)*5],...(b%2?[[4,arc(x+12,4)*5]]:[])]},{pull:.2});put('r',parts.r,.4);
  // k, what holds it together: one long note a bar, close by
  parts.k=phrase(55,69,62,x=>[[BAR,arc(x,16)*3]],{pull:.15,leap:1.6});put('k',parts.k,.4);
  // b, the one that sings back: where the tune holds it moves, where the tune moves it holds, and it breathes every four bars
@@ -90,8 +89,8 @@ export function compose(S){
  {const es=[];bars.forEach((b,i)=>{for(const s of S.beats===3?[i%2?6:10]:i%2?[6,14]:[10])es.push({x:i*BAR+s,l:2,g:84+(i%4)*2-3})});parts.off=solve(es,77,93,{pull:.25,leap:.4}).n}
  parts.bells=tune.filter(t=>t.x%4===0&&t.l>=3).map(t=>({x:t.x,m:t.m+12,l:4}));
  // ---- the hand drums (0 dum, 1 tak, 2 ka, 3 tom, 4 far) and the seeds (5, 6) with a jingle (7)
- const D={pick:[[0,0],[6,2],[8,1],[10,0],[14,2]],roll:S.beats===3?[[0,0],[6,2],[8,1]]:[[0,0],[7,2],[8,1],[14,2]],hop:[[0,0],[4,1],[6,2],[8,0],[10,0],[12,1],[15,2]],lilt:[[0,0],[3,2],[6,1],[8,0],[11,2],[14,1]],toll:[[0,4],[6,4],[8,0],[14,2]],waltz:[[0,0],[4,1],[8,2]]}[S.gait];
- const FILL=S.beats===3?[[0,0],[4,1],[6,2],[8,1],[9,2],[10,1],[11,2]]:[[0,0],[4,1],[6,2],[8,3],[10,3],[11,2],[12,1],[13,2],[14,1],[15,2]];
+ const D={pick:[[0,0],[6,2],[8,1],[10,0],[14,2]],roll:S.beats===3?[[0,0],[6,2],[8,1]]:[[0,0],[7,2],[8,1],[14,2]],hop:[[0,0],[4,1],[8,0],[12,1],[14,2]],lilt:[[0,0],[3,2],[6,1],[8,0],[11,2],[14,1]],toll:[[0,4],[6,4],[8,0],[14,2]],waltz:[[0,0],[4,1],[8,2]]}[S.gait];
+ const FILL=S.beats===3?[[0,0],[4,1],[6,2],[8,1],[9,2],[10,1],[11,2]]:[[0,0],[4,1],[8,0],[10,2],[12,1],[14,2],[15,2]];
  parts.drum=[];parts.seed=[];bars.forEach((b,i)=>{const x=i*BAR;for(const [s,d] of i%8===7?FILL:D)parts.drum.push({x:x+s,m:36+d,l:1});if(i%2&&S.beats===3)parts.drum.push({x:x+10,m:38,l:1});for(let s=0;s<BAR;s+=2)parts.seed.push({x:x+s,m:s%4?42:41,l:1});if((i>>3)===2)for(let s=4;s<BAR;s+=8)parts.seed.push({x:x+s,m:43,l:1})});
  parts.drum.sort((a,b)=>a.x-b.x);parts.seed.sort((a,b)=>a.x-b.x);
  // ---- the phrases: for every beat, what an event there plays. Shapes in steps of the scale from where they start and in

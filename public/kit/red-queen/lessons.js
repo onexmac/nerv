@@ -161,7 +161,7 @@ const redQueen=[
     want:b=>b[6]==='n',only:[[16,8]],no:L('Two squares, straight up.','Dos casillas, derecho.'),black:[0,6]},
    {say:L('The knight jumped in to attack your pawn. What now?','El caballo saltó a atacar a tu peón. ¿Y ahora?'),
     want:b=>heroAt(b)>=0&&!attacked(b,base,heroAt(b)),only:keeps(base),no:L('Then the knight takes your pawn.','Entonces el caballo se come a tu peón.')},
-   {say:L('Safe. Now win.','A salvo. Ahora ganá.'),safe:true},
+   {say:L('Safe. Now win: the red square counts only where black can’t take her on it.','A salvo. Ahora ganá: la casilla roja solo cuenta donde las negras no se la pueden comer.'),safe:true},
   ]},
  // the crimson king of the Grandmaster puzzles and Bobby's set: black's king with the red square under him. He is a chess
  // king (Marcos, 22 Dec: "checkmating the king makes you win ... At its core, red queen is a chess game"): never taken,
