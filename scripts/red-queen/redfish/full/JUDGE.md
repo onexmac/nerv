@@ -134,6 +134,12 @@ tree and middle games were made with 37, which plays the same strength. A test n
 The kept lessons themselves (`all.rec`, 15 million positions, 335 MB) are too big for the repo; `LEAGUE.md` says how
 they are made.
 
+## The night match
+
+That evening Crimson Fish played Red Fish with this chat as judge: `NIGHT.md` has every block. At equal thinking
+Crimson lost six rounds (46.7% to 49.1% over 13,218 games) and won the last match, 52.4% over 2,440 games (259 won,
+144 lost), with one idea: the same thinking spent unevenly (switch 19).
+
 ## Next, in the order the day suggests
 
 0. **Candidate 2 against candidate 1 at depth, with enough games** (see the tie-break above). If it holds, `PLAYS`
