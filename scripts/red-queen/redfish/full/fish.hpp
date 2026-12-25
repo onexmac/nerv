@@ -187,6 +187,8 @@ constexpr int PLAYS = 1061;
 // would likely end past TM[4]% of what the move is allowed (the next look costs about TM[3]% of the last one).
 // TM[5], TM[6]: the allowance when the other side answered as it expected (the reply it remembered for its own move),
 // and when it did not: a surprise is where the game turns, and what it had looked at is of less use there.
+// TM[7], off at 0: the allowance when its last look had one side 150 to 600 ahead, where the games say the result hangs
+// (a third to two thirds of such leads are won), in % of the allowance.
 // TQ: how far a look may run by what it finds, in % of the allowance. Switch 19's own numbers, here to be moved: a fall
 // of more than TQ[0] gets TQ[1]; the same move five looks running TQ[2], three TQ[3]; a move just changed TQ[4];
 // otherwise TQ[5]; and nothing runs past TQ[6]
@@ -340,7 +342,7 @@ struct Fish {
   int think(const Board& p, int depth, long most, Move* m) {
     if (has(7)) for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; if (has(8)) for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0;   // memory cleared between moves, to see what keeping it is worth
     st[0] = p; me = p.turn; prev = lastv; lastv = 0; if (has(28)) aim(p); if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
-    bool red = has(31) && most > 0, tm = (has(19) || red) && most > 0; long base = most, at = 0; static const int Q19[7] = {25, 300, 30, 55, 150, 100, 400}; const int* q = red ? TQ : Q19; if (red) {base = most * (gply < TM[0] ? TM[1] : TM[2]) / 100; if (hope) base = base * (p.key == hope ? TM[5] : TM[6]) / 100;} if (tm) limit = base * q[6] / 100; int stable = 0, bef = 0; Move was{};
+    bool red = has(31) && most > 0, tm = (has(19) || red) && most > 0; long base = most, at = 0; static const int Q19[7] = {25, 300, 30, 55, 150, 100, 400}; const int* q = red ? TQ : Q19; if (red) {base = most * (gply < TM[0] ? TM[1] : TM[2]) / 100; if (hope) base = base * (p.key == hope ? TM[5] : TM[6]) / 100; if (TM[7]) {int a = prev < 0 ? -prev : prev; if (a >= 150 && a < 600) base = base * TM[7] / 100;}} if (tm) limit = base * q[6] / 100; int stable = 0, bef = 0; Move was{};
     List L; moves(p, L); if (!L.n) return 0; keep = L.m[0];
     for (int d = 1; d <= depth && d < PLY - 20; d++) {
       root = d; int a = d >= (has(16) ? 4 : 5) && v > -SURE && v < SURE ? (has(16) ? 20 : 40) : 2 * WON, lo = v - a, hi = v + a, r;
