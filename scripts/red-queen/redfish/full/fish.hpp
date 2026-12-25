@@ -213,7 +213,7 @@ struct Fish {
   // stay on while I am behind, and a draw is no longer scorned then. 23 technique (Magnus): well ahead, every man traded off is worth something,
   // towards two against one. 24 the red queens' worth to me doubled
   int me = 0, lastv = 0;   // lastv: what the last finished look said, for me
-  int draw(const Board& p) const {return has(17) && !(has(21) && lastv < -40) ? (p.turn == me ? -30 : 30) : 0;}
+  int draw(const Board& p) const {return has(17) && !(has(21) && lastv < -40) && !(has(27) && lastv < 20) ? (p.turn == me ? -30 : 30) : 0;}   // 27 (Magnus): press only from the better side: a draw is scorned when the last look had me ahead, taken when level
   int style(const Board& p, int v) const {
     int s = 0, w = me, mv = p.turn == me ? v : -v, men = pop(p.own[0] | p.own[1]); if (has(18) && (p.has[0] & p.has[1] & 1 << Q) && mv < 150) s += has(24) ? 50 : 25;
     if (has(21) && mv < -60) s += 4 * (men - 8); if (has(23) && mv > 150) s += 5 * (16 - men);
