@@ -144,3 +144,20 @@ What it says, and what it does not:
 - From the two sessions, to try: black, among moves that all lose, picks the one that leaves white the fewest winning
   replies; white spends more when its line stops making progress, not when its judgement falls (here the network
   says "won" long before the win is found).
+
+**White's blind spot was a scale** (25 Dec). What a win costs was set against white's points alone (`full`), so one that left black's
+pieces standing could score worse than losing (13 lost of a "full" of 6 is 1.73; a loss is 1): 32 of the 280, 9 of the 12 never won
+above. It is set against both sides' points now (`all`), and the network sees what is gone and what there was (428 inputs). Taught
+again for 15 minutes on 2,803 boards made up, white against the written answers:
+
+| looks a move | played | won | exactly the solved answer |
+|---|---|---|---|
+| 250 | 280 | 211 | 92 |
+| 1,000 | 280 | 245 | 155 |
+| 4,000 | the 195 not at par on both | 184 | 142 |
+| 16,000 | the 53 still not | 51 | 33 |
+
+At 4,000, 269 of 280 won (227 before) and 227 at par (201); in the end 278, all but 44 and 233 of that night's numbers, 260 at par.
+The seventeen "free surprises" went with it: hunted again among all the answers as good as the best (`FREE=1`), black's written
+answers are already the tricky ones. `puzzles/heads.json` keeps the ladder; it is the rating's third player (`puzzles/heads.mjs`).
+`../duel/puzzles.txt` and the match keep that night's numbers, from before the reorder.
