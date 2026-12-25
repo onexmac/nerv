@@ -8,7 +8,7 @@
 //  · nothing glides from its old place to its new one: no transition runs for the frames of the turn;
 //  · what a script measured is measured again (onFlip's second), then again as the phone settles: iOS gives the screen's
 //    new size and its safe areas in two or three goes.
-const mq = matchMedia('(orientation:landscape)'), root = document.documentElement;
+const mq = matchMedia('(orientation:landscape),(hover:hover) and (pointer:fine)'), root = document.documentElement;
 export const wide = () => mq.matches;
 /** Where a board goes to leave the screen, and comes in from: off to a side upright; on its side, where the column is at
  *  the left, up and from below. */
