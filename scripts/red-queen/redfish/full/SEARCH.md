@@ -413,6 +413,17 @@ each, against how the game ended (a tool outside the repo):
 
 Two things. The network's numbers run high: "two and a half pawns ahead" wins one game in three. And the same lead is
 worth about 70 less once a queen is off the board (fitted over all of it: 60 to 80 with both gone, more with one), and
-about 1 less for every quiet half-move. It trades queens while ahead and then cannot win: in this game a win needs the
-red queen, or every pawn taken. Trading down when ahead is chess's habit, not this game's (Crimson's switch 23 does just
-that, and scored 49.3% in the night's scouts).
+about 1 less for every quiet half-move.
+
+**And that it is no lever.** I took that for a cause (it trades queens while ahead and then cannot win) and gave the
+engine the correction: whoever leads loses 70 of the lead when a queen is off (`RQ_QN=70,150,500,700`).
+
+| Red Fish | 902 | 903 | 904 | 905 | all 1,600 | won | lost |
+|---|---|---|---|---|---|---|---|
+| switch 31 with the queens correction | 53.6 | 54.1 | 53.5 | 53.9 | **53.8 ±0.5** | 177 | 56 |
+
+A point and a half worse than without it, in every block. The games with a queen gone and a lead that does not win are
+the slow endings; the ones with queens on and a lead are attacks already winning. Keeping the queens on does not make
+the attack. What the games say a kind of position is worth is not what steering towards it is worth: the table above is
+true and of no use to the search. The same goes for the clock (`RQ_PR`), which the fit also asked for and the games
+refused. Both stay in the code as numbers, off.
