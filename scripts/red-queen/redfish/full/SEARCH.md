@@ -364,6 +364,9 @@ the one with the best number. That is a change to how black chooses, not to how 
 
 ## The redesign, measured (25 Dec, 03:40 UTC on)
 
+**Read this section with the next one, "The board repeats": every ± below is too small, and the two gains it
+reports (switch 31 over the plain merge, the book over switch 31) are inside the real error.**
+
 **The opponent and the board.** Crimson Fish's match player (fish256.raw widened, `@805844029`, crimson-book.txt, called
 with 36,500) against a Red Fish on fish512.raw, no book, on the duel board, seeds 902 to 905, 400 games a seed. Both
 sides use 30,000 positions a move, give or take 2%. A block of 400 is ±0.9; two players compared on the same four seeds
@@ -450,3 +453,39 @@ moves thought about, not the book's: at the same call both sides show about 33,9
 so a run called with 49,000, to show 30,000, follows.
 
 So far, against Crimson's match player: the plain merge 54.0, switch 31 55.4, switch 31 with the book 56.8.
+
+## The board repeats (25 Dec, 05:35 UTC)
+
+Looking at which book lines scored, I found one group of 69 games that were the same game for 40 half-moves. Counted
+over everything, by the first 40 half-moves:
+
+| games | of them different | printed error | error by groups of same games |
+|---|---|---|---|
+| night rounds 1 to 4 (no switch 19), 1,200 | 1,196 | | |
+| the 02:20 match on my machine, 1,000 | 758 | ±0.6 | ±0.7 |
+| plain merge against Crimson's player, 1,600 | 800 | ±0.5 | ±0.7 |
+| switch 31 against it, 1,600 | 762 | ±0.5 | ±1.3 |
+| switch 31 with the plan switches, 1,600 | 822 | ±0.5 | ±0.9 |
+| switch 31 with the queens correction, 1,600 | 788 | ±0.5 | ±0.9 |
+| switch 31 with the book, both sides in it, 1,600 | 203 | ±0.5 | ±2.1 |
+
+Why: the board makes each pair its own game by four loose opening half-moves and by giving each side up to 10% more or
+less thinking. Before switch 19 a look was cut off wherever the count ran out, so a little more thinking often changed
+the move. With 19 (and 31) a look ends at the end of a pass, the same pass for 90% or 110% of the allowance, and the
+same opening gives the same game. A seed of 400 games holds about 250 different ones; four seeds hold about 800; more
+games on the same board only add repeats.
+
+What it does to this night's readings:
+
+- The 02:20 match stands: Crimson 51.6 ±0.7 on my machine.
+- Switch 31 over the plain merge (55.4 against 54.0) is one error apart, not two. Not shown.
+- The book on Red Fish's side (56.8) is unreadable at ±2.1. The table of book lines by colour is a handful of games
+  repeated: it says nothing.
+- The ideas dropped at 53 to 54 were dropped on the same weak evidence. They are no better shown bad than 31 is shown
+  good, the queens correction aside (1.7 under, in every block, at ±0.9 a side).
+
+**The cure**, in the bench only: `RQ_LOOSE=<half-moves>,<margin>`. Unset, the board is as it was. Set, that many
+half-moves out of the books are loose near-best moves, counted from where the books end, so a book no longer kills the
+variety. With `RQ_LOOSE=8,25` a block of 400 is 400 different games and the error by groups equals the printed ±1.0.
+Fewer cheap opening moves are thought about there, so the positions a move shift: switch 31 called with 55,500 shows
+32,500, and is called with 52,500 to match the plain merge's 30,900.
