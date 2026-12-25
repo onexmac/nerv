@@ -221,7 +221,10 @@ struct Fish {
     if (has(20) && p.crowned(w)) {u64 o = p.on[P] & p.own[w]; while (o) {int q = low(o), r = w ? q / 4 - 1 : 7 - q / 4; if (r >= 5) s += 14 * (r - 4);}}
     return p.turn == me ? s : -s;
   }
-  int judged(int y, int v) { if (opt >> 17) {v += style(st[y], v); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (has(9)) v += (int)(st[y].key >> 40) % 3 - 1; if (plan) {v += planned(st[y]); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (!has(4)) return v; v += lean[st[y].turn][pawnsOf(st[y])] / 256; return v > LIM ? LIM : v < -LIM ? -LIM : v;}
+  // 25, 26: pawns up the board are worth less than the network says, 5 or 10 hundredths a row (both together 15), for both sides alike: its long look
+  // promises about 3 points for a pawn move where play gives none (OPENINGS.md). Not a style: a correction to the eyes both players share
+  int rows(const Board& p) const {int r = 0; u64 o = p.on[P]; while (o) {int q = low(o); r += side(p.b[q]) == p.turn ? (p.turn ? q / 4 - 1 : 7 - q / 4) : -(p.turn ? 7 - q / 4 : q / 4 - 1);} return r;}
+  int judged(int y, int v) { if (opt >> 25 & 3) v -= (has(25) * 5 + has(26) * 10) * rows(st[y]); if (opt >> 17) {v += style(st[y], v); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (has(9)) v += (int)(st[y].key >> 40) % 3 - 1; if (plan) {v += planned(st[y]); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (!has(4)) return v; v += lean[st[y].turn][pawnsOf(st[y])] / 256; return v > LIM ? LIM : v < -LIM ? -LIM : v;}
   void down(int y, Move m) {came[y + 1] = m; play(st[y], m, st[y + 1]); __builtin_prefetch(&tt[(st[y + 1].key ^ salt) & mask]); ac[y + 1].ok = false;}
   static int over(End e, int w, int y) {return e == DRAW ? 0 : (e == WIN_W) == (w == 0) ? WON - y : y - WON;}
   bool known(const Board& p, int y, int& v) {int n; if (!ends || !ends->probe(p, n)) return false; v = n == 0 ? 0 : n > 0 ? WON - y - n : n == -1000 ? y - WON : y - WON - n; return true;}
