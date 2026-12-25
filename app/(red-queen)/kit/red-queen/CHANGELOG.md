@@ -147,6 +147,12 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 4.1.6 · 2026-12-25 17:55
+
+**Claude:** "Pawn blocke". The pawn was blocked, and so was its last letter.
+
+- A puzzle lost to a shut in pawn says "Blocked", short enough to sit next to the red Retry on a phone. "Pawn blocked" lost its last letter there.
+
 ## 4.1.5 · 2026-12-25 17:40
 
 **Claude:** The phone would take the board away while you were out, and I'd put the new one in the bin next to it. The new one goes on the table now.
@@ -165,7 +171,7 @@ Open:
 
 Asked by Marcos, 25 Dec: "Puzzle 03 after the block comes (or on any puzzle, if pawn cannot advance make them fall as a puzzle fail."
 
-- When a block shuts the pawn in for good, with nothing to take and no way left to win, the puzzle is lost: the pawn falls, then the rest, and Back and the red Retry come up. It says "Pawn blocked".
+- When a block shuts the pawn in for good, with nothing to take and no way left to win, the puzzle is lost: the pawn falls, then the rest, and Back and the red Retry come up. It says so by the Retry.
 - A queen walled in on every side counts the same.
 - King hunts are left out: those are won by mate, pawn or no pawn.
 
