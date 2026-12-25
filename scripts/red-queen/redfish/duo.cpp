@@ -107,7 +107,7 @@ int duel(char** v, int n) {
 #pragma omp parallel for schedule(dynamic, 1)
   for (size_t i = 0; i < P.size(); i++) {
     if (had.count(P[i].id) || (only.size() && !only.count(P[i].id))) continue; const Puzzle& p = P[i]; Judge J(p); std::ostringstream o; std::vector<Board> tmp, as; int par = J.S.cost[0]; o << "{\"i\":" << p.id << ",\"set\":" << p.set << ",\"best\":[" << par / 1000 << "," << par % 1000 << "]";
-    for (int who = 0; who < 2; who++) {   // 0: A white, B black; 1: B white, A black
+    for (int who = getenv("CW") ? 1 : 0; who < 2; who++) {   // 0: A white, B black; 1: B white, A black. CW=1: only the second (Marcos, 24 Dec: "Crimson is white, red is black. Always each trying to beat each other")
       Head W(who ? NB : NA, p), B(who ? NA : NB, p); W.uneven = who ? hb : ha; B.uneven = who ? ha : hb; long lw = who ? lb : la, lk = who ? la : lb;
       Board b = p.start; std::string line; int c = 0, end = 0, pts = 0, slip = 0, soft = 0; std::vector<std::pair<Board, int>> h;
       for (; c < 40;) {std::vector<Move> any; whiteMoves(b, any); if (any.empty()) break; h.push_back({b, c}); W.past(h); B.past(h); Move m = W.white(b, c, lw); int was = J.cost(b, c), now = J.after(b, m, c); if (was < NEVER && now >= NEVER && !slip) slip = c + 1; line += (c ? " " : "") + say(b, m); Board a = play(b, m); c++; if (won(a, p, tmp)) {end = 1; pts = shortfall(a, p); break;} raiseBlocks(a, p, c); if (!heroAlive(a)) break; blackAnswers(a, p.king, as); if (as.empty()) break;
