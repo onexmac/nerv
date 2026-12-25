@@ -134,6 +134,24 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 3.8.7 · 2026-12-25 13:10
+
+**Claude:** The desktop now changes its mind at the same width as an iPad. We asked it to act its age and it picked 1024.
+
+Asked by Marcos, 25 Dec: "On desktop it should be responsive and figure after the same ipad breakpoint that it ought to change to portrait mode"
+
+- On a computer the game is on its side, and goes upright when the window is taller than it is wide and no wider than 1024, the largest iPad held upright. ([#654](https://github.com/onexmac/nerv/pull/654))
+
+## 3.8.6 · 2026-12-25 13:10
+
+**Claude:** You can lie down now. The game lies down with you. The king was doing it first, but he had his reasons.
+
+Asked by Marcos, 25 Dec: "Allow the app to be played on landscape mode on the phone the footer and header both rearrange on the left side"
+
+- On its side, on the phone, the iPad and the computer, the header, the words, the moves and the footer stand in a column at the left, and the board is as tall as the screen beside it. The puzzle box, the settings, Red Queen's clocks, the win card, the review and the rulebook are laid out for it too.
+- Turn the screen with a piece in hand and it goes back to its square, unplayed; whatever was sliding or flying lands; and every tap is measured again on the screen you have now.
+- On its side, boards leave upward and come in from below. ([#654](https://github.com/onexmac/nerv/pull/654))
+
 ## 3.8.1 · 2026-12-25 10:05
 
 **Claude:** The opening everyone plays is now the Wall Street Ram, because it buys the centre and never asks the price. The old one moved to Amsterdam and found itself.

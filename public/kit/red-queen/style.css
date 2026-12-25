@@ -1364,14 +1364,16 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
 /* ---- on its side (Marcos, 25 Dec: "Allow the app to be played on landscape mode on the phone the footer and header both
    rearrange on the left side ... Also do this for ipad and desktop"). The same elements in a column at the left, as wide
    as a small phone: the header and what it says at its head, the footer at its foot, and the board the height of the
-   screen in the rest. A screen wider than it is tall has it, whatever it is on, and a computer always (Marcos, 25 Dec: "On desktop it should work on
-   landscape only"): a mouse or a trackpad in hand, whatever the window's shape; the turn itself is flip.js's.
+   screen in the rest. A screen wider than it is tall has it, whatever it is on. A computer's
+   window goes upright where an iPad does (Marcos, 25 Dec: "On desktop it should be responsive and figure after the same
+   ipad breakpoint that it ought to change to portrait mode"): taller than wide and no wider than the largest iPad held
+   upright, 1024; the turn itself is flip.js's.
    --edge-l, --edge-r: where the column starts and the board's room ends, clear of the phone's own notch; --col-end: the column's end */
 .board-shell.parked{transform:translateX(100vw)}
 .turning,.turning *,.turning *::before,.turning *::after{transition:none!important}
 .hero-t{display:contents}
 .say.tuck{opacity:0}
-@media(orientation:landscape),(hover:hover) and (pointer:fine){
+@media(orientation:landscape),(min-width:1025px) and (hover:hover) and (pointer:fine){
  :root{--col:clamp(320px,34vw,380px);--edge-l:max(var(--gap),env(safe-area-inset-left,0px));--edge-r:max(var(--gap),env(safe-area-inset-right,0px));--col-end:calc(var(--edge-l) + var(--col))}
  .board-shell.parked{transform:translateY(100vh)}
  .rs{display:block;padding:0}
@@ -1418,7 +1420,7 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
  .rb-face{padding-left:max(34px,calc(50% - 230px));padding-right:max(34px,calc(50% - 230px))}
 }
 /* a phone's height: the titles smaller, and a page of the book set in two columns side by side */
-@media(orientation:landscape) and (max-height:560px),(hover:hover) and (pointer:fine) and (max-height:560px){
+@media(orientation:landscape) and (max-height:560px){
  .hero :is(.hq,.hk),.hero .hq{width:64px;height:64px}
  .hero h1{margin-top:10px;font-size:min(48px,calc((var(--col) - 40px)/(var(--n,9)*.56)))}.hero .hw{margin:12px 0 10px}
  .set-title h2{margin-top:14px;font-size:min(56px,calc((100vw - var(--col-end) - var(--edge-r) - 56px)/(var(--n,8)*.56)))}.set-title i{margin:16px 0 14px}
@@ -1438,21 +1440,8 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
  .rb-face .rb-vars{min-width:0}.rb-body:has(.rb-vars) .rb-diag{width:auto;align-items:center}.rb-body:has(.rb-vars) .rb-board{width:calc((100svh - 142px)*4/9)}.rb-body:has(.rb-vars) .rb-step{min-width:112px;align-self:stretch}
  .rb-title{padding-top:calc(50svh - 100px);padding-bottom:24px}.rb-pn{bottom:12px}
 }
-@media(orientation:landscape) and (max-height:350px),(hover:hover) and (pointer:fine) and (max-height:350px){.rb-face:not(.rb-title,.rb-part) :is(p,.rb-toc button){font-size:14px}.rb-toc button{padding:.45em 0}}
-@media(orientation:landscape) and (max-height:385px),(hover:hover) and (pointer:fine) and (max-height:385px){
+@media(orientation:landscape) and (max-height:350px){.rb-face:not(.rb-title,.rb-part) :is(p,.rb-toc button){font-size:14px}.rb-toc button{padding:.45em 0}}
+@media(orientation:landscape) and (max-height:385px){
  .duel:has(.d-bar.sum.end) .d-head{opacity:0;pointer-events:none}
  .d-bar.sum .d-end>small{display:none}.d-bar.sum .d-end{padding-top:2px}.d-bar.sum .d-end>.d-keys{margin-top:2px}
-}
-/* a computer's window pulled narrow: the column gives up what it can, for the board, and the box goes two boards to a row */
-@media(max-width:760px) and (hover:hover) and (pointer:fine){
- :root{--col:clamp(262px,42vw,320px)}
- .board-shell,.rs.lesson .board-shell{--s:min(calc(100vw - var(--col-end) - var(--edge-r) - 20px),calc((100svh - 72px)*var(--tray-ar)))}
- .d-pk>span{font-size:16px;gap:1px}.d-pk small{font-size:8px;margin-top:2px}
- .d-bar:not(.picking) .d-them{display:none}
-}
-@media(max-width:620px) and (hover:hover) and (pointer:fine){
- .box{grid-template-columns:repeat(2,minmax(0,1fr))}.chap b{font-size:19px}.chap i{min-width:0}
- #settings .prefs-in{padding:4px 8px 28px}
- .d-pk small{display:none}.d-pk>span{font-size:15px}
- .bar.open:not(.title,.fail) #next{padding:0}.bar.open:not(.title,.fail) #next svg{display:none}.bar.open:not(.title,.fail) #next .kl{margin:0;padding:0;font-size:10px;letter-spacing:.04em}
 }
