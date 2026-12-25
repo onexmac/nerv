@@ -101,23 +101,30 @@ function hueRgb(r: number, g: number, b: number) {
 /** from a to b round the wheel, −180 to 180 */
 const hueTo = (a: number, b: number) => ((b - a + 540) % 360) - 180;
 
+// (the workings kept from look to look: a camera asks thirty times a second)
+let sum = new Uint32Array(0), on = new Uint8Array(0), todo = new Int32Array(0), val = new Uint8Array(0);
+
 /** The bright islands: pixels brighter than what's round them, joined to their neighbours, the size a square may be. */
-function isles(val: Uint8Array, W: number, H: number, R: number, share: number): Isle[] {
+function isles(W: number, H: number, R: number, share: number): Isle[] {
   // each pixel against the mean round it, by running sums
-  const sum = new Float64Array((W + 1) * (H + 1));
+  if (sum.length < (W + 1) * (H + 1)) { sum = new Uint32Array((W + 1) * (H + 1)); on = new Uint8Array(W * H); todo = new Int32Array(W * H); }
+  sum.fill(0, 0, W + 1);
+  for (let y = 1; y <= H; y++) sum[y * (W + 1)] = 0;
   for (let y = 0; y < H; y++) for (let x = 0, line = 0; x < W; x++) {
     line += val[y * W + x];
     sum[(y + 1) * (W + 1) + x + 1] = sum[y * (W + 1) + x + 1] + line;
   }
-  const on = new Uint8Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const x0 = Math.max(0, x - R), x1 = Math.min(W, x + R + 1), y0 = Math.max(0, y - R), y1 = Math.min(H, y + R + 1);
-    const mean = (sum[y1 * (W + 1) + x1] - sum[y0 * (W + 1) + x1] - sum[y1 * (W + 1) + x0] + sum[y0 * (W + 1) + x0]) / ((x1 - x0) * (y1 - y0));
-    const v = val[y * W + x];
-    if (v > 50 && v > mean * share) on[y * W + x] = 1;
+  for (let y = 0; y < H; y++) {
+    const y0 = Math.max(0, y - R) * (W + 1), y1 = Math.min(H, y + R + 1) * (W + 1), high = (y1 - y0) / (W + 1);
+    for (let x = 0, i = y * W; x < W; x++, i++) {
+      const v = val[i];
+      if (v <= 50) { on[i] = 0; continue; }
+      const x0 = x > R ? x - R : 0, x1 = x + R + 1 < W ? x + R + 1 : W;
+      on[i] = v * (x1 - x0) * high > (sum[y1 + x1] - sum[y0 + x1] - sum[y1 + x0] + sum[y0 + x0]) * share ? 1 : 0;
+    }
   }
-  const out: Isle[] = [], todo = new Int32Array(W * H), most = (W * H) / 30;
-  for (let i = 0; i < on.length; i++) {
+  const out: Isle[] = [], most = (W * H) / 30;
+  for (let i = 0; i < W * H; i++) {
     if (!on[i]) continue;
     let top = 0, n = 0, sx = 0, sy = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
     todo[top++] = i; on[i] = 0;
@@ -233,10 +240,12 @@ function decode(cell: number[]): Read | null {
   return null;
 }
 
-/** A code found in a picture's pixels, or null. */
-export function read(img: ImageData): Read | null {
-  const { width: W, height: H, data } = img, val = new Uint8Array(W * H);
-  for (let i = 0; i < val.length; i++) val[i] = Math.max(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+/** A code found in a picture's pixels, or null: one look, R the reach a pixel is weighed against and share how much of
+    it it has to beat. */
+function read(img: ImageData, near: number, share: number): Read | null {
+  const { width: W, height: H, data } = img;
+  if (val.length < W * H) val = new Uint8Array(W * H);
+  for (let i = 0, k = 0; i < W * H; i++, k += 4) { const r = data[k], g = data[k + 1], b = data[k + 2]; val[i] = r > g ? (r > b ? r : b) : g > b ? g : b; }
   // a square's colour: its pixels about a place, by weight of colour, so the white of its shine counts for little
   const hueAt = (at: Pt, r: number) => {
     let sr = 0, sg = 0, sb = 0;
@@ -247,56 +256,79 @@ export function read(img: ImageData): Read | null {
     }
     return hueRgb(sr, sg, sb);
   };
-  const M = Math.max(W, H);
-  // (near and far, crisp and soft)
-  for (const [R, share] of [[M / 16, 0.95], [M / 40, 0.98], [M / 16, 1.12]]) {
-    const all = isles(val, W, H, Math.max(3, Math.round(R)), share), done = new Set<Isle>();
-    if (all.length < 12) continue;
-    for (const seed of all) {
-      if (done.has(seed)) continue;
-      const by = all.filter((o) => o !== seed && o.n > seed.n * 0.5 && o.n < seed.n * 2)
-        .map((o) => ({ x: o.x - seed.x, y: o.y - seed.y, d: Math.hypot(o.x - seed.x, o.y - seed.y) }))
-        .filter((o) => o.d < Math.sqrt(seed.n) * 2.2).sort((p, q) => p.d - q.d).slice(0, 5);
-      let found: ReturnType<typeof lattice> = [];
-      for (const a of by) for (const b of by) {
-        const turn = (a.x * b.y - a.y * b.x) / (a.d * b.d);
-        if (turn < 0.7 || a.d > b.d * 1.7 || b.d > a.d * 1.7) continue;
-        const l = lattice(all, seed, a, b);
-        if (l.length > found.length) found = l;
+  const all = isles(W, H, Math.max(3, Math.round(Math.max(W, H) / near)), share), done = new Set<Isle>();
+  if (all.length < 14 || all.length > 900) return null;
+  for (const seed of all) {
+    if (done.has(seed)) continue;
+    const by = all.filter((o) => o !== seed && o.n > seed.n * 0.5 && o.n < seed.n * 2)
+      .map((o) => ({ x: o.x - seed.x, y: o.y - seed.y, d: Math.hypot(o.x - seed.x, o.y - seed.y) }))
+      .filter((o) => o.d < Math.sqrt(seed.n) * 2.2).sort((p, q) => p.d - q.d).slice(0, 5);
+    let found: ReturnType<typeof lattice> = [];
+    for (const a of by) for (const b of by) {
+      const turn = (a.x * b.y - a.y * b.x) / (a.d * b.d);
+      if (turn < 0.7 || a.d > b.d * 1.7 || b.d > a.d * 1.7) continue;
+      const l = lattice(all, seed, a, b);
+      if (l.length > found.length) found = l;
+    }
+    if (found.length < 14) continue;
+    for (const f of found) done.add(f.at);
+    // six by six of it, wherever most of the squares are first
+    const is = found.map((f) => f.i), js = found.map((f) => f.j), at: { i: number; j: number; n: number }[] = [];
+    for (let i = Math.min(...is) - 2; i <= Math.max(...is) - 3; i++) for (let j = Math.min(...js) - 2; j <= Math.max(...js) - 3; j++)
+      at.push({ i, j, n: found.filter((f) => f.i >= i && f.i < i + QN && f.j >= j && f.j < j + QN).length });
+    for (const o of at.sort((p, q) => q.n - p.n).slice(0, 6)) {
+      if (o.n < 14) break;
+      const put = lay(found.filter((f) => f.i >= o.i && f.i < o.i + QN && f.j >= o.j && f.j < o.j + QN).map((f) => ({ i: f.i - o.i, j: f.j - o.j, at: f.at })));
+      if (!put) continue;
+      const cell: number[] = [];
+      for (let r = 0; r < QN; r++) for (let c = 0; c < QN; c++) {
+        const p = put(c, r), q = put(c + 0.5, r), s = put(c, r + 0.5);
+        cell.push(hueAt(p, Math.max(1, Math.min(Math.hypot(q.x - p.x, q.y - p.y), Math.hypot(s.x - p.x, s.y - p.y)) * 0.55)));
       }
-      if (found.length < 14) continue;
-      for (const f of found) done.add(f.at);
-      // six by six of it, wherever most of the squares are first
-      const is = found.map((f) => f.i), js = found.map((f) => f.j), at: { i: number; j: number; n: number }[] = [];
-      for (let i = Math.min(...is) - 2; i <= Math.max(...is) - 3; i++) for (let j = Math.min(...js) - 2; j <= Math.max(...js) - 3; j++)
-        at.push({ i, j, n: found.filter((f) => f.i >= i && f.i < i + QN && f.j >= j && f.j < j + QN).length });
-      for (const o of at.sort((p, q) => q.n - p.n).slice(0, 6)) {
-        if (o.n < 14) break;
-        const put = lay(found.filter((f) => f.i >= o.i && f.i < o.i + QN && f.j >= o.j && f.j < o.j + QN).map((f) => ({ i: f.i - o.i, j: f.j - o.j, at: f.at })));
-        if (!put) continue;
-        const cell: number[] = [];
-        for (let r = 0; r < QN; r++) for (let c = 0; c < QN; c++) {
-          const p = put(c, r), q = put(c + 0.5, r), s = put(c, r + 0.5);
-          cell.push(hueAt(p, Math.max(1, Math.min(Math.hypot(q.x - p.x, q.y - p.y), Math.hypot(s.x - p.x, s.y - p.y)) * 0.55)));
-        }
-        const got = decode(cell);
-        if (got) return got;
-      }
+      const got = decode(cell);
+      if (got) return got;
     }
   }
   return null;
 }
 
-/** Read from an image element or a video frame: its middle square, as the camera shows it, then the whole of it. */
+// The looks, quickest first: the middle square the camera shows, small; then sharper, softer, and the whole picture, for
+// a code far off or to one side. [the whole?, its longest side in pixels, near, share]
+const LOOKS: [boolean, number, number, number][] = [
+  [false, 300, 16, 0.95], [false, 480, 16, 0.95], [false, 300, 16, 1.12], [true, 640, 40, 0.98], [false, 480, 40, 0.98], [true, 900, 16, 0.95], [true, 900, 40, 0.98],
+];
+let pad: CanvasRenderingContext2D | null = null;
+function look(src: CanvasImageSource, w: number, h: number, [whole, to, near, share]: (typeof LOOKS)[number]): Read | null {
+  pad ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  const m = Math.min(w, h), sw = whole ? w : m, sh = whole ? h : m, k = Math.min(1, to / Math.max(sw, sh));
+  const W = Math.max(1, Math.round(sw * k)), H = Math.max(1, Math.round(sh * k));
+  if (pad.canvas.width !== W || pad.canvas.height !== H) { pad.canvas.width = W; pad.canvas.height = H; }
+  pad.drawImage(src, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, W, H);
+  return read(pad.getImageData(0, 0, W, H), near, share);
+}
+
+/** Read from a picture: every look at it, till one finds the code. */
 export function readFrom(src: CanvasImageSource, w: number, h: number): Read | null {
-  const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true })!;
-  const m = Math.min(w, h);
-  for (const [sx, sy, sw, sh, to] of [[(w - m) / 2, (h - m) / 2, m, m, 480], [0, 0, w, h, 900]]) {
-    const k = Math.min(1, to / Math.max(sw, sh));
-    cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
-    cx.drawImage(src, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-    const got = read(cx.getImageData(0, 0, cv.width, cv.height));
-    if (got) return got;
-  }
+  for (const l of LOOKS) { const got = look(src, w, h, l); if (got) return got; }
   return null;
+}
+
+/** Read from the camera (Marcos, 24 Dec: "so the detection is snappy fast"): a look at every frame it gives, never a
+    timer's, the quick look every other frame and the heavier ones by turns between, so no one frame holds the phone up.
+    Returns what stops it. */
+export function watch(video: HTMLVideoElement, found: (r: Read) => void): () => void {
+  let n = 0, off = false, id = 0;
+  const each = typeof video.requestVideoFrameCallback === "function";
+  const next = () => { if (!off) id = each ? video.requestVideoFrameCallback(go) : requestAnimationFrame(go); };
+  const go = () => {
+    if (off) return;
+    if (video.readyState >= 2 && video.videoWidth) {
+      const got = look(video, video.videoWidth, video.videoHeight, LOOKS[n % 2 ? 1 + ((n >> 1) % (LOOKS.length - 1)) : 0]);
+      n++;
+      if (got) found(got);
+    }
+    next();
+  };
+  next();
+  return () => { off = true; if (each) video.cancelVideoFrameCallback(id); else cancelAnimationFrame(id); };
 }
