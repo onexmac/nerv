@@ -207,12 +207,19 @@ struct Fish {
   // Crimson Fish's style (Marcos, 24 Dec: "I want it to be agressive and creative, tap into Magnus and Fischer way of playing"), every
   // bit off unless asked for, so the engine that plays is untouched. For the side that thinks (me):
   // 17 no quiet draw (Fischer): a draw is worth less than level to me. 18 the pieces stay on (Magnus): both red queens on the board is worth
-  // something to me unless I am well ahead. 19 the initiative (Fischer): their men under fire with nobody behind them, and my reach into their half.
+  // something to me unless I am well ahead. 19 it thinks where it matters (Marcos: "tries to predict as many moves forward as possible. If I this
+  // then that or this then that n times"): think() stops early on a move that has not changed and goes on, up to four times its allowance, when the
+  // move has just changed or its judgement has just fallen. The one switch here that wins at equal weight (CRIMSON.md); it was the initiative at first.
   // 20 the crowning race: my far pawns, once something of mine has been eaten. 22 a red queen under fire is looked at one move further, as a check is.
   // 21 worse, it seeks complications (Fischer, as Suetin read him: "in a worse position he seizes any opportunity to cause complications"): the men
   // stay on while I am behind, and a draw is no longer scorned then. 23 technique (Magnus): well ahead, every man traded off is worth something,
   // towards two against one. 24 the red queens' worth to me doubled
-  int me = 0, lastv = 0, prev = 0, goal = 0, held = 0;   // 28, 29
+  // 28 purpose (Marcos: "he plays with a purpose ... Play with objectives and look what you have"): before each move the position is read and one
+  // objective chosen (aim): 1 trade down when well ahead, 4 complicate when well behind, 2 the hunt when their red queen has one pawn or none behind
+  // her, 3 the crowning race, 5 the squeeze when level as white; it is held for three of my moves (nine with 30) unless I become clearly ahead or
+  // behind. 29 the moves that serve the objective are cut one less in the look (two with 30), so their lines are read further. 30 also complicates
+  // only at 150 behind. prev: what my last move's look said
+  int me = 0, lastv = 0, prev = 0, goal = 0, held = 0;
   void aim(const Board& p) {
     int w = me, g = 0, far = 0; u64 o = p.on[P] & p.own[w]; while (o) {int q = low(o), r = w ? q / 4 - 1 : 7 - q / 4; if (r > far) far = r;}
     if (prev > 120) g = 1; else if (prev < (has(30) ? -150 : -80)) g = 4; else if ((p.has[1 - w] >> Q & 1) && p.pawns[1 - w] <= 1) g = 2; else if (far >= 4 && p.crowned(w)) g = 3; else if (w == 0 || prev > 25) g = 5;
