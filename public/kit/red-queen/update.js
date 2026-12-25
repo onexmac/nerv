@@ -11,10 +11,35 @@
 // (RQ_NEWER), and there the press plays the loading screen without reloading.
 import {haptic} from './haptic.js';
 import * as snd from './sound.js';
+import {t, flap} from './lang.js';
 
 const WAIT = 4000, rs = document.getElementById('rs'), key = document.getElementById('newer'), load = window.__rqLoad;
-let timer = 0, up = false, tries = 0;
-const show = on => {up = on; key.style.removeProperty('--dx'); key.style.removeProperty('--dy'); rs.classList.toggle('newer', on); if (on) rs.classList.add('newer-room'); key.inert = !on};
+let timer = 0, up = false, tries = 0, noted = false, noteT = 0;
+const show = on => {if (on && !noted) key.style.removeProperty('--up'); up = on; key.style.removeProperty('--dx'); key.style.removeProperty('--dy'); rs.classList.toggle('newer', on); if (on) rs.classList.add('newer-room'); key.inert = !on && !noted};
+// The same toast says a word of the game's own for a moment (Marcos, 25 Dec: "When I copy the move list have a toast in
+// place where the update goes, same design"): it comes up with it and goes, or, with Update already up, its words flap
+// over and back. Over a finished board's card it stands on the card. A tap or a pull puts it away
+const word = key.firstElementChild, HOLD = 2200;
+const seen = () => up && !rs.matches('.won,.duel-on,.book-on');
+const put = (k, live) => {
+  const was = word._to ?? word.textContent, now = t(k); word.dataset.t = k; if (was === now && !word.hasAttribute('data-flap')) return;
+  word._flap = (word._flap || 0) + 1; word._to = undefined; word.removeAttribute('data-flap');
+  if (!live) {word.textContent = now; return}
+  // its width goes over with the words
+  const a = key.offsetWidth; word.textContent = now; const b = key.offsetWidth; word.textContent = was;
+  if (a !== b && !matchMedia('(prefers-reduced-motion: reduce)').matches) key.animate([{width: a + 'px'}, {width: b + 'px'}], {duration: 560, easing: 'cubic-bezier(.3,1.25,.5,1)'});
+  flap(word, was, now);
+};
+function unnote() {
+  if (!noted) return; clearTimeout(noteT); const live = seen(); noted = false; key.inert = !up; key.style.removeProperty('--dx'); key.style.removeProperty('--dy');
+  if (live) {put('Update', true); rs.classList.remove('noted'); return}
+  rs.classList.remove('noted'); noteT = setTimeout(() => put('Update', false), 360);   // under the footer before its words are changed
+}
+addEventListener('rq-note', e => {
+  const live = noted || seen(); clearTimeout(noteT);
+  if (!live) {key.style.setProperty('--up', document.getElementById('bar').offsetHeight + 'px'); void key.offsetWidth}
+  noted = true; put(e.detail, live); key.inert = false; rs.classList.add('noted'); noteT = setTimeout(unnote, HOLD);
+});
 async function look() {
   if (up || document.hidden) return;
   const v = window.RQ_NEWER || await window.__rqNew?.();
@@ -39,12 +64,13 @@ key.addEventListener('pointermove', e => {
 const drop = e => {
   if (!g) return; const far = dragged && e.type === 'pointerup' && (g.dy > 22 || g.dx > 60), right = g.dx > g.dy; g = null; key.classList.remove('held');
   if (!far) {key.style.setProperty('--dx', '0px'); key.style.setProperty('--dy', '0px'); return}
-  haptic(8); key.classList.toggle('aside', right); show(false); setTimeout(() => key.classList.remove('aside'), 500);
+  haptic(8); key.classList.toggle('aside', right); if (noted) unnote(); else show(false); setTimeout(() => key.classList.remove('aside'), 500);
 };
 key.addEventListener('pointerup', drop); key.addEventListener('pointercancel', drop);
 
 key.addEventListener('click', () => {
-  if (dragged || !up) {dragged = false; return}
+  if (dragged || !up && !noted) {dragged = false; return}
+  if (noted) {haptic(6); unnote(); return}
   haptic(12); snd.key('open'); show(false);
   load.cover(() => {if (window.RQ_NEWER) load.again(); else window.__rqFresh()});
 });

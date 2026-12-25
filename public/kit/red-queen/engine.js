@@ -117,7 +117,10 @@ const put=(b,i,t)=>b.slice(0,i)+t+b.slice(i+1);
 export function apply(b,from,to,p){const t=b[to]==='k'||p?.hero==='P'&&b[from]==='*'&&isBackRank(to,p)?'@':b[from];const nb=put(put(b,to,t),from,'.');
   // castling: the rook comes over the king with him
   const c=t==='K'&&(p?.castle||[]).find(c=>c[0]===from&&c[1]===to);return c?put(put(nb,c[3],'R'),c[2],'.'):nb}
-export function solved(b,p){return p.king?kingChecked(b,p)&&!blackAnswers(b,p).length:b[p.goal]===(p.hero==='P'?'@':'*')}
+// The red square counts only where black can't take her on it (Marcos, 25 Dec, on 021: "does it feel chessy, to allow white
+// to win if the red square is guarded? Feels like a cheap win for me" ... "Basically it gets eaten if queen steps on the
+// guarded square"). Stepping onto a guarded one is a move like any other: black answers it, and takes her
+export function solved(b,p){return p.king?kingChecked(b,p)&&!blackAnswers(b,p).length:b[p.goal]===(p.hero==='P'?'@':'*')&&!attacked(b,p,p.goal)}
 // a king hunt drawn: black to move with no move, not in check (a lost puzzle)
 export const stalemated=(b,p)=>!!p.king&&b.includes('k')&&!kingChecked(b,p)&&!blackAnswers(b,p).length;
 // Rising blocks (Marcos, 17 Dec: "a special square that has the block indented and it starts to glow from the cracks,

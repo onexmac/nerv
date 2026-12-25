@@ -26,14 +26,14 @@
 //     Kasparov, Magnus, Bobby. In this order, Bobby is last").
 //   In place (no --out), Red Fish's answers (fish/<set>.js) follow their puzzles, and moved.js says where each puzzle went,
 //   so a player's stars and bookmarks go with it (game.js).
-// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--pool A,B] [--sets] [--head A,B] [--open] [--live levels.js]   (no --out: in place)
+// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--pool A,B] [--sets] [--head A,B] [--open]   (no --out: in place)
 import {readFileSync, writeFileSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {THEMES} from './themes.mjs';
 
-const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out' && all[k - 1] !== '--pool' && all[k - 1] !== '--head' && all[k - 1] !== '--live').map(f => resolve(f));
+const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out' && all[k - 1] !== '--pool' && all[k - 1] !== '--head').map(f => resolve(f));
 const POOL = process.argv.includes('--pool') ? process.argv[process.argv.indexOf('--pool') + 1].split(',').map(x => x.trim()) : [];
 const HEADN = process.argv.includes('--head') ? process.argv[process.argv.indexOf('--head') + 1].split(',').map(x => x.trim()) : [];
 const OUT = process.argv.includes('--out') ? resolve(process.argv[process.argv.indexOf('--out') + 1]) : LEVELS;
@@ -127,10 +127,10 @@ if (OUT === LEVELS) {
   const dir = dirname(LEVELS), all = {}; for (const c of chOrder) Object.assign(all, (await import(pathToFileURL(`${dir}/fish/${c}.js`).href)).default);
   for (const c of setOrder) {const o = {}; for (const x of after.get(c)) {if (!all[x.p.start]) throw new Error('no answers for ' + x.p.start); o[x.p.start] = all[x.p.start]}
     writeFileSync(`${dir}/fish/${renum.get(c)}.js`, `// Red Fish's answers, written by scripts/red-queen/puzzles/redfish-write.mjs (redfish.js reads them): do not edit by hand\nexport default ${JSON.stringify(o)};\n`)}
-  // --live file: the levels.js players have, when the order before this one never reached them; moved goes from theirs, since from the last one
-  const to = []; newItems.forEach((x, k) => {to[x.k] = k}); const LIVE = process.argv.includes('--live') ? (await import(pathToFileURL(resolve(process.argv[process.argv.indexOf('--live') + 1])).href)).puzzles : null;
-  const now = new Map(newItems.map((x, k) => [pkey(x.p), k])), moved = LIVE ? LIVE.map(p => now.get(pkey(p))) : to; if (moved.some(x => x == null)) throw new Error('a live puzzle is gone');
-  writeFileSync(`${dir}/moved.js`, `// where each puzzle went when the sets were last put in order (arrange.mjs), counting from 0: a player's stars follow. moved: from the order\n// players had; since: from the one before this in the lab\nexport const moved=${JSON.stringify(moved)};\nexport const since=${JSON.stringify(to)};\n`);
+  // each re-order is a step of its own, added after the ones before it, so a save from any of them walks the rest (game.js);
+  // moved and since are the first one's two starts (24 Dec) and stay
+  const to = []; newItems.forEach((x, k) => {to[x.k] = k}); const {moved, since, orders = []} = await import(pathToFileURL(`${dir}/moved.js`).href);
+  writeFileSync(`${dir}/moved.js`, `// where each puzzle went each time the sets were put in order (arrange.mjs), counting from 0: a player's stars follow. moved: from the order\n// players had on 24 Dec; since: from the one before that in the lab; orders: every order after it, one step each\nexport const moved=${JSON.stringify(moved)};\nexport const since=${JSON.stringify(since)};\nexport const orders=${JSON.stringify([...orders, to])};\n`);
 }
 
 // ---- the summary ----

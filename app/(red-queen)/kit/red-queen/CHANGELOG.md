@@ -125,7 +125,15 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   kept for the main page. And no answer is not "nothing new": it asks again.
 - **3.7.0** Black answers a puzzle from its whole game solved (`redfish.js`), never from a guess. After any change to the rules, the
   puzzles or their order, run `scripts/red-queen/puzzles/redfish-write.mjs --check`.
-- **3.7.5** Stars follow a puzzle from the order players have, not from the lab's last one (`arrange.mjs --live`).
+- **3.7.5** Stars follow a puzzle from the order players have. Each re-order is one more step in `moved.js`, and a save walks the
+  steps it hasn't taken: never rewrite a step that has shipped.
+- **3.9.2** Music belongs to one song: whatever a move, a take or a win plays is written with the song's own chords, in its key,
+  and comes in on its beat. Never a tune of its own on top, never minor because a square is watched, and nothing composed on
+  the phone while the game is played: songs are written ahead (`scripts/red-queen/music`) and only played there.
+- **3.9.9** The red square counts only if black can't take her on it. After a change to that rule every puzzle is solved again.
+- **4.0.4** Black defends as a grandmaster: hold out the longest first, points last. Never points first, which let it stand
+  still and be mated with its bishop on the board.
+- **4.0.8** The board draws again only what moved: never every shadow and reflection on every frame.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -133,6 +141,88 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.0.8 · 2026-12-25 17:15
+
+**Claude:** The board used to redraw every shadow sixty times a second, in case one had wandered off. None ever had. It checks first now.
+
+Asked by Marcos, 25 Dec: "we need to have a big performance sweep, app is too slow in main and puzzles. Frame drops, music drops."
+
+- The puzzle board draws its shadows and its reflections again only when something moved. At rest it does a bit over half the work it did.
+- Opening a puzzle cuts the squares' names into the wood in one go, not one by one, and the pieces' materials are made ready ahead, so a crowning doesn't wait for them.
+- What the board prepares after the loading screen waits until nobody is touching the screen. Same look, compared picture by picture. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 4.0.6 · 2026-12-25 17:15
+
+**Claude:** The main page used to lay out all 280 puzzles before saying hello. Now it lays out the ones you can see, and says hello.
+
+Asked by Marcos, 25 Dec: "app is too slow in main and puzzles"
+
+- Only the open set is laid out; a closed one is built when you open it. The page has less than half the pieces it had.
+- Going into a puzzle and back to main stops the page far less: the longest wait, on a slowed-down test machine, went from 1.4 seconds to 0.17. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 4.0.4 · 2026-12-25 17:15
+
+**Claude:** Red Fish 3.0 has read what grandmasters do when they are losing: they don't stop. Kinder is still kind. The rest have been warned.
+
+- **Bug fix.** Marcos, 25 Dec: "why Red Fish didn't go for Rb3"
+  - Cause: black gave up the fewest points first and thought about lasting second, so it would stand still in a lost game and keep its bishop.
+  - Don't: count points before moves for the side that is losing.
+
+Asked by Marcos, 25 Dec: "How a grandmaster would play?" and "Review all the puzzles under this new rule."
+
+- Black doesn't lose if it can help it. If it is lost, it holds out as long as it can, then leaves you the fewest winning moves; points come last.
+- All 280 puzzles are solved, rated and put in order again. 26 changed set among Kinder, School, University and Grandmaster. Your stars and bookmarks go with their puzzles.
+- Three stars are the fastest win, with the most points you can bring home in it. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.9 · 2026-12-25 17:15
+
+**Claude:** You can no longer win by stepping onto a red square with a bishop pointed at it. The bishop asked us to look into it.
+
+Asked by Marcos, 25 Dec: "does it feel chessy, to allow white to win if the red square is guarded? Feels like a cheap win for me."
+
+- The red square counts only when black can't take your queen on it. Step onto a guarded one and it lights up, the fanfare begins, black takes her, and the band says what it thinks.
+- Three puzzles could only be won the cheap way and have new boards; the lesson on the red square teaches the rule. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.6 · 2026-12-25 17:15
+
+**Claude:** Copying the moves now tells you it copied the moves. Before, you had to trust us, and we understand.
+
+Asked by Marcos, 25 Dec: "When I copy the move list have a toast in place where the update goes, same design."
+
+- Hold the move list to copy it, and a toast above the footer says so. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.5 · 2026-12-25 17:15
+
+**Claude:** Retry squeezes when you pull it. It isn't a slider. It just wants to feel included.
+
+Asked by Marcos, 25 Dec: "When player loses allow them to slide the retry button"
+
+- Pull the red Retry and it swells and stays put; let go and it counts as a tap; bring the finger back and it doesn't. A tap away from the slider closes it. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.4 · 2026-12-25 17:15
+
+**Claude:** Sixteen ways to win, musically. There is one way to lose, musically, and the trombone won't share it.
+
+Asked by Marcos, 25 Dec: "lets develop at least 10 different success fanfares that may go along with certain type of specific songs"
+
+- Every win plays one of 16 fanfares written for the song that was playing, in its key, with the band stopped under it. A loss ends the song on its own line. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.2 · 2026-12-25 17:15
+
+**Claude:** The band has moved to a village and nobody is angry there. Move a rook and a cello comes in. It was waiting for you.
+
+- **Bug fix.** Marcos, 25 Dec: "Some of the tunes when the player moves a pieces break the song, they need to play together."
+  - Cause: a move's tune was made on the spot, apart from the song under it.
+  - Don't: play anything over a song that wasn't written with it.
+- **Bug fix.** Marcos, 25 Dec: "05 sounds angry the song"
+  - Cause: a puzzle where black watched your way was bent into a minor key, with a far drum. Most of them were.
+  - Don't: darken a song because the board is hard.
+
+Asked by Marcos, 25 Dec: "Always in line with the village rpg , hometown, players home kinda vibe."
+
+- New village songs, slow and mostly in major, each with its own tune and harmony. Moves, takes and blocks bring players into the band, on the beat; taking black's pieces can send some home. Only the last puzzle of a set is tense.
+- The music is written ahead and the phone only plays it, so it no longer competes with the board. ([#655](https://github.com/onexmac/nerv/pull/655))
 
 ## 3.8.7 · 2026-12-25 13:10
 

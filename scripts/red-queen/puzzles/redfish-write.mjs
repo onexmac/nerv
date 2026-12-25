@@ -3,7 +3,7 @@
 //   node scripts/red-queen/puzzles/redfish-write.mjs <dir>           writes them
 //   node scripts/red-queen/puzzles/redfish-write.mjs --check [k/N]   plays every stored line against the written answers; exits 1
 //                                                                    if one doesn't win as it says
-import {readFileSync, writeFileSync, existsSync, mkdirSync, rmSync} from 'node:fs';
+import {readFileSync, writeFileSync, existsSync, mkdirSync} from 'node:fs';
 const G = new URL('../../../public/kit/red-queen/', import.meta.url);
 const {puzzles} = await import(new URL('levels.js', G)), [dir, share = '0/1'] = process.argv.slice(2);
 if (dir !== '--check') {
@@ -16,7 +16,7 @@ if (dir !== '--check') {
     if (s.split(was).length !== 2) throw new Error('not found once: ' + p.start); s = s.replace(was, () => JSON.stringify(q)); n++;
   }
   if (bad.length) throw new Error('not solved: ' + bad.join(' '));
-  const out = new URL('fish/', G); rmSync(out, {recursive: true, force: true}); mkdirSync(out);
+  const out = new URL('fish/', G); mkdirSync(out, {recursive: true});   // full.js, the two-player board's, lives there too: never cleared
   for (const [k, v] of Object.entries(sets)) writeFileSync(new URL(`${k}.js`, out), `// Red Fish's answers, written by scripts/red-queen/puzzles/redfish-write.mjs (redfish.js reads them): do not edit by hand\nexport default ${JSON.stringify(v)};\n`);
   writeFileSync(new URL('levels.js', G), s); console.log(n, 'puzzles changed,', Object.keys(sets).length, 'sets written');
 } else {
