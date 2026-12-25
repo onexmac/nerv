@@ -350,7 +350,8 @@ them: `../duel/fat1-redfish.json`, `fat3-redfish.json`, `fat5-redfish.json`. Sha
 | 5 | 40 | 35 | 5 | 89, 131, 40, 271, 215 |
 | all | 120 | 106 | 14 (11.7%) | |
 
-Of the 106 it won, Crimson was at the puzzle's best length or shorter in 93.
+Of the 106 it won, Crimson took the solved line's number of moves or fewer in 93 (the file's `best` is the judge's
+solved cost of the start, black defending as well as can be).
 
 The other game of share 1 (Red Fish white, even thinking): 37 of 40 solved, against Crimson's 36. The two whites played
 34 of the 40 puzzles move for move the same. The one that parted them is puzzle 29: Red Fish solved it in 8 moves
