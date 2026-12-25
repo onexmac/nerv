@@ -2,10 +2,44 @@
   "schemaVersion": 1,
   "year": 2026,
   "week": 52,
-  "date": "2026-12-24",
-  "updatedAt": "2026-12-24T11:02:26.070Z",
+  "date": "2026-12-25",
+  "updatedAt": "2026-12-25T11:02:25.643Z",
   "isSample": false,
   "items": [
+    {
+      "id": "zzz-zenless-zone-zero-version-3-5-in-our-tim",
+      "franchise": "zzz",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Zenless Zone Zero Version 3.5 \"In Our Times\" Special Program Announcement",
+      "dek": "The Zenless Zone Zero Version 3.5 \"In Our Times\" Special Program will begin on December 30 at 19:30 (UTC+8)!",
+      "body": [
+        "Dawn breaks over Roscaelifer once again, and to commemorate the Completion Anniversary, the renowned songstress breaks out of her extended hiatus to take the stage!",
+        "In the middle of this grand celebration, the Ridu Times keeps dropping one sensational scoop after another!?",
+        "Our behind-the-scenes journalists will also be dropping by this program to bring you even more exclusive news!",
+        "We will also be dropping an exclusive redemption code during the livestream, so make sure you tune in on time. Don't miss out, Proxies!"
+      ],
+      "date": "2026-12-24",
+      "when": "2026-12-30",
+      "tags": [
+        "update"
+      ],
+      "genre": "Action RPG",
+      "source": "Steam",
+      "url": "https://store.steampowered.com/news/app/4162040/view/1852363463761515",
+      "image": "https://clan.akamai.steamstatic.com/images/46096005/89405bf269388679d5ce318bdc5a8245ff674a42.png",
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.536,
+        "y": 0.193
+      },
+      "nodes": [
+        "zenless-zone-zero",
+        "action-rpg",
+        "games"
+      ]
+    },
     {
       "id": "tf-update-12-9-0",
       "franchise": "finals",
@@ -79,6 +113,71 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-mysterious-mages-join-starward-and-nanoh",
+      "franchise": "radar",
+      "kind": "collab",
+      "status": "live",
+      "importance": 2,
+      "title": "Mysterious Mages Join Starward and Nanoha EXGV Collaboration Begins Today",
+      "dek": "The producer shares the story behind the collaboration..",
+      "body": [
+        "Fan-favorite characters get brand-new outfits.",
+        "What sparks will fly when mages from another world arrive in Starward ? Find out when the Starward × Magical Girl Lyrical Nanoha Exceeds collaboration begins now! Four collaboration characters will be joining the battle: Shiina Kuze, Towa Yorumi, Nanoha Takamachi, and Fate Testarossa Harlaown. Participate in the event to redeem Nanoha Takamachi for free, and log in to claim a variety of rewards, including Star Crystals and Recruitment Vouchers. Come join the fun!"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "update",
+        "collab"
+      ],
+      "source": "Xbox Wire",
+      "url": "https://news.xbox.com/en-us/2026/12/24/mysterious-mages-join-starward",
+      "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/02-4ffaf222dbaf81a95cdf.jpg",
+      "video": {
+        "id": "E5MXu04zfPE",
+        "kind": "video",
+        "title": "STARWARD-Star Operator Archive |Shiina Kuze",
+        "by": "ID@XBOX",
+        "thumb": "https://i.ytimg.com/vi/E5MXu04zfPE/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "photos": [
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/02-4ffaf222dbaf81a95cdf.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/01-1eae16c729cf0616364a.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/03-8e83676e4cf0652e2afe.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/04-aa974e01852d15044fbc.jpg"
+      ],
+      "nodes": [
+        "collab",
+        "games",
+        "brand"
+      ]
+    },
+    {
+      "id": "rdr-what-time-are-the-infinite-hours-in-fort",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "What time are the Infinite Hours in Fortnite Infinite Season 1?",
+      "dek": "Fortnite Infinite Season 1 sees the return of sprites and its weekly hourly events that boost the odds of sprite variants .",
+      "body": [
+        "Fortnite Infinite Season 1 sees the return of sprites and its weekly hourly events that boost the odds of sprite variants . For this season, they're called Infinite Hours . This week, on Saturday, Dec. 26 , Infinite variant sprites will appear more often in chests. Infinite variant sprites allow you to passively gain sprite dust while you're at a POI. Players will also start each game with three shockwaves."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "update"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/fortnite-infinite-season-1-hours-start-time",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/infinite-hours_fn.jpg",
+      "added": "2026-12-24",
+      "nodes": [
+        "games",
+        "fortnite",
+        "season"
+      ]
+    },
     {
       "id": "rdr-the-legend-of-vox-machina-sets-official",
       "franchise": "radar",
@@ -830,6 +929,207 @@
         "collab",
         "games",
         "new-character"
+      ]
+    },
+    {
+      "id": "rdr-shade-of-the-marionette-the-story-of-piy",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Shade of the Marionette: The Story of Piyorita second trailer, screenshots",
+      "dek": "Kiwi Walks [20 articles]\" href=\"https://www.gematsu.com/companies/kiwi-walks\">Kiwi Walks has released the second official trailer and…",
+      "body": [
+        "The new trailer offers a first look at Piyorita’s duel with Ronelize, several other boss battles and a new combat mechanic called Resonating.",
+        "Ronelize is the girl in the black dress glimpsed on the other side of the mirror in November’s first trailer. She loathes her reflection enough to shatter mirrors and doesn’t hesitate to turn her blade on Piyorita, who shares her face. For Piyorita, a mirror is a gateway to another world. Ronelize uses the shards to reflect attacks and slips inside mirrors to ambush Piyorita."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/shade-of-the-marionette-the-story-of-piyorita-second-trailer-screenshots",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Shade-Marionette-PV_12-24-26.jpg",
+      "video": {
+        "id": "xv3O3FdFJwA",
+        "kind": "video",
+        "title": "Shade of the Marionette: The Story of Piyorita - Official Ronelize The Black Moon Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/xv3O3FdFJwA/maxresdefault.jpg"
+      },
+      "random": true,
+      "added": "2026-12-24",
+      "photos": [
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shade-Marionette-PV_12-24-26.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_001.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_002.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_003.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_004.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_005.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_006.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_007.jpg"
+      ],
+      "nodes": [
+        "games",
+        "trailer"
+      ]
+    },
+    {
+      "id": "rdr-marathon-drops-to-its-lowest-price-just",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Marathon Drops To Its Lowest Price Just Weeks After Its Major PvE Update",
+      "dek": "Marathon was easily one of my favorite games earlier this year, until suddenly, it wasn’t.",
+      "body": [
+        "Marathon was easily one of my favorite games earlier this year, until suddenly, it wasn’t. While extraction shooter rival Arc Raiders felt like a PvE survival game with PvP potential, its focus on the former made dropping into matches feel less terrifying and made me more likely to bring in stronger gear. Marathon is much more competitive, and the result is that, after some time, you may not want to risk your hard-earned loot. However, with the new PvE-focused Expeditions mode out now, it’s better than ever, and…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "marathon",
+        "update"
+      ],
+      "source": "GameSpot",
+      "url": "https://gamespot.com/articles/marathon-drops-to-its-lowest-price-just-weeks-after-its-major-pve-update",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/fanatical-marathon-pve-mode-deal.jpg?w=1280",
+      "random": true,
+      "added": "2026-12-24",
+      "nodes": [
+        "games",
+        "marathon",
+        "competitive",
+        "survival"
+      ]
+    },
+    {
+      "id": "rdr-avengers-doomsday-storyboards-reveal-cut",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Avengers: Doomsday storyboards reveal cut moment where Bucky and Captain America fought Doom guards",
+      "dek": "An Avengers: Doomsday storyboard artist has provided a glimpse at two major action set-pieces that didn't end up making the cut in the…",
+      "body": [
+        "Mark Andrews provided the goods on his Instagram profile , giving a peek inside the early pre-production stages of mapping out various Avengers fight scenes across over a dozen sketched-out storyboards.",
+        "That includes Yelena really getting to grips with the Sentinels at the X-Mansion, even piloting a Green Goblin glider in one moment.",
+        "Perhaps most disappointing from our perspective, though, is how it teases a scrapped Latveria fight scene. There, as you can see below, both Bucky (Sebastian Stan) and Captain America…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/entertainment/marvel-movies/avengers-doomsday-storyboards-reveal-scrapped-moment-where-bucky-and-captain-america-fought-dooms-guards-with-swords",
+      "image": "https://cdn.mos.cms.futurecdn.net/YMnv4jpSroM7sNdLLD8Tn9-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.508,
+        "y": 0.164
+      },
+      "nodes": [
+        "games",
+        "avengers-doomsday",
+        "sebastian-stan",
+        "profile"
+      ]
+    },
+    {
+      "id": "rdr-the-russos-reveal-what-doom-s-experiment",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "The Russos reveal what Doom’s experiment was for in Avengers: Doomsday",
+      "dek": "Doctor Doom was trying to do good during his ill-fated experiment according to Avengers: Doomsday directors Joe and Anthony Russo.",
+      "body": [
+        "In Doomsday flashback sequences, it is revealed that Doom was working on an experiment – its details unknown – before Steve Rogers stepped into his universe, seemingly causing a chain reaction that ended up destroying his device, killing both his wife and child.",
+        "Speaking to CBR , the Russos revealed what exactly Doom was working on – and it paints the scene in a new light.",
+        "\"He had found a new form of energy that would have been a renewable, clean energy. It would have been a historic advancement for society. So he’s…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/entertainment/marvel-movies/the-russos-reveal-what-dooms-experiment-was-for-in-avengers-doomsday-and-it-explains-why-he-took-so-many-risks",
+      "image": "https://cdn.mos.cms.futurecdn.net/n42kKwvke7RyFJk3aM9cjD-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-24",
+      "nodes": [
+        "games",
+        "avengers-doomsday"
+      ]
+    },
+    {
+      "id": "rdr-zeverland-launches-in-early-access-on-fe",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Zeverland launches in Early Access on February 17, 2027",
+      "dek": "Zombie survival sandbox game Zeverland\" href=\"https://www.gematsu.com/games/zeverland\">Zeverland will launch in Early Access for PC…",
+      "body": [
+        "Zombie survival sandbox game Zeverland\" href=\"https://www.gematsu.com/games/zeverland\">Zeverland will launch in Early Access for PC [28,374 articles]\" href=\"https://www.gematsu.com/platforms/pc\">PC via Steam on February 17, 2027, developer Quantum Quirks\" href=\"https://www.gematsu.com/companies/quantum-quirks\">Quantum Quirks announced . A demo is planned sometime before launch.",
+        "Welcome to Zeverland . Yep, another zombie game. But here, common sense is your best weapon. Anything you see, you can interact with and…"
+      ],
+      "date": "2026-12-24",
+      "when": "2027-02-17",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/zeverland-launches-in-early-access-on-february-17-2027",
+      "also": [
+        "https://gematsu.com/2026/12/monsterest-launches-in-early-access-on-february-16-2027"
+      ],
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Zeverland-EA-Date_12-24-26.jpg",
+      "random": true,
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.272,
+        "y": 0.391
+      },
+      "nodes": [
+        "games",
+        "early-access",
+        "survival",
+        "demo"
+      ]
+    },
+    {
+      "id": "rdr-another-avengers-doomsday-detail-is-reve",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Another Avengers: Doomsday detail is revealed off-screen – the power of Doctor Doom’s mask",
+      "dek": "A newly-discovered Doctor Doom mask detail has revealed why he breezed through basically every fight in Avengers: Doomsday.",
+      "body": [
+        "As revealed by production company Woodsted Studios on Instagram, the full look at the Doom mask showcases inscriptions from the Darkhold (the all-powerful magic tome used by Scarlet Witch) on the inside of the mask.",
+        "A post shared by Woodsted Studios (@woodstedstudios)",
+        "\"You only get to see about a 3rd of the inside of this mask for a nano-second,\" they wrote on Instagram, alongside several images of Doom's mask interior.",
+        "\"The Darkhold inscriptions on the inside look incredible and all credit to the production team for…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/entertainment/marvel-movies/another-avengers-doomsday-detail-is-revealed-off-screen-the-incredible-power-of-doctor-dooms-mask",
+      "image": "https://cdn.mos.cms.futurecdn.net/MfUu3vz2T9Q6wuRAW7mKNS-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.487,
+        "y": 0.285
+      },
+      "nodes": [
+        "games",
+        "avengers-doomsday",
+        "studios"
       ]
     },
     {
@@ -1706,131 +2006,98 @@
       ]
     },
     {
-      "id": "rdr-monsterest-launches-in-early-access-on-f",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
+      "id": "trl-abominable-behaviour-set-finals",
+      "franchise": "finals",
+      "kind": "skin",
+      "status": "out",
       "importance": 2,
-      "title": "Monsterest launches in Early Access on February 16, 2027",
-      "dek": "Cozy monster inn management game Monsterest [1 article]\" href=\"https://www.gematsu.com/games/monsterest\">Monsterest will launch in Early…",
+      "title": "ABOMINABLE BEHAVIOUR SET – THE FINALS",
+      "dek": "Trailer from The Finals' channel.",
       "body": [
-        "Cozy monster inn management game Monsterest [1 article]\" href=\"https://www.gematsu.com/games/monsterest\">Monsterest will launch in Early Access for PC [28,359 articles]\" href=\"https://www.gematsu.com/platforms/pc\">PC via Steam on February 16, 2027, South Korean developer Sile [1 article]\" href=\"https://www.gematsu.com/companies/sile\">Sile announced . It will support English, Japanese, and Korean language options.",
-        "The Early Access version will feature the core experience of running and inn and building relationships…"
+        "From The Finals' channel."
       ],
-      "date": "2026-12-21",
-      "when": "2027-02-16",
+      "date": "2026-12-24",
       "tags": [
-        "release"
+        "trailer",
+        "skin"
       ],
-      "source": "Gematsu",
-      "url": "https://gematsu.com/2026/12/monsterest-launches-in-early-access-on-february-16-2027",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Monsterest-Date-EA_12-21-26.jpg",
-      "random": true,
-      "added": "2026-12-22",
-      "nodes": [
-        "games",
-        "early-access",
-        "cozy"
-      ]
+      "source": "The Finals",
+      "url": "https://www.youtube.com/watch?v=Ik5RD4LWDVI",
+      "image": "https://i.ytimg.com/vi/Ik5RD4LWDVI/maxresdefault.jpg",
+      "video": {
+        "id": "Ik5RD4LWDVI",
+        "kind": "video",
+        "title": "ABOMINABLE BEHAVIOUR SET | THE FINALS",
+        "by": "THE FINALS",
+        "thumb": "https://i.ytimg.com/vi/Ik5RD4LWDVI/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.681,
+        "y": 0.24
+      }
     },
     {
-      "id": "rdr-silksong-patch-finally-nerfs-one-of-act",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "live",
-      "importance": 1,
-      "title": "Silksong patch finally nerfs one of Act 3's hardest bosses and makes a much-needed change to crests",
-      "dek": "There's a new Hollow Knight: Silksong update for those playing on Steam's public beta branch, and if you've been having trouble with one…",
-      "body": [
-        "There's a new Hollow Knight: Silksong update for those playing on Steam's public beta branch, and if you've been having trouble with one particular boss, it may just take the edge off the battle for you. Besides that, there are helpful changes to acquiring new crests, fighting Plasmalax, and more.",
-        "There are a few aggravating encounters in Silksong, including Trobbio, the Last Judge, and Lost Lace. Karmelita's in the mix for the worst, but the latest patch helps slow her down, because it stops her from using her…"
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "update"
-      ],
-      "source": "GamesRadar+",
-      "url": "https://gamesradar.com/games/action/silksong-patch-finally-nerfs-one-of-act-3s-hardest-bosses-and-makes-a-quality-of-life-change-that-really-should-have-been-there-from-the-start",
-      "image": "https://cdn.mos.cms.futurecdn.net/5G2jJbkbM58xVXDkeebGp6-1920-80.jpg",
-      "random": true,
-      "added": "2026-12-22",
-      "photos": [
-        "https://cdn.mos.cms.futurecdn.net/5G2jJbkbM58xVXDkeebGp6-1920-80.jpg",
-        "https://img.youtube.com/vi/7hj4g173FhM/maxresdefault.jpg"
-      ],
-      "nodes": [
-        "games",
-        "hollow-knight-silksong",
-        "beta"
-      ]
-    },
-    {
-      "id": "rdr-saturday-am-battle-manga-adds-ps5-versio",
+      "id": "trl-deadbit-extraction-announcement",
       "franchise": "radar",
       "kind": "game",
       "status": "out",
-      "importance": 2,
-      "title": "Saturday AM: Battle Manga adds PS5 version, launches in 2027",
-      "dek": "Two-versus-two tag-team fighting game Saturday AM: Battle Manga [4 articles]\"…",
+      "importance": 1,
+      "title": "DeadBit: Extraction – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
       "body": [
-        "Two-versus-two tag-team fighting game Saturday AM: Battle Manga [4 articles]\" href=\"https://www.gematsu.com/games/saturday-am-battle-manga\">Saturday AM: Battle Manga will launch for PS5 [13,755 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 and PC [28,359 articles]\" href=\"https://www.gematsu.com/platforms/pc\">PC via Steam in 2027, developer Son Studios [7 articles]\" href=\"https://www.gematsu.com/companies/son-studios\">Son Studios announced. The PlayStation 5 version is newly…"
+        "DeadBit: Extraction is a co-op PvE zombie extraction shooter where you drop into an infested world, scavenge for loot, and fight your way to extraction before the horde closes in.",
+        "That is Indie Games Hub's own description of the video."
       ],
-      "date": "2026-12-21",
+      "date": "2026-12-24",
       "tags": [
-        "release"
+        "trailer",
+        "announcement"
       ],
-      "source": "Gematsu",
-      "url": "https://gematsu.com/2026/12/saturday-am-battle-manga-adds-ps5-version-launches-in-2027",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Saturday-AM-PS5_12-21-26.jpg",
-      "random": true,
-      "added": "2026-12-22",
-      "focus": {
-        "x": 0.134,
-        "y": 0.374
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=8JfrYk5yV4Y",
+      "image": "https://i.ytimg.com/vi/8JfrYk5yV4Y/maxresdefault.jpg",
+      "video": {
+        "id": "8JfrYk5yV4Y",
+        "kind": "video",
+        "title": "DeadBit: Extraction - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/8JfrYk5yV4Y/maxresdefault.jpg"
       },
-      "nodes": [
-        "games",
-        "fighting-game",
-        "studios"
-      ]
+      "reel": true,
+      "focus": {
+        "x": 0.582,
+        "y": 0.461
+      }
     },
     {
-      "id": "rdr-arknights-endfield-devs-on-how-they-re-e",
+      "id": "trl-ill-holiday",
       "franchise": "radar",
       "kind": "game",
-      "status": "live",
-      "importance": 2,
-      "title": "Arknights: Endfield devs on how they’re expanding and rethinking gameplay with Version 2.0",
-      "dek": "Arknights: Endfield’s developers discuss what’s next for the free-to-play RPG",
+      "status": "out",
+      "importance": 3,
+      "title": "ILL – Holiday 2026 Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
       "body": [
-        "Arknights: Endfield occupies a unique position in the increasingly crowded market for massive, free-to-play action RPGs.",
-        "Unlike Wuthering Waves [21 articles]\" href=https://www.videogameschronicle.com/games/wuthering-waves/ >Wuthering Waves and Genshin Impact [66 articles]\" href=https://www.videogameschronicle.com/games/genshin-impact/ >Genshin Impact , which mostly challenge players to explore and conquer an anime-styled wilderness, Endfield asks you to industrialize one. On the frontier planet Talos-II, players…"
+        "Get a creepy new look at ILL in this festive, terrifying Holiday trailer for the upcoming realistic first-person action horror game. ILL takes you into a dark fort overtaken by a mysterious entity. Unpredictable monsters, a visceral dismemberment system, and realistic physics create an atmosphere of relentless terror.",
+        "ILL will be available on Steam, PlayStation 5 (PS5), and Xbox Series X/S in 2027.",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
       ],
-      "date": "2026-12-22",
+      "date": "2026-12-24",
       "tags": [
-        "free-to-play",
-        "update"
+        "trailer"
       ],
-      "source": "VGC",
-      "url": "https://videogameschronicle.com/features/arknights-endfield-devs-on-how-theyre-expanding-and-rethinking-gameplay-with-version-2-0",
-      "image": "https://www.videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h12m54s365.jpg",
-      "random": true,
-      "added": "2026-12-22",
-      "photos": [
-        "https://www.videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h12m54s365.jpg",
-        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h18m57s024-2560x1440.jpg",
-        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h18m47s127-2560x1440.jpg",
-        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h18m19s505-2560x1440.jpg",
-        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h17m54s159-2560x1440.jpg",
-        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h12m50s822-2560x1440.jpg",
-        "https://videogameschronicle.com/files/2026/12/vlcsnap-2026-12-22-11h12m32s402-2560x1440.jpg"
-      ],
-      "nodes": [
-        "games",
-        "wuthering-waves",
-        "free-to-play",
-        "action-rpg"
-      ]
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=-62GYyz8Jvk",
+      "image": "https://i.ytimg.com/vi/-62GYyz8Jvk/maxresdefault.jpg",
+      "video": {
+        "id": "-62GYyz8Jvk",
+        "kind": "video",
+        "title": "ILL - Official Holiday 2026 Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/-62GYyz8Jvk/maxresdefault.jpg"
+      },
+      "reel": true
     },
     {
       "id": "trl-fortnite-x-murder-drones",
@@ -1867,11 +2134,11 @@
       "status": "out",
       "importance": 2,
       "title": "Gate Guard Simulator – Release Date Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers and Indie Games Hub.",
       "body": [
         "Gate Guard Simulator gets a new trailer showcasing gameplay and a release date. Watch the latest trailer for Gate Guard Simulator, an upcoming job simulator game. Step into Ramberg and take on this new role when Gate Guard Simulator launches on PC (Steam) on January 26, 2027.",
         "In Gate Guard Simulator, you are the last bastion of justice and the law, the stalwart defense against ne’er do wells and villains entering your castle. They take many forms and it is your task to root out these malcontents before they can enter your stronghold.",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+        "That is IGN's own description of the video. The same trailer is on GameTrailers and Indie Games Hub too; one upload is shown, and the channels take turns."
       ],
       "date": "2026-12-23",
       "tags": [
@@ -1926,34 +2193,6 @@
         "x": 0.748,
         "y": 0.161
       }
-    },
-    {
-      "id": "trl-noctuaria",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "NOCTUARIA – Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "NOCTUARIA is a narrative-driven psychological horror game set in a village where a single day repeats. You arrive wounded and unwelcome, with one exception. Learn the village's routines, learn what it is hiding, and find out why the day will not let you leave.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-23",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=OBpojO4qvhk",
-      "image": "https://i.ytimg.com/vi/OBpojO4qvhk/maxresdefault.jpg",
-      "video": {
-        "id": "OBpojO4qvhk",
-        "kind": "video",
-        "title": "NOCTUARIA - Official Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/OBpojO4qvhk/maxresdefault.jpg"
-      },
-      "reel": true
     },
     {
       "id": "trl-sekiro-no-defeat",
@@ -2295,35 +2534,6 @@
       }
     },
     {
-      "id": "trl-wrap-it-up-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Wrap It Up – Announcement Trailer",
-      "dek": "Trailer from GameTrailers' channel; the same one is on Indie Games Hub.",
-      "body": [
-        "Take a look at the announcement trailer for Wrap It Up, an upcoming bodyshop/car sticker job simulator game. Inspired by the oddly satisfying world of vinyl wrapping and decal application, Wrap It Up combines hands-on craftsmanship with creative freedom. Players start in a humble garage and work their way towards running a professional wrapping business, unlocking new tools, materials and finishes along the way.",
-        "That is GameTrailers' own description of the video. The same trailer is on Indie Games Hub too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=vDuf1zVh_dI",
-      "image": "https://i.ytimg.com/vi/vDuf1zVh_dI/maxresdefault.jpg",
-      "video": {
-        "id": "vDuf1zVh_dI",
-        "kind": "video",
-        "title": "Wrap It Up - Official Announcement Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/vDuf1zVh_dI/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-injustice-3-reveal",
       "franchise": "radar",
       "kind": "game",
@@ -2354,6 +2564,38 @@
       "focus": {
         "x": 0.759,
         "y": 0.183
+      }
+    },
+    {
+      "id": "sht-open-your-present-marathon",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Open Your Present – Marathon",
+      "dek": "Short from Marathon's channel.",
+      "body": [
+        "🎶Dinner bell, dinner bell🔔: 🔑Gold key room payday🤑 💰Grab some loot, it's time to scoot💸 👟Cause the lobby's on its way💀",
+        "From Marathon's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "short"
+      ],
+      "source": "Marathon",
+      "url": "https://www.youtube.com/shorts/Y_QFyqIMWlA",
+      "image": "https://i.ytimg.com/vi/Y_QFyqIMWlA/oar2.jpg",
+      "video": {
+        "id": "Y_QFyqIMWlA",
+        "kind": "short",
+        "title": "Open Your Present 🎁 | Marathon",
+        "by": "Marathon",
+        "thumb": "https://i.ytimg.com/vi/Y_QFyqIMWlA/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.326,
+        "y": 0.29
       }
     },
     {
@@ -2517,6 +2759,1072 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-insideedition-5b8ju8xmgic",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Most Heartstopping Moments Of 2026",
+      "dek": "From Inside Edition's channel.",
+      "body": [
+        "These were the most heartstopping moments of 2026. In August, a pilot made an emergency landing on a Florida interstate. In February, during his 10th birthday party, Knox Hill fell 20 feet from a zipline in Las Vegas. In July, a bear tried to charge a 6-year-old outside playing with his Nerf toy. Thankfully, the family's husky, named Bella, chased the bear away.",
+        "That is Inside Edition's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/watch?v=5b8jU8XmGIc",
+      "image": "https://i.ytimg.com/vi/5b8jU8XmGIc/maxresdefault.jpg",
+      "video": {
+        "id": "5b8jU8XmGIc",
+        "kind": "video",
+        "title": "The Most Heartstopping Moments Of 2026",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/5b8jU8XmGIc/maxresdefault.jpg"
+      },
+      "added": "2026-12-25",
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-pagesix-a30uam5xdze",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Bianca Censori shares new video from over-the-top Kanye West wedding",
+      "dek": "From Page Six's channel.",
+      "body": [
+        "Bianca Censori put on an over-the-top performance for her husband, Kanye West, during their wedding celebration over the weekend. Censori, 31, shared a video on Instagram Thursday that showed her in a dimly-lit dome, as seven large, white sheets fell ceremoniously around her while music played in the background.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "That is Page Six's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/watch?v=A30Uam5XdzE",
+      "image": "https://i.ytimg.com/vi/A30Uam5XdzE/maxresdefault.jpg",
+      "video": {
+        "id": "A30Uam5XdzE",
+        "kind": "video",
+        "title": "Bianca Censori shares new video from over-the-top Kanye West wedding",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/A30Uam5XdzE/maxresdefault.jpg"
+      },
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.278,
+        "y": 0.19
+      },
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-bazaar-cw0oa4yhruw",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Louisa Jacobson on Personal Style, Coming Out & ‘The Gilded Age’ – The Good Buy – Harper’s BAZAAR",
+      "dek": "From Harper's BAZAAR's channel.",
+      "body": [
+        "Louisa Jacobson may spend her days dressed in gilded glamour, but her personal style couldn’t be more different than that of her character, Marian Brook. In the season finale of “The Good Buy,” the ‘Gilded Age’ actress sits down with Harper’s BAZAAR to discuss her journey of self-discovery through fashion, from the vintage leather suit she wore when she first came out publicly to the many iterations of her hair (now…",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "That is Harper's BAZAAR's own description of the video."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "video"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/watch?v=Cw0oa4yHrUw",
+      "image": "https://i.ytimg.com/vi/Cw0oa4yHrUw/maxresdefault.jpg",
+      "video": {
+        "id": "Cw0oa4yHrUw",
+        "kind": "video",
+        "title": "Louisa Jacobson on Personal Style, Coming Out & ‘The Gilded Age’ | The Good Buy | Harper’s BAZAAR",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/Cw0oa4yHrUw/maxresdefault.jpg"
+      },
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.52,
+        "y": 0.224
+      },
+      "nodes": [
+        "style",
+        "the-gilded-age",
+        "season",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-verge-meta-employees-knew-ai-answers-might-drive-traff",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Meta employees knew AI answers might ‘drive traffic away from publishers’",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "An unredacted filing from Entrepreneur magazine’s lawsuit reveals Meta knew the risk it posed to websites.",
+        "An unredacted filing from Entrepreneur magazine’s lawsuit reveals Meta knew the risk it posed to websites.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "An unredacted filing in the copyright lawsuit between Entrepreneur magazine and Meta directly quotes Meta employees discussing the risk their AI models posed to the websites they were being trained on. One admitted that “we’re benefitting from their content without sharing the benefits($$).”",
+        "A variety of Meta employees are quoted across the filing , which was analyzed by Jason Kint. One acknowledged that “we are disintermediating websites,” while another flagged the risk that “[w]e drive traffic away from publishers’ links.” One employee put it bluntly: “Value to users is in opposition to value to publishers.”",
+        "Entrepreneur alleges that Meta used 715,000 pages from its websites to train Llama 4, in addition to content from its published books. It argues Meta intentionally designed its AI answers to prevent users clicking through to publisher websites, noting that in one internal test “only 0.24% of Meta AI’s responses shared any external citation.”",
+        "Entrepreneur points out that the rise in AI tools seems to have directly affected its bottom line through book sales. After Meta released its Llama 3 model in 2024, sales of the books that most closely tracked Llama’s answers dropped by 60 percent relative to books that were less similar to Llama’s answer content.",
+        "The suit also points out that while Meta was torrenting 236TB of pirated book libraries, it left uploading enabled — meaning it in turn uploaded nearly 83TB of data to other users."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2025/10/STK043_VRG_Illo_N_Barclay_4_Meta.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-25",
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-verge-tesla-delivers-first-steering-wheel-less-cyberca",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Tesla delivers first steering-wheel-less Cybercab to private buyer",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "To win a hair-shaving bet with MKBHD before 2027, Tesla drove a $29,995 Cybercab straight to an Austin real estate agent’s home.",
+        "To win a hair-shaving bet with MKBHD before 2027, Tesla drove a $29,995 Cybercab straight to an Austin real estate agent’s home.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "A Tesla Cybercab drove itself to real estate agent Matt Holm’s home in Austin, Texas today, in what the company is calling the first delivery of a fully driverless vehicle to a private buyer. By driving itself from the Gigafactory to its owner’s home, the Cybercab is only the second vehicle to deliver itself autonomously — even though Tesla had once promised this would be a common practice by now. The company had been racing against the clock in order to win a bet against YouTuber Marques “MKBHD” Brownlee, who had said he would shave his head if Tesla delivered a Cybercab to a private owner for less than $30,000 before 2027.",
+        "Immediately after taking delivery of the Cybercab, Holm had to pull out an onscreen touchscreen joystick to “drive” the car into his driveway at a walking speed of up to 2 mph — before celebrating with a Boring Company Flamethrower.",
+        "The Cybercab’s delivery would seem to satisfy Elon Musk’s promise to begin selling the driverless vehicle to private owners for $29,995 “before 2027” — technically. It’s unclear how many people have received invitations from Tesla to buy a Cybercab. In recent months, Musk also clearly was motivated to reach the milestone to win the bet against Brownlee, with Musk going so far as to mention during the company’s annual shareholder meeting.",
+        "According to the Wall Street Journal , Brownlee is also expected to take delivery of a Cybercab in Austin before the new year. Hours before Holm received his Cybercab, Brownlee posted a photo of a gold hair trimmer on X , saying, “Got my Cybercab VIN for ‘delivery’ next week.” The only two identified buyers of Cybercabs have been Holm and Brownlee.",
+        "This isn’t the first time Tesla has delivered a car autonomously to a customer. The company first performed the stunt in June 2025 — but never again. Musk has long promised that Teslas would eventually deliver themselves autonomously from factories to customers.`"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/transportation/1062349/tesla-first-autonomous-cybercab-private-delivery-austin-mkbhd-bet",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/HaP6QUwbsAAtafc.jpeg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.477,
+        "y": 0.408
+      },
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-pagesix-cherry-pie-star-bobbie-jean-brown-says-people-we",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "‘Cherry Pie’ star Bobbie Jean Brown says people were ‘repulsed’ after she traded Hollywood excess for Jesus",
+      "dek": "Bobbie Jean Brown has traded Hollywood excess for a newfound devotion to Jesus, a “180-degree turn” she says has left some people from…",
+      "body": [
+        "Bobbie Jean Brown has traded Hollywood excess for a newfound devotion to Jesus, a “180-degree turn” she says has left some people from her past flat-out “repulsed.”",
+        "The model, who shot to fame in 1990 when she starred in the music video for Warrant’s “Cherry Pie,” has written a new book, “From Broken to Chosen,” which explores how her life has been anything but a bowl of cherries until she became a born-again Christian.",
+        "The former video vixen told Fox News Digital that while some fans have embraced her new life, others haven’t been quite as welcoming.",
+        "“Some people love it,” Brown told Fox News Digital. “Some people are like, ‘I don’t know what’s happening with you, girl, but I’m loving it.’ Other people were repulsed. ‘Ew, Jesus, get away from me.’",
+        "“And I understand that. Some people were entertained, curious, watching from afar like, ‘All right, well, maybe this isn’t going to last,’ type of thing. And it has. And they’re like, ‘Wow.’",
+        "“Some people say I sound different,” Brown shared. “Some people say I look different. All of that is positive. And the ones who just hate on that don’t understand. And that’s OK because to someone who doesn’t understand, it looks crazy. I mean, I’m very honest with my past. I’ve written about it.",
+        "“There’s no part of my life that anybody has no clue about to this point. … Now this is just a complete and utter disconnect from that. But I’m still here. I’m still myself. It just looks crazy to people, like what? And I’m OK with that too,” Brown added.",
+        "“I’m still fun. I’m still fun to be around. I just love the Lord now.”",
+        "Brown said she turned to God after years of “snorting my personality” to escape past trauma. What began as numbing the pain with alcohol spiraled into a battle with methamphetamine and other drugs.",
+        "She stayed awake for days on end, burned through her paychecks for parties and designer clothes and watched her gigs steadily disappear. Brown described how she “lost years like they were days.” The pinup went from living in luxury condos to friends’ couches.",
+        "At one point, Brown wrote that the biggest things on her body were “my kneecaps and my breast implants.”",
+        "“I was a professional drug addict, and it had become normal to me,” Brown explained. “I felt like I couldn’t entertain or be gregarious or fun or any of that unless I was high."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "magazine"
+      ],
+      "source": "Page Six",
+      "url": "https://pagesix.com/2026/12/25/celebrity-news/cherry-pie-star-bobbie-jean-brown-says-people-were-repulsed-after-she-traded-hollywood-excess-for-jesus",
+      "image": "https://pagesix.com/wp-content%2Fuploads%2Fsites%2F3%2F2026%2F12%2Fphoto-hollywood-star-max-gc-153034532.jpg?w%3D675",
+      "added": "2026-12-25",
+      "photos": [
+        "https://pagesix.com/wp-content%2Fuploads%2Fsites%2F3%2F2026%2F12%2Fphoto-hollywood-star-max-gc-153034532.jpg?w%3D675",
+        "https://pagesix.com/wp-content/uploads/sites/3/2026/12/photo-hollywood-star-max-gc-153034532.jpg",
+        "https://pagesix.com/wp-content/uploads/sites/3/2026/12/cherry-pie-bobbie-jean-brown-153034208.jpg",
+        "https://pagesix.com/wp-content/uploads/sites/3/2026/12/bobbie-jean-brown-attends-roosevelt-153034127.jpg"
+      ],
+      "focus": {
+        "x": 0.494,
+        "y": 0.105
+      },
+      "nodes": [
+        "culture",
+        "hollywood"
+      ]
+    },
+    {
+      "id": "mag-cosmo-how-to-find-a-large-bag-that-makes-traveling-eas",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "How to Find a Large Bag That Makes Traveling Easier",
+      "dek": "Two roomy styles that make packing for a getaway a little easier.",
+      "body": [
+        "Two roomy styles that make packing for a getaway a little easier.",
+        "We may earn commission from links on this page, but we only recommend products we love. Promise.",
+        "A good travel bag has a lot to do. It needs room for the essentials from your wallet to sunglasses, and whatever else makes the journey more comfortable like a laptop, a book, and more. It also helps if you can find what you’re looking for without having to empty the entire contents onto your lap. That’s where a little organization goes a long way.",
+        "Coach’s City Tote and Brooklyn 39 both offer generous interiors, but they take different approaches to carrying your essentials. The City Tote has the familiar shape of a classic carryall, complete with an interior zip pocket, while the oversized Brooklyn 39 has a relaxed shoulder-bag silhouette and a snap pocket inside. Neither is loaded with compartments, but both offer a dedicated spot for smaller belongings. So which one makes more sense for your next trip? It comes down to what you plan to bring and how you like to carry it.",
+        "If you like the familiar shape of a tote, the City is a practical travel companion. Crafted from double-face leather, it measures 13 inches long, 11.5 inches high, and 6.25 inches wide, giving you room for a 13-inch laptop, water bottle, and other essentials.",
+        "The interior zip pocket is a useful detail, too. It gives smaller belongings like your wallet, passport, or earbuds a designated spot, so they’re less likely to disappear beneath everything else. A snap closure keeps the top easy to access, and the 10-inch handle drop makes it comfortable to carry by hand or over your shoulder. It’s a straightforward option for anyone who prefers a traditional tote and wants a little extra security for the things they reach for most.",
+        "Some travel days call for more than the basics. If you’re bringing a larger laptop, a book, a change of clothes, or a few extra things for the journey, the Coach Brooklyn 39 has the proportions to accommodate a greater load. It measures 15.25 inches long and 17 inches high, with room for a 15-inch laptop. Its natural-grain leather and relaxed hobo shape give it a softer silhouette than a traditional tote, and the wide shoulder strap makes it easy to carry over your shoulder.",
+        "There’s also an interior snap pocket for smaller belongings, along with a magnetic snap closure. It’s a practical option for anyone who wants to bring more along without resorting to a backpack or traditional carryall.",
+        "A roomy bag gives you plenty of space, but that doesn’t mean everything should go in loose. A few small adjustments can make it much easier to find what you need, especially when you’re moving between destinations or spending a long day on the go."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://cosmopolitan.com/style-beauty/fashion/a74685653/how-to-find-a-large-bag-that-makes-traveling-easier",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/61758b76-fd81-4c64-b071-f97b1594cdfe.jpg",
+      "added": "2026-12-25",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/61758b76-fd81-4c64-b071-f97b1594cdfe.jpg",
+        "https://hips.hearstapps.com/hmg-prod/images/031f5e12-0db8-4075-8e92-2c98275e8589.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/eb7b2ceb-ce2a-4a52-b658-b9ec5bafd1aa.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3e55cbdb-1e94-4f46-8f0d-52a84a786b42.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/95788d1f-dfb4-40bc-a1bd-1ae52ff022c2.png?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.508,
+        "y": 0.129
+      },
+      "nodes": [
+        "style"
+      ]
+    },
+    {
+      "id": "mag-popmech-scientists-have-investigated-santa-claus-for-yea",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Scientists Have Investigated Santa Claus for Years. Their Findings Are Deeply Unsettling.",
+      "dek": "He plays favorites, ignores safety rules, and may be coming through your air conditioner.",
+      "body": [
+        "He plays favorites, ignores safety rules, and may be coming through your air conditioner.",
+        "Here at Popular Mechanics , we’re never sure whether someone’s being serious or funny when they ask us, “Hey, I’ve heard all the rumors about Santa Claus. What are the cold hard scientific facts?” And that’s not entirely our fault. Because weirdly, when you peer into the scientific literature on Santa Claus, it’s a little bit of both.",
+        "Let’s start with the funny. There’s a whole lot of wacky Santa stuff in scientific publishing, and as you might expect, it usually appears around the holidays. Famously, the BMJ does it a lot. This year, for example, they complained that Santa’s way of evaluating naughty children is statistically unfair because he grades on a curve. The article ends by snarkily recommending that Santa decarbonize, implying he’s been doing all the unfair grading just so he can dump his unwanted coal for free.",
+        "We’re hardly above this sort of thing ourselves. Pop Mech has never shied away from a good story about Santa Claus—as long as it’s based on the latest in science, that is. Take our reporting about Santa’s coffin , which archaeologists in Türkiye think they found a while back. Or Santa’s stolen finger bone , which was purloined for the second time (!) by a guy in France this autumn, then burned. Or what would you say to Santa’s sleigh redesigned by the United States Air Force ? Yes, of course, you’re welcome.",
+        "So when I sat down to write this story, with a tight Christmas Eve deadline, I expected a pleasant sleigh ride through the archives. What I found was a distressingly large body of peer-reviewed research in a wide range of academic disciplines, and not all of it was jolly.",
+        "Now, you might assume that all of these papers would be tongue-in-cheek fun reads, and yes, some of them are. But many are in deadly earnest, and they sometimes make for pretty bleak reading. Some manage to be both at once. For example: did you know that in Britain, Santa Claus is significantly less likely to visit kids in pediatric hospital wards if they’re poor? Sadly, it’s a real fact . Children’s wards in poor areas simply don’t get as many people coming in dressed up like Santa as hospitals in wealthier areas do."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "tech",
+        "magazine"
+      ],
+      "source": "Popular Mechanics",
+      "url": "https://popularmechanics.com/science/a74790150/scientists-have-investigated-santa-claus",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/d087c0e9-e320-4c1b-9570-482242c485fa.jpeg",
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.521,
+        "y": 0.247
+      },
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-bazaar-everything-we-know-about-malcolm-mcrae-anya-tayl",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Everything We Know About Malcolm McRae, Anya Taylor-Joy’s Husband",
+      "dek": "Anya Taylor-Joy’s acting career has continued to soar, with standout roles in projects like Emma, The Queen’s Gambit, and the crime miniseries Lucky.",
+      "body": [
+        "Anya Taylor-Joy’s acting career has continued to soar, with standout roles in projects like Emma, The Queen’s Gambit, and the crime miniseries Lucky. Yet despite her growing fame, the actor has remained notably private about her life off-screen.Taylor-Joy secretly married musician and actor Malcolm McRae in 2022, though she didn’t reveal the news until two years later, in a cheeky Instagram post. Since then, the couple has walked several red carpets, attended award shows and sporting events, and shared a few Instagram selfies together—but they still tend to keep their relationship mostly out of the spotlight.So who is McRae, and how did the pair first meet? Below, everything to know about Taylor-Joy’s husband.He’s part of a two-person rock band.Taylor-Joy could tell you how hard it is to fight the allure of a man playing an instrument. Her husband is one half of a rock band called more*, which he co-founded with former Portugal. The Man member Kane Ritchotte (who is clearly a fan of nonstandard punctuation). The musicians were first introduced by Brandon Bernath, a filmmaker who has videos for more* for the songs “Green,” “Lazy James,” and “Keeping It in the Family.”The duo released its first EP, 1/2, in July 2020, and since then has released two more EPs, 2/2 (2021) and Another Change (2022). The band also opened for Haim’s One More Haim Tour throughout May and June 2022.He is also an actor.While music seems to be McRae’s main artistic outlet, he also has a history in theater.In fact, according to his IMDb page, the Alabama native won an acting competition when he was only 12, receiving an award for child actors in 2006 at the AMTC talent competition.Since then, he has starred in the short films Brotherly and How’dy, the musical 13, and two episodes of the Prime Video miniseries Daisy Jones the Six. He is also set to star in the upcoming fantasy horror film Triton alongside Freya Allan and Raff Law.He wrote a song about Anya only two days after they met.According to People, Taylor-Joy and McRae first met at the March 2021 premiere of her hit Netflix series The Queen’s Gambit. That same month, Taylor-Joy alluded to her new beau in an interview with Elle. Explaining why she was conducting a Zoom interview from the bathroom, she said, “My partner’s just come back from work, and he’s moving around all of his equipment, so this was the safe spot.”Only two days after their first encounter, McRae wrote a song about meeting the Emmy-nominated star, which he detailed in an Instagram post later on. “It’s called ‘Really Want to See You Again.’ Available to stream and watch now through @moretheband,” he wrote.They share a birthday. When they first met, the couple reportedly bonded over sharing a birthday. Both were born on April 16, with McRae in 1994 and Taylor-Joy in 1996, making her two years his junior. In 2024, the actress celebrated their special day with a sweet Instagram photo of the pair kissing, captioned, “Happy birthday to us.”He “accidentally” proposed to Anya in the sweetest way possible.In an interview with Letterboxd, Taylor-Joy described Forrest Gump as one of her favorite movies—and revealed how it inadvertently played a role in her proposal from McRae.“Forrest Gump. I love that movie. I miss movies like that. Just huge, epic sagas where you just feel every emotion under the sun, and there’s like this beautiful poetry underneath it. I love it,” she said.Costar Chris Hemsworth prompted, “Did something special happen on the Forrest Gump bench?”“Yes. My husband accidentally proposed to me on the Forrest Gump bench in Savannah,” she replied. “Complete accident, and he’s a boy from Alabama. And I’m blonde. So just—just happened. I hear that music and I cry like a baby.”They secretly tied the knot in April 2022.In a surprise Instagram post on their second wedding anniversary, Taylor-Joy revealed that she and McRae secretly tied the knot in the spring of 2022. Up until that point, many believed the couple had gotten married…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://harpersbazaar.com/celebrity/latest/a74771085/who-is-malcolm-mcrae-anya-taylor-joy-husband-details",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/anya-taylor-joy-and-malcolm-mcrae-attend-a-gala-performance-news-photo-1712165166.jpg",
+      "added": "2026-12-25",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/anya-taylor-joy-and-malcolm-mcrae-attend-a-gala-performance-news-photo-1712165166.jpg",
+        "https://hips.hearstapps.com/hmg-prod/images/868f7cf9-ac81-47d3-9faf-5c00d895dcd7.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6c6e209a-19f5-4fcf-a103-b335476aa6ce.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/71e41e23-8d2b-4e28-9744-9547c7ac2c83.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/ff16d178-f666-42e1-b6fc-4407ec6c7576.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/11235774-1feb-45a4-a8d5-8d594b5f7475.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.488,
+        "y": 0.212
+      },
+      "nodes": [
+        "style",
+        "people",
+        "anya-taylor-joy",
+        "crime"
+      ]
+    },
+    {
+      "id": "mag-vanityfair-remembering-14-of-queen-elizabeth-ii-s-most-sign",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Remembering 14 of Queen Elizabeth II's Most Significant Christmas Day Speeches",
+      "dek": "Delivered 69 times over the course of her historic reign, Queen Elizabeth II 's annual holiday speech became part of the fabric of Christmas Day in the UK.",
+      "body": [
+        "Delivered 69 times over the course of her historic reign, Queen Elizabeth II 's annual holiday speech became part of the fabric of Christmas Day in the UK.",
+        "Broadcast from Buckingham Palace or Windsor Castle , the address was an opportunity for the monarch to talk about herself, her family and the Commonwealth. She sometimes read a Bible verse or a poem, and she tied it all together with a theme—reconciliation, service, inspiration, and so on—that reflected on the previous year and would enlighten the next one.",
+        "The Queen gave her first Christmas message 10 months after she became sovereign, but before she was officially crowned. Sitting at the same desk used by her father, King George VI, she ended her Christmas message with a request for prayer. She paid tribute to her “beloved” late father and reflected on her accession to the throne.",
+        "“You will be keeping it as a holiday; but I want to ask you all, whatever your religion may be, to pray for me on that day,” she said in the speech, which was broadcast live on the radio from her study at Sandringham. “To pray that god may give me wisdom and strength to carry out the solemn promises I shall be making, and that I may faithfully serve him and you, all the days of my life.”",
+        "The first year the Queen’s speech was televised was in 1957, the year a young Queen Elizabeth II brought the monarchy into the modern era. For the first time, people could see inside her home and see the face of their Queen as she addressed the nation, which she described as “just another example of the speed at which things are changing all around us.”",
+        "Her 1957 speech was also the 25th anniversary of the first one of its kind, delivered by her father live on the radio in 1932. She said she hoped that by people being able to see as well as hear her, it would make her message “more personal and direct.”",
+        "“It is inevitable that I should seem a rather remote figure for many of you,” she said. “But now at least for a few minutes I welcome you to the peace of my own home.”",
+        "The only year of the Queen's reign that she did not record a Christmas message was 1969. That year, a special documentary called Royal Family had been released to mark the investiture of the then-Prince Charles as Prince of Wales and the Queen decided that The Firm had received enough media coverage already.",
+        "She wrote a letter instead, which remarked upon the end of the decade that saw the first man set foot on the moon as well as tragedies such as the Aberfan disaster.",
+        "In 1972, the Queen and Prince Philip celebrated 25 years of marriage. That year there was also terrible violence in Northern Ireland, and preparations for Britain to join the European Economic Community. The Queen referred to both these news stories in her speech."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "magazine"
+      ],
+      "source": "Vanity Fair",
+      "url": "https://vanityfair.com/photos/queen-elizabeth-christmas-speech-history",
+      "image": "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7ede/master/pass/2018%20-GettyImages-1074649268.jpg",
+      "added": "2026-12-25",
+      "photos": [
+        "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7ede/master/pass/2018%20-GettyImages-1074649268.jpg",
+        "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7edf/master/w_1600,c_limit/1952-GettyImages-3418925.jpg",
+        "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7ee0/master/w_1600,c_limit/1957-GettyImages-3279643.jpg",
+        "https://media.vanityfair.com/photos/6b2d3e33dc65d913c35eee30/master/w_1600,c_limit/2643059",
+        "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7ee2/master/w_1600,c_limit/1972-GettyImages-3247274.jpg",
+        "https://media.vanityfair.com/photos/6b2d3ecb1d0bd9beecd516e1/master/w_1600,c_limit/138533827",
+        "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7ee4/master/w_1600,c_limit/Queen_131222_GettyImages-52101814.jpg",
+        "https://media.vanityfair.com/photos/6b2d3f4fae6f6366c372f9cd/master/w_1600,c_limit/72874136",
+        "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7ee6/master/w_1600,c_limit/2007-GettyImages-78647555.jpg",
+        "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7ee7/master/w_1600,c_limit/2010-GettyImages-107779200.jpg",
+        "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7ee8/master/w_1600,c_limit/2012-GettyImages-158710383.jpg",
+        "https://media.vanityfair.com/photos/6b2d3a6320dcea713d7b7ee9/master/w_1600,c_limit/2016-GettyImages-630506898.jpg"
+      ],
+      "focus": {
+        "x": 0.501,
+        "y": 0.224
+      },
+      "nodes": [
+        "culture",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-wmag-robert-pattinson-s-best-red-carpet-moments-are-a",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Robert Pattinson’s Best Red Carpet Moments Are All About Suiting",
+      "dek": "Robert Pattinson has come a long way from Twilight ’s shimmering vampire to one of the most in-demand leading men in Hollywood.",
+      "body": [
+        "Robert Pattinson has come a long way from Twilight ’s shimmering vampire to one of the most in-demand leading men in Hollywood. Yet, he’s remained nothing if not loyal to classic suiting on the red carpet.",
+        "Pattinson favors a two-piece moment (with a skinny necktie) —usually, he’s outfitted in Dior Men, as he’s been the face of the French label’s Dior Homme fragrance since 2013. The British star has worn the combination everywhere from the Cannes Film Festival to the Oscars—and it’s an aesthetic he’ll surely continue to embrace as the next James Bond . That isn’t to say Pattinson won’t switch up his preference for the full suit, however. From time to time, he will throw in something like a leather racing coat and boots or will even add a bold pop of color to his beloved tailored outfits. Here, look through Robert Pattinson’s best red carpet style from 2005 until now.",
+        "Though he had to miss the Los Angeles Dune premiere because he was busy filming the Batman sequel, Pattinson was able to swing by the film’s London screening. He looked dapper in all-black Dior.",
+        "Joined by partner Suki Waterhouse for the Primetime premiere, Pattinson suited up in a white pinstripe Dior number. Waterhouse, however, was in Saint Laurent.",
+        "Nodding to the tan suits Chris Hansen wears in the film, Pattinson stepped out at the Primetime photocall in a slouchy beige Dior set.",
+        "In London, he went classic in a tailored, ever-so-baggy Dior suit.",
+        "Pattinson’s Dior navy suit perfectly complemented his co-star Zendaya’s custom Schiaparelli “something blue” gown.",
+        "Sans tie, Pattinson put a casual twist on his suiting formula for the Rome premiere of The Drama .",
+        "Zendaya, in Louis Vuitton, and Pattinson, in Dior, radiated bride-and-groom-to-be energy with this black and white looks.",
+        "Pattinson and his real-life wife Suki Waterhouse brought technicolor palette to The Drama L.A. premiere. While Waterhouse opted for a printed Harris Reed dress, Pattinson mixed peach and teal in a cool Dior suit.",
+        "Pattinson turned to Dior for the Oscars after parties in 2026.",
+        "At the Die, My Love Cannes premiere, Pattinson embraced the black tie look in Dior."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "W Magazine",
+      "url": "https://wmagazine.com/fashion/robert-pattinson-best-red-carpet-fashion-photos",
+      "image": "https://imgix.bustle.com/uploads/getty/2026/12/23/33ac1bcf/venice-italy-september-05.jpg?w=1200&fit=max",
+      "added": "2026-12-25",
+      "photos": [
+        "https://imgix.bustle.com/uploads/getty/2026/12/23/33ac1bcf/venice-italy-september-05.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/12/23/e9f11301/london-england-december-09.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/12/23/32ae45c4/robert-pattinson-et-suki.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/12/23/badd9313/venice-italy-september-05.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/12/23/37f1b91e/london-england-july-06.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/12/23/27f7b6c4/new-york-new-york.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/3/31/a329acbd/british-actor-robert-pattinson.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/3/31/ae5ced68/paris-france-march-24.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/3/31/a0e9402b/los-angeles-california-march.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/3/31/55c62bff/los-angeles-california-march.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/3/31/69518bb7/cannes-france-may-17.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2025/5/12/cb4c93c5/berlin-germany-february-15.jpg?w=1200&fit=max"
+      ],
+      "focus": {
+        "x": 0.345,
+        "y": 0.383
+      },
+      "nodes": [
+        "style",
+        "people",
+        "hollywood",
+        "switch",
+        "dior"
+      ]
+    },
+    {
+      "id": "mag-pentagram-pentagram-2026-year-in-review",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Pentagram 2026 Year in Review",
+      "dek": "As we celebrate the holidays and wrap up 2026, we’re taking a quick look back at some of our work from the past twelve months.",
+      "body": [
+        "As we celebrate the holidays and wrap up 2026, we’re taking a quick look back at some of our work from the past twelve months. Stay tuned for more on several of these projects in the new year!",
+        "A huge thank you to all our incredible Pentagrammers, clients and collaborators, and here’s looking forward to 2027!",
+        "Emily Oberman and team design a festive new identity to celebrate the one hundredth edition of a beloved American tradition.",
+        "Pentagram is the world’s most acclaimed creative collective, where 23 partners work independently and collaboratively to shape the future of design. Guided by curiosity and intellect, we create work that redefines ideas, shifts perceptions, and leaves an imprint across disciplines and industries."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "design",
+        "magazine"
+      ],
+      "source": "Pentagram",
+      "url": "https://pentagram.com/news/pentagram-2026-year-in-review",
+      "image": "https://pentagram-production.imgix.net/d31ea05c-2728-4c5b-9c10-023e5063ab90/2026_Pentagram_EOY_Sizzle_Worldwide_NONames_2026-12-17_10AMcopy3.jpg?auto=compress%2Cformat&crop=entropy&fit=crop&fm=jpg&h=470&q=80&rect=78%2C0%2C844%2C563&w=900&s=18b8d328eaa3b1cdc66d460ff43a9b4b",
+      "added": "2026-12-25",
+      "nodes": [
+        "design",
+        "review"
+      ]
+    },
+    {
+      "id": "mag-atlantic-trump-s-time-tax",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Trump’s Time Tax",
+      "dek": "The Trump administration has signed a deal to sell the American Red Cross headquarters, which spans an entire block across the street…",
+      "body": [
+        "The Trump administration has signed a deal to sell the American Red Cross headquarters, which spans an entire block across the street from the White House, to Donald Trump’s presidential-library foundation. The potential sale of the federally owned property was not advertised, and there were no other bidders. The grand, century-old building went to the foundation run by Trump’s son for $25 million, though it is valued at more than $100 million. If the deal goes through, Trump could potentially establish a permanent foothold near every future resident of the White House.",
+        "For the Red Cross, though, the transaction has no obvious advantages. Indeed, the storied relief organization now joins a long list of institutions and people that have had to put aside their ambitions and commitments to deal with sudden interference from Trump and his lieutenants.",
+        "Since Trump’s return to office, his administration has created chaos for people doing important work in the public interest— cancer researchers , weather forecasters , public-health experts , and more—by attacking their funding streams and taking away their jobs. Now add to the list of victims the Red Cross, which learned about the real-estate deal from a Washington Post reporter. This nonpartisan, apolitical organization normally devotes itself to urgent matters such as staffing food pantries, organizing blood drives, teaching…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/ideas/2026/12/red-cross-building-deal/689962",
+      "image": "https://cdn.theatlantic.com/thumbor/TQjGZG0TnVps77wvj8PQ7ogKxvI=/media/img/mt/2026/12/2026_12_22_The_Red_Cross_Has_Better_Things_to_Do_With_Its_Time/original.jpg",
+      "added": "2026-12-25",
+      "nodes": [
+        "ideas",
+        "donald-trump"
+      ]
+    },
+    {
+      "id": "mag-bigthink-ask-ethan-does-the-multiverse-contain-infinite-c",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Ask Ethan: Does the Multiverse contain infinite copies of us?",
+      "dek": "When we look out into the Universe, we find that even if we restrict ourselves to what we can observe, the Universe itself is absolutely tremendous.",
+      "body": [
+        "When we look out into the Universe, we find that even if we restrict ourselves to what we can observe, the Universe itself is absolutely tremendous. There are trillions upon trillions of galaxies present within it, strewn across several tens of billions of light-years in space. Farther out there, beyond the observable limits of our cosmic horizon, is certainly more Universe: with more galaxies, more stars, and more planets, perhaps even an infinite number of them all told. But there are also a very large, perhaps even infinite, number of possible quantum outcomes that can occur within the Universe. Could there be enough galaxies, stars, and “copies” of what we know of to contain all of these quantum possibilities?",
+        "One of the most surprising mathematical facts that people learn surrounds the concept of infinity. Infinity is the notion that no matter how high you count, or how large you imagine a number to be, it’s always infinitely far away from the concept of infinity. And despite that, not all infinities are equal to each other. Some types of infinity truly are larger than others: like they’re somehow a greater degree of “infinite” than other infinities. It was this line of thought that led Daniel Krstyen to write in and ask:",
+        "“I learned that some infinities are bigger than others. What does this imply for how many “copies” of me there can be in a parallel universe…"
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/starts-with-a-bang/how-many-copies-in-the-multiverse",
+      "image": "https://bigthink.com/wp-content/uploads/2023/03/secondo-teoria-universo-trovarsi-buco-nero-v4-635292-1280x720-1.webp?quality=85&w=640",
+      "added": "2026-12-25",
+      "nodes": [
+        "ideas",
+        "space"
+      ]
+    },
+    {
+      "id": "mag-vox-the-jewish-roots-of-your-favorite-christmas-musi",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Jewish roots of your favorite Christmas music",
+      "dek": "From “White Christmas” to “Silver Bells,” Jewish composers have helped define the sounds of Christmas.",
+      "body": [
+        "From “White Christmas” to “Silver Bells,” Jewish composers have helped define the sounds of Christmas.",
+        "If you’ve been longing for a white Christmas, listening for silver bells, or even roasting chestnuts on an open fire this holiday season, you might be surprised to learn that all of those Christmas songs have one big thing in common: their Jewish composers.",
+        "In fact, much of the Christmas music that floats through American stores, radio stations, and holiday gatherings this time of year originated with Jewish songwriters and composers — including other staples of the Christmas canon like “It’s the Most Wonderful Time of the Year,” “Let It Snow! Let It Snow! Let It Snow!,” “The Christmas Song,” “Baby It’s Cold Outside,” “Santa Baby,” “Rudolph the Red-Nosed Reindeer,” “Do You Hear What I Hear?,” “A Holly Jolly Christmas,” and “Rockin’ Around the Christmas Tree.”",
+        "The music of the season, while closely tied to the world’s most widely celebrated Christian holiday, is often anything but religious. Instead, themes of snow, home, family, gifts, and tradition dominate. And that’s no accident.",
+        "The backstory of how Jewish artists got so involved in Christmas music is a story of immigration, assimilation, and a search for belonging in America — one that would go on to define the soundtrack to a holiday many of these songwriters did not even celebrate.",
+        "“There’s not really recognizably Jewish music in either the music or the lyrics of most of the songs we’re talking about,” Rob Kapilow, a Jewish composer, conductor, author, and commentator, says. “Assimilating the musical styles of the day was as much a part of their assimilation as actually changing their names.”",
+        "To understand how Jewish immigrants and their children remade the face of Christmas music, Today, Explained guest host Jonquilyn Hill sat down with Kapilow. In a wide-ranging interview about how the immigrant experience and a search for belonging translated into Christmas classics, Kapilow lays out where you can still find traces of the Jewish influence in Christmas music today.",
+        "Below is an excerpt of their conversation, edited for length and clarity. The full podcast gets into even more detail, so listen to Today, Explained wherever you get podcasts, including Apple Podcasts , Pandora , and Spotify .",
+        "Amazingly, the story starts in Russia. And it starts back in the 19th century when Alexander II, who was this great Russian reformer, freed the serfs — great guy. He was assassinated in 1881.",
+        "When his son Alexander III took over the throne, he did absolutely everything he could to undo everything his father had done, and he began to stigmatize the Jews in an incredible way."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/podcasts/515553/christmas-music-jewish-composers-history",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-1296904202.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.44,
+        "y": 0.195
+      },
+      "nodes": [
+        "ideas",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-atlantic-seriously-buy-a-road-atlas",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Seriously, Buy a Road Atlas",
+      "dek": "This article was featured in the One Story to Read Today newsletter.",
+      "body": [
+        "This article was featured in the One Story to Read Today newsletter. Sign up for it here.",
+        "The best route from Idaho Falls to Boise is to take I-84, but Highway 20 should get you there in a pinch. Drive due east from downtown Peoria, Illinois, and in 15 miles (or is it 20?), you’ll hit Eureka. I’m confident in these directions—mostly. For the past several days, I’ve been brushing up on my navigation skills by paging through Rand McNally’s 2027 Large Scale Road Atlas . Goodbye, Google Maps. Hello, three pounds and 300 pages of spiral-bound cartographic glory.",
+        "Your phone will feed you step-by-step directions to anywhere and reroute to avoid a slowdown. An atlas, of course, can do none of that—no screen, no GPS, no little blue marker showing your current location. Just page after page of place names, colors, symbols, dots, and lines. So. Many. Lines. Everyone used to have a road atlas. The map giant Rand McNally still releases an updated one every year, just as it has done since the 1920s. (In my version, I spotted “ The Gulf of America .”) But atlases have disappeared to such a degree that some people don’t even know what they are.",
+        "Now the atlas is suddenly having a moment—not in spite of its deficiencies but because of them. Paper maps are beginning to look pretty appealing at a time when the digital infrastructure of modern life is shakier than ever before. Hackers are using…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/technology/2026/12/road-atlas-return/689960",
+      "image": "https://cdn.theatlantic.com/thumbor/pp3YdC_pyeb0cBli7SRzI1OB5DA=/media/img/mt/2026/12/2026_12_22_A_Literal_Roadmap_for_the_AI_Apocalypse_2/original.png",
+      "added": "2026-12-25",
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-bigthink-quantum-computers-useless-until-quantum-advantag",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Quantum computers: useless until quantum advantage arrives",
+      "dek": "In our everyday experience, the world is 100% measurable, deterministic, and independent of the observer.",
+      "body": [
+        "In our everyday experience, the world is 100% measurable, deterministic, and independent of the observer. The glass is either on the table in an unbroken state, or it’s on the floor in a shattered state, regardless of when or even whether you measure or observe it. The three marbles in your bag are definitively colored red, green, and blue, and no matter how you shake that bag or for how long, the red marble remains red, the green marble remains green, and the blue marble remains blue. And if you look at that quarter that somehow fell onto your nightstand long ago, it will always behave as though either “heads” or “tails” is facing up, never as though it’s part-heads and part-tails, simultaneously, at once.",
+        "But in the quantum Universe, this isn’t necessarily the case. A radioactive atom that remains unobserved will exist in a superposition of “decayed” and “undecayed” states until that critical measurement is made. The three valence quarks making up your proton may all have a definitive color anytime you measure them, but exactly what color you observe is guaranteed to not be constant over time. And if you shoot many electrons, one-at-a-time, through a double slit and don’t measure which slit it goes through, the pattern you see will indicate that each electron went through both slits simultaneously.",
+        "This difference, between classical and quantum systems, has resulted in both…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/starts-with-a-bang/quantum-supremacy-explained",
+      "image": "https://bigthink.com/wp-content/uploads/2023/08/BitVSQubit-828.png?quality=80&w=640",
+      "added": "2026-12-25",
+      "photos": [
+        "https://bigthink.com/wp-content/uploads/2023/08/BitVSQubit-828.png?quality=80&w=640",
+        "https://bigthink.com/wp-content/uploads/2023/08/4-1-Flash_Drive.jpg",
+        "https://bigthink.com/wp-content/uploads/2023/08/Lucas-Ion-trap-1_0_itokvqPKU6MD.jpg",
+        "https://bigthink.com/wp-content/uploads/2019/10/origin-47.jpg",
+        "https://bigthink.com/wp-content/uploads/2021/10/0_DUQgRn9L7_hw6S9V.jpg",
+        "https://bigthink.com/wp-content/uploads/2022/01/AdobeStock_430310929.jpeg",
+        "https://bigthink.com/wp-content/uploads/2022/12/Google_Sycamore_Chip_002.png",
+        "https://bigthink.com/wp-content/uploads/2022/12/Google_Quantum_Nature_cover_art_small.png",
+        "https://bigthink.com/wp-content/uploads/2024/12/KW_Fig2.width-1000.format-webp.webp",
+        "https://bigthink.com/wp-content/uploads/2023/08/AdobeStock_601607813.jpeg"
+      ],
+      "nodes": [
+        "ideas",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-pagesix-ma5oy4yd_cg",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Anthony Hopkins, 88, is ‘feeling saucy’ on Christmas Eve",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Anthony Hopkins, 88, is ‘feeling saucy’ on Christmas Eve",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/ma5oy4YD_Cg",
+      "image": "https://i.ytimg.com/vi/ma5oy4YD_Cg/oar2.jpg",
+      "video": {
+        "id": "ma5oy4YD_Cg",
+        "kind": "short",
+        "title": "Anthony Hopkins, 88, is ‘feeling saucy’ on Christmas Eve #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/ma5oy4YD_Cg/oar2.jpg"
+      },
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.579,
+        "y": 0.198
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-ft-ajoqq3-vlla",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Where should investors put their money? – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Where should investors put their money?⁠ ⁠ The FT’s Gideon Rachman speaks to Ray Dalio, founder of Bridgewater Associates, one of the world’s largest hedge funds.⁠",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/ajoqQ3-vllA",
+      "image": "https://i.ytimg.com/vi/ajoqQ3-vllA/oar2.jpg",
+      "video": {
+        "id": "ajoqQ3-vllA",
+        "kind": "short",
+        "title": "Where should investors put their money? | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/ajoqQ3-vllA/oar2.jpg"
+      },
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.525,
+        "y": 0.409
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-vz2akmvjjfm",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "The Dress From That Put in a Dancing Mood",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "is full of larger-than-life fashion. Of the many looks has worn, though, her favorite might be the one with “surgical” blue gloves. Watch her dish on all her favorites from the hit TV show in the latest episode of .",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/VZ2akMVJJFM",
+      "image": "https://i.ytimg.com/vi/VZ2akMVJJFM/oar2.jpg",
+      "video": {
+        "id": "VZ2akMVJJFM",
+        "kind": "short",
+        "title": "The Dress From #TheGildedAge That Put #LouisaJacobson in a Dancing Mood",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/VZ2akMVJJFM/oar2.jpg"
+      },
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.463,
+        "y": 0.314
+      },
+      "nodes": [
+        "style",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-bigthink-qw6a3ovty44",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "We asked Big Think experts an un-answerable question… – Michelle Thaller, Alex O'Connor, Mark Manson",
+      "dek": "From Big Think's channel.",
+      "body": [
+        "From Big Think's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "ideas",
+        "video",
+        "explainer"
+      ],
+      "source": "Big Think",
+      "url": "https://www.youtube.com/watch?v=QW6a3Ovty44",
+      "image": "https://i.ytimg.com/vi/QW6a3Ovty44/maxresdefault.jpg",
+      "video": {
+        "id": "QW6a3Ovty44",
+        "kind": "video",
+        "title": "We asked Big Think experts an un-answerable question… | Michelle Thaller, Alex O'Connor, Mark Manson",
+        "by": "Big Think",
+        "thumb": "https://i.ytimg.com/vi/QW6a3Ovty44/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.517,
+        "y": 0.261
+      },
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-elle-why-the-miami-aesthetic-is-trending-in-fashion",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Why the Miami Aesthetic Is Trending in Fashion",
+      "dek": "Sickeningly bright neons , pool-ready bra tops, and aloha shirts: winter may have only just arrived, but on the runways, and across fashion culture, we’re firmly on Miami time.",
+      "body": [
+        "Sickeningly bright neons , pool-ready bra tops, and aloha shirts: winter may have only just arrived, but on the runways, and across fashion culture, we’re firmly on Miami time. With ’80s opulence surging and Grand Theft Auto 6 set in Vice City, a fictionalized Miami, the moment feels primed for over-the-top dopamine dressing and escapist heat. Designers have been flirting with video game character dressing for several seasons, but the Miami filter makes the fantasy feel more wearable, with a decadent streak borrowed from Miami Vice (1984–1989). Hot-weather staples return every spring/summer season, but for 2027 they have merged into something more sublime: the glossy, tropical uniform of Florida’s buzziest city. At Miu Miu’s spring/summer 2027 show, models sped down a royal purple runway in scuba-style tops, crystal bras, and mini board shorts. Loewe made the reference literal with a sheer spaghetti-strap striped dress whose neckline was rolled like a towel, while Loro Piana leaned into a campier Miami mood with Hawaiian shirts and bucket hats.",
+        "Dressing like a new wave Miami beach-goer could be the secret to feeling joyful on a frigid winter day. The mood speaks to both glamour and escapism, and it’s pretty much the exact opposite of quiet luxury.",
+        "In the most literal way, Miu Miu already paid homage to the new Grand Theft Auto 6 by commissioning a short film from director Celia Rowlson-Hall in which dancers seek out human connection (wearing full Miu Miu, of course) in glitchy, robotically chaotic stiff video game movements. “I had been seeing people make GTA -style videos online, and they really made me laugh,” the director told ELLE. “But the more I thought about them, the more fascinated I became by the idea that we’re now using our human bodies to replicate virtual bodies.”",
+        "Nothing represents the distinctly Miami aesthetic better than neon, however, and it’s truly everywhere for 2027. Marc Jacobs, Balenciaga , Vaquera, 7 For All Mankind, and Melitta Baumeister all worked the hottest shades of obscene pink and jaw-dropping tones of highlighter yellow and green into their collections. Vaquera in particular gave us hugely oversize, editorial shapes that recalled the giants that defined the glory of ’80s fashion: Claude Montana and Thierry Mugler included. With the little matching neon headbands styled with sculptural spiked hair, it felt like both a gaze at the future and a look back at the past.",
+        "That’s the beauty of neon and the Miami look in general; there’s a certain kind of comfort and nostalgia to it because of its familiarity, whether it’s personal or drawn from archetypes and tropes."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "style",
+        "magazine",
+        "games"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74781930/miami-fashion-aesthetic-trend-explained-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/49960f83-c144-4156-84e0-1ea649e77912.jpeg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/49960f83-c144-4156-84e0-1ea649e77912.jpeg",
+        "https://hips.hearstapps.com/hmg-prod/images/607d0480-d8c8-447a-8cb1-151a1df44762.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6275a796-db7b-4ac3-b9c2-24061ad8cc7f.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/27c8a971-c62a-4b6f-a5a4-8026d3e0b635.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9946968e-ccba-45ee-8d0a-0b2f18039c3c.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/images/elle-whereisthelie-whitelotus-ak-v1-5-67cef7e2ce6b9.png?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.529,
+        "y": 0.106
+      },
+      "nodes": [
+        "style",
+        "people",
+        "fantasy",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-ft-eyhya6mkhnw",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Are young people’s financial desperation being exploited? – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Poor financial literacy and predatory products are threatening young investors who are locked out of traditional routes to economic security. The FT’s John Burn-Murdoch examines the data behind their vulnerability to bad investments and market downturns. This video is part of the @ft_flic seasonal appeal.",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/eyHyA6mkHnw",
+      "image": "https://i.ytimg.com/vi/eyHyA6mkHnw/oar2.jpg",
+      "video": {
+        "id": "eyHyA6mkHnw",
+        "kind": "short",
+        "title": "Are young people’s financial desperation being exploited? | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/eyHyA6mkHnw/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.452,
+        "y": 0.277
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-pagesix-ed90t3e8-6u",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Ciara is doing anything but wrapping those Christmas presents!",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "😂🎁 The singer shared a sweet video of her dancing with her daughter ahead of the festive holiday. 🎄 📹: X/Ciara",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/ed90T3E8-6U",
+      "image": "https://i.ytimg.com/vi/ed90T3E8-6U/oar2.jpg",
+      "video": {
+        "id": "ed90T3E8-6U",
+        "kind": "short",
+        "title": "Ciara is doing anything but wrapping those Christmas presents! #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/ed90T3E8-6U/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.532,
+        "y": 0.476
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-lrdl2qzpyfg",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "There's Nothing Quite Like Being Mom's Arm Candy at the Oscars",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "is no stranger to the red carpet. Since she was little, her mother has been taking her as “arm candy” to some of Hollywood’s biggest events. At the link below, the actor joins our hosts on the latest episode of .",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/lRDL2qZPyfg",
+      "image": "https://i.ytimg.com/vi/lRDL2qZPyfg/oar2.jpg",
+      "video": {
+        "id": "lRDL2qZPyfg",
+        "kind": "short",
+        "title": "There's Nothing Quite Like Being Mom's Arm Candy at the Oscars",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/lRDL2qZPyfg/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.456,
+        "y": 0.35
+      },
+      "nodes": [
+        "style",
+        "hollywood",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-cosmo-kq9b__qxxnm",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Ashley Park Thought She Bombed Her 'Emily in Paris' Audition",
+      "dek": "Short from Cosmopolitan's channel.",
+      "body": [
+        "Ashley Park didn't walk out of her Mindy audition thinking she'd nailed it. 😬 They wanted an accent, and she came in with a British one that wasn't what they had in mind. Plus, the subject line alone was a lot of pressure: Paris, Lily Collins, Darren Star. She booked it anyway.",
+        "Watch the full Cosmo Goes Deep with Lily Collins and Ashley Park on our channel! 🇫🇷",
+        "From Cosmopolitan's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://www.youtube.com/shorts/kq9b__QxxNM",
+      "image": "https://i.ytimg.com/vi/kq9b__QxxNM/oar2.jpg",
+      "video": {
+        "id": "kq9b__QxxNM",
+        "kind": "short",
+        "title": "Ashley Park Thought She Bombed Her 'Emily in Paris' Audition 😬",
+        "by": "Cosmopolitan",
+        "thumb": "https://i.ytimg.com/vi/kq9b__QxxNM/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.475,
+        "y": 0.196
+      },
+      "nodes": [
+        "style",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-verge-vaqyzz5e70c",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Did the iPhone Duo define 2026?",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "Did the iPhone Duo define 2026? The Verge’s Allison Johnson thinks so. We asked our reporters to pick the tech that defined the year and defend their picks in a roundtable. Watch the full video on YouTube.",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/VAqYZz5e70c",
+      "image": "https://i.ytimg.com/vi/VAqYZz5e70c/oar2.jpg",
+      "video": {
+        "id": "VAqYZz5e70c",
+        "kind": "short",
+        "title": "Did the iPhone Duo define 2026?",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/VAqYZz5e70c/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.481,
+        "y": 0.208
+      },
+      "nodes": [
+        "tech",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-vanityfair-rvd9gqpqybo",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Denis Villeneuve breaks down the powerful, prophetic final images of Paul Atreides' journey.",
+      "dek": "Short from Vanity Fair's channel.",
+      "body": [
+        "Denis Villeneuve breaks down the powerful, prophetic final images of Paul Atreides' journey.",
+        "ABOUT VANITY FAIR: Arts and entertainment, business and media, politics, and world affairs—Vanity Fair’s features and exclusive videos capture the people, places, and ideas that define modern culture.",
+        "From Vanity Fair's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Vanity Fair",
+      "url": "https://www.youtube.com/shorts/rvd9gQpqYBo",
+      "image": "https://i.ytimg.com/vi/rvd9gQpqYBo/oar2.jpg",
+      "video": {
+        "id": "rvd9gQpqYBo",
+        "kind": "short",
+        "title": "Denis Villeneuve breaks down the powerful, prophetic final images of Paul Atreides' journey.",
+        "by": "Vanity Fair",
+        "thumb": "https://i.ytimg.com/vi/rvd9gQpqYBo/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.538,
+        "y": 0.167
+      },
+      "nodes": [
+        "culture",
+        "politics",
+        "short"
+      ]
     },
     {
       "id": "mag-ft-j7wnu8baege",
@@ -6388,6 +7696,347 @@
       ]
     },
     {
+      "id": "ps-maxim-maxim-models-competition-spotlight-rachel-kim-ka",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Maxim Models Competition Spotlight: Rachel Kim, Kayla Bebita, Lauren Green, Carys Hodson & Casey",
+      "dek": "A barrel racer who works as an equine bodyworker and a 23-year-old entrepreneur who founded her own nonprofit are among the five Maxim…",
+      "body": [
+        "A barrel racer who works as an equine bodyworker and a 23-year-old entrepreneur who founded her own nonprofit are among the five Maxim Models community members in this week’s Friday Feature. The common thread: They all know how to command a camera.",
+        "At 23, New York-based model, influencer, and entrepreneur Rachel Kim combines her creative ambitions with a passion for philanthropy. Having studied marketing and psychology at the University of Miami, Kim is the founder of Hope for Pulo Children, a nonprofit close to her heart. Beyond her professional pursuits, she enjoys music, dancing, fitness, painting, and exploring museums.",
+        "A free spirit with a passion for self-expression, Casey embraces femininity, individuality, and personal growth. Her interests span holistic wellness, spirituality, fitness, travel, and entrepreneurship."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Men's",
+        "photoshoot"
+      ],
+      "source": "Maxim",
+      "url": "https://maxim.com/news/maxim-models-competition-spotlight-rachel-kim-kayla-bebita-lauren-green-carys-hodson-casey",
+      "image": "https://www.maxim.com/wp-content/uploads/2026/12/Friday-Features-95-Promo.jpg",
+      "added": "2026-12-25",
+      "photos": [
+        "https://www.maxim.com/wp-content/uploads/2026/12/Friday-Features-95-Promo.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Rachel.webp",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Casey.webp",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Lauren.webp",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Carys.webp",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Kayla.webp"
+      ],
+      "focus": {
+        "x": 0.49,
+        "y": 0.136
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-gqmx-mustang-dark-horse-sc-asi-se-maneja-el-muscle-ca",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Mustang Dark Horse SC: así se maneja el muscle car de casi 800 hp",
+      "dek": "Antes de soltarle casi 800 caballos de fuerza a alguien, un instructor de manejo pide algo extraño: respirar profundo.",
+      "body": [
+        "Antes de soltarle casi 800 caballos de fuerza a alguien, un instructor de manejo pide algo extraño: respirar profundo. Así empieza el primer encuentro con el Mustang Dark Horse SC en México Drive Resort, un complejo con pista entre la Ciudad de México y Toluca donde Ford abrió la puerta a sus autos más rápidos.",
+        "Con esa cifra, este Mustang entra a un club muy pequeño . En México, los autos que rondan los 800 hp suelen llevar apellido europeo, ayuda eléctrica y un precio mucho más alto. Aquí todo sale de un V8 de gasolina, con precio desde 2.3 millones de pesos.",
+        "Por eso la pregunta no es si corre, porque corre muchísimo. Vale más preguntarse qué ofrece frente a un Porsche, un BMW o un Mercedes de potencia similar, y qué significa el sello que lo firma: Ford Racing ."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "Style",
+        "photoshoot"
+      ],
+      "source": "GQ México",
+      "url": "https://gq.com.mx/articulo/mustang-dark-horse-sc-precio-caracteristicas-ford-racing-mexico",
+      "image": "https://media.gq.com.mx/photos/6b2c0039441827279ac16c5f/master/w_1600,c_limit/Ford%20Mustang%20Dark%20Horse%20SC%20000.jpg",
+      "added": "2026-12-25",
+      "photos": [
+        "https://media.gq.com.mx/photos/6b2c0039441827279ac16c5f/master/w_1600,c_limit/Ford%20Mustang%20Dark%20Horse%20SC%20000.jpg",
+        "https://media.gq.com.mx/photos/6b2c0038dfb49a29a30c916a/master/w_1600,c_limit/Ford%20Mustang%20Dark%20Horse%20SC%20006.jpg",
+        "https://media.gq.com.mx/photos/6b2c003886ad877805ba2377/master/w_1600,c_limit/Ford%20Mustang%20Dark%20Horse%20SC%20004.jpg",
+        "https://media.gq.com.mx/photos/6b2c003886ad877805ba2376/master/w_1600,c_limit/Ford%20Mustang%20Dark%20Horse%20SC%20007.jpg",
+        "https://media.gq.com.mx/photos/6b2c0039aa6db792fc0cf694/master/w_1600,c_limit/Ford%20Mustang%20Dark%20Horse%20SC%20005.jpg",
+        "https://media.gq.com.mx/photos/6b2c01e9aa6db792fc0cf6a1/master/w_1600,c_limit/Ford%20Racing%202027.jpg"
+      ],
+      "nodes": [
+        "photoshoot",
+        "people",
+        "dark",
+        "mexico"
+      ]
+    },
+    {
+      "id": "ps-elle-is-emily-in-paris-ending-after-season-6-what-we",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Is Emily in Paris Ending After Season 6? What We Know So Far",
+      "dek": "After six seasons of drama, romance, and postcard-worthy destinations, Emily in Paris has officially concluded with season 6.",
+      "body": [
+        "After six seasons of drama, romance, and postcard-worthy destinations, Emily in Paris has officially concluded with season 6. The beginning of the Netflix show saw its titular character, Emily Cooper—played by Lily Collins—starting out as a fish out of water following a move from America to support her marketing firm’s French satellite office, but by the end of the show, she’s self-assured, making her own decisions and following her heart, no matter the consequence.",
+        "The show’s creator, Darren Star, has gone on the record and confirmed that the show will not be extended beyond its six seasons, but Collins and Ashley Park (Emily’s best friend, Mindy Chen) are open for its return. The rest of the show’s supporting characters—Gabriel, Sylvie, Julien, and Luc—all get a bright send-off, but the finale episode left a small window for a potential spinoff, should Star choose to go down that route.",
+        "Here’s what we know about the possibility of another Emily in Paris season."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/movies-tv/a74790251/emily-in-paris-season-7-news",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/d1bc681b-ec07-46ea-a534-914984b100c1.jpg?resize=1600:*",
+      "added": "2026-12-25",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/d1bc681b-ec07-46ea-a534-914984b100c1.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/fcb2790b-3661-4b35-9aa3-2987c0b0b849.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/63071220-ded8-48ec-9107-b6e5254938d0.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/5b4c05f1-9c0c-4f97-9681-ae5c85681a99/thumb_1920x1080.0000001.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/701cf7a2-dd9e-46a0-8d78-ec4b030444ff.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/a8419eda-c9c3-495f-9dc0-5a7508f42b91.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9fecec9d-3a34-42a6-9164-08afaa6b6932.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/e5ced09e-866f-47ab-83a2-9bbd3fad249f.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/8c353b8a-7234-48bc-824b-d12323be8912.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3128f0dd-247d-45ce-9683-184d95cf1136.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f602b3b6-59aa-420f-ba16-8d72b9dcb3b1.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/662abe5e-d3d0-4947-9c2e-130140ee489c.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/be369ec2-9378-40b0-9601-586600240987.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9457ffca-5c61-4769-83b4-16987ff28f0c.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/fc8c3a82-9190-4936-a5c8-49db4f3d722c.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/turtleneck-elizabeth-holmes-gettyimages-493352654-1646254161.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/39dff18a-075d-4537-a873-75d8a8f55d80/thumb_1920x1080.0000001.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.478,
+        "y": 0.155
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "season",
+        "netflix",
+        "romance"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-new-year-s-eve-is-days-away-this-is-what-cool-gi",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "New Year's Eve Is Days Away—This Is What Cool Girls Will Be Wearing",
+      "dek": "I don't know about you, but my New Year's Eve plans are rarely set in stone this far in advance.",
+      "body": [
+        "I don't know about you, but my New Year's Eve plans are rarely set in stone this far in advance. One minute, it looks like it'll be a chill night at a friend's apartment, and the next, I'm getting ready for a black-tie event with absolutely nothing to wear. In keeping with my goal of not procrastinating in 2026, I'm getting ahead of it this year (look at me go)!",
+        "We still have several days until December 31, which gives us plenty of time to plan and buy. Below, I've rounded up shoppable outfit ideas for all kinds of plans, from formal celebrations to more casual parties. Plans or not, you're still going to need an outfit, so why not ring in 2027 in the cutest, sparkliest outfit you've worn all year?",
+        "For Fwrd Palmira Loophole Mini Tank Dress"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/winter-fashion/what-to-wear-new-years-eve-2026",
+      "image": "https://cdn.mos.cms.futurecdn.net/QoncBkFXrAHPn2YpWYZupi-1600-80.jpg",
+      "added": "2026-12-25",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/QoncBkFXrAHPn2YpWYZupi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/xDfiVrGmEyA3QNFc3vjp4a-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QjXo9J4eWJ8JQF4ihfp6qY-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/2ca7mufJfgLiSjhSTwKyKP-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3o7sXSe2g5W47u5LtU2BzZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TiUnhEoGgpwRUhgC2bPZE9-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/PGbaBerRdX7NGBqr6c9fTQ-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/QLfFjUKpFPYn6kZq58iGXe-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/oRRPAgCVteZ8ewijQMiTiB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/YNHEKFWD3D3sBgWZXoBzVf-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/8rrnwmcFUGxdBwrUGriRDh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TqXR5bsUb9qJsSaN3K6k4B-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/X2dxwFbsLbHwqMB6KrQdPJ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ieKMrMwKppGQDR3MfBNhpa-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/WxbKiiwVQvcBZMiq8XQsSh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/jpeqAdCKqg7GQG8zLRnekj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/v6XRscv32ncjMWji7eAzAj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Mqeq3aYe3fZ58EoaeGD4pm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Fsi2LGpdPusMnFRzkbjKif-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/i9zjk5rmXejxDyjw3TvGjh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/D76ajRbBg8cSZbgEkDcNfk-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/CKkxYiN6DDJFrECqo9Jw58-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/kWmHoH2MU88DDSR9mkTrKT-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.705,
+        "y": 0.153
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-gqmx-caribe-mexicano-3-destinos-para-descansar-comer",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Caribe Mexicano: 3 destinos para descansar, comer y explorar la naturaleza",
+      "dek": "Sin duda, uno de los grandes placeres de viajar es disponer del tiempo suficiente para disfrutar sin prisas, conocer nuevos platillos y vivir al máximo la naturaleza.",
+      "body": [
+        "Sin duda, uno de los grandes placeres de viajar es disponer del tiempo suficiente para disfrutar sin prisas, conocer nuevos platillos y vivir al máximo la naturaleza. El Caribe Mexicano es el sitio que combina esos planes sin tener que moverte por horas de un lado a otro. Costa Mujeres, Cancún y Riviera Maya permiten descubrir distintas facetas de la región, desde su manera de entender la hospitalidad de lujo hasta la relación que existe entre su gastronomía, su cultura y la aventura en su entorno natural.",
+        "La ubicación de Costa Mujeres , al norte de Cancún y frente a Isla Mujeres, es ideal para un viaje con mayor privacidad. Sus extensas playas de arena blanca, rodeadas de manglares y selva, invitan a pasar todo el día frente al mar con un libro o un cóctel en la mano. También es un buen destino para practicar kitesurf , explorar el entorno natural o simplemente dedicar unas horas al cuidado personal, una experiencia en la que se ha especializado buena parte de su hotelería.",
+        "En SHA MEXICO , por ejemplo, el bienestar es el motivo principal del viaje. Su enfoque de salud integrativa permite trabajar en objetivos específicos, como mejorar la calidad del sueño o la condición física, mediante programas personalizados de nutrición, ejercicio y medicina preventiva. Lo interesante de la experiencia en este lugar, está en la posibilidad de adquirir hábitos saludables que puedas mantener incluso después de regresar a casa."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "Style",
+        "photoshoot"
+      ],
+      "source": "GQ México",
+      "url": "https://gq.com.mx/articulo/a-donde-ir-en-el-caribe-mexicano-para-descansar-comer-y-explorar-la-naturaleza",
+      "image": "https://media.gq.com.mx/photos/6b2566f003f3ac431b03e082/master/w_1600,c_limit/Copia%20de%20RIVIERAMAYA_SELECCION%20TALENTO-13.jpg",
+      "added": "2026-12-25",
+      "photos": [
+        "https://media.gq.com.mx/photos/6b2566f003f3ac431b03e082/master/w_1600,c_limit/Copia%20de%20RIVIERAMAYA_SELECCION%20TALENTO-13.jpg",
+        "https://media.gq.com.mx/photos/6a0786fe99d8962032c1b2ff/master/w_1600,c_limit/Andrea-Villegas.jpg",
+        "https://media.gq.com.mx/photos/6b25684b03f3ac431b03e0c4/master/w_1600,c_limit/Copia-de-CANCUN_SELECCION_DESTINO_11.jpg",
+        "https://media.gq.com.mx/photos/6b25685d03f3ac431b03e0ca/master/w_1600,c_limit/Copia-de-Copia-de-St-Regis-Kanai---Playa-del-Carmen-17.jpg",
+        "https://media.gq.com.mx/photos/6b256867ec21bf0136e29e63/master/w_1600,c_limit/Copia-de-CANCU%CC%81N3.jpg"
+      ],
+      "focus": {
+        "x": 0.581,
+        "y": 0.512
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-the-christmas-tradition-that-makes-chrissy-teige",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "The Christmas Tradition That Makes Chrissy Teigen Cry \"Tears of Joy\"",
+      "dek": "The Teigen-Legend household is in full holiday mode, with plenty of Christmas traditions at the ready.",
+      "body": [
+        "The Teigen-Legend household is in full holiday mode, with plenty of Christmas traditions at the ready. Chrissy Teigen teamed up with her 10-year-old daughter, Luna, for an Instagram Q&A about different family members' reactions to various holiday traditions. And the cookbook author has her family's personalities down pat.",
+        "Eight-year-old Miles, for instance, is the first one to wake up on Christmas morning, ready to gather 'round the tree and open presents. Teigen herself, meanwhile, is the family member who just can't help but spoil what everyone's gifts are before they're unwrapped.",
+        "One surprising tidbit from the Reel, though, comes when Teigen and Luna are asked who's the most likely to cry when the holiday festivities come to an end. Apparently, that will be none other than the model herself. \"Tears of joy,\" Teigen explains. \"I'll be sobbing.\""
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/chrissy-teigen-christmas-tradition",
+      "image": "https://cdn.mos.cms.futurecdn.net/hWAemweuFVyfwvAcwqQCHj-1600-80.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/hWAemweuFVyfwvAcwqQCHj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/4vGi24uVUQqa9ogBuQcJGZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/aXvsZh8kCDoCkX3bTYCWqh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/MADgDZKwePRK9puBmngXZ3-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/npRyu2D2KVAgY6cZBfoYXH-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.482,
+        "y": 0.304
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-james-middleton-shares-sweet-christmas-family-ph",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "James Middleton Shares Sweet Christmas Family Photos",
+      "dek": "2026 has been a good year for Kate Middleton's brother .",
+      "body": [
+        "2026 has been a good year for Kate Middleton's brother .",
+        "In a Christmas Eve Instagram post, James Middleton shared a carousel of holiday photos that featured his son, Inigo; his wife, Alizée Thevenet; and their two golden retrievers, Mabel and Isla. The photos were taken at the Dogs Trust carol service, a charity fundraiser where dogs can join their human family members for a special church carol service.",
+        "A post shared by James Middleton (@jmidy)"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/james-middleton-christmas-photos",
+      "image": "https://cdn.mos.cms.futurecdn.net/v48p2THuG86VymHx9MT4UR-1600-80.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/v48p2THuG86VymHx9MT4UR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/xzaeTyU2tV9L9ArHGsHnCC-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/mDeSntLcsPNHHSTXN8TNYR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/b32KeZrJDMxm7SLD3rX4Vj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/MNGeZiZY3Jb8YUGZTgDuTb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/zT3sM4kCPaeub7SWhX2Ek3-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3YnbEvFfYGzAWc7hzSFssR-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.759,
+        "y": 0.12
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-elle-how-banshee-of-savile-row-is-breaking-the-rules",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "How Banshee of Savile Row Is Breaking the Rules of Tailoring",
+      "dek": "Ruby Slevin’s idea of tailoring doesn’t fit neatly within the lines.",
+      "body": [
+        "Ruby Slevin’s idea of tailoring doesn’t fit neatly within the lines. It’s theatrical, dark, feminine, and even a little bit romantic. When she founded Banshee of Savile Row , one of the first fully bespoke tailoring houses for women on Savile Row, in 2019, she knew she wanted to do things differently. The Dublin-born fashion designer studied economics and sociology at University College Dublin and worked in finance before turning to fashion. She went back to school at Dublin’s Grafton Academy and so began her apprenticeships on Savile Row. Fast forward to today, and she’s hosting fully booked pop-ups around the world while devoted clients like Florence Welch and the English novelist Elizabeth Day wear her ruffled sets, blue velvet suits , and floor-length tailored coats. Her most recent showing at London Fashion Week centered around Victorian romance with a haunting live violinist.",
+        "“I'm a woman, I love these clothes, and I feel there should be something for women where we can have the same as what men are having, where you get to choose your fabric, your buttons, the width, your lapel, all of that,” she tells ELLE by Zoom from her London atelier. “I couldn't believe it took that long, because there's been tailors on Savile Row for hundreds of years, but they were all for men.”",
+        "As such, Slevin designs with a distinctly female point of view. That means taking fabric that might normally be used only for a jacket and turning it into a full-length statement coat, or lining the insides of coats in decorative silks purely for the feel and aesthetics of it. “It's just using the rules of Savile Row and then knowing how to break them,” she says. She feels that suits cut and measured by women for women lend themselves to entirely different effects. “If the suit fits you well, you're going to feel that you're almost wearing pajamas. It's so comfortable.”"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74784545/banshee-of-savile-row-womens-bespoke-tailoring-house-london-profile-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/17fa68cb-a537-431c-a713-de17b5cd923d.jpeg?resize=1600:*",
+      "added": "2026-12-24",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/17fa68cb-a537-431c-a713-de17b5cd923d.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3066c927-7509-44ce-af47-250cbdbe02d1.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/707a132e-4936-4dd6-b3c1-e2e859a8b51c.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9385656a-5599-411b-9c90-7ff2b1c9014f.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/efbaec9d-fce2-46ce-b1af-81fafef4ddde.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/759c9fec-5ca2-443e-b308-91fc12269dec.jpeg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.554,
+        "y": 0.161
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "dark"
+      ]
+    },
+    {
       "id": "ps-marieclaire-from-mykonos-to-monaco-how-emily-in-paris-costum",
       "franchise": "shoots",
       "kind": "shoot",
@@ -7428,14 +9077,13 @@
     {
       "franchise": "zzz",
       "label": "Version 3.5",
-      "name": "Cecilia and Hugie (likely)",
-      "state": "expected",
-      "at": "2027-01-22",
+      "state": "dated",
+      "at": "2026-12-30",
       "now": "3.4 is live",
-      "source": "Game8",
-      "url": "https://game8.co/games/Zenless-Zone-Zero/archives/641208",
+      "source": "Steam",
+      "url": "https://store.steampowered.com/news/app/4162040/view/1852363463761515",
       "image": "https://gamespace.com/wp-content/uploads/2026/11/Zenless-Zone-Zero-Announced-Two-New-Characters-Cecilia-Hugie.jpg",
-      "asked": "zzz-3-5-date-estimates",
+      "asked": "zzz-zenless-zone-zero-version-3-5-in-our-tim",
       "also": [
         "https://patchcountdown.org/zenless-zone-zero/",
         "https://updatecountdown.info/zenless-zone-zero",
@@ -7551,9 +9199,11 @@
   ],
   "run": "morning",
   "led": [
-    "rdr-monsterest-launches-in-early-access-on-f"
+    "rdr-monsterest-launches-in-early-access-on-f",
+    "rdr-zeverland-launches-in-early-access-on-fe"
   ],
   "shown": [
-    257577262
+    257577262,
+    257225929
   ]
 }
