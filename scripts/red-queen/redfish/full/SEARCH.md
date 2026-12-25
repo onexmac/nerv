@@ -430,3 +430,23 @@ the slow endings; the ones with queens on and a lead are attacks already winning
 the attack. What the games say a kind of position is worth is not what steering towards it is worth: the table above is
 true and of no use to the search. The same goes for the clock (`RQ_PR`), which the fit also asked for and the games
 refused. Both stay in the code as numbers, off.
+
+**Merging from Crimson's side** (same board, same seeds, the candidate called with 55,500):
+
+| Red Fish | 902 | 903 | 904 | 905 | all 1,600 | won | lost | used a move |
+|---|---|---|---|---|---|---|---|---|
+| switch 31, as above | 55.5 | 55.0 | 56.2 | 55.0 | 55.4 ±0.5 | 209 | 35 | 30,100 |
+| with Crimson's plan switches, 28 and 29 (`2956997693`) | 55.4 | 55.4 | 55.4 | 53.8 | 55.0 ±0.5 | 214 | 55 | 32,400 |
+| with Crimson's book (`crimson-book.txt`) on its side too | 57.2 | 56.4 | 57.6 | 55.8 | **56.8 ±0.5** | 279 | 63 | 33,800 |
+
+The plan switches: the same score for 7% more positions. Nothing gained.
+
+The book: a point and a third more, higher in every block. The book is nine sharp lines of a dozen half-moves; with
+both sides in it the games run 5.6 book moves a side instead of 1.5, 77% are drawn instead of 85%, and the stronger
+side collects: 70 more wins for 28 more losses. Marcos said it of the whole project: the beginning sets up the game,
+the middle game decides it. Two cautions. With both sides in the same nine lines the games are less varied than their
+count says (some pairs play the same game move for move), so the ±0.5 flatters. And the bench counts positions over the
+moves thought about, not the book's: at the same call both sides show about 33,900 a move here (Crimson's player too),
+so a run called with 49,000, to show 30,000, follows.
+
+So far, against Crimson's match player: the plain merge 54.0, switch 31 55.4, switch 31 with the book 56.8.
