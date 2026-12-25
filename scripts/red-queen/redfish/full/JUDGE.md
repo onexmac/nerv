@@ -63,10 +63,12 @@ The champion in every row is `fish256.raw @37` unless said. A is the candidate.
 | **a quarter as wide and without the extra inputs, on equal phone time** | against the champion (given 1.35 times the positions) | 30,000 | **49.6% ±0.7** | 1,200 | exam |
 | the same network leaning four times as much on how games ended (`WEIGH=.4`) | against its twin at .1 | 30,000 | 48.7% ±1.5 | 340 | practice |
 | candidate 2 against candidate 1, on equal phone time | `@13349` against `@1061` (given 1.045 times the positions) | 30,000 | 50.0% ±0.6 (122 won, 122 lost) | 1,200 | exam |
-| | the same (candidate 1 given 1.045 times the positions) | 300,000 | running when this was written (23:35 UTC); see the note under the table | 500 | exam |
+| | the same (candidate 1 given 1.045 times the positions) | 300,000 | 50.8% ±0.7 (33 won, 25 lost), two half-moves deeper | 500 | exam |
 | Red Fish's best lead left: switch 3, `@45` | against `@37` | 30,000 | 50.7% ±0.6 (123 won, 106 lost) | 1,200 | exam |
 
-**The tie-break** (candidate 2 against candidate 1 at 300,000, 500 games): still running when this was written (23:35 UTC, 24 Dec). Its line goes here when it lands.
+**The tie-break** (candidate 2 against candidate 1 at 300,000, 500 games): 50.8% ±0.7 for candidate 2 (33 won, 25 lost, 88% drawn). It leans to candidate 2 at depth, by about one standard error: not enough to
+change the engine that plays. So `PLAYS` stays 1061. Candidate 2 is the first thing to settle next: about 2,000
+games at 300,000 on fresh starts would see a gain of this size clearly (some two and a half hours on this machine).
 
 The blind build (`-DBLIND`, Red Fish's flag) plays `blind64.raw` move for move as the full build does, so the trial
 network and the phone build that would carry it agree.
@@ -134,6 +136,8 @@ they are made.
 
 ## Next, in the order the day suggests
 
+0. **Candidate 2 against candidate 1 at depth, with enough games** (see the tie-break above). If it holds, `PLAYS`
+   becomes 13349: one line.
 1. **Lessons that lean on results, from games at real depth.** The one thing found that the network gets wrong (pawns
    up the board) cannot be cured by looking longer. Play 20,000 to 30,000 games at 20,000 positions a move or more,
    teach from nothing with the result counting for much more, and check the candidate on `pawn-or-piece.txt` and then
