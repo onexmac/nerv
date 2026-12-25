@@ -409,7 +409,7 @@ function open(i){
  // part ought to be red so player knows that's where the pawn needs to go ... the rest won't need them")
  const cc=(lz?p.crown:i-L<CROWN_HINT)?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
  defend(i);
- setName();copied.off();$('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
+ setName();$('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
  render();
  // a board whose pieces gather later is laid out bare until they do: the 3D canvas draws each piece where the page has
  // it, and the board's fade during the flight hides the page's copy but not the canvas's, so a piece at rest for the
@@ -454,22 +454,14 @@ function goTo(k){
 }
 // Held, the row copies the whole run (Marcos, 23 Dec: "Allow me to long press to copy to clipboard the whole puzzle
 // nomenclature"): the puzzle's name, then its moves as a chess book prints them, the dimmed ones past where you are too.
-// The line over the row, the puzzle's own, says so for a moment and flaps back
-const copied=(()=>{
- let timer=0;const el=()=>$('label');
- const say=s=>{const e=el(),was=e._to??e.textContent;if(was===s)return;flap(e,was,s)};
- return {
-  off(){clearTimeout(timer);const e=el();e._flap=(e._flap||0)+1;e._to=undefined;e.removeAttribute('data-flap');e.style.minWidth=''},
-  text(list){return `Red Queen · ${title(index)}\n`+list.map((h,k)=>`${k+1}. ${h.mv}${h.rep?' '+h.rep:''}`).join(' ')},
-  now(ok){const e=el();clearTimeout(timer);if(!e.style.minWidth)e.style.minWidth=e.offsetWidth+'px';   // the wave after it stays where it is
-   say(t(ok?'Moves copied':"Couldn't copy"));timer=setTimeout(()=>{say(title(index));timer=setTimeout(()=>{e.style.minWidth=''},1200)},2400)}
- };
-})();
+// The toast over the footer says so (update.js; Marcos, 25 Dec)
+const movesText=list=>`Red Queen · ${title(index)}\n`+list.map((h,k)=>`${k+1}. ${h.mv}${h.rep?' '+h.rep:''}`).join(' ');
+const copied=ok=>dispatchEvent(new CustomEvent('rq-note',{detail:ok?'Moves copied':"Couldn't copy"}));
 function copyMoves(){
- const s=copied.text(trail?trail.list:history),old=()=>{const a=document.createElement('textarea');a.value=s;a.readOnly=true;
+ const s=movesText(trail?trail.list:history),old=()=>{const a=document.createElement('textarea');a.value=s;a.readOnly=true;
   a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(a);a.select();a.setSelectionRange(0,s.length);
-  let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();copied.now(ok)};
- try{navigator.clipboard.writeText(s).then(()=>copied.now(true),old)}catch{old()}
+  let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();copied(ok)};
+ try{navigator.clipboard.writeText(s).then(()=>copied(true),old)}catch{old()}
 }
 // The row itself: one x, held by the finger, pulled past its ends against friction, and on a spring for the rest: let go it
 // lands with a move at its edge, and a new move, or one gone back to, brings itself into view
@@ -1902,7 +1894,7 @@ $('undo').onclick=()=>{
  log.turn({n:count+1,undo:true,board:state});render();
 };
 // a change of language rewrites what is up now (lang.js)
-addEventListener('rq-lang',()=>{if(p)setName();if(p){copied.off();$('label').textContent=title(index)}say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
+addEventListener('rq-lang',()=>{if(p)setName();if(p)$('label').textContent=title(index);say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
 paintWords();
 // the screen turned (flip.js): a piece in hand goes back to its square, unplayed, a slide or a flight on its way is over,
 // and what was measured is measured again. The box holds the boards it was showing: the tile nearest the middle of the

@@ -560,15 +560,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* and the toast that says there is one (update.js; Marcos, 23 Dec: "a nearly dark with gradient toast button above the
    footer"): it comes up from behind the footer, on the app's pages and over a puzzle being played; under a
    finished board's card, a two-player game or the rulebook it waits */
-.newer-key{--dx:0px;--dy:0px;position:absolute;z-index:2;left:50%;bottom:calc(var(--gap) + 72px + 10px);height:46px;min-width:128px;padding:0 26px;display:grid;place-items:center;white-space:nowrap;
+.newer-key{--dx:0px;--dy:0px;position:absolute;z-index:4;left:50%;bottom:calc(var(--gap) + var(--up,72px) + 10px);height:46px;min-width:128px;padding:0 26px;display:grid;place-items:center;white-space:nowrap;
  border-radius:12px;border:1px solid var(--toast-line);background:var(--toast);color:var(--toast-ink);font:400 16px/1 var(--serif);box-shadow:0 10px 26px -6px color-mix(in srgb,var(--drop) 70%,transparent),inset 0 1px 0 var(--toast-line);
  translate:calc(-50% + var(--dx)) var(--dy);touch-action:none;transition:translate .55s cubic-bezier(.3,1.35,.5,1),scale .55s cubic-bezier(.3,1.35,.5,1),opacity .22s ease,visibility 0s}
 .newer-key:active{scale:.97}.newer-key.held{transition:none}
-.rs:is(:not(.newer),.won,.duel-on,.book-on) .newer-key{translate:-50% 58px;scale:.9;opacity:0;visibility:hidden;pointer-events:none;transition:translate .32s cubic-bezier(.5,0,.8,.5),scale .32s ease,opacity .26s ease .04s,visibility 0s .34s}
-.rs:is(:not(.newer),.won,.duel-on,.book-on) .newer-key.aside{translate:60% 0;scale:1}
+.rs:not(.noted):is(:not(.newer),.won,.duel-on,.book-on) .newer-key{translate:-50% 58px;scale:.9;opacity:0;visibility:hidden;pointer-events:none;transition:translate .32s cubic-bezier(.5,0,.8,.5),scale .32s ease,opacity .26s ease .04s,visibility 0s .34s}
+.rs:not(.noted):is(:not(.newer),.won,.duel-on,.book-on) .newer-key.aside{translate:60% 0;scale:1}
 /* room under the pages' ends for it, kept once given: taking it back would move a page read to its end */
 .newer-room .box{padding-bottom:calc(166px + var(--gap))}.newer-room #settings{padding-bottom:152px}
-@media(prefers-reduced-motion:reduce){.newer-key,.rs:is(:not(.newer),.won,.duel-on,.book-on) .newer-key{transition:opacity .2s ease,visibility 0s;translate:-50% 0;scale:1}}
+@media(prefers-reduced-motion:reduce){.newer-key,.rs:not(.noted):is(:not(.newer),.won,.duel-on,.book-on) .newer-key{transition:opacity .2s ease,visibility 0s;translate:-50% 0;scale:1}}
 /* the version and its list of changes (changes.js). The sheet sits a gutter in from the frame, so its corners are the
    frame's drawn in by the gap (harmonics: 28 − 8 = 20), as the bar's are. */
 .ver{font:500 11px/1 var(--ui);letter-spacing:.06em;color:var(--mute);padding:8px 2px 8px 6px;margin:-8px 0;font-variant-numeric:tabular-nums}
