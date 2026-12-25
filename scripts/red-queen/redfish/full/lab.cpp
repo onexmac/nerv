@@ -26,9 +26,14 @@ static double ended(const Game& G, bool e, int x, bool searched) {
   return -1;
 }
 static fish::End stands(const FB& p, fish::List& L) {auto x = fish::quick(p); if (x != fish::ON) return x; fish::moves(p, L); return L.n ? fish::ON : fish::checked(p, p.turn) ? (p.turn ? fish::WIN_W : fish::WIN_B) : fish::DRAW;}
+// RQ_LOOSE=<half-moves>,<margin>: on the duel board, how many half-moves out of the books are loose near-best moves, and how near
+// (within <margin> of the best by a short look). Unset, it is as it was: the game's first four half-moves, within 25. Since both sides
+// stop their looks early (switch 19), a few percent more or less thinking seldom changes a move, and games repeat: of 1,600 games
+// about 800 differ. More loose half-moves, counted from where the books end, give each pair its own game again
+static int LOOSE[2] = {-1, 25};
 int main(int n, char** v) {
   std::string how = n > 1 ? v[1] : ""; nowS();
-  if (const char* t = getenv("RQ_TM")) sscanf(t, "%d,%d,%d,%d,%d,%d,%d,%d", &fish::TM[0], &fish::TM[1], &fish::TM[2], &fish::TM[3], &fish::TM[4], &fish::TM[5], &fish::TM[6], &fish::TM[7]); if (const char* t = getenv("RQ_QN")) sscanf(t, "%d,%d,%d,%d", &fish::QN[0], &fish::QN[1], &fish::QN[2], &fish::QN[3]); if (const char* t = getenv("RQ_PR")) sscanf(t, "%d,%d", &fish::PR[0], &fish::PR[1]); if (const char* t = getenv("RQ_TQ")) sscanf(t, "%d,%d,%d,%d,%d,%d,%d", &fish::TQ[0], &fish::TQ[1], &fish::TQ[2], &fish::TQ[3], &fish::TQ[4], &fish::TQ[5], &fish::TQ[6]);   // trying switch 31's numbers without building again
+  if (const char* t = getenv("RQ_TM")) sscanf(t, "%d,%d,%d,%d,%d,%d,%d,%d", &fish::TM[0], &fish::TM[1], &fish::TM[2], &fish::TM[3], &fish::TM[4], &fish::TM[5], &fish::TM[6], &fish::TM[7]); if (const char* t = getenv("RQ_LOOSE")) sscanf(t, "%d,%d", &LOOSE[0], &LOOSE[1]); if (const char* t = getenv("RQ_QN")) sscanf(t, "%d,%d,%d,%d", &fish::QN[0], &fish::QN[1], &fish::QN[2], &fish::QN[3]); if (const char* t = getenv("RQ_PR")) sscanf(t, "%d,%d", &fish::PR[0], &fish::PR[1]); if (const char* t = getenv("RQ_TQ")) sscanf(t, "%d,%d,%d,%d,%d,%d,%d", &fish::TQ[0], &fish::TQ[1], &fish::TQ[2], &fish::TQ[3], &fish::TQ[4], &fish::TQ[5], &fish::TQ[6]);   // trying switch 31's numbers without building again
   if (how == "gen") {
     fish::Net* q = loadNet(v[2]); int count = atoi(v[3]); bool e = loadEnds(v[4]); unsigned seed = n > 6 ? atoi(v[6]) : 1234; int lo = n > 7 ? (int)atoll(v[7]) : 0, hi = n > 8 ? (int)atoll(v[8]) : 45; std::map<u64, Start> got; std::mutex mu; int tries = 0;
 #pragma omp parallel
@@ -87,7 +92,7 @@ int main(int n, char** v) {
 #pragma omp for schedule(dynamic, 1) collapse(2)
       for (int k = 0; k < games; k++) for (int i = 0; i < (int)L.size(); i++) {Rng g(k * 7919u + i * 104729u + 5); Game G; for (auto m : L[i].second) G.go(m); G.seen.clear(); G.stand(); u64 salt = fish::Tables::mix(k * 1000 + i + 1); A.anew(salt); B.anew(salt + 1); double r = -1;
         for (int ply = 0; ply < 400; ply++) {r = ended(G, e, 0, false); if (r >= 0) break; FM m; int x = 0; bool searched = false;
-          if (ply < 4) {std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); S.f->np = 0; for (int j = 0; j < G.L.n; j++) {FB o; fish::play(G.p, G.L.m[j], o); FM rr; int y = -S.f->think(o, 60, 3000, &rr); c.push_back({y, G.L.m[j]}); top = std::max(top, y);} std::vector<FM> near; for (auto& [y, mm] : c) if (y >= top - 25) near.push_back(mm); m = near[g() % near.size()];}
+          if (ply < 4) {std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); S.f->np = 0; for (int j = 0; j < G.L.n; j++) {FB o; fish::play(G.p, G.L.m[j], o); FM rr; int y = -S.f->think(o, 60, 3000, &rr); c.push_back({y, G.L.m[j]}); top = std::max(top, y);} std::vector<FM> near; for (auto& [y, mm] : c) if (y >= top - LOOSE[1]) near.push_back(mm); m = near[g() % near.size()];}
           else {m = (G.p.turn ? B : A).move(G.p, &x); searched = true; r = ended(G, e, x, true); if (r >= 0) break;}
           FB was = G.p; G.go(m); A.stood(was, G.p); B.stood(was, G.p);}
         if (r < 0) r = .5;
@@ -146,7 +151,7 @@ int main(int n, char** v) {
 #pragma omp for schedule(dynamic, 1) collapse(2)
       for (int k = 0; k < games; k++) for (int i = 0; i < (int)L.size(); i++) {Rng g(k * 7919u + i * 104729u + 11); Game G; for (auto m : L[i].second) G.go(m); G.seen.clear(); G.stand(); u64 salt = fish::Tables::mix(k * 1000 + i + 1); A.anew(salt); B.anew(salt + 1); A.n = nodes * (90 + g() % 21) / 100; B.n = nodes * (90 + g() % 21) / 100; double r = -1; std::ostringstream o; const char* why = "rule"; int ply = 0;   // each side's thinking a little different every game, or the same game is played thirty times
         for (; ply < 400; ply++) {r = ended(G, e, 0, false); if (r >= 0) {if (G.end == fish::ON) why = "ends"; break;} FM m; int x = 0;
-          if (ply < 4) {std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); S.f->np = 0; for (int j = 0; j < G.L.n; j++) {FB o2; fish::play(G.p, G.L.m[j], o2); FM rr; int y = -S.f->think(o2, 60, 3000, &rr); c.push_back({y, G.L.m[j]}); top = std::max(top, y);} std::vector<FM> near; for (auto& [y, mm] : c) if (y >= top - 25) near.push_back(mm); m = near[g() % near.size()];}
+          if (ply < 4) {std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); S.f->np = 0; for (int j = 0; j < G.L.n; j++) {FB o2; fish::play(G.p, G.L.m[j], o2); FM rr; int y = -S.f->think(o2, 60, 3000, &rr); c.push_back({y, G.L.m[j]}); top = std::max(top, y);} std::vector<FM> near; for (auto& [y, mm] : c) if (y >= top - LOOSE[1]) near.push_back(mm); m = near[g() % near.size()];}
           else {m = (G.p.turn ? B : A).move(G.p, &x); r = ended(G, e, x, true); if (r >= 0) {why = "seen"; break;} o << "P " << i << " " << k << " " << ply << " " << str(G.p) << " " << (int)G.p.turn << " " << (G.p.turn ? -x : x) << " " << (int)m.from << " " << (int)m.to << " " << (int)m.promo << "\n";}
           FB was = G.p; G.go(m); A.stood(was, G.p); B.stood(was, G.p);}
         if (r < 0) r = .5; o << "G " << i << " " << k << " " << L[i].first << "|" << r << "|" << ply << "|" << why << "|" << str(G.p) << "\n"; std::lock_guard l(mu); out << o.str(); out.flush();}}
@@ -161,11 +166,11 @@ int main(int n, char** v) {
     {Player S(qa, 3000, e, 16), A(qa, na, e, bits), B(qb, nb, e, bits); A.f->opt = oa; B.f->opt = ob;
 #pragma omp for schedule(dynamic, 1)
       for (int i = 0; i < pairs * 2; i++) {int k = i / 2; bool aw = i % 2 == 0; Rng g(k * 7919u + seed * 104729u + 17); Game G; u64 salt = fish::Tables::mix(k + 1 + seed * 1000003ull); A.anew(salt); B.anew(salt + 1); A.n = na * (90 + g() % 21) / 100; B.n = nb * (90 + g() % 21) / 100;
-        double r = -1; std::ostringstream o; const char* why = "rule"; int ply = 0, ua = 0, ub = 0;
+        double r = -1; std::ostringstream o; const char* why = "rule"; int ply = 0, ua = 0, ub = 0; int outp = 0;   // half-moves played out of the books so far
         for (; ply < 400; ply++) {r = ended(G, e, 0, false); if (r >= 0) {if (G.end == fish::ON) why = "ends"; break;} bool mine = (G.p.turn == 0) == aw; auto& bk = mine ? ba : bb; FM m; int x = 0; unsigned pick = g(); auto it = bk.find(G.p.key);
           if (it != bk.end()) {m = it->second[pick % it->second.size()]; (mine ? ua : ub)++;}
-          else if (ply < 4) {std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); S.f->np = 0; for (int j = 0; j < G.L.n; j++) {FB o2; fish::play(G.p, G.L.m[j], o2); FM rr; int y = -S.f->think(o2, 60, 3000, &rr); c.push_back({y, G.L.m[j]}); top = std::max(top, y);} std::vector<FM> near; for (auto& [y, mm] : c) if (y >= top - 25) near.push_back(mm); m = near[pick % near.size()];}
-          else {m = (mine ? A : B).move(G.p, &x); (mine ? nda : ndb) += (mine ? A : B).f->nodes; (mine ? ma : mb)++; r = ended(G, e, x, true); if (r >= 0) {why = "seen"; break;}}
+          else if (LOOSE[0] < 0 ? ply < 4 : outp < LOOSE[0]) {outp++; std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); S.f->np = 0; for (int j = 0; j < G.L.n; j++) {FB o2; fish::play(G.p, G.L.m[j], o2); FM rr; int y = -S.f->think(o2, 60, 3000, &rr); c.push_back({y, G.L.m[j]}); top = std::max(top, y);} std::vector<FM> near; for (auto& [y, mm] : c) if (y >= top - LOOSE[1]) near.push_back(mm); m = near[pick % near.size()];}
+          else {outp++; m = (mine ? A : B).move(G.p, &x); (mine ? nda : ndb) += (mine ? A : B).f->nodes; (mine ? ma : mb)++; r = ended(G, e, x, true); if (r >= 0) {why = "seen"; break;}}
           o << " " << (int)m.from << "-" << (int)m.to; if (m.promo) o << "-" << (int)m.promo; FB was = G.p; G.go(m); A.stood(was, G.p); B.stood(was, G.p);}
         if (r < 0) r = .5; plies += ply; fa += ua; fb += ub; res[i] = aw ? r : 1 - r; std::lock_guard l(mu); out << "G " << k << " " << (aw ? "white" : "black") << " " << res[i] << " " << ply << " " << why << " " << ua << " " << ub << " |" << o.str() << "\n"; out.flush();}}
     int w = 0, d = 0, l = 0, ww = 0, wb = 0; double s = 0, s2 = 0; for (int k = 0; k < pairs; k++) {double a = res[2 * k], b = res[2 * k + 1]; for (double x : {a, b}) (x == 1 ? w : x == 0 ? l : d)++; ww += a == 1; wb += b == 1; double m = (a + b) / 2; s += m; s2 += m * m;}
