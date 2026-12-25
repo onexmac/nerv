@@ -184,15 +184,21 @@ constexpr int PLAYS = 1061;
 // 19 stops early on a move that has not changed and goes on when the move or the judgement just changed. 31 adds where
 // the positions go over a game and how each look is entered: TM[0] the game's first half-moves, which get TM[1]% of the
 // allowance (longer thought pays almost nothing there, README), the rest TM[2]%; and a deeper look is not begun when it
-// would likely end past TM[4]% of what the move is allowed (the next look costs about TM[3]% of the last one)
-inline int TM[6] = {20, 40, 100, 200, 150, 0};
+// would likely end past TM[4]% of what the move is allowed (the next look costs about TM[3]% of the last one).
+// TM[5], TM[6]: the allowance when the other side answered as it expected (the reply it remembered for its own move),
+// and when it did not: a surprise is where the game turns, and what it had looked at is of less use there.
+// TQ: how far a look may run by what it finds, in % of the allowance. Switch 19's own numbers, here to be moved: a fall
+// of more than TQ[0] gets TQ[1]; the same move five looks running TQ[2], three TQ[3]; a move just changed TQ[4];
+// otherwise TQ[5]; and nothing runs past TQ[6]
+inline int TM[8] = {20, 40, 100, 200, 150, 100, 100, 0};
+inline int TQ[7] = {25, 300, 30, 55, 150, 100, 400};
 struct Fish {
   const Net* net = nullptr; const Ends* ends = nullptr; Slot* tt = nullptr; uint32_t mask = 0; u64 salt = 0;
   u64 past[512]; int np = 0;                       // the game's positions since the last capture or pawn move
   Board st[PLY + 2]; Acc ac[PLY + 2]; u64 path[PLY + 2]; Move kill[PLY + 2][2], came[PLY + 2], best; int hist[2][SQ][SQ]; int root = 0, reached = 0;
   int opt = PLAYS, seen_[PLY + 2]; i16 cont[15 * SQ][15 * SQ]; int lean[2][16384]; int skipAt = -1; Move skip{};   // opt: which tricks are on, a bit each, for trying them against one another; these three won 57% of 1,200 games against none
   long nodes = 0, limit = 0; bool out = false; int (*late)() = nullptr;
-  void forget() {prev = lastv = goal = held = gply = 0; for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0; for (auto& a : cont) for (i16& c : a) c = 0; for (auto& a : lean) for (int& c : a) c = 0;}
+  void forget() {prev = lastv = goal = held = gply = 0; hope = 0; for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0; for (auto& a : cont) for (i16& c : a) c = 0; for (auto& a : lean) for (int& c : a) c = 0;}
   bool has(int k) const {return opt >> k & 1;}
   int plain(const Board& p) {int m = 0; for (int s = 0; s < SQ; s++) if (int t = p.b[s]) m += side(t) == p.turn ? WORTH[kind(t)] : -WORTH[kind(t)]; return m + int(T.mix(p.key ^ salt) % 21) - 10;}
   int judge(int y) {if (!net) return plain(st[y]); int k = y; while (!ac[k].ok) k--; while (k < y) {k++; next(*net, ac[k - 1], st[k], ac[k]);} return value(*net, st[y], ac[y]);}
@@ -225,6 +231,7 @@ struct Fish {
   // her, 3 the crowning race, 5 the squeeze when level as white; it is held for three of my moves (nine with 30) unless I become clearly ahead or
   // behind. 29 the moves that serve the objective are cut one less in the look (two with 30), so their lines are read further. 30 also complicates
   // only at 150 behind. prev: what my last move's look said
+  u64 hope = 0;   // switch 31: the position it expects to move from next (its move, then the reply it remembered)
   int me = 0, lastv = 0, prev = 0, goal = 0, held = 0, gply = 0;   // gply: half-moves of the game so far (stood counts them)
   void aim(const Board& p) {
     int w = me, g = 0, far = 0; u64 o = p.on[P] & p.own[w]; while (o) {int q = low(o), r = w ? q / 4 - 1 : 7 - q / 4; if (r > far) far = r;}
@@ -321,14 +328,15 @@ struct Fish {
   int think(const Board& p, int depth, long most, Move* m) {
     if (has(7)) for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; if (has(8)) for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0;   // memory cleared between moves, to see what keeping it is worth
     st[0] = p; me = p.turn; prev = lastv; lastv = 0; if (has(28)) aim(p); if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
-    bool red = has(31) && most > 0, tm = (has(19) || red) && most > 0; long base = most, at = 0; if (red) base = most * (gply < TM[0] ? TM[1] : TM[2]) / 100; if (tm) limit = base * 4; int stable = 0, bef = 0; Move was{};
+    bool red = has(31) && most > 0, tm = (has(19) || red) && most > 0; long base = most, at = 0; static const int Q19[7] = {25, 300, 30, 55, 150, 100, 400}; const int* q = red ? TQ : Q19; if (red) {base = most * (gply < TM[0] ? TM[1] : TM[2]) / 100; if (hope) base = base * (p.key == hope ? TM[5] : TM[6]) / 100;} if (tm) limit = base * q[6] / 100; int stable = 0, bef = 0; Move was{};
     List L; moves(p, L); if (!L.n) return 0; keep = L.m[0];
     for (int d = 1; d <= depth && d < PLY - 20; d++) {
       root = d; int a = d >= (has(16) ? 4 : 5) && v > -SURE && v < SURE ? (has(16) ? 20 : 40) : 2 * WON, lo = v - a, hi = v + a, r;
       for (;;) {r = go(0, d, lo < -WON - 2 ? -WON - 2 : lo, hi > WON + 2 ? WON + 2 : hi); if (out) break; if (r <= lo) lo -= a *= has(16) ? 2 : 4; else if (r >= hi) hi += a *= has(16) ? 2 : 4; else break;}
       if (out) {if (best.some() && d > 1) keep = best; break;} v = r; lastv = r; keep = best; reached = d; if (L.n == 1 && d >= 4) break;
-      if (tm) {int fell = d >= 6 ? bef - r : 0; stable = keep == was ? stable + 1 : 0; was = keep; bef = r; long due = base * (fell > 25 ? 300 : stable >= 5 ? 30 : stable >= 3 ? 55 : stable == 0 ? 150 : 100) / 100, cost = nodes - at; at = nodes; if (nodes >= due) break; if (red && TM[3] && nodes + cost * TM[3] / 100 > due * TM[4] / 100) break;} if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
+      if (tm) {int fell = d >= 6 ? bef - r : 0; stable = keep == was ? stable + 1 : 0; was = keep; bef = r; long due = base * (fell > q[0] ? q[1] : stable >= 5 ? q[2] : stable >= 3 ? q[3] : stable == 0 ? q[4] : q[5]) / 100, cost = nodes - at; at = nodes; if (nodes >= due) break; if (red && TM[3] && nodes + cost * TM[3] / 100 > due * TM[4] / 100) break;} if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
     }
+    hope = 0; if (red && keep.some()) {play(st[0], keep, st[1]); u64 k = st[1].key ^ salt; const Slot& t = tt[k & mask]; if (t.key == k && t.m) {List R; moves(st[1], R); Move rm = loose(t.m); for (int i = 0; i < R.n; i++) if (R.m[i] == rm) {play(st[1], R.m[i], st[2]); hope = st[2].key; break;}}}
     *m = keep; return v;
   }
   // its easier levels: every move looked at `depth` moves ahead, and how good each seems blurred by up to about `blur`

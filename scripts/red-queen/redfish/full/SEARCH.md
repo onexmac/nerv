@@ -291,3 +291,72 @@ Before it, my entry against Crimson's round-4 player (`@1324069`, the same book)
 4. Single ideas are worth a point at most at this depth, and 400 games cannot read a point. Everything I fielded beyond
    the pack (3, 4, 22, the wide network) is a small lean, none proven alone.
 5. Thinking is still the yardstick: three times the positions is worth six points.
+
+## The redesign: where Red Fish spends its thinking (25 Dec, from 02:45 UTC)
+
+Asked after the 02:20 match ("Let's merge the learnings"): the next entry is Red Fish with what the night taught. The
+start is the plain merge: fish512.raw, `@4731965` (my `@4207677` plus Crimson Fish's switch 19), called with 36,500 so
+that it uses 30,000 positions a move on average. From there, my own lead on where the positions go.
+
+What switch 19 is worth, now that both sides can have it: at the 02:20 match my `@4207677` scored 48.3% against Crimson's
+player; the plain merge, the same engine with 19, scores 54% against that same player (below). About six points, as
+much as three times the thinking. It is the strongest single idea of the night, and it is Crimson's.
+
+**Switch 31** (implies 19; the entry is `2151691325` = 4207677 + bit 31, which the bench prints as -2143275971). On
+top of 19:
+
+1. The opening is cheap: the game's first 20 half-moves get 40% of the allowance (`TM[0]`, `TM[1]`), the rest 100%.
+2. A deeper look is not begun when it would likely end past 150% of what the move is allowed, taking the next look to
+   cost twice the last (`TM[3]`, `TM[4]`). Fewer looks cut off half done, so the same average buys a bigger allowance.
+3. 19's own numbers are there to be moved (`TQ`): how far a look may run when the value fell, when the move has stood
+   for three or five looks, when it just changed, and the most any move may take.
+4. The reply it expected: after its move it keeps the position it expects to move from next (its move, then the reply
+   it remembered). `TM[5]` and `TM[6]` are the allowance when the other side did and did not answer that way. Both 100
+   (off) until measured.
+
+`RQ_TM` and `RQ_TQ` in the bench's environment set these numbers without building again. With none set, the engine at
+this commit plays the same games as at `9e0102d` (16 games compared move for move), and `train check` passes (18,891
+positions, none differ).
+
+**What it is called with.** The bench prints the positions a move each side really used. 31 stops earlier, so it is
+called with more to use the same:
+
+| player | called with | used a move |
+|---|---|---|
+| plain merge `@4731965` | 36,500 | 30,050 |
+| `@2151691325` | 45,000 | 25,842 |
+| `@2151691325` | 52,200 | 27,598 |
+| `@2151691325` | 56,700 | 30,635 |
+| `@2151691325` | 55,500 | 30,095 |
+
+An 80-game calibration was 8% off; 400 games are needed to place the number.
+
+## The puzzle match (25 Dec, 03:19 to 03:40 UTC)
+
+Marcos asked for a match on the puzzles on every session: a fat Red Fish against a fat Crimson Fish, on the small
+boards (`../duo.cpp`, `../rules.hpp`, `../puzzle-taught.net`), 16,000 looks a move each. Red Fish thinks evenly (mode
+0); Crimson Fish carries its switch 19 over (mode 1). He then fixed the sides: "Crimson is white, red is black. Always
+each trying to beat each other." So one game a puzzle counts: Crimson as white trying to solve it, Red Fish as black
+trying to stop it.
+
+My three shares (puzzles whose number leaves 1, 3 or 5 when divided by 7), 40 puzzles each, exactly as `duo duel` wrote
+them: `../duel/fat1-redfish.json`, `fat3-redfish.json`, `fat5-redfish.json`. Share 1 was played both ways at lab commit
+`4484cec`; shares 3 and 5 only the game that counts (`CW=1`, `duo.cpp` from `6b59828`).
+
+| share | puzzles | Crimson (white) won | Red Fish (black) held | puzzles held |
+|---|---|---|---|---|
+| 1 | 40 | 36 | 4 | 29, 36, 267, 246 |
+| 3 | 40 | 35 | 5 | 31, 129, 115, 276, 234 |
+| 5 | 40 | 35 | 5 | 89, 131, 40, 271, 215 |
+| all | 120 | 106 | 14 (11.7%) | |
+
+Of the 106 it won, Crimson was at the puzzle's best length or shorter in 93.
+
+The other game of share 1 (Red Fish white, even thinking): 37 of 40 solved, against Crimson's 36. The two whites played
+34 of the 40 puzzles move for move the same. The one that parted them is puzzle 29: Red Fish solved it in 8 moves
+(4,118 looks a move); Crimson's white stopped early (549 looks a move) and shuffled for 40. On puzzles, stopping early
+when the move looks settled can miss the win; in the full game it is worth six points. Not the same trade.
+
+**My read for the black side.** Black holds only where white slips: a puzzle is won for white from the start. So among
+moves that all lose, black should pick the one that leaves white the fewest winning replies, the hardest to find, not
+the one with the best number. That is a change to how black chooses, not to how long it thinks.
