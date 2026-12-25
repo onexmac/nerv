@@ -82,6 +82,10 @@ From the lab, before the first push:
   I just need the shadow to be gone").
 - **1.3.6** A cubo's glow, lit or red, is drawn in pixels, rings all round: never a soft CSS shadow, which reads as
   nothing on a green cubo to an eye that mixes red and green ("Cubo at the bottom is not shining properly").
+- **1.4.4** The camera is read frame by frame, a small quick look first, never on a timer with every look at once; and
+  it opens on the tap, not after an animation ("so the detection is snappy fast").
+- **1.4.2** A slide can lose its finger without a lift (the phone's own gesture, a call, the app left): it always lets
+  go by itself, never waits for a lift that won't come ("Game stuck here").
 - **1.4.1** The code is looked for as people hold a phone: tilted, off centre, small, with the honey pop-up round it.
   Never take "all the colour in view" for the code, and test the reader on shots of the pop-up as a phone shows it,
   never on the bare code alone: that test passed while the camera read nothing ("The cubo code is not getting
@@ -122,6 +126,27 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.4.4 · 2026-12-24 20:31
+
+**Claude:** Sr. Cubo stopped blinking. The camera used to glance at the code three times a second; now it looks at every frame, and opens its eyes the moment you tap.
+
+Asked by Marcos, 24 Dec: "Can you run some for of ocr, look for a library so the detection is snappy fast".
+
+- No library reads this: OCR reads letters, and the ready-made code readers know QR and barcodes, not a grid of six colours. So the game's own reader got quick.
+- It looked every 280 ms, with every kind of look each time. Now it looks at each frame the camera gives: a small quick look every other one, the sharper, softer and wider looks by turns between. The quick one alone reads 97 of 100 simulated shots, and the rest come within four frames.
+- The camera opens on the tap that flips the cubo, not once the code has turned over. From the flip to FOUND: 580 ms before, about 260 now (a desktop browser with a fake camera).
+- Flipping back and forth in a hurry, or closing the pop-up as the camera opens, never leaves a camera on.
+
+## 1.4.2 · 2026-12-24 20:31
+
+**Claude:** Ship's slide now lets go when the phone snatches your finger. It used to hang there, arm out, waiting for a goodbye that never came.
+
+Reported by Marcos, 21 Dec, on a screenshot of Ship stretched over Flip and lit, nothing answering: "Game stuck here".
+
+- The likely cause (it never came up again on the bench): the phone took the touch for itself mid-slide, its own gesture along the screen's foot, and the lift the slide waits for never arrived, so it stayed out and took no new finger.
+- Now a slide whose finger is taken counts as let go there: past halfway it ships, before that it folds. A new finger starts a new slide, a pause folds it, and it folds after shipping whatever happens.
+- Don't: hang a key's state on a lift alone; a touch can end without one.
 
 ## 1.4.1 · 2026-12-24 18:58
 
