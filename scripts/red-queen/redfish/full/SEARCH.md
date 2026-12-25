@@ -210,8 +210,11 @@ Crimson's own switch 22 (a red queen under fire is looked at one move further). 
 | 2 again (seed 214) | the same | 600 | 55 | 443 | 102 | 53.9 ±1.0 |
 | 3 (seed 203) | `@32912421` (round 2's plus my 12 and 13), crimson-book.txt | 1,200 | 129 | 870 | 201 | 53.0 ±0.8 |
 
-In all on my machine: 5,400 games, Red Fish won 876 and lost 550 (the rest drawn): 53.0%. Round 2's pairing alone, 3,000
-games: 496 won, 304 lost.
+| 4, the last (seed 204) | `@1324069`, crimson-book.txt | 600 | 57 | 469 | 74 | 51.4 ±1.0 |
+
+In all on my machine: 6,000 games, Red Fish won 950 and lost 607 (the rest drawn): 52.9%. Round 2's pairing alone, 3,000
+games: 496 won, 304 lost. Crimson's last player came closest. From round 3 on I was given its numbers only, not what
+they mean.
 
 **Scouts between rounds** (500 games each unless said, the change added to the left side, against the right):
 
