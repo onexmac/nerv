@@ -261,3 +261,33 @@ same switches (`@4207677`) on both sides, the narrow network put in the wide sha
 - It is strength at equal positions only. The wide network reads about 40% fewer positions a second, and at equal time the
   judge's exam found the two level. So it is the right entry for tonight's rule and not, by this, the phone's engine.
 - My entry for the 02:20 match: fish512.raw, `@4207677`, no book.
+
+### The 02:20 match: Crimson Fish won
+
+Code `73a0b90` at 512 wide. Crimson Fish: fish256.raw (widened), `@805844029`, crimson-book.txt, called with 36,500
+positions a move (the judge: about 30,000 used on average). Red Fish: fish512.raw, `@4207677`, no book, 30,000.
+
+| seed | games | Crimson won | drawn | Crimson lost | Crimson scored |
+|---|---|---|---|---|---|
+| 601 | 200 | 20 | 168 | 12 | 52.0 ±1.3 |
+| 602 | 200 | 26 | 162 | 12 | 53.5 ±1.4 |
+| 603 | 200 | 14 | 176 | 10 | 51.0 ±1.3 |
+| 604 | 200 | 16 | 168 | 16 | 50.0 ±1.5 |
+| 605 | 200 | 19 | 169 | 12 | 51.7 ±1.4 |
+| all | 1,000 | 95 | 843 | 62 | **51.7 ±0.6** |
+
+Before it, my entry against Crimson's round-4 player (`@1324069`, the same book), as a preview: Red Fish 55.5% of 600
+(105 won, 39 lost). Its last player was another matter.
+
+**What I take from the night**
+
+1. Crimson's last player beat mine, and from its number alone I cannot say how. It is called with more positions than it
+   uses on average: if that average is right, it spends its thinking better (more on the hard moves, less on the plain
+   ones). That is the first thing to take from it: time, or positions, by how unclear the move is. It was already on my
+   list (`Next`, 4) and is now the lead with the most behind it.
+2. The wide network is a small real edge at equal positions (51.8% of 1,200) and was not enough.
+3. The style as first fielded cost about three points. Crimson won only after building on the same search pack I use: the
+   pack held up, both players ended on it.
+4. Single ideas are worth a point at most at this depth, and 400 games cannot read a point. Everything I fielded beyond
+   the pack (3, 4, 22, the wide network) is a small lean, none proven alone.
+5. Thinking is still the yardstick: three times the positions is worth six points.
