@@ -12,6 +12,7 @@
 //     player replaying the game would find it) and it shies from the positions it passed through, so it tries another way.
 // Each tries a puzzle up to --tries times; a try that runs past 2×forced+6 moves is given up and reset (that is how a
 // gridlock, which can't be lost, is failed). What each spends is every move of every try until the win.
+//   Red Fish is the third player (heads.mjs, 25 Dec), a third of the score: how much thinking it needs to win.
 // Score: log2 of the moves spent (both players, the casual people averaged), plus the stars missed and the blunders,
 // mapped by least squares onto themes.mjs's difficulty scale D = forced + .4 × narrowness, so a score reads as the D of a
 // puzzle that plays that hard. resid = score − D: where play disagrees with the solver's numbers.
@@ -275,6 +276,11 @@ if (!WORKER && !PART) {
 // ---- the score ----
 const mean = a => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length);
 const lg = x => Math.log2(Math.max(1, x));
+// the third player (Marcos, 24 Dec: "We will need to re-evaluate the moves, difficulty and rating for the puzzles after this"): Red Fish as
+// white against the written answers, by how much thinking it needs (heads.mjs keeps it, under the puzzle's key): the least that wins and
+// goes on winning with more, and a little on top where even its most thinking takes more moves or points than the best win
+const HEADS = JSON.parse(readFileSync(new URL('./heads.json', import.meta.url), 'utf8'));
+const headRaw = h => lg(h.need / 250) + (h.par ? 0 : .5);
 const playerRaw = x => lg(x.spent) + .15 * (3 - x.stars) + .2 * lg(1 + x.blunders);
 const sd = a => {const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2)))};
 const half = (g, k) => g.filter((x, j) => j % 2 === k);
@@ -283,6 +289,7 @@ for (const r of rows) {
   r.rawCareful = +mean(r.careful.map(playerRaw)).toFixed(3);
   r.rawCasual = +mean(r.casual.map(playerRaw)).toFixed(3);
   r.raw = +((r.rawCareful + r.rawCasual) / 2).toFixed(3);
+  if (!HEADS[r.key]) throw new Error('Red Fish has not played ' + r.name + ' (heads.mjs)'); r.head = headRaw(HEADS[r.key]);
   // two independent panels (half the runs each), for how far the score can be trusted
   r.rawA = rawOf(half(r.careful, 0), half(r.casual, 0)); r.rawB = rawOf(half(r.careful, 1).length ? half(r.careful, 1) : r.careful, half(r.casual, 1));
   r.D = +(r.forced + .4 * (r.nar ?? 0)).toFixed(2);
@@ -293,6 +300,8 @@ for (const r of rows) {
 }
 const fit = (xs, ys) => {const mx = mean(xs), my = mean(ys); let sxy = 0, sxx = 0, syy = 0; for (let k = 0; k < xs.length; k++) {sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; syy += (ys[k] - my) ** 2} const b = sxy / (sxx || 1); return {a: my - b * mx, b, r: sxy / Math.sqrt((sxx || 1) * (syy || 1))}};
 // onto D's scale by mean and spread (not a regression, which would shrink the scores toward the middle by r)
+// Red Fish counts as each of the other two does: its spread laid on theirs, a third of the score
+{const H = rows.map(r => r.head), R = rows.map(r => r.raw), mh = mean(H), mr = mean(R), k = sd(R) / (sd(H) || 1); for (const r of rows) {const h = mr + (r.head - mh) * k; r.rawHead = +h.toFixed(3); for (const f of ['raw', 'rawA', 'rawB']) r[f] = +((2 * r[f] + h) / 3).toFixed(3)}}
 const cal = fit(rows.map(r => r.raw), rows.map(r => r.D));
 {const Ds = rows.map(r => r.D), Rs = rows.map(r => r.raw); cal.b = sd(Ds) / (sd(Rs) || 1); cal.a = mean(Ds) - cal.b * mean(Rs)}
 for (const r of rows) {r.score = +(cal.a + cal.b * r.raw).toFixed(2); r.resid = +(r.score - r.D).toFixed(2)}

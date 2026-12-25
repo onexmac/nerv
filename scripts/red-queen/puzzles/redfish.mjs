@@ -56,12 +56,16 @@ export function solve(p, MAX = 5e6) {
   const pick = j => {let w = BIG, k = -1, n = 0; for (let m = nodeAt[j]; m < nodeAt[j + 1]; m++) {const v = moveCost(m); if (v < w) {w = v; k = m; n = 1} else if (v === w && w < BIG) n++} return {k: k - nodeAt[j], n}};
   return {N, last, lvl, maps, cost, fast, keeps, pick, find: (b, c) => maps[lvl(c)].get(b)};
 }
+// answers as good as the best that a strong white goes wrong against (Red Fish's duo found them, duo.cpp's "trick"): these win a tie
+const TRICKS = JSON.parse(readFileSync(new URL('./tricks.json', import.meta.url), 'utf8'));
+const trick = (p, a, l) => TRICKS[p.start + '|' + p.goal]?.find(t => t[0] === a && t[1] === l)?.[2];
 // black's answer to a position, as its place in blackAnswers' own order
 export function best(S, p, a, c) {
   const ans = blackAnswers(a, p); if (!ans.length) return -1; if (ans.length === 1) return 0;
   const t = ans.findIndex(lost); if (t >= 0) return t;
   const js = ans.map(r => S.find(r, c)), top = Math.max(...js.map(j => S.cost[j])), tied = ans.map((r, i) => i).filter(i => S.cost[js[i]] === top);
   if (tied.length === 1) return tied[0];
+  const own = tied.find(i => ans[i] === trick(p, a, S.lvl(c))); if (own !== undefined) return own;
   if (top >= BIG) {   // white can't win: of the answers that keep it so, the one a chess player likes most
     const sc = new Map(think(a, p).scores); return tied.reduce((x, y) => (sc.get(ans[y]) ?? -BIG) > (sc.get(ans[x]) ?? -BIG) ? y : x);
   }

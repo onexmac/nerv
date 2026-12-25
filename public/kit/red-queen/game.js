@@ -6,7 +6,7 @@ import {lessons,sets,kingNo,CASTLE,eats} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
 import {blackAnswers,forced} from './forced.js';
 import {teach} from './redfish.js';
-import {moved} from './moved.js';
+import {moved,since} from './moved.js';
 import {useMind} from './engine.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
@@ -63,11 +63,11 @@ if(!saved.kinder){
 }
 // the sets put in order against Red Fish (Marcos, 24 Dec: "Yes reorder"; arrange.mjs): each puzzle's stars and bookmark
 // go to its new place, once, and as many puzzles as were open stay open, whichever they are now
-if(!saved.order){
- let open=0;while(saved.best[open])open++;if(open)saved.open=open;
- for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)now[/^\d+$/.test(i)?moved[i]??i:i]=was[i];saved[k]=now}
- if(typeof saved.at==='number')saved.at=moved[saved.at]??saved.at;
- saved.order=1;
+if(!(saved.order>=2)){
+ const to=saved.order?since:moved;let open=saved.open||0;while(saved.best[open])open++;if(open)saved.open=open;   // an eva01 save from 24 Dec has had one order already
+ for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)now[/^\d+$/.test(i)?to[i]??i:i]=was[i];saved[k]=now}
+ if(typeof saved.at==='number')saved.at=to[saved.at]??saved.at;
+ saved.order=2;
 }
 // the secret chapter (Marcos, 19 Dec: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer
 // set"): out of the box until every puzzle before it has three stars; always there in the labs

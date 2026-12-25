@@ -18,7 +18,7 @@
 #ifndef LASTS
 #define LASTS .004f
 #endif
-constexpr int IN = 380, H1 = WIDE, H2 = 32; constexpr float LAST = LASTS, POINTS = .8f;
+constexpr int IN = 428, H1 = WIDE, H2 = 32; constexpr float LAST = LASTS, POINTS = .8f;
 using Rng = std::mt19937;
 struct Net {float w1[IN][H1], b1[H1], w2[H2][H1], b2[H2], w3[H2], b3;};
 constexpr int NP = sizeof(Net) / 4;
@@ -30,6 +30,9 @@ inline int look(const Board& b, const Puzzle& p, int c, short* f) {
   if (goal >= 0) f[n++] = 240 + goal;
   for (auto& r : p.rise) if (int d = r[1] - c; d > 0) f[n++] = 260 + r[0] * 4 + (d == 1 ? 0 : d == 2 ? 1 : d <= 4 ? 2 : 3);
   for (int s = 0; s < 20; s++) {if (hw[s]) f[n++] = 340 + s; if (hb[s]) f[n++] = 360 + s;}
+  // what is gone so far and what there was: a win's worth hangs on both (until 25 Dec it saw neither, and what a win cost was set
+  // against white's points alone, so one that left black's pieces standing scored worse than losing: 32 of the 280)
+  int w = p.full; for (int s = 0; s < 20; s++) if (white(b[s])) w -= PTS[b[s]]; f[n++] = 380 + std::clamp(w, 0, 23); f[n++] = 404 + std::min(p.all / 2, 23);
   return n;
 }
 struct Pass {short f[96]; int n; float a[H1], h[H2], y;};
@@ -50,7 +53,7 @@ struct Search {
     std::vector<Board> tmp; std::vector<std::pair<int, Move>> o; for (Move m : ms) o.push_back({-PTS[b[m.to]] * 10 - (b[m.from] == PAWN || b[m.from] == RED), m}); std::stable_sort(o.begin(), o.end(), [](auto& x, auto& y) {return x.first < y.first;});
     for (auto& [k, m] : o) {
       Board a = play(b, m); float v;
-      if (won(a, p, tmp)) v = POINTS * shortfall(a, p) / p.full; else {raiseBlocks(a, p, c + 1); v = heroAlive(a) ? theirs(a, c + 1, d - 1, back(lo), back(best)) : 1;}
+      if (won(a, p, tmp)) v = POINTS * shortfall(a, p) / p.all; else {raiseBlocks(a, p, c + 1); v = heroAlive(a) ? theirs(a, c + 1, d - 1, back(lo), back(best)) : 1;}
       v += LAST * (1 - v); if (v < best || !any) {best = v; any = true; if (mv) *mv = m;} if (best <= lo) break;
     }
     return best;
@@ -73,7 +76,7 @@ Puzzle shuffle(const Puzzle& q, Rng& g) {
   int n = 1 + g() % 4; for (int k = 0; k < n; k++) {int s = g() % 20, d = free(true); if (b[s] == LEDGE || d < 0) continue; uint8_t t = b[s];
     switch (g() % 5) {case 0: case 1: if (t > LEDGE && !(t == PAWN && d < 4)) b[s] = E, b[d] = t; break; case 2: if (t > PAWN && t != BK) b[s] = E; break;
       case 3: {const uint8_t K[9] = {WR, WB, WN, WQ, BR, BB, BN, BQ, PAWN}; int z = g() % 9; if ((z == 3 || z == 7) && g() % 3) z--; if (K[z] != PAWN || d >= 4) b[d] = K[z]; break;} case 4: if (t == STONE) b[s] = E, b[d] = STONE; else if (g() % 2) b[d] = STONE; break;}}
-  std::vector<Board> tmp; if (!heroAlive(b) || won(b, p, tmp) || (p.king && checked(b))) return q; p.full = 0; for (auto t : b) if (white(t)) p.full += PTS[t]; return p;
+  std::vector<Board> tmp; if (!heroAlive(b) || won(b, p, tmp) || (p.king && checked(b))) return q; p.full = p.all = 0; for (auto t : b) {if (white(t)) p.full += PTS[t]; if (white(t) || black(t)) p.all += PTS[t];} return p;
 }
 // a game against itself, some of its moves at random so it sees what it wouldn't choose; every position's worth is its
 // search's, a move deeper, half of it what the game went on to show
@@ -83,7 +86,7 @@ void playOne(const Net& N, const Puzzle& p, Rng& g, std::vector<Lesson>& out, fl
   for (int c = 0; c < 45 && !over; c++) {
     whiteMoves(b, ms); if (ms.empty()) break; bool rnd = c < wild || U() < e; Move m; Step s; s.l.n = look(b, p, c, s.l.f); Search q{N, p};
     if (c >= wild) {s.v = q.ours(b, c, U() < deep ? 2 : 1, 0, 1, &m); s.true_ = !rnd; run_.push_back(s);} if (rnd) m = ms[g() % ms.size()];
-    Board a = play(b, m); if (won(a, p, tmp)) {end = POINTS * shortfall(a, p) / p.full; over = true; break;}
+    Board a = play(b, m); if (won(a, p, tmp)) {end = POINTS * shortfall(a, p) / p.all; over = true; break;}
     raiseBlocks(a, p, c + 1); if (!heroAlive(a)) {over = true; break;} blackAnswers(a, p.king, as); if (as.empty()) {over = true; break;}
     bool r2 = c < wild || U() < e; if (r2) {b = as[g() % as.size()]; if (!run_.empty()) run_.back().true_ = false;} else q.theirs(a, c + 1, 0, 0, 2, &b);
     if (!heroAlive(b)) {over = true; break;}
