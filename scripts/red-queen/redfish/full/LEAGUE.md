@@ -92,3 +92,17 @@ White learnt from 2,798 boards made up and solved, never from the puzzles, and f
   puzzles have a free surprise it doesn't use: 2 40 48 50 71 72 135 199 227 228 244 246 253 254 255 259 267.
 - Shown its mistakes by its judge, white ends up with no way past it in 277 (not yet on 23, 44 and 138, within the limits of the run).
 - As black, the lessons changed nothing: best answer 90.6% on puzzles new to both (91.0% before), 92.7% on the rest (91.8%).
+
+**It was not short of looks, it stopped looking** (24 Dec, night). A ladder of looks against the answers written down:
+4,000 a move 181 won and 97 at par (the best points in the fewest moves), 16,000 180 and 93, 64,000 181 and 94. The
+head stopped deepening as soon as a look met no position new to it, which after a move or two was at once, so a
+bigger allowance bought nothing. Now it stops only when nothing it stands on is the network's judgement, every line
+played to its end (`soft` in `duo.cpp`; `OLD=1` keeps the old rule and replays the old 280 games exactly):
+
+| at 4,000 looks, all 280 | won against the written answers | at par | lets the win slip | wanders, never finishing | won against Red Fish's black | time |
+|---|---|---|---|---|---|---|
+| the old stop | 181 | 97 | 77 | 22 | 237 | 1 min |
+| the new stop | 227 | 201 | 38 | 15 | 256 | 12 min |
+
+48 puzzles gained, 2 lost (67, 199). `LEAGUE.md`'s numbers above are the old stop's. `LEAN=1 duo play ...` plays only
+the two games, without the judges' hunt for surprises.

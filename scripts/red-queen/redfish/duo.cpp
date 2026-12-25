@@ -15,9 +15,13 @@
 #include <unordered_map>
 struct KeyHash {size_t operator()(const Key& q) const {return Table::h(q);}};
 const std::string LET = ".#_*@QRBNqrbnk"; std::string text(const Board& b) {std::string s; for (auto t : b) s += LET[t]; return s;} std::string sq(int s) {return std::string(1, "abcd"[s % 4]) + char('0' + 4 - s / 4);}   // the bottom ledge is row 0
+// It stops looking deeper only once nothing it stands on is a judgement: every line played to its end. It used to stop as soon as a
+// look met no position new to it, which after a move or two was at once: so more looks bought nothing (181 of 280 won at 4,000, 16,000
+// and 64,000 alike). OLD=1 keeps that rule, for comparing.
+static const bool OLD = getenv("OLD");
 struct Head {   // Red Fish at a puzzle: both sides from one search, with a memory
-  struct Slot {float v; int8_t d; uint8_t kind; uint16_t m;};   // kind 0 exact, 1 at least, 2 at most
-  const Net& N; const Puzzle& p; std::unordered_map<Key, Slot, KeyHash> mw, mb; std::unordered_map<Key, float, KeyHash> seen; std::set<std::pair<uint64_t, uint64_t>> been; long looks = 0, most = 0; bool out = false; Head(const Net& n, const Puzzle& q) : N(n), p(q) {}
+  struct Slot {float v; int8_t d; uint8_t kind; uint16_t m; bool soft;};   // kind 0 exact, 1 at least, 2 at most; soft: a judgement of the network's is in it, not only games played to their end
+  const Net& N; const Puzzle& p; std::unordered_map<Key, Slot, KeyHash> mw, mb; std::unordered_map<Key, float, KeyHash> seen; std::set<std::pair<uint64_t, uint64_t>> been; long looks = 0, most = 0, soft = 0, visits = 0; bool out = false; Head(const Net& n, const Puzzle& q) : N(n), p(q) {}
   // where the game has stood already: to come back is to have got nowhere, and that's black holding
   void past(const std::vector<std::pair<Board, int>>& h) {been.clear(); for (auto& [b, c] : h) {Key k = at(b, c); been.insert({k.a, k.b});} mw.clear(); mb.clear();}
   Key at(const Board& b, int c) const {return keyOf(b, std::min(c, p.last));}
@@ -26,16 +30,16 @@ struct Head {   // Red Fish at a puzzle: both sides from one search, with a memo
   float least(const Board& b) const {int w = 0; for (auto t : b) if (::white(t)) w += PTS[t]; float f = POINTS * std::max(0, p.full - w) / p.full; return f + LAST * (1 - f);}
   static float back(float v) {return (v - LAST) / (1 - LAST);}
   float ours(const Board& b, int c, int d, float lo, float hi, Move* mv = nullptr) {
-    if (!mv && been.size()) {Key k = at(b, c); if (been.count({k.a, k.b})) return 1;} if (!d) return glance(b, c); if (looks > most) {out = true; return .5f;} Key k = at(b, c); int first = -1; auto it = mw.find(k); if (it != mw.end()) {auto& s = it->second; first = s.m; if (!mv && s.d >= d && (s.kind == 0 || (s.kind == 1 && s.v >= hi) || (s.kind == 2 && s.v <= lo))) return s.v;}
+    if (!mv && been.size()) {Key k = at(b, c); if (been.count({k.a, k.b})) return 1;} if (!d) {soft++; return glance(b, c);} if (looks > most || (!OLD && ++visits > 100 * most)) {out = true; return .5f;} const long s0 = soft; Key k = at(b, c); int first = -1; auto it = mw.find(k); if (it != mw.end()) {auto& s = it->second; first = s.m; if (!mv && s.d >= d && (s.kind == 0 || (s.kind == 1 && s.v >= hi) || (s.kind == 2 && s.v <= lo))) {soft += s.soft; return s.v;}}
     std::vector<Move> ms; whiteMoves(b, ms); if (ms.empty()) return 1; std::vector<std::pair<int, Move>> o; for (Move m : ms) o.push_back({(m.from * 32 + m.to == first ? -1000 : 0) - PTS[b[m.to]] * 10 - (b[m.from] == PAWN || b[m.from] == RED), m}); std::stable_sort(o.begin(), o.end(), [](auto& x, auto& y) {return x.first < y.first;});
     float best = 2, hi0 = hi; Move bm = ms[0]; std::vector<Board> tmp; for (auto& [z, m] : o) {Board a = play(b, m); float v; if (won(a, p, tmp)) v = POINTS * shortfall(a, p) / p.full; else {raiseBlocks(a, p, c + 1); v = heroAlive(a) ? theirs(a, c + 1, d - 1, back(lo), back(std::min(best, hi))) : 1;} if (out) return .5f; v += LAST * (1 - v); if (v < best) best = v, bm = m; if (best <= lo) break;}
-    mw[k] = {best, (int8_t)d, (uint8_t)(best <= lo ? 2 : best >= hi0 ? 1 : 0), (uint16_t)(bm.from * 32 + bm.to)}; if (mv) *mv = bm; return best;}
+    mw[k] = {best, (int8_t)d, (uint8_t)(best <= lo ? 2 : best >= hi0 ? 1 : 0), (uint16_t)(bm.from * 32 + bm.to), soft != s0}; if (mv) *mv = bm; return best;}
   float theirs(const Board& a, int c, int d, float lo, float hi, Board* to = nullptr) {
-    Key k = at(a, c); auto it = mb.find(k); if (!to && it != mb.end()) {auto& s = it->second; if (s.d >= d && (s.kind == 0 || (s.kind == 1 && s.v >= hi) || (s.kind == 2 && s.v <= lo))) return s.v;}
+    const long s0 = soft; Key k = at(a, c); auto it = mb.find(k); if (!to && it != mb.end()) {auto& s = it->second; if (s.d >= d && (s.kind == 0 || (s.kind == 1 && s.v >= hi) || (s.kind == 2 && s.v <= lo))) {soft += s.soft; return s.v;}}
     std::vector<Board> as; blackAnswers(a, p.king, as); if (as.empty()) return 1; for (auto& r : as) if (!heroAlive(r)) {if (to) *to = r; return 1;} std::vector<std::pair<float, int>> o; for (size_t i = 0; i < as.size(); i++) {Key z = at(as[i], c); o.push_back({d ? been.count({z.a, z.b}) ? -1.f : -glance(as[i], c) : 0, (int)i});} if (d) std::stable_sort(o.begin(), o.end(), [](auto& x, auto& y) {return x.first < y.first;});
-    float best = -1; for (auto& [z, i] : o) {float v = ours(as[i], c, d, std::max(lo, best), hi); if (out) return .5f; if (v > best) {best = v; if (to) *to = as[i];} if (best >= hi) break;} mb[k] = {best, (int8_t)d, (uint8_t)(best >= hi ? 1 : best <= lo ? 2 : 0), 0}; return best;}
-  Move white(const Board& b, int c, long n, float* v = nullptr) {looks = 0; most = n; out = false; Move m{}, k{}; float x = .5f; for (int d = 1; d < 14; d++) {long had = looks; float y = ours(b, c, d, -1, 2, &m); if (out) break; k = m; x = y; if (looks == had && d > 5) break;} if (k.from == k.to) {std::vector<Move> ms; whiteMoves(b, ms); k = ms[0];} if (v) *v = x; return k;}
-  Board black(const Board& a, int c, long n) {looks = 0; most = n; out = false; Board r{}, k{}; bool any = false; for (int d = 0; d < 14; d++) {long had = looks; theirs(a, c, d, -1, 2, &r); if (out) break; k = r; any = true; if (looks == had && d > 5) break;} if (!any) {std::vector<Board> as; blackAnswers(a, p.king, as); k = as[0];} return k;}
+    float best = -1; for (auto& [z, i] : o) {float v = ours(as[i], c, d, std::max(lo, best), hi); if (out) return .5f; if (v > best) {best = v; if (to) *to = as[i];} if (best >= hi) break;} mb[k] = {best, (int8_t)d, (uint8_t)(best >= hi ? 1 : best <= lo ? 2 : 0), 0, soft != s0}; return best;}
+  Move white(const Board& b, int c, long n, float* v = nullptr) {looks = 0; most = n; out = false; Move m{}, k{}; float x = .5f; visits = 0; for (int d = 1; d < (OLD ? 14 : 41); d++) {long had = looks, s0 = soft; float y = ours(b, c, d, -1, 2, &m); if (out) break; k = m; x = y; if (OLD ? looks == had && d > 5 : soft == s0) break;} if (k.from == k.to) {std::vector<Move> ms; whiteMoves(b, ms); k = ms[0];} if (v) *v = x; return k;}
+  Board black(const Board& a, int c, long n) {looks = 0; most = n; out = false; Board r{}, k{}; bool any = false; visits = 0; for (int d = 0; d < (OLD ? 14 : 41); d++) {long had = looks, s0 = soft; theirs(a, c, d, -1, 2, &r); if (out) break; k = r; any = true; if (OLD ? looks == had && d > 5 : d && soft == s0) break;} if (!any) {std::vector<Board> as; blackAnswers(a, p.king, as); k = as[0];} return k;}
 };
 struct Judge {   // knows the whole game
   const Puzzle& p; Solved S; Judge(const Puzzle& q) : p(q), S(solve(q)) {}
@@ -59,7 +63,7 @@ int play_(char** v, int n) {
     // black's judge tries everything, first the answers that cost it nothing, then the rest; white's corrects whatever lets
     // the win go (or goes round in circles), and it starts over with that in mind, until there is no way past it
     struct At {Board b; int c, from, turn; std::string by; bool free;}; std::unordered_map<Key, std::pair<Move, char>, KeyHash> mind; int slips = 0, freed = 0, rings = 0, early = 99, M = 0; bool whole = false, sure = true; std::vector<std::string> list; std::vector<Move> ms; const int CAP = 8000;
-    for (int round = 0; round < 300 && !whole; round++) {
+    for (int round = 0; round < (getenv("LEAN") ? 0 : 300) && !whole; round++) {   // LEAN=1: only the two games, no hunt for surprises (a ladder of looks needs no more)
       std::vector<At> Q{{p.start, 0, -1, 1, "", true}}; std::unordered_map<Key, int, KeyHash> id; id[W.at(p.start, 0)] = 0; std::vector<std::vector<int>> kids(1); std::vector<Move> does(1); std::vector<char> read(1, 0); std::vector<int> now{0}, later; size_t x0 = 0, x1 = 0; M = 0; sure = true;
       auto back = [&](int k) {std::vector<int> z; for (int x = k; x >= 0; x = Q[x].from) z.push_back(x); std::reverse(z.begin(), z.end()); return z;};
       while (x0 < now.size() || x1 < later.size()) {int k = x0 < now.size() ? now[x0++] : later[x1++]; if (read[k]) continue; if (++M > CAP) {sure = false; break;} read[k] = 1; At q = Q[k]; Key ky = W.at(q.b, q.c); auto it = mind.find(ky);
