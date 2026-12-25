@@ -5,6 +5,9 @@ import {puzzles as PZ,chapters as CH,themes} from './levels.js';
 import {lessons,sets,kingNo,CASTLE,eats} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
 import {blackAnswers,forced} from './forced.js';
+import {teach} from './redfish.js';
+import {moved,since} from './moved.js';
+import {useMind} from './engine.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
 import {t,tt,flap,paint as paintWords,words} from './lang.js';
@@ -58,6 +61,14 @@ if(!saved.kinder){
  if(typeof saved.at==='number'&&saved.at<20)saved.at=to[saved.at]??0;
  saved.kinder=1;
 }
+// the sets put in order against Red Fish (Marcos, 24 Dec: "Yes reorder"; arrange.mjs): each puzzle's stars and bookmark
+// go to its new place, once, and as many puzzles as were open stay open, whichever they are now
+if(!(saved.order>=2)){
+ const to=saved.order?since:moved;let open=saved.open||0;while(saved.best[open])open++;if(open)saved.open=open;   // an eva01 save from 24 Dec has had one order already
+ for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)now[/^\d+$/.test(i)?to[i]??i:i]=was[i];saved[k]=now}
+ if(typeof saved.at==='number')saved.at=to[saved.at]??saved.at;
+ saved.order=2;
+}
 // the secret chapter (Marcos, 19 Dec: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer
 // set"): out of the box until every puzzle before it has three stars; always there in the labs
 const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
@@ -67,7 +78,7 @@ const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
 // eva01's bench (Marcos, 21 Dec: "Unlock grandmaster in eva01"): every set up to the one it names (RQ_OPEN, set only by
 // the lab's build) is open and shown, to be played in any order; the app never sets it
 const openTo=(()=>{const c=window.RQ_OPEN&&chapters?.findIndex(c=>c.name===window.RQ_OPEN);return c>=0?puzzles.findLastIndex(q=>q.chapter===c):-1})();
-const locked=i=>i>L&&i>openTo&&!saved.best[sk(i-1)]&&!saved.best[sk(i)];   // and one already solved never shuts again
+const locked=i=>i>L&&i>openTo&&i-L>(saved.open||0)&&!saved.best[sk(i-1)]&&!saved.best[sk(i)];   // and one already solved never shuts again
 const lab=()=>document.documentElement.hasAttribute('data-lab');
 // the masters' sets after it open one after another (Marcos, 20 Dec: "Capablanca, Kasparov, Magnus, Bobby. In this
 // order, Bobby is last"): each secret chapter shows once every puzzle before it has three stars
@@ -555,7 +566,7 @@ function render(){
   const up=!wall&&(p.rise||[]).find(r=>r[0]===i&&r[1]>=count),left=up?up[1]-count:0;
   if(wall)cls.push('wall');if(goal)cls.push('goal');if(lying)cls.push('fallen');if(goal&&p.king)cls.push('kgoal');if(up)cls.push('riser');if(up&&left<=1)cls.push('due');if(Math.floor(i/p.n)===rows()-1||state[i+p.n]==='_')cls.push('ledge');if(i===selected)cls.push('selected');
   if(finale&&i===finale.at)cls.push('royal');
-  if(options.includes(i)){cls.push('legal');if(blacks?movable(t):isBlack(t))cls.push('take');if(!lz&&!blacks){const next=apply(state,selected,i,p),r=!solved(next,p)&&reply(next,p);if(r&&(r.to===i||r.hero))cls.push('risk')}}
+  if(options.includes(i)){cls.push('legal');if(blacks?movable(t):isBlack(t))cls.push('take');if(!lz&&!blacks){const w=apply(state,selected,i,p),next=p.rise&&!solved(w,p)?rise(w,p,count+1).b:w,r=!solved(next,p)&&!lost(next)&&reply(next,p,false,count+1);if(r&&(r.to===i||r.hero))cls.push('risk')}}
   const promoting=t==='@'&&crowned&&i===crownAt;if(promoting)cls.push('promoting');
   const key=t!=='.'&&!wall?(promoting?'p':asset(kind,red)):'';
   const label=t==='.'?'empty':wall?'block':(t==='*'?(p.hero==='P'?'your pawn':'your red knight'):t==='@'?'red queen':(isBlack(t)?'black ':'')+({P:'pawn',R:'rook',B:'bishop',N:'knight',Q:'queen',K:'king'})[kind.toUpperCase()]);
@@ -779,7 +790,7 @@ function blackMove(from,to,slid){
 }
 // black's own answer to the board as it waits: Auto turned back on, or Cheat pressed on black's turn
 function blackPlays(){
- selected=-1;blackTurn=false;const r=reply(state,p,true),go=r&&!r.none?r:null;
+ selected=-1;blackTurn=false;const r=reply(state,p,true,count),go=r&&!r.none?r:null;
  log.turn({n:count,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why},board:go?go.b:state});
  if(go){busy=true;render();eat(go)}else{render();deadEnd()}
 }
@@ -828,7 +839,7 @@ function attempt(from,to,slid=false){
     const why=(typeof p.dead==='function'?p.dead(state):p.dead)||{en:`No way to win from here. ${BACK.en}`,es:`Desde acá no hay forma de ganar. ${BACK.es}`};
     miss(why,lz.good);return true};
    // a reacting lesson (07, the queen): black answers every move as it does in a puzzle, and the board is judged after
-   if(p.react){const r=reply(state,p),go=r&&!r.none?r:null,after=()=>{if(!dead(go&&!go.quiet)){busy=false;advance()}};
+   if(p.react){const r=reply(state,p,false,count),go=r&&!r.none?r:null,after=()=>{if(!dead(go&&!go.quiet)){busy=false;advance()}};
     // the crimson king's lessons: a stalemate is a draw, and a check is shown before he gets out of it (he always does,
     // or it is mate; Marcos, 23 Dec: "crimson king cannot stay checked, he has to move")
     if(stalemated(state,p)){miss({en:`Stalemate: he has no move and is not in check. A draw. ${BACK.en}`,es:`Ahogado: no tiene jugada y no está en jaque. Tablas. ${BACK.es}`});return}
@@ -850,7 +861,7 @@ function attempt(from,to,slid=false){
    if(!auto&&!stalemated(state,p)&&blackAnswers(state,p).some(nb=>nb!==state)){
     log.turn({n:count,you:mine,board:state});if(p.king&&kingChecked(state,p))checkShow(state);
     blackTurn=true;busy=false;tally();return}
-   const r=reply(state,p,true),go=r&&!r.none?r:null;
+   const r=reply(state,p,true,count),go=r&&!r.none?r:null;
    log.turn({n:count,you:mine,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    // a king hunt: a check is shown before black gets out of it; a stalemate is a draw, and the puzzle is lost
    const chk=p.king&&go&&kingChecked(state,p)?checkShow(state)+(reduce.matches?0:200):0;
@@ -1051,7 +1062,7 @@ function forecast(plan,from){
  for(const [f,t] of plan){
   if(!movable(s[f])||!moves(s,p,f).includes(t))break;
   const w=apply(s,f,t,p);if(solved(w,p))break;
-  const r=reply(w,p,true),go=r&&!r.none?r:null;
+  const r=reply(w,p,true,count+1+seq.length),go=r&&!r.none?r:null;
   s=go?go.b:w;seq.push({from:f,to:t,r,go,after:s});
   if(go?.hero)break;
  }
@@ -1689,10 +1700,22 @@ $('reset').onclick=e=>{if(view==='play'&&failTo>=0){snd.key('close');reload();re
 // until then; 17 Dec: "shows me the next step in the puzzle from the current one"): the first move of your best line
 // from here (the most material, then the fewest moves), worked out off the page's thread and shown on the board.
 let evaWorker=null,evaText='',evaTimer;
-// black answers at once: it plays as a chess player (black.js), with no solved table to build first (Marcos, 19 Dec)
-const ready=()=>true;
-function whenReady(fn){fn()}
-function defend(){}
+// Red Fish's answers for the set being played (redfish.js), loaded with it, and the next set's as you near its end. Black
+// (numbered as levels.js has them, the lessons' sets left out) waits for them, should you be quicker than the phone; if they never come it plays as it did before (black.js)
+const fishIn=new Map();
+function fishFor(ch){
+ let f=fishIn.get(ch);if(f)return f;f={done:false};
+ f.p=import(`./fish/${ch-S}.js`).then(m=>{f.book=m.default},()=>{fishIn.delete(ch)}).then(()=>{f.done=true});
+ fishIn.set(ch,f);return f;
+}
+const fed=(q,f)=>{if(f.book?.[q.start])teach(q,f.book[q.start]);else console.warn('no Red Fish for',q.name)};   // never quietly: the old black answered for it once, the sets here being numbered past the lessons'
+// and its own head, for the positions no answer is kept for: brought in the first time you take black's side
+let mindIn=null;
+const mind=()=>mindIn??=Promise.all([import('./mind.js'),import('./mind-net.js')]).then(([m,n])=>{const N=m.read(n.default);useMind((b,q,c)=>m.answer(N,b,q,c,3)[1])},()=>{mindIn=null});
+const ready=()=>lz||!!fishIn.get(p.chapter)?.done;
+function whenReady(fn){if(ready()){fn();return}const q=p;fishFor(q.chapter).p.then(()=>{if(p===q){fed(q,fishFor(q.chapter));fn()}})}
+function defend(i){if(i<L)return;const q=puzzles[i],f=fishFor(q.chapter);if(f.done)fed(q,f);else f.p.then(()=>fed(q,f));
+ const nx=puzzles[i+2];if(nx&&nx.chapter!==q.chapter)fishFor(nx.chapter)}
 // the puzzle's stored answer, trusted only while it wins against black as it plays: an old one walked puzzle 4 into losing
 // its pawn (Marcos, 22 Dec: "Puzzle 4 is broken. Even your quick Eva button can't solve it")
 let lineOf=null,lineWins=false;
@@ -1705,7 +1728,7 @@ function onLine(at){
 }
 $('auto').onclick=()=>{
  if(view!=='play'||lz)return;
- auto=!auto;$('auto').setAttribute('aria-pressed',auto);snd.key(auto?'open':'close');haptic(6);
+ auto=!auto;$('auto').setAttribute('aria-pressed',auto);if(!auto)mind();snd.key(auto?'open':'close');haptic(6);
  if(auto&&blackTurn&&!busy)blackPlays();else tally();
 };
 $('eva').onclick=async()=>{
@@ -1716,7 +1739,7 @@ $('eva').onclick=async()=>{
  const here=()=>import('./solve.js').then(({material})=>{const r=material(at,{...p,count0:count},900000);return r&&r.path.length?{move:r.path[0],left:r.moves}:{move:null}});
  const answer=known||await new Promise(res=>{
   try{evaWorker??=new Worker(new URL('./hint-worker.js',import.meta.url),{type:'module'});evaWorker.onmessage=m=>res(m.data);evaWorker.onerror=()=>{evaWorker=null;here().then(res,()=>res(null))};   // no worker where the page is framed: worked out here
-   evaWorker.postMessage({start:at,p:{...p,count0:count},table:null})}
+   evaWorker.postMessage({start:at,p:{...p,count0:count},fish:fishIn.get(p.chapter)?.book?.[p.start]})}
   catch{here().then(res,()=>res(null))}
  });
  $('eva').classList.remove('busy');

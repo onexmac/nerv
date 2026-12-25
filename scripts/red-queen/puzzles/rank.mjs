@@ -12,6 +12,7 @@
 //     player replaying the game would find it) and it shies from the positions it passed through, so it tries another way.
 // Each tries a puzzle up to --tries times; a try that runs past 2×forced+6 moves is given up and reset (that is how a
 // gridlock, which can't be lost, is failed). What each spends is every move of every try until the win.
+//   Red Fish is the third player (heads.mjs, 25 Dec), a third of the score: how much thinking it needs to win.
 // Score: log2 of the moves spent (both players, the casual people averaged), plus the stars missed and the blunders,
 // mapped by least squares onto themes.mjs's difficulty scale D = forced + .4 × narrowness, so a score reads as the D of a
 // puzzle that plays that hard. resid = score − D: where play disagrees with the solver's numbers.
@@ -39,6 +40,7 @@ import {moves, apply, solved, lost, rise, turn, stuck, attacked, hold, whiteSees
 import {blackAnswers} from '../../../public/kit/red-queen/forced.js';
 import {narrowness} from './solve.mjs';
 import {solveLean} from './solve-lean.mjs';
+import {teach} from '../../../public/kit/red-queen/redfish.js';
 
 const arg = (k, d) => {const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]};
 const LEVELS = resolvePath(arg('levels', new URL('../../../public/kit/red-queen/levels.js', import.meta.url).pathname));
@@ -46,6 +48,8 @@ const OUT = arg('out', null), TRIES = +arg('tries', 6), PEOPLE = +arg('people', 
 const ONLY = arg('only', null), REUSE = arg('reuse', null), SEED = +arg('seed', 1);
 const CACHE = arg('cache', tmpdir() + '/red-queen-rank-cache.json'), PART = arg('part', null), ROWS = arg('rows', null), WORKER = process.argv.includes('--worker');
 const {puzzles, chapters = []} = await import(pathToFileURL(LEVELS).href);
+// black is Red Fish, as in the game (Marcos, 24 Dec: "Yes reorder"): each puzzle's solved answers, whatever set's file they are in
+const FISH = {}; for (let k = 0; k < chapters.length; k++) Object.assign(FISH, (await import(new URL(`../../../public/kit/red-queen/fish/${k}.js`, import.meta.url))).default);
 
 // ---- the board as a player reads it ----
 const VAL = {Q: 9, R: 5, B: 3, N: 3, '*': 1, '@': 1}, BV = {q: 9, r: 5, b: 3, n: 3};
@@ -199,8 +203,9 @@ const SETTINGS = `${TRIES}/${CAREFUL}/${PEOPLE}/${SEED}`;
 const ROW = 2;
 const HASH = (() => {
   const h = createHash('sha256'), here = readFileSync(new URL(import.meta.url), 'utf8');
-  for (const f of ['../../../public/kit/red-queen/engine.js', '../../../public/kit/red-queen/black.js', '../../../public/kit/red-queen/forced.js', './solve.mjs', './solve-lean.mjs']) h.update(readFileSync(new URL(f, import.meta.url)));
+  for (const f of ['../../../public/kit/red-queen/engine.js', '../../../public/kit/red-queen/black.js', '../../../public/kit/red-queen/forced.js', '../../../public/kit/red-queen/redfish.js', './solve.mjs', './solve-lean.mjs']) h.update(readFileSync(new URL(f, import.meta.url)));
   h.update(here.slice(here.indexOf('// ---- the board as a player reads it ----'), here.indexOf('// ---- every puzzle' + ' ----')));
+  for (const k of Object.keys(FISH).sort()) h.update(k + FISH[k]);
   h.update(`${SETTINGS}/${CAP}/${ROW}`);
   return h.digest('hex').slice(0, 16);
 })();
@@ -209,7 +214,7 @@ const pos = i => puzzles.slice(0, i).filter(q => q.chapter === puzzles[i].chapte
 // one puzzle played: what depends only on the puzzle (the row the cache keeps)
 function playOne(i) {
   const p = puzzles[i], key = pkey(p), t0 = Date.now(), s = seedOf(key);
-  P = p; B0 = blackPts(p.start);
+  P = p; B0 = blackPts(p.start); if (!FISH[p.start]) throw new Error('no Red Fish answers for ' + p.start); teach(p, FISH[p.start]);
   const S = solveLean(p.start, p, CAP), nar = S.overflow ? null : narrowness(S).nar, forced = S.overflow ? p.forced : S.forced;
   const tSolve = Date.now() - t0;
   const res = {careful: [], casual: []};
@@ -271,6 +276,11 @@ if (!WORKER && !PART) {
 // ---- the score ----
 const mean = a => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length);
 const lg = x => Math.log2(Math.max(1, x));
+// the third player (Marcos, 24 Dec: "We will need to re-evaluate the moves, difficulty and rating for the puzzles after this"): Red Fish as
+// white against the written answers, by how much thinking it needs (heads.mjs keeps it, under the puzzle's key): the least that wins and
+// goes on winning with more, and a little on top where even its most thinking takes more moves or points than the best win
+const HEADS = JSON.parse(readFileSync(new URL('./heads.json', import.meta.url), 'utf8'));
+const headRaw = h => lg(h.need / 250) + (h.par ? 0 : .5);
 const playerRaw = x => lg(x.spent) + .15 * (3 - x.stars) + .2 * lg(1 + x.blunders);
 const sd = a => {const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2)))};
 const half = (g, k) => g.filter((x, j) => j % 2 === k);
@@ -279,6 +289,7 @@ for (const r of rows) {
   r.rawCareful = +mean(r.careful.map(playerRaw)).toFixed(3);
   r.rawCasual = +mean(r.casual.map(playerRaw)).toFixed(3);
   r.raw = +((r.rawCareful + r.rawCasual) / 2).toFixed(3);
+  if (!HEADS[r.key]) throw new Error('Red Fish has not played ' + r.name + ' (heads.mjs)'); r.head = headRaw(HEADS[r.key]);
   // two independent panels (half the runs each), for how far the score can be trusted
   r.rawA = rawOf(half(r.careful, 0), half(r.casual, 0)); r.rawB = rawOf(half(r.careful, 1).length ? half(r.careful, 1) : r.careful, half(r.casual, 1));
   r.D = +(r.forced + .4 * (r.nar ?? 0)).toFixed(2);
@@ -289,6 +300,8 @@ for (const r of rows) {
 }
 const fit = (xs, ys) => {const mx = mean(xs), my = mean(ys); let sxy = 0, sxx = 0, syy = 0; for (let k = 0; k < xs.length; k++) {sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; syy += (ys[k] - my) ** 2} const b = sxy / (sxx || 1); return {a: my - b * mx, b, r: sxy / Math.sqrt((sxx || 1) * (syy || 1))}};
 // onto D's scale by mean and spread (not a regression, which would shrink the scores toward the middle by r)
+// Red Fish counts as each of the other two does: its spread laid on theirs, a third of the score
+{const H = rows.map(r => r.head), R = rows.map(r => r.raw), mh = mean(H), mr = mean(R), k = sd(R) / (sd(H) || 1); for (const r of rows) {const h = mr + (r.head - mh) * k; r.rawHead = +h.toFixed(3); for (const f of ['raw', 'rawA', 'rawB']) r[f] = +((2 * r[f] + h) / 3).toFixed(3)}}
 const cal = fit(rows.map(r => r.raw), rows.map(r => r.D));
 {const Ds = rows.map(r => r.D), Rs = rows.map(r => r.raw); cal.b = sd(Ds) / (sd(Rs) || 1); cal.a = mean(Ds) - cal.b * mean(Rs)}
 for (const r of rows) {r.score = +(cal.a + cal.b * r.raw).toFixed(2); r.resid = +(r.score - r.D).toFixed(2)}

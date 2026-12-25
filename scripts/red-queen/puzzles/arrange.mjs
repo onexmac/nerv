@@ -20,13 +20,20 @@
 //     the secret ones after them among themselves (they open one after another, so the chain runs easiest first too).
 //   --head A,B: with --sets, these sets go first in the order named, the rest after them by median (Marcos, 21 Dec:
 //     "After school move university, then Pairs"; Pairs plays easier than the University cut but comes after it).
-// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--pool A,B] [--sets] [--head A,B]   (no --out: in place)
+//   Whatever the pool, Kinder takes no puzzle with a crimson king nor one whose best win is over 12 moves, and School no
+//     king (Marcos, 24 Dec: "Yes reorder", to moving long ones like puzzle 14 out of Kinder): the next easiest go instead.
+//   --open: with --sets, only the open sets are moved; the secret ones keep Marcos's order (20 Dec: "Capablanca,
+//     Kasparov, Magnus, Bobby. In this order, Bobby is last").
+//   In place (no --out), Red Fish's answers (fish/<set>.js) follow their puzzles, and moved.js says where each puzzle went,
+//   so a player's stars and bookmarks go with it (game.js).
+// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--pool A,B] [--sets] [--head A,B] [--open] [--live levels.js]   (no --out: in place)
 import {readFileSync, writeFileSync} from 'node:fs';
+import {dirname} from 'node:path';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {THEMES} from './themes.mjs';
 
-const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out' && all[k - 1] !== '--pool' && all[k - 1] !== '--head').map(f => resolve(f));
+const [LEVELS, RANK] = process.argv.slice(2).filter((a, k, all) => !a.startsWith('--') && all[k - 1] !== '--out' && all[k - 1] !== '--pool' && all[k - 1] !== '--head' && all[k - 1] !== '--live').map(f => resolve(f));
 const POOL = process.argv.includes('--pool') ? process.argv[process.argv.indexOf('--pool') + 1].split(',').map(x => x.trim()) : [];
 const HEADN = process.argv.includes('--head') ? process.argv[process.argv.indexOf('--head') + 1].split(',').map(x => x.trim()) : [];
 const OUT = process.argv.includes('--out') ? resolve(process.argv[process.argv.indexOf('--out') + 1]) : LEVELS;
@@ -78,9 +85,9 @@ const after = new Map(), chapterOf = new Map();
 // --pool: those sets as one pool, easiest first, cut in the order named
 if (POOLED.length) {
   const sizes = POOLED.map(c => before.get(c).length), pool = POOLED.flatMap(c => before.get(c)).sort(easy);
-  let at = 0;
+  const fits = {Kinder: x => !x.p.king && x.p.par <= 12, School: x => !x.p.king};
   POOLED.forEach((c, j) => {
-    const cut = pool.slice(at, at + sizes[j]); at += sizes[j];
+    const ok = fits[chapters[c].name] || (() => true), cut = pool.filter(ok).slice(0, sizes[j]); for (const x of cut) pool.splice(pool.indexOf(x), 1);
     const out = PLAIN.includes(chapters[c].name) ? (GROUP ? byTheme(cut) : cut) : byTheme(cut);
     after.set(c, out); for (const x of out) chapterOf.set(x, c);
   });
@@ -103,19 +110,28 @@ function byTheme(g) {
 // only its number changes (renum: old chapter number → new)
 const med = g => {const v = g.map(x => x.score).sort((a, b) => a - b); return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2};
 const setOrder = !SETS ? chOrder : [...chOrder.filter(c => !chapters[c]?.secret), ...chOrder.filter(c => chapters[c]?.secret)]
-  .map((c, k) => ({c, k, m: med(after.get(c)), secret: !!chapters[c]?.secret})).sort((a, b) => a.secret - b.secret || a.m - b.m || a.k - b.k).map(o => o.c)
+  .map((c, k) => ({c, k, m: med(after.get(c)), secret: !!chapters[c]?.secret})).sort((a, b) => a.secret - b.secret || (a.secret && process.argv.includes('--open') ? 0 : a.m - b.m) || a.k - b.k).map(o => o.c)
   .sort((a, b) => (HEAD.includes(a) ? HEAD.indexOf(a) : HEAD.length) - (HEAD.includes(b) ? HEAD.indexOf(b) : HEAD.length));   // --head first, as named; the sort is stable
 const renum = new Map(setOrder.map((c, k) => [c, k]));
 // write: a puzzle whose chapter stays keeps its line as it was
 const newItems = setOrder.flatMap(c => after.get(c));
 if (newItems.length !== items.length || new Set(newItems).size !== items.length) throw new Error('lost or doubled a puzzle');
 const newCh = x => renum.get(chapterOf.get(x));
-const lineOf = x => newCh(x) === x.p.chapter ? x.line : JSON.stringify({...x.p, chapter: newCh(x)});
+const lineOf = x => newCh(x) === x.p.chapter ? x.line : ' ' + JSON.stringify({...x.p, chapter: newCh(x)});
 const chLine = lines.findIndex(l => l.startsWith('export const chapters='));
 if (SETS && chLine < 0) throw new Error('no chapters line to reorder');
 const head = lines.slice(0, open + 1).map((l, k) => SETS && k === chLine ? 'export const chapters=' + JSON.stringify(setOrder.map(c => chapters[c])) + ';' : l);
 const outText = [...head, newItems.map(x => lineOf(x)).join(',\n'), ...lines.slice(close)].join('\n');
 writeFileSync(OUT, outText);
+if (OUT === LEVELS) {
+  const dir = dirname(LEVELS), all = {}; for (const c of chOrder) Object.assign(all, (await import(pathToFileURL(`${dir}/fish/${c}.js`).href)).default);
+  for (const c of setOrder) {const o = {}; for (const x of after.get(c)) {if (!all[x.p.start]) throw new Error('no answers for ' + x.p.start); o[x.p.start] = all[x.p.start]}
+    writeFileSync(`${dir}/fish/${renum.get(c)}.js`, `// Red Fish's answers, written by scripts/red-queen/puzzles/redfish-write.mjs (redfish.js reads them): do not edit by hand\nexport default ${JSON.stringify(o)};\n`)}
+  // --live file: the levels.js players have, when the order before this one never reached them; moved goes from theirs, since from the last one
+  const to = []; newItems.forEach((x, k) => {to[x.k] = k}); const LIVE = process.argv.includes('--live') ? (await import(pathToFileURL(resolve(process.argv[process.argv.indexOf('--live') + 1])).href)).puzzles : null;
+  const now = new Map(newItems.map((x, k) => [pkey(x.p), k])), moved = LIVE ? LIVE.map(p => now.get(pkey(p))) : to; if (moved.some(x => x == null)) throw new Error('a live puzzle is gone');
+  writeFileSync(`${dir}/moved.js`, `// where each puzzle went when the sets were last put in order (arrange.mjs), counting from 0: a player's stars follow. moved: from the order\n// players had; since: from the one before this in the lab\nexport const moved=${JSON.stringify(moved)};\nexport const since=${JSON.stringify(to)};\n`);
+}
 
 // ---- the summary ----
 const avgRanks = v => {const o = v.map((x, k) => [x, k]).sort((a, b) => a[0] - b[0]), r = []; for (let a = 0; a < o.length;) {let z = a; while (z + 1 < o.length && o[z + 1][0] === o[a][0]) z++; for (let j = a; j <= z; j++) r[o[j][1]] = (a + z) / 2; a = z + 1} return r};

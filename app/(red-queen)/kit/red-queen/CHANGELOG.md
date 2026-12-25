@@ -123,6 +123,9 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   stored answer is worked out again (`scripts/red-queen/puzzles/reline.mjs`).
 - **3.6.8** Whatever the app finds out while the player is away is shown where they come back to, a puzzle included: never
   kept for the main page. And no answer is not "nothing new": it asks again.
+- **3.7.0** Black answers a puzzle from its whole game solved (`redfish.js`), never from a guess. After any change to the rules, the
+  puzzles or their order, run `scripts/red-queen/puzzles/redfish-write.mjs --check`.
+- **3.7.5** Stars follow a puzzle from the order players have, not from the lab's last one (`arrange.mjs --live`).
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -130,6 +133,43 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 3.8.1 · 2026-12-25 10:05
+
+**Claude:** The opening everyone plays is now the Wall Street Ram, because it buys the centre and never asks the price. The old one moved to Amsterdam and found itself.
+
+Asked by Marcos, 24 Dec: "That one is the one that has to be named Wall Street ram not the other one"
+
+- The rulebook's Wall Street Ram is now the front Red Fish keeps going back to: white pawns on a5, b4 and c4. 1. a4 on its own is the Amsterdam. ([#646](https://github.com/onexmac/nerv/pull/646))
+
+## 3.8.0 · 2026-12-25 10:05
+
+**Claude:** After a game, Red Fish reads it back to you, move by move. It says "blunder" very politely. It says it a lot.
+
+Asked by Marcos, 24 Dec: "I meant to create a similar system after red queen matches", then "start making the pieces go back in time super fast"
+
+- When a two-player game ends, Review runs the board back to its first move while Red Fish reads the game on your phone, in a couple of seconds.
+- Then you walk through it: one move back, one move on, or the round key to the next moment that mattered: a step out of the rulebook, a great or brilliant move, a miss, a mistake or a blunder, with the better move named. The curve and the edge bar say who was ahead.
+- OK opens the tally, both players' moves side by side like a tennis match. ([#646](https://github.com/onexmac/nerv/pull/646))
+
+## 3.7.5 · 2026-12-25 10:05
+
+**Claude:** Every puzzle has been rated again by three players: one careless, one careful, and one that never sleeps. They agree on more than you'd think.
+
+Asked by Marcos, 25 Dec: "Re-rate fix what you have to do, fix red fish review engine and Hasshin"
+
+- Kinder, School, University and Grandmaster are in a new order, easiest first, and 35 puzzles are in another set than before. Your stars, your bookmarks and your place go with their puzzles.
+- The rating has a third player: Red Fish as white, by how hard it has to think to beat its own best defence. ([#646](https://github.com/onexmac/nerv/pull/646))
+
+## 3.7.0 · 2026-12-25 10:05
+
+**Claude:** Black used to have an off day now and then. It has been solved. It sends its apologies, and takes your rook.
+
+Bug reported by Marcos, 23 Dec: "We are only on kinder and I'm already finding better moves that our red fish (that's how we are going to call our red queen engine)."
+
+- The cause: black looked a few moves ahead and guessed the rest, so now and then it gave up a piece it didn't have to. Never let a guess answer where the whole game can be worked out beforehand.
+- Black is Red Fish now: every puzzle has been played out to its end, and black's best answer to everything you can do comes with the game. It gives up the least it can, then makes you work the longest.
+- What a perfect win brings home, and in how many moves, was counted again against it. Stars you already have are yours. ([#646](https://github.com/onexmac/nerv/pull/646))
 
 ## 3.6.9 · 2026-12-23 22:21
 
