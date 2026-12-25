@@ -207,6 +207,11 @@ Crimson's own switch 22 (a red queen under fire is looked at one move further). 
 | 2 (seed 202) | `@32900133` (1061 + 17, 18, 20 to 24), crimson-book.txt | 1,200 | 127 | 859 | 214 | 53.6 ±0.8 |
 | 2 again (seed 212) | the same | 600 | 63 | 444 | 93 | 52.5 ±1.0 |
 | 2 again (seed 213) | the same | 600 | 59 | 454 | 87 | 52.3 ±1.0 |
+| 2 again (seed 214) | the same | 600 | 55 | 443 | 102 | 53.9 ±1.0 |
+| 3 (seed 203) | `@32912421` (round 2's plus my 12 and 13), crimson-book.txt | 1,200 | 129 | 870 | 201 | 53.0 ±0.8 |
+
+In all on my machine: 5,400 games, Red Fish won 876 and lost 550 (the rest drawn): 53.0%. Round 2's pairing alone, 3,000
+games: 496 won, 304 lost.
 
 **Scouts between rounds** (500 games each unless said, the change added to the left side, against the right):
 
@@ -220,6 +225,10 @@ Crimson's own switch 22 (a red queen under fire is looked at one move further). 
 | + Crimson's 20 (the crowning race) | 49.4 ±0.9 |
 | + my 16 (narrower first window) | **46.0 ±1.1** (46 won, 86 lost) |
 
+- **The style costs about three points at this depth.** In round 3 Crimson played my own search (the pack) with its style
+  on top and still scored 47.0%: the gap is the style, not the search. A draw counted as a loss and men kept on at a
+  price make it turn down level lines for worse ones, and an equal opponent takes the difference. As a way to play
+  people it may still be right (it avoids quiet draws); as strength against itself it is not.
 - **Switch 16 is bad with the pack.** Alone at 30,000 it screened 50.5; on top of the late-move table it loses four
   points. My guess, not checked: with a narrow window the search fails low more often, and when the count of positions
   runs out in the middle of a second look, the move kept is from a look that had not finished. Worth a look at how
