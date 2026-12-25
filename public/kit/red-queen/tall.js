@@ -15,6 +15,7 @@ import tall from './tall/tall.js';
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
 import {t, tt, words} from './lang.js';
+import {wide as lying, off as offTo, onFlip} from './flip.js';
 import {duels, set as duelSet, refusal, answer, reply} from './duel-lessons.js';
 import {sets} from './lessons.js';
 
@@ -207,13 +208,14 @@ function crown(el, p, delay = 0) {
 // The board goes down to near the middle of the screen, and they lie in the middle of the room it leaves (Marcos, 23
 // Dec: "Make more room, board should go down nearly at the middle")
 const LOST_GAP = 1.24, EDGE_AT = .48;   // squares, one piece to the next; the board's edge, of the screen from the far end
-function layLost(ms) {
+function layLost(ms, again = false) {
   if (!promo || promo.ms !== ms) return;   // left, or out of time, in between
   dropLost();
   const kinds = [...new Set(ms.map(m => m.promo))], w = mover === 'w';
   // the room: from the other's clock (a lesson's card) to the frame's edge once the board is down
   const b = boardEl.getBoundingClientRect(), row = b.height / H, frame = .5 * row, d = duel.getBoundingClientRect(), f = (lz ? sayEl.parentElement : bars[w ? 'b' : 'w']).getBoundingClientRect();
-  const top = Math.max(8, w ? f.bottom - d.top : d.bottom - f.top), edge = w ? b.top - d.top : d.bottom - b.bottom;
+  // on its side nothing stands over the board: the clocks are in the column beside it
+  const top = lying() ? 8 : Math.max(8, w ? f.bottom - d.top : d.bottom - f.top), edge = w ? b.top - d.top : d.bottom - b.bottom;
   const to = Math.max(edge, d.height * EDGE_AT, top + 2.3 * row), at = Math.min((to - top - frame) / 2 + frame, 2.05 * row) / row;
   duel.style.setProperty('--push', to - edge + 'px');
   promo.lost = kinds.map((p, k) => {
@@ -224,7 +226,7 @@ function layLost(ms) {
     el.dataset.lie = (w ? -90 : 90) + (k % 2 ? 1 : -1) * (42 + k * 3);   // heads away from the player, fallen this way and that
     men.append(el); return el;
   });
-  duel.dataset.mover = mover; void men.offsetWidth; duel.classList.add('promo'); haptic(8); snd.key('open'); showLost(top + .3 * row, Math.min(1.2 * row, to - top - at * row - .35 * row), w);
+  duel.dataset.mover = mover; void men.offsetWidth; duel.classList.add('promo'); if (!again) {haptic(8); snd.key('open')} showLost(top + .3 * row, Math.min(1.2 * row, to - top - at * row - .35 * row), w);
 }
 // how much of each lost piece shows, by where the slide has it: nothing until it comes out from under what stands over the
 // board (the clock, a lesson's card), whole about a square further on, before it stops; going back, the same the other way
@@ -579,12 +581,22 @@ function setTurn(v, squash = 1, dip = 1, over = 0) {
 
 // ---------- in from its tile, and back: the same board, lying on its side in the box, grows into its place and turns
 // upright; going back, the same way home ----------
-let tile = null;
+let tile = null, glide = null;   // glide: the board's flight or slide under way
 function fit() {
   const ar = parseFloat(tall.css['tray-ar']), w = Math.min(stage.clientWidth - 8, stage.clientHeight * ar, 460);
   shell.style.width = Math.max(120, w) + 'px'; stage.style.setProperty('--sqw', Math.max(120, w) * parseFloat(tall.css.fw) / 400 + 'px');
 }
 new ResizeObserver(fit).observe(stage);
+// the screen turned (flip.js): a piece in hand goes back, unplayed; a flight or a slide is over; and the board, a card
+// that is up and the lost pieces lying by the board are laid again for the new screen
+onFlip(() => {
+  if (g) {const s = g; g = null; cells[s.over]?.classList.remove('over'); if (s.held) {s.el.classList.remove('held'); s.el.style.setProperty('--dx', '0px'); s.el.style.setProperty('--dy', '0px'); sel = -1; marks()}}
+  if (glide?.playState === 'running') glide.finish();
+}, () => {
+  if (duel.hidden) return; fit();
+  for (const b of Object.values(bars)) {const k = ['times', 'ask', 'end', 'draw'].find(k => b.classList.contains(k)); if (k) b.querySelector('.d-grow').style.height = b.querySelector('.d-' + k).offsetHeight + 'px'}
+  if (promo?.lost && !promo.picked && promo.laid !== innerWidth) {promo.laid = innerWidth; duel.style.setProperty('--push', '0px'); layLost(promo.ms, true)}
+});
 // Out and back (Marcos, 22 Dec: "the board shrinks behind the footer not above it"; "the animation kinda janks a little when
 // closing it"; "I like when the board spinned"): from behind the footer for the board's key there, from its tile in the box
 // for a lesson's, spinning a quarter turn on the way. Tipping its camera as it went had the whole scene, its mirror and its
@@ -608,7 +620,7 @@ async function fly(back) {
     if (mini) drawing.push({transform: `translate(${(-dx * q).toFixed(2)}px,${(-dy * q).toFixed(2)}px) rotate(${(-90 * q).toFixed(2)}deg) scale(${(A.height * y / mw).toFixed(4)},${(A.width * x / mh).toFixed(4)})`, opacity: back ? sstep(T - .48, T - .36, s) : 1 - sstep(.2, .3, s), offset});
   }
   duel.classList.add('flying'); tile.classList.add('hold');
-  const how = {duration: T * 1000, fill: 'both'}, runs = [shell.animate(board, how)]; if (mini) runs.push(mini.animate(drawing, how));
+  const how = {duration: T * 1000, fill: 'both'}, runs = [glide = shell.animate(board, how)]; if (mini) runs.push(mini.animate(drawing, how));
   await Promise.race([runs[0].finished.catch(() => {}), new Promise(r => setTimeout(r, T * 1000 + 1500))]);
   // taken off once the board is up, or put away (leave)
   return () => {for (const a of runs) a.cancel(); if (mini) mini.style.transition = ''; duel.classList.remove('flying'); tile.classList.remove('hold')};
@@ -635,7 +647,7 @@ async function slideIn(off) {
   const row = [...els.values()].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || b.getBoundingClientRect().left - a.getBoundingClientRect().left);
   for (const el of row) {el.style.transition = 'none'; el.style.opacity = 0}
   shell.style.opacity = 0; for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r)); shell.style.opacity = ''; off?.cancel();
-  const run = shell.animate([{transform: `translateX(${innerWidth}px)`}, {transform: 'translateX(0)'}], {duration: 640, easing: 'cubic-bezier(.22,1.12,.4,1)'});
+  const run = glide = shell.animate([{transform: offTo(1)}, {transform: 'none'}], {duration: 640, easing: 'cubic-bezier(.22,1.12,.4,1)'});
   setTimeout(() => {
     duel.classList.remove('sliding'); snd.gather();
     row.forEach((el, k) => {el.style.opacity = ''; el.animate([{scale: .25, opacity: 0}, {opacity: 1, offset: .4}, {scale: 1, opacity: 1}], {duration: 500, delay: Math.min(k, 6) * 55, easing: 'cubic-bezier(.3,1.55,.5,1)', fill: 'backwards'})});
@@ -669,9 +681,9 @@ async function leave() {
   // main under it, at its top, or at the lesson's tile (game.js; it may have laid the box again, so the tile is found anew)
   document.dispatchEvent(new CustomEvent('rq-home'));
   if (was) tile = document.querySelector(`#box .tile[data-dl="${was.n}"]`) || tile;
-  const home = $('home'), r = tile.getBoundingClientRect(), h = home.getBoundingClientRect();
+  const home = $('home'), r = tile.getBoundingClientRect(), h = home.getBoundingClientRect(), foot = lying() ? 16 : 120;
   if (footer()) {/* back behind the footer */}
-  else if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
+  else if (r.bottom > h.bottom - foot) home.scrollTop += r.bottom - h.bottom + foot; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
   rs.classList.remove('duel-on');
   const landed = reduce.matches ? null : await fly(true);
   duel.hidden = true; landed?.(); busy = false; over = null; started = false; snd.duck(1);
@@ -959,7 +971,7 @@ async function lessonNext() {
   const {n, last} = lz; let off = null;
   if (!reduce.matches) {
     duel.classList.add('slid'); void duel.offsetWidth; duel.classList.add('going');
-    off = shell.animate([{transform: 'translateX(0)'}, {transform: `translateX(${-innerWidth}px)`}], {duration: 330, delay: 140, easing: 'cubic-bezier(.5,0,.85,.3)', fill: 'forwards'});
+    off = glide = shell.animate([{transform: 'none'}, {transform: offTo(-1)}], {duration: 330, delay: 140, easing: 'cubic-bezier(.5,0,.85,.3)', fill: 'forwards'});
     await Promise.race([off.finished.catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
   }
   if (!last) {duel.classList.add('sliding'); duel.classList.remove('going'); lessonStart(n + 1); busy = true; await slideIn(off); gliding = busy = false; return}
