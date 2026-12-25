@@ -1,0 +1,62 @@
+9 set 0 par [3, 7] | 4k:cost(3,9) 8k:cost(3,12) 16k:cost(3,10) 48k:cost(3,9) | Red ahead 4 of 4 <<< every weight
+21 set 1 par [3, 21] | 4k:crimson(3,8) 8k:held(0,40) 16k:cost(3,32) 48k:- | Red ahead 2 of 3 
+23 set 1 par [13, 4] | 4k:held(0,2) 8k:held(0,2) 16k:held(0,2) 48k:held(0,2) | Red ahead 4 of 4 <<< every weight
+29 set 1 par [3, 8] | 4k:held(0,40) 8k:held(0,40) 16k:held(0,40) 48k:par(3,8) | Red ahead 3 of 4 
+31 set 1 par [3, 9] | 4k:held(0,40) 8k:held(0,40) 16k:held(0,40) 48k:held(0,40) | Red ahead 4 of 4 <<< every weight
+36 set 1 par [5, 8] | 4k:cost(5,36) 8k:cost(5,36) 16k:held(0,33) 48k:cost(5,30) | Red ahead 4 of 4 <<< every weight
+37 set 1 par [5, 8] | 4k:par(5,8) 8k:cost(5,22) 16k:cost(5,22) 48k:cost(5,22) | Red ahead 3 of 4 
+40 set 1 par [5, 8] | 4k:cost(5,13) 8k:cost(5,12) 16k:held(0,40) 48k:- | Red ahead 3 of 3 <<< every weight
+44 set 2 par [15, 5] | 4k:held(0,1) 8k:held(0,1) 16k:held(0,1) 48k:held(0,1) | Red ahead 4 of 4 <<< every weight
+46 set 2 par [9, 13] | 4k:cost(12,32) 8k:cost(12,32) 16k:cost(12,32) 48k:cost(12,32) | Red ahead 4 of 4 <<< every weight
+48 set 2 par [5, 10] | 4k:cost(5,23) 8k:cost(5,22) 16k:cost(5,17) 48k:- | Red ahead 3 of 3 <<< every weight
+49 set 2 par [3, 11] | 4k:cost(3,14) 8k:cost(3,14) 16k:cost(3,14) 48k:par(3,11) | Red ahead 3 of 4 
+50 set 2 par [6, 12] | 4k:cost(6,14) 8k:cost(6,14) 16k:cost(6,14) 48k:par(6,12) | Red ahead 3 of 4 
+55 set 2 par [5, 12] | 4k:crimson(5,10) 8k:held(0,25) 16k:held(0,25) 48k:- | Red ahead 2 of 3 
+63 set 3 par [5, 10] | 4k:crimson(3,17) 8k:crimson(3,30) 16k:held(0,40) 48k:held(0,40) | Red ahead 2 of 4 
+64 set 3 par [5, 11] | 4k:crimson(3,13) 8k:crimson(3,13) 16k:cost(5,27) 48k:crimson(3,13) | Red ahead 1 of 4 
+71 set 3 par [9, 12] | 4k:cost(12,19) 8k:cost(12,16) 16k:cost(12,17) 48k:cost(12,19) | Red ahead 4 of 4 <<< every weight
+77 set 3 par [12, 10] | 4k:cost(12,18) 8k:cost(12,18) 16k:cost(12,18) 48k:cost(12,18) | Red ahead 4 of 4 <<< every weight
+89 set 4 par [6, 8] | 4k:held(0,40) 8k:held(0,40) 16k:held(0,40) 48k:- | Red ahead 3 of 3 <<< every weight
+115 set 5 par [5, 8] | 4k:held(0,14) 8k:held(0,14) 16k:held(0,14) 48k:par(5,8) | Red ahead 3 of 4 
+117 set 5 par [5, 15] | 4k:par(5,15) 8k:par(5,15) 16k:cost(5,17) 48k:- | Red ahead 1 of 3 
+120 set 5 par [5, 12] | 4k:held(0,40) 8k:held(0,40) 16k:cost(5,26) 48k:held(0,40) | Red ahead 4 of 4 <<< every weight
+126 set 6 par [11, 7] | 4k:held(0,5) 8k:held(0,5) 16k:held(0,5) 48k:held(0,5) | Red ahead 4 of 4 <<< every weight
+128 set 6 par [6, 12] | 4k:held(0,12) 8k:held(0,12) 16k:cost(6,15) 48k:par(6,12) | Red ahead 3 of 4 
+129 set 6 par [9, 12] | 4k:held(0,40) 8k:held(0,40) 16k:held(0,40) 48k:held(0,40) | Red ahead 4 of 4 <<< every weight
+130 set 6 par [9, 10] | 4k:cost(12,20) 8k:cost(12,20) 16k:cost(12,20) 48k:cost(12,20) | Red ahead 4 of 4 <<< every weight
+131 set 6 par [15, 7] | 4k:held(0,40) 8k:held(0,40) 16k:held(0,40) 48k:- | Red ahead 3 of 3 <<< every weight
+139 set 6 par [9, 9] | 4k:cost(9,11) 8k:cost(9,10) 16k:cost(9,10) 48k:- | Red ahead 3 of 3 <<< every weight
+163 set 8 par [0, 13] | 4k:cost(0,16) 8k:cost(0,14) 16k:cost(0,14) 48k:par(0,13) | Red ahead 3 of 4 
+180 set 8 par [0, 20] | 4k:cost(0,22) 8k:cost(0,22) 16k:cost(0,22) 48k:- | Red ahead 3 of 3 <<< every weight
+188 set 9 par [5, 8] | 4k:par(5,8) 8k:cost(5,22) 16k:cost(5,22) 48k:- | Red ahead 2 of 3 
+191 set 9 par [3, 19] | 4k:cost(5,12) 8k:- 16k:held(0,40) 48k:held(0,40) | Red ahead 3 of 3 <<< every weight
+194 set 9 par [9, 11] | 4k:cost(15,19) 8k:cost(15,21) 16k:cost(15,21) 48k:- | Red ahead 3 of 3 <<< every weight
+195 set 9 par [5, 17] | 4k:cost(5,20) 8k:cost(5,20) 16k:cost(5,20) 48k:- | Red ahead 3 of 3 <<< every weight
+196 set 9 par [5, 17] | 4k:crimson(3,22) 8k:crimson(3,22) 16k:cost(5,27) 48k:cost(5,25) | Red ahead 2 of 4 
+214 set 10 par [3, 12] | 4k:par(3,12) 8k:par(3,12) 16k:cost(3,13) 48k:par(3,12) | Red ahead 1 of 4 
+215 set 10 par [5, 8] | 4k:par(5,8) 8k:cost(5,22) 16k:held(0,40) 48k:- | Red ahead 2 of 3 
+217 set 10 par [3, 23] | 4k:cost(5,34) 8k:cost(5,34) 16k:cost(5,13) 48k:cost(5,32) | Red ahead 4 of 4 <<< every weight
+219 set 10 par [5, 8] | 4k:held(0,22) 8k:cost(5,12) 16k:cost(5,12) 48k:cost(5,12) | Red ahead 4 of 4 <<< every weight
+225 set 11 par [5, 10] | 4k:cost(5,11) 8k:cost(5,11) 16k:cost(5,11) 48k:par(5,10) | Red ahead 3 of 4 
+226 set 11 par [5, 10] | 4k:cost(5,11) 8k:cost(5,11) 16k:cost(5,11) 48k:cost(5,11) | Red ahead 4 of 4 <<< every weight
+230 set 11 par [5, 13] | 4k:crimson(3,8) 8k:crimson(3,9) 16k:cost(5,34) 48k:- | Red ahead 1 of 3 
+233 set 11 par [15, 10] | 4k:held(0,21) 8k:held(0,21) 16k:held(0,21) 48k:held(0,21) | Red ahead 4 of 4 <<< every weight
+234 set 11 par [9, 14] | 4k:held(0,40) 8k:held(0,40) 16k:held(0,40) 48k:- | Red ahead 3 of 3 <<< every weight
+235 set 11 par [9, 13] | 4k:crimson(5,12) 8k:crimson(5,12) 16k:held(0,40) 48k:held(0,40) | Red ahead 2 of 4 
+239 set 11 par [0, 11] | 4k:cost(0,12) 8k:cost(0,12) 16k:cost(0,12) 48k:par(0,11) | Red ahead 3 of 4 
+246 set 12 par [11, 15] | 4k:held(0,13) 8k:held(0,40) 16k:held(0,13) 48k:held(0,13) | Red ahead 4 of 4 <<< every weight
+247 set 12 par [8, 21] | 4k:held(0,30) 8k:held(0,34) 16k:held(0,28) 48k:cost(8,23) | Red ahead 4 of 4 <<< every weight
+248 set 12 par [3, 22] | 4k:cost(3,23) 8k:cost(3,23) 16k:cost(3,23) 48k:par(3,22) | Red ahead 3 of 4 
+252 set 12 par [5, 19] | 4k:cost(5,30) 8k:crimson(3,15) 16k:cost(5,24) 48k:cost(5,24) | Red ahead 3 of 4 
+253 set 12 par [3, 18] | 4k:cost(5,12) 8k:cost(5,12) 16k:cost(5,12) 48k:par(3,18) | Red ahead 3 of 4 
+255 set 12 par [3, 16] | 4k:par(3,16) 8k:cost(3,17) 16k:cost(3,17) 48k:par(3,16) | Red ahead 2 of 4 
+256 set 12 par [3, 19] | 4k:cost(5,10) 8k:cost(8,12) 16k:cost(8,12) 48k:par(3,19) | Red ahead 3 of 4 
+264 set 13 par [9, 11] | 4k:cost(15,19) 8k:cost(15,21) 16k:cost(15,21) 48k:- | Red ahead 3 of 3 <<< every weight
+267 set 13 par [12, 12] | 4k:held(0,15) 8k:held(0,15) 16k:held(0,14) 48k:held(0,15) | Red ahead 4 of 4 <<< every weight
+271 set 13 par [5, 12] | 4k:held(0,40) 8k:held(0,40) 16k:held(0,40) 48k:- | Red ahead 3 of 3 <<< every weight
+272 set 13 par [0, 18] | 4k:cost(3,12) 8k:cost(3,12) 16k:cost(3,12) 48k:- | Red ahead 3 of 3 <<< every weight
+273 set 13 par [0, 15] | 4k:cost(3,11) 8k:cost(3,11) 16k:par(0,15) 48k:par(0,15) | Red ahead 2 of 4 
+275 set 13 par [3, 21] | 4k:held(0,40) 8k:cost(6,16) 16k:cost(6,16) 48k:held(0,40) | Red ahead 4 of 4 <<< every weight
+276 set 13 par [8, 20] | 4k:cost(13,25) 8k:held(0,35) 16k:held(0,27) 48k:cost(8,24) | Red ahead 4 of 4 <<< every weight
+277 set 13 par [9, 10] | 4k:cost(9,16) 8k:cost(9,16) 16k:cost(9,16) 48k:cost(9,16) | Red ahead 4 of 4 <<< every weight
+280 set 13 par [3, 23] | 4k:cost(5,11) 8k:cost(5,25) 16k:cost(5,26) 48k:- | Red ahead 3 of 3 <<< every weight
