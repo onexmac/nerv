@@ -192,6 +192,16 @@ constexpr int PLAYS = 1061;
 // otherwise TQ[5]; and nothing runs past TQ[6]
 inline int TM[8] = {20, 40, 100, 200, 150, 100, 100, 0};
 inline int TQ[7] = {25, 300, 30, 55, 150, 100, 400};
+// PR, a trial under switch 31 (off while PR[1] is 100): the game's clock felt. A game is drawn at 100 half-moves with
+// nothing taken and no pawn moved, and a look sees that only when it is a few moves off; until then a lead it cannot turn
+// into anything reads the same every move and it shuffles. So past PR[0] such half-moves what a position is worth fades,
+// in a straight line, down to PR[1]% at the hundredth: a line that takes or pushes keeps its full worth and wins the choice
+inline int PR[2] = {20, 100};
+// QN, a trial under switch 31 (off while QN[0] is 0): a lead is worth less without both queens on the board. Over 3,800
+// games of the night, the same lead won half as often with a queen gone (200 to 350 ahead: 18% against 36%), so it was
+// trading queens while ahead and then could not win. Whoever leads loses QN[0] of the lead when either queen is off, in
+// full from QN[1] ahead (less below it, in proportion), fading from QN[2] to nothing at QN[3], where a lead wins anyway
+inline int QN[4] = {0, 150, 500, 700};
 struct Fish {
   const Net* net = nullptr; const Ends* ends = nullptr; Slot* tt = nullptr; uint32_t mask = 0; u64 salt = 0;
   u64 past[512]; int np = 0;                       // the game's positions since the last capture or pawn move
@@ -257,7 +267,9 @@ struct Fish {
   // 25, 26: pawns up the board are worth less than the network says, 5 or 10 hundredths a row (both together 15), for both sides alike: its long look
   // promises about 3 points for a pawn move where play gives none (OPENINGS.md). Not a style: a correction to the eyes both players share
   int rows(const Board& p) const {int r = 0; u64 o = p.on[P]; while (o) {int q = low(o); r += side(p.b[q]) == p.turn ? (p.turn ? q / 4 - 1 : 7 - q / 4) : -(p.turn ? 7 - q / 4 : q / 4 - 1);} return r;}
-  int judged(int y, int v) { if (opt >> 25 & 3) v -= (has(25) * 5 + has(26) * 10) * rows(st[y]); if (opt >> 17) {v += style(st[y], v); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (has(9)) v += (int)(st[y].key >> 40) % 3 - 1; if (plan) {v += planned(st[y]); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (!has(4)) return v; v += lean[st[y].turn][pawnsOf(st[y])] / 256; return v > LIM ? LIM : v < -LIM ? -LIM : v;}
+  int judged(int y, int v) {v = judged0(y, v); int q = st[y].quiet; if (has(31) && PR[1] < 100 && q > PR[0]) v = v * (100 * (100 - PR[0]) - (100 - PR[1]) * (q - PR[0])) / (100 * (100 - PR[0]));
+    if (has(31) && QN[0] && !((st[y].has[0] & st[y].has[1]) >> Q & 1)) {int a = v < 0 ? -v : v, pen = QN[0] * (a < QN[1] ? a : QN[1]) / QN[1]; if (a > QN[2]) pen = a >= QN[3] ? 0 : pen * (QN[3] - a) / (QN[3] - QN[2]); v += v < 0 ? pen : -pen;} return v;}
+  int judged0(int y, int v) { if (opt >> 25 & 3) v -= (has(25) * 5 + has(26) * 10) * rows(st[y]); if (opt >> 17) {v += style(st[y], v); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (has(9)) v += (int)(st[y].key >> 40) % 3 - 1; if (plan) {v += planned(st[y]); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (!has(4)) return v; v += lean[st[y].turn][pawnsOf(st[y])] / 256; return v > LIM ? LIM : v < -LIM ? -LIM : v;}
   void down(int y, Move m) {came[y + 1] = m; play(st[y], m, st[y + 1]); __builtin_prefetch(&tt[(st[y + 1].key ^ salt) & mask]); ac[y + 1].ok = false;}
   static int over(End e, int w, int y) {return e == DRAW ? 0 : (e == WIN_W) == (w == 0) ? WON - y : y - WON;}
   bool known(const Board& p, int y, int& v) {int n; if (!ends || !ends->probe(p, n)) return false; v = n == 0 ? 0 : n > 0 ? WON - y - n : n == -1000 ? y - WON : y - WON - n; return true;}

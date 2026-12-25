@@ -361,3 +361,58 @@ when the move looks settled can miss the win; in the full game it is worth six p
 **My read for the black side.** Black holds only where white slips: a puzzle is won for white from the start. So among
 moves that all lose, black should pick the one that leaves white the fewest winning replies, the hardest to find, not
 the one with the best number. That is a change to how black chooses, not to how long it thinks.
+
+## The redesign, measured (25 Dec, 03:40 UTC on)
+
+**The opponent and the board.** Crimson Fish's match player (fish256.raw widened, `@805844029`, crimson-book.txt, called
+with 36,500) against a Red Fish on fish512.raw, no book, on the duel board, seeds 902 to 905, 400 games a seed. Both
+sides use 30,000 positions a move, give or take 2%. A block of 400 is ±0.9; two players compared on the same four seeds
+are ±0.65 apart. Nothing under a point and a half can be read from this, and a 200-game sample reads nothing at all (two
+of them said 58% tonight; the full blocks said 53).
+
+| Red Fish | called with | 902 | 903 | 904 | 905 | all 1,600 | won | lost |
+|---|---|---|---|---|---|---|---|---|
+| plain merge `@4731965` | 36,500 | 52.2 | 55.5 | 54.5 | 53.9 | **54.0 ±0.5** | 183 | 54 |
+| switch 31 `@2151691325` | 55,500 (56,700 on 902) | 55.5 | 55.0 | 56.2 | 55.0 | **55.4 ±0.5** | 209 | 35 |
+
+Switch 31 is a point and a half over the plain merge against this player, two standard errors: likely real, not proven.
+It loses a third fewer games. Against the plain merge itself it is level (seed 901, 600 games, 50.2 ±0.4, with 8% fewer
+positions than it should have had).
+
+**Where its positions go** (80 games, a count kept outside the repo): 78% of its moves stop early as settled (the same
+move five looks running, or the next look judged too dear) and take 60% of the positions; the moves where the value
+fell or the choice just changed are 2% of the moves and 6% of the positions. So 19's numbers for a fall or a change cost
+almost nothing on average, and the average is set by how early a settled move stops.
+
+**Tried on top of it, and dropped**
+
+| idea | numbers | result | games |
+|---|---|---|---|
+| less thinking while the game stands still and level | half, or a third, after 10 quiet half-moves | saves 7% of the positions: 19 already stops those moves early | 400 |
+| sharper: more on a fall or a change, less on a settled move | `RQ_TQ=25,400,20,45,200,100,600`, called with 68,000 | 53.1% on 902 and 903 (the candidate: 55.3%) | 800 |
+| the game's clock felt: a lead fades as the 100 quiet half-moves run out | `RQ_PR=20,30` | 53.6% on 902 and 903 | 800 |
+| more when the reply was not the expected one | `RQ_TM=…,75,140` | 52.8% on a 200-game sample with 5% more positions: nothing to read, not pursued | 200 |
+
+The reply is the expected one on 46% of its moves.
+
+**The wins that slip.** In 300 games against that player Red Fish won 37, lost 7 and drew 256, and in 52 of the draws
+its own look had it 150 or more ahead at some point (20 of them 250 or more). More games slip than are won. A long look
+(a million positions) along the twelve biggest: four were never ahead (the short look was wrong), three or four sat on
+a real lead for thirty moves and more with nothing to do with it (a rook against a knight with every pawn blocked, a
+knight up with the pawns blocked: the 100-move rule draws them), and two or three lost the lead in one move.
+
+**What a lead is worth, by the games.** 67,000 positions from 3,800 of the night's games, a 1,500-position look at
+each, against how the game ended (a tool outside the repo):
+
+| ahead by | games won | with both queens on | with a queen gone |
+|---|---|---|---|
+| 100 to 200 | 16% | 18% | 7% |
+| 200 to 350 | 31% | 36% | 18% |
+| 350 to 600 | 63% | 70% | 50% |
+| over 600 | 95% | 96% | 93% |
+
+Two things. The network's numbers run high: "two and a half pawns ahead" wins one game in three. And the same lead is
+worth about 70 less once a queen is off the board (fitted over all of it: 60 to 80 with both gone, more with one), and
+about 1 less for every quiet half-move. It trades queens while ahead and then cannot win: in this game a win needs the
+red queen, or every pawn taken. Trading down when ahead is chess's habit, not this game's (Crimson's switch 23 does just
+that, and scored 49.3% in the night's scouts).
