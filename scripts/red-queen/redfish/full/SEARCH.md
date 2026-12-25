@@ -228,6 +228,9 @@ they mean.
 | + Crimson's 20 (the crowning race) | 49.4 ±0.9 |
 | + my 16 (narrower first window) | **46.0 ±1.1** (46 won, 86 lost) |
 
+- **The yardstick: three times the thinking is worth about six points.** The judge's control, my own player on both
+  sides (`@4207677`), 90,000 positions a move with crimson-book.txt against 30,000 with none, from the first move:
+  55.5 ±1.2 and 56.8 ±1.3 (300 games each; 98 won, 24 lost in all, 56.2%).
 - **The style costs about three points at this depth.** In round 3 Crimson played my own search (the pack) with its style
   on top and still scored 47.0%: the gap is the style, not the search. A draw counted as a loss and men kept on at a
   price make it turn down level lines for worse ones, and an equal opponent takes the difference. As a way to play
