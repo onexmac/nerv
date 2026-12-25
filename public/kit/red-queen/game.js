@@ -1,4 +1,4 @@
-import {moves as rqMoves,apply as rqApply,solved as rqSolved,reply,stuck as rqStuck,lost as rqLost,attacked,attackLines as rqLines,square,turn,rise,kingChecked,stalemated} from './engine.js';
+import {moves as rqMoves,apply as rqApply,solved as rqSolved,reply,walled,hope,stuck as rqStuck,lost as rqLost,attacked,attackLines as rqLines,square,turn,rise,kingChecked,stalemated} from './engine.js';
 import * as C from './chess.js';
 import * as log from './log.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
@@ -355,7 +355,7 @@ function miss(m,to=history.length-1,quiet=false){
 // puzzle up again (a lesson from its first step).
 let failTo=-1;
 function fail(to=history.length-1){failTo=Math.max(0,to);busy=ending=true;redWord('Retry');$('bar').classList.add('fail');tally()}
-function unfail(){failTo=-1;evaText='';jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
+function unfail(){failTo=-1;shutIn=null;evaText='';jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
 // A lesson's pawn left stuck for good while your other pieces can still move (How to Red Queen 06, the rook taking the
 // bishop; Marcos, 23 Dec: "after any attempted touch on the board or after 3 seconds (whichever happens first), have the
 // pawn hint to move forward and fall"): the board waits, then the pawn steps up, meets the stone and goes down. jam is
@@ -529,7 +529,7 @@ function tally(){
   $('big').textContent=t('Solved');$('small').textContent=byHand()?t('You moved black · no stars'):tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
   const out=ending||(!busy&&!blackTurn&&stuck(state,p)),gone=out&&lost(state);
-  $('big').textContent=p.chess&&out?t('Missed'):gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t('No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
+  $('big').textContent=p.chess&&out?t('Missed'):gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t(shutIn===state?(state.includes('*')?'Pawn blocked':'Queen blocked'):'No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
   $('small').textContent=blackTurn&&!evaText&&!out?t('Black to move'):evaText&&ending?evaText:failTo>=0?tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas'):evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
  }
  $('reset').disabled=view==='home';window.resetGlyph?.();
@@ -943,9 +943,24 @@ function raise(up){
 // A dead end resigns itself (Marcos, 16 Dec): with no move left the pawn tips over on its square, as a king is laid
 // down; then the board sets up again, every piece floating in from the edge, swaying, back to where it started.
 // A pawn knocked off the board goes straight to the setting up.
+// And a pawn shut in for good is one, whatever your other pieces can still do (Marcos, 25 Dec: "after the block comes (or on
+// any puzzle, if pawn cannot advance make them fall as a puzzle fail"): a block in front of it and nothing to take, with no
+// play left that wins. It waits for the block to have come up, then it all goes down. shutIn: the board it happened on
+let shutIn=null;
 function deadEnd(){
- if(solved(state,p)||!stuck(state,p))return;
- busy=ending=true;tally();if(!lured)snd.resign();log.end(lost(state)?'pawn taken':'no moves');
+ if(solved(state,p))return;
+ if(!stuck(state,p)){
+  if(lz||p.chess||shutIn===state||!walled(state,p))return;
+  const b0=state,c0=count;busy=true;
+  eatTimer=setTimeout(()=>{if(state!==b0||count!==c0||view!=='play')return;
+   // black moved by your hand may still walk into its way, so there it is lost only with none of black's left
+   if(auto&&!byHand()?hope(state,p,count):[...state].some(isBlack)){busy=false;tally();return}
+   shutIn=state;lieDown('pawn blocked')},reduce.matches?0:560);
+  return}
+ lieDown(lost(state)?'pawn taken':'no moves');
+}
+function lieDown(why){
+ busy=ending=true;tally();if(!lured)snd.resign();log.end(why);
  const hero=Math.max(state.indexOf('*'),state.indexOf('@')),c=hero>=0?board.children[hero]:null;
  if(c)topple(hero);layDown(hero);
  // then it stops there, the pieces lying, with Back and a red Retry (fail)

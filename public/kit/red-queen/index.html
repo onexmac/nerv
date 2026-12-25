@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Red Queen">
 <title>Red Queen</title>
 <meta name="claude:search" content="Red Queen is a pocket chess puzzle on a small wooden tray: move boxwood chessmen by chess rules, and walk the pawn up from its pocket in the tray's ledge to the far edge, where it becomes a crimson queen, then bring her back down to the red square in the ledge. Black answers every move like an engine: it hunts the pawn, gives up its own pieces to keep it from the red square, and takes the biggest piece it can; three stars for the most material at par. A vintage Soviet set on a rendered maple tray by day and a blue-stained one at night, with a puzzle box to pick from.">
@@ -12,7 +12,12 @@ accelerometer"): iOS asks only from a touch, so the page's first touch, wherever
 asks; scene3d.js listens once the answer is in (window.__rqOrient) -->
 <script>{const D=window.DeviceOrientationEvent;if(D&&D.requestPermission){let ok;window.__rqOrient=new Promise(r=>ok=r);
 const ask=()=>{removeEventListener('touchend',ask,true);removeEventListener('click',ask,true);D.requestPermission().then(ok,()=>ok('denied'))};
-addEventListener('touchend',ask,true);addEventListener('click',ask,true)}}</script></head>
+addEventListener('touchend',ask,true);addEventListener('click',ask,true)}}
+// never zoomed (style.css has the touch side): Safari pays the viewport line no mind and says a pinch in events of its own;
+// two fingers on a trackpad come as a wheel with Ctrl held. The browser's own zoom keys stay
+{const no=e=>{if(e.cancelable)e.preventDefault()},on=(t,f)=>document.addEventListener(t,f,{passive:false,capture:true});
+for(const t of ['gesturestart','gesturechange','gestureend','dblclick'])on(t,no);
+on('touchmove',e=>{if(e.touches.length>1)no(e)});on('wheel',e=>{if(e.ctrlKey)no(e)})}</script></head>
 <body>
 <div class="ld" id="ld" role="progressbar" aria-label="Loading Red Queen"><div class="ld-film"><div class="ld-pic"><video id="ldFilm" src="film/film.mp4" poster="film/poster.webp" muted playsinline preload="auto" disablepictureinpicture></video><i class="ld-gr"></i><span class="ld-nap"><i></i></span></div><svg class="ld-q" viewBox="0 0 100 100" aria-hidden="true"><g fill="#f3e9dc"><g stroke="#f3e9dc" stroke-width="3.6" stroke-linejoin="round"><circle cx="15" cy="25" r="5"/><circle cx="32" cy="16" r="5"/><circle cx="50" cy="12" r="5"/><circle cx="68" cy="16" r="5"/><circle cx="85" cy="25" r="5"/>
       <path d="M16 29l12 31 4-40 11 35 7-39 7 39 11-35 4 40 12-31-6 39H22z"/><path d="M23 68h54l-3 6H26z"/><path d="M26 74h48l4 6H22z"/><path d="M20 80h60v9H20z"/></g><g fill="none" stroke="#f3e9dc" stroke-width="2.6" stroke-linecap="round"><path d="M23 68h54M26 74h48M22 80h56"/></g></g></svg></div><p class="ld-name">Red Queen</p><span class="ld-line"><i id="ldFill"></i></span></div>

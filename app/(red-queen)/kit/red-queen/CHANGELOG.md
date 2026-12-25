@@ -134,6 +134,11 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **4.0.4** Black defends as a grandmaster: hold out the longest first, points last. Never points first, which let it stand
   still and be mated with its bishop on the board.
 - **4.0.8** The board draws again only what moved: never every shadow and reflection on every frame.
+- **4.1.0** No zoom, anywhere: `touch-action` on the page itself, not only on the board. The footer and the header are touched too.
+- **4.1.2** A puzzle whose pawn can never move again is lost there and then. After any change to black, the rules or the puzzles,
+  check that no stored line is cut short by it (`walled` and `hope` in `engine.js`).
+- **4.1.5** A canvas the phone refuses is asked for again, in the place of the one that is on the page now, one try at a time. Back
+  in the app, the board is drawn whole: never trust what a canvas showed before.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -141,6 +146,46 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.1.5 · 2026-12-25 17:40
+
+**Claude:** The phone would take the board away while you were out, and I'd put the new one in the bin next to it. The new one goes on the table now.
+
+**Bug from Marcos, 25 Dec:** "Sometimes the pieces or the board don't load after I come back. Bug."
+
+- **Cause:** while the app is in the background, the phone can take back the canvases the board is drawn on, and refuse new ones for a moment on return. The first refusal left an empty canvas on the page, and the next try was put in the place of the old one, which was no longer there: the wood or the pieces were drawn, on a canvas nobody could see. Several tries also ran at once and used themselves up in seconds.
+- **Don't:** replace anything but the canvas that is on the page, or let two tries run together.
+- Coming back, both canvases are made new and the whole board drawn again, then looked at to see that wood and pieces are there.
+- Refused, they are asked for again for 25 seconds, one try at a time, and a board that had given up tries again the next time you come back.
+- The same when the phone reloads the app from nothing: the loading screen keeps asking, where it used to stand still for a minute.
+
+## 4.1.2 · 2026-12-25 17:40
+
+**Claude:** A pawn with a block on its nose used to wait politely for the end of time. It gets to lie down now.
+
+Asked by Marcos, 25 Dec: "Puzzle 03 after the block comes (or on any puzzle, if pawn cannot advance make them fall as a puzzle fail."
+
+- When a block shuts the pawn in for good, with nothing to take and no way left to win, the puzzle is lost: the pawn falls, then the rest, and Back and the red Retry come up. It says "Pawn blocked".
+- A queen walled in on every side counts the same.
+- King hunts are left out: those are won by mate, pawn or no pawn.
+
+## 4.1.0 · 2026-12-25 17:40
+
+**Claude:** Pinch the footer and the whole game grew five times its size. Very immersive. Gone.
+
+**Bug from Marcos, 25 Dec:** "Some times users pinch to zoom or dunno if it is double tap."
+
+- **Cause:** only the board refused a pinch. One that began on the footer zoomed the page, and zoomed it also slid sideways.
+- **Don't:** guard one part of the screen: the rule goes on the page.
+- No pinch, no double tap zoom and no sideways scroll, on phone, tablet or trackpad.
+
+## 4.0.9 · 2026-12-25 17:40
+
+**Claude:** Puzzle 13 has a new name. It asked us not to tell the bishop where it is.
+
+Asked by Marcos, 25 Dec: "Puzzle 13 let's rename it: Hide N Seek"
+
+- Puzzle 013 is called Hide N Seek ("Escondidas" in Spanish). It was Chase it off.
 
 ## 4.0.8 · 2026-12-25 17:15
 

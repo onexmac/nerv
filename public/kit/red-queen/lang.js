@@ -14,7 +14,7 @@ const device = () => {
 };
 export let LANG = (() => {try {const v = localStorage.getItem(KEY); return v === 'es' || v === 'en' ? v : device()} catch {return device()}})();
 const ES = {
-  'Puzzle': 'Problema', 'Puzzle Box': 'Caja de problemas', 'Puzzles': 'Problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Missed': 'Fallado',
+  'Puzzle': 'Problema', 'Puzzle Box': 'Caja de problemas', 'Puzzles': 'Problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Pawn blocked': 'Peón bloqueado', 'Queen blocked': 'Reina bloqueada', 'Missed': 'Fallado',
   'Setting up again': 'Armando de nuevo', 'Fewest': 'Mínimo', 'Material': 'Material', 'Moves': 'Jugadas',
   'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Siguiente', 'Retry': 'Reintentar', 'Try again': 'Otra vez', 'Moves': 'Jugadas', '‹ Reset': '‹ Reiniciar', '‹ Previous': '‹ Anterior',
   '‹ Menu': '‹ Menú', 'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema', 'Begin': 'Empezar', 'Set': 'Serie', 'Lessons': 'Lecciones', 'Bookmark': 'Marcador', 'Bookmarks': 'Marcadores',
