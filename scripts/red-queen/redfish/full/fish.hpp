@@ -308,13 +308,13 @@ struct Fish {
   int think(const Board& p, int depth, long most, Move* m) {
     if (has(7)) for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; if (has(8)) for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0;   // memory cleared between moves, to see what keeping it is worth
     st[0] = p; me = p.turn; prev = lastv; lastv = 0; if (has(28)) aim(p); if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
-    bool tm = has(19) && most > 0; if (tm) limit = most * 5 / 2; int stable = 0, bef = 0; Move was{};
+    bool tm = has(19) && most > 0; if (tm) limit = most * 4; int stable = 0, bef = 0; Move was{};
     List L; moves(p, L); if (!L.n) return 0; keep = L.m[0];
     for (int d = 1; d <= depth && d < PLY - 20; d++) {
       root = d; int a = d >= (has(16) ? 4 : 5) && v > -SURE && v < SURE ? (has(16) ? 20 : 40) : 2 * WON, lo = v - a, hi = v + a, r;
       for (;;) {r = go(0, d, lo < -WON - 2 ? -WON - 2 : lo, hi > WON + 2 ? WON + 2 : hi); if (out) break; if (r <= lo) lo -= a *= has(16) ? 2 : 4; else if (r >= hi) hi += a *= has(16) ? 2 : 4; else break;}
       if (out) {if (best.some() && d > 1) keep = best; break;} v = r; lastv = r; keep = best; reached = d; if (L.n == 1 && d >= 4) break;
-      if (tm) {int fell = d >= 6 ? bef - r : 0; stable = keep == was ? stable + 1 : 0; was = keep; bef = r; if (nodes >= most * (fell > 25 ? 220 : stable >= 5 ? 40 : stable >= 3 ? 70 : 115) / 100) break;} if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
+      if (tm) {int fell = d >= 6 ? bef - r : 0; stable = keep == was ? stable + 1 : 0; was = keep; bef = r; if (nodes >= most * (fell > 25 ? 300 : stable >= 5 ? 30 : stable >= 3 ? 55 : stable == 0 ? 150 : 100) / 100) break;} if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
     }
     *m = keep; return v;
   }
