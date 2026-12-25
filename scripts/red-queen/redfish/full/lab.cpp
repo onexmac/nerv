@@ -3,6 +3,8 @@
 //                                                            lo hi: kept only if the long look's score is that far from level (default 0 45),
 //                                                            slightly uneven starts, so equals at depth stop drawing nearly every game
 //   lab match <netA> <nodesA> <optA> <netB> <nodesB> <optB> <openings> <pairs> <ttbits> <ends> [seed]
+//   lab duel <netA> <nodesA> <optA> <bookA|-> <netB> <nodesB> <optB> <bookB|-> <pairs> <ttbits> <ends> <seed> <out>
+//                                                            the board: real games from the first move, each side with its own switches and opening book
 //   lab labels <net> <openings> <samples> <ends> <play nodes>   what a short look gets wrong, judged by a long one
 #define LEAGUE
 #include "train.cpp"
@@ -148,5 +150,24 @@ int main(int n, char** v) {
           FB was = G.p; G.go(m); A.stood(was, G.p); B.stood(was, G.p);}
         if (r < 0) r = .5; o << "G " << i << " " << k << " " << L[i].first << "|" << r << "|" << ply << "|" << why << "|" << str(G.p) << "\n"; std::lock_guard l(mu); out << o.str(); out.flush();}}
     printf("%.0f s\n", nowS());
-  } else puts("lab gen|match|labels|deep|line|tree|mid");
+  } else if (how == "duel") {   // lab duel <netA> <nodesA> <optA> <bookA|-> <netB> <nodesB> <optB> <bookB|-> <pairs> <ttbits> <ends> <seed> <out>: the board. Real games from the first move, A against B, each pair played with both colours. A player plays its own book (lines as in book-lines.txt) wherever the position is in it; out of it, the first four plies are loose near-best moves, the same in both games of a pair, and each side thinks a little more or less every pair, so no two pairs are the same game. A row a game in <out>: pair, who A was, A's result, plies, how it ended, how many moves each took from its book, the moves
+    fish::Net *qa = loadNet(v[2]), *qb = strcmp(v[6], v[2]) ? loadNet(v[6]) : qa; long na = atol(v[3]), nb = atol(v[7]); int oa = atoi(v[4]), ob = atoi(v[8]), pairs = atoi(v[10]), bits = atoi(v[11]); bool e = loadEnds(v[12]); unsigned seed = atoi(v[13]); std::ofstream out(v[14]); std::mutex mu;
+    auto book = [](const char* f) {std::map<u64, std::vector<FM>> B; if (!strcmp(f, "-")) return B; std::ifstream i(f); for (std::string l; std::getline(i, l);) {auto bar = l.find('|'); std::istringstream is(bar == l.npos ? l : l.substr(bar + 1)); Game G; std::string w;
+        while (is >> w && G.end == fish::ON) {int a, b, c = 0; if (sscanf(w.c_str(), "%d-%d-%d", &a, &b, &c) < 2) break; int at = -1; for (int j = 0; j < G.L.n; j++) if (G.L.m[j].from == a && G.L.m[j].to == b && G.L.m[j].promo == c) at = j; if (at < 0) break; FM m = G.L.m[at]; auto& t = B[G.p.key]; bool has = false; for (auto& x : t) if (x.from == m.from && x.to == m.to && x.promo == m.promo) has = true; if (!has) t.push_back(m); G.go(m);}} return B;};
+    auto ba = book(v[5]), bb = book(v[9]); std::vector<double> res(pairs * 2); long plies = 0, fa = 0, fb = 0;
+#pragma omp parallel reduction(+ : plies, fa, fb)
+    {Player S(qa, 3000, e, 16), A(qa, na, e, bits), B(qb, nb, e, bits); A.f->opt = oa; B.f->opt = ob;
+#pragma omp for schedule(dynamic, 1)
+      for (int i = 0; i < pairs * 2; i++) {int k = i / 2; bool aw = i % 2 == 0; Rng g(k * 7919u + seed * 104729u + 17); Game G; u64 salt = fish::Tables::mix(k + 1 + seed * 1000003ull); A.anew(salt); B.anew(salt + 1); A.n = na * (90 + g() % 21) / 100; B.n = nb * (90 + g() % 21) / 100;
+        double r = -1; std::ostringstream o; const char* why = "rule"; int ply = 0, ua = 0, ub = 0;
+        for (; ply < 400; ply++) {r = ended(G, e, 0, false); if (r >= 0) {if (G.end == fish::ON) why = "ends"; break;} bool mine = (G.p.turn == 0) == aw; auto& bk = mine ? ba : bb; FM m; int x = 0; unsigned pick = g(); auto it = bk.find(G.p.key);
+          if (it != bk.end()) {m = it->second[pick % it->second.size()]; (mine ? ua : ub)++;}
+          else if (ply < 4) {std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); S.f->np = 0; for (int j = 0; j < G.L.n; j++) {FB o2; fish::play(G.p, G.L.m[j], o2); FM rr; int y = -S.f->think(o2, 60, 3000, &rr); c.push_back({y, G.L.m[j]}); top = std::max(top, y);} std::vector<FM> near; for (auto& [y, mm] : c) if (y >= top - 25) near.push_back(mm); m = near[pick % near.size()];}
+          else {m = (mine ? A : B).move(G.p, &x); r = ended(G, e, x, true); if (r >= 0) {why = "seen"; break;}}
+          o << " " << (int)m.from << "-" << (int)m.to; if (m.promo) o << "-" << (int)m.promo; FB was = G.p; G.go(m); A.stood(was, G.p); B.stood(was, G.p);}
+        if (r < 0) r = .5; plies += ply; fa += ua; fb += ub; res[i] = aw ? r : 1 - r; std::lock_guard l(mu); out << "G " << k << " " << (aw ? "white" : "black") << " " << res[i] << " " << ply << " " << why << " " << ua << " " << ub << " |" << o.str() << "\n"; out.flush();}}
+    int w = 0, d = 0, l = 0, ww = 0, wb = 0; double s = 0, s2 = 0; for (int k = 0; k < pairs; k++) {double a = res[2 * k], b = res[2 * k + 1]; for (double x : {a, b}) (x == 1 ? w : x == 0 ? l : d)++; ww += a == 1; wb += b == 1; double m = (a + b) / 2; s += m; s2 += m * m;}
+    double mean = s / pairs, se = std::sqrt((s2 / pairs - mean * mean) / pairs);
+    printf("A %s %ld@%d book %s vs B %s %ld@%d book %s | %d games | A won %d (%d as white, %d as black) drawn %d lost %d | %.1f%% +-%.1f | drawn %.0f%% | %.0f plies | book moves a game A %.1f B %.1f | %.0f s\n", v[2], na, oa, v[5], v[6], nb, ob, v[9], pairs * 2, w, ww, wb, d, l, 100 * mean, 100 * se, 100. * d / (2 * pairs), (double)plies / (2 * pairs), (double)fa / (2 * pairs), (double)fb / (2 * pairs), nowS());
+  } else puts("lab gen|match|labels|deep|line|tree|mid|duel");
 }
