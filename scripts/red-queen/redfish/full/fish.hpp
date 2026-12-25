@@ -231,7 +231,6 @@ struct Fish {
       else if (goal == 3) {int far = 0; u64 o = p.on[P] & p.own[w]; while (o) {int q = low(o), r = w ? q / 4 - 1 : 7 - q / 4; if (r > far) far = r;} s += 16 * (far - 3);}
       else if (goal == 4) s += 4 * (men - 8) + (both ? 30 : 0);
       else if (goal == 5) {u64 h[2]; hits(p, h); const u64 half[2] = {0xffffull, 0xffffull << 20}; s += 3 * pop(h[w] & half[w]) + (both ? 20 : 0);}}
-    if (has(19)) {u64 e[SETS][2]; eyes(p, e, false); const u64 half[2] = {0xffffull, 0xffffull << 20}; s += 10 * (pop(e[3][1 - w]) - pop(e[3][w])) + 3 * (pop(e[0][w] & half[w]) - pop(e[0][1 - w] & half[1 - w]));}
     if (has(20) && p.crowned(w)) {u64 o = p.on[P] & p.own[w]; while (o) {int q = low(o), r = w ? q / 4 - 1 : 7 - q / 4; if (r >= 5) s += 14 * (r - 4);}}
     return p.turn == me ? s : -s;
   }
@@ -309,11 +308,13 @@ struct Fish {
   int think(const Board& p, int depth, long most, Move* m) {
     if (has(7)) for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; if (has(8)) for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0;   // memory cleared between moves, to see what keeping it is worth
     st[0] = p; me = p.turn; prev = lastv; lastv = 0; if (has(28)) aim(p); if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
+    bool tm = has(19) && most > 0; if (tm) limit = most * 5 / 2; int stable = 0, bef = 0; Move was{};
     List L; moves(p, L); if (!L.n) return 0; keep = L.m[0];
     for (int d = 1; d <= depth && d < PLY - 20; d++) {
       root = d; int a = d >= (has(16) ? 4 : 5) && v > -SURE && v < SURE ? (has(16) ? 20 : 40) : 2 * WON, lo = v - a, hi = v + a, r;
       for (;;) {r = go(0, d, lo < -WON - 2 ? -WON - 2 : lo, hi > WON + 2 ? WON + 2 : hi); if (out) break; if (r <= lo) lo -= a *= has(16) ? 2 : 4; else if (r >= hi) hi += a *= has(16) ? 2 : 4; else break;}
-      if (out) {if (best.some() && d > 1) keep = best; break;} v = r; lastv = r; keep = best; reached = d; if (L.n == 1 && d >= 4) break; if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
+      if (out) {if (best.some() && d > 1) keep = best; break;} v = r; lastv = r; keep = best; reached = d; if (L.n == 1 && d >= 4) break;
+      if (tm) {int fell = d >= 6 ? bef - r : 0; stable = keep == was ? stable + 1 : 0; was = keep; bef = r; if (nodes >= most * (fell > 25 ? 220 : stable >= 5 ? 40 : stable >= 3 ? 70 : 115) / 100) break;} if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
     }
     *m = keep; return v;
   }
