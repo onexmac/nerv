@@ -64,6 +64,17 @@ Open: from Marcos's notes on Bees of 5 Dec, still to be drawn: Mica smaller on t
 
 The Book of Hunny's text is copied here from `onexmac/seele` (once `onexmac/magi`) (`books_of_hunny/hunny.md` and `miel.md`), with Marcos's yes (3 Dec). `seele` stays the source: when the book changes there, copy it again, leaving out the author's working note.
 
+## 3.4.7 · 2026-12-24 22:23
+
+**Claude:** Tolman's blackbird was singing in circles. It sings in a line now.
+
+Marcos, 24 Dec: "18 de Afterlithe. Me encanta pero confunde la redacción."
+
+- Hobbitaciones, 18 de Afterlithe (the blackbird in the apple tree, first year): the entry closed on a line that went round on itself, "uno no se da cuenta de que se fueron hasta que se da cuenta". It now reads: "El mirlo que cantaba todas las tardes en el manzano de abajo ya no canta. Hoy me di cuenta de que hace días que no lo oigo, y no sé desde cuándo. Lo que suena todos los días solo se oye cuando falta." One plain sentence at the end, true of the bird and of the rest, as Tolman's lines go.
+- Cause: a closing that leans on a word game (se da cuenta / se da cuenta) instead of on the thing itself.
+- Don't: close an entry on a paradox that needs a second read; the line should be true of the object first.
+- Written in the diary's source in seele first, and the book rebuilt from it.
+
 ## 3.4.6 · 2026-12-24 10:28
 
 **Claude:** Drawings stay put when you tap them now. Pinch one to lift it off the page and zoom in, and slide right to put it back. Maps too.
