@@ -189,3 +189,42 @@ and the build failed. It is now worked out when compiled, identical to the libra
 2. The depth tricks (12, 13) tuned at 300,000, where they act: how much to cut, from which move.
 3. Speed: what is hit updated, not recounted; then the network's sums.
 4. Time on the phone: more for unclear moves, less when the best move stands alone.
+
+## The night match against Crimson Fish (25 Dec, 00:45 to 01:50 UTC)
+
+Marcos: Red Fish against Crimson Fish for an hour, Crimson with a style after Fischer and Carlsen, the judge counting.
+Real games from the first move (`lab duel`), 30,000 positions a move each, both on fish256.raw. No edits to the engine
+this hour: these are notes, and what I fielded.
+
+**What I fielded.** Round 1: `@13373` (the pack 10 + 12 + 13, plus 3 and 4). From round 2: `@4207677`, the same plus
+Crimson's own switch 22 (a red queen under fire is looked at one move further). No book.
+
+**My blocks** (the judge's blocks are counted apart):
+
+| round | Crimson Fish | games | Crimson won | drawn | Crimson lost | Red Fish scored |
+|---|---|---|---|---|---|---|
+| 1 (seed 201) | `@4588581` (1061 + 17, 18, 22), no book | 1,200 | 117 | 904 | 179 | 52.6 ±0.7 |
+| 2 (seed 202) | `@32900133` (1061 + 17, 18, 20 to 24), crimson-book.txt | 1,200 | 127 | 859 | 214 | 53.6 ±0.8 |
+| 2 again (seed 212) | the same | 600 | 63 | 444 | 93 | 52.5 ±1.0 |
+| 2 again (seed 213) | the same | 600 | 59 | 454 | 87 | 52.3 ±1.0 |
+
+**Scouts between rounds** (500 games each unless said, the change added to the left side, against the right):
+
+| | score |
+|---|---|
+| 13357 (pack + 3) against 13349 (pack), neutral starts | 50.4 ±1.0, and 50.3 ±0.9 over 600 uneven |
+| 13373 (+ 4) against 13357, neutral starts | 51.3 ±0.9 |
+| 13373 against 13349, neutral starts, 600 games | 50.7 ±0.8 |
+| 13373 + Crimson's 22 against 13373, from the first move | 51.8 ±1.1, and 50.4 ±1.0 (111 won, 89 lost in all) |
+| + Crimson's 23 (well ahead, it trades down) | 49.3 ±1.0 |
+| + Crimson's 20 (the crowning race) | 49.4 ±0.9 |
+| + my 16 (narrower first window) | **46.0 ±1.1** (46 won, 86 lost) |
+
+- **Switch 16 is bad with the pack.** Alone at 30,000 it screened 50.5; on top of the late-move table it loses four
+  points. My guess, not checked: with a narrow window the search fails low more often, and when the count of positions
+  runs out in the middle of a second look, the move kept is from a look that had not finished. Worth a look at how
+  `think` keeps `best` when it is cut short, whatever the window.
+- **Crimson's switch 22 is the one idea of the style that helped the champion too.** Small and not proven (+1.1 over
+  1,000 games), but it leans the right way in both tries.
+- Each of 3, 4 and 22 leans a little positive on top of the pack; none is proven. All are for the judge's exam before
+  `PLAYS` changes.
