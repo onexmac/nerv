@@ -411,9 +411,12 @@ each, against how the game ended (a tool outside the repo):
 | 350 to 600 | 63% | 70% | 50% |
 | over 600 | 95% | 96% | 93% |
 
-Two things. The network's numbers run high: "two and a half pawns ahead" wins one game in three. And the same lead is
-worth about 70 less once a queen is off the board (fitted over all of it: 60 to 80 with both gone, more with one), and
-about 1 less for every quiet half-move.
+Two things. The numbers are not pawns: they are on the network's own scale (400 is odds of e to 1), and on that scale
+they are right. 275 ahead should score 66.5% and the games give 65.5% (31% won, 67% drawn); 150 should score 59% and
+gives 56.5%; 475 should score 77% and gives 80%. So "ahead by 250" reads as two pawns and a half and means two games in
+three, most of them drawn. But within one size of lead the kind of position matters: the same lead is worth about 70
+less once a queen is off the board (fitted over all of it: 60 to 80 with both gone, more with one; at 200 to 350 it
+scores 58.5% where the network says 66.5%), and about 1 less for every quiet half-move.
 
 **And that it is no lever.** I took that for a cause (it trades queens while ahead and then cannot win) and gave the
 engine the correction: whoever leads loses 70 of the lead when a queen is off (`RQ_QN=70,150,500,700`).
