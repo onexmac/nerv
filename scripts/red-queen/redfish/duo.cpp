@@ -21,7 +21,11 @@ const std::string LET = ".#_*@QRBNqrbnk"; std::string text(const Board& b) {std:
 static const bool OLD = getenv("OLD");
 struct Head {   // Red Fish at a puzzle: both sides from one search, with a memory
   struct Slot {float v; int8_t d; uint8_t kind; uint16_t m; bool soft;};   // kind 0 exact, 1 at least, 2 at most; soft: a judgement of the network's is in it, not only games played to their end
-  const Net& N; const Puzzle& p; std::unordered_map<Key, Slot, KeyHash> mw, mb; std::unordered_map<Key, float, KeyHash> seen; std::set<std::pair<uint64_t, uint64_t>> been; long looks = 0, most = 0, soft = 0, visits = 0; bool out = false; Head(const Net& n, const Puzzle& q) : N(n), p(q) {}
+  const Net& N; const Puzzle& p; std::unordered_map<Key, Slot, KeyHash> mw, mb; std::unordered_map<Key, float, KeyHash> seen; std::set<std::pair<uint64_t, uint64_t>> been; long looks = 0, most = 0, allow = 0, soft = 0, visits = 0, used = 0, turns = 0; bool out = false, uneven = false; Head(const Net& n, const Puzzle& q) : N(n), p(q) {}
+  // uneven (Crimson Fish's way on the full board, CRIMSON.md switch 19): the allowance n is an average, not a limit. After each deepening it stops early on a move that has
+  // not changed (at 30% of n after five looks unchanged, 55% after three), goes on to 150% when the move has just changed, to 300% when its judgement has just got worse by
+  // .03, and never past 400%. calm: looks unchanged; fell: the judgement worse for the side thinking
+  bool enough(long n, int calm, bool fell) const {if (!uneven) return false; double f = (double)looks / n; return fell ? f > 3 : calm == 0 ? f > 1.5 : calm >= 5 ? f > .3 : calm >= 3 ? f > .55 : f > 1;}
   // where the game has stood already: to come back is to have got nowhere, and that's black holding
   void past(const std::vector<std::pair<Board, int>>& h) {been.clear(); for (auto& [b, c] : h) {Key k = at(b, c); been.insert({k.a, k.b});} mw.clear(); mb.clear();}
   Key at(const Board& b, int c) const {return keyOf(b, std::min(c, p.last));}
@@ -30,7 +34,7 @@ struct Head {   // Red Fish at a puzzle: both sides from one search, with a memo
   float least(const Board& b) const {int w = 0; for (auto t : b) if (::white(t)) w += PTS[t]; float f = POINTS * std::max(0, p.full - w) / p.full; return f + LAST * (1 - f);}
   static float back(float v) {return (v - LAST) / (1 - LAST);}
   float ours(const Board& b, int c, int d, float lo, float hi, Move* mv = nullptr) {
-    if (!mv && been.size()) {Key k = at(b, c); if (been.count({k.a, k.b})) return 1;} if (!d) {soft++; return glance(b, c);} if (looks > most || (!OLD && ++visits > 100 * most)) {out = true; return .5f;} const long s0 = soft; Key k = at(b, c); int first = -1; auto it = mw.find(k); if (it != mw.end()) {auto& s = it->second; first = s.m; if (!mv && s.d >= d && (s.kind == 0 || (s.kind == 1 && s.v >= hi) || (s.kind == 2 && s.v <= lo))) {soft += s.soft; return s.v;}}
+    if (!mv && been.size()) {Key k = at(b, c); if (been.count({k.a, k.b})) return 1;} if (!d) {soft++; return glance(b, c);} if (looks > most || (!OLD && ++visits > 100 * allow)) {out = true; return .5f;} const long s0 = soft; Key k = at(b, c); int first = -1; auto it = mw.find(k); if (it != mw.end()) {auto& s = it->second; first = s.m; if (!mv && s.d >= d && (s.kind == 0 || (s.kind == 1 && s.v >= hi) || (s.kind == 2 && s.v <= lo))) {soft += s.soft; return s.v;}}
     std::vector<Move> ms; whiteMoves(b, ms); if (ms.empty()) return 1; std::vector<std::pair<int, Move>> o; for (Move m : ms) o.push_back({(m.from * 32 + m.to == first ? -1000 : 0) - PTS[b[m.to]] * 10 - (b[m.from] == PAWN || b[m.from] == RED), m}); std::stable_sort(o.begin(), o.end(), [](auto& x, auto& y) {return x.first < y.first;});
     float best = 2, hi0 = hi; Move bm = ms[0]; std::vector<Board> tmp; for (auto& [z, m] : o) {Board a = play(b, m); float v; if (won(a, p, tmp)) v = POINTS * shortfall(a, p) / p.full; else {raiseBlocks(a, p, c + 1); v = heroAlive(a) ? theirs(a, c + 1, d - 1, back(lo), back(std::min(best, hi))) : 1;} if (out) return .5f; v += LAST * (1 - v); if (v < best) best = v, bm = m; if (best <= lo) break;}
     mw[k] = {best, (int8_t)d, (uint8_t)(best <= lo ? 2 : best >= hi0 ? 1 : 0), (uint16_t)(bm.from * 32 + bm.to), soft != s0}; if (mv) *mv = bm; return best;}
@@ -38,8 +42,8 @@ struct Head {   // Red Fish at a puzzle: both sides from one search, with a memo
     const long s0 = soft; Key k = at(a, c); auto it = mb.find(k); if (!to && it != mb.end()) {auto& s = it->second; if (s.d >= d && (s.kind == 0 || (s.kind == 1 && s.v >= hi) || (s.kind == 2 && s.v <= lo))) {soft += s.soft; return s.v;}}
     std::vector<Board> as; blackAnswers(a, p.king, as); if (as.empty()) return 1; for (auto& r : as) if (!heroAlive(r)) {if (to) *to = r; return 1;} std::vector<std::pair<float, int>> o; for (size_t i = 0; i < as.size(); i++) {Key z = at(as[i], c); o.push_back({d ? been.count({z.a, z.b}) ? -1.f : -glance(as[i], c) : 0, (int)i});} if (d) std::stable_sort(o.begin(), o.end(), [](auto& x, auto& y) {return x.first < y.first;});
     float best = -1; for (auto& [z, i] : o) {float v = ours(as[i], c, d, std::max(lo, best), hi); if (out) return .5f; if (v > best) {best = v; if (to) *to = as[i];} if (best >= hi) break;} mb[k] = {best, (int8_t)d, (uint8_t)(best >= hi ? 1 : best <= lo ? 2 : 0), 0, soft != s0}; return best;}
-  Move white(const Board& b, int c, long n, float* v = nullptr) {looks = 0; most = n; out = false; Move m{}, k{}; float x = .5f; visits = 0; for (int d = 1; d < (OLD ? 14 : 41); d++) {long had = looks, s0 = soft; float y = ours(b, c, d, -1, 2, &m); if (out) break; k = m; x = y; if (OLD ? looks == had && d > 5 : soft == s0) break;} if (k.from == k.to) {std::vector<Move> ms; whiteMoves(b, ms); k = ms[0];} if (v) *v = x; return k;}
-  Board black(const Board& a, int c, long n) {looks = 0; most = n; out = false; Board r{}, k{}; bool any = false; visits = 0; for (int d = 0; d < (OLD ? 14 : 41); d++) {long had = looks, s0 = soft; theirs(a, c, d, -1, 2, &r); if (out) break; k = r; any = true; if (OLD ? looks == had && d > 5 : d && soft == s0) break;} if (!any) {std::vector<Board> as; blackAnswers(a, p.king, as); k = as[0];} return k;}
+  Move white(const Board& b, int c, long n, float* v = nullptr) {looks = 0; most = uneven ? 4 * n : n; allow = n; out = false; Move m{}, k{}; float x = .5f; visits = 0; int calm = 0; for (int d = 1; d < (OLD ? 14 : 41); d++) {long had = looks, s0 = soft; float y = ours(b, c, d, -1, 2, &m); if (out) break; bool fell = d > 1 && y > x + .03f; calm = d > 1 && m.from == k.from && m.to == k.to ? calm + 1 : 0; k = m; x = y; if (OLD ? looks == had && d > 5 : soft == s0) break; if (enough(n, calm, fell)) break;} used += looks; turns++; if (k.from == k.to) {std::vector<Move> ms; whiteMoves(b, ms); k = ms[0];} if (v) *v = x; return k;}
+  Board black(const Board& a, int c, long n) {looks = 0; most = uneven ? 4 * n : n; allow = n; out = false; Board r{}, k{}; bool any = false; visits = 0; int calm = 0; float x = .5f; for (int d = 0; d < (OLD ? 14 : 41); d++) {long had = looks, s0 = soft; float y = theirs(a, c, d, -1, 2, &r); if (out) break; bool fell = d > 1 && y < x - .03f; calm = any && r == k ? calm + 1 : 0; k = r; x = y; any = true; if (OLD ? looks == had && d > 5 : d && soft == s0) break; if (enough(n, calm, fell)) break;} used += looks; turns++; if (!any) {std::vector<Board> as; blackAnswers(a, p.king, as); k = as[0];} return k;}
 };
 struct Judge {   // knows the whole game
   const Puzzle& p; Solved S; Judge(const Puzzle& q) : p(q), S(solve(q)) {}
@@ -94,6 +98,27 @@ int teach(char** v) {
   auto miss = [&] {double e = 0, w = 0; for (auto& l : ask) {Pass q; q.n = l.n; memcpy(q.f, l.f, l.n * 2); double y = run(N, q); e += (y - l.y) * (y - l.y); w += (y > .9) != (l.y >= 1);} printf("%.0f s: on the puzzles, error %.4f, held or not wrong %.1f%%\n", el(), e / ask.size(), 100 * w / ask.size()); fflush(stdout);};
   printf("%zu solved positions from %ld boards made up\n", book.size(), made); miss(); Adam A; Rng g(3); double a0 = el(); for (int k = 0; el() < secs; k++) {double f = (el() - a0) / (secs - a0); study(N, A, book, 500, f < .4 ? 5e-4f : f < .7 ? 2e-4f : f < .9 ? 7e-5f : 2e-5f, g); if (k % 40 == 0) miss();} miss(); std::ofstream o(v[5], std::ios::binary); o.write((char*)&N, sizeof N); return 0;
 }
+// two players on the puzzles (Marcos, 24 Dec: "a heavier fat red fish against a fat crimson fish on puzzles"): on each puzzle A plays white against B's black and
+// B white against A's black. A player is a network, its looks a move, and how it spends them (0 evenly, 1 unevenly). The better white on a puzzle takes it: won
+// against not won, then more points, then fewer moves.   duo duel <puzzles.txt> <netA> <looksA> <howA> <netB> <looksB> <howB> <out> [only.txt]
+int duel(char** v, int n) {
+  auto P = load(v[2]); static Net NA, NB; {std::ifstream f(v[3], std::ios::binary); f.read((char*)&NA, sizeof NA);} {std::ifstream f(v[6], std::ios::binary); f.read((char*)&NB, sizeof NB);} long la = atol(v[4]), lb = atol(v[7]); bool ha = atoi(v[5]), hb = atoi(v[8]);
+  std::set<int> only; if (n > 10) {std::ifstream f(v[10]); int x; while (f >> x) only.insert(x);} std::set<int> had; {std::ifstream f(v[9]); std::string l; while (std::getline(f, l)) if (l.size() > 5 && l.back() == '}') had.insert(atoi(l.c_str() + 5));} std::ofstream file(v[9], std::ios::app);
+#pragma omp parallel for schedule(dynamic, 1)
+  for (size_t i = 0; i < P.size(); i++) {
+    if (had.count(P[i].id) || (only.size() && !only.count(P[i].id))) continue; const Puzzle& p = P[i]; Judge J(p); std::ostringstream o; std::vector<Board> tmp, as; int par = J.S.cost[0]; o << "{\"i\":" << p.id << ",\"set\":" << p.set << ",\"best\":[" << par / 1000 << "," << par % 1000 << "]";
+    for (int who = 0; who < 2; who++) {   // 0: A white, B black; 1: B white, A black
+      Head W(who ? NB : NA, p), B(who ? NA : NB, p); W.uneven = who ? hb : ha; B.uneven = who ? ha : hb; long lw = who ? lb : la, lk = who ? la : lb;
+      Board b = p.start; std::string line; int c = 0, end = 0, pts = 0, slip = 0, soft = 0; std::vector<std::pair<Board, int>> h;
+      for (; c < 40;) {std::vector<Move> any; whiteMoves(b, any); if (any.empty()) break; h.push_back({b, c}); W.past(h); B.past(h); Move m = W.white(b, c, lw); int was = J.cost(b, c), now = J.after(b, m, c); if (was < NEVER && now >= NEVER && !slip) slip = c + 1; line += (c ? " " : "") + say(b, m); Board a = play(b, m); c++; if (won(a, p, tmp)) {end = 1; pts = shortfall(a, p); break;} raiseBlocks(a, p, c); if (!heroAlive(a)) break; blackAnswers(a, p.king, as); if (as.empty()) break;
+        int top = -1; for (auto& x : as) top = std::max(top, J.cost(x, c)); Board r = B.black(a, c, lk); if (J.cost(r, c) < top) soft++; line += " " + did(a, r); b = r; if (!heroAlive(b)) break;}
+      o << ",\"" << (who ? "b" : "a") << "\":{\"won\":" << end << ",\"moves\":" << c << ",\"pts\":" << pts << ",\"slip\":" << slip << ",\"soft\":" << soft << ",\"wlooks\":" << W.used / std::max(1L, W.turns) << ",\"blooks\":" << B.used / std::max(1L, B.turns) << ",\"line\":\"" << line << "\"}";}
+    o << "}";
+#pragma omp critical
+    {file << o.str() << "\n"; file.flush();}
+  }
+  return 0;
+}
 // black alone: positions where its answers are not all as good, and how often it finds the best. duo black <puzzles.txt> <net> <looks>
 int black_(char** v) {
   auto P = load(v[2]); static Net N; {std::ifstream f(v[3], std::ios::binary); f.read((char*)&N, sizeof N);} long think = atol(v[4]); auto X = exam(P); int n[2]{}, best[2]{}, fair[2]{}, held[2]{}, hold[2]{};
@@ -101,4 +126,4 @@ int black_(char** v) {
   for (size_t i = 0; i < X.size(); i++) {auto& q = X[i]; Head H(N, P[q.p]); Board r = H.black(q.a, q.c, think); int k = q.seen; auto in = [&](auto& z) {return std::find(z.begin(), z.end(), r) != z.end();}; n[k]++; best[k] += in(q.good); fair[k] += in(q.fair); hold[k] += q.hold; held[k] += q.hold && in(q.good);}
   for (int k = 0; k < 2; k++) printf("%s: best %.1f%%, points right %.1f%%, holds kept %.1f%% of %d\n", k ? "puzzles the old one had studied" : "puzzles new to both", 100. * best[k] / n[k], 100. * fair[k] / n[k], 100. * held[k] / std::max(1, hold[k]), n[k]); return 0;
 }
-int main(int n, char** v) {std::string h = n > 1 ? v[1] : ""; return h == "play" ? play_(v, n) : h == "teach" ? teach(v) : h == "black" ? black_(v) : 1;}
+int main(int n, char** v) {std::string h = n > 1 ? v[1] : ""; return h == "play" ? play_(v, n) : h == "duel" ? duel(v, n) : h == "teach" ? teach(v) : h == "black" ? black_(v) : 1;}
