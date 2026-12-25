@@ -1672,28 +1672,47 @@ $('reset').onclick=e=>{if(view==='play'&&failTo>=0){snd.key('close');reload();re
  // length, pinned at both ends, and pushed on its left end flares, up and down, the way a soft hose spreads against a
  // wall: full height at the wall, easing back into the band along a concave curve. One element: the key grows taller
  // and is cut to that shape (clip-path), so the icon keeps its place and shape. Let go and the flare springs back.
- const R=8;
- const flareShape=(w,F)=>{const H=K+2*F,L=Math.min(w*.5,34+F*2.4),rl=Math.min(R+F*.4,(H)/2),cy=F;
-  return `path('M ${w-R} ${cy} Q ${w} ${cy} ${w} ${cy+R} L ${w} ${cy+K-R} Q ${w} ${cy+K} ${w-R} ${cy+K} L ${L} ${cy+K} C ${L*.42} ${cy+K} ${L*.34} ${H} ${rl} ${H} Q 0 ${H} 0 ${H-rl} L 0 ${rl} Q 0 0 ${rl} 0 C ${L*.34} 0 ${L*.42} ${cy} ${L} ${cy} Z')`};
+ // the key's own box: 48 in the well, or the whole 54 of the row once it is the red Retry; side −1 flares its right end
+ const WELL=[48,3,8],FULL=[54,0,11],boxOf=()=>/\b(fail|open)\b/.test($('bar').className)?FULL:WELL;let box=WELL,side=1;
+ const flareShape=(w,F)=>{const [K,,R]=box,H=K+2*F,L=Math.min(w*.5,34+F*2.4),rl=Math.min(R+F*.4,(H)/2),cy=F,X=x=>side>0?x:w-x;
+  return `path('M ${X(w-R)} ${cy} Q ${X(w)} ${cy} ${X(w)} ${cy+R} L ${X(w)} ${cy+K-R} Q ${X(w)} ${cy+K} ${X(w-R)} ${cy+K} L ${X(L)} ${cy+K} C ${X(L*.42)} ${cy+K} ${X(L*.34)} ${H} ${X(rl)} ${H} Q ${X(0)} ${H} ${X(0)} ${H-rl} L ${X(0)} ${rl} Q ${X(0)} 0 ${X(rl)} 0 C ${X(L*.34)} 0 ${X(L*.42)} ${cy} ${X(L)} ${cy} Z')`};
  let F=0,flareRaf=0;
  const setFlare=f=>{F=f;const w=key.offsetWidth;
   if(Math.abs(f)<.2){key.style.clipPath='';key.style.height='';key.style.top='';return}
-  key.style.height=K+2*f+'px';key.style.top=3-f+'px';key.style.clipPath=flareShape(w,f)};
- const relax=()=>{cancelAnimationFrame(flareRaf);const f0=F,t0=performance.now();if(!f0)return;
-  const tick=t=>{const s=(t-t0)/1000,f=f0*Math.exp(-s/.11)*Math.cos(s*2*Math.PI/.3);setFlare(Math.max(-3,f));if(s<.7)flareRaf=requestAnimationFrame(tick);else setFlare(0)};
+  key.style.height=box[0]+2*f+'px';key.style.top=box[1]-f+'px';key.style.clipPath=flareShape(w,f)};
+ const relax=()=>{cancelAnimationFrame(flareRaf);const f0=F,t0=performance.now(),b0=box;if(!f0){box=boxOf();return}
+  // the box goes over to the one the bar has now, should letting go have put the red key away
+  const tick=t=>{const s=(t-t0)/1000,b1=boxOf(),q=1-(1-Math.min(1,s/.35))**3;box=b0===b1?b1:b0.map((v,i)=>v+(b1[i]-v)*q);const f=f0*Math.exp(-s/.11)*Math.cos(s*2*Math.PI/.3);setFlare(Math.max(-3,f));if(s<.7)flareRaf=requestAnimationFrame(tick);else{setFlare(0);box=boxOf()}};
   flareRaf=requestAnimationFrame(tick)};
  const knob=(s,how)=>{const m=reach(),over=Math.max(0,s-m);
   key.style.transition='background .2s,color .2s,box-shadow .2s'+EASE[how];
   key.style.width=K+Math.min(s,m)+'px';
   if(how==='drag'){cancelAnimationFrame(flareRaf);setFlare(over?20*(1-Math.exp(-over/110)):0)}else relax();
   slide.style.setProperty('--fill',Math.max(0,Math.min(1,s/m)));slide.classList.toggle('ready',s>=m*.5)};
+ // the red key on a board that is lost (Marcos, 25 Dec: "allow them to slide the retry button (the tend to slide out of
+ // habbit, button shall do the squeeze that the slider has but no slide, on release it counts as a tab"): pulled either
+ // way it stays where it is and its end swells, as the slider's does at the end of its well, and letting go anywhere is
+ // the tap. The stars' lesson's Try again too. And the way out the slider has ("we need a slide cancel for the button"):
+ // brought back most of the way, or slid well off the key, it goes pale, and letting go then does nothing
+ const pr={on:false};let tapped=0;const red=()=>view==='play'&&(failTo>=0||$('bar').classList.contains('again'));
+ key.addEventListener('pointerdown',e=>{if(!red()||key.disabled||!e.isPrimary||pr.on)return;e.preventDefault();key.setPointerCapture(e.pointerId);Object.assign(pr,{on:true,id:e.pointerId,x:e.clientX,y:e.clientY,n:0,far:0,way:0,out:false});
+  cancelAnimationFrame(flareRaf);box=boxOf();key.style.transition='background .2s,color .2s,box-shadow .2s';haptic(4)});
+ key.addEventListener('pointermove',e=>{if(!pr.on||e.pointerId!==pr.id)return;const d=pr.x-e.clientX,over=Math.max(0,Math.abs(d)-TAP);if(!pr.way&&over){pr.way=side=d<0?-1:1}const p=Math.max(0,d*pr.way-TAP);pr.far=Math.max(pr.far,p);
+  const out=(pr.far>=24&&p<pr.far*.5)||Math.abs(e.clientY-pr.y)>72;if(out!==pr.out){pr.out=out;slide.classList.toggle('let',out);haptic(out?6:4);snd.notch(out?1:3)}
+  setFlare(p&&!(Math.abs(e.clientY-pr.y)>72)?20*(1-Math.exp(-p/110)):0);
+  const n=Math.min(4,Math.floor(over/28));if(n>pr.n)haptic(3);pr.n=n});
+ const let_=e=>{if(!pr.on||e.pointerId!==pr.id)return;pr.on=false;const go=e.type==='pointerup'&&red()&&!pr.out;tapped=performance.now();slide.classList.remove('let');key.style.transition='width .5s cubic-bezier(.3,1.25,.5,1),background .2s,color .2s,box-shadow .2s';
+  if(go){haptic(12);snd.key('close');reload()}relax();setTimeout(()=>{if(!pr.on&&!g.on){key.style.transition='';side=1}},720)};
+ key.addEventListener('pointerup',let_);key.addEventListener('pointercancel',let_);
+ key.addEventListener('click',e=>{if(e.detail&&performance.now()-tapped<500)e.stopImmediatePropagation()},true);   // the release was the tap already
  let foldT=0;
  const fold=(wait=380)=>{clearTimeout(foldT);knob(0,'back');slide.classList.remove('ready');setTimeout(()=>{if(!g.on&&!g.armed){slide.classList.remove('active','done');key.style.width='';setFlare(0)}},wait)};
  const arm=()=>{clearTimeout(foldT);g.armed=true;slide.style.setProperty('--T',reach()+'px');slide.classList.add('active')};
  const disarm=()=>{g.armed=false;fold()};
  document.addEventListener('pointerdown',e=>{if(g.armed&&!slide.contains(e.target))disarm()},true);
  key.addEventListener('pointerdown',e=>{
-  if($('bar').classList.contains('open')||view!=='play'||ending||key.disabled||!e.isPrimary||slide.classList.contains('done'))return;
+  if(red()||pr.on||$('bar').classList.contains('open')||view!=='play'||ending||key.disabled||!e.isPrimary||slide.classList.contains('done'))return;
+  box=WELL;side=1;
   e.preventDefault();
   measure();slide.querySelector('.track span').textContent=t(atStart()?(index?'‹ Previous':'‹ Menu'):'‹ Reset');
   key.setPointerCapture(e.pointerId);Object.assign(g,{on:true,id:e.pointerId,x:e.clientX,s:0,tick:0});arm();knob(0,'drag');haptic(4);snd.key('tap');
