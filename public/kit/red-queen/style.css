@@ -38,6 +38,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 body{position:fixed;inset:0;-webkit-tap-highlight-color:transparent;font-family:var(--ui);color:var(--ink)}
 /* nothing in the game is text to copy (Marcos, 18 Dec: "Text selection should be disabled in game. By mistake players
    ends up Selecting the whole screen for copy n paste"): no selection, no long-press callout, no image dragged off */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* a phone turned on its side makes the type bigger by itself otherwise */
 body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 img,svg,canvas{-webkit-user-drag:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
@@ -1359,3 +1360,88 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
 .rs.to-play #home .cover>:not(.tile){transition:opacity .25s;opacity:0}
 .cover .tile.locked .mini{opacity:1;filter:none}.cover .tile.locked b{opacity:1}   /* the one in hand is never dimmed */
 @media(max-height:620px){.cover .tile{gap:8px}.cover .tile b{font-size:20px}.cover .tile b small{font-size:16px}.cov-all{height:30px;bottom:calc(var(--cb) + 2px)}}
+
+/* ---- on its side (Marcos, 25 Dec: "Allow the app to be played on landscape mode on the phone the footer and header both
+   rearrange on the left side ... Also do this for ipad and desktop"). The same elements in a column at the left, as wide
+   as a small phone: the header and what it says at its head, the footer at its foot, and the board the height of the
+   screen in the rest. A screen wider than it is tall has it, whatever it is on. A computer's
+   window goes upright where an iPad does (Marcos, 25 Dec: "On desktop it should be responsive and figure after the same
+   ipad breakpoint that it ought to change to portrait mode"): taller than wide and no wider than the largest iPad held
+   upright, 1024; the turn itself is flip.js's.
+   --edge-l, --edge-r: where the column starts and the board's room ends, clear of the phone's own notch; --col-end: the column's end */
+.board-shell.parked{transform:translateX(100vw)}
+.turning,.turning *,.turning *::before,.turning *::after{transition:none!important}
+.hero-t{display:contents}
+.say.tuck{opacity:0}
+@media(orientation:landscape),(min-width:1025px) and (hover:hover) and (pointer:fine){
+ :root{--col:clamp(320px,34vw,380px);--edge-l:max(var(--gap),env(safe-area-inset-left,0px));--edge-r:max(var(--gap),env(safe-area-inset-right,0px));--col-end:calc(var(--edge-l) + var(--col))}
+ .board-shell.parked{transform:translateY(100vh)}
+ .rs{display:block;padding:0}
+ .rs .top{position:absolute;left:calc(var(--edge-l) + 12px);width:calc(var(--col) - 24px);padding:18px 0 0}
+ #eva{padding:0 7px}#eva span{display:none}
+ #play,.rs.flying #play{position:absolute;inset:0;display:grid;grid-template:auto auto auto 1fr/var(--col-end) minmax(0,1fr);padding-right:var(--edge-r)}
+ #play>.label{grid-area:1/1;margin:calc(var(--top-h,31px) + 24px) 12px 0 calc(var(--edge-l) + 12px)}
+ /* the moves in a groove of their own, the column's width: its edge is the line they slide under. harmonics: a move's 17
+    and the 4 round it, 21 */
+ .moves{grid-area:2/1;height:44px;margin:14px 0 0 var(--edge-l);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+ .rs.lesson .moves{display:none}
+ .mv-row{top:4px;padding:0 4px}
+ .say{grid-area:3/1;margin:14px 12px 0 calc(var(--edge-l) + 12px)}
+ .stage,.rs:not(.lesson) .stage{grid-area:1/2/-1/3;padding:0;translate:none}
+ .board-shell,.rs.lesson .board-shell{--s:min(calc(100vw - var(--col-end) - var(--edge-r) - 40px),calc((100svh - 72px)*var(--tray-ar)),620px)}
+ .bar,.d-bar,.d-head{left:var(--edge-l);right:auto;width:var(--col)}
+ .set-title{left:var(--col-end);right:var(--edge-r);padding:24px 28px}
+ .set-title h2{font-size:min(68px,calc((100vw - var(--col-end) - var(--edge-r) - 56px)/(var(--n,8)*.56)))}
+ .newer-key{left:calc(var(--edge-l) + var(--col)/2)}
+ .lab-err{left:var(--edge-l);right:auto;width:var(--col)}
+ .log{top:var(--gap);left:var(--edge-l);right:var(--edge-r);max-width:640px;margin:0 auto}
+ /* the pages: the title stands in the column, what it heads scrolls beside it */
+ #home:not([hidden]),#settings{display:grid;grid-template-columns:var(--col-end) minmax(0,1fr);padding:var(--sat,env(safe-area-inset-top,0px)) var(--edge-r) 0 0}
+ #home>.hero,.hero-t{grid-area:1/1;position:sticky;top:0;align-self:start;display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(100svh - 118px);padding:0 12px 0 calc(var(--edge-l) + 12px)}
+ .hero h1{font-size:min(68px,calc((var(--col) - 40px)/(var(--n,9)*.56)))}
+ .hero :is(.hq,.hk),.hero .hq{margin-top:0}
+ .box,.newer-room .box{grid-area:1/2;width:100%;max-width:760px;margin:0 auto;padding:0 16px 28px}
+ #settings{grid-template-rows:1fr auto auto auto 1fr;justify-items:center}
+ #settings .hero{display:contents}
+ .hero-t{grid-area:1/1/-1/2;justify-self:stretch}
+ #settings :is(.book-key,.book-cap,.prefs-in){grid-column:2}
+ #settings .book-key{grid-row:2;margin-top:24px}#settings .book-cap{grid-row:3}
+ #settings .prefs-in{grid-row:4;padding:4px 20px 28px;max-width:460px}
+ .newer-room #settings{padding-bottom:0}
+ /* the two-player board: both clocks in the column, white's at its foot, black's at its head turned to its player */
+ .d-stage,.duel.lesson .d-stage{left:var(--col-end);right:var(--edge-r);top:14px;bottom:14px}
+ .d-pk{margin:0 -8px 0 -12px}.d-pk>span{gap:2px;font-size:19px}.d-pk small{font-size:9px;letter-spacing:0}
+ /* the shadow it throws fades out before its canvas ends: upright the canvas ran past the screen, here its edge would show */
+ .duel:not(.flying,.slid) .d-gl{-webkit-mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000);mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000)}
+ .duel.lesson .d-lesson{left:calc(var(--edge-l) + 12px);right:auto;width:calc(var(--col) - 24px);top:calc(var(--sat) + 24px)}
+ .duel.lesson .d-lesson .say{margin:14px 0 0}
+ /* the rulebook: its page is the whole screen, its text a column in the middle of it as wide as a book's */
+ .rb-home{left:var(--edge-l)}
+ .rb-face{padding-left:max(34px,calc(50% - 230px));padding-right:max(34px,calc(50% - 230px))}
+}
+/* a phone's height: the titles smaller, and a page of the book set in two columns side by side */
+@media(orientation:landscape) and (max-height:560px){
+ .hero :is(.hq,.hk),.hero .hq{width:64px;height:64px}
+ .hero h1{margin-top:10px;font-size:min(48px,calc((var(--col) - 40px)/(var(--n,9)*.56)))}.hero .hw{margin:12px 0 10px}
+ .set-title h2{margin-top:14px;font-size:min(56px,calc((100vw - var(--col-end) - var(--edge-r) - 56px)/(var(--n,8)*.56)))}.set-title i{margin:16px 0 14px}
+ .rs .top{padding-top:14px}#play>.label{margin-top:calc(var(--top-h,31px) + 16px)}
+ .rb-face:not(.rb-title,.rb-part){display:block;columns:2;column-gap:44px;column-fill:auto;padding:24px calc(var(--edge-r) + 28px) 34px calc(var(--edge-l) + 72px)}
+ /* two draw offers one over the other: their keys say it all. And the tally in two columns */
+ .d-draw>:is(b,small){display:none}.d-draw{padding:0 0 8px}.d-draw .d-keys{margin:0}
+ .d-bar.sum .d-sum{grid-template:auto repeat(5,18px)/1fr 1fr;grid-auto-flow:column;column-gap:10px;padding:0 0 4px}
+ .d-sr{grid-template-columns:24px 1fr 24px;min-height:0;font-size:11px}.d-sr>span{gap:5px}.d-sr>span>i{width:6px;height:6px}
+ .d-sr:not(.d-sh)>b{min-width:22px;height:15px;padding:0 4px;font-size:10px}
+ .d-sh{grid-column:1/-1;grid-template-columns:52px 1fr 52px;min-height:32px}.d-sh>span{font-size:18px}
+ .d-bar.sum .d-end{gap:2px;padding-top:6px}.d-bar.sum .d-end>small{padding-bottom:2px}
+ .rb-face:has(.rb-toc){columns:3!important;column-gap:36px!important;column-fill:balance!important}.rb-face .rb-ch{text-align:left}.rb-toc{display:block}.rb-toc li{break-inside:avoid}
+ /* an opening: what it is on the left, its board and its answers on the right, the board as tall as the page leaves it */
+ .rb-face:has(.rb-vars){display:grid!important;grid-template:auto auto auto auto 1fr/minmax(0,1fr) minmax(0,1fr);column-gap:44px}
+ .rb-face:has(.rb-vars)>:not(.rb-pn){grid-column:1}.rb-face:has(.rb-vars)>.rb-body{grid-area:1/2/-1/3;margin:0;gap:14px}
+ .rb-face .rb-vars{min-width:0}.rb-body:has(.rb-vars) .rb-diag{width:auto;align-items:center}.rb-body:has(.rb-vars) .rb-board{width:calc((100svh - 142px)*4/9)}.rb-body:has(.rb-vars) .rb-step{min-width:112px;align-self:stretch}
+ .rb-title{padding-top:calc(50svh - 100px);padding-bottom:24px}.rb-pn{bottom:12px}
+}
+@media(orientation:landscape) and (max-height:350px){.rb-face:not(.rb-title,.rb-part) :is(p,.rb-toc button){font-size:14px}.rb-toc button{padding:.45em 0}}
+@media(orientation:landscape) and (max-height:385px){
+ .duel:has(.d-bar.sum.end) .d-head{opacity:0;pointer-events:none}
+ .d-bar.sum .d-end>small{display:none}.d-bar.sum .d-end{padding-top:2px}.d-bar.sum .d-end>.d-keys{margin-top:2px}
+}
