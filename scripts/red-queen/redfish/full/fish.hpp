@@ -215,8 +215,8 @@ struct Fish {
   int me = 0, lastv = 0, prev = 0, goal = 0, held = 0;   // 28, 29
   void aim(const Board& p) {
     int w = me, g = 0, far = 0; u64 o = p.on[P] & p.own[w]; while (o) {int q = low(o), r = w ? q / 4 - 1 : 7 - q / 4; if (r > far) far = r;}
-    if (prev > 120) g = 1; else if (prev < -80) g = 4; else if ((p.has[1 - w] >> Q & 1) && p.pawns[1 - w] <= 1) g = 2; else if (far >= 4 && p.crowned(w)) g = 3; else if (w == 0 || prev > 25) g = 5;
-    if (g == goal) {if (held > 0) held--; return;} if (held > 0 && g != 1 && g != 4) {held--; return;} goal = g; held = 3;
+    if (prev > 120) g = 1; else if (prev < (has(30) ? -150 : -80)) g = 4; else if ((p.has[1 - w] >> Q & 1) && p.pawns[1 - w] <= 1) g = 2; else if (far >= 4 && p.crowned(w)) g = 3; else if (w == 0 || prev > 25) g = 5;
+    if (g == goal) {if (held > 0) held--; return;} if (held > 0 && g != 1 && g != 4) {held--; return;} goal = g; held = has(30) ? 9 : 3;
   }
   bool serves(const Board& p, Move m, int y) const {
     if (goal == 3 || goal == 5) return kind(p.b[m.from]) == P; if (goal == 2) {u64 q = st[y + 1].on[Q] & st[y + 1].own[1 - me]; return q && hit(st[y + 1], __builtin_ctzll(q), me);} return false;
@@ -295,7 +295,7 @@ struct Fish {
       if (!n1++) v = -go(y + 1, d - 1 + more, -hi, -lo); else {
         int cut = 0; if (!has(12)) {if (d >= 3 && i >= 3 && dull && !chk) {cut = 1 + (i >= 8) + (d >= 7 && i >= 16); if (pv && cut) cut--; if (has(2) && !better && d >= 4) cut++; if (has(6) && d >= 9) cut++; if (hist[p.turn][m.from][m.to] > 4000 && cut) cut--;}}
         else if (d >= 2 && i >= 2 && dull && !chk) {int hh = hist[p.turn][m.from][m.to]; cut = LMR.r[d < 63 ? d : 63][i < 63 ? i : 63] - pv + (has(2) && !better) - hh / 5000 - (m == kill[y][0] || m == kill[y][1]); cut = cut < 0 ? 0 : cut > d - 2 ? d - 2 : cut;}
-        if (cut && has(29) && p.turn == me && serves(p, m, y)) cut--;
+        if (cut && has(29) && p.turn == me && serves(p, m, y)) {cut -= has(30) ? 2 : 1; if (cut < 0) cut = 0;}
         v = -go(y + 1, d - 1 - cut, -lo - 1, -lo); if (v > lo && cut) v = -go(y + 1, d - 1, -lo - 1, -lo); if (v > lo && v < hi) v = -go(y + 1, d - 1, -hi, -lo);}
       if (out) return 0; if (!y && (v > lo || !i)) best = m; if (v > b) {b = v; bm = m;} if (v > lo) lo = v;
       if (lo >= hi) {if (dull) {if (!(m == kill[y][0])) kill[y][1] = kill[y][0], kill[y][0] = m; auto up = [&](Move q, int g) {int& h = hist[p.turn][q.from][q.to]; h += g - h * (g < 0 ? -g : g) / 16384;}; int g = 32 * d * d; if (g > 1600) g = 1600; up(m, g); for (int j = 0; j < nt; j++) up(tried[j], -g); if (has(1)) for (int back = 0; back < 2; back++) {int c = y - back > 0 ? slotOf(y - back) : -1; if (c < 0) continue; auto uc = [&](Move q, int g) {i16& h = cont[c][p.b[q.from] * SQ + q.to]; h += g - h * (g < 0 ? -g : g) / 16384;}; uc(m, g); for (int j = 0; j < nt; j++) uc(tried[j], -g);}} break;}
