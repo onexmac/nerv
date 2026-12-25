@@ -82,6 +82,10 @@ From the lab, before the first push:
   I just need the shadow to be gone").
 - **1.3.6** A cubo's glow, lit or red, is drawn in pixels, rings all round: never a soft CSS shadow, which reads as
   nothing on a green cubo to an eye that mixes red and green ("Cubo at the bottom is not shining properly").
+- **1.4.1** The code is looked for as people hold a phone: tilted, off centre, small, with the honey pop-up round it.
+  Never take "all the colour in view" for the code, and test the reader on shots of the pop-up as a phone shows it,
+  never on the bare code alone: that test passed while the camera read nothing ("The cubo code is not getting
+  recognized when the camera has the cubo code in view").
 - **1.3.9** A choice of two is one key that says the one in use and swaps on a tap, never two keys with the one in
   use marked: a tap on the marked one did nothing and read as broken ("While playing in options the change language
   doesn't work", then "It should be one button that swaps").
@@ -118,6 +122,19 @@ From the lab, before the first push:
   loading").
 - **0.7.0** The icon's outer curve is vector, never pixel stairs: the cubo runs to the icon's edges and iOS's own mask
   rounds it; only what's inside is pixels ("remove the outer pixel border of the iOS icon. Let's do that part vector").
+
+## 1.4.1 · 2026-12-24 18:58
+
+**Claude:** The camera had been staring at the honey frame and calling it a code. It has glasses now: tilted, sideways, off to one side or across the table, it finds the cubos and reads them.
+
+Reported by Marcos, 24 Dec: "The cubo code is not getting recognized when the camera has the cubo code in view".
+
+- The cause: the reader took every coloured pixel the camera saw for the code. On a phone the code sits in the honey pop-up with a honey cubo under it, so what it measured was the pop-up. It also read only a code dead square on and filling the view.
+- Now it finds the squares one by one, joins them into the six by six they make, tilted or turned as they are, and reads each colour where it sits.
+- The code's four corners say how the camera bends the colours, and nearly half the code follows from the rest, so a square between red and orange is settled by the others. A code stands only when they agree: nothing else in view is taken for one.
+- On 100 simulated camera shots of the pop-up (square on, tilted, turned, glare, moiré, from afar) the old reader read 16; this one reads all 100. Photos and saved codes read as before, and every code already shared still works.
+- The camera is asked for a sharper picture (1280 by 960), so a code further away reads too.
+- Don't: look for a code by the box of all the colour in view, nor test the reader on the bare code alone.
 
 ## 1.3.9 · 2026-12-21 21:04
 

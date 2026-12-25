@@ -782,7 +782,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       tell("POINT AT THEIR CODE");
       const md = navigator.mediaDevices;
       if (!md?.getUserMedia) { tell("NO CAMERA HERE: USE A PHOTO"); return; }
-      md.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then((s) => {
+      md.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false }).then((s) => {
         if (!cam) { s.getTracks().forEach((t) => t.stop()); return; }
         stream = s; video.srcObject = s; void video.play();
         scanT = window.setInterval(() => {
