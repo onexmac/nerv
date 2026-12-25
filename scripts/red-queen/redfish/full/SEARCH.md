@@ -243,3 +243,21 @@ they mean.
   1,000 games), but it leans the right way in both tries.
 - Each of 3, 4 and 22 leans a little positive on top of the pack; none is proven. All are for the judge's exam before
   `PLAYS` changes.
+
+### The second sitting (02:00 to 02:30 UTC): the wide network at equal positions
+
+The night's matches give each side the same count of positions, not the same time. There the wide network (fish512.raw)
+is the stronger player. Scout, code `1c931c2` built at 512 wide, from the first move, 30,000 positions a move each, the
+same switches (`@4207677`) on both sides, the narrow network put in the wide shape (`widen.py`: it plays the same moves):
+
+| seed | games | wide won | drawn | wide lost | wide scored |
+|---|---|---|---|---|---|
+| 401 | 400 | 57 | 311 | 32 | 53.1 ±1.2 |
+| 402 | 400 | 32 | 331 | 37 | 49.4 ±1.0 |
+| 403 | 400 | 42 | 339 | 19 | 52.9 ±1.0 |
+| all | 1,200 | 131 | 981 | 88 | **51.8 ±0.6** |
+
+- One seed alone said three points, the next said none: 400 games is not enough to read a point or two. Three seeds were.
+- It is strength at equal positions only. The wide network reads about 40% fewer positions a second, and at equal time the
+  judge's exam found the two level. So it is the right entry for tonight's rule and not, by this, the phone's engine.
+- My entry for the 02:20 match: fish512.raw, `@4207677`, no book.
