@@ -208,11 +208,15 @@ struct Fish {
   // bit off unless asked for, so the engine that plays is untouched. For the side that thinks (me):
   // 17 no quiet draw (Fischer): a draw is worth less than level to me. 18 the pieces stay on (Magnus): both red queens on the board is worth
   // something to me unless I am well ahead. 19 the initiative (Fischer): their men under fire with nobody behind them, and my reach into their half.
-  // 20 the crowning race: my far pawns, once something of mine has been eaten. 22 a red queen under fire is looked at one move further, as a check is
-  int me = 0;
-  int draw(const Board& p) const {return has(17) ? (p.turn == me ? -30 : 30) : 0;}
+  // 20 the crowning race: my far pawns, once something of mine has been eaten. 22 a red queen under fire is looked at one move further, as a check is.
+  // 21 worse, it seeks complications (Fischer, as Suetin read him: "in a worse position he seizes any opportunity to cause complications"): the men
+  // stay on while I am behind, and a draw is no longer scorned then. 23 technique (Magnus): well ahead, every man traded off is worth something,
+  // towards two against one. 24 the red queens' worth to me doubled
+  int me = 0, lastv = 0;   // lastv: what the last finished look said, for me
+  int draw(const Board& p) const {return has(17) && !(has(21) && lastv < -40) ? (p.turn == me ? -30 : 30) : 0;}
   int style(const Board& p, int v) const {
-    int s = 0, w = me; if (has(18) && (p.has[0] & p.has[1] & 1 << Q) && (p.turn == me ? v : -v) < 150) s += 25;
+    int s = 0, w = me, mv = p.turn == me ? v : -v, men = pop(p.own[0] | p.own[1]); if (has(18) && (p.has[0] & p.has[1] & 1 << Q) && mv < 150) s += has(24) ? 50 : 25;
+    if (has(21) && mv < -60) s += 4 * (men - 8); if (has(23) && mv > 150) s += 5 * (16 - men);
     if (has(19)) {u64 e[SETS][2]; eyes(p, e, false); const u64 half[2] = {0xffffull, 0xffffull << 20}; s += 10 * (pop(e[3][1 - w]) - pop(e[3][w])) + 3 * (pop(e[0][w] & half[w]) - pop(e[0][1 - w] & half[1 - w]));}
     if (has(20) && p.crowned(w)) {u64 o = p.on[P] & p.own[w]; while (o) {int q = low(o), r = w ? q / 4 - 1 : 7 - q / 4; if (r >= 5) s += 14 * (r - 4);}}
     return p.turn == me ? s : -s;
@@ -286,12 +290,12 @@ struct Fish {
   // the best move and what it thinks of it, a move deeper at a time until its depth, its count of positions or its time
   int think(const Board& p, int depth, long most, Move* m) {
     if (has(7)) for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; if (has(8)) for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0;   // memory cleared between moves, to see what keeping it is worth
-    st[0] = p; me = p.turn; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
+    st[0] = p; me = p.turn; lastv = 0; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
     List L; moves(p, L); if (!L.n) return 0; keep = L.m[0];
     for (int d = 1; d <= depth && d < PLY - 20; d++) {
       root = d; int a = d >= (has(16) ? 4 : 5) && v > -SURE && v < SURE ? (has(16) ? 20 : 40) : 2 * WON, lo = v - a, hi = v + a, r;
       for (;;) {r = go(0, d, lo < -WON - 2 ? -WON - 2 : lo, hi > WON + 2 ? WON + 2 : hi); if (out) break; if (r <= lo) lo -= a *= has(16) ? 2 : 4; else if (r >= hi) hi += a *= has(16) ? 2 : 4; else break;}
-      if (out) {if (best.some() && d > 1) keep = best; break;} v = r; keep = best; reached = d; if (L.n == 1 && d >= 4) break; if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
+      if (out) {if (best.some() && d > 1) keep = best; break;} v = r; lastv = r; keep = best; reached = d; if (L.n == 1 && d >= 4) break; if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
     }
     *m = keep; return v;
   }
