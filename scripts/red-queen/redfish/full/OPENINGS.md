@@ -252,10 +252,16 @@ Red Fish against itself, 3,000 positions a move, white's score. It is young: thr
 A lesson: start test games from varied positions (3 to 7 loose moves). With 1 to 3, the same few games repeat, and a control that
 should score 50 scored 56.
 
-## Revisited after the night match (25 Dec)
+## Revisited after the night match (24 Dec, late)
 
 Marcos: "Based on our new learning can we revisit the openings?" and "Are there new openings being more used that we
 haven't named? Or variations?"
+
+**The names, as Marcos set them on seeing this**: "That one is the one that has to be named Wall Street ram not the other one
+which looks more like a Amsterdam (side hustle)." So the front below is the **Wall Street Ram**, and 1. a4 alone, the old Wall
+Street Ram, is the **Amsterdam**. The rulebook has both (`ram.mjs` writes them into the app's `openings-data.js`). The files
+of before keep their keys: in `book-lines.txt`, the tables above and the stored games, "Wall Street Ram / ..." is an
+Amsterdam line.
 
 ### What the engines open with when nobody hands them a book
 
@@ -276,9 +282,9 @@ six (a7, c7, b6, Na7, d6, c6, a sixth each). **What the players choose themselve
 | black: a6 b6 d6, the c-pawn back | 13% | 52.4 ±1.2 | 82% |
 | black: c6 and d6 | 28.6% | 52.2 ±0.9 | 76% |
 
-- **One system, and the book does not have it.** White's moves 3 to 6 are c4 (69% of games), b4 (63%), a5 (59%), d4
+- **One system, and the book does not have it: the Wall Street Ram.** White's moves 3 to 6 are c4 (69% of games), b4 (63%), a5 (59%), d4
   (42%) and Qc3 (38%): the pawns go up side by side behind the a-pawn's ram and the red queen steps in behind them.
-  Three pawns stand on a5, b4, c4 in 43% of the games, half of those with d4 too. No game is still on one of the 38
+  Three pawns stand on a5, b4, c4 in 45% of the games (1,082), half of those with d4 too. No game is still on one of the 38
   named lines after three moves each (1.8% after two), and 11% reach a white pawn shape any named line has (black's:
   22%).
 - **It is what Marcos called momentum**: pawns higher up the board, not more pawn moves. In these games it is worth
@@ -307,9 +313,9 @@ with `replayread.py`; 784 games, 15 minutes on four threads).
 - **The better the players, the less the opening decides.** 91% drawn against about 80% on 24 Dec; 20 of the 38 lines
   gave fourteen draws in fourteen. The lines' scores spread 5.6 points now (7.2 then; chance alone, 2.8).
 - **Three named lines are not level, three times over** (this replay and 24 Dec's agree at 0.52 over the 38, and the
-  250 games a line of the earlier player, just above, said 59.6, 35.0 and 41.0 for the same three): Wall Street Ram / Dancing Queen for white (64 ±8, was 68, and only 57% drawn: the liveliest line in the book);
-  Rook's Ram against the Linares Window, 1. b3 a6, for black (white 25 ±7, was 39: half its games decided); Wall
-  Street Ram / Bear Defense, 1. a4 a6, for black (43 ±5, was 39). Fischer's Gate / Spassky's Mirror is 57 both
+  250 games a line of the earlier player, just above, said 59.6, 35.0 and 41.0 for the same three): the Amsterdam's Dancing Queen line (the files' Wall Street Ram / Dancing Queen) for white (64 ±8, was 68, and only 57%
+  drawn: the liveliest line in the book);
+  Rook's Ram against the Linares Window, 1. b3 a6, for black (white 25 ±7, was 39: half its games decided); the Amsterdam's Bear Defense, 1. a4 a6, for black (43 ±5, was 39). Fischer's Gate / Spassky's Mirror is 57 both
   times. Two that stood out then are level now: Polgar Wedge / Dancing Queen (50, was 29) and the Seabiscuit /
   Dancing Queen (50, was 64).
 - **The red queens no longer mark the decided games**: 7% decided where both fall within 20 moves, 9% otherwise (10%

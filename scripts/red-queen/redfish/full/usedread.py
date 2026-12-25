@@ -1,5 +1,5 @@
 # What the engines opened with when no book was in play: the first six moves each of the night match's games
-# (25 Dec, 2,384 games; openings-used.txt.gz: file, white's result, half-moves, the board after 4 and after 6 moves each | the moves).
+# (24 Dec, 2,384 games; openings-used.txt.gz: file, white's result, half-moves, the board after 4 and after 6 moves each | the moves).
 #   python3 usedread.py openings-used.txt.gz
 import sys, gzip, math, collections
 G = []
