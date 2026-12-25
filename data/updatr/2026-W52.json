@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 52,
   "date": "2026-12-24",
-  "updatedAt": "2026-12-24T18:01:51.910Z",
+  "updatedAt": "2026-12-25T00:02:31.312Z",
   "isSample": false,
   "items": [
     {
@@ -79,6 +79,71 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-mysterious-mages-join-starward-and-nanoh",
+      "franchise": "radar",
+      "kind": "collab",
+      "status": "live",
+      "importance": 2,
+      "title": "Mysterious Mages Join Starward and Nanoha EXGV Collaboration Begins Today",
+      "dek": "The producer shares the story behind the collaboration..",
+      "body": [
+        "Fan-favorite characters get brand-new outfits.",
+        "What sparks will fly when mages from another world arrive in Starward ? Find out when the Starward × Magical Girl Lyrical Nanoha Exceeds collaboration begins now! Four collaboration characters will be joining the battle: Shiina Kuze, Towa Yorumi, Nanoha Takamachi, and Fate Testarossa Harlaown. Participate in the event to redeem Nanoha Takamachi for free, and log in to claim a variety of rewards, including Star Crystals and Recruitment Vouchers. Come join the fun!"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "update",
+        "collab"
+      ],
+      "source": "Xbox Wire",
+      "url": "https://news.xbox.com/en-us/2026/12/24/mysterious-mages-join-starward",
+      "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/02-4ffaf222dbaf81a95cdf.jpg",
+      "video": {
+        "id": "E5MXu04zfPE",
+        "kind": "video",
+        "title": "STARWARD-Star Operator Archive |Shiina Kuze",
+        "by": "ID@XBOX",
+        "thumb": "https://i.ytimg.com/vi/E5MXu04zfPE/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "photos": [
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/02-4ffaf222dbaf81a95cdf.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/01-1eae16c729cf0616364a.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/03-8e83676e4cf0652e2afe.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/04-aa974e01852d15044fbc.jpg"
+      ],
+      "nodes": [
+        "collab",
+        "games",
+        "brand"
+      ]
+    },
+    {
+      "id": "rdr-what-time-are-the-infinite-hours-in-fort",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "What time are the Infinite Hours in Fortnite Infinite Season 1?",
+      "dek": "Fortnite Infinite Season 1 sees the return of sprites and its weekly hourly events that boost the odds of sprite variants .",
+      "body": [
+        "Fortnite Infinite Season 1 sees the return of sprites and its weekly hourly events that boost the odds of sprite variants . For this season, they're called Infinite Hours . This week, on Saturday, Dec. 26 , Infinite variant sprites will appear more often in chests. Infinite variant sprites allow you to passively gain sprite dust while you're at a POI. Players will also start each game with three shockwaves."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "update"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/fortnite-infinite-season-1-hours-start-time",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/infinite-hours_fn.jpg",
+      "added": "2026-12-24",
+      "nodes": [
+        "games",
+        "fortnite",
+        "season"
+      ]
+    },
     {
       "id": "rdr-the-legend-of-vox-machina-sets-official",
       "franchise": "radar",
@@ -300,7 +365,6 @@
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/salt-and-sacrilege-combat.jpg",
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/chums-clown-fish.jpeg"
       ],
-      "away": "2026-12-24T18:01:46.530Z",
       "nodes": [
         "games",
         "game-awards",
@@ -831,6 +895,207 @@
         "collab",
         "games",
         "new-character"
+      ]
+    },
+    {
+      "id": "rdr-shade-of-the-marionette-the-story-of-piy",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Shade of the Marionette: The Story of Piyorita second trailer, screenshots",
+      "dek": "Kiwi Walks [20 articles]\" href=\"https://www.gematsu.com/companies/kiwi-walks\">Kiwi Walks has released the second official trailer and…",
+      "body": [
+        "The new trailer offers a first look at Piyorita’s duel with Ronelize, several other boss battles and a new combat mechanic called Resonating.",
+        "Ronelize is the girl in the black dress glimpsed on the other side of the mirror in November’s first trailer. She loathes her reflection enough to shatter mirrors and doesn’t hesitate to turn her blade on Piyorita, who shares her face. For Piyorita, a mirror is a gateway to another world. Ronelize uses the shards to reflect attacks and slips inside mirrors to ambush Piyorita."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/shade-of-the-marionette-the-story-of-piyorita-second-trailer-screenshots",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Shade-Marionette-PV_12-24-26.jpg",
+      "video": {
+        "id": "xv3O3FdFJwA",
+        "kind": "video",
+        "title": "Shade of the Marionette: The Story of Piyorita - Official Ronelize The Black Moon Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/xv3O3FdFJwA/maxresdefault.jpg"
+      },
+      "random": true,
+      "added": "2026-12-24",
+      "photos": [
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shade-Marionette-PV_12-24-26.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_001.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_002.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_003.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_004.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_005.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_006.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Shae-of-the-Marionette-The-Story-of-Piyorita_2026_12-24-26_007.jpg"
+      ],
+      "nodes": [
+        "games",
+        "trailer"
+      ]
+    },
+    {
+      "id": "rdr-marathon-drops-to-its-lowest-price-just",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Marathon Drops To Its Lowest Price Just Weeks After Its Major PvE Update",
+      "dek": "Marathon was easily one of my favorite games earlier this year, until suddenly, it wasn’t.",
+      "body": [
+        "Marathon was easily one of my favorite games earlier this year, until suddenly, it wasn’t. While extraction shooter rival Arc Raiders felt like a PvE survival game with PvP potential, its focus on the former made dropping into matches feel less terrifying and made me more likely to bring in stronger gear. Marathon is much more competitive, and the result is that, after some time, you may not want to risk your hard-earned loot. However, with the new PvE-focused Expeditions mode out now, it’s better than ever, and…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "marathon",
+        "update"
+      ],
+      "source": "GameSpot",
+      "url": "https://gamespot.com/articles/marathon-drops-to-its-lowest-price-just-weeks-after-its-major-pve-update",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/fanatical-marathon-pve-mode-deal.jpg?w=1280",
+      "random": true,
+      "added": "2026-12-24",
+      "nodes": [
+        "games",
+        "marathon",
+        "competitive",
+        "survival"
+      ]
+    },
+    {
+      "id": "rdr-avengers-doomsday-storyboards-reveal-cut",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Avengers: Doomsday storyboards reveal cut moment where Bucky and Captain America fought Doom guards",
+      "dek": "An Avengers: Doomsday storyboard artist has provided a glimpse at two major action set-pieces that didn't end up making the cut in the…",
+      "body": [
+        "Mark Andrews provided the goods on his Instagram profile , giving a peek inside the early pre-production stages of mapping out various Avengers fight scenes across over a dozen sketched-out storyboards.",
+        "That includes Yelena really getting to grips with the Sentinels at the X-Mansion, even piloting a Green Goblin glider in one moment.",
+        "Perhaps most disappointing from our perspective, though, is how it teases a scrapped Latveria fight scene. There, as you can see below, both Bucky (Sebastian Stan) and Captain America…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/entertainment/marvel-movies/avengers-doomsday-storyboards-reveal-scrapped-moment-where-bucky-and-captain-america-fought-dooms-guards-with-swords",
+      "image": "https://cdn.mos.cms.futurecdn.net/YMnv4jpSroM7sNdLLD8Tn9-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.508,
+        "y": 0.164
+      },
+      "nodes": [
+        "games",
+        "avengers-doomsday",
+        "sebastian-stan",
+        "profile"
+      ]
+    },
+    {
+      "id": "rdr-the-russos-reveal-what-doom-s-experiment",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "The Russos reveal what Doom’s experiment was for in Avengers: Doomsday",
+      "dek": "Doctor Doom was trying to do good during his ill-fated experiment according to Avengers: Doomsday directors Joe and Anthony Russo.",
+      "body": [
+        "In Doomsday flashback sequences, it is revealed that Doom was working on an experiment – its details unknown – before Steve Rogers stepped into his universe, seemingly causing a chain reaction that ended up destroying his device, killing both his wife and child.",
+        "Speaking to CBR , the Russos revealed what exactly Doom was working on – and it paints the scene in a new light.",
+        "\"He had found a new form of energy that would have been a renewable, clean energy. It would have been a historic advancement for society. So he’s…"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/entertainment/marvel-movies/the-russos-reveal-what-dooms-experiment-was-for-in-avengers-doomsday-and-it-explains-why-he-took-so-many-risks",
+      "image": "https://cdn.mos.cms.futurecdn.net/n42kKwvke7RyFJk3aM9cjD-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-24",
+      "nodes": [
+        "games",
+        "avengers-doomsday"
+      ]
+    },
+    {
+      "id": "rdr-zeverland-launches-in-early-access-on-fe",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Zeverland launches in Early Access on February 17, 2027",
+      "dek": "Zombie survival sandbox game Zeverland\" href=\"https://www.gematsu.com/games/zeverland\">Zeverland will launch in Early Access for PC…",
+      "body": [
+        "Zombie survival sandbox game Zeverland\" href=\"https://www.gematsu.com/games/zeverland\">Zeverland will launch in Early Access for PC [28,374 articles]\" href=\"https://www.gematsu.com/platforms/pc\">PC via Steam on February 17, 2027, developer Quantum Quirks\" href=\"https://www.gematsu.com/companies/quantum-quirks\">Quantum Quirks announced . A demo is planned sometime before launch.",
+        "Welcome to Zeverland . Yep, another zombie game. But here, common sense is your best weapon. Anything you see, you can interact with and…"
+      ],
+      "date": "2026-12-24",
+      "when": "2027-02-17",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/zeverland-launches-in-early-access-on-february-17-2027",
+      "also": [
+        "https://gematsu.com/2026/12/monsterest-launches-in-early-access-on-february-16-2027"
+      ],
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Zeverland-EA-Date_12-24-26.jpg",
+      "random": true,
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.272,
+        "y": 0.391
+      },
+      "nodes": [
+        "games",
+        "early-access",
+        "survival",
+        "demo"
+      ]
+    },
+    {
+      "id": "rdr-another-avengers-doomsday-detail-is-reve",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Another Avengers: Doomsday detail is revealed off-screen – the power of Doctor Doom’s mask",
+      "dek": "A newly-discovered Doctor Doom mask detail has revealed why he breezed through basically every fight in Avengers: Doomsday.",
+      "body": [
+        "As revealed by production company Woodsted Studios on Instagram, the full look at the Doom mask showcases inscriptions from the Darkhold (the all-powerful magic tome used by Scarlet Witch) on the inside of the mask.",
+        "A post shared by Woodsted Studios (@woodstedstudios)",
+        "\"You only get to see about a 3rd of the inside of this mask for a nano-second,\" they wrote on Instagram, alongside several images of Doom's mask interior.",
+        "\"The Darkhold inscriptions on the inside look incredible and all credit to the production team for…"
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/entertainment/marvel-movies/another-avengers-doomsday-detail-is-revealed-off-screen-the-incredible-power-of-doctor-dooms-mask",
+      "image": "https://cdn.mos.cms.futurecdn.net/MfUu3vz2T9Q6wuRAW7mKNS-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.487,
+        "y": 0.285
+      },
+      "nodes": [
+        "games",
+        "avengers-doomsday",
+        "studios"
       ]
     },
     {
@@ -1834,6 +2099,162 @@
       ]
     },
     {
+      "id": "trl-abominable-behaviour-set-finals",
+      "franchise": "finals",
+      "kind": "skin",
+      "status": "out",
+      "importance": 2,
+      "title": "ABOMINABLE BEHAVIOUR SET – THE FINALS",
+      "dek": "Trailer from The Finals' channel.",
+      "body": [
+        "From The Finals' channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "skin"
+      ],
+      "source": "The Finals",
+      "url": "https://www.youtube.com/watch?v=Ik5RD4LWDVI",
+      "image": "https://i.ytimg.com/vi/Ik5RD4LWDVI/maxresdefault.jpg",
+      "video": {
+        "id": "Ik5RD4LWDVI",
+        "kind": "video",
+        "title": "ABOMINABLE BEHAVIOUR SET | THE FINALS",
+        "by": "THE FINALS",
+        "thumb": "https://i.ytimg.com/vi/Ik5RD4LWDVI/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.681,
+        "y": 0.24
+      }
+    },
+    {
+      "id": "trl-deadbit-extraction-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "DeadBit: Extraction – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "DeadBit: Extraction is a co-op PvE zombie extraction shooter where you drop into an infested world, scavenge for loot, and fight your way to extraction before the horde closes in.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=8JfrYk5yV4Y",
+      "image": "https://i.ytimg.com/vi/8JfrYk5yV4Y/maxresdefault.jpg",
+      "video": {
+        "id": "8JfrYk5yV4Y",
+        "kind": "video",
+        "title": "DeadBit: Extraction - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/8JfrYk5yV4Y/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.582,
+        "y": 0.461
+      }
+    },
+    {
+      "id": "trl-dragons-tear-garden-without-dawn",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Dragon's Tear – Garden Without Dawn Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Build a party from a variety of lovable adventurers, explore their skill trees and equip them with the best gear possible. Then, return to the inn and upgrade your rooms for even more rewards. Can you find the legendary Dragon's Tear?",
+        "Guide three Tear-hunters through 100 handcrafted dungeon levels. Each new floor brings another challenge, another place to hunt for monster Tears, and another step in your search for the greatest treasure of all: the legendary Dragon's Tear, said to grant any wish.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=YAcQv2XT90Y",
+      "image": "https://i.ytimg.com/vi/YAcQv2XT90Y/maxresdefault.jpg",
+      "video": {
+        "id": "YAcQv2XT90Y",
+        "kind": "video",
+        "title": "Dragon's Tear - Official Garden Without Dawn Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/YAcQv2XT90Y/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.709,
+        "y": 0.295
+      }
+    },
+    {
+      "id": "trl-ill-holiday",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "ILL – Holiday 2026 Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "body": [
+        "Get a creepy new look at ILL in this festive, terrifying Holiday trailer for the upcoming realistic first-person action horror game. ILL takes you into a dark fort overtaken by a mysterious entity. Unpredictable monsters, a visceral dismemberment system, and realistic physics create an atmosphere of relentless terror.",
+        "ILL will be available on Steam, PlayStation 5 (PS5), and Xbox Series X/S in 2027.",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=-62GYyz8Jvk",
+      "image": "https://i.ytimg.com/vi/-62GYyz8Jvk/maxresdefault.jpg",
+      "video": {
+        "id": "-62GYyz8Jvk",
+        "kind": "video",
+        "title": "ILL - Official Holiday 2026 Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/-62GYyz8Jvk/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-kenkaku-trail-of-ronin-teaser",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "KENKAKU: Trail of the Ronin – Teaser Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Time stops as your opponent steps within reach. Block, dodge, or strike first? Take as long as you need. When the duel ends, watch your choices play out in one fluid sword fight. Travel through the seasons as Kai in this single-player swordplay adventure.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "teaser"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=VoRfWIOdXww",
+      "image": "https://i.ytimg.com/vi/VoRfWIOdXww/maxresdefault.jpg",
+      "video": {
+        "id": "VoRfWIOdXww",
+        "kind": "video",
+        "title": "KENKAKU: Trail of the Ronin - Official Teaser Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/VoRfWIOdXww/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-fortnite-x-murder-drones",
       "franchise": "radar",
       "kind": "game",
@@ -1868,11 +2289,11 @@
       "status": "out",
       "importance": 2,
       "title": "Gate Guard Simulator – Release Date Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers and Indie Games Hub.",
       "body": [
         "Gate Guard Simulator gets a new trailer showcasing gameplay and a release date. Watch the latest trailer for Gate Guard Simulator, an upcoming job simulator game. Step into Ramberg and take on this new role when Gate Guard Simulator launches on PC (Steam) on January 26, 2027.",
         "In Gate Guard Simulator, you are the last bastion of justice and the law, the stalwart defense against ne’er do wells and villains entering your castle. They take many forms and it is your task to root out these malcontents before they can enter your stronghold.",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+        "That is IGN's own description of the video. The same trailer is on GameTrailers and Indie Games Hub too; one upload is shown, and the channels take turns."
       ],
       "date": "2026-12-23",
       "tags": [
@@ -1894,6 +2315,35 @@
         "x": 0.756,
         "y": 0.284
       }
+    },
+    {
+      "id": "trl-inkhaven-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Inkhaven – Announcement Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Check out the announcement trailer for Inkhaven, an upcoming cozy city builder on an old parchment map. Ink in buildings and draw roads. Watch your city grow and prosper. Chart the unknown. Inkhaven will be available on PC in Q2 2027.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=2BkqtcK6aKk",
+      "image": "https://i.ytimg.com/vi/2BkqtcK6aKk/maxresdefault.jpg",
+      "video": {
+        "id": "2BkqtcK6aKk",
+        "kind": "video",
+        "title": "Inkhaven - Official Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/2BkqtcK6aKk/maxresdefault.jpg"
+      },
+      "reel": true
     },
     {
       "id": "trl-monster-hunter-outlanders-yumia-adventurer-s",
@@ -2110,6 +2560,40 @@
       }
     },
     {
+      "id": "trl-muramasa-revenant-blades-kisuke-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Muramasa: Revenant Blades – Kisuke Gameplay Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Take a look at updated gameplay for Kisuke and see this amnesiac ninja in action in this latest trailer for Muramasa: Revenant Blades, an upcoming revival of the classic side-scrolling action-RPG. Muramasa: Rebirth. Muramasa: Revenant Blades will be available on PlayStation 5 (PS5), Nintendo Switch 2, Nintendo Switch, and Windows PC via Steam on February 4, 2027.",
+        "Muramasa: Revenant Blades features new localization, including English voiceover. It also features 4K resolution, new combat and weapon systems, as well as additional modes and gameplay options.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=B56lVVgH4PE",
+      "image": "https://i.ytimg.com/vi/B56lVVgH4PE/maxresdefault.jpg",
+      "video": {
+        "id": "B56lVVgH4PE",
+        "kind": "video",
+        "title": "Muramasa: Revenant Blades - Official Kisuke Gameplay Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/B56lVVgH4PE/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.742,
+        "y": 0.476
+      }
+    },
+    {
       "id": "trl-naruto-card-game-reveal",
       "franchise": "radar",
       "kind": "game",
@@ -2170,6 +2654,64 @@
         "x": 0.739,
         "y": 0.107
       }
+    },
+    {
+      "id": "trl-star-citizen-alpha-5-0-horizons",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Star Citizen – Alpha 5.0: New Horizons Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Check out the latest trailer for Star Citizen for a peek at what's coming to Alpha 5.0: New Horizons for the multiplayer space-trading combat simulation game. Alpha 5.0: New Horizons brings a fully realized planet, six foundational technology pillars, redesigned mission systems, a new narrative threat, and the game’s first crafting vehicles. The Alpha 5.0 update for Star Citizen is out now.",
+        "Genesis Terraforming has transformed Nyx I. Now, its future rests with you. Explore, traverse, protect, and make this reborn paradise a home.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=FqLr0eM6XwI",
+      "image": "https://i.ytimg.com/vi/FqLr0eM6XwI/maxresdefault.jpg",
+      "video": {
+        "id": "FqLr0eM6XwI",
+        "kind": "video",
+        "title": "Star Citizen - Official Alpha 5.0: New Horizons Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/FqLr0eM6XwI/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-world-trigger-1st-season-teaser",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "World Trigger 1st Season – Teaser Trailer (2027)",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Check out the trailer for the reboot project of World Trigger! World Trigger 1st Season premieres in Japan October 2027.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-22",
+      "tags": [
+        "trailer",
+        "teaser"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=k78ruwqYEVo",
+      "image": "https://i.ytimg.com/vi/k78ruwqYEVo/maxresdefault.jpg",
+      "video": {
+        "id": "k78ruwqYEVo",
+        "kind": "video",
+        "title": "World Trigger 1st Season - Official Teaser Trailer (2027)",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/k78ruwqYEVo/maxresdefault.jpg"
+      },
+      "reel": true
     },
     {
       "id": "trl-call-of-duty-modern-warfare-4-holiday-sale",
@@ -2358,6 +2900,38 @@
       }
     },
     {
+      "id": "sht-open-your-present-marathon",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Open Your Present – Marathon",
+      "dek": "Short from Marathon's channel.",
+      "body": [
+        "🎶Dinner bell, dinner bell🔔: 🔑Gold key room payday🤑 💰Grab some loot, it's time to scoot💸 👟Cause the lobby's on its way💀",
+        "From Marathon's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "short"
+      ],
+      "source": "Marathon",
+      "url": "https://www.youtube.com/shorts/Y_QFyqIMWlA",
+      "image": "https://i.ytimg.com/vi/Y_QFyqIMWlA/oar2.jpg",
+      "video": {
+        "id": "Y_QFyqIMWlA",
+        "kind": "short",
+        "title": "Open Your Present 🎁 | Marathon",
+        "by": "Marathon",
+        "thumb": "https://i.ytimg.com/vi/Y_QFyqIMWlA/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.326,
+        "y": 0.29
+      }
+    },
+    {
       "id": "sht-caustic-lullaby-vandal-marathon",
       "franchise": "radar",
       "kind": "game",
@@ -2518,6 +3092,316 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-bigthink-qw6a3ovty44",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "We asked Big Think experts an un-answerable question… – Michelle Thaller, Alex O'Connor, Mark Manson",
+      "dek": "From Big Think's channel.",
+      "body": [
+        "From Big Think's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "ideas",
+        "video",
+        "explainer"
+      ],
+      "source": "Big Think",
+      "url": "https://www.youtube.com/watch?v=QW6a3Ovty44",
+      "image": "https://i.ytimg.com/vi/QW6a3Ovty44/maxresdefault.jpg",
+      "video": {
+        "id": "QW6a3Ovty44",
+        "kind": "video",
+        "title": "We asked Big Think experts an un-answerable question… | Michelle Thaller, Alex O'Connor, Mark Manson",
+        "by": "Big Think",
+        "thumb": "https://i.ytimg.com/vi/QW6a3Ovty44/maxresdefault.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.517,
+        "y": 0.261
+      },
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-elle-why-the-miami-aesthetic-is-trending-in-fashion",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Why the Miami Aesthetic Is Trending in Fashion",
+      "dek": "Sickeningly bright neons , pool-ready bra tops, and aloha shirts: winter may have only just arrived, but on the runways, and across fashion culture, we’re firmly on Miami time.",
+      "body": [
+        "Sickeningly bright neons , pool-ready bra tops, and aloha shirts: winter may have only just arrived, but on the runways, and across fashion culture, we’re firmly on Miami time. With ’80s opulence surging and Grand Theft Auto 6 set in Vice City, a fictionalized Miami, the moment feels primed for over-the-top dopamine dressing and escapist heat. Designers have been flirting with video game character dressing for several seasons, but the Miami filter makes the fantasy feel more wearable, with a decadent streak borrowed from Miami Vice (1984–1989). Hot-weather staples return every spring/summer season, but for 2027 they have merged into something more sublime: the glossy, tropical uniform of Florida’s buzziest city. At Miu Miu’s spring/summer 2027 show, models sped down a royal purple runway in scuba-style tops, crystal bras, and mini board shorts. Loewe made the reference literal with a sheer spaghetti-strap striped dress whose neckline was rolled like a towel, while Loro Piana leaned into a campier Miami mood with Hawaiian shirts and bucket hats.",
+        "Dressing like a new wave Miami beach-goer could be the secret to feeling joyful on a frigid winter day. The mood speaks to both glamour and escapism, and it’s pretty much the exact opposite of quiet luxury.",
+        "In the most literal way, Miu Miu already paid homage to the new Grand Theft Auto 6 by commissioning a short film from director Celia Rowlson-Hall in which dancers seek out human connection (wearing full Miu Miu, of course) in glitchy, robotically chaotic stiff video game movements. “I had been seeing people make GTA -style videos online, and they really made me laugh,” the director told ELLE. “But the more I thought about them, the more fascinated I became by the idea that we’re now using our human bodies to replicate virtual bodies.”",
+        "Nothing represents the distinctly Miami aesthetic better than neon, however, and it’s truly everywhere for 2027. Marc Jacobs, Balenciaga , Vaquera, 7 For All Mankind, and Melitta Baumeister all worked the hottest shades of obscene pink and jaw-dropping tones of highlighter yellow and green into their collections. Vaquera in particular gave us hugely oversize, editorial shapes that recalled the giants that defined the glory of ’80s fashion: Claude Montana and Thierry Mugler included. With the little matching neon headbands styled with sculptural spiked hair, it felt like both a gaze at the future and a look back at the past.",
+        "That’s the beauty of neon and the Miami look in general; there’s a certain kind of comfort and nostalgia to it because of its familiarity, whether it’s personal or drawn from archetypes and tropes."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "style",
+        "magazine",
+        "games"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74781930/miami-fashion-aesthetic-trend-explained-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/49960f83-c144-4156-84e0-1ea649e77912.jpeg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/49960f83-c144-4156-84e0-1ea649e77912.jpeg",
+        "https://hips.hearstapps.com/hmg-prod/images/607d0480-d8c8-447a-8cb1-151a1df44762.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6275a796-db7b-4ac3-b9c2-24061ad8cc7f.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/27c8a971-c62a-4b6f-a5a4-8026d3e0b635.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9946968e-ccba-45ee-8d0a-0b2f18039c3c.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/images/elle-whereisthelie-whitelotus-ak-v1-5-67cef7e2ce6b9.png?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.529,
+        "y": 0.106
+      },
+      "nodes": [
+        "style",
+        "people",
+        "fantasy",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-ft-eyhya6mkhnw",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Are young people’s financial desperation being exploited? – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Poor financial literacy and predatory products are threatening young investors who are locked out of traditional routes to economic security. The FT’s John Burn-Murdoch examines the data behind their vulnerability to bad investments and market downturns. This video is part of the @ft_flic seasonal appeal.",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/eyHyA6mkHnw",
+      "image": "https://i.ytimg.com/vi/eyHyA6mkHnw/oar2.jpg",
+      "video": {
+        "id": "eyHyA6mkHnw",
+        "kind": "short",
+        "title": "Are young people’s financial desperation being exploited? | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/eyHyA6mkHnw/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.452,
+        "y": 0.277
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-pagesix-ed90t3e8-6u",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Ciara is doing anything but wrapping those Christmas presents!",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "😂🎁 The singer shared a sweet video of her dancing with her daughter ahead of the festive holiday. 🎄 📹: X/Ciara",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/ed90T3E8-6U",
+      "image": "https://i.ytimg.com/vi/ed90T3E8-6U/oar2.jpg",
+      "video": {
+        "id": "ed90T3E8-6U",
+        "kind": "short",
+        "title": "Ciara is doing anything but wrapping those Christmas presents! #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/ed90T3E8-6U/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.532,
+        "y": 0.476
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-lrdl2qzpyfg",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "There's Nothing Quite Like Being Mom's Arm Candy at the Oscars",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "is no stranger to the red carpet. Since she was little, her mother has been taking her as “arm candy” to some of Hollywood’s biggest events. At the link below, the actor joins our hosts on the latest episode of .",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/lRDL2qZPyfg",
+      "image": "https://i.ytimg.com/vi/lRDL2qZPyfg/oar2.jpg",
+      "video": {
+        "id": "lRDL2qZPyfg",
+        "kind": "short",
+        "title": "There's Nothing Quite Like Being Mom's Arm Candy at the Oscars",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/lRDL2qZPyfg/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.456,
+        "y": 0.35
+      },
+      "nodes": [
+        "style",
+        "hollywood",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-cosmo-kq9b__qxxnm",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Ashley Park Thought She Bombed Her 'Emily in Paris' Audition",
+      "dek": "Short from Cosmopolitan's channel.",
+      "body": [
+        "Ashley Park didn't walk out of her Mindy audition thinking she'd nailed it. 😬 They wanted an accent, and she came in with a British one that wasn't what they had in mind. Plus, the subject line alone was a lot of pressure: Paris, Lily Collins, Darren Star. She booked it anyway.",
+        "Watch the full Cosmo Goes Deep with Lily Collins and Ashley Park on our channel! 🇫🇷",
+        "From Cosmopolitan's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://www.youtube.com/shorts/kq9b__QxxNM",
+      "image": "https://i.ytimg.com/vi/kq9b__QxxNM/oar2.jpg",
+      "video": {
+        "id": "kq9b__QxxNM",
+        "kind": "short",
+        "title": "Ashley Park Thought She Bombed Her 'Emily in Paris' Audition 😬",
+        "by": "Cosmopolitan",
+        "thumb": "https://i.ytimg.com/vi/kq9b__QxxNM/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.475,
+        "y": 0.196
+      },
+      "nodes": [
+        "style",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-verge-vaqyzz5e70c",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Did the iPhone Duo define 2026?",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "Did the iPhone Duo define 2026? The Verge’s Allison Johnson thinks so. We asked our reporters to pick the tech that defined the year and defend their picks in a roundtable. Watch the full video on YouTube.",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/VAqYZz5e70c",
+      "image": "https://i.ytimg.com/vi/VAqYZz5e70c/oar2.jpg",
+      "video": {
+        "id": "VAqYZz5e70c",
+        "kind": "short",
+        "title": "Did the iPhone Duo define 2026?",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/VAqYZz5e70c/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.481,
+        "y": 0.208
+      },
+      "nodes": [
+        "tech",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-vanityfair-rvd9gqpqybo",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Denis Villeneuve breaks down the powerful, prophetic final images of Paul Atreides' journey.",
+      "dek": "Short from Vanity Fair's channel.",
+      "body": [
+        "Denis Villeneuve breaks down the powerful, prophetic final images of Paul Atreides' journey.",
+        "ABOUT VANITY FAIR: Arts and entertainment, business and media, politics, and world affairs—Vanity Fair’s features and exclusive videos capture the people, places, and ideas that define modern culture.",
+        "From Vanity Fair's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Vanity Fair",
+      "url": "https://www.youtube.com/shorts/rvd9gQpqYBo",
+      "image": "https://i.ytimg.com/vi/rvd9gQpqYBo/oar2.jpg",
+      "video": {
+        "id": "rvd9gQpqYBo",
+        "kind": "short",
+        "title": "Denis Villeneuve breaks down the powerful, prophetic final images of Paul Atreides' journey.",
+        "by": "Vanity Fair",
+        "thumb": "https://i.ytimg.com/vi/rvd9gQpqYBo/oar2.jpg"
+      },
+      "added": "2026-12-24",
+      "focus": {
+        "x": 0.538,
+        "y": 0.167
+      },
+      "nodes": [
+        "culture",
+        "politics",
+        "short"
+      ]
     },
     {
       "id": "mag-ft-j7wnu8baege",
@@ -6389,6 +7273,124 @@
       ]
     },
     {
+      "id": "ps-marieclaire-the-christmas-tradition-that-makes-chrissy-teige",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "The Christmas Tradition That Makes Chrissy Teigen Cry \"Tears of Joy\"",
+      "dek": "The Teigen-Legend household is in full holiday mode, with plenty of Christmas traditions at the ready.",
+      "body": [
+        "The Teigen-Legend household is in full holiday mode, with plenty of Christmas traditions at the ready. Chrissy Teigen teamed up with her 10-year-old daughter, Luna, for an Instagram Q&A about different family members' reactions to various holiday traditions. And the cookbook author has her family's personalities down pat.",
+        "Eight-year-old Miles, for instance, is the first one to wake up on Christmas morning, ready to gather 'round the tree and open presents. Teigen herself, meanwhile, is the family member who just can't help but spoil what everyone's gifts are before they're unwrapped.",
+        "One surprising tidbit from the Reel, though, comes when Teigen and Luna are asked who's the most likely to cry when the holiday festivities come to an end. Apparently, that will be none other than the model herself. \"Tears of joy,\" Teigen explains. \"I'll be sobbing.\""
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/chrissy-teigen-christmas-tradition",
+      "image": "https://cdn.mos.cms.futurecdn.net/hWAemweuFVyfwvAcwqQCHj-1600-80.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/hWAemweuFVyfwvAcwqQCHj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/4vGi24uVUQqa9ogBuQcJGZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/aXvsZh8kCDoCkX3bTYCWqh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/MADgDZKwePRK9puBmngXZ3-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/npRyu2D2KVAgY6cZBfoYXH-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.482,
+        "y": 0.304
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-james-middleton-shares-sweet-christmas-family-ph",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "James Middleton Shares Sweet Christmas Family Photos",
+      "dek": "2026 has been a good year for Kate Middleton's brother .",
+      "body": [
+        "2026 has been a good year for Kate Middleton's brother .",
+        "In a Christmas Eve Instagram post, James Middleton shared a carousel of holiday photos that featured his son, Inigo; his wife, Alizée Thevenet; and their two golden retrievers, Mabel and Isla. The photos were taken at the Dogs Trust carol service, a charity fundraiser where dogs can join their human family members for a special church carol service.",
+        "A post shared by James Middleton (@jmidy)"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/james-middleton-christmas-photos",
+      "image": "https://cdn.mos.cms.futurecdn.net/v48p2THuG86VymHx9MT4UR-1600-80.jpg",
+      "added": "2026-12-24",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/v48p2THuG86VymHx9MT4UR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/xzaeTyU2tV9L9ArHGsHnCC-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/mDeSntLcsPNHHSTXN8TNYR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/b32KeZrJDMxm7SLD3rX4Vj-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/MNGeZiZY3Jb8YUGZTgDuTb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/zT3sM4kCPaeub7SWhX2Ek3-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3YnbEvFfYGzAWc7hzSFssR-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.759,
+        "y": 0.12
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-elle-how-banshee-of-savile-row-is-breaking-the-rules",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "How Banshee of Savile Row Is Breaking the Rules of Tailoring",
+      "dek": "Ruby Slevin’s idea of tailoring doesn’t fit neatly within the lines.",
+      "body": [
+        "Ruby Slevin’s idea of tailoring doesn’t fit neatly within the lines. It’s theatrical, dark, feminine, and even a little bit romantic. When she founded Banshee of Savile Row , one of the first fully bespoke tailoring houses for women on Savile Row, in 2019, she knew she wanted to do things differently. The Dublin-born fashion designer studied economics and sociology at University College Dublin and worked in finance before turning to fashion. She went back to school at Dublin’s Grafton Academy and so began her apprenticeships on Savile Row. Fast forward to today, and she’s hosting fully booked pop-ups around the world while devoted clients like Florence Welch and the English novelist Elizabeth Day wear her ruffled sets, blue velvet suits , and floor-length tailored coats. Her most recent showing at London Fashion Week centered around Victorian romance with a haunting live violinist.",
+        "“I'm a woman, I love these clothes, and I feel there should be something for women where we can have the same as what men are having, where you get to choose your fabric, your buttons, the width, your lapel, all of that,” she tells ELLE by Zoom from her London atelier. “I couldn't believe it took that long, because there's been tailors on Savile Row for hundreds of years, but they were all for men.”",
+        "As such, Slevin designs with a distinctly female point of view. That means taking fabric that might normally be used only for a jacket and turning it into a full-length statement coat, or lining the insides of coats in decorative silks purely for the feel and aesthetics of it. “It's just using the rules of Savile Row and then knowing how to break them,” she says. She feels that suits cut and measured by women for women lend themselves to entirely different effects. “If the suit fits you well, you're going to feel that you're almost wearing pajamas. It's so comfortable.”"
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74784545/banshee-of-savile-row-womens-bespoke-tailoring-house-london-profile-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/17fa68cb-a537-431c-a713-de17b5cd923d.jpeg?resize=1600:*",
+      "added": "2026-12-24",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/17fa68cb-a537-431c-a713-de17b5cd923d.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3066c927-7509-44ce-af47-250cbdbe02d1.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/707a132e-4936-4dd6-b3c1-e2e859a8b51c.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9385656a-5599-411b-9c90-7ff2b1c9014f.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/efbaec9d-fce2-46ce-b1af-81fafef4ddde.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/759c9fec-5ca2-443e-b308-91fc12269dec.jpeg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.554,
+        "y": 0.161
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "dark"
+      ]
+    },
+    {
       "id": "ps-marieclaire-from-mykonos-to-monaco-how-emily-in-paris-costum",
       "franchise": "shoots",
       "kind": "shoot",
@@ -7550,11 +8552,23 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "refresh",
+  "run": "full",
   "led": [
-    "rdr-monsterest-launches-in-early-access-on-f"
+    "rdr-monsterest-launches-in-early-access-on-f",
+    "rdr-zeverland-launches-in-early-access-on-fe"
   ],
   "shown": [
-    257577262
-  ]
+    257577262,
+    257225929
+  ],
+  "cover": {
+    "item": "rdr-zeverland-launches-in-early-access-on-fe",
+    "clip": "/kit/updatr/covers/2026-W52-12-24.mp4",
+    "still": "/kit/updatr/covers/2026-W52-12-24.jpg",
+    "day": "2026-12-24",
+    "name": "OfficialPre-Alpha Tech Test Trailer | Zeverland_EN",
+    "source": "Steam",
+    "url": "https://store.steampowered.com/app/3371050/",
+    "trailer": 257225929
+  }
 }
