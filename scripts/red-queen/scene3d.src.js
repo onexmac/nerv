@@ -170,7 +170,19 @@ function renderer(canvas) {
   const pm = new THREE.PMREMGenerator(r); r.env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
   return r;
 }
-let rUnder = renderer(under), rOver = renderer(over);
+// opened by a phone short of memory, as it is when the app comes back and the page has to load again, a canvas may be
+// refused for a moment: asked for again, on a clean one, behind the loading screen. It was asked once, and the screen
+// stood a whole minute and lifted on no board (Marcos, 25 Dec: "Sometimes the pieces or the board don't load after I
+// come back"). Refused for good, the page's own pictures play
+let rUnder = null, rOver = null;
+for (let n = 0; !rOver;) {
+  try {rUnder ??= renderer(under); rOver = renderer(over)} catch (e) {
+    console.warn('no canvas', n, e.message);
+    if (++n > 10) {document.dispatchEvent(new CustomEvent('rq-ready')); await new Promise(() => {})}
+    await new Promise(r => setTimeout(r, 900)); while (document.hidden) await new Promise(r => setTimeout(r, 300));
+    const old = rUnder ? over : under, c = old.cloneNode(false); old.replaceWith(c); if (rUnder) over = c; else under = c;
+  }
+}
 // the room the tray was rendered in, seen from just above the squares: the window, the fill and the rim in it, so a
 // piece's coat shines where the render's would. The light theme's room is the open sky and the sun (room-sun.hdr);
 // the other theme's is fetched only when it is first worn
@@ -1644,7 +1656,7 @@ function fallShadow(p) {
 // And the pieces' canvas the same way, at the pieces' own middles (Marcos, 23 Dec: "Same issue on magi0s but on
 // multiplayer": the wood and its shadows there, no pieces, and none mirrored in the lacquer either: their canvas failed
 // on every frame, after the wood was drawn, and only the wood was ever looked at)
-let rebuilding = null, rebuilds = 0, boardUp = false, lookAt = 0, lostAt = 0, checked = 0;
+let rebuilding = null, boardUp = false, lookAt = 0, lostAt = 0, checked = 0;
 let drawing = 'under';   // the canvas being drawn, so a frame that fails says which one
 const blind = {under: 0, over: 0};
 const lookSoon = (ms = 300) => {const t = performance.now() + ms; if (!lookAt || t < lookAt) lookAt = t};
@@ -1698,10 +1710,24 @@ function readLook() {
 // page's own pictures take over
 let broken = 0;
 function mend(k) {if (rebuilding) return; blind.under = blind.over = 0; if (++broken > 2) flat(); else rebuild(k)}
-for (const [t, on] of [[document, 'visibilitychange'], [window, 'pageshow']]) t.addEventListener(on, () => {if (!document.hidden) {dirty = Math.max(dirty, 8); lookSoon(400)}});
+for (const [t, on] of [[document, 'visibilitychange'], [window, 'pageshow']]) t.addEventListener(on, () => {if (!document.hidden && (booted || flatWas)) cameBack()});
+// back from behind another app (Marcos, 25 Dec: "Sometimes the pieces or the board don't load after I come back"): the phone
+// may have thrown away what the canvases showed, or not be ready to show the first frames drawn on them. Both are made new
+// at the size they have and drawn whole, now and a few times over the next seconds; a look asked for before is forgotten;
+// and a board that had given up on its canvases tries again
+let fresh = false;
+function cameBack() {
+  asked3 = null; blind.under = blind.over = 0; broken = 0;
+  if (flatWas) {document.documentElement.classList.add(...flatWas); flatWas = null; booted = true; refusedAt = 0; rebuild('both'); return}
+  fresh = true; dirty = Math.max(dirty, 8); lookSoon(400);
+  for (const ms of [300, 900, 2000]) setTimeout(() => {dirty = Math.max(dirty, 2)}, ms);
+}
+const fv = new THREE.Vector2();
+const renew = () => {fresh = false; for (const r of [rUnder, rOver]) if (!isLost(r)) {r.getSize(fv); r.setSize(fv.x, fv.y, false)} dirty = Math.max(dirty, 8)};
 // the last resort: the page's own pictures of the board and the pieces, as before the 3D board stood
+const DRESS = ['three', 'relit', 'relit-win', 'live']; let flatWas = null;   // what the page wore before, for when it comes back
 function flat() {
-  booted = false; if (lent) duelOff(); window.__rqLoad?.done?.();
+  flatWas = DRESS.filter(c => document.documentElement.classList.contains(c)); booted = false; refusedAt = 0; if (lent) duelOff(); window.__rqLoad?.done?.();
   document.documentElement.classList.remove('three', 'relit', 'relit-win', 'live', 'duel3d');
 }
 let booted = false, drawn = false, dDrawn = false;   // drawn: each board has been drawn for real (ahead, below)
@@ -1728,7 +1754,8 @@ function tidy() {
   scene.overrideMaterial = dScene.overrideMaterial = null; dirty = 6; lastSig = ''; dSig = ''; cleared = new WeakSet();
 }
 function step(now) {
-  watch(now);
+  watch(now); if (booted && (isLost(rUnder) || isLost(rOver))) return;   // nothing to draw on until it is replaced: each frame failed on it counted toward giving up
+  if (fresh && booted && !rebuilding) renew();
   const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
   if (STUDIO) {if (booted && tray) studioTick(now, dt); return}
   if (booted && duelOn()) {lean(dt); duelTick(now, dt); return}
@@ -2377,16 +2404,22 @@ function watchLoss(c) {
   c.addEventListener('webglcontextrestored', () => {if (rebuilding) return; for (const k of Object.keys(envs)) delete envs[k]; rebuilt = true; roomEnv(); tidy(); dirty = 8; lookSoon(500)});
 }
 watchLoss(under); watchLoss(over);
+// one try at a time: the lost canvas's own event, the watch and the retry each asked for one, and between them used up
+// every try in a few seconds
+let retry = 0, refusedAt = 0;
 function rebuild(which) {   // which: that canvas replaced though it says it is well (mend)
+  if (retry) return retry.p;
   return rebuilding ??= (async () => {
     const bar = window.__rqLoad; bar?.show(); bar?.progress(.04); await frame();
     for (const k of ['under', 'over']) {
-      const r = k === 'under' ? rUnder : rOver; if (!isLost(r) && which !== k) continue;
-      const old = r.domElement, c = old.cloneNode(false); old.replaceWith(c);
+      const r = k === 'under' ? rUnder : rOver; if (!isLost(r) && which !== k && which !== 'both') continue;
+      // the canvas on the page, not the renderer's: a phone that refuses the new one has left the last try's there, and the
+      // next was put in the place of one already gone, so it was never on the page
+      const old = k === 'under' ? under : over, c = old.cloneNode(false); old.replaceWith(c); if (k === 'under') under = c; else over = c;
       for (const v of Object.values(home)) if (v[1] === old) v[1] = c;   // or, home again, the wood would go in after the pieces, over them
       try {if (!isLost(r)) r.forceContextLoss(); r.dispose()} catch {}
       const nr = renderer(c); watchLoss(c); if (c.offsetWidth) nr.setSize(c.offsetWidth, c.offsetHeight, false);
-      if (k === 'under') {rUnder = nr; under = c} else {rOver = nr; over = c}
+      if (k === 'under') rUnder = nr; else rOver = nr;
     }
     // the room's light is each canvas's own: made again for the new ones
     rebuilt = true; for (const k of Object.keys(envs)) delete envs[k]; roomEnv();
@@ -2401,10 +2434,12 @@ function rebuild(which) {   // which: that canvas replaced though it says it is 
     // the programs, the puzzles' and Red Chess's, made now and not on the first frame that needs them
     warm(); bar?.progress(.85); await frame();
     try {for (const r of [rUnder, rOver]) {dScene.environment = r.env; r.compile(dScene, dCam)}} catch (e) {console.warn('rebuild', e)}
-    mirror = true; stumbles = 0; tidy(); dirty = 8; sig = ''; await frame(); await frame(); bar?.done(); rebuilding = null; rebuilds = 0; lookSoon(600);
+    mirror = true; stumbles = 0; tidy(); dirty = 8; sig = ''; await frame(); await frame(); bar?.done(); rebuilding = null; refusedAt = 0; lookSoon(600);
   })().catch(e => {
-    // a phone short of memory may refuse the new canvas too: again in a moment, and after three the flat board
-    console.warn('rebuild', e); rebuilding = null; if (++rebuilds < 3) setTimeout(() => rebuild(which), 1500); else flat();
+    // a phone short of memory may refuse the new canvas too: again every moment for twenty-five seconds, as it does just
+    // after coming back, and only then the flat board
+    console.warn('rebuild', e); rebuilding = null; const t = performance.now(); refusedAt ||= t; if (t - refusedAt > 25000) {refusedAt = 0; flat(); return}
+    retry = {}; retry.p = new Promise(r => setTimeout(() => {retry = 0; r(rebuild(which))}, 1200));
   });
 }
 window.__rqRebuild = rebuild; window.__rqBU = BU;   // for the bench
