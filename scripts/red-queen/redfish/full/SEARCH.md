@@ -489,3 +489,40 @@ half-moves out of the books are loose near-best moves, counted from where the bo
 variety. With `RQ_LOOSE=8,25` a block of 400 is 400 different games and the error by groups equals the printed ±1.0.
 Fewer cheap opening moves are thought about there, so the positions a move shift: switch 31 called with 55,500 shows
 32,500, and is called with 52,500 to match the plain merge's 30,900.
+
+## On the clean board: nothing clears the plain merge (25 Dec, 05:47 to 06:35 UTC)
+
+`RQ_LOOSE=8,25`, against Crimson's match player (fish256.raw widened, `@805844029`, its book, called with 36,500), seeds
+902 to 905, 400 games a seed. Of each 1,600 games, 1,593 or more are different games, and the error by groups equals
+the printed one.
+
+| Red Fish, fish512.raw | called with | used a move | 902 | 903 | 904 | 905 | all 1,600 | won | lost |
+|---|---|---|---|---|---|---|---|---|---|
+| plain merge `@4731965` | 36,500 | 30,650 | 55.6 | 54.1 | 55.9 | 56.1 | **55.4 ±0.5** | 229 | 55 |
+| switch 31 `@2151691325` | 52,500 | 30,550 | 55.4 | 55.9 | 53.5 | 53.6 | **54.6 ±0.5** | 199 | 52 |
+| switch 31 with Crimson's book | 52,500 | 33,500 | 53.5 | 53.1 | 56.6 | 54.5 | **54.4 ±0.5** | 223 | 81 |
+
+Crimson's player used 30,650, 30,550 and 31,150 a move in the three.
+
+Switch 31 does not beat the plain merge: it is 0.8 under, at ±0.7 for the two apart. The point and a half it showed on
+the old board came from repeated games. The book on Red Fish's side gives nothing either, with 9% more positions: more
+games decided both ways, and the extra losses are Red Fish as black following Crimson's lines.
+
+**Red Fish's entry is the plain merge: fish512.raw, `@4731965`, no book, called with 36,500.** Switch 31 and its
+numbers (`TM`, `TQ`, `PR`, `QN`) stay in the code, off unless bit 31 is set, as a bench for whoever tries time use next.
+
+**What the night's redesign leaves**
+
+1. Proven, each several errors clear: Crimson's switch 19, about six points (as much as three times the thinking); the
+   wide network at equal positions, about two; three times the thinking, about six.
+2. Not proven, each tried on top of the plain merge: sharper or flatter numbers for 19, a cheap opening, no pass begun
+   that would run over, more thinking on a surprise or on a real lead, the 100-move clock felt, a lead worth less with
+   a queen gone, Crimson's plan switches, Crimson's book. All within a point and a half of level; the queens correction
+   clearly under.
+3. The board must be run with `RQ_LOOSE` from now on, or its games repeat and its errors lie. Every reading taken on it
+   since both sides had switch 19 should be taken again or held loosely.
+4. A block of 400 reads ±1.0, four of them ±0.5, two players apart ±0.7. An idea worth one point needs 6,000 different
+   games a side to show at two errors: an hour and a half of this machine. Small ideas cannot be found by matches here;
+   only ideas worth three points and more can.
+5. Where three points could still be: the network (it is right on its own scale overall, eight points of score too
+   high for leads with a queen gone), and raw speed. Not the search's small rules.
