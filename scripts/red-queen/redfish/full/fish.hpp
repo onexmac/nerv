@@ -204,7 +204,20 @@ struct Fish {
     if (plan == 3 && q >= 0) {int back = w ? q / 4 : 8 - q / 4; v += back < 2 ? 30 : 0; v -= 8 * pop(T.step[q] & h[1 - w]);}
     v = v * push / 100; return p.turn == w ? v : -v;
   }
-  int judged(int y, int v) { if (has(9)) v += (int)(st[y].key >> 40) % 3 - 1; if (plan) {v += planned(st[y]); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (!has(4)) return v; v += lean[st[y].turn][pawnsOf(st[y])] / 256; return v > LIM ? LIM : v < -LIM ? -LIM : v;}
+  // Crimson Fish's style (Marcos, 24 Dec: "I want it to be agressive and creative, tap into Magnus and Fischer way of playing"), every
+  // bit off unless asked for, so the engine that plays is untouched. For the side that thinks (me):
+  // 17 no quiet draw (Fischer): a draw is worth less than level to me. 18 the pieces stay on (Magnus): both red queens on the board is worth
+  // something to me unless I am well ahead. 19 the initiative (Fischer): their men under fire with nobody behind them, and my reach into their half.
+  // 20 the crowning race: my far pawns, once something of mine has been eaten. 22 a red queen under fire is looked at one move further, as a check is
+  int me = 0;
+  int draw(const Board& p) const {return has(17) ? (p.turn == me ? -30 : 30) : 0;}
+  int style(const Board& p, int v) const {
+    int s = 0, w = me; if (has(18) && (p.has[0] & p.has[1] & 1 << Q) && (p.turn == me ? v : -v) < 150) s += 25;
+    if (has(19)) {u64 e[SETS][2]; eyes(p, e, false); const u64 half[2] = {0xffffull, 0xffffull << 20}; s += 10 * (pop(e[3][1 - w]) - pop(e[3][w])) + 3 * (pop(e[0][w] & half[w]) - pop(e[0][1 - w] & half[1 - w]));}
+    if (has(20) && p.crowned(w)) {u64 o = p.on[P] & p.own[w]; while (o) {int q = low(o), r = w ? q / 4 - 1 : 7 - q / 4; if (r >= 5) s += 14 * (r - 4);}}
+    return p.turn == me ? s : -s;
+  }
+  int judged(int y, int v) { if (opt >> 17) {v += style(st[y], v); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (has(9)) v += (int)(st[y].key >> 40) % 3 - 1; if (plan) {v += planned(st[y]); v = v > LIM ? LIM : v < -LIM ? -LIM : v;} if (!has(4)) return v; v += lean[st[y].turn][pawnsOf(st[y])] / 256; return v > LIM ? LIM : v < -LIM ? -LIM : v;}
   void down(int y, Move m) {came[y + 1] = m; play(st[y], m, st[y + 1]); __builtin_prefetch(&tt[(st[y + 1].key ^ salt) & mask]); ac[y + 1].ok = false;}
   static int over(End e, int w, int y) {return e == DRAW ? 0 : (e == WIN_W) == (w == 0) ? WON - y : y - WON;}
   bool known(const Board& p, int y, int& v) {int n; if (!ends || !ends->probe(p, n)) return false; v = n == 0 ? 0 : n > 0 ? WON - y - n : n == -1000 ? y - WON : y - WON - n; return true;}
@@ -235,8 +248,8 @@ struct Fish {
   }
   int go(int y, int d, int lo, int hi, bool nul = true) {
     const Board& p = st[y]; if (End e = quick(p); e != ON) return over(e, p.turn, y); int v;
-    if (y) {for (int i = y - 2; i >= 0 && i >= y - p.quiet; i -= 2) if (path[i] == p.key) return 0; for (int i = np - 1; i >= 0; i--) if (past[i] == p.key) return 0; if (known(p, y, v)) return v;}
-    if (p.quiet >= 100) return 0; bool chk = checked(p, p.turn); if (chk && y < 2 * root) d++; if (d <= 0) return calm(y, lo, hi, 0); if (y >= PLY) return judge(y);
+    if (y) {for (int i = y - 2; i >= 0 && i >= y - p.quiet; i -= 2) if (path[i] == p.key) return draw(p); for (int i = np - 1; i >= 0; i--) if (past[i] == p.key) return draw(p); if (known(p, y, v)) return v;}
+    if (p.quiet >= 100) return draw(p); bool chk = checked(p, p.turn); if (chk && y < 2 * root) d++; else if (has(22) && y && y < root) {u64 q = p.on[Q] & p.own[p.turn]; if (q && hit(p, __builtin_ctzll(q), 1 - p.turn)) d++;} if (d <= 0) return calm(y, lo, hi, 0); if (y >= PLY) return judge(y);
     nodes++; if (limit ? nodes >= limit : (nodes & 2047) == 0 && late && late()) out = true; if (out) return 0;
     path[y] = p.key; u64 k = p.key ^ salt; Slot& t = tt[k & mask]; Move first{}; bool pv = hi - lo > 1;
     int raw = t.key == k ? t.e : UNSAID; if (t.key == k && skipAt != y) {first = loose(t.m); int tv = t.v > SURE ? t.v - y : t.v < -SURE ? t.v + y : t.v; if (y && !pv && t.d >= d && (t.k == 0 || (t.k == 1 && tv >= hi) || (t.k == 2 && tv <= lo))) return tv;}
@@ -246,7 +259,7 @@ struct Fish {
       if (d <= (has(2) ? 7 : 5) && still - (has(2) ? 85 * (d - better) : 90 * d) >= hi) return still;
       if (nul && d >= 3 && still >= hi && men > 7) {Board& o = st[y + 1]; came[y + 1] = {}; o = p; o.nc = 0; o.turn = 1 - p.turn; o.key ^= T.zt; o.quiet = p.quiet + 1; ac[y + 1].ok = false; int nr = has(15) ? 3 + d / 3 + ((still - hi) / 150 < 3 ? (still - hi) / 150 : 3) : 3 + d / 4; int v = -go(y + 1, d - nr, -hi, 1 - hi, false); if (out) return 0; if (v >= hi) return v > SURE ? hi : v;}
     }
-    List L; moves(p, L); if (!L.n) return chk ? y - WON : 0; order(p, L, first, y); int b = -WON - 1, lo0 = lo; Move bm = L.m[0], tried[64]; int nt = 0, n1 = 0;
+    List L; moves(p, L); if (!L.n) return chk ? y - WON : draw(p); order(p, L, first, y); int b = -WON - 1, lo0 = lo; Move bm = L.m[0], tried[64]; int nt = 0, n1 = 0;
     for (int i = 0; i < L.n; i++) {
       Move m = pick(L, i); if (apart && m == skip) continue; bool dull = !p.b[m.to] && !m.promo; if (!pv && !chk && dull && i && b > -SURE && men > 5 && d <= 3 && !has(13) && (i > (has(2) && !better ? 3 + 3 * d * d : 5 + 5 * d * d) || still + 110 * d + 60 < lo)) continue;
       // switch 13: late quiet moves left out further from the leaves, how many by depth, and quiet moves that cannot reach
@@ -273,7 +286,7 @@ struct Fish {
   // the best move and what it thinks of it, a move deeper at a time until its depth, its count of positions or its time
   int think(const Board& p, int depth, long most, Move* m) {
     if (has(7)) for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; if (has(8)) for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0;   // memory cleared between moves, to see what keeping it is worth
-    st[0] = p; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
+    st[0] = p; me = p.turn; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
     List L; moves(p, L); if (!L.n) return 0; keep = L.m[0];
     for (int d = 1; d <= depth && d < PLY - 20; d++) {
       root = d; int a = d >= (has(16) ? 4 : 5) && v > -SURE && v < SURE ? (has(16) ? 20 : 40) : 2 * WON, lo = v - a, hi = v + a, r;
@@ -285,7 +298,7 @@ struct Fish {
   // its easier levels: every move looked at `depth` moves ahead, and how good each seems blurred by up to about `blur`
   // hundredths of a pawn, so it goes wrong where a person might, by a little often and by a lot seldom. The score is the true one
   int human(const Board& p, int depth, int blur, u64 dice, Move* m, int only = 0) {   // only: 1 its pawns, 2 its pieces, when it can
-    st[0] = p; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = 0; out = false; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; root = depth; reached = depth; path[0] = p.key;
+    st[0] = p; me = p.turn; if (net) fresh(*net, p, ac[0]); nodes = 0; limit = 0; out = false; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; root = depth; reached = depth; path[0] = p.key;
     List L; moves(p, L); if (only) {List K; for (int i = 0; i < L.n; i++) if ((kind(p.b[L.m[i].from]) == P) == (only == 1)) K.m[K.n++] = L.m[i]; if (K.n) L = K;} int b = -99999, v = 0; for (int i = 0; i < L.n; i++) {
       down(0, L.m[i]); int x = -go(1, depth - 1, -WON - 2, WON + 2), n = 0; for (int k = 0; k < 3; k++) {dice = T.mix(dice + i); n += (int)(dice % 2001) - 1000;}   // near a bell
       int y = x + n * blur / 1700; if (x > SURE && WON - x <= 1) y = 90000; if (y > b) {b = y; v = x; *m = L.m[i];}}
