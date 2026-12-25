@@ -3,9 +3,13 @@
 // Red Fish looks once at every position the game passed through. From those looks: who had the edge after each move,
 // as a chance of winning; what each move gave away, as the chance lost against the best move there; a mark for it; and
 // each player's accuracy. No page here: tall.js draws it, and a test can run it in Node.
-import {legal, play, result, kingOf, reach, white, black, sq} from './tall-rules.js';
+import {legal, play, result, kingOf, reach, white, black, sq, VAL} from './tall-rules.js';
+import opened from './openings-data.js';
 
-export const MARKS = ['great', 'best', 'good', 'inaccuracy', 'mistake', 'blunder'];
+export const MARKS = ['brilliant', 'great', 'book', 'best', 'good', 'inaccuracy', 'mistake', 'miss', 'blunder'];
+// the moves the review stops at when it is sent to the next highlight (Marcos, 24 Dec: "next rulebook opening step, next
+// great move, brilliant, miss or blunder"), and a mistake, which wears a dot on the curve as they do
+export const STOPS = new Set(['brilliant', 'great', 'book', 'mistake', 'miss', 'blunder']);
 // its judgement as a chance of winning: the scale its network learnt on (train.cpp: sig(v / 400))
 export const chance = cp => 1 / (1 + Math.exp(-Math.max(-4000, Math.min(4000, cp)) / 400));
 // what a move may give away, in chance of winning, and still wear each mark; past the last it is a blunder
@@ -16,6 +20,19 @@ const ONLY = .18;
 const MOST = 40000, MS = 900, ALT = 4000, ALT_MS = 220;
 const OVER = 30000;
 
+// the rulebook's lines: each position one of them passes through, and the name the book has for it there. A position only
+// one variation reaches wears the variation's name, one that several share the opening's
+const BOOK = new Map();
+for (const [list, kind] of [[opened.openings, 0], [opened.defenses, 1]]) for (const o of list) for (const v of o.vars) v.line.forEach((x, i) => {
+  const key = x.b + (i % 2 ? 'w' : 'b'), was = BOOK.get(key), name = kind ? o.name : v.name;
+  if (!was) BOOK.set(key, {of: o.name, name: i ? name : o.name, kind}); else if (was.kind === kind && was.of === o.name && was.name !== name) was.name = o.name;
+});
+export const inBook = s => BOOK.get(s.b + s.side)?.name ?? null;
+// a piece given up: the other side can take what just moved and come out two pawns ahead or more, the taking back counted
+function given(b, m, o) {
+  const worth = q => VAL[q.toUpperCase()] || 0, mine = worth(o.b[m.to]), took = b.b[m.to] === '.' ? 0 : worth(b.b[m.to]);
+  return legal(o).some(x => x.to === m.to && mine - took - (legal(play(o, x)).some(y => y.to === m.to) ? worth(o.b[x.from]) : 0) >= 2);
+}
 // a move as a chess book prints it
 export function note(s, m) {
   const p = s.b[m.from].toUpperCase(), took = s.b[m.to] !== '.', at = sq(m.from), twins = p === 'P' || p === 'K' ? [] : [...s.b].flatMap((q, i) => q === s.b[m.from] && i !== m.from && legal(s, i).some(x => x.to === m.to) ? [sq(i)] : []);
@@ -46,6 +63,10 @@ export async function read(start, moves, ask, tell = () => {}) {
       const was = a ? a.score : sg * W[k], now = sg * W[i], isBest = same(a, m);
       const loss = isBest ? 0 : Math.max(0, chance(was) - chance(now));
       let mark = isBest || loss < CUT.best ? 'best' : loss < CUT.good ? 'good' : loss < CUT.inaccuracy ? 'inaccuracy' : loss < CUT.mistake ? 'mistake' : 'blunder';
+      // the other side had just slipped and this gave the chance back, the game still on: a miss, not a mistake
+      const gift = k && plies[k - 1].loss >= CUT.inaccuracy;
+      if (gift && loss >= CUT.inaccuracy && chance(now) >= .4) mark = 'miss';
+      const line = loss < CUT.inaccuracy ? inBook(s) : null; if (line) mark = 'book';
       const all = legal(b), better = a && !isBest ? all.find(x => same(a, x)) : null;
       // the only move that held: it was the best, it kept something worth keeping, and it was no plain taking back
       if (mark === 'best' && all.length > 2 && !(b.took && b.last?.to === m.to)) {
@@ -57,7 +78,9 @@ export async function read(start, moves, ask, tell = () => {}) {
         }
         if (only) mark = 'great';
       }
-      ply = {k, side: me, m, san: note(b, m), mark, loss, best: mark !== 'best' && mark !== 'great' && mark !== 'good' && better ? {m: better, san: note(b, better)} : null};
+      // a great move or the best one that gives a piece up, in a game not already won
+      if ((mark === 'best' || mark === 'great') && !r && chance(now) >= .5 && chance(was) < .97 && given(b, m, s)) mark = 'brilliant';
+      ply = {k, side: me, m, san: note(b, m), mark, loss, line, best: ['inaccuracy', 'mistake', 'miss', 'blunder'].includes(mark) && better ? {m: better, san: note(b, better)} : null};
       plies[k] = ply;
     }
     tell({at: i, of: N, edge: chance(W[i]), ply});

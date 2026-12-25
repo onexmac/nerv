@@ -10,7 +10,7 @@
 // The rules: tall-rules.js. The pieces are the game's sprites on the tall render (scene3d's 3D pieces come next).
 import {W, H, initial, legal, play, result, white, black, kingOf, reach, sq} from './tall-rules.js';
 import * as rec from './chesslog.js';
-import {read, MARKS} from './review.js';
+import {read, MARKS, STOPS} from './review.js';
 import tall from './tall/tall.js';
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
@@ -371,12 +371,14 @@ for (const [side, bar] of Object.entries(bars)) {
   // able to pause and to tap the leave game")
   bar.querySelector('.d-pause').addEventListener('click', () => {if (rv) {if (rv.bar === bar) rvStep(-1); return} if (!started || over || asking) return; pause(!paused)});
   bar.querySelector('.d-fwd').addEventListener('click', () => {if (rv?.bar === bar) rvStep(1)});
+  bar.querySelector('.d-hop').addEventListener('click', () => {if (rv?.bar === bar) rvHop()});
   // a finger along the game's curve goes through the game
-  clock.addEventListener('pointerdown', e => {if (rv?.bar !== bar || !(rv.done || rv.failed) || e.button > 0) return; clock.setPointerCapture?.(e.pointerId); rv.scrub = e.pointerId; if (rv.card) rvCard(false); rvScrub(e)});
+  clock.addEventListener('pointerdown', e => {if (rv?.bar !== bar || !(rv.done || rv.failed) || e.button > 0) return; clock.setPointerCapture?.(e.pointerId); rv.scrub = e.pointerId; clearTimeout(rv.runT); if (rv.card) rvCard(false); rvScrub(e)});
   clock.addEventListener('pointermove', e => {if (rv && rv.scrub === e.pointerId) rvScrub(e)});
   for (const k of ['pointerup', 'pointercancel']) clock.addEventListener(k, e => {if (rv && rv.scrub === e.pointerId) rv.scrub = null});
   bar.querySelector('.d-menu').addEventListener('click', () => {
     if (lz) {leave(); return}   // a lesson is left straight away, back to its tile
+    if (rv) {if (rv.bar === bar && (rv.done || rv.failed)) {clearTimeout(rv.runT); rvCard(!rv.card)} return}   // OK: the tally up, and down again
     // a game that has ended: the key goes back to the box, and the next game starts fresh (Marcos, 22 Dec: "When the
     // game finishes the menu button should send me back to main, and restart the game")
     if (over && !busy) {leave(); return}
@@ -679,14 +681,16 @@ async function leave() {
 // system after red queen matches ... Our ui. Not all the features (no need of mascot for example. I like the color
 // momentum bar (who has the edge)"). Red Fish reads the game on the phone itself (review.js, fish-engine.js). It is read
 // from the seat the game ended at: the other player's clock goes out and the reading's head comes in at that end, who
-// has the edge as a bar and the move shown with its mark; this player's row becomes the reading's keys, the pause key a
-// step back, the clock the game's curve (a finger along it goes through the game), and a key to step on grows in after
-// it. The pieces go back and forth on the board itself. The result's card stays up, each player's accuracy and marks
-// uncovered above the result as the reading ends, and folds away while the game is stepped through ----------
+// has the edge as a bar and the move shown with its mark; this player's row becomes the reading's keys: the menu key
+// reads OK and brings up the tally, the clock is the game's curve (a finger along it goes through the game), and after it
+// the pause key, a step back, a step on beside it, and a round key to the next highlight. The pieces go back and forth on
+// the board itself: the result's card folds and they run back through the game as it is read, one position for each one
+// read, so the board is at its start when the reading is ready (Marcos, 24 Dec: "as you analyze start making the pieces
+// go back in time super fast"). The card comes back with OK, or a step past the last move ----------
 let game = [], game0 = null, rv = null, fish = null;
 const head = $('dHead');
-const SIGN = {great: '!', best: '', good: '', inaccuracy: '?!', mistake: '?', blunder: '??'};
-const MARK = {great: 'Great', best: 'Best', good: 'Good', inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder'};
+const SIGN = {brilliant: '!!', great: '!', book: '', best: '', good: '', inaccuracy: '?!', mistake: '?', miss: '?', blunder: '??'};
+const MARK = {brilliant: 'Brilliant', great: 'Great', book: 'Book', miss: 'Miss', best: 'Best', good: 'Good', inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder'};
 // Red Fish: in a worker, or on the page itself where a framed page is given no worker
 function fishAsk() {
   if (fish) return fish;
@@ -704,27 +708,27 @@ function tracks() {let cur = game0.ids.slice(); const at = [cur]; for (const {m}
 async function review(side) {
   if (rv || lz || !over || game.length < 2 || !game0) return;
   const bar = bars[side], N = game.length, run = {}, moves = game.slice(), start = game0.S;
-  rv = {seat: side, bar, run, N, at: N, pos: [start, ...moves.map(x => x.S)], tr: tracks(), edge: [], plies: [], got: -1, done: false, card: true, sum: null, scrub: null};
-  haptic(10); snd.key('open');
+  rv = {seat: side, bar, run, N, at: N, pos: [start, ...moves.map(x => x.S)], tr: tracks(), edge: [], plies: [], got: -1, done: false, card: false, sum: null, scrub: null, runT: 0};
+  for (const x of mateT) clearTimeout(x); mateT = [];
+  grow(bar, 'end', false);
   duel.classList.add('review'); bars[side === 'w' ? 'b' : 'w'].classList.add('away');
   head.dataset.seat = side; void head.offsetWidth; head.classList.remove('away');
-  bar.classList.add('rev', 'reading'); bar.style.setProperty('--read', 0); turnTo(side);
+  rowTo(bar, () => bar.classList.add('rev', 'reading')); duel.classList.add('rewind'); turnTo(side);
   paintHead(); drawCurve(); rvKeys();
   const ask = fishAsk(); let first = true;
   try {
     const out = await read(start, moves, (s, past, most, ms) => {const fresh = first; first = false; return ask({board: s.b, turn: s.side === 'w' ? 0 : 1, quiet: s.quiet, past, most, ms, whole: true, fresh})},
-      ({at, of, edge, ply}) => {if (rv?.run !== run) return; rv.edge[at] = edge; if (ply) rv.plies[ply.k] = ply; rv.got = at; bar.style.setProperty('--read', ((at + 1) / (of + 1)).toFixed(3)); drawCurve(); paintHead()});
+      ({at, of, edge, ply}) => {if (rv?.run !== run) return; rv.edge[at] = edge; if (ply) rv.plies[ply.k] = ply; rv.got = at; drawCurve(); rvShow(of - at, true); paintHead()});
     if (rv?.run !== run) return;
-    rv.done = true; rv.sum = out; bar.classList.remove('reading');
-    // each player's accuracy and marks, above the result: the card grows up over them
-    const row = (k, a, b) => `<span class="d-sr" data-mark="${k}"><i></i><span>${t(MARK[k])}</span><b${a ? '' : ' class="z"'}>${a}</b><b${b ? '' : ' class="z"'}>${b}</b></span>`;
-    bar.querySelector('.d-sum').innerHTML = `<span class="d-sr d-sh"><span>${t('Accuracy')}</span><b>${out.acc.w ?? ''}</b><b>${out.acc.b ?? ''}</b></span>` + MARKS.map(k => row(k, out.counts.w[k], out.counts.b[k])).join('');
-    bar.classList.add('sum'); if (rv.card) grow(bar, 'end', true, true);
+    rv.done = true; rv.sum = out; bar.classList.remove('reading'); duel.classList.remove('rewind');
+    // the tally, waiting in the folded card: white's count, the mark, black's, as a tennis match is told (Marcos, 24 Dec)
+    const row = (k, a, b) => `<span class="d-sr" data-mark="${k}"><b${a ? '' : ' class="z"'}>${a}</b><span><i></i>${t(MARK[k])}</span><b${b ? '' : ' class="z"'}>${b}</b></span>`;
+    bar.querySelector('.d-sum').innerHTML = `<span class="d-sr d-sh"><b>${out.acc.w ?? ''}</b><span>${t('Accuracy')}</span><b>${out.acc.b ?? ''}</b></span>` + MARKS.map(k => row(k, out.counts.w[k], out.counts.b[k])).join('');
+    bar.classList.add('sum');
     paintHead(); drawCurve(); rvMarks(); rvKeys(); haptic(12); snd.key('on');
   } catch {
     if (rv?.run !== run) return;
-    rv.failed = true; bar.classList.remove('reading'); paintHead(); rvKeys();
-    const k = bar.querySelector('.d-rev'); k.classList.remove('nope'); void k.offsetWidth; k.classList.add('nope'); haptic([8, 60, 8]); snd.key('nope');
+    rv.failed = true; bar.classList.remove('reading'); duel.classList.remove('rewind'); paintHead(); rvKeys(); haptic([8, 60, 8]); snd.key('nope');
   }
 }
 // the head: who has the edge at the position shown (while the reading runs, at the last position read, so the bar goes
@@ -743,10 +747,11 @@ function paintHead() {
   mv.textContent = p ? `${(p.k >> 1) + 1}${p.side === 'w' ? '.' : '...'} ${p.san}${SIGN[p.mark]}` : t('The start');
   mn.textContent = p ? t(MARK[p.mark]) : '';
   bt.textContent = ''; if (p?.best) {const a = document.createElement('span'), b = document.createElement('b'); a.textContent = t('Better'); b.textContent = p.best.san; bt.append(a, ' ', b)}
+  else if (p?.mark === 'book' && p.line) {const b = document.createElement('b'); b.textContent = p.line; bt.append(b)}
 }
 // on the board: the square the move went to, lit, or red when the move was a mistake; and where the better move went, a dot
 function rvMarks() {
-  const p = rv.done && rv.at ? rv.plies[rv.at - 1] : null, m = rv.at ? game[rv.at - 1].m : null, bad = p?.mark === 'mistake' || p?.mark === 'blunder', to = p?.best ? p.best.m.to : -1;
+  const p = rv.done && rv.at ? rv.plies[rv.at - 1] : null, m = rv.at ? game[rv.at - 1].m : null, bad = p?.mark === 'mistake' || p?.mark === 'miss' || p?.mark === 'blunder', to = p?.best ? p.best.m.to : -1;
   cells.forEach((c, i) => {
     c.classList.remove('grow', 'watcher');
     c.classList.toggle('selected', !!m && !bad && i === m.to); c.classList.toggle('threatened', !!m && bad && i === m.to);
@@ -778,23 +783,40 @@ function rvShow(i, quick = false) {
   return true;
 }
 function rvStep(d) {
-  if (!rv || !(rv.done || rv.failed)) return;
-  if (rv.card) {if (d < 0) rvCard(false); return}                  // the first step back folds the result's card: the last position, whole
+  if (!rv || !(rv.done || rv.failed)) return; clearTimeout(rv.runT);
+  if (rv.card) {if (d < 0) rvCard(false); return}                  // the first step back folds the card: the position under it, whole
   if (d > 0 && rv.at === rv.N) {rvCard(true); return}             // and a step past the last move raises it again
   const from = rv.at; if (!rvShow(from + d)) {haptic([6, 40, 6]); return}
   haptic(6); d > 0 ? snd.down(rv.pos[from].side === 'b') : snd.key('tap');
 }
+// on to the next highlight, the moves between run through fast and its own played as it was; past the last of them, to
+// the end of the game, and from there the tally
+function rvHop() {
+  if (!rv || !rv.done || rv.card) return; clearTimeout(rv.runT);
+  if (rv.at === rv.N) {rvCard(true); return}
+  const p = rv.plies.find(x => x.k >= rv.at && STOPS.has(x.mark)), to = p ? p.k + 1 : rv.N, run = rv.run;
+  haptic(8);
+  const on = () => {if (rv?.run !== run) return; if (reduce.matches && to - rv.at > 1) rvShow(to - 1, true); if (to - rv.at > 1) {rvShow(rv.at + 1, true); rv.runT = setTimeout(on, 90)} else {const s = rv.pos[rv.at].side; rvShow(to); snd.down(s === 'b')}};
+  on();
+}
 function rvCard(on) {rv.card = on; grow(rv.bar, 'end', on); rvKeys()}
 function rvKeys() {
-  const can = rv.done || rv.failed;
-  rv.bar.querySelector('.d-pause').classList.toggle('off', !can || !rv.card && rv.at === 0); rv.bar.querySelector('.d-fwd').classList.toggle('off', !can || rv.card);
+  const can = rv.done || rv.failed, off = (k, v) => {const el = rv.bar.querySelector(k); el.classList.toggle('off', v); el.setAttribute('aria-disabled', v)};
+  off('.d-menu', !can); off('.d-pause', !can || !rv.card && rv.at === 0); off('.d-fwd', !can || rv.card); off('.d-hop', !rv.done || rv.card);
+}
+// the row changes places (the pause key goes over to the other side of the curve and back): each key slides from where
+// it stood to where it stands now
+function rowTo(bar, change) {
+  const ks = [...bar.querySelectorAll('.d-pause,.d-clock')], was = ks.map(k => k.offsetLeft); change();
+  for (const [k, x] of [['.d-menu', rv ? 'The tally' : 'Home'], ['.d-pause', rv ? 'Previous move' : 'Pause']]) {const el = bar.querySelector(k); el.dataset.ta = x; el.setAttribute('aria-label', t(x))}
+  if (!reduce.matches) ks.forEach((k, i) => {const dx = was[i] - k.offsetLeft; if (dx) k.animate([{transform: `translateX(${dx}px)`}, {transform: 'none'}], {duration: 520, easing: 'cubic-bezier(.3,1.25,.5,1)'})});
 }
 function rvScrub(e) {
   const r = rv.bar.querySelector('.d-curve').getBoundingClientRect(), u = ((rv.seat === 'b' ? r.right - e.clientX : e.clientX - r.left) - CV) / (r.width - 2 * CV);
   if (rvShow(Math.round(Math.max(0, Math.min(1, u)) * rv.N), true)) haptic(4);
 }
 // the game's curve, where the clock was: white's chance from the foot up, a position at a time as it is read; a dot on
-// each great move, mistake and blunder; the position shown, a line across it
+// each highlight; the position shown, a line across it
 const CV = 9;
 function drawCurve(only = false) {
   if (!rv) return;
@@ -802,7 +824,7 @@ function drawCurve(only = false) {
   const N = rv.N, x = i => CV + (w - 2 * CV) * i / N, y = e => 4 + (h - 8) * (1 - e), n = rv.done ? N : rv.got, f = v => v.toFixed(1);
   if (!only || !svg.childElementCount) {
     let line = ''; for (let i = 0; i <= n; i++) line += `${i ? 'L' : 'M'}${f(x(i))} ${f(y(rv.edge[i] ?? .5))}`;
-    const dots = rv.plies.map(p => p && (p.mark === 'great' || p.mark === 'mistake' || p.mark === 'blunder') && rv.edge[p.k + 1] != null ? `<circle class="cv-dot" data-mark="${p.mark}" cx="${f(x(p.k + 1))}" cy="${f(y(rv.edge[p.k + 1]))}" r="2.8"/>` : '').join('');
+    const dots = rv.plies.map(p => p && STOPS.has(p.mark) && rv.edge[p.k + 1] != null ? `<circle class="cv-dot" data-mark="${p.mark}" cx="${f(x(p.k + 1))}" cy="${f(y(rv.edge[p.k + 1]))}" r="${p.mark === 'book' ? 2 : 2.8}"/>` : '').join('');
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.innerHTML = `<path class="cv-w" d="${n >= 0 ? `${line}L${f(x(n))} ${h}L${f(x(0))} ${h}Z` : ''}"/><path class="cv-mid" d="M0 ${h / 2}H${w}"/>${dots}<g class="cv-at"><path d="M0 0V${h}"/><circle r="3.6"/></g>`;
   }
@@ -812,8 +834,8 @@ new ResizeObserver(() => drawCurve()).observe(bars.w.querySelector('.d-curve'));
 // the reading put away: the row is the clock's again, the other player's bar comes back; the card keeps what it shows
 // until it is down (end clears it for the next game)
 function rvEnd() {
-  if (!rv) return; const {bar} = rv; rv = null;
-  duel.classList.remove('review'); head.classList.add('away'); bar.classList.remove('rev', 'reading');
+  if (!rv) return; const {bar} = rv; clearTimeout(rv.runT); rv = null;
+  duel.classList.remove('review', 'rewind'); head.classList.add('away'); rowTo(bar, () => bar.classList.remove('rev', 'reading'));
   for (const b of Object.values(bars)) {b.classList.remove('away'); for (const k of b.querySelectorAll('.k.off')) k.classList.remove('off')}
   for (const c of cells) c.classList.remove('selected', 'threatened', 'legal', 'take');
 }

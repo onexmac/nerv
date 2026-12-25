@@ -39,7 +39,7 @@ const ES = {
   'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Draw?': '¿Tablas?', 'Play on': 'Seguir jugando', 'By agreement': 'De común acuerdo', 'Waiting for the other player': 'Esperando al otro jugador', 'Four moves each, no capture, no pawn move': 'Cuatro jugadas cada uno, sin capturas ni peones', 'Two against one': 'Dos contra uno',
   'On time': 'Por tiempo', 'The same position three times': 'La misma posición tres veces', 'Fifty moves without a capture or a pawn move': 'Cincuenta jugadas sin captura ni peón',
   // the review of a game (tall.js, review.js)
-  'Review': 'Repaso', 'Reading the game': 'Leyendo la partida', 'Accuracy': 'Precisión', 'Great': 'Genial', 'Best': 'La mejor', 'Good': 'Buena', 'Inaccuracy': 'Imprecisión', 'Mistake': 'Error', 'Blunder': 'Error grave',
+  'Review': 'Repaso', 'Reading the game': 'Leyendo la partida', 'Accuracy': 'Precisión', 'Brilliant': 'Brillante', 'Great': 'Genial', 'Book': 'Libro', 'Miss': 'Ocasión perdida', 'Next highlight': 'Próximo momento clave', 'The tally': 'El resumen', 'Best': 'La mejor', 'Good': 'Buena', 'Inaccuracy': 'Imprecisión', 'Mistake': 'Error', 'Blunder': 'Error grave',
   'Better': 'Mejor', 'The start': 'La salida', 'Next move': 'Jugada siguiente', 'Previous move': 'Jugada anterior', 'It could not be read here': 'No se pudo leer aquí', 'White has the edge': 'Ventaja de las blancas', 'Black has the edge': 'Ventaja de las negras', 'Level': 'Parejo',
   'No legal move': 'Sin jugadas legales', 'Pick a piece': 'Elegí una pieza', 'pawn': 'peón', 'rook': 'torre', 'knight': 'caballo', 'bishop': 'alfil', 'red queen': 'reina roja', 'king': 'rey',
 };

@@ -1002,7 +1002,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .duel.paused .d-bar.nudge .d-clock{animation:none}
 /* the review of a finished game (tall.js; Marcos, 24 Dec: "I like the color momentum bar (who has the edge)"). Its marks'
    colours, from the game's own gold and crimson */
-.duel{--mark-great:var(--gold);--mark-best:var(--ink);--mark-good:var(--mute);--mark-inaccuracy:color-mix(in srgb,var(--gold) 45%,var(--crimson));--mark-mistake:color-mix(in srgb,var(--crimson) 78%,var(--gold));--mark-blunder:var(--crimson)}
+.duel{--mark-brilliant:color-mix(in srgb,var(--gold) 55%,var(--ink));--mark-book:color-mix(in srgb,var(--gold) 45%,var(--mute));--mark-miss:color-mix(in srgb,var(--crimson) 60%,var(--mute));--mark-great:var(--gold);--mark-best:var(--ink);--mark-good:var(--mute);--mark-inaccuracy:color-mix(in srgb,var(--gold) 45%,var(--crimson));--mark-mistake:color-mix(in srgb,var(--crimson) 78%,var(--gold));--mark-blunder:var(--crimson)}
+[data-mark="brilliant"]{--mark:var(--mark-brilliant)}[data-mark="book"]{--mark:var(--mark-book)}[data-mark="miss"]{--mark:var(--mark-miss)}
 [data-mark="great"]{--mark:var(--mark-great)}[data-mark="best"]{--mark:var(--mark-best)}[data-mark="good"]{--mark:var(--mark-good)}
 [data-mark="inaccuracy"]{--mark:var(--mark-inaccuracy)}[data-mark="mistake"]{--mark:var(--mark-mistake)}[data-mark="blunder"]{--mark:var(--mark-blunder)}
 /* the head, at the far end from whoever reads, where the other player's clock was: the same panel, the edge bar a pill
@@ -1027,14 +1028,24 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .d-mv{flex:none;font:500 18px/22px var(--serif);font-variant-numeric:tabular-nums}
 .d-mn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:600 10px/22px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mark,var(--mute))}
 .d-head[data-mark="best"] .d-mn,.d-head[data-mark="good"] .d-mn{color:var(--mute)}
-.d-bt{flex:none;margin-left:auto;font:600 10px/22px var(--ui);letter-spacing:.16em;color:var(--mute)}
+.d-bt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:auto;font:600 10px/22px var(--ui);letter-spacing:.16em;color:var(--mute)}
 .d-bt span{text-transform:uppercase}.d-bt b{font:500 15px/22px var(--serif);letter-spacing:0;color:var(--ink)}
-/* this player's row: the pause key steps back, the clock is the game's curve, a key to step on grows in after it */
-.d-pause .g-bk{display:none}
-.d-bar.rev .d-pause{opacity:1}.d-bar.rev .d-pause .g-pa,.d-bar.rev .d-pause .g-pl{display:none}.d-bar.rev .d-pause .g-bk{display:block}
-.d-fwd{flex:0 0 0;width:auto;min-width:0;margin-left:-6px;opacity:0;scale:.6;overflow:hidden;pointer-events:none;
+/* this player's row (Marcos, 24 Dec): OK where the menu key was, the clock the game's curve, and to its right the pause key,
+   now a step back, with the step on beside it; then the round key to the next highlight, the one that calls */
+.d-pause .g-bk,.d-ok{display:none}
+.d-ok{font:600 13px/1 var(--ui);letter-spacing:.08em}
+.d-bar.rev .d-menu{border-radius:11px;height:54px;background:var(--key)}
+.d-bar.rev .d-menu svg{display:none}.d-bar.rev .d-ok{display:block;animation:d-unfold .32s cubic-bezier(.3,1.4,.5,1)}
+.d-bar.rev .d-clock{order:1}.d-bar.rev .d-pause{order:2;width:40px;opacity:1}.d-bar.rev .d-fwd{order:3}.d-bar.rev .d-hop{order:4}
+.d-bar.rev .d-pause .g-pa,.d-bar.rev .d-pause .g-pl{display:none}.d-bar.rev .d-pause .g-bk{display:block}
+.d-fwd,.d-hop{flex:0 0 0;width:auto;min-width:0;margin-left:-6px;opacity:0;scale:.6;overflow:hidden;pointer-events:none;
  transition:flex .5s cubic-bezier(.3,1.25,.5,1),margin .5s cubic-bezier(.3,1.25,.5,1),opacity .22s,scale .45s cubic-bezier(.3,1.4,.5,1),background .2s}
-.d-bar.rev .d-fwd{flex:0 0 48px;margin-left:0;opacity:1;scale:1;pointer-events:auto}
+.d-bar.rev .d-fwd{flex:0 0 40px;margin-left:-6px;opacity:1;scale:1;pointer-events:auto}
+.d-hop{height:54px;background:var(--crimson);color:var(--on-crimson)}
+.d-hop:active{background:color-mix(in srgb,var(--crimson) 82%,var(--ink))}
+.d-bar.rev .d-hop{flex:0 0 54px;margin-left:0;opacity:1;scale:1;pointer-events:auto}
+/* the pieces going back through the game as it is read: quick enough to keep up with it */
+.duel.rewind .dp{transition-duration:.14s}
 .d-bar.rev .k.off{opacity:.3}
 .d-curve{display:none;position:absolute;inset:0;border-radius:inherit;overflow:hidden}
 .d-curve svg{display:block;width:100%;height:100%}
@@ -1045,28 +1056,27 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .cv-dot{fill:var(--mark);stroke:var(--man-b);stroke-width:1.2}
 .cv-at path{stroke:var(--crimson);stroke-width:1.5}.cv-at circle{fill:var(--crimson);stroke:var(--on-crimson);stroke-width:1.3}
 .cv-at{transition:opacity .25s}
-/* the result's card: the Review key fills as the game is read, then gives its room to the two beside it; each player's
-   accuracy and marks sit above the result and the card, held by its foot, grows up over them */
+/* the result's card: once the game is read the Review key gives its room to the two beside it, and the tally sits above the
+   result, the card held by its foot */
 .d-rev{transition:flex .5s cubic-bezier(.3,1.25,.5,1),margin .5s cubic-bezier(.3,1.25,.5,1),opacity .22s,padding .5s}
-.d-bar.reading .d-rev{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 50%,var(--key)) calc(var(--read,0)*100%),var(--key) 0)}
 .d-bar.sum .d-rev{flex:0 0 0;min-width:0;margin-left:-6px;padding:0;opacity:0;overflow:hidden;pointer-events:none}
 .d-bar.norev .d-rev{display:none}
-.d-rev.nope{animation:nope .42s cubic-bezier(.3,0,.3,1)}
 .d-sum{display:none}
 .d-bar.sum .d-grow{display:flex;flex-direction:column;justify-content:flex-end}
 .d-bar.sum[data-kind="end"] .d-end{flex:none}
-.d-bar.sum .d-sum{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:2px 8px 12px}
-/* a narrow phone has no room for two columns of names: one, so no name is cut */
-@media (max-width:349px){.d-bar.sum .d-sum{grid-template-columns:1fr}}
-.d-sr{display:flex;align-items:center;gap:6px;min-height:24px;font:500 13px/1 var(--ui)}
-.d-sr>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.d-sr>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mark)}
-.d-sr>b{flex:none;min-width:24px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;font:600 11px/1 var(--ui);font-variant-numeric:tabular-nums}
+.d-bar.sum .d-sum{display:grid;gap:1px;padding:0 8px 10px}
+/* told as a tennis match is: white's count at the left, black's at the right, the mark between them */
+.d-sr{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;min-height:23px;font:500 13px/1 var(--ui)}
+.d-sr>span{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;white-space:nowrap}
+.d-sr>span>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mark)}
+.d-sr>b{justify-self:center;min-width:30px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font:600 12px/1 var(--ui);font-variant-numeric:tabular-nums}
 .d-sr>b:nth-of-type(1){background:var(--man-w);color:var(--man-b)}.d-sr>b:nth-of-type(2){background:var(--man-b);color:var(--man-w);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--man-w) 22%,transparent)}
 .d-sr>b.z{opacity:.35}
-.d-sh{grid-column:1/-1;min-height:36px;margin-bottom:2px}.d-sh>span{font:500 22px/1.1 var(--serif)}
-.d-sh>b{min-width:46px;height:28px;border-radius:14px;font-size:15px}
-@media(prefers-reduced-motion:reduce){.d-head,.d-fwd,.d-rev,.d-edge i,.cv-at{transition:none!important}.d-bar.rev .d-curve,.d-rev.nope{animation:none}}
+.d-sh{min-height:38px;margin-bottom:2px}.d-sh>span{font:500 20px/1.1 var(--serif)}
+.d-sh>b{min-width:52px;height:30px;border-radius:15px;font-size:16px}
+/* a short screen: the rows closer, so the card stays clear of the head */
+@media (max-height:640px){.d-bar.sum .d-sum{gap:0;padding-bottom:4px}.d-sr{min-height:20px}.d-sr:not(.d-sh)>b{height:18px}.d-sh{min-height:34px}}
+@media(prefers-reduced-motion:reduce){.d-head,.d-fwd,.d-hop,.d-rev,.d-edge i,.cv-at{transition:none!important}.d-bar.rev .d-curve,.d-bar.rev .d-ok{animation:none}}
 
 /* the clock running is lit: its key turns white, the time on it dark (Marcos, 20 Dec: "Once clock starts the clock frame
    goes white, it gotta feel on"); paused or over, it goes back to the key's own colour */
