@@ -18,7 +18,7 @@
     blueish, more earthy so it does better match with the board"; it was blue-black since 16 Dec) */
 --block:url(blocks/dark.webp);--block-shade:url(shadows/block-dark.webp);
  --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#ff3418;   /* the red square's own red, read off the render, over the rail's light and dark */
- --rail-g:linear-gradient(to bottom right,#451c0a 4%,#5c2c12 22%,#6a3618 32%,#723e1d 49%,#784421 68%,#7f4626 95%);--sq-g:linear-gradient(to bottom right,#612a0f,#713413 25%,#84411c 50%,#81411c);--rail-w:linear-gradient(to left,#3d1a0b 2%,#623219 24%,#804625 48%,#814c2a 72%,#7e4a2a 95%);--sq-w:linear-gradient(to left,#5a2812,#773a1b 28%,#864320 45%,#904b21);--tray-face:#3b1706;--mini-a:#cdb086;--mini-block:#8f5126;--mini-block-lo:#3f1c0b;--mini-red:radial-gradient(85% 85% at 50% 30%,#a7290d,#a0230b 55%,#982108);--mini-crown:#6a1a14;--rail-hi:#5a4436;--rail:#382920;--rail-lo:#1c1410;--edge-b:#110b08;--sq-a1:#7a685b;--sq-b2:#3a2c24;--coord:#6b5748;--coord-dark:#574639;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
+ --rail-g:linear-gradient(to bottom right,#221007 4%,#241106 22%,#291308 32%,#301709 49%,#2e1608 68%,#321809 95%);--sq-g:linear-gradient(to bottom right,#612a0f,#713413 25%,#84411c 50%,#81411c);--rail-w:linear-gradient(to left,#221007 2%,#271207 24%,#321809 48%,#321809 72%,#321809 95%);--sq-w:linear-gradient(to left,#5a2812,#773a1b 28%,#864320 45%,#904b21);--tray-face:#1d0b02;--mini-a:#cdb086;--mini-block:#8f5126;--mini-block-lo:#3f1c0b;--mini-red:radial-gradient(85% 85% at 50% 30%,#a7290d,#a0230b 55%,#982108);--mini-crown:#4a1309;--rail-hi:#5a4436;--rail:#382920;--rail-lo:#1c1410;--edge-b:#110b08;--sq-a1:#7a685b;--sq-b2:#3a2c24;--coord:#6b5748;--coord-dark:#574639;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
  --queen-red:linear-gradient(#e5503f,#a81d15);   /* the loading mark's */
  --frame-r:28px;--gap:8px;
@@ -31,7 +31,7 @@
  --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
 --block:url(blocks/light.webp);--block-shade:url(shadows/block-light.webp);
  --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#c8101c;   /* the rail × this is the red square's red */
- --rail-g:linear-gradient(to bottom right,#4e1f0f 4%,#6a341b 22%,#794225 32%,#844b2e 49%,#8d5334 68%,#91573a 95%);--sq-g:linear-gradient(to bottom right,#6d3118,#7f3d1e 25%,#974e2b 50%,#924e2b);--rail-w:linear-gradient(to left,#421a10 2%,#703b26 24%,#925539 48%,#955d40 72%,#915c3e 95%);--sq-w:linear-gradient(to left,#652c1a,#884628 28%,#975030 45%,#a55a34);--tray-face:#4d200d;--mini-a:#f0d1a3;--mini-block:#a4633a;--mini-block-lo:#4a2011;--mini-red:radial-gradient(85% 85% at 50% 30%,#be331a,#b62b12 55%,#ae2910);--mini-crown:#7c1f17;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
+ --rail-g:linear-gradient(to bottom right,#2b0e0a 4%,#2e100a 22%,#38170e 32%,#411f13 49%,#3e1c11 68%,#452013 95%);--sq-g:linear-gradient(to bottom right,#6d3118,#7f3d1e 25%,#974e2b 50%,#924e2b);--rail-w:linear-gradient(to left,#2b0e0a 2%,#34140c 24%,#442012 48%,#452013 72%,#452013 95%);--sq-w:linear-gradient(to left,#652c1a,#884628 28%,#975030 45%,#a55a34);--tray-face:#321506;--mini-a:#f0d1a3;--mini-block:#a4633a;--mini-block-lo:#4a2011;--mini-red:radial-gradient(85% 85% at 50% 30%,#be331a,#b62b12 55%,#ae2910);--mini-crown:#7f2014;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
  color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
 /* a finger scrolls up and down and nothing else: no pinch, no double tap zoom, no sideways drift (index.html holds the rest;
@@ -407,7 +407,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mini{aspect-ratio:.8263;border-radius:5.1%/4.25%;padding:7.94%;
  background:var(--rail-g);   /* the box's diagrams in the board's rosewood (Marcos, 21 Dec: "the menu puzzle diagram in dark wood"), and
    its fade from ox-blood to blonde (22 Dec: "Eva01 this board, match diagram"): the stops read off the 3D board at the flight's
-   first frame (scene3d.js FADE holds the fade at the play angle all flight), the rails' in --rail-g, the dark squares' in --sq-g;
+   first frame (scene3d.js FADE holds the fade at the play angle all flight), the rails' in --rail-g (dark wood since 25 Dec), the dark squares' in --sq-g;
    -w are the tall tray's, lying on its side. A new wood or fade is measured again, never guessed */
  box-shadow:0 8px 16px color-mix(in srgb,var(--drop) 55%,transparent);
  transition:scale .62s linear(0,0.075,0.26,0.496,0.734,0.941,1.095,1.19,1.231,1.226,1.191,1.139,1.082,1.031,0.99,0.962,0.948,0.946,0.952,0.963,0.976,0.989,0.999,1.007,1.011,1.013,1.012,1.01,1.007,1.004,1.001)}
