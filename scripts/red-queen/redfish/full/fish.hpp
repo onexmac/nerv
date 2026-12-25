@@ -180,13 +180,19 @@ inline constexpr Late LMR;
 // the engine that plays: its search's switches. 37 (0, 2, 5) until 24 Dec; then switch 10 too (memory in the capture
 // search), the judge's exam: level in play, 10 to 12% faster (SEARCH.md). One line to change; @37 stays reachable in tests
 constexpr int PLAYS = 1061;
+// switch 31, Red Fish's use of its thinking, on Crimson Fish's 19 (25 Dec, after the night match: "Let's merge the learnings").
+// 19 stops early on a move that has not changed and goes on when the move or the judgement just changed. 31 adds where
+// the positions go over a game and how each look is entered: TM[0] the game's first half-moves, which get TM[1]% of the
+// allowance (longer thought pays almost nothing there, README), the rest TM[2]%; and a deeper look is not begun when it
+// would likely end past TM[4]% of what the move is allowed (the next look costs about TM[3]% of the last one)
+inline int TM[6] = {20, 40, 100, 200, 150, 0};
 struct Fish {
   const Net* net = nullptr; const Ends* ends = nullptr; Slot* tt = nullptr; uint32_t mask = 0; u64 salt = 0;
   u64 past[512]; int np = 0;                       // the game's positions since the last capture or pawn move
   Board st[PLY + 2]; Acc ac[PLY + 2]; u64 path[PLY + 2]; Move kill[PLY + 2][2], came[PLY + 2], best; int hist[2][SQ][SQ]; int root = 0, reached = 0;
   int opt = PLAYS, seen_[PLY + 2]; i16 cont[15 * SQ][15 * SQ]; int lean[2][16384]; int skipAt = -1; Move skip{};   // opt: which tricks are on, a bit each, for trying them against one another; these three won 57% of 1,200 games against none
   long nodes = 0, limit = 0; bool out = false; int (*late)() = nullptr;
-  void forget() {prev = lastv = goal = held = 0; for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0; for (auto& a : cont) for (i16& c : a) c = 0; for (auto& a : lean) for (int& c : a) c = 0;}
+  void forget() {prev = lastv = goal = held = gply = 0; for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0; for (auto& a : cont) for (i16& c : a) c = 0; for (auto& a : lean) for (int& c : a) c = 0;}
   bool has(int k) const {return opt >> k & 1;}
   int plain(const Board& p) {int m = 0; for (int s = 0; s < SQ; s++) if (int t = p.b[s]) m += side(t) == p.turn ? WORTH[kind(t)] : -WORTH[kind(t)]; return m + int(T.mix(p.key ^ salt) % 21) - 10;}
   int judge(int y) {if (!net) return plain(st[y]); int k = y; while (!ac[k].ok) k--; while (k < y) {k++; next(*net, ac[k - 1], st[k], ac[k]);} return value(*net, st[y], ac[y]);}
@@ -219,7 +225,7 @@ struct Fish {
   // her, 3 the crowning race, 5 the squeeze when level as white; it is held for three of my moves (nine with 30) unless I become clearly ahead or
   // behind. 29 the moves that serve the objective are cut one less in the look (two with 30), so their lines are read further. 30 also complicates
   // only at 150 behind. prev: what my last move's look said
-  int me = 0, lastv = 0, prev = 0, goal = 0, held = 0;
+  int me = 0, lastv = 0, prev = 0, goal = 0, held = 0, gply = 0;   // gply: half-moves of the game so far (stood counts them)
   void aim(const Board& p) {
     int w = me, g = 0, far = 0; u64 o = p.on[P] & p.own[w]; while (o) {int q = low(o), r = w ? q / 4 - 1 : 7 - q / 4; if (r > far) far = r;}
     if (prev > 120) g = 1; else if (prev < (has(30) ? -150 : -80)) g = 4; else if ((p.has[1 - w] >> Q & 1) && p.pawns[1 - w] <= 1) g = 2; else if (far >= 4 && p.crowned(w)) g = 3; else if (w == 0 || prev > 25) g = 5;
@@ -315,13 +321,13 @@ struct Fish {
   int think(const Board& p, int depth, long most, Move* m) {
     if (has(7)) for (uint32_t i = 0; i <= mask; i++) tt[i] = Slot{}; if (has(8)) for (auto& a : hist) for (auto& b : a) for (int& c : b) c = 0;   // memory cleared between moves, to see what keeping it is worth
     st[0] = p; me = p.turn; prev = lastv; lastv = 0; if (has(28)) aim(p); if (net) fresh(*net, p, ac[0]); nodes = 0; limit = most; out = false; best = {}; for (auto& k : kill) k[0] = k[1] = {}; came[0] = {}; skipAt = -1; int v = 0; reached = 0; Move keep{};
-    bool tm = has(19) && most > 0; if (tm) limit = most * 4; int stable = 0, bef = 0; Move was{};
+    bool red = has(31) && most > 0, tm = (has(19) || red) && most > 0; long base = most, at = 0; if (red) base = most * (gply < TM[0] ? TM[1] : TM[2]) / 100; if (tm) limit = base * 4; int stable = 0, bef = 0; Move was{};
     List L; moves(p, L); if (!L.n) return 0; keep = L.m[0];
     for (int d = 1; d <= depth && d < PLY - 20; d++) {
       root = d; int a = d >= (has(16) ? 4 : 5) && v > -SURE && v < SURE ? (has(16) ? 20 : 40) : 2 * WON, lo = v - a, hi = v + a, r;
       for (;;) {r = go(0, d, lo < -WON - 2 ? -WON - 2 : lo, hi > WON + 2 ? WON + 2 : hi); if (out) break; if (r <= lo) lo -= a *= has(16) ? 2 : 4; else if (r >= hi) hi += a *= has(16) ? 2 : 4; else break;}
       if (out) {if (best.some() && d > 1) keep = best; break;} v = r; lastv = r; keep = best; reached = d; if (L.n == 1 && d >= 4) break;
-      if (tm) {int fell = d >= 6 ? bef - r : 0; stable = keep == was ? stable + 1 : 0; was = keep; bef = r; if (nodes >= most * (fell > 25 ? 300 : stable >= 5 ? 30 : stable >= 3 ? 55 : stable == 0 ? 150 : 100) / 100) break;} if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
+      if (tm) {int fell = d >= 6 ? bef - r : 0; stable = keep == was ? stable + 1 : 0; was = keep; bef = r; long due = base * (fell > 25 ? 300 : stable >= 5 ? 30 : stable >= 3 ? 55 : stable == 0 ? 150 : 100) / 100, cost = nodes - at; at = nodes; if (nodes >= due) break; if (red && TM[3] && nodes + cost * TM[3] / 100 > due * TM[4] / 100) break;} if (v > SURE && WON - v <= d) break; if (v < -SURE && WON + v <= d) break;
     }
     *m = keep; return v;
   }
@@ -335,6 +341,6 @@ struct Fish {
     return v;
   }
   // a move of the game itself: what stood before it can be come back to only while nothing is taken and no pawn moves
-  void stood(const Board& before, const Board& after) {if (!after.quiet) np = 0; else if (np < 512) past[np++] = before.key;}
+  void stood(const Board& before, const Board& after) {gply++; if (!after.quiet) np = 0; else if (np < 512) past[np++] = before.key;}
 };
 }

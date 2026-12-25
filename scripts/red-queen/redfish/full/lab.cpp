@@ -28,8 +28,9 @@ static double ended(const Game& G, bool e, int x, bool searched) {
 static fish::End stands(const FB& p, fish::List& L) {auto x = fish::quick(p); if (x != fish::ON) return x; fish::moves(p, L); return L.n ? fish::ON : fish::checked(p, p.turn) ? (p.turn ? fish::WIN_W : fish::WIN_B) : fish::DRAW;}
 int main(int n, char** v) {
   std::string how = n > 1 ? v[1] : ""; nowS();
+  if (const char* t = getenv("RQ_TM")) sscanf(t, "%d,%d,%d,%d,%d", &fish::TM[0], &fish::TM[1], &fish::TM[2], &fish::TM[3], &fish::TM[4]);   // trying switch 31's numbers without building again
   if (how == "gen") {
-    fish::Net* q = loadNet(v[2]); int count = atoi(v[3]); bool e = loadEnds(v[4]); unsigned seed = n > 6 ? atoi(v[6]) : 1234; int lo = n > 7 ? atoi(v[7]) : 0, hi = n > 8 ? atoi(v[8]) : 45; std::map<u64, Start> got; std::mutex mu; int tries = 0;
+    fish::Net* q = loadNet(v[2]); int count = atoi(v[3]); bool e = loadEnds(v[4]); unsigned seed = n > 6 ? atoi(v[6]) : 1234; int lo = n > 7 ? (int)atoll(v[7]) : 0, hi = n > 8 ? (int)atoll(v[8]) : 45; std::map<u64, Start> got; std::mutex mu; int tries = 0;
 #pragma omp parallel
     {Player S(q, 3000, e, 16), J(q, 400000, e, 20); Rng g(seed + omp_get_thread_num() * 77);
       for (;;) {{std::lock_guard l(mu); if ((int)got.size() >= count) break; tries++;}
@@ -40,7 +41,7 @@ int main(int n, char** v) {
         std::lock_guard l(mu); got.try_emplace(G.p.key, Start{str(G.p), G.p.turn});}}
     std::ofstream o(v[5]); for (auto& [k, s] : got) o << s.b << " " << s.turn << "\n"; printf("%zu starts from %d tries, %.0f s\n", got.size(), tries, nowS());
   } else if (how == "match") {
-    fish::Net *qa = loadNet(v[2]), *qb = strcmp(v[5], v[2]) ? loadNet(v[5]) : qa; long na = atol(v[3]), nb = atol(v[6]); int oa = atoi(v[4]), ob = atoi(v[7]); auto S = readStarts(v[8]); int pairs = atoi(v[9]), bits = atoi(v[10]); bool e = loadEnds(v[11]); unsigned seed = n > 12 ? atoi(v[12]) : 1;
+    fish::Net *qa = loadNet(v[2]), *qb = strcmp(v[5], v[2]) ? loadNet(v[5]) : qa; long na = atol(v[3]), nb = atol(v[6]); int oa = (int)atoll(v[4]), ob = (int)atoll(v[7]); auto S = readStarts(v[8]); int pairs = atoi(v[9]), bits = atoi(v[10]); bool e = loadEnds(v[11]); unsigned seed = n > 12 ? atoi(v[12]) : 1;
     std::vector<double> res(pairs * 2); long plies = 0, da = 0, db = 0, ma = 0, mb = 0; double ta = 0, tb = 0; long nda = 0, ndb = 0;
 #pragma omp parallel reduction(+ : plies, da, db, ma, mb, ta, tb, nda, ndb)
     {Player A(qa, na, e, bits), B(qb, nb, e, bits); A.f->opt = oa; B.f->opt = ob;
@@ -53,7 +54,7 @@ int main(int n, char** v) {
     double mean = s / pairs, se = std::sqrt((s2 / pairs - mean * mean) / pairs), elo = -400 * std::log10(1 / std::clamp(mean, .001, .999) - 1);
     printf("A %s %ld@%d vs B %s %ld@%d | %d pairs | A won %d drawn %d lost %d | %.1f%% +-%.1f (%+.0f elo) | drawn %.0f%% | pairs 0..2: %d %d %d %d %d | %.0f plies | depth A %.1f B %.1f | knps A %.0f B %.0f | %.0f s | positions a move A %.0f B %.0f\n", v[2], na, oa, v[5], nb, ob, pairs, w, d, l, 100 * mean, 100 * se, elo, 100. * d / (2 * pairs), pen[0], pen[1], pen[2], pen[3], pen[4], (double)plies / (2 * pairs), (double)da / ma, (double)db / mb, nda / ta / 1000, ndb / tb / 1000, nowS(), (double)nda / ma, (double)ndb / mb);
   } else if (how == "labels") {
-    fish::Net* q = loadNet(v[2]); auto S = readStarts(v[3]); int samples = atoi(v[4]); bool e = loadEnds(v[5]); long playN = atol(v[6]); const long LV[5] = {1000, 3000, 30000, 300000, 2000000}; const long JUDGE = 1000000; std::vector<std::string> out(samples);
+    fish::Net* q = loadNet(v[2]); auto S = readStarts(v[3]); int samples = (int)atoll(v[4]); bool e = loadEnds(v[5]); long playN = atol(v[6]); const long LV[5] = {1000, 3000, 30000, 300000, 2000000}; const long JUDGE = 1000000; std::vector<std::string> out(samples);
 #pragma omp parallel
     {Player P(q, playN, e, 16), T(q, 1, e, 21); Rng g(99 + omp_get_thread_num() * 31);
 #pragma omp for schedule(dynamic, 1)
@@ -151,11 +152,12 @@ int main(int n, char** v) {
         if (r < 0) r = .5; o << "G " << i << " " << k << " " << L[i].first << "|" << r << "|" << ply << "|" << why << "|" << str(G.p) << "\n"; std::lock_guard l(mu); out << o.str(); out.flush();}}
     printf("%.0f s\n", nowS());
   } else if (how == "duel") {   // lab duel <netA> <nodesA> <optA> <bookA|-> <netB> <nodesB> <optB> <bookB|-> <pairs> <ttbits> <ends> <seed> <out>: the board. Real games from the first move, A against B, each pair played with both colours. A player plays its own book (lines as in book-lines.txt) wherever the position is in it; out of it, the first four plies are loose near-best moves, the same in both games of a pair, and each side thinks a little more or less every pair, so no two pairs are the same game. A row a game in <out>: pair, who A was, A's result, plies, how it ended, how many moves each took from its book, the moves
-    fish::Net *qa = loadNet(v[2]), *qb = strcmp(v[6], v[2]) ? loadNet(v[6]) : qa; long na = atol(v[3]), nb = atol(v[7]); int oa = atoi(v[4]), ob = atoi(v[8]), pairs = atoi(v[10]), bits = atoi(v[11]); bool e = loadEnds(v[12]); unsigned seed = atoi(v[13]); std::ofstream out(v[14]); std::mutex mu;
+    fish::Net *qa = loadNet(v[2]), *qb = strcmp(v[6], v[2]) ? loadNet(v[6]) : qa; long na = atol(v[3]), nb = atol(v[7]); int oa = (int)atoll(v[4]), ob = (int)atoll(v[8]), pairs = atoi(v[10]), bits = atoi(v[11]); bool e = loadEnds(v[12]); unsigned seed = atoi(v[13]); std::ofstream out(v[14]); std::mutex mu;
     auto book = [](const char* f) {std::map<u64, std::vector<FM>> B; if (!strcmp(f, "-")) return B; std::ifstream i(f); for (std::string l; std::getline(i, l);) {auto bar = l.find('|'); std::istringstream is(bar == l.npos ? l : l.substr(bar + 1)); Game G; std::string w;
         while (is >> w && G.end == fish::ON) {int a, b, c = 0; if (sscanf(w.c_str(), "%d-%d-%d", &a, &b, &c) < 2) break; int at = -1; for (int j = 0; j < G.L.n; j++) if (G.L.m[j].from == a && G.L.m[j].to == b && G.L.m[j].promo == c) at = j; if (at < 0) break; FM m = G.L.m[at]; auto& t = B[G.p.key]; bool has = false; for (auto& x : t) if (x.from == m.from && x.to == m.to && x.promo == m.promo) has = true; if (!has) t.push_back(m); G.go(m);}} return B;};
     auto ba = book(v[5]), bb = book(v[9]); std::vector<double> res(pairs * 2); long plies = 0, fa = 0, fb = 0;
-#pragma omp parallel reduction(+ : plies, fa, fb)
+    long nda = 0, ndb = 0, ma = 0, mb = 0;   // the positions each side really used, and over how many moves
+#pragma omp parallel reduction(+ : plies, fa, fb, nda, ndb, ma, mb)
     {Player S(qa, 3000, e, 16), A(qa, na, e, bits), B(qb, nb, e, bits); A.f->opt = oa; B.f->opt = ob;
 #pragma omp for schedule(dynamic, 1)
       for (int i = 0; i < pairs * 2; i++) {int k = i / 2; bool aw = i % 2 == 0; Rng g(k * 7919u + seed * 104729u + 17); Game G; u64 salt = fish::Tables::mix(k + 1 + seed * 1000003ull); A.anew(salt); B.anew(salt + 1); A.n = na * (90 + g() % 21) / 100; B.n = nb * (90 + g() % 21) / 100;
@@ -163,11 +165,11 @@ int main(int n, char** v) {
         for (; ply < 400; ply++) {r = ended(G, e, 0, false); if (r >= 0) {if (G.end == fish::ON) why = "ends"; break;} bool mine = (G.p.turn == 0) == aw; auto& bk = mine ? ba : bb; FM m; int x = 0; unsigned pick = g(); auto it = bk.find(G.p.key);
           if (it != bk.end()) {m = it->second[pick % it->second.size()]; (mine ? ua : ub)++;}
           else if (ply < 4) {std::vector<std::pair<int, FM>> c; int top = -99999; S.f->forget(); S.f->np = 0; for (int j = 0; j < G.L.n; j++) {FB o2; fish::play(G.p, G.L.m[j], o2); FM rr; int y = -S.f->think(o2, 60, 3000, &rr); c.push_back({y, G.L.m[j]}); top = std::max(top, y);} std::vector<FM> near; for (auto& [y, mm] : c) if (y >= top - 25) near.push_back(mm); m = near[pick % near.size()];}
-          else {m = (mine ? A : B).move(G.p, &x); r = ended(G, e, x, true); if (r >= 0) {why = "seen"; break;}}
+          else {m = (mine ? A : B).move(G.p, &x); (mine ? nda : ndb) += (mine ? A : B).f->nodes; (mine ? ma : mb)++; r = ended(G, e, x, true); if (r >= 0) {why = "seen"; break;}}
           o << " " << (int)m.from << "-" << (int)m.to; if (m.promo) o << "-" << (int)m.promo; FB was = G.p; G.go(m); A.stood(was, G.p); B.stood(was, G.p);}
         if (r < 0) r = .5; plies += ply; fa += ua; fb += ub; res[i] = aw ? r : 1 - r; std::lock_guard l(mu); out << "G " << k << " " << (aw ? "white" : "black") << " " << res[i] << " " << ply << " " << why << " " << ua << " " << ub << " |" << o.str() << "\n"; out.flush();}}
     int w = 0, d = 0, l = 0, ww = 0, wb = 0; double s = 0, s2 = 0; for (int k = 0; k < pairs; k++) {double a = res[2 * k], b = res[2 * k + 1]; for (double x : {a, b}) (x == 1 ? w : x == 0 ? l : d)++; ww += a == 1; wb += b == 1; double m = (a + b) / 2; s += m; s2 += m * m;}
     double mean = s / pairs, se = std::sqrt((s2 / pairs - mean * mean) / pairs);
-    printf("A %s %ld@%d book %s vs B %s %ld@%d book %s | %d games | A won %d (%d as white, %d as black) drawn %d lost %d | %.1f%% +-%.1f | drawn %.0f%% | %.0f plies | book moves a game A %.1f B %.1f | %.0f s\n", v[2], na, oa, v[5], v[6], nb, ob, v[9], pairs * 2, w, ww, wb, d, l, 100 * mean, 100 * se, 100. * d / (2 * pairs), (double)plies / (2 * pairs), (double)fa / (2 * pairs), (double)fb / (2 * pairs), nowS());
+    printf("A %s %ld@%d book %s vs B %s %ld@%d book %s | %d games | A won %d (%d as white, %d as black) drawn %d lost %d | %.1f%% +-%.1f | drawn %.0f%% | %.0f plies | book moves a game A %.1f B %.1f | positions a move A %.0f B %.0f | %.0f s\n", v[2], na, oa, v[5], v[6], nb, ob, v[9], pairs * 2, w, ww, wb, d, l, 100 * mean, 100 * se, 100. * d / (2 * pairs), (double)plies / (2 * pairs), (double)fa / (2 * pairs), (double)fb / (2 * pairs), (double)nda / std::max(1l, ma), (double)ndb / std::max(1l, mb), nowS());
   } else puts("lab gen|match|labels|deep|line|tree|mid|duel");
 }
