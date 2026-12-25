@@ -2,7 +2,7 @@
 // the settings ("Settings now are on the page not a card that grows"), the rulebook lying under their title; the mark
 // under the keys slides from one page to the other. The two pawns and the slash are the two-player board, which comes out
 // from behind the footer and goes back behind it (tall.js). A tap on the page you are on goes to its top.
-import {soundOn, setSound, musicOn, setMusic, key as note, fly, fanfare, fanfares} from './sound.js';
+import {soundOn, setSound, musicOn, setMusic, key as note, fly, fanfare, fanfares, songs, listen} from './sound.js';
 import {haptic} from './haptic.js';
 import {LANG, setLang} from './lang.js';
 const $ = id => document.getElementById(id), rs = $('rs'), home = $('home'), page = $('settings'), tabs = $('tabs');
@@ -23,12 +23,11 @@ $('pTilt').addEventListener('click', () => {
   tiltOn = !tiltOn; window.__rqTiltOff = !tiltOn; try {localStorage.setItem(TILT, tiltOn ? 'on' : 'off')} catch {}
   sw($('pTilt'), tiltOn); note(tiltOn ? 'on' : 'off'); haptic(6);
 });
-// eva01's bench: every fanfare by its name, to be listened to (Marcos, 25 Dec: "at least 10 different success fanfares").
-// Lab only
+// eva01's bench: every song by its name, with the ways it is won, to be listened to (Marcos, 25 Dec). Lab only
 if (document.documentElement.hasAttribute('data-lab')) {
-  const of = ['Allegretto', 'Minuet', 'Gavotte', 'Barcarolle', 'Air', 'Lane', 'Hearth'], el = document.createElement('div'); el.className = 'fans';
-  el.innerHTML = '<b>Fanfares</b>' + of.map((n, i) => `<div><small>${n}</small>${fanfares.map((f, k) => f.base === i ? `<button type="button" data-f="${k}">${f.name}</button>` : '').join('')}</div>`).join('');
-  $('pMusic').after(el); el.addEventListener('click', e => {const b = e.target.closest('button'); if (b) {fanfare(+b.dataset.f); haptic(6)}});
+  const el = document.createElement('div'); el.className = 'fans';
+  el.innerHTML = '<b>Songs and fanfares</b>' + songs.map(([id, n]) => `<div><button type="button" data-s="${id}">${n}</button>${fanfares.map((f, k) => f.of === id ? `<button type="button" class="win" data-f="${k}">${f.name}</button>` : '').join('')}</div>`).join('');
+  $('pMusic').after(el); el.addEventListener('click', e => {const b = e.target.closest('button'); if (!b) return; haptic(6); if (b.dataset.s) listen(b.dataset.s); else fanfare(+b.dataset.f)});
 }
 addEventListener('rq-lang', langKey);
 $('pLang').addEventListener('click', () => {setLang(LANG === 'es' ? 'en' : 'es'); note('lang'); haptic(6)});

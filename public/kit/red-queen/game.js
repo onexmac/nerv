@@ -210,6 +210,8 @@ function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){i
 let lz=null;
 const frame=()=>p.frames[lz.k];
 const song=()=>index<L?1000+index:index-L;   // the puzzles keep their tunes
+// the last puzzle of a set has a song of its own (Marcos, 25 Dec: "Only last puzzle of a set gets a more tense high expectation tune")
+const lastOne=()=>index>=L&&puzzles[index+1]?.chapter!==puzzles[index]?.chapter;
 function sayIt(text,no=false){
  const el=$('lesson');
  if(el.textContent===text&&el.classList.contains('no')===no&&!el.classList.contains('swap'))return;
@@ -516,7 +518,7 @@ const moveRow=(()=>{
 function tally(){
  moveRow.paint();
  const done=solved(state,p);
- rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song());
+ rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song(),lastOne());
  if(view==='home'){
   // under the title, the stars won out of all the box has to give, three a puzzle (Marcos, 22 Dec: "The 280/280 let's do
   // it by amount of stars"). The lessons' are left out, as they are when a masters' set asks for every star (shown)
@@ -546,6 +548,8 @@ function way(b){
  const out=[h];for(let q=h-p.n;q>=0;q-=p.n)out.push(q);return out;
 }
 function feel(){
+ // the black pieces are the band's players, and a block that came up its drums (sound.js table)
+ if(view==='play'&&p&&!finale)snd.table(state,(p.rise||[]).some(([sq,at])=>at<=count&&state[sq]==='#'));
  if(view!=='play'||!p||solved(state,p)||lost(state)){snd.mood();return}
  if(state.includes('@')){snd.mood({queen:true});return}
  const path=way(state),seen=new Set();for(const l of attackLines(state,p))for(const q of l.squares)seen.add(q);
@@ -787,7 +791,7 @@ function blackMove(from,to,slid){
  const a=board.children[from],c=board.children[to],dx=c.offsetLeft-a.offsetLeft,dy=c.offsetTop-a.offsetTop,ghost=quiet?null:lift(to);
  h.rep=notate(state,from,to);if(hero)taken=v;else if(!quiet)gave++;
  state=go.b;lastAct=[from,to];busy=hero;render();kick(ghost,dx,dy,.06);snd.down(true);
- if(quiet)showThreat(to);else{snd.kick(.12);if(hero)haptic(25)}
+ if(quiet)showThreat(to);else{snd.kick(.12,v);if(hero)haptic(25)}
  if(hero)eatTimer=setTimeout(()=>{busy=false;tally();deadEnd()},reduce.matches?0:700);else deadEnd();
  return true;
 }
@@ -877,7 +881,7 @@ function attempt(from,to,slid=false){
   if(up.b!==state){busy=true;eatTimer=setTimeout(()=>{raise(up);if(lost(state)){busy=false;tally();deadEnd();return}busy=wait;whenReady(answer);if(!busy){tally();deadEnd()}},reduce.matches?0:crowned?PROMOTE+260:300)}
   else{if(wait)busy=true;whenReady(answer)}
  }
- render();kick(ghost,dx,dy,.06);snd.down();if(isBlack(victim))snd.kick(.12);if(!busy&&!blackTurn)deadEnd();return true;
+ render();kick(ghost,dx,dy,.06);snd.down();if(isBlack(victim))snd.kick(.12,victim);if(!busy&&!blackTurn)deadEnd();return true;
 }
 // black's answer: the sentry slides onto the piece it takes, or, with nothing to take, to where it does the most harm.
 // Whatever is taken, by either side, is knocked off the board the way it was hit, tumbling out past the rail
@@ -889,7 +893,7 @@ function eat(r,then){
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  for(const el of a.querySelectorAll('.figure,.shade')){el.style.setProperty('--mx',dx+'px');el.style.setProperty('--my',dy+'px');el.classList.add('going')}
  if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25);thrownT=performance.now()}
- snd.brush(ms/1000);snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1);
+ snd.brush(ms/1000);snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1,state[r.to]);
  // a quiet move is a threat: once it lands, its line to your piece lights up
  eatTimer=setTimeout(()=>{const h=r.h||history[history.length-1];if(!lz&&h)h.rep=notate(state,r.from,r.to);state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz&&!then)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
 }
@@ -1518,7 +1522,7 @@ function seat(tile){
 }
 let flight=null;
 function fly(toHome,i){
- snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song());
+ snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song(),lastOne());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
  if(reduce.matches||busy&&!toHome){if(toHome){arrive();shelf();show('home');land();if(cover)setTimeout(()=>{coverAt();land()},reduce.matches?0:200)}else{open(i);show('play')}return}
@@ -1862,7 +1866,7 @@ function titleHome(){
 // and after the last of the full board's lessons (tall.js lessonNext), with the box under it, the title page comes up in
 // the board's place
 function titleFromHome(i){
- undock();snd.setScene('play');stage(()=>open(i));snd.setSong(song());rs.classList.add('swap');show('play');
+ undock();snd.setScene('play');stage(()=>open(i));snd.setSong(song(),lastOne());rs.classList.add('swap');show('play');
  setTimeout(()=>{document.querySelector('.top').style.translate='';titleIn();rs.classList.remove('swap')},reduce.matches?0:220);
 }
 $('setTitle').onclick=()=>{if(!titled)return;snd.key('open');begin()};

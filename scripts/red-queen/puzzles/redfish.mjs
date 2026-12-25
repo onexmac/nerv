@@ -4,10 +4,11 @@
 // best means is what the stars count: white's win brings home the least, in points (its own lost, black's left standing),
 // and then takes the most moves; where white can't win any more, it stays that way. Answers that tie on both go to the one
 // that is easiest to go wrong against (the fewest white moves keep the win as good), then the one white's quickest win
-// takes longest against.
+// takes longest against; and where nothing helps any more, the one that guards the red square rather than standing still
+// (Marcos, 25 Dec, on 021: "why Red Fish didn't go for Rb3").
 //   node scripts/red-queen/puzzles/redfish.mjs --part k/N <outDir>   solves the k-th of N shares, a file a puzzle
 import {readFileSync, writeFileSync, existsSync, mkdirSync} from 'node:fs';
-import {apply, solved, rise as riseAt, lost, moves, isSentry} from '../../../public/kit/red-queen/engine.js';
+import {apply, solved, rise as riseAt, lost, moves, isSentry, attacked} from '../../../public/kit/red-queen/engine.js';
 import {think} from '../../../public/kit/red-queen/black.js';
 import {blackAnswers} from '../../../public/kit/red-queen/forced.js';
 
@@ -65,7 +66,8 @@ export function best(S, p, a, c) {
   if (top >= BIG) {   // white can't win: of the answers that keep it so, the one a chess player likes most
     const sc = new Map(think(a, p).scores); return tied.reduce((x, y) => (sc.get(ans[y]) ?? -BIG) > (sc.get(ans[x]) ?? -BIG) ? y : x);
   }
-  const rank = tied.map(i => [S.keeps(js[i]), -S.fast[js[i]], i]).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]); return rank[0][2];
+  const guard = i => !p.king && (attacked(ans[i], p, p.goal) || isSentry(ans[i][p.goal])) ? 0 : 1;
+  const rank = tied.map(i => [S.keeps(js[i]), -S.fast[js[i]], guard(i), i]).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3]); return rank[0][3];
 }
 // every position you can reach with black answering its best, in the order the game walks them (redfish.js), and that answer
 export function book(S, p) {
