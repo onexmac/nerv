@@ -55,6 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.6.3** One melody at a time: a piece's part is short, and the song's own tune rests while it sings. Never lay a second tune over the
+  first.
 - **4.6.0** Songs are written by hand and recorded whole; the game only plays files. Never build a song on the phone from short
   looped notes, and never let a rule pick what a move sings.
 - **4.4.3** The band is recorded from real instruments, never modelled, and has no strings but the rook's cello. The tune a
@@ -162,6 +164,19 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.6.3 · 2026-12-26 00:45
+
+**Claude:** Everyone in the band wanted the solo. There is now a queue, and the rook is surprisingly good about it.
+
+Asked by Marcos, 26 Dec, on 4.6.0: "Piece melodies cannot linger they enter they sing their part and they leave, all instruments within a song have to be able to play together nicely (sometimes it feels like competing songs)" and "Let's do just 8".
+
+- One melody at a time. The song's own tune kept singing over a piece's, and two or three pieces could sing at once, each something else. Every song is now recorded as a band and its singers: when a piece moves, the singers rest, the piece sings over the same band, and at the next bar the song's tune comes back.
+- A piece's part is short: it enters, sings two or three figures and leaves on its last note, three to four and a half seconds in all. It used to go on for up to three bars, and longer when the piece moved again. Another piece moved takes over from it on the beat.
+- Every part was written again over each chord and checked against the band at every place it can come in. None rubs against it, and no piece changes octave when the chord does.
+- Hometown's pieces came in a twentieth of a second ahead of the song. They are together now.
+- Hand drums after a capture last one bar, not two.
+- Eight songs: Hometown, Paper Boats, First Snow, Nap Time, Market Morning, Grandma's Kitchen, The Ferry, and Lights Out for the end of a set.
 
 ## 4.6.0 · 2026-12-25 23:20
 
