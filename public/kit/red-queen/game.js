@@ -67,8 +67,11 @@ if(!saved.kinder){
 // every order after that one is a step of its own (25 Dec: rated again against Red Fish 3.0), and a save walks those it has not
 for(let n=saved.order>=2?saved.order:0;n<2+orders.length;n=saved.order){
  const to=n>=2?orders[n-2]:saved.order?since:moved;let open=saved.open||0;while(saved.best[open])open++;if(open)saved.open=open;   // an eva01 save from 24 Dec has had one order already
- for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)now[/^\d+$/.test(i)?to[i]??i:i]=was[i];saved[k]=now}
- if(typeof saved.at==='number')saved.at=to[saved.at]??saved.at;
+ // -1: that puzzle left, and another has its place (25 Dec, the twins): its stars go, and what they had opened stays open (kept)
+ const next=i=>/^\d+$/.test(i)?to[i]<0?i:to[i]??i:i;
+ {const now={};for(const i in saved.kept)now[next(i)]=saved.kept[i];for(const i in saved.stars3)if(to[i]<0)now[i]=saved.stars3[i];saved.kept=now}
+ for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)if(!(to[i]<0))now[next(i)]=was[i];saved[k]=now}
+ if(typeof saved.at==='number')saved.at=+next(saved.at);
  saved.order=n>=2?n+1:2;
 }
 // the secret chapter (Marcos, 19 Dec: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer
@@ -80,12 +83,12 @@ const secretAt=puzzles.findIndex(q=>chapters?.[q.chapter]?.secret);
 // eva01's bench (Marcos, 21 Dec: "Unlock grandmaster in eva01"): every set up to the one it names (RQ_OPEN, set only by
 // the lab's build) is open and shown, to be played in any order; the app never sets it
 const openTo=(()=>{const c=window.RQ_OPEN&&chapters?.findIndex(c=>c.name===window.RQ_OPEN);return c>=0?puzzles.findLastIndex(q=>q.chapter===c):-1})();
-const locked=i=>i>L&&i>openTo&&i-L>(saved.open||0)&&!saved.best[sk(i-1)]&&!saved.best[sk(i)];   // and one already solved never shuts again
+const locked=i=>i>L&&i>openTo&&i-L>(saved.open||0)&&!saved.best[sk(i-1)]&&!saved.kept?.[sk(i-1)]&&!saved.best[sk(i)];   // and one already solved never shuts again
 const lab=()=>document.documentElement.hasAttribute('data-lab');
 // the masters' sets after it open one after another (Marcos, 20 Dec: "Capablanca, Kasparov, Magnus, Bobby. In this
 // order, Bobby is last"): each secret chapter shows once every puzzle before it has three stars
 const secretStarts=puzzles.map((q,i)=>i).filter(i=>chapters?.[puzzles[i].chapter]?.secret&&puzzles[i-1]?.chapter!==puzzles[i].chapter);
-const shown=()=>{if(secretAt<0||lab())return puzzles.length;for(const s of secretStarts)if(!puzzles.slice(0,s).every((_,i)=>i<L||(saved.stars3[sk(i)]||0)>=3))return s;return puzzles.length};
+const shown=()=>{if(secretAt<0||lab())return puzzles.length;for(const s of secretStarts)if(!puzzles.slice(0,s).every((_,i)=>i<L||Math.max(saved.stars3[sk(i)]||0,saved.kept?.[sk(i)]||0)>=3))return s;return puzzles.length};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
 // a new player starts on the first lesson; a lab's own start (RQ_START) counts puzzles, as it always has
