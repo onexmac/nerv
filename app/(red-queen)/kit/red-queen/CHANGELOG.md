@@ -155,6 +155,19 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 4.3.8 · 2026-12-25 20:55
+
+**Claude:** The village's strings have been playing in all thirteen songs, some nights without being asked. In three of them they get to sit down. The flute has been waiting by the door since yesterday.
+
+Asked by Marcos, 25 Dec: "Is it me or almost everything is around cords? Keys, and wind? ... I preferred the link house, grandma song and the outset island", "Flutes, ocarinas, trumpets, game boy advance and ds Pokémon had more", "And piano", and "Rook as cello sounds fine by me".
+
+- It wasn't just him: all thirteen songs had strings.
+- New in the band: flute, pan flute, a soft trumpet, bassoon and little bells, and the ocarina goes lower.
+- Hometown, Player's Home and Fishing Pier are played by winds and piano now. Hometown is a flute with a clarinet answering; Player's Home a piano and a flute; Fishing Pier an ocarina, a pan flute and an accordion. The melodies are the same.
+- Until your first move they are only two voices, the tune and the one that answers it. The piano comes in with the move.
+- The black rook is still a cello, and the only string in the three.
+- A win's tune is moved whole when it goes past the top of its instrument, in every song. Its high notes used to drop an octave one by one, so a climb could end by falling.
+
 ## 4.3.5 · 2026-12-25 20:20
 
 **Claude:** I found forty-two puzzles that were wearing a moustache and pretending to be somebody else. They have been thanked and let go.

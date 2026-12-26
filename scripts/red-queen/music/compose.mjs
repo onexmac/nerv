@@ -51,6 +51,11 @@ export function compose(S){
  function song(n){let p=0,turns=0,same=0;for(let i=1;i<n.length;i++){const d=n[i].m-n[i-1].m,b=i>1?n[i-1].m-n[i-2].m:0;if(!d)same++;if(d*b<0)turns++;if(Math.abs(b)>=5&&d*b>0&&Math.abs(d)>2)p+=1.2}
   const ms=n.map(x=>x.m),r=Math.max(...ms)-Math.min(...ms);if(n.length>3&&!turns)p+=1.4;p+=same*.8;for(let i=3;i<n.length;i++)if(n[i].m===n[i-2].m&&n[i-1].m===n[i-3].m)p+=1.1;if(new Set(ms0(n)).size<Math.min(4,n.length-1))p+=1.6;if(turns>n.length*.7)p+=1;if(n.length>3&&r<4)p+=1.6;let st=0;for(let i=1;i<n.length;i++){const d=Math.abs(n[i].m-n[i-1].m);if(d===1||d===2)st++}const sh=st/(n.length-1);if(sh<.6)p+=(.6-sh)*8;if(sh===1&&n.length>4)p+=.6;if(r>14)p+=1;return p}
  const parts={tune};
+ // ---- the answer, in a song that has one: written right after the tune, so all the rest makes room for it. It holds while
+ // the tune moves, moves while the tune holds, and breathes with every second bar's end
+ if(S.answer){const es=[];for(let i=0;i<bars.length;i++)for(let s=0;s<BAR;s+=4){const x=i*BAR+s,n=[0,1,2,3].filter(y=>tune.some(t=>t.x===x+y)).length,g=64+Math.sin(x/(BAR*4)*Math.PI*2)*5;
+   if(i%2&&s>=BAR-4||i%4===0&&s===0)continue;if(n===0)es.push({x,l:2,g},{x:x+2,l:2,g:g+2});else if(n===1&&s%8===4)es.push({x,l:4,g});else if(s%8===0)es.push({x,l:s+8<=BAR&&!(i%2&&s+8>BAR-4)&&[4,5,6,7].some(y=>tune.some(t=>t.x===x+y))?8:4,g})}
+  const free=[];let e=0;for(const n of es){if(n.x<e)continue;free.push(n);e=n.x+n.l}parts.a=solve(free,60,76,{pull:.28,leap:1.2}).n;put('a',parts.a,.7)}
  // ---- the hands: a voicing for each bar, the fingers moving as little as they can
  const lo=52,hi=70,voic=[];let was=[55,59,62];
  bars.forEach((b,i)=>{const pcs=CH[b.c],cand=[];for(let m=lo;m<=hi;m++)if(pcs.includes(wrap(m)))cand.push(m);let best=null;for(let a=0;a<cand.length;a++)for(let c=a+1;c<cand.length;c++)for(let d=c+1;d<cand.length;d++){const v=[cand[a],cand[c],cand[d]];if(v[2]-v[0]>13||v[1]-v[0]<3||v[2]-v[1]<3)continue;
@@ -120,7 +125,7 @@ export const pack=ns=>{let x=0,s='';for(const n of [...ns].sort((a,b)=>a.x-b.x||
 if(process.argv[1]?.endsWith('compose.mjs')){
  const only=process.argv[2];fs.mkdirSync(OUT,{recursive:true});
  for(const S of SONGS){if(only&&S.id!==only)continue;const c=compose(S),names=[...new Set(c.bars.map(b=>b.c))];
-  const o={id:S.id,name:S.name,bar:c.BAR,bpm:S.bpm,minor:c.minor,lead:S.lead,hands:S.hands,line:S.line,black:BLACK[S.id],kinds:names.map(n=>CH[n]),chords:c.bars.map(b=>names.indexOf(b.c)),parts:Object.fromEntries(Object.entries(c.parts).map(([k,v])=>[k,pack(v)])),lines:Object.fromEntries(Object.entries(c.lines).map(([k,v])=>[k,v.map(pack).join(' ')]))};
+  const o={id:S.id,name:S.name,bar:c.BAR,bpm:S.bpm,minor:c.minor,lead:S.lead,hands:S.hands,line:S.line,answer:S.answer,low:S.low,reply:S.reply,black:BLACK[S.id],kinds:names.map(n=>CH[n]),chords:c.bars.map(b=>names.indexOf(b.c)),parts:Object.fromEntries(Object.entries(c.parts).map(([k,v])=>[k,pack(v)])),lines:Object.fromEntries(Object.entries(c.lines).map(([k,v])=>[k,v.map(pack).join(' ')]))};
   fs.writeFileSync(OUT+S.id+'.js','// '+S.name+', written by scripts/red-queen/music/compose.mjs\nexport default '+JSON.stringify(o)+';\n')}
  if(!only||only==='index'){const f=FANFARES.map(cheer).map(c=>({...c,tune:pack(c.tune),two:pack(c.two),chord:pack(c.chord)}));
   fs.writeFileSync(OUT+'index.js','// The songs there are and how each is won, written by scripts/red-queen/music/compose.mjs\nexport const SONGS='+JSON.stringify(SONGS.map(s=>[s.id,s.name]))+';\nexport const FANFARES='+JSON.stringify(f)+';\n')}

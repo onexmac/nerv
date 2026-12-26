@@ -71,7 +71,8 @@ document.addEventListener('visibilitychange', () => {if (ctx) document.hidden ? 
 
 // where each player stands, how loud, and the notes it has: a phrase outside them is moved by octaves
 const DESK = {guitar: [-.2, .9, 40, 84], uke: [.2, .8, 55, 90], harp: [.3, .9, 40, 96], pizz: [.35, .9, 46, 88], bass: [0, 1.15, 28, 52], marimba: [.4, .85, 45, 93], kalimba: [-.35, .8, 58, 98], box: [.25, .6, 70, 106], piano: [-.1, 1.05, 33, 90], clarinet: [.2, .6, 50, 84], accordion: [-.3, .5, 50, 84],
-  fiddle: [-.25, .5, 55, 88], cello: [.15, .75, 36, 69], strings: [0, .5, 46, 80], horn: [.3, .7, 46, 74], ocarina: [0, .5, 69, 90]}, SKINS = ['dum', 'tak', 'ka', 'tom', 'far', 'seed', 'seed2', 'jingle'];
+  fiddle: [-.25, .5, 55, 88], cello: [.15, .75, 36, 69], strings: [0, .5, 46, 80], horn: [.3, .7, 46, 74], ocarina: [0, .5, 62, 90], flute: [.1, .7, 58, 93],
+  panpipe: [-.25, .6, 57, 87], trumpet: [.2, .45, 54, 84], bassoon: [.15, .6, 35, 74], bells: [.3, .5, 72, 105]}, SKINS = ['dum', 'tak', 'ka', 'tom', 'far', 'seed', 'seed2', 'jingle'];
 const desks = new Map();
 function desk(ins, bus) {
   const k = ins + (bus === mus ? 0 : bus === fx ? 1 : bus.id), had = desks.get(k); if (had) return had;
@@ -145,12 +146,12 @@ function queue() {
   const all = known ? roster : ORDER.slice(0, 4), r = (song.v + (songId | 0)) % (all.length || 1), on = [...all.slice(r), ...all.slice(0, r)].filter(k => !known || black.has(k));
   return on.length ? ['bass', ...on, 'off'] : ['bass', 'seed', 'off'];
 }
-const VEL = {tune: .52, calm: .2, hands: .2, bass: .34, r: .26, k: .13, b: .24, n: .2, q: .2, off: .13, bells: .16, drum: .34, seed: .1}, WHO = {bass: 'bass', off: 'kalimba', bells: 'box'};
+const VEL = {tune: .52, a: .36, calm: .2, hands: .2, bass: .34, r: .26, k: .13, b: .24, n: .2, q: .2, off: .13, bells: .16, drum: .34, seed: .1}, WHO = {bass: 'bass', off: 'kalimba', bells: 'box'};   // a song may name its own bass (low)
 function lay(k, ins, r, vel, only = 0) {
-  const b = part(song, k)[r.bar], bus = 'rnbqk'.includes(k) ? fader(k) : mus;
+  const b = part(song, k)[r.bar], oct = k === 'bass' && ins !== 'bass' ? 12 : 0, bus = 'rnbqk'.includes(k) ? fader(k) : mus;
   for (const [s, m, l] of b) {if (s < r.s0 || s >= r.s0 + r.n) continue; const t = r.t + (s - r.s0) * r.s16; if (t < only) continue;
     if (k === 'drum' || k === 'seed') note(t, SKINS[m - 36], BAND[SKINS[m - 36]][0][0], 0, vel * (s % 8 ? .72 : 1), mus, band);
-    else note(t, ins, fold(ins, m + song.key), l * r.s16, vel * (s === 0 ? 1.1 : s % 4 ? .86 : 1), bus, band)}
+    else note(t, ins, oct ? m + song.key + oct : fold(ins, m + song.key), l * r.s16, vel * (s === 0 ? 1.1 : s % 4 ? .86 : 1), bus, band)}
 }
 const fold = (ins, m) => {const d = DESK[ins]; while (m > d[3]) m -= 12; while (m < d[2]) m += 12; return m};
 function pump() {
@@ -166,16 +167,19 @@ function chunk() {
   const n = song.bar / 2, bar = bars() % song.chords.length, first = !(half & 1); slow += ((queen ? .88 : 1) - slow) * .34;
   const r = {t: nextT, s0: first ? 0 : n, n, s16: 60 / (song.bpm * slow) / 4, bar, tense}; nextT += n * r.s16; runs.push(r); if (runs.length > 8) runs.shift(); half++;
   if (!musOn) return;
-  const phrase = (half - 1 >> 1) / 4 | 0, idle = (half >> 1) - cameBar, play = scene === 'home' ? 0 : Math.max(0, came - Math.max(0, (idle - 6) >> 1));
-  if (first && came > play) {came = play; cameBar = (half >> 1) - 6}
+  const phrase = (half - 1 >> 1) / 4 | 0, idle = (half >> 1) - cameBar, trial = songId === 'bench', home = scene === 'home' && !trial, play = home ? 0 : trial ? Math.min(6, bars() >> 2) :   // the bench brings them in by itself, one every four bars
+    Math.max(0, came - Math.max(0, (idle - 6) >> 1));
+  if (first && came > play && !trial) {came = play; cameBar = (half >> 1) - 6}
   const quiet = r.tense ? .86 : 1, middle = bar >> 3 === 2, lead = middle !== away ? song.tune2 : song.tune;   // the middle, or play gone elsewhere, is for the second singer
-  lay('tune', lead, r, VEL.tune * quiet * (scene === 'home' ? .85 : 1));
-  const awake = play > 0 && !queen; lay(awake ? 'hands' : 'calm', song.hand, r, VEL.hands);
+  lay('tune', lead, r, VEL.tune * quiet * (home ? .85 : 1));
+  // a song with an answer is only that and the tune until the first move (Marcos, 25 Dec: "almost everything is around cords")
+  const awake = play > 0 && !queen; if (awake || queen || !song.answer) lay(awake ? 'hands' : 'calm', song.hand, r, VEL.hands);
+  if (song.answer) lay('a', song.answer, r, VEL.a * quiet * (queen ? .7 : 1));
   if (queen) lay('bells', 'box', r, VEL.bells);
-  if (scene === 'home') {if (phrase % 4 === 2) lay('off', 'kalimba', r, VEL.off); if (phrase % 4 >= 2) lay('bass', 'bass', r, VEL.bass * .7); return}
+  if (home) {if (phrase % 4 === 2) lay('off', 'kalimba', r, VEL.off); if (phrase % 4 >= 2) lay('bass', song.low ?? 'bass', r, VEL.bass * .7); return}
   queue().slice(0, play).forEach((k, j) => {
     if (j && (phrase + j * 2) % 4 === 3) return;   // its phrase to rest
-    if (k === 'seed') lay('seed', '', r, VEL.seed); else if (!gone.has(k)) lay(k, WHO[k] ?? song.black[k], r, VEL[k] * (queen ? .75 : 1));
+    if (k === 'seed') lay('seed', '', r, VEL.seed); else if (!gone.has(k)) lay(k, k === 'bass' && song.low || (WHO[k] ?? song.black[k]), r, VEL[k] * (queen ? .75 : 1));
   });
   if (drums) {lay('drum', '', r, VEL.drum * (queen ? .55 : 1)); if (play > 2) lay('seed', '', r, VEL.seed)}
 }
@@ -229,14 +233,14 @@ export function back() {if (go()) tap(now(), .12, 62)}
 // set down: wood on felt as it lands, and on the next beat its side's phrase. White's brings the next player in
 export function down(dark = false, delay = 0) {
   if (!go()) return; const at = now() + delay; tap(at, .3, dark ? 57 : 64); over(at); const b = beat(at + .01);
-  if (dark) say('b', ['b0', 'b1'], song.id === 'gate' ? 'horn' : ['clarinet', 'cello', 'piano'][song.v % 3], .4, b);
+  if (dark) say('b', ['b0', 'b1'], song.reply ?? (song.id === 'gate' ? 'horn' : ['clarinet', 'cello', 'piano'][song.v % 3]), .4, b);
   else {join(); say('w', ['w0', 'w1', 'w2'], song.line[(came >> 1) % song.line.length], .56, b, {bells: .3})}
 }
 // a piece taken: wood on wood as it is struck, and the player it was says goodbye, then leaves the band. One of yours
 // taken: a low string says so
 export function kick(delay = 0, piece = '') {
   if (!go()) return; const t = now() + delay, b = beat(t + .01); tap(t, .75, 79); breath(t + .08, 82, .22); breath(t + .26, 77, .14);
-  const mine = /[RNBQ*@]/.test(piece), k = piece && !mine ? piece : ''; if (mine) {say('b', ['l'], 'cello', .5, b); return}
+  const mine = /[RNBQ*@]/.test(piece), k = piece && !mine ? piece : ''; if (mine) {say('b', ['l'], song.reply ?? 'cello', .5, b); return}
   const who = song.black[k || ORDER[(came + songId | 0) % 4]] ?? 'marimba'; say('w', ['t0', 't1'], who === 'bass' ? 'cello' : who, .55, b);
 }
 // a block bursting up: the ground shakes at once; on the beat the drums are in, and a climb with them
@@ -244,25 +248,28 @@ export function rise() {if (!go()) return; note(now(), 'far', BAND.far[0][0], 0,
 // the pawn spinning into the red queen: a run up the chord from the beat, and the band under the note it lands on
 export function promote() {
   if (!go()) return; over(now()); const b = beat(now() + .02), ns = unpack(phrases(song, 'c')[b.k] ?? ''); cut(line.w, b.t); cut(line.b, b.t);
-  for (const [s, m, l] of ns) {const t = b.t + s * b.s16, p = m + song.key; if (s < 4) note(t, 'harp', p, 0, .3 + s * .06, fx, line.w); else {note(t, m > 82 ? 'box' : 'piano', fold(m > 82 ? 'box' : 'piano', p), 0, m > 82 ? .7 : .4, fx, line.w); note(t, 'strings', fold('strings', p), l * b.s16, .22, fx, line.w)}}
+  for (const [s, m, l] of ns) {const t = b.t + s * b.s16, p = m + song.key; if (s < 4) note(t, song.answer ? 'piano' : 'harp', p, 0, .3 + s * .06, fx, line.w); else {note(t, m > 82 ? 'box' : 'piano', fold(m > 82 ? 'box' : 'piano', p), 0, m > 82 ? .7 : .4, fx, line.w); note(t, song.answer ? 'horn' : 'strings', fold(song.answer ? 'horn' : 'strings', p), l * b.s16, .22, fx, line.w)}}
   note(b.t + 4 * b.s16, 'dum', BAND.dum[0][0], 0, .6, fx); came = Math.max(came, 4); cameBar = half >> 1;
 }
 // The show: what the band stops for, on the beat; when it is over the song starts again from its first bar
 function stage(len, free, from = now() + .05) {
   const b = beat(from); cut(band, b.t); cut(line.w, b.t); cut(line.b, b.t); mus.gain.cancelScheduledValues(now()); runs = runs.filter(r => r.t < b.t); show = {t: b.t, list: [], free: b.t + free * b.s16, end: b.t + len * b.s16}; nextT = show.end; half = 0; came = 0; level(); return b;
 }
-const CAST = {hometown: ['guitar', 'fiddle'], home: ['box', 'piano'], market: ['accordion', 'marimba'], windmill: ['clarinet', 'accordion'], pier: ['guitar', 'accordion'], bakery: ['clarinet', 'marimba'], lantern: ['fiddle', 'kalimba'], well: ['harp', 'fiddle'], air: ['fiddle', 'harp'], lane: ['fiddle', 'accordion'], hearth: ['guitar', 'fiddle'], gate: ['fiddle', 'horn'], box: ['guitar', 'box']};
+const CAST = {hometown: ['trumpet', 'flute'], home: ['flute', 'piano'], market: ['accordion', 'marimba'], windmill: ['clarinet', 'accordion'], pier: ['ocarina', 'accordion'], bakery: ['clarinet', 'marimba'], lantern: ['fiddle', 'kalimba'], well: ['harp', 'fiddle'], air: ['fiddle', 'harp'], lane: ['fiddle', 'accordion'], hearth: ['guitar', 'fiddle'], gate: ['fiddle', 'horn'], box: ['guitar', 'box']};
 let turn = 0;
 export const fanfares = FANFARES.map(f => ({name: f.name, of: f.of}));
 const mine = which => {const own = FANFARES.filter(f => f.of === song.id); return FANFARES[which] ?? own[turn % own.length] ?? FANFARES[0]};
 // a fanfare from its first beat, whole or only as far as a moment in it
 function win(F, b, till = 1e9) {
   const [a, c] = CAST[F.of], L = show.list, k = song.key, at = x => b.t + x * b.s16, sec = l => l * b.s16, up2 = s => unpack(s).filter(n => n[0] < till);
-  for (const [x, m, l] of up2(F.tune)) {note(at(x), a, fold(a, m + k), sec(l), .72, fx, L); if (a !== 'box') note(at(x), 'kalimba', fold('kalimba', m + k), 0, .2, fx, L)}
-  for (const [x, m, l] of up2(F.two)) note(at(x), c, fold(c, m + k), sec(l), .36, fx, L);
-  for (const [x, m, l] of up2(F.chord)) note(at(x), m < 50 ? 'bass' : 'harp', fold(m < 50 ? 'bass' : 'harp', m + k), m < 50 ? sec(l) : 0, m < 50 ? .5 : .3, fx, L);
+  // each voice moved whole, never note by note, so a climb still climbs on a player whose top it goes past
+  const fit = (ins, s) => {const ms = unpack(s).map(n => n[1] + k), hi = Math.max(...ms), lo = Math.min(...ms), [, , a, z] = DESK[ins]; let o = 0; while (hi + o > z) o -= 12; while (lo + o < a && hi + o + 12 <= z) o += 12; return o}, oa = fit(a, F.tune), oc = fit(c, F.two);
+  for (const [x, m, l] of up2(F.tune)) {note(at(x), a, fold(a, m + k + oa), sec(l), .72, fx, L); if (a !== 'box') note(at(x), 'kalimba', fold('kalimba', m + k), 0, .2, fx, L)}
+  for (const [x, m, l] of up2(F.two)) note(at(x), c, fold(c, m + k + oc), sec(l), .36, fx, L);
+  const low = song.low ?? 'bass', up = song.answer ? 'piano' : 'harp';
+  for (const [x, m, l] of up2(F.chord)) note(at(x), m < 50 ? low : up, fold(m < 50 ? low : up, m + k), m < 50 ? sec(l) : 0, m < 50 ? .5 : .3, fx, L);
   F.ch.forEach(([x]) => {if (x >= till) return; note(at(x), 'dum', BAND.dum[0][0], 0, x === F.home ? .7 : .4, fx, L); if (x < F.home) note(at(x + 2), 'tak', BAND.tak[0][0], 0, .25, fx, L); else note(at(x), 'jingle', BAND.jingle[0][0], 0, .3, fx, L)});
-  if (till < F.home) return; const top = F.ch.at(-1)[1].map(p => p + k), up = []; for (let m = 79; m < 104 && up.length < 6; m++) if (top.some(p => ((m - p) % 12 + 12) % 12 === 0)) up.push(m); up.forEach((m, i) => note(at(F.home + 2 + i), 'box', fold('box', m), 0, .34 - i * .03, fx, L));
+  if (till < F.home) return; const top = F.ch.at(-1)[1].map(p => p + k), glint = []; for (let m = 79; m < 104 && glint.length < 6; m++) if (top.some(p => ((m - p) % 12 + 12) % 12 === 0)) glint.push(m); glint.forEach((m, i) => note(at(F.home + 2 + i), 'box', fold('box', m), 0, .34 - i * .03, fx, L));
 }
 export function fanfare(which) {if (!go()) return; const F = mine(which); turn++; win(F, stage(F.len + 4, F.home + 4))}
 // She stands on a guarded red square (Marcos, 25 Dec: "start sort of hint of win fanfare and then black takes and
@@ -287,13 +294,13 @@ function plunger(t, m, dur, long, list) {
 // no way on: a sigh on the beat, in the song's own voice over its minor chord, and the band goes quiet with it
 const FALL = [[74, 72, 70, 67], [75, 74, 70, 67], [79, 75, 74, 67]], GAIT = {12: [4, 4, 4, 8], 16: [4, 2, 2, 8]};
 export function resign() {
-  if (!go()) return; const g = GAIT[song.bar], b = stage(24, 12), k = song.key, L = show.list, f = FALL[(songId | 0) % 3], who = song.tune === 'box' || song.tune === 'marimba' ? 'cello' : song.tune; let x = 0;
+  if (!go()) return; const g = GAIT[song.bar], b = stage(24, 12), k = song.key, L = show.list, f = FALL[(songId | 0) % 3], who = song.tune === 'box' || song.tune === 'marimba' ? song.reply ?? 'cello' : song.tune; let x = 0;
   g.forEach((n, i) => {const last = i === 3; note(b.t + x * b.s16, who, fold(who, f[i] + k), n * b.s16 * (last ? 1.4 : 1), .42, fx, L); if (last) for (const m of [43, 50, 58]) note(b.t + x * b.s16, 'piano', m + k, 0, .24, fx, L); x += n});
   note(b.t, 'far', BAND.far[0][0], 0, .3, fx, L);
 }
 // a run of plucks up the chord from the beat
 function run(ins, from, n, vel) {const b = beat(now() + .02), c = chord(b.t + .05); let m = near(c, from), i = 0; for (let y = m; i < n && y < 104; y++) if (c.some(p => ((y - p) % 12 + 12) % 12 === 0)) {note(b.t + i * b.s16 / 2, ins, fold(ins, y), 0, vel * (1 - i * .04), fx, line.w); i++}}
-export function gather() {if (!go()) return; over(now()); sung.w = 74; sung.b = 58; run('harp', 55, 8, .34)}
+export function gather() {if (!go()) return; over(now()); sung.w = 74; sung.b = 58; run(song.answer ? 'bells' : 'harp', song.answer ? 74 : 55, 8, .34)}
 export function undo() {if (!go()) return; over(now()); tap(now(), .2, 62); cut(line.b, now()); say('w', ['u'], song.line[0], .42, beat(now() + .02))}
 export function eva() {if (go()) run('kalimba', 72, 6, .3)}
 export function fly() {if (!go()) return; const c = chord(now()); [72, 77, 84].forEach((m, i) => breath(now() + i * .08, near(c, m), .24 - i * .03))}

@@ -37,6 +37,16 @@ function accordion(m){return held(m,({f,L,n})=>{const P=Array.from({length:22},(
 function bow(m,{lp,body,vd=.55,players=1,at=.09}){return held(m,({f,L,n,cyc})=>{const y=new Float64Array(n);for(let p=0;p<players;p++){const ph=rnd()*6,d=players>1?p-(players-1)/2:0,P=Array.from({length:26},(_,k)=>1/(k+1)*(1-.25*Math.sin(k*1.7+p))),z=add(n,f+Math.round(d)/L,P,t=>vd*Math.min(3,f/330)*ease(Math.max(0,t-.14),.3)*Math.sin(TAU*(cyc+(p%2))/L*t+ph),t=>ease(t,at+.03*p)*(1+.06*Math.sin(TAU*2/L*t+ph)));for(let i=0;i<n;i++)y[i]+=z[i]/players}for(const b of body)biquad(y,'pk',...b);biquad(y,'lp',lp,.6);return y},{att:.44,wet:.26})}
 function horn(m){return held(m,({f,L,n,cyc})=>{const P=Array.from({length:12},(_,k)=>[1,.8,.55,.32,.18,.1,.06,.035,.02,.012,.008,.005][k]),y=add(n,f,P,t=>.12*Math.sin(TAU*cyc/L*t)*ease(t,.4),t=>ease(t,.09));biquad(y,'lp',f*4.5,.6);return y},{att:.42,wet:.32})}
 function ocarina(m){return held(m,({f,L,n,cyc})=>add(n,f,[1,.05,.09,.015],t=>.5*f/700*ease(Math.max(0,t-.2),.25)*Math.sin(TAU*cyc/L*t),t=>ease(t,.045)*(1+.07*Math.sin(TAU*cyc/L*t)*ease(t,.4))),{wet:.26})}
+// the village's winds (Marcos, 25 Dec: "Flutes, ocarinas, trumpets, game boy advance and ds Pokémon had more")
+// breath: noise that comes round exactly with the loop, so it can be held as long as the note
+const air=(n,L,f,q)=>{const N=Math.round(L*HR),r=Float64Array.from({length:N},nz),y=new Float64Array(n);for(let i=0;i<n;i++)y[i]=r[i%N];return biquad(biquad(y,'bp',f,q),'bp',f*1.02,q)};
+const blown=(m,parts,{vib=.35,trem=.07,at=.05,wind=.2,wq=5,chiff=.5,scoop=0,lp=5200,wet=.24,wf=1}={})=>held(m,({f,L,n,cyc})=>{const v=t=>vib*f/700*ease(Math.max(0,t-.2),.28)*Math.sin(TAU*cyc/L*t)-(scoop?TAU*f*scoop*.03*Math.exp(-t/.03):0),env=t=>ease(t,at)*(1+trem*Math.sin(TAU*cyc/L*t)*ease(t,.4)),y=add(n,f,parts,v,env),w=air(n,L,f*wf,wq);
+ for(let i=0;i<n;i++){const t=i/HR;y[i]+=w[i]*(wind*env(t)+chiff*(t<.012?t/.012:Math.exp(-(t-.012)/.035)))}return biquad(y,'lp',lp,.6)},{att:.4,wet});
+const flute=m=>{const h=Math.min(1,Math.max(0,(m-60)/30));return blown(m,[1,.42-.24*h,.2-.13*h,.07-.04*h,.03,.012],{vib:.42,trem:.1,wind:.22,wq:4,chiff:.35})};
+const panpipe=m=>blown(m,[1,.04,.17,.02,.045,.008],{vib:.2,trem:.05,at:.035,wind:.5,wq:3,chiff:1.1,scoop:.02,lp:4200,wet:.3});
+// a soft trumpet, more hall than fanfare: it opens as it is blown, each partial a little after the one below
+function trumpet(m){return held(m,({f,L,n,cyc})=>{const y=new Float64Array(n);for(let k=1;k<=16&&f*k<9000;k++){const fk=f*k,a=(fk<1100?.55+.45*fk/1100:Math.exp(-(fk-1100)/1050))/k**.25,at=.035+.008*k;for(let i=0;i<n;i++){const t=i/HR;y[i]+=a*ease(t,at)*(1+.05*Math.sin(TAU*cyc/L*t)*ease(t,.45))*Math.sin(k*(TAU*f*t+.3*f/440*ease(Math.max(0,t-.25),.3)*Math.sin(TAU*cyc/L*t)))}}biquad(y,'lp',3000,.6);return y},{att:.42,wet:.3})}
+function bassoon(m){return held(m,({f,L,n,cyc})=>{const P=Array.from({length:22},(_,k)=>{const q=f*(k+1);return(.32+1.5*Math.exp(-(((q-460)/190)**2))+.45*Math.exp(-(((q-1150)/260)**2)))*Math.exp(-q/1500)}),y=add(n,f,P,t=>.1*Math.sin(TAU*cyc/L*t)*ease(t,.4),t=>ease(t,.045)*(1+.04*Math.sin(TAU*cyc/L*t)*ease(t,.4)));return biquad(y,'lp',2300,.6)},{att:.4,wet:.2})}
 // ---- skins, seeds and wood
 const skin=(f,sec,o)=>modes(69+12*Math.log2(f/440),sec,[[1,1,.5],[1.59,.5,.28],[2.14,.35,.2],[2.3,.25,.18],[2.65,.2,.14],[2.92,.15,.1]],o);
 const burst=(sec,a,d,type,f,q)=>{const n=sec*HR|0,y=new Float64Array(n);for(let i=0;i<n;i++){const t=i/HR;y[i]=nz()*(t<a?t/a:Math.exp(-(t-a)/d))}biquad(y,type,f,q);biquad(y,type,f,q);return half(y)};
@@ -61,6 +71,15 @@ const BAND={
  strings:range(48,78,6).map(m=>[m,()=>bow(m,{lp:2000,body:[[400,1,3]],players:4,at:.26,vd:.5})]),
  horn:range(48,72,6).map(m=>[m,()=>horn(m)]),
  ocarina:range(72,88,8).map(m=>[m,()=>ocarina(m)]),
+};
+// kept after the drums, so the recordings that were there already stay as they were
+const WINDS={
+ flute:range(60,90,6).map(m=>[m,()=>flute(m)]),
+ panpipe:range(60,84,6).map(m=>[m,()=>panpipe(m)]),
+ trumpet:range(57,81,6).map(m=>[m,()=>trumpet(m)]),
+ bassoon:range(38,68,6).map(m=>[m,()=>bassoon(m)]),
+ bells:range(74,102,7).map(m=>[m,()=>room(modes(m,1.3,[[1,1,1.5],[2.76,.22,.35],[5.4,.09,.12],[1,.2,1.1,.9]],{knock:.18,kf:4200,kd:.004}),.3)]),
+ ocarina:[[64,()=>ocarina(64)]],
 };
 const DRUMS={
  dum:()=>room(mix(skin(82,.75,{knock:.25,kf:300,kd:.02}),scale(modes(33,.5,[[1.55,1,.12]],{}),.5)),.2),            // the frame drum's middle
@@ -89,6 +108,7 @@ const off=(o,m,loop)=>{const f=hz(m),a=Math.round((loop?loop[0]*.9:.06)*SR),W=Ma
 const only=process.argv[2];
 for(const [n,l] of Object.entries(BAND))for(const [m,f] of l){const r=f();r.y?lay(n,m,r.y,[r.ls,r.le]):lay(n,m,r)}
 for(const [n,f] of Object.entries(DRUMS))lay(n,DR[n],f());
+for(const [n,l] of Object.entries(WINDS))for(const [m,f] of l){const r=f();r.y?lay(n,m,r.y,[r.ls,r.le]):lay(n,m,r)}
 const all=new Float32Array(at+SR*.1|0);all[Math.round(.1*SR)]=.95;all[Math.round(.1*SR)+1]=-.95;for(const [o,x] of tape)all.set(x,o);
 const wav=path.join(os.tmpdir(),'rq-band.f32');fs.writeFileSync(wav,Buffer.from(all.buffer));fs.mkdirSync(OUT,{recursive:true});
 execFileSync('ffmpeg',['-v','error','-y','-f','f32le','-ar',SR,'-ac','1','-i',wav,'-codec:a','libmp3lame','-b:a','72k',OUT+'band.mp3']);

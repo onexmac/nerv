@@ -12,12 +12,17 @@
 // "-" is a rest. Three beats a bar are 12, four are 16.
 // lead: who may carry the tune, a puzzle taking one of them; hands: who plays the chords; gait: how; line: who plays what a
 // move brings. black: the player each black piece is (r rook, n knight, b bishop, q queen, k king).
+// Marcos, 25 Dec: "is it me or almost everything is around cords? Keys, and wind? ... I preferred the link house, grandma
+// song and the outset island", "Pokémon had almost none. Rpg home village", "Flutes, ocarinas, trumpets ... And piano". So a
+// song with an answer is two winds or keys talking, nobody strumming: until the first move there are no chords at all, then a
+// piano. answer: who sings back in the tune's rests; low: who has the bass; reply: who speaks for black. Its strings are the
+// black rook's cello and no other ("Rook as cello sounds fine by me"). The rest are to follow once he has heard these three.
 export const SONGS=[
- {id:'hometown',name:'Hometown',beats:4,bpm:78,gait:'pick',lead:['guitar','clarinet','piano'],hands:['guitar','piano'],line:['kalimba','guitar'],
+ {id:'hometown',name:'Hometown',beats:4,bpm:78,gait:'pick',lead:['flute','piano','trumpet','ocarina'],hands:['piano'],line:['kalimba','bells'],answer:'clarinet',low:'bassoon',reply:'clarinet',
   a:`G: b4 2 d5 2 g5 4 d5 4 b4 4 | C: c5 2 e5 2 g5 4 e5 8 | G: b4 2 d5 2 g5 4 a5 4 b5 4 | D: a5 4 f#5 4 d5 8 | G: b4 2 d5 2 g5 4 d5 4 b4 4 | C: c5 2 e5 2 a5 4 g5 8 | Am: c5 2 e5 2 a5 4 g5 4 e5 4 | D: d5 12 - 4`,
   z:`D7: c5 2 d5 2 f#5 4 a5 4 f#5 4 | G: g5 4 d5 4 g4 8`,
   b:`C: e5 6 g5 2 c6 8 | G: b5 6 g5 2 d5 8 | C: e5 6 g5 2 a5 4 g5 4 | G: d5 12 - 4 | C: e5 6 g5 2 c6 8 | G: b5 6 a5 2 g5 8 | Am: a5 4 g5 4 e5 4 c5 4 | D7: d5 8 f#5 8`},
- {id:'home',name:"Player's Home",beats:3,bpm:86,gait:'waltz',lead:['box','piano','guitar'],hands:['piano','guitar'],line:['kalimba','piano'],
+ {id:'home',name:"Player's Home",beats:3,bpm:86,gait:'waltz',lead:['piano','flute','box'],hands:['piano'],line:['bells','kalimba'],answer:'clarinet',low:'marimba',reply:'bassoon',
   a:`G: g5 4 d5 4 b4 4 | D: a5 8 f#5 4 | C: g5 4 e5 4 c5 4 | G: d5 12 | G: g5 4 d5 4 b4 4 | D: a5 4 f#5 4 d5 4 | C: e5 4 g5 4 e5 4 | D: d5 12`,
   z:`D7: a4 4 d5 4 f#5 4 | G: g5 12`,
   b:`C: e5 4 g5 4 c6 4 | G: b5 8 g5 4 | C: e5 4 g5 4 a5 4 | G: d5 12 | C: e5 4 g5 4 c6 4 | G: b5 4 a5 4 g5 4 | Am: a5 4 g5 4 e5 4 | D7: f#5 8 d5 4`},
@@ -29,7 +34,7 @@ export const SONGS=[
   a:`G: d5 6 e5 2 d5 4 | C: g5 8 e5 4 | D: f#5 6 g5 2 a5 4 | G: b5 12 | G: d5 6 e5 2 d5 4 | C: g5 8 e5 4 | A7: c#5 6 e5 2 a5 4 | D: f#5 12`,
   z:`D7: a5 6 f#5 2 d5 4 | G: g5 12`,
   b:`C: c6 6 a5 2 g5 4 | G: b5 8 g5 4 | C: a5 6 g5 2 e5 4 | G: d5 12 | C: c6 6 a5 2 g5 4 | G: b5 8 d5 4 | Am: e5 6 g5 2 a5 4 | D7: f#5 8 a5 4`},
- {id:'pier',name:'Fishing Pier',beats:4,bpm:72,gait:'pick',lead:['guitar','accordion','kalimba'],hands:['uke','guitar'],line:['kalimba','guitar'],
+ {id:'pier',name:'Fishing Pier',beats:4,bpm:72,gait:'pick',lead:['ocarina','accordion','flute'],hands:['marimba','piano'],line:['bells','marimba'],answer:'panpipe',low:'bassoon',reply:'clarinet',
   a:`C: e5 6 g5 2 e5 8 | G: d5 6 b4 2 d5 8 | C: e5 6 g5 2 a5 8 | G: b5 6 a5 2 g5 8 | C: e5 6 g5 2 e5 8 | G: d5 6 b4 2 g5 8 | Am: a5 6 g5 2 e5 4 c5 4 | D: d5 12 - 4`,
   z:`D7: f#5 6 a5 2 f#5 4 d5 4 | G: g5 16`,
   b:`G: b5 8 d5 8 | C: c6 8 g5 8 | G: b5 6 a5 2 g5 4 d5 4 | D: a5 12 - 4 | G: b5 8 d5 8 | C: c6 8 g5 8 | Am: a5 6 g5 2 e5 4 c5 4 | D7: f#5 8 a5 8`},
@@ -72,8 +77,8 @@ export const SONGS=[
 // who each black piece is in the band, song by song: a rook the low string, a knight the hopping one, a bishop the one
 // that sings back, a queen the second voice, a king what holds it all together
 export const BLACK={
- hometown:{r:'cello',n:'marimba',b:'clarinet',q:'fiddle',k:'strings'},home:{r:'cello',n:'pizz',b:'clarinet',q:'fiddle',k:'strings'},market:{r:'bass',n:'marimba',b:'clarinet',q:'fiddle',k:'horn'},
- windmill:{r:'cello',n:'pizz',b:'accordion',q:'fiddle',k:'strings'},pier:{r:'cello',n:'marimba',b:'accordion',q:'clarinet',k:'strings'},bakery:{r:'cello',n:'marimba',b:'clarinet',q:'accordion',k:'horn'},
+ hometown:{r:'cello',n:'marimba',b:'panpipe',q:'accordion',k:'horn'},home:{r:'cello',n:'kalimba',b:'panpipe',q:'accordion',k:'horn'},market:{r:'bass',n:'marimba',b:'clarinet',q:'fiddle',k:'horn'},
+ windmill:{r:'cello',n:'pizz',b:'accordion',q:'fiddle',k:'strings'},pier:{r:'cello',n:'kalimba',b:'clarinet',q:'trumpet',k:'horn'},bakery:{r:'cello',n:'marimba',b:'clarinet',q:'accordion',k:'horn'},
  lantern:{r:'cello',n:'marimba',b:'clarinet',q:'fiddle',k:'strings'},well:{r:'cello',n:'kalimba',b:'fiddle',q:'clarinet',k:'horn'},air:{r:'cello',n:'pizz',b:'clarinet',q:'fiddle',k:'horn'},
  lane:{r:'cello',n:'marimba',b:'clarinet',q:'accordion',k:'horn'},hearth:{r:'cello',n:'kalimba',b:'clarinet',q:'fiddle',k:'strings'},gate:{r:'cello',n:'pizz',b:'clarinet',q:'fiddle',k:'horn'},box:{r:'cello',n:'marimba',b:'clarinet',q:'fiddle',k:'strings'},
 };
