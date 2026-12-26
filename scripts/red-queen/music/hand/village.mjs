@@ -35,3 +35,27 @@ export const VILLAGE={id:'village',name:'Hometown',bpm:104,beats:4,
  {name:'they say goodnight, one at a time',bars:'Bb C|Am Dm|Gm C|F',soft:2,left:[0,2],keys:[1,3],clarinet:'f4*.5 g4*.5 a#4 c5*2|r*4|r*4|r*4',knight:'r*4|a4*.75 a4*.25 e5 r*2|r*4|r*4',
   flute:'r*4|r*4|r*2 g5*.5 a5*.5 g5*.5 e5*.5|f5*4',rook:'r*4|r*2 a3*2|a#3*2 c4*2|a3*4',pawn:'r*4|r*4|r*4|r*.5 a5*.5 c6*.5 d6*.5 f6*2'},
  ]};
+
+// ---- the same song for playing (Marcos, 25 Dec: "the same song but have the melody tunes that come and go only happen when I press a
+// button, one for each, pawn button, rook, horse, bishop"). BASE is the song without those four: the flute, the queen, the king,
+// the bells and the band; the piano's right hand sings where they used to talk alone.
+const RIGHT={0:'a5*2 c6*2|d6*2 a#5*2|a5*2 f5*2|g5*2 e5*2',4:'f5*1.5 d5*.5 f5*2|a5*1.5 f5*.5 c5*2|a#5*1.5 a5*.5 g5*2|g5*1.5 f5*.5 e5*2|f5*1.5 d5*.5 f5 a#5|a5 f5 d5*2|g5 a5*.5 a#5*.5 d5*2|c5*3 r',9:'f5*2 g5*2|a5*2 f5*2|r*4|r*4'};
+export const BASE={...VILLAGE,id:'village-base',band:{flute:VILLAGE.band.flute,queen:VILLAGE.band.queen,king:VILLAGE.band.king,bells:VILLAGE.band.bells,right:[0,74,.05],keys:VILLAGE.band.keys,bass:VILLAGE.band.bass},
+ parts:VILLAGE.parts.map((p,i)=>({...p,...(RIGHT[i]?{right:RIGHT[i]}:{})}))};
+// Each piece's own tune, written under the whole song from first bar to last, a phrase every two bars, something starting on every
+// half bar. A tap opens it at the next half bar and it goes on to the end of its phrase.
+// v: the verse, 8 bars · h: the verse's last bar when it comes home · m: the middle · f: where only a few play · z: the last bar
+const T={
+ pawn:{v:'a5*.5 c6*.5 d6 c6*.5 d6*.5 f6|d6*.5 f6*.5 g6 f6*2|c6*.5 d6*.5 f6 d6*.5 f6*.5 a6|g6*.5 f6*.5 d6 e6*2|a5*.5 c6*.5 d6 c6*.5 d6*.5 f6|d6*.5 f6*.5 g6 e6*2|c6*.5 d6*.5 e6 d6*.5 e6*.5 f6|d6*.5 f6*.5 g6 e6*2',h:'c6*.5 d6*.5 e6 f6*2',
+  m:'d6*.5 f6*.5 g6 f6*2|c6*.5 d6*.5 e6 e6*2|d6*.5 f6*.5 g6 e6*.5 f6*.5 g6|c6*.5 d6*.5 f6 a6*2|d6*.5 f6*.5 g6 f6*2|c6*.5 d6*.5 e6 f6*2|d6*.5 f6*.5 g6 d6*.5 f6*.5 g6|c6*.5 d6*.5 e6 g6*2',
+  f:'d6*.5 f6*.5 g6 f6*2|a5*.5 c6*.5 d6 c6*2|d6*.5 f6*.5 g6 d6*2|c6*.5 d6*.5 e6 g6*2|d6*.5 f6*.5 g6 f6*2|c6*.5 d6*.5 f6 d6*2|a#5*.5 c6*.5 d6 g6*2|e6*.5 d6*.5 c6 c6*2',z:'a5*.5 c6*.5 d6 f6*2'},
+ knight:{v:'f4*.75 f4*.25 c5 c5*.75 c5*.25 f5|a#4*.75 a#4*.25 f5 d5*2|f4*.75 f4*.25 c5 a4*.75 a4*.25 d5|d5*.75 d5*.25 g5 c5*2|f4*.75 f4*.25 c5 c5*.75 c5*.25 f5|a#4*.75 a#4*.25 f5 e5*2|a4*.75 a4*.25 e5 d5*.75 d5*.25 a5|a#4*.75 a#4*.25 g5 e5*2',h:'g4*.75 g4*.25 e5 f5*2',
+  m:'a#4*.75 a#4*.25 f5 d5*.75 d5*.25 f5|a4*.75 a4*.25 e5 c5*2|a#4*.75 a#4*.25 g5 g4*.75 g4*.25 e5|a4*.75 a4*.25 c5 f5*2|a#4*.75 a#4*.25 f5 d5*.75 d5*.25 f5|a4*.75 a4*.25 e5 f5*2|d5*.75 d5*.25 g5 a#4*.75 a#4*.25 d5|g4*.75 g4*.25 c5 e5*2',
+  f:'d5*.75 d5*.25 f5 d5*.75 d5*.25 a#5|c5*.75 c5*.25 f5 a5*2|d5*.75 d5*.25 g5 d5*.75 d5*.25 a#5|c5*.75 c5*.25 e5 g5*2|d5*.75 d5*.25 f5 d5*.75 d5*.25 a#5|c5*.75 c5*.25 f5 d5*2|a#4*.75 a#4*.25 d5 g5*2|g4*.75 g4*.25 c5 e5*2',z:'f4*.75 f4*.25 c5 f5*2'},
+ bishop:{v:'f4*.5 g4*.5 a4*.5 a#4*.5 c5*2|d5*.5 c5*.5 a#4*.5 a4*.5 a#4*2|c5*.5 a#4*.5 a4*.5 g4*.5 f4*2|g4*.5 a4*.5 a#4*.5 d5*.5 c5*2|f4*.5 g4*.5 a4*.5 a#4*.5 c5*2|d5*.5 c5*.5 a#4*.5 f4*.5 g4*2|e4*.5 g4*.5 a4*.5 c5*.5 d5*2|d5*.5 c5*.5 a#4*.5 a4*.5 g4*2',h:'e4*.5 f4*.5 g4*.5 a#4*.5 a4*2',
+  m:'a#4*.5 c5*.5 d5*.5 e5*.5 f5*2|e5*.5 d5*.5 c5*.5 a4*.5 c5*2|d5*.5 c5*.5 a#4*.5 a4*.5 g4*2|f4*.5 g4*.5 a4*.5 c5*.5 f5*2|a#4*.5 c5*.5 d5*.5 e5*.5 f5*2|e5*.5 d5*.5 c5*.5 a4*.5 d5*2|g4*.5 a4*.5 a#4*.5 c5*.5 d5*2|e5*.5 d5*.5 c5*.5 a#4*.5 g4*2',
+  f:'a#4*.5 c5*.5 d5*.5 e5*.5 f5*2|f4*.5 g4*.5 a4*.5 a#4*.5 c5*2|g4*.5 a4*.5 a#4*.5 c5*.5 d5*2|e5*.5 d5*.5 c5*.5 a#4*.5 g4*2|a#4*.5 c5*.5 d5*.5 e5*.5 f5*2|c5*.5 a#4*.5 a4*.5 g4*.5 f4*2|g4*.5 a4*.5 a#4*.5 c5*.5 d5*2|g4*.5 a4*.5 a#4*.5 d5*.5 c5*2',z:'c5*.5 a#4*.5 a4*.5 g4*.5 a4*2'},
+ rook:{v:'a3*2 c4*2|a#3*2 d4*2|c4*2 d4*2|d4*2 c4*2|a3*2 c4*2|d4*2 e4*2|c4*2 a3*2|a#3*2 g3*2',h:'g3*2 f3*2',m:'d4*2 a#3*2|c4*2 a3*2|a#3*2 c4*2|a3*2 f3*2|a#3*2 d4*2|c4*2 d4*2|d4*2 a#3*2|c4*2 g3*2',
+  f:'d4*2 f4*2|c4*2 a3*2|a#3*2 d4*2|c4*2 e4*2|f4*2 d4*2|c4*2 a3*2|a#3*2 d4*2|c4*2 c4*2',z:'a3*2 f3*2'}};
+export const TAPS=Object.fromEntries(Object.entries(T).map(([who,t])=>{const v=t.v.split('|'),home=[...v.slice(0,7),t.h],m=t.m.split('|');return [who,[...v.slice(0,4),...v,...home,...m,...t.f.split('|'),...home,...m,...v.slice(0,4),...home,...v.slice(5,8),t.z]]}));
+export const TAPBAND={pawn:[8,96,.35],knight:[12,112,.3],bishop:[71,92,-.35],rook:[42,96,-.2]};
