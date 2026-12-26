@@ -36,7 +36,16 @@ if (kind !== "app") {
 fs.writeFileSync(path.join(out, "index.html"), html);
 // eva00 (21 Dec) is the board live: its tray is cut in the scene, so the tray's renders stay home (and the artifact
 // under the host's file count)
-if (kind === "eva00" || kind === "eva04" || kind === "eva05") fs.rmSync(path.join(out, "relit"), { recursive: true, force: true });
+// every build, since the board is live everywhere (26 Dec): an artifact holds 512 files, and the seventy songs are 214 of them.
+// So do the old trays' woods, which only the Blender renders used
+fs.rmSync(path.join(out, "relit"), { recursive: true, force: true });
+for (const f of fs.readdirSync(path.join(out, "tex"))) if (/^(cherry_veneer|rosewood_veneer1|teak_veneer)-/.test(f)) fs.rmSync(path.join(out, "tex", f));
+{
+  const all = fs.readdirSync(out, { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
+  const mb = all.reduce((n, f) => n + fs.statSync(path.join(f.parentPath ?? f.path, f.name)).size, 0) / 2 ** 20;
+  console.log(`${all.length} files of 512, ${mb.toFixed(0)} MiB of 256`);
+  if (all.length > 512 || mb > 256) throw new Error("more than one artifact may hold");
+}
 // eva05 (21 Dec) is the board alone, to turn round: its own page over the game's files, the scene in its studio mode
 // eva04 (25 Dec) is the board as it stands, to turn round too, without eva05's loading screen. Before, it opened on one
 // puzzle's diagram (RQ_COVER), and before that it tried the frame in maple (RQ_FRAME='light')
