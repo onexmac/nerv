@@ -289,7 +289,7 @@ for (const r of rows) {
   r.rawCareful = +mean(r.careful.map(playerRaw)).toFixed(3);
   r.rawCasual = +mean(r.casual.map(playerRaw)).toFixed(3);
   r.raw = +((r.rawCareful + r.rawCasual) / 2).toFixed(3);
-  if (!HEADS[r.key]) throw new Error('Red Fish has not played ' + r.name + ' (heads.mjs)'); r.head = headRaw(HEADS[r.key]);
+  r.head = HEADS[r.key] ? headRaw(HEADS[r.key]) : null;   // a board Red Fish has not played as white yet (heads.mjs): filled in below
   // two independent panels (half the runs each), for how far the score can be trusted
   r.rawA = rawOf(half(r.careful, 0), half(r.casual, 0)); r.rawB = rawOf(half(r.careful, 1).length ? half(r.careful, 1) : r.careful, half(r.casual, 1));
   r.D = +(r.forced + .4 * (r.nar ?? 0)).toFixed(2);
@@ -301,6 +301,8 @@ for (const r of rows) {
 const fit = (xs, ys) => {const mx = mean(xs), my = mean(ys); let sxy = 0, sxx = 0, syy = 0; for (let k = 0; k < xs.length; k++) {sxy += (xs[k] - mx) * (ys[k] - my); sxx += (xs[k] - mx) ** 2; syy += (ys[k] - my) ** 2} const b = sxy / (sxx || 1); return {a: my - b * mx, b, r: sxy / Math.sqrt((sxx || 1) * (syy || 1))}};
 // onto D's scale by mean and spread (not a regression, which would shrink the scores toward the middle by r)
 // Red Fish counts as each of the other two does: its spread laid on theirs, a third of the score
+// a board with no game of Red Fish's as white takes the mean of the ten boards the two players found nearest to it, and says so
+for (const r of rows) if (r.head == null) {const near = rows.filter(x => x.head != null && x !== r && HEADS[x.key]).sort((x, y) => Math.abs(x.raw - r.raw) - Math.abs(y.raw - r.raw)).slice(0, 10); r.head = mean(near.map(x => x.head)); console.error('rank: no game of Red Fish as white for ' + r.name + ' (heads.mjs): rated by the two players, its third taken from its ten nearest')}
 {const H = rows.map(r => r.head), R = rows.map(r => r.raw), mh = mean(H), mr = mean(R), k = sd(R) / (sd(H) || 1); for (const r of rows) {const h = mr + (r.head - mh) * k; r.rawHead = +h.toFixed(3); for (const f of ['raw', 'rawA', 'rawB']) r[f] = +((2 * r[f] + h) / 3).toFixed(3)}}
 const cal = fit(rows.map(r => r.raw), rows.map(r => r.D));
 {const Ds = rows.map(r => r.D), Rs = rows.map(r => r.raw); cal.b = sd(Ds) / (sd(Rs) || 1); cal.a = mean(Ds) - cal.b * mean(Rs)}

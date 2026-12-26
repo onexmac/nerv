@@ -8,7 +8,7 @@
 // ledge is white's side); on the hand-off the view turns to the other player's side, every piece turning about its own
 // foot to stand toward them, and the bar goes out at one end and comes in, upside down, at the other.
 // The rules: tall-rules.js. The pieces are the game's sprites on the tall render (scene3d's 3D pieces come next).
-import {W, H, initial, legal, play, result, white, black, kingOf, reach, sq} from './tall-rules.js';
+import {W, H, initial, legal, play, result, white, black, kingOf, reach, attacked, sq} from './tall-rules.js';
 import * as rec from './chesslog.js';
 import {read, MARKS, STOPS} from './review.js';
 import tall from './tall/tall.js';
@@ -139,23 +139,23 @@ function go(ms, carried = false) {
   if (no) {const el = els.get(ids[m.from]); el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); sel = -1; marks(); refuse(no, m.from); return}
   if (ms.length > 1 || m.promo && S.b[m.from].toUpperCase() === 'P') {
     const el = els.get(ids[m.from]); place(el, m.to); el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px');
-    sel = -1; marks(); snd.down(mover === 'b'); haptic(8);
+    sel = -1; marks(); snd.down(false, 0, S.b[m.from]); haptic(8);
     promo = {ms, el}; setTimeout(() => layLost(ms), 340);
     return;
   }
   commit(m);
 }
 function commit(m, picked = false) {
-  const el = els.get(ids[m.from]), took = ids[m.to], piece = S.b[m.from];
-  S = play(S, m);
+  const el = els.get(ids[m.from]), took = ids[m.to], piece = S.b[m.from], lost = S.b[m.to];
+  snd.table(S.b); S = play(S, m);
   if (!lz) game.push({m, S});
   if (!lz) {movedT = performance.now(); rec.move({ply: S.ply, side: mover, piece, from: sq(m.from), to: sq(m.to), took: S.took || undefined, promo: m.promo || undefined,
     kinged: S.kinged.length ? S.kinged.map(sq) : undefined, think: Math.round(movedT - handT), clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}, board: S.b})}
   if (lz) cells[m.to].classList.remove('watcher');
-  if (took) {const v = els.get(took); els.delete(took); knock(v, m.from, m.to); snd.kick?.(.05)}
+  if (took) {const v = els.get(took); els.delete(took); knock(v, m.from, m.to)}
   ids[m.to] = ids[m.from]; ids[m.from] = 0;
   el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); place(el, m.to);
-  sel = -1; moved = true; marks(); snd.down(mover === 'b'); haptic(8);
+  sel = -1; moved = true; marks(); sing(S.b, mover, piece); if (took) snd.kick(.05, lost, true); snd.table(S.b); haptic(8);
   // a crowning, on the square: the promoted pawn as the piece picked, the king reaching his rank as the red queen, a
   // last pawn as a king; each as the red queen comes in the puzzles, a spin into a blur and out of it
   if (m.promo) crown(el, m.promo, picked ? 0 : 360);
@@ -167,10 +167,10 @@ function commit(m, picked = false) {
   else if (started) turnTo(mover === 'w' ? 'b' : 'w', true);
 }
 // a taken piece is knocked off the way its taker came, tumbling out past the rail and brushing what stands in its way, as
-// on the puzzles' board (scene3d thrown); with no 3D board, or no motion wanted, it fades where it stands. The taker
+// on the puzzles' board (scene3d thrown); with no 3D board it fades where it stands. The taker
 // slides at one even ease while it does (.taker), so the two meet and part without a jerk
 function knock(v, from, to) {
-  const flies = !reduce.matches && document.documentElement.classList.contains('duel3d');
+  const flies = document.documentElement.classList.contains('duel3d');
   if (!flies) {v.classList.add('eaten'); setTimeout(() => v.remove(), 420); return}
   v.style.setProperty('--kx', to % W - from % W); v.style.setProperty('--kz', ((to / W) | 0) - ((from / W) | 0)); v.classList.add('kicked');
   setTimeout(() => v.remove(), 1400);
@@ -182,14 +182,13 @@ function layDown(side) {
   [...S.b].forEach((q, i) => {
     if (q === '.' || !(side === 'w' ? white(q) : black(q))) return;
     const el = els.get(ids[i]), S0 = S; if (!el) return;
-    mateT.push(setTimeout(() => {if (S !== S0 || !el.isConnected) return; el.style.setProperty('--fall', fallDir(i) + 'deg'); el.classList.add(reduce.matches ? 'fallen' : 'resign')}, t));
-    t += reduce.matches ? 0 : 110;
+    mateT.push(setTimeout(() => {if (S !== S0 || !el.isConnected) return; el.style.setProperty('--fall', fallDir(i) + 'deg'); el.classList.add('resign')}, t));
+    t += 110;
   });
 }
 function crown(el, p, delay = 0) {
   if (!el) return;
   setTimeout(() => {
-    if (reduce.matches) {pic(el, p); return}
     el.classList.remove('promoting'); void el.offsetWidth; el.classList.add('promoting'); snd.promote(.7);
     const fig = el.querySelector('.figure'); let swapped = false;
     // the new piece takes the old one's place at the height of the spin, read off the spin itself (the puzzles' lesson)
@@ -293,7 +292,8 @@ function tick(now) {
   if (duel.hidden) return;
   const dt = now - lastTick; lastTick = now;
   if (lz) return;   // a lesson has no clock
-  if (started && !paused && !over && !asking && dt > 0) {
+  // nor does it run while the loading screen is up, over a game coming back to a board built again
+  if (started && !paused && !over && !asking && dt > 0 && document.documentElement.classList.contains('rq-in')) {
     clocks[mover] -= dt;
     if (clocks[mover] <= 0) {clocks[mover] = 0; paintClocks(true); end({win: mover === 'w' ? 'b' : 'w', why: 'time'}); return}
   }
@@ -490,21 +490,21 @@ function mateShow() {
     if (lines.length) holds.push({f, lines, check: !!reach(b, f, K)});
   }
   holds.sort((a, c) => c.check - a.check);
-  const at = (ms, fn) => mateT.push(setTimeout(fn, ms)), still = reduce.matches;
-  let t0 = still ? 0 : 200;
+  const at = (ms, fn) => mateT.push(setTimeout(fn, ms));
+  let t0 = 200;
   for (const h of holds) {
     at(t0, () => {const c = cells[h.f]; c.classList.remove('watcher'); void c.offsetWidth; c.classList.add('watcher'); setTimeout(() => c.classList.remove('watcher'), 700)});
     let n = 0;
-    for (const l of h.lines) l.forEach((q, k) => {n = Math.max(n, k + 1); at(t0 + (still ? 0 : 260 + k * 130), () => cells[q].classList.add('threatened', 'grow'))});
-    t0 += still ? 0 : 260 + n * 130 + 260;
+    for (const l of h.lines) l.forEach((q, k) => {n = Math.max(n, k + 1); at(t0 + 260 + k * 130, () => cells[q].classList.add('threatened', 'grow'))});
+    t0 += 260 + n * 130 + 260;
   }
   // he goes down: away from the piece giving check, toward the most room on the board
   const from = holds.find(h => h.check)?.f ?? -1;
-  at(t0 + (still ? 0 : 200), () => {
+  at(t0 + 200, () => {
     const el = els.get(ids[K]); if (!el) return;
-    el.style.setProperty('--fall', fallDir(K, from) + 'deg'); el.classList.add(still ? 'fallen' : 'resign'); snd.resign?.(); haptic(14);
+    el.style.setProperty('--fall', fallDir(K, from) + 'deg'); el.classList.add('resign'); snd.resign?.(); haptic(14);
   });
-  return t0 + (still ? 0 : 1600);
+  return t0 + 1600;
 }
 // where a piece goes down: of sixteen ways round, the one with the most room on the board before an edge or a piece,
 // leaning away from what took it (degrees on the board: 0 along the files to the right, 90 down the ranks toward white)
@@ -555,7 +555,8 @@ function turnTo(side, early = false) {
     ? s => {const u = Math.min(1, s / T); return u < .6 ? .5 * (u / .6) ** 3 : .5 + .5 * (1 - (1 - (u - .6) / .4) ** 2)}
     : s => {const u = Math.min(1, s / T); return u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2};
   duel.classList.add('flipping');
-  if (reduce.matches) {view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping'); return}
+  // with Reduce Motion the board changes sides at once, but only when the piece moved has landed (game.js reduce)
+  if (reduce.matches) {setTimeout(() => {if (id !== turning) return; view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping')}, early ? 460 : 0); return}
   let t0 = null, stacked = false;
   const step = now => {
     if (id !== turning) return; t0 ??= now; const s = (now - t0) / 1000, k = spring(s), v = from + (to - from) * k, mid = sstep(0, .5, k) * (1 - sstep(.5, 1, k));
@@ -699,6 +700,8 @@ async function leave() {
 // the board itself: the result's card folds and they run back through the game as it is read, one position for each one
 // read, so the board is at its start when the reading is ready (Marcos, 24 Dec: "as you analyze start making the pieces
 // go back in time super fast"). The card comes back with OK, or a step past the last move ----------
+// does a side stand on the other's red queen? Its tune is the dark one then, and only then (sound.js down)
+const scares = (b, side) => {const q = b.indexOf(side === 'b' ? 'Q' : 'q'); return q >= 0 && attacked(b, q, side)}, sing = (b, side, piece) => {const x = scares(b, side); snd.down(x, 0, piece, x)};
 let game = [], game0 = null, rv = null, fish = null;
 const head = $('dHead');
 const SIGN = {brilliant: '!!', great: '!', book: '', best: '', good: '', inaccuracy: '?!', mistake: '?', miss: '?', blunder: '??'};
@@ -775,11 +778,11 @@ function rvMarks() {
 function rvShow(i, quick = false) {
   i = Math.max(0, Math.min(rv.N, i)); const from = rv.at; if (i === from) return false;
   for (const x of mateT) clearTimeout(x); mateT = [];
-  const tr = rv.tr[i], s = rv.pos[i], one = i - from === 1 && !quick && !reduce.matches, m = one ? game[from].m : null, want = new Map();
+  const tr = rv.tr[i], s = rv.pos[i], one = i - from === 1 && !quick, m = one ? game[from].m : null, want = new Map();
   tr.forEach((id, q) => {if (id) want.set(id, q)});
   for (const [id, el] of [...els]) {
     if (want.has(id)) continue; els.delete(id);
-    if (one && rv.tr[from][m.to] === id) {knock(el, m.from, m.to); snd.kick?.(.05)} else {el.classList.add('eaten'); setTimeout(() => el.remove(), 420)}
+    if (one && rv.tr[from][m.to] === id) {knock(el, m.from, m.to); snd.kick(.05, '', true)} else {el.classList.add('eaten'); setTimeout(() => el.remove(), 420)}
   }
   for (const [id, q] of want) {
     const p = s.b[q]; let el = els.get(id);
@@ -799,7 +802,7 @@ function rvStep(d) {
   if (rv.card) {if (d < 0) rvCard(false); return}                  // the first step back folds the card: the position under it, whole
   if (d > 0 && rv.at === rv.N) {rvCard(true); return}             // and a step past the last move raises it again
   const from = rv.at; if (!rvShow(from + d)) {haptic([6, 40, 6]); return}
-  haptic(6); d > 0 ? snd.down(rv.pos[from].side === 'b') : snd.key('tap');
+  haptic(6); d > 0 ? sing(rv.pos[from + 1].b, rv.pos[from].side, rv.pos[from].b[game[from].m.from]) : snd.key('tap');
 }
 // on to the next highlight, the moves between run through fast and its own played as it was; past the last of them, to
 // the end of the game, and from there the tally
@@ -808,7 +811,7 @@ function rvHop() {
   if (rv.at === rv.N) {rvCard(true); return}
   const p = rv.plies.find(x => x.k >= rv.at && STOPS.has(x.mark)), to = p ? p.k + 1 : rv.N, run = rv.run;
   haptic(8);
-  const on = () => {if (rv?.run !== run) return; if (reduce.matches && to - rv.at > 1) rvShow(to - 1, true); if (to - rv.at > 1) {rvShow(rv.at + 1, true); rv.runT = setTimeout(on, 90)} else {const s = rv.pos[rv.at].side; rvShow(to); snd.down(s === 'b')}};
+  const on = () => {if (rv?.run !== run) return; if (reduce.matches && to - rv.at > 1) rvShow(to - 1, true); if (to - rv.at > 1) {rvShow(rv.at + 1, true); rv.runT = setTimeout(on, 90)} else {const q = rv.pos[rv.at], g = game[rv.at]; rvShow(to); sing(rv.pos[rv.at].b, q.side, g && q.b[g.m.from])}};
   on();
 }
 function rvCard(on) {rv.card = on; grow(rv.bar, 'end', on); rvKeys()}
@@ -955,7 +958,7 @@ function missed() {
   lz.failed = true; clearTimeout(beckonT); over = {lesson: true}; busy = false; sel = -1; mover = 'w'; marks();
   // and white's pieces go down, once the one taken has landed (Marcos, 23 Dec: "the pieces should fall after this, this
   // is failed")
-  mateT.push(setTimeout(() => {if (lz?.failed) {snd.resign?.(); layDown('w')}}, reduce.matches ? 0 : 420));
+  mateT.push(setTimeout(() => {if (lz?.failed) {snd.resign?.(); layDown('w')}}, 420));
   haptic([8, 60, 8]); snd.key('nope'); say(); paintClocks(true);
 }
 function learnt() {

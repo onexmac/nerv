@@ -16,7 +16,7 @@ export let LANG = (() => {try {const v = localStorage.getItem(KEY); return v ===
 const ES = {
   'Puzzle': 'Problema', 'Puzzle Box': 'Caja de problemas', 'Puzzles': 'Problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Blocked': 'Bloqueo', 'Missed': 'Fallado',
   'Setting up again': 'Armando de nuevo', 'Fewest': 'Mínimo', 'Material': 'Material', 'Moves': 'Jugadas',
-  'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Siguiente', 'Retry': 'Reintentar', 'Try again': 'Otra vez', 'Moves': 'Jugadas', '‹ Reset': '‹ Reiniciar', '‹ Previous': '‹ Anterior',
+  'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Next', 'Retry': 'Otra vez', 'Try again': 'Otra vez', 'Moves': 'Jugadas', '‹ Reset': '‹ Reiniciar', '‹ Previous': '‹ Anterior',
   '‹ Menu': '‹ Menú', 'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema', 'Begin': 'Empezar', 'Set': 'Serie', 'Lessons': 'Lecciones', 'Bookmark': 'Marcador', 'Bookmarks': 'Marcadores',
   'Cheat: play the next step': 'Trampa: hacer el siguiente paso', 'Cheat': 'Trampa', 'Back to the previous puzzle': 'Volver al problema anterior',
   'Back to the menu': 'Volver al menú', 'Reset (slide left)': 'Reiniciar (deslizá a la izquierda)',
