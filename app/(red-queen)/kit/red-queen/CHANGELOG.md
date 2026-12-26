@@ -55,6 +55,7 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **5.0.7** Black's longest defence is not always its best: it takes instead of being taken for nothing. A new rule for black is measured on all 280 before it is kept (`scripts/red-queen/puzzles/redfish.mjs`, then `redfish-write.mjs --check`).
 - **4.9.5** Cozy is measured, not guessed: a new song passes `node scripts/red-queen/music/cozy.mjs` before it is recorded. Fast, busy, high and drummy read as too cheerful.
 - **5.0.0** A song belongs to a set: its instrument and its closing notes are the set's, never its own.
 - **4.8.7** What the game already knows, the music knows: a change of mood starts at the move that causes it, and the blow lands on the beat.
@@ -176,6 +177,18 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.0.7 · 2026-12-26 12:09
+
+**Claude:** Red Fish 3.2 learned what every club player knows: if they offer a trade and the other choice is a funeral, you trade.
+
+Asked by Marcos, 26 Dec, on 5.0.2 (022, after 1. a3 2. Bb4): "Black bishop should've take here. It gains material, is the sensible move." and "Revalue where black is giving material for free."
+
+- The bug: black's bishop stood on a5 and let itself be taken when it could have taken the bishop that attacked it.
+- The cause: lost, black held out the longest before anything else, and a bishop standing in the pawn's file held three moves longer than a trade. Nothing weighed that the three moves cost a piece and bought nothing.
+- What not to do: don't price a move in points across the whole game. Tried at a pawn a move: 228 puzzles changed and the best wins became races of thrown pieces.
+- Now black never lets a piece go for nothing where it could take one instead: what an answer takes, less the dearest piece white takes straight back; a taking answer that comes out ahead of the longest defence is played.
+- All 280 solved again and every stored win replayed against the new answers. 129 puzzles are shorter, by 246 moves in all (022 from 8 to 5; 005 from 6 to 3); their three stars count against the new best win.
 
 ## 5.0.2 · 2026-12-26 11:32
 
