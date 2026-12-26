@@ -57,6 +57,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 
 - **4.4.3** The band is recorded from real instruments, never modelled, and has no strings but the rook's cello. The tune a
   move sings is louder than the song, which steps back under it; a piece that moved stays in the band.
+- **4.4.8** Cozy first: a warm hand under the tune from the first bar, a room and never a hall, no line that rocks between
+  two notes, and no two songs of a set alike. The dark tune is only for black threatening the pawn or the red queen.
 - **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves. Cheat and Auto are eva01's,
   never magi0s's (Marcos, 25 Dec; they were on magi0s from 3.6.2 to 4.1.8).
 - **0.8.2** vvt: the box scrolls on under the status bar and off the screen's top. Never start a vvt page's scroller
@@ -156,6 +158,18 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.4.8 · 2026-12-25 21:40
+
+**Claude:** I sent two flutes into the woods at night and called it a hometown. They are back. There is soup.
+
+Asked by Marcos, 25 Dec, on 4.4.3: "The 01 is too dark. The neenooneenoo it has is too dark forest like", "It's everywhere", "Cozy, chill, protagonist cozy village, cozy home", "All have to be distinct", "Not shared ending, we are going to have 16 endings, let's try 4 four our tests" and "The scary song sounds when a black one is threatening the pawn or queen. Not any piece".
+
+- The see-saw is gone. The tune all nine Kinder songs shared went up a chord and straight back down, and the second voice and the piano rocked between two notes under it. The tunes are new, they walk instead of rocking, and no player goes back and forth between two notes.
+- Warm from the first bar: a soft piano (or kalimba, celesta, vibraphone) plays under the tune before you have moved. Until now two winds stood there alone, in a hall with a long echo. The echo is short now, a room's.
+- Nine different songs: each has its own rhythm, speed, key, instruments and harmony. Hometown is a morning walk, Paper Boats a breeze, First Snow a music box, Shoelaces tiptoes, Nap Time a piano on its own, Puddle Jumping a jig, Teddy's Walk a small march, Window Sill a quiet room, Lights Out the slow one. They share neither opening nor ending.
+- Four new endings for a won puzzle, the first of sixteen: Supper's Ready, Boots by the Door, Goodnight, Lamp, and The Long Way Home. Kinder's puzzles take turns with them.
+- Black sings low and dark only when it is threatening your pawn or your red queen. Any other move of black's is three light notes, up high. A piece of yours taken no longer gets a lament.
 
 ## 4.4.3 · 2026-12-25 21:15
 

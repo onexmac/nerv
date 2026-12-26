@@ -1,37 +1,50 @@
-# Kinder. The hook, in all nine: B d g d B, c e g e. Toys, a small room, a garden.
-Hometown | 4 78 pick | flute trumpet / recorder
-A G aBdgdB|C ycege|G aBdgab|D bafd|G aBdgdB|C yceag|Am aceage|D fdz
-Z D7 acdfaf|G bgdG
-B C cegc'|G cbgd|C eegag|G fdz|C cegc'|G cbag|Am dagec|D7 gdf
-Paper Boats | 3 84 waltz | recorder flute / vibes
-A G ABdg|G BdB|C Aceg|C Cg|G ABdg|Em Bbg|Am Agec|D Cd
-Z D7 Acdf|G Cg
-B C Dgag|G Bbg|C Degc'|G Cb|C Dgag|G Bbd|Am Aceg|D7 Baf
-First Snow | 4 72 roll | box flute / vibes
-A G bBdg|C bceg|G bBdg|D bagf|G bBdb|Em bbge|Am bcea|D fdz
-Z D7 oafdcA|G rg
-B C pegc'|G gbd|C pega|G fdz|Em pgbg|Bm gfd|Am peac|D7 gdf
-Shoelaces | 4 88 hop | recorder ocarina / panpipe
-A G hBdBgd|C hcecge|G hBdBgb|D iafad|G hBdBgd|C hcecag|Am scecece|D bdef
-Z D7 hfafdc|G bBdg
-B C segcege|G idgdb|C iegea|G bgdz|C segcege|G idgdb|Am hagecA|D7 bdfa
-Nap Time | 3 74 roll | piano box / flute
-A G ABdg|G Bdz|C Aceg|C Bez|G ABdg|G BbB|Am Acea|D Cd
-Z D7 Afdc|G CG
-B C Beg|G Bdg|C Bec'|G Bbg|C Beg|G Bdb|Am Bag|D7 Bfd
-Puddle Jumping | 4 92 hop | ocarina accordion / recorder
-A G yBdgd|C hcegec|G nBdBdgb|D iafad|G yBdgb|C hcegea|Am ncecega|D bfdz
-Z D7 ndfdfaf|G bgBG
-B C oegegc'|G odgdgb|C oegaga|D fdz|C oegegc'|G odgdgb|Am ocecea|D7 bfad'
-Teddy's Walk | 4 78 pick | bassoon piano / flute
-A G jBdgdB|C kcege|G jBdgab|D kafad|G jBdgdB|C kcega|Am jcegec|D fdz
-Z D7 jfdcdf|G kgdBG
-B Em jgbgeg|Bm kfdBd|C jegc'ge|G kdBdg|Em jgbgeg|Bm kfdfb|Am jagece|D7 gfd
-Window Sill | 3 86 waltz | accordion recorder / flute
-A G EBdgd|C Ecege|G EBdgb|D Baf|G EBdgd|C Ecega|Am Aeca|D Cf
-Z D7 Eafdf|G Cg
-B C Hgc'|G Hdb|Am Hca|G CB|C Hgc'|G Hdb|Am Aage|D7 Bfd
-Lights Out | 4 62 toll final | flute trumpet / bassoon
-A Em bBeg|C bceg|Em bBeb|B7 gfB|Em bBeg|C bcea|Am bcea|B7 gfB
-Z B7 dafdB|Em re
-B C pegc'|G gbd|Am peac|Em gBe|C pegc'|G gbg|Am paec|B7 gfa
+# Kinder. Nine places, each its own (Marcos, 25 Dec: "All have to be distinct"): its own rhythm, key, band and turn of harmony,
+# after the feel, never the notes, of one of his references, and its own way of ending ("Not shared ending").
+# Cozy first ("protagonist cozy village, cozy home"): the hand is warm from the first bar. A tune walks, turns once, and comes
+# home; it never rocks back and forth ("neenooneenoo ... too dark forest like").
+# name | beats bpm gait key [final] | who sings, who sings the middle / who answers / whose hands
+# the first town of a game, in the morning, on foot
+Hometown | 4 80 pick 0 | flute piano / piano / piano
+A G yGABd|C dedcB|Am7 eAcBA|D fAd|G yGABd|Em dgfed|Am7 pcde|D pdBA
+Z D7 dcBAF|G rG
+B Cj7 pega|G pbag|C eedce|G fdz|Cj7 pega|G dbagd|Am ecdeA|D7 dABcd
+# an island, a breeze: Outset
+Paper Boats | 4 100 sync 3 | ocarina flute / recorder / kalimba
+A G mgfed|C mecde|F ma=fga|C fgz|G mgfed|C mecdg|Am7 lagecA|D fdz
+Z D7 mfedA|G rd
+B C uegaed|G mdBAG|C uegac'a|G fbz|Am7 lagecd|Em mgfeB|C mecde|D7 fdz
+# it only falls: a fountain, a music box
+First Snow | 3 68 drop -2 | box celesta / flute / celesta
+A G Bba|Bm Cf|Cj7 Bge|G Cd|Am7 Bag|Em Beg|Am Acde|D Cd
+Z D7 Aagf|G Cg
+B Em Bbg|Bm Cf|Cj7 Bge|G Cd|C Aefg|Cm Cg|G Bba|D7 Ca
+# somebody small, up to something: Aryll
+Shoelaces | 4 104 stac 2 | clarinet recorder / vibes / piano
+A G nGzABdz|C nczdegz|G hbagfe|D fdz|G nGzABdz|Em nezfgbz|Am7 hagedc|D bdAz
+Z D7 nAzcdfa|G bgGz
+B Em iefgb|A7 iagfe|D idefa|G fdz|Em iefgb|A7 iage^c|D7 hdefga|D7 bfdz
+# Grandma, by the stove: a piano on its own
+Nap Time | 3 70 roll -4 | piano clarinet / piano / piano
+A G BBd|Cj7 Bed|G BBA|Em CG|Cj7 Aefg|Cm Cg|G Bdc|D7 CA
+Z D7 BcA|G CB
+B Cj7 Bgb|Bm Bfd|Am7 Bec|G Cd|Cj7 Bgb|Bm Bfd|Am7 Aced|D7 Cf
+# market day by the harbour, a jig: Windfall
+Puddle Jumping | 3 126 waltz 5 | accordion flute / recorder / piano
+A G Idefgb|C Ac'ge|G Idefgb|D Bad|G Idefgb|C Ac'ba|Am7 Iagfed|D Cd
+Z D7 IABcdf|G Cg
+B Em Ebage|Bm EfedB|C Eefga|G Bbg|Em Ebage|Bm EfedB|Am7 Icdefg|D7 Baf
+# a small march with a full tummy, two notes a step
+Teddy's Walk | 4 88 stac -5 | bassoon trumpet / clarinet / piano
+A G dGGAB|C pcBA|G dBBcd|D fAz|G dGGAB|C pceg|Am7 dgedc|D fdz
+Z D7 dAAdf|G bgdG
+B C deegg|G pdcB|A7 dee^cA|D fdz|C deegg|G pdcB|Am7 dccBA|D7 pABc
+# the house, the light coming in: each line starts late, as if just thought of
+Window Sill | 4 76 lilt -3 | recorder piano / flute / vibes
+A Cj7 yzegb|Bm yzbaf|Am7 yzceg|G gBd|Cj7 yzegb|Bm yzbaf|Am7 iagec|D7 fdz
+Z D7 yzfed|G rB
+B Em pbge|Bm gfd|C peca|G fbz|Cm rg|G pdBA|Am7 dcdea|D7 ra
+# the end of the set: slow, holding its breath
+Lights Out | 4 66 roll -2 final | piano flute / box / piano
+A Em bGAB|Cj7 fed|G gdB|D fAz|Em bGAB|Cj7 feg|Am7 pedc|D fdz
+Z D7 pfed|G rB
+B Cj7 pegd|G gBd|Am7 pcde|Em fBz|Cj7 pega|G pbag|Am7 pedc|D7 pABc

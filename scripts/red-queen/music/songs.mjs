@@ -78,7 +78,7 @@ export const VILLAGE=[
 // instruments. Rook as cello sounds fine by me"). They live in sound.js (PIECE). The songs above lost their strings that day
 // ("Ugh still to many strings it sounds cheap"): keys and winds play what they played, until each set has its own nine.
 // ---- the sets, nine songs each (Marcos, 25 Dec: "Let's have 9 per set (that way we can have a recurring theme for each) 8
-// that rotate and 1 for the final puzzle"): sets/<set>.txt. All nine open on the set's hook, dressed otherwise. Kinder is the
+// that rotate and 1 for the final puzzle"): sets/<set>.txt. Nine places, each with its own end. Kinder is the
 // first, and what the others are held to ("this are our baseline to see you don't deviate too much").
 // A song there: name | beats, bpm, gait | who sings, who sings the middle / who answers; then its A, its last two bars (Z)
 // and its middle (B), a bar being its chord, its rhythm (CELL) and its notes in ABC.
@@ -92,13 +92,19 @@ function bars(t,beats,where){return t.trim().split('|').map((x,i)=>{const [ch,w]
   return ch+': '+ns.map((n,k)=>{if(n[2]==='z')return'- '+ls[k];const up=n[2]===n[2].toUpperCase()?0:12;let m=60+up+12*n[3].length+STEP[n[2].toUpperCase()];m+=n[1]==='^'?1:n[1]==='_'?-1:n[1]!=='='&&n[2].toUpperCase()==='F'?1:0;return NAME[m%12]+(Math.floor(m/12)-1)+' '+ls[k]}).join(' ')}).join(' | ')}
 import fs from 'node:fs';
 export const SETS=['kinder'].map(set=>{const ls=fs.readFileSync(new URL('sets/'+set+'.txt',import.meta.url),'utf8').split('\n').filter(l=>l&&!'#@'.includes(l[0])),out=[];
- for(let i=0;i<ls.length;i+=4){const [name,g,who]=ls[i].split('|').map(x=>x.trim()),[beats,bpm,gait,last]=g.split(' '),[lead,answer]=who.split('/').map(x=>x.trim()),w=set+' '+name;
-  out.push({id:set+'.'+out.length,set,name,beats:+beats,bpm:+bpm,gait,minor:!!last,lead:lead.split(' '),hands:['piano'],answer,a:bars(ls[i+1].slice(2),+beats,w),z:bars(ls[i+2].slice(2),+beats,w),b:bars(ls[i+3].slice(2),+beats,w)})}
+ for(let i=0;i<ls.length;i+=4){const [name,g,who]=ls[i].split('|').map(x=>x.trim()),[beats,bpm,gait,key,last]=g.split(' '),[lead,answer,hand]=who.split('/').map(x=>x.trim()),w=set+' '+name;
+  out.push({id:set+'.'+out.length,set,name,beats:+beats,bpm:+bpm,gait,key:+key,last:!!last,lead:lead.split(' '),hands:[hand],answer,a:bars(ls[i+1].slice(2),+beats,w),z:bars(ls[i+2].slice(2),+beats,w),b:bars(ls[i+3].slice(2),+beats,w)})}
  return out});
 export const SONGS=[...SETS.flat(),...VILLAGE];
 // The wins (Marcos, 25 Dec: "at least 10 different success fanfares that may go along with certain type of specific songs"):
 // each song has its own, in its own instruments. In sixteenths of its own beat, home within a couple of bars.
 export const FANFARES=[
+ // Kinder's four, the first of sixteen to come (Marcos, 25 Dec: "Not shared ending, we are going to have 16 endings, let's try 4
+ // for our tests"). They go round; The Long Way Home is also what the end of the set is won with
+ {name:"Supper's Ready",of:'kinder',by:['flute','clarinet'],tune:`C: e5 2 g5 2 a5 4 | D: a5 2 b5 2 c6 4 | G: b5 2 a5 2 g5 12`},
+ {name:'Boots by the Door',of:'kinder',by:['accordion','recorder'],tune:`G: d5 3 e5 1 g5 4 | C: a5 3 g5 1 e5 4 | D: f#5 2 a5 2 d6 4 | G: b5 12`},
+ {name:'Goodnight, Lamp',of:'kinder',by:['box','piano'],tune:`Am7: e6 4 d6 2 c6 2 | D7: a5 4 c6 4 | G: b5 4 d6 4 g6 14`},
+ {name:'The Long Way Home',of:'kinder',by:['trumpet','horn'],tune:`C: e5 4 g5 4 c6 8 | Cm: eb6 4 d6 2 c6 2 | G: b5 4 d6 4 | D: f#6 6 e6 2 | G: d6 4 g6 14`},
  {name:'Fireside',of:'hometown',tune:`C: e5 2 g5 2 c6 4 | D: b5 2 a5 2 f#5 4 | G: g5 2 b5 2 d6 4 g6 12`},
  {name:'Powdered Wig',of:'home',tune:`C: g5 4 e5 4 g5 4 | D7: a5 4 f#5 4 a5 4 | G: b5 4 d6 4 g6 16`},
  {name:'Buckle Shoes',of:'market',tune:`Em: b5 1 e6 1 b5 1 e6 1 | C: c6 1 e6 1 g6 2 | D: f#6 1 e6 1 d6 1 f#6 1 | G: g6 2 d6 2 g6 12`},

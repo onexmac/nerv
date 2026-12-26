@@ -64,7 +64,8 @@ function wake(gesture) {
       ctx = new AC({latencyHint: 'balanced'}); load();
       const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .16; lim.connect(ctx.destination);
       mus = ctx.createGain(); mus.gain.value = musOn ? LEVEL.music * duckBy : 0; bed = ctx.createGain(); mus.connect(bed).connect(lim); fx = ctx.createGain(); fx.gain.value = LEVEL.fx; fx.connect(lim);
-      const hall = ctx.createConvolver(), wet = ctx.createGain(); hall.normalize = false; hall.buffer = room(); wet.gain.value = .5; bed.connect(hall); fx.connect(hall); hall.connect(wet).connect(lim);
+      const hall = ctx.createConvolver(), wet = ctx.createGain(); hall.normalize = false; hall.buffer = room(); wet.gain.value = .13;   // a room, not a forest (Marcos, 25 Dec, on 001)
+       bed.connect(hall); fx.connect(hall); hall.connect(wet).connect(lim);
       setInterval(pump, 120);
     }
     // iOS keeps a context 'suspended' until a gesture, and 'interrupted' after a call or another app's sound: either way
@@ -87,7 +88,7 @@ const DESK = {piano: [-.1, .95, 33, 92], flute: [.1, .55, 58, 93], recorder: [-.
 const SKINS = ['dum', 'tak', 'ka', 'tom', 'far', 'seed', 'seed2', 'jingle', 'tri', 'wood', 'wood2'], SIDE = {seed: -.45, seed2: -.45, jingle: .4, tri: .5, wood: .3, wood2: .3, tak: -.12, ka: -.2};
 // Every piece is one player, black's or white's, in every song (Marcos, 25 Dec: "I like that some pieces are some instruments.
 // Rook as cello sounds fine by me"). The cello is the only string there is ("Ugh still to many strings it sounds cheap")
-const PIECE = {r: 'cello', n: 'marimba', b: 'clarinet', q: 'oboe', k: 'horn', p: 'celesta'}, kind = c => /[rnbqk]/i.test(c || '') ? c.toLowerCase() : 'p';
+const HELD = new Set(['flute', 'recorder', 'ocarina', 'panpipe', 'clarinet', 'oboe', 'bassoon', 'trumpet', 'accordion']), PIECE = {r: 'cello', n: 'marimba', b: 'clarinet', q: 'oboe', k: 'horn', p: 'celesta'}, kind = c => /[rnbqk]/i.test(c || '') ? c.toLowerCase() : 'p';
 const desks = new Map();
 function desk(ins, bus) {
   const k = ins + (bus === mus ? 0 : bus === fx ? 1 : bus.id), had = desks.get(k); if (had) return had;
@@ -127,8 +128,8 @@ const book = id => books.get(id) ?? books.set(id, import(`./songs/${id.split('.'
 // set's last song too, so its whole arc is heard in fifteen ("15 will be the end of the set kinda song")
 const BASE = 14;
 function cast(i, last) {
-  if (i >= 1000) return {id: 'kinder.' + (i - 1000) % 8, key: KEYS[(i - 1000) % 3], v: (i - 1000) >> 3};
-  if (i >= 0 && i < 20) return last || i === BASE ? {id: 'kinder.8', key: 0, v: 0} : {id: 'kinder.' + (i > BASE ? i - 1 : i) % 8, key: [0, 2, -2][i % 3], v: (i > BASE ? i - 1 : i) >> 3};
+  if (i >= 1000) return {id: 'kinder.' + (i - 1000) % 8, v: 0};
+  if (i >= 0 && i < 20) return last || i === BASE ? {id: 'kinder.8', v: 0} : {id: 'kinder.' + (i > BASE ? i - 1 : i) % 8, v: 0};
   if (i == null || i < 0) return {id: 'box', key: 0, v: 0}; if (last) return {id: 'gate', key: [0, -2, 1, -1][i % 4], v: i / 20 | 0};
   const r = i / POOL.length | 0; return {id: POOL[(i * 4 + r) % POOL.length], key: KEYS[(i * 3 + r) % KEYS.length], v: r};
 }
@@ -136,10 +137,10 @@ function cast(i, last) {
 export function setSong(i, last = false) {
   if (i === songId) return; songId = i; known = false; const c = cast(i, last), want = wanted = c;
   if (i >= 0) later(() => book(cast(i + 1, (i + 1) % 20 === 19).id)); else later(() => ['kinder.0', ...POOL, 'gate'].forEach(book));   // the next one's pages are at hand before it is asked for
-  book(c.id).then(S => {if (!S || wanted !== want) return; const s = {...S, ...c, read: S.read, said: S.said, tune: S.lead[c.v % S.lead.length], tune2: S.lead[(c.v + 1) % S.lead.length], hand: S.hands[(c.v >> 1) % S.hands.length]}; if (ctx && song) pending = s; else song = s});
+  book(c.id).then(S => {if (!S || wanted !== want) return; const s = {...S, ...c, key: c.key ?? S.key ?? 0, read: S.read, said: S.said, tune: S.lead[c.v % S.lead.length], tune2: S.lead[(c.v + 1) % S.lead.length], hand: S.hands[(c.v >> 1) % S.hands.length]}; if (ctx && song) pending = s; else song = s});
 }
 export const songs = SONGS;   // the bench plays them by name
-export function listen(id) {songId = 'bench'; const c = wanted = {id, key: 0, v: 0}; book(id).then(S => {if (S && wanted === c) {const s = {...S, ...c, tune: S.lead[0], tune2: S.lead[1] ?? S.lead[0], hand: S.hands[0]}; if (ctx) pending = s; else song = s}})}
+export function listen(id) {songId = 'bench'; const c = wanted = {id, v: 0}; book(id).then(S => {if (S && wanted === c) {const s = {...S, ...c, key: S.key ?? 0, tune: S.lead[0], tune2: S.lead[1] ?? S.lead[0], hand: S.hands[0]}; if (ctx) pending = s; else song = s}})}
 
 // ---- the band -----------------------------------------------------------------------------------------------------
 // The clock is the score's own: laid out half a bar at a time, nearly a second ahead, so a busy screen never makes it
@@ -151,7 +152,7 @@ const bars = () => half >> 1, layers = new Map();
 // a player's own fader: it steps back while a phrase sings, and is shut when its piece is taken
 function fader(k) {let g = layers.get(k); if (!g) {g = ctx.createGain(); g.id = 'L' + k; g.connect(mus); layers.set(k, g)} return g}
 const fade = (k, v, t, c = .1) => {const g = layers.get(k); if (g) g.gain.setTargetAtTime(v, t, c)};
-// a danger on the board only hushes the tune a little; it is never bent into minor for it (Marcos, 25 Dec, on 005: "sounds
+// a danger to the pawn or the red queen only hushes the tune a little; it is never bent into minor for it (Marcos, 25 Dec, on 005: "sounds
 // angry the song, not rpg medieval the shire": it was, in 181 puzzles of 280 from the first move)
 export function mood({tense: t = false, away: a = false, queen: q = false} = {}) {tense = !!t && !q; away = !!a && !q; queen = !!q}
 // what is on the board: the kinds of piece still on it, how many black ones are gone, and whether a block has come up.
@@ -166,7 +167,7 @@ export function table(state, blocks = false) {
 }
 // a piece that has moved is in the band from then on: its tune first, on its own, then its part under the song
 function join(k, from) {came++; if (on.some(o => o.k === k)) return; on.push({k, from, bar: half >> 1, out: false}); if (ctx) fade(k, 1, ctx.currentTime, .01)}
-const VEL = {tune: .56, a: .34, calm: .22, hands: .24, bass: .36, r: .4, k: .3, b: .36, n: .38, q: .34, p: .3, bells: .2, p1: .5, p2: .22, p3: .26, p4: .26}, PART = {p: 'off'};
+const VEL = {tune: .56, a: .26, calm: .25, hands: .27, bass: .3, r: .4, k: .3, b: .36, n: .38, q: .34, p: .3, bells: .2, p1: .5, p2: .22, p3: .26, p4: .26}, PART = {p: 'off'};
 // a part is moved to where its player can reach whole, never note by note
 const reach = (S, k, ins) => (S.at ??= {})[k + ins] ??= (() => {const ms = unpack(S.parts[k]).map(n => n[1] + S.key), hi = Math.max(...ms), lo = Math.min(...ms), d = DESK[ins]; let o = 0; while (hi + o > d[3]) o -= 12; while (lo + o < d[2] && hi + o + 12 <= d[3]) o += 12; return o})();
 function lay(k, ins, r, vel, only = 0, till = 1e9) {
@@ -193,14 +194,16 @@ function chunk() {
   const phrase = (half - 1 >> 1) / 4 | 0, trial = songId === 'bench', home = scene === 'home' && !trial;
   if (trial && first && bars() % 4 === 0) {const n = bars() >> 2; if (n && n < 7) join('nbrqkp'[n - 1], r.t); hits = Math.max(0, Math.min(4, n - 6))}   // the bench brings them in by itself, one every four bars, then the percussion
   const quiet = r.tense ? .88 : 1, middle = bar >> 3 === 2, lead = middle !== away ? song.tune2 : song.tune, awake = on.length > 0 && !queen;   // the middle, or play gone elsewhere, is for the second singer
-  lay('tune', lead, r, VEL.tune * quiet * (home ? .85 : 1));
-  // a song with an answer is only that and the tune until the first move
-  if (awake || queen || !song.answer) lay(awake ? 'hands' : 'calm', song.hand, r, VEL.hands);
-  if (song.answer) lay('a', song.answer, r, VEL.a * quiet * (queen ? .7 : 1));
+  lay('tune', lead, r, VEL.tune * quiet * (home ? .85 : 1) * (HELD.has(lead) || home ? 1 : lead === 'box' ? 2 : 1.45));   // what is struck dies away, so it is struck a little harder
+  // a wind never stands alone: a soft pluck on each of its notes, and a warm hand under it from the very first bar. Two bare
+  // winds in a big hall were a dark forest, not a home (Marcos, 25 Dec: "Cozy, chill, protagonist cozy village, cozy home")
+  if (song.id.includes('.') && HELD.has(lead)) lay('tune', 'kalimba', r, VEL.tune * .3 * quiet);
+  lay(awake ? 'hands' : 'calm', song.hand, r, VEL.hands * (awake ? 1 : 1.15));
+  if (song.answer && (awake || queen || phrase % 2)) lay('a', song.answer, r, VEL.a * quiet * (queen ? .7 : 1));
   if (queen) lay('bells', 'box', r, VEL.bells);
   if (home) {if (phrase % 4 === 2) lay('p', 'celesta', r, VEL.p * .6); if (phrase % 4 >= 2) lay('bass', 'bassoon', r, VEL.bass * .7); return}
-  // every move builds it: the keys with the first, the low wind with the second, and from the sixth a shimmer on top
-  if (awake && came > 1) lay('bass', 'bassoon', r, VEL.bass);
+  // every move builds it: the low wind and the second voice with the first, and from the sixth a shimmer on top
+  if (awake) lay('bass', 'bassoon', r, VEL.bass);
   if (awake && came > 5) lay('bells', 'vibes', r, VEL.bells);
   // whoever has just come in is heard above the others for its first bars, then finds its place; every fourth phrase it rests
   on.forEach((o, j) => {
@@ -225,11 +228,11 @@ const near = (c, m) => {for (let d = 0; d < 7; d++) for (const x of [m + d, m - 
 // What an event sings is written for every beat of the song: here one of its two or three is chosen, the one that goes on
 // from where that side left off and doesn't rub against what the other side is still singing.
 const sung = {w: 74, b: 58};
-function say(side, kinds, ins, vel, b, {bells = 0, under = .5} = {}) {
+function say(side, kinds, ins, vel, b, {bells = 0, under = .5, high = false} = {}) {
   const them = line[side === 'w' ? 'b' : 'w'], other = them.filter(n => n.end > b.t); let best = null;
   const rubs = n => other.some(o => [1, 11].includes(Math.abs(o.m - n.m) % 12) && o.t < n.t + n.d && o.end > n.t);
   for (const k of kinds) {
-    const ns = unpack(phrases(song, k)[b.k] ?? ''); if (!ns.length) continue; let up = 0; const d = DESK[ins], hi = Math.max(...ns.map(n => n[1])) + song.key, lo = Math.min(...ns.map(n => n[1])) + song.key; while (hi + up > d[3]) up -= 12; while (lo + up < d[2] && hi + up + 12 <= d[3]) up += 12;
+    const ns = unpack(phrases(song, k)[b.k] ?? ''); if (!ns.length) continue; let up = 0; const d = DESK[ins], hi = Math.max(...ns.map(n => n[1])) + song.key, lo = Math.min(...ns.map(n => n[1])) + song.key; while (hi + up > d[3]) up -= 12; while ((high || lo + up < d[2]) && hi + up + 12 <= d[3]) up += 12;
     const out = ns.map(([s, m, l]) => ({t: b.t + s * b.s16, m: m + song.key + up, d: l * b.s16})).filter((n, i) => !i || !rubs(n));   // its first note is never dropped: it is the one on the beat
     const p = (ns.length - out.length + rubs(out[0])) * 4 + Math.abs(out[0]?.m - sung[side]) * .3 + (Math.random() * 1.5); if (out.length && (!best || p < best.p)) best = {p, out};
   }
@@ -255,17 +258,20 @@ export function slideEnd() {drag.on = false; drag.v = 0}
 export function brush(dur = .25) {if (!go()) return; const c = chord(now()); breath(now(), near(c, 86), .22); if (dur > .3) breath(now() + .1, near(c, 80), .16)}
 export function back() {if (go()) tap(now(), .12, 62)}
 // set down: wood on felt as it lands, and on the next beat the piece's own player sings, alone in front; when it is done it
-// stays in the band. piece: the letter of what moved, as the board has it
-export function down(dark = false, delay = 0, piece = '') {
+// stays in the band. piece: the letter of what moved, as the board has it. scare: black now threatens the pawn or the red
+// queen, and only then does it sing low and dark (Marcos, 25 Dec: "The scary song sounds when a black one is threatening the
+// pawn or queen. Not any piece"); any other move of black's is three light notes, up high, and the song hardly stops for them
+export function down(dark = false, delay = 0, piece = '', scare = false) {
   if (!go()) return; const at = now() + delay, k = kind(piece); mover = PIECE[k]; tap(at, .3, dark ? 57 : 64); over(at); const b = beat(at + .01);
-  join(k, dark ? say('b', ['b0', 'b1'], mover, .82, b, {under: .6}) : say('w', ['w0', 'w1', 'w2'], mover, 1, b, {under: .45}));
+  join(k, dark && scare ? say('b', ['b0', 'b1'], mover, .66, b, {under: .65}) : dark ? say('b', ['u'], mover, .55, b, {under: .8, high: true}) : say('w', ['w0', 'w1', 'w2'], mover, .92, b, {under: .55}));
 }
 // a piece taken: wood on wood as it is struck; on the beat whoever took it sings the winner's tune over a turn of the hand
-// drums, and the drums stay: a layer for every capture (table). One of yours taken: the bassoon says so. duel: two people
+// drums, and the drums stay: a layer for every capture (table). One of yours taken: two soft beats, and black's
+// own few notes (down); no lament, it isn't the pawn. duel: two people
 // at the big board, where every capture is somebody's win
 export function kick(delay = 0, piece = '', duel = false) {
   if (!go()) return; const t = now() + delay, b = beat(t + .01); tap(t, .75, 79); breath(t + .08, 82, .22); breath(t + .26, 77, .14);
-  const mine = !duel && /[RNBQ*@]/.test(piece); if (mine) say('b', ['l'], 'bassoon', .8, b, {under: .6}); else say('w', ['t0', 't1'], mover, 1, b, {under: .45});
+  const mine = !duel && /[RNBQ*@]/.test(piece); if (!mine) say('w', ['t0', 't1'], mover, 1, b, {under: .45});
   for (const [s, d, v] of mine ? [[0, 'dum', .8], [4, 'dum', .5]] : [[0, 'dum', 1], [2, 'tak', .6], [3, 'ka', .5], [4, 'tom', .8], [6, 'tak', .7], [7, 'ka', .5], [8, 'dum', 1], [8, 'jingle', .5]]) note(b.t + s * b.s16, d, BAND[d][0][0], 0, v, fx);
 }
 // a block bursting up: the ground shakes at once; on the beat the drums are in, and a climb with them
@@ -283,10 +289,13 @@ function stage(len, free, from = now() + .05) {
 const CAST = {hometown: ['trumpet', 'flute'], home: ['flute', 'recorder'], market: ['accordion', 'recorder'], windmill: ['recorder', 'accordion'], pier: ['ocarina', 'accordion'], bakery: ['recorder', 'vibes'], lantern: ['flute', 'vibes'], well: ['trumpet', 'recorder'], air: ['flute', 'recorder'], lane: ['recorder', 'accordion'], hearth: ['panpipe', 'recorder'], gate: ['trumpet', 'horn'], box: ['box', 'vibes']};
 let turn = 0;
 export const fanfares = FANFARES.map(f => ({name: f.name, of: f.of}));
-const mine = which => {const id = song.id.endsWith('.8') ? 'gate' : song.id, own = FANFARES.filter(f => f.of === id), all = FANFARES.filter(f => !['gate', 'box'].includes(f.of)); if (song.set && id !== 'gate') return FANFARES[which] ?? all[(songId | 0) % all.length]; return FANFARES[which] ?? own[turn % own.length] ?? FANFARES[0]};
+const mine = which => {   // Kinder tries the first four of the sixteen endings to come, in turn; the end of the set has the fourth
+  if (FANFARES[which]) return FANFARES[which]; const set = song.id.split('.')[0], own = FANFARES.filter(f => f.of === set), n = song.id.endsWith('.8') ? 3 : songId % 4;
+  return own[(song.id.includes('.') ? n | 0 : turn) % own.length] ?? FANFARES[0];
+};
 // a fanfare from its first beat, whole or only as far as a moment in it
 function win(F, b, till = 1e9) {
-  const [a, c] = CAST[F.of], L = show.list, k = song.key, at = x => b.t + x * b.s16, sec = l => l * b.s16, up2 = s => unpack(s).filter(n => n[0] < till);
+  const [a, c] = F.by ?? CAST[F.of], L = show.list, k = song.key, at = x => b.t + x * b.s16, sec = l => l * b.s16, up2 = s => unpack(s).filter(n => n[0] < till);
   // each voice moved whole, never note by note, so a climb still climbs on a player whose top it goes past
   const fit = (ins, s) => {const ms = unpack(s).map(n => n[1] + k), hi = Math.max(...ms), lo = Math.min(...ms), [, , a, z] = DESK[ins]; let o = 0; while (hi + o > z) o -= 12; while (lo + o < a && hi + o + 12 <= z) o += 12; return o}, oa = fit(a, F.tune), oc = fit(c, F.two);
   for (const [x, m, l] of up2(F.tune)) {note(at(x), a, fold(a, m + k + oa), sec(l), .72, fx, L); if (a !== 'box') note(at(x), 'kalimba', fold('kalimba', m + k), 0, .2, fx, L)}

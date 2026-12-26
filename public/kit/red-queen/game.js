@@ -560,14 +560,15 @@ function way(b){
  if(b[h]==='@')return [h,p.goal];
  const out=[h];for(let q=h-p.n;q>=0;q-=p.n)out.push(q);return out;
 }
+// is black on the pawn, or on the red queen? Only that is a danger to the music: your other pieces, or a square on the way, are not
+const scares=b=>[...b].some((t,i)=>(t==='*'||t==='@')&&attacked(b,p,i));
 function feel(){
  // the black pieces are the band's players, and a block that came up its drums (sound.js table)
  if(view==='play'&&p&&!finale)snd.table(state,(p.rise||[]).some(([sq,at])=>at<=count&&state[sq]==='#'));
  if(view!=='play'||!p||solved(state,p)||lost(state)){snd.mood();return}
  if(state.includes('@')){snd.mood({queen:true});return}
- const path=way(state),seen=new Set();for(const l of attackLines(state,p))for(const q of l.squares)seen.add(q);
- const tense=path.some(q=>seen.has(q))||(p.rise||[]).some(([sq,at])=>at===count+1&&state[sq]!=='#');
- snd.mood({tense,away:!!lastAct&&!lastAct.some(q=>path.includes(q))});
+ const path=way(state);
+ snd.mood({tense:scares(state),away:!!lastAct&&!lastAct.some(q=>path.includes(q))});
 }
 function render(){
  feel();
@@ -803,7 +804,7 @@ function blackMove(from,to,slid){
  if(!slid){busy=true;render();eat(go);return true}
  const a=board.children[from],c=board.children[to],dx=c.offsetLeft-a.offsetLeft,dy=c.offsetTop-a.offsetTop,ghost=quiet?null:lift(to);
  h.rep=notate(state,from,to);if(hero)taken=v;else if(!quiet)gave++;
- state=go.b;lastAct=[from,to];busy=hero;render();kick(ghost,dx,dy,.06);snd.down(true,0,state[to]);
+ state=go.b;lastAct=[from,to];busy=hero;render();kick(ghost,dx,dy,.06);snd.down(true,0,state[to],scares(state));
  if(quiet)showThreat(to);else{if(hero&&to===p.goal&&!p.king){lured=true;snd.wah(.12)}else snd.kick(.12,v);if(hero)haptic(25)}
  if(hero)eatTimer=setTimeout(()=>{busy=false;tally();deadEnd()},700);else deadEnd();
  return true;
@@ -929,7 +930,7 @@ function eat(r,then){
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  for(const el of a.querySelectorAll('.figure,.shade')){el.style.setProperty('--mx',dx+'px');el.style.setProperty('--my',dy+'px');el.classList.add('going')}
  if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25);thrownT=performance.now()}
- snd.brush(ms/1000);if(lured){snd.wah(ms/1000);downT.push(setTimeout(unlure,ms))}else{snd.down(true,ms/1000,state[r.from]);if(!r.quiet)snd.kick(ms/1000+.1,state[r.to])}
+ snd.brush(ms/1000);if(lured){snd.wah(ms/1000);downT.push(setTimeout(unlure,ms))}else{snd.down(true,ms/1000,state[r.from],scares(r.b));if(!r.quiet)snd.kick(ms/1000+.1,state[r.to])}
  // a quiet move is a threat: once it lands, its line to your piece lights up
  eatTimer=setTimeout(()=>{const h=r.h||history[history.length-1];if(!lz&&h)h.rep=notate(state,r.from,r.to);state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz&&!then)advance();if(then)eatTimer=setTimeout(then,110);else deadEnd()},r.hero?ms+700:ms+20);
 }

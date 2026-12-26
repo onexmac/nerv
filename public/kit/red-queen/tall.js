@@ -8,7 +8,7 @@
 // ledge is white's side); on the hand-off the view turns to the other player's side, every piece turning about its own
 // foot to stand toward them, and the bar goes out at one end and comes in, upside down, at the other.
 // The rules: tall-rules.js. The pieces are the game's sprites on the tall render (scene3d's 3D pieces come next).
-import {W, H, initial, legal, play, result, white, black, kingOf, reach, sq} from './tall-rules.js';
+import {W, H, initial, legal, play, result, white, black, kingOf, reach, attacked, sq} from './tall-rules.js';
 import * as rec from './chesslog.js';
 import {read, MARKS, STOPS} from './review.js';
 import tall from './tall/tall.js';
@@ -139,7 +139,7 @@ function go(ms, carried = false) {
   if (no) {const el = els.get(ids[m.from]); el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); sel = -1; marks(); refuse(no, m.from); return}
   if (ms.length > 1 || m.promo && S.b[m.from].toUpperCase() === 'P') {
     const el = els.get(ids[m.from]); place(el, m.to); el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px');
-    sel = -1; marks(); snd.down(mover === 'b', 0, S.b[m.from]); haptic(8);
+    sel = -1; marks(); snd.down(false, 0, S.b[m.from]); haptic(8);
     promo = {ms, el}; setTimeout(() => layLost(ms), 340);
     return;
   }
@@ -155,7 +155,7 @@ function commit(m, picked = false) {
   if (took) {const v = els.get(took); els.delete(took); knock(v, m.from, m.to)}
   ids[m.to] = ids[m.from]; ids[m.from] = 0;
   el.style.setProperty('--dx', '0px'); el.style.setProperty('--dy', '0px'); place(el, m.to);
-  sel = -1; moved = true; marks(); snd.down(mover === 'b', 0, piece); if (took) snd.kick(.05, lost, true); snd.table(S.b); haptic(8);
+  sel = -1; moved = true; marks(); sing(S.b, mover, piece); if (took) snd.kick(.05, lost, true); snd.table(S.b); haptic(8);
   // a crowning, on the square: the promoted pawn as the piece picked, the king reaching his rank as the red queen, a
   // last pawn as a king; each as the red queen comes in the puzzles, a spin into a blur and out of it
   if (m.promo) crown(el, m.promo, picked ? 0 : 360);
@@ -700,6 +700,8 @@ async function leave() {
 // the board itself: the result's card folds and they run back through the game as it is read, one position for each one
 // read, so the board is at its start when the reading is ready (Marcos, 24 Dec: "as you analyze start making the pieces
 // go back in time super fast"). The card comes back with OK, or a step past the last move ----------
+// does a side stand on the other's red queen? Its tune is the dark one then, and only then (sound.js down)
+const scares = (b, side) => {const q = b.indexOf(side === 'b' ? 'Q' : 'q'); return q >= 0 && attacked(b, q, side)}, sing = (b, side, piece) => {const x = scares(b, side); snd.down(x, 0, piece, x)};
 let game = [], game0 = null, rv = null, fish = null;
 const head = $('dHead');
 const SIGN = {brilliant: '!!', great: '!', book: '', best: '', good: '', inaccuracy: '?!', mistake: '?', miss: '?', blunder: '??'};
@@ -800,7 +802,7 @@ function rvStep(d) {
   if (rv.card) {if (d < 0) rvCard(false); return}                  // the first step back folds the card: the position under it, whole
   if (d > 0 && rv.at === rv.N) {rvCard(true); return}             // and a step past the last move raises it again
   const from = rv.at; if (!rvShow(from + d)) {haptic([6, 40, 6]); return}
-  haptic(6); d > 0 ? snd.down(rv.pos[from].side === 'b', 0, rv.pos[from].b[game[from].m.from]) : snd.key('tap');
+  haptic(6); d > 0 ? sing(rv.pos[from + 1].b, rv.pos[from].side, rv.pos[from].b[game[from].m.from]) : snd.key('tap');
 }
 // on to the next highlight, the moves between run through fast and its own played as it was; past the last of them, to
 // the end of the game, and from there the tally
@@ -809,7 +811,7 @@ function rvHop() {
   if (rv.at === rv.N) {rvCard(true); return}
   const p = rv.plies.find(x => x.k >= rv.at && STOPS.has(x.mark)), to = p ? p.k + 1 : rv.N, run = rv.run;
   haptic(8);
-  const on = () => {if (rv?.run !== run) return; if (reduce.matches && to - rv.at > 1) rvShow(to - 1, true); if (to - rv.at > 1) {rvShow(rv.at + 1, true); rv.runT = setTimeout(on, 90)} else {const q = rv.pos[rv.at], g = game[rv.at]; rvShow(to); snd.down(q.side === 'b', 0, g && q.b[g.m.from])}};
+  const on = () => {if (rv?.run !== run) return; if (reduce.matches && to - rv.at > 1) rvShow(to - 1, true); if (to - rv.at > 1) {rvShow(rv.at + 1, true); rv.runT = setTimeout(on, 90)} else {const q = rv.pos[rv.at], g = game[rv.at]; rvShow(to); sing(rv.pos[rv.at].b, q.side, g && q.b[g.m.from])}};
   on();
 }
 function rvCard(on) {rv.card = on; grow(rv.bar, 'end', on); rvKeys()}
