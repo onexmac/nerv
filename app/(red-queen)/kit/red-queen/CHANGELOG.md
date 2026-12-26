@@ -200,6 +200,7 @@ Asked by Marcos, 26 Dec, on 5.1.1: "Let's make the songs"
 - Pressure, the mountain, signed by a pan flute: Up the Trail, Cabin Smoke, Clouds Coming In, Goat Bells, The Kettle, Pine Wind, Snowed In, By the Fire, Stars over the Ridge, and The Last Ridge.
 - Grandmaster, the old concert hall after hours, signed by a grand piano, a song for each of its twenty puzzles, from The Empty Hall to Lights Out and The Last Recital.
 - Six new grooves for them: a bossa, a boat song, a music box, a habanera, a slow twelve and a five.
+- Every song, the old twenty too, is about a quarter lighter to download: the silences between a voice's notes no longer cost anything.
 - All seventy are within the cozy mark; the most cheerful new one, Bicycle Bell, is still calmer than Down at the Pier. Each set's last is slow and in the minor, epic from the crowning, and lets go in the major.
 
 ## 5.1.1 · 2026-12-26 12:34
