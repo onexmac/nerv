@@ -57,6 +57,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 
 - **4.4.3** The band is recorded from real instruments, never modelled, and has no strings but the rook's cello. The tune a
   move sings is louder than the song, which steps back under it; a piece that moved stays in the band.
+- **4.5.3** Kinder's tunes are real melodies, never made up by rule, over plain chords: a line a rule writes wanders, and
+  what wanders sounds eerie. Black is not in the band; it is only heard while it threatens the pawn or the red queen.
 - **4.4.8** Cozy first: a warm hand under the tune from the first bar, a room and never a hall, no line that rocks between
   two notes, and no two songs of a set alike. The dark tune is only for black threatening the pawn or the red queen.
 - **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves. Cheat and Auto are eva01's,
@@ -158,6 +160,16 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.5.3 · 2026-12-25 22:10
+
+**Claude:** I have been relieved of composing. The village hired Grieg, Brahms, Haydn and Dvorak, who are dead, and still have better ideas.
+
+Asked by Marcos, 25 Dec, on 4.4.8: "the songs are still creepy. Specially if there's a black piece, the piece only makes tense song when it's threatening the pawn, and then it goes back to cozy" and "I still hear no influence by wind waker. Or any cozy town or home".
+
+- Kinder's tunes are real melodies now, all out of copyright, in place of ones made up here: Grieg's Morning Mood (Hometown), the Skye Boat Song (Paper Boats), Carolan's Si Bheag, Si Mhor (First Snow), Simple Gifts (Shoelaces), Brahms' lullaby (Nap Time), a polka after John Ryan's (Puddle Jumping), Haydn's Surprise (Teddy's Walk), Home, Sweet Home (Window Sill) and Dvorak's Largo (Lights Out).
+- The backing is plain. The second voices that wandered under the tunes are gone; each player holds or plucks notes of the chord, or follows the tune.
+- A black piece no longer joins the band. It is heard, low, when it threatens your pawn or your red queen, with a far drum for as long as the threat stands; then the song is cozy again. Any other black move is one small pluck.
 
 ## 4.4.8 · 2026-12-25 21:40
 

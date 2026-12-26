@@ -1,50 +1,49 @@
-# Kinder. Nine places, each its own (Marcos, 25 Dec: "All have to be distinct"): its own rhythm, key, band and turn of harmony,
-# after the feel, never the notes, of one of his references, and its own way of ending ("Not shared ending").
-# Cozy first ("protagonist cozy village, cozy home"): the hand is warm from the first bar. A tune walks, turns once, and comes
-# home; it never rocks back and forth ("neenooneenoo ... too dark forest like").
-# name | beats bpm gait key [final] | who sings, who sings the middle / who answers / whose hands
-# the first town of a game, in the morning, on foot
-Hometown | 4 80 pick 0 | flute piano / piano / piano
-A G yGABd|C dedcB|Am7 eAcBA|D fAd|G yGABd|Em dgfed|Am7 pcde|D pdBA
-Z D7 dcBAF|G rG
-B Cj7 pega|G pbag|C eedce|G fdz|Cj7 pega|G dbagd|Am ecdeA|D7 dABcd
-# an island, a breeze: Outset
-Paper Boats | 4 100 sync 3 | ocarina flute / recorder / kalimba
-A G mgfed|C mecde|F ma=fga|C fgz|G mgfed|C mecdg|Am7 lagecA|D fdz
-Z D7 mfedA|G rd
-B C uegaed|G mdBAG|C uegac'a|G fbz|Am7 lagecd|Em mgfeB|C mecde|D7 fdz
-# it only falls: a fountain, a music box
-First Snow | 3 68 drop -2 | box celesta / flute / celesta
-A G Bba|Bm Cf|Cj7 Bge|G Cd|Am7 Bag|Em Beg|Am Acde|D Cd
-Z D7 Aagf|G Cg
-B Em Bbg|Bm Cf|Cj7 Bge|G Cd|C Aefg|Cm Cg|G Bba|D7 Ca
-# somebody small, up to something: Aryll
-Shoelaces | 4 104 stac 2 | clarinet recorder / vibes / piano
-A G nGzABdz|C nczdegz|G hbagfe|D fdz|G nGzABdz|Em nezfgbz|Am7 hagedc|D bdAz
-Z D7 nAzcdfa|G bgGz
-B Em iefgb|A7 iagfe|D idefa|G fdz|Em iefgb|A7 iage^c|D7 hdefga|D7 bfdz
-# Grandma, by the stove: a piano on its own
-Nap Time | 3 70 roll -4 | piano clarinet / piano / piano
-A G BBd|Cj7 Bed|G BBA|Em CG|Cj7 Aefg|Cm Cg|G Bdc|D7 CA
-Z D7 BcA|G CB
-B Cj7 Bgb|Bm Bfd|Am7 Bec|G Cd|Cj7 Bgb|Bm Bfd|Am7 Aced|D7 Cf
-# market day by the harbour, a jig: Windfall
-Puddle Jumping | 3 126 waltz 5 | accordion flute / recorder / piano
-A G Idefgb|C Ac'ge|G Idefgb|D Bad|G Idefgb|C Ac'ba|Am7 Iagfed|D Cd
-Z D7 IABcdf|G Cg
-B Em Ebage|Bm EfedB|C Eefga|G Bbg|Em Ebage|Bm EfedB|Am7 Icdefg|D7 Baf
-# a small march with a full tummy, two notes a step
-Teddy's Walk | 4 88 stac -5 | bassoon trumpet / clarinet / piano
-A G dGGAB|C pcBA|G dBBcd|D fAz|G dGGAB|C pceg|Am7 dgedc|D fdz
-Z D7 dAAdf|G bgdG
-B C deegg|G pdcB|A7 dee^cA|D fdz|C deegg|G pdcB|Am7 dccBA|D7 pABc
-# the house, the light coming in: each line starts late, as if just thought of
-Window Sill | 4 76 lilt -3 | recorder piano / flute / vibes
-A Cj7 yzegb|Bm yzbaf|Am7 yzceg|G gBd|Cj7 yzegb|Bm yzbaf|Am7 iagec|D7 fdz
-Z D7 yzfed|G rB
-B Em pbge|Bm gfd|C peca|G fbz|Cm rg|G pdBA|Am7 dcdea|D7 ra
-# the end of the set: slow, holding its breath
-Lights Out | 4 66 roll -2 final | piano flute / box / piano
-A Em bGAB|Cj7 fed|G gdB|D fAz|Em bGAB|Cj7 feg|Am7 pedc|D fdz
-Z D7 pfed|G rB
-B Cj7 pegd|G gBd|Am7 pcde|Em fBz|Cj7 pega|G pbag|Am7 pedc|D7 pABc
+# Kinder. Nine real tunes, each long out of copyright, set for the village band (Marcos, 25 Dec: "the songs are still creepy ...
+# no influence by wind waker. Or any cozy town or home"). What a rule wrote wandered, and what wanders is eerie: these were
+# written, or worn smooth, by people. Folk airs of the sea and the hills are where Wind Waker's own sound comes from.
+# name | beats bpm gait key [final] | who sings, who sings the middle / - / whose hands
+# Grieg, Morning Mood, 1875
+Hometown | 3 144 roll 0 | flute clarinet / - / piano
+A G AdBA|Em AGAB|G AdBA|Em PGABAB|G AdBd|Em AeBe|G AdBA|C CG
+Z D7 AdBA|G CG
+B C Aged|Am Acde|C Aged|Am Pcdede|G Bba|Em Bge|Am7 Acde|D7 Cd
+# The Skye Boat Song, a rowing air
+Paper Boats | 3 126 waltz -5 | ocarina accordion / - / piano
+A G Dded|C Bgg|D Daba|G Cd'|Em Dbab|C Bee|G Cd|D Cd
+Z C Bef|G Cg
+B Em Dege|Am Baa|Em Dbgb|Em Ce|C Dege|Am7 Baa|D Dfed|D7 Cd
+# Carolan, Si Bheag, Si Mhor, about the fairy hills
+First Snow | 3 92 roll -2 | box flute / - / celesta
+A G Dbag|G Fggag|C Bed|G BBd|C Iedefg|D Naga|G Abba|Em Bgb
+Z D7 Aafa|G Cg
+B Am Bea|G Bdg|Em BBA|G BGb|Am Bea|D7 Ndgf|G Cg|D7 Cd
+# Simple Gifts, 1848
+Shoelaces | 4 100 stac 2 | clarinet recorder / - / piano
+A G xGGABGBc|G WddcBAG|D dAAAG|D nABAFDD|G xGGABABc|G WddcBAG|D hAABAG|G pGGz
+Z D7 hAABAG|G rG
+B G edBcd|C pedc|G dBcdB|D pABA|G edBcd|C pedc|G dBdBG|D7 pAAB
+# Brahms, the lullaby, 1868
+Nap Time | 3 76 waltz -2 | piano flute / - / piano
+A G DdBB|G NdBd|G Ogfe|C KedAB|D7 KcAAB|D7 NcAc|D7 Efedf|G Bgz
+Z D7 Efedf|G Cg
+B C Ngec|G NdBG|Am7 Acde|G NdGG|C Ngec|G NdBG|D7 AcBA|G CG
+# a kitchen polka, after John Ryan's
+Puddle Jumping | 4 106 stac 0 | accordion recorder / - / piano
+A G QggefgedB|G QggefgedB|C Qggefgbag|G nbgafgg|G QggefgedB|G nggefge|Am7 Qagedcdec|D bAdz
+Z D7 nagfafd|G bgGz
+B Em nbagabg|D nagfgaf|Em nbagabg|D bafd|G nbagabg|C ncdefge|D nafdfaf|D7 bdfa
+# Haydn, the Surprise, 1791, on tiptoe
+Teddy's Walk | 4 112 stac -3 | bassoon clarinet / - / piano
+A G dGGBB|G bddB|D7 dccAA|D bFFD|G dGGBB|G bddB|A7 dgg^c^c|D bddz
+Z D7 dAAFF|G bGGz
+B C deegg|G bddB|Am dccee|D bddz|C deegg|G bbbg|Am7 dccAA|D7 bddz
+# Bishop, Home, Sweet Home, 1823
+Window Sill | 4 84 pick -3 | recorder piano / - / vibes
+A G tBccd|G pdBd|D7 ecBcA|G VBzGA|G tBccd|G pdBd|D7 ecBcA|G fGd
+Z D7 ecBcA|G rG
+B C tgfed|G pdBd|D7 ecBcA|G pBzd|C tgfed|G pdBd|D7 ecBcA|G fGd
+# Dvorak, the Largo of the New World, 1893: slow, everything still ahead
+Lights Out | 4 60 roll 0 final | clarinet flute / - / piano
+A G cBdd|Em cBAG|D tABdB|D rA|G cBdd|Em cBAG|D UABAG|G rG
+Z D7 UABAG|G rG
+B C cegg|Bm cfde|Em degfd|C re|C cegg|Bm cfde|Em degfd|D7 fAz

@@ -84,7 +84,7 @@ export const VILLAGE=[
 // and its middle (B), a bar being its chord, its rhythm (CELL) and its notes in ABC.
 const CELL={a:'22444',b:'448',c:'628',d:'4444',e:'6244',f:'c4',g:'88',h:'42244',i:'4228',j:'31444',k:'3148',l:'33244',m:'3328',n:'222244',o:'44224',p:'844',q:'22228',r:'g',s:'422224',t:'6262',u:'33424',v:'24244',w:'484',y:'228',
  A:'444',B:'84',C:'c',D:'624',E:'2244',F:'4224',G:'3144',H:'48',I:'22224',J:'66',K:'4422',L:'6222',M:'228',N:'822'},LEN={c:12,g:16};
-CELL.y='2248';
+CELL.y='2248';Object.assign(CELL,{O:'462',P:'42222',x:'4222222',W:'422422',Q:'22222222',V:'8422',U:'4462'});
 const STEP={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const NAME=['c','c#','d','eb','e','f','f#','g','g#','a','bb','b'];
 function bars(t,beats,where){return t.trim().split('|').map((x,i)=>{const [ch,w]=x.trim().split(' '),ls=[...(CELL[w[0]]??'')].map(c=>LEN[c]??+c),ns=[...w.slice(1).matchAll(/([_^=]?)([A-Ga-gz])('*)/g)];
@@ -93,7 +93,7 @@ function bars(t,beats,where){return t.trim().split('|').map((x,i)=>{const [ch,w]
 import fs from 'node:fs';
 export const SETS=['kinder'].map(set=>{const ls=fs.readFileSync(new URL('sets/'+set+'.txt',import.meta.url),'utf8').split('\n').filter(l=>l&&!'#@'.includes(l[0])),out=[];
  for(let i=0;i<ls.length;i+=4){const [name,g,who]=ls[i].split('|').map(x=>x.trim()),[beats,bpm,gait,key,last]=g.split(' '),[lead,answer,hand]=who.split('/').map(x=>x.trim()),w=set+' '+name;
-  out.push({id:set+'.'+out.length,set,name,beats:+beats,bpm:+bpm,gait,key:+key,last:!!last,lead:lead.split(' '),hands:[hand],answer,a:bars(ls[i+1].slice(2),+beats,w),z:bars(ls[i+2].slice(2),+beats,w),b:bars(ls[i+3].slice(2),+beats,w)})}
+  out.push({id:set+'.'+out.length,set,name,beats:+beats,bpm:+bpm,gait,key:+key,last:!!last,lead:lead.split(' '),hands:[hand],answer:answer==='-'?undefined:answer,a:bars(ls[i+1].slice(2),+beats,w),z:bars(ls[i+2].slice(2),+beats,w),b:bars(ls[i+3].slice(2),+beats,w)})}
  return out});
 export const SONGS=[...SETS.flat(),...VILLAGE];
 // The wins (Marcos, 25 Dec: "at least 10 different success fanfares that may go along with certain type of specific songs"):

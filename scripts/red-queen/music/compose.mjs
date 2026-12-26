@@ -27,7 +27,7 @@ export function compose(S){
  // the last time round, the tune dresses up a little: a long note steps up and back, a pair is dotted
  const dress=bars=>bars.map((b,i)=>({c:b.c,n:i===bars.length-1?b.n:b.n.flatMap(([m,l],j)=>{if(!m||l<8||i%2===0)return[[m,l]];const up=step(m,1,b.c);return[[m,l-4],[up,2],[m,2]]})}));
  function step(m,n,c){const sc=scale(c),d=Math.sign(n);for(let k=0;k<Math.abs(n);){m+=d;if(sc.includes(wrap(m)))k++}return m}
- const home=[...A.slice(0,6),...Z],bars=[...A,...home,...B,...plain(home,dress(home))],T=bars.length*BAR,cAt=x=>bars[Math.floor((((x%T)+T)%T)/BAR)].c;
+ const home=[...A.slice(0,6),...Z],bars=[...A,...home,...B,...(S.set?home:plain(home,dress(home)))],T=bars.length*BAR,cAt=x=>bars[Math.floor((((x%T)+T)%T)/BAR)].c;
  const sung=[];   // everything written so far: {x,m,l,w}: w how much it matters to what comes after
  const at=Array.from({length:T},()=>[]);const put=(part,notes,w)=>{for(const n of notes)for(let y=0;y<Math.max(1,Math.ceil(n.l));y++)at[(Math.floor(n.x)+y)%T].push({m:n.m,x:n.x,w,on:y===0});return part};
  const tune=[];bars.forEach((b,i)=>{let s=0;for(const [m,l] of b.n){if(m)tune.push({x:i*BAR+s,m,l});s+=l}});put('tune',tune,1);
@@ -50,7 +50,7 @@ export function compose(S){
  function walk(es,lo,hi,{from=null,pull=.32,leap=1,rock=2.2,same=1.6}={},ban){   // rock: what it costs to go back at once to the note before
 
   let row=null;const rows=[];
-  es.forEach((e,i)=>{const c=cAt(e.x),sc=scale(c),r=[];for(let m=lo;m<=hi;m++){if(!sc.includes(wrap(m))||ban.has(i+':'+m))continue;let p=price(m,e,c)+Math.abs(m-e.g)*pull,b=null;
+  es.forEach((e,i)=>{const c=cAt(e.x),sc=S.set?[...new Set([7,9,11,2,4,...CH[c]])]:scale(c),r=[];for(let m=lo;m<=hi;m++){if(!sc.includes(wrap(m))||ban.has(i+':'+m))continue;let p=price(m,e,c)+Math.abs(m-e.g)*pull,b=null;
     if(row){let bp=1e9;for(const q of row){const j=Math.abs(m-q.m),t=q.p+(q.b&&q.b.m===m&&q.m!==m?rock:0)+leap*(j===0?same:j<=2?0:j<=4?.7:j<=5?1.1:j<=7?1.7:j<=9?3:j===12?2.6:7)+(j>2&&(!r0(m,c)||!q.in)?3.2:0);if(t<bp){bp=t;b=q}}p+=bp}else if(from!=null)p+=Math.abs(m-from)>9?2:0;r.push({m,p,b,in:r0(m,c)})}rows.push(row=r)});
   let q=row.reduce((a,b)=>b.p<a.p?b:a);const p=q.p,out=[];for(let i=es.length-1;i>=0;i--){out[i]={x:es[i].x,m:q.m,l:es[i].l};q=q.b}return{p:p/es.length,n:out}}
  // is it a tune? it moves, it turns, its leaps come back, it doesn't sit on one note
@@ -103,6 +103,14 @@ export function compose(S){
  // the glints: high, off the beat, one or two a bar; and the bells that ring the tune's beats once she is queen
  {const es=[];bars.forEach((b,i)=>{for(const s of S.beats===3?[i%2?6:10]:i%2?[6,14]:[10])es.push({x:i*BAR+s,l:2,g:84+(i%4)*2-3})});parts.off=solve(es,77,93,{pull:.25,leap:.4}).n}
  parts.bells=tune.filter(t=>t.x%4===0&&t.l>=3).map(t=>({x:t.x,m:t.m+12,l:4}));
+ // ---- a set's songs: nobody makes up a line of their own under a real tune. Each player has one plain thing to do, all of it
+ // chord notes: a long low note, a long one above it, the tune a chord note below, a pluck off the beat, a glint on the tune
+ if(S.set){const near=(c,m)=>{for(let d=0;d<7;d++)for(const y of [m-d,m+d])if(CH[c].slice(0,3).includes(wrap(y)))return y},rt=(c,l)=>{let m=l;while(wrap(m)!==CH[c][0])m++;return m},under=(m,c)=>{let y=m-3;while(!CH[c].slice(0,3).includes(wrap(y)))y--;return y};
+  const each=f=>bars.flatMap((b,i)=>f(b.c,i*BAR,i));
+  parts.r=each((c,x)=>[{x,m:rt(c,48),l:BAR-1}]);parts.k=each((c,x)=>[{x,m:near(c,62),l:BAR-1}]);
+  parts.b=parts.q=tune.filter(t=>t.x%4===0&&t.l>=4).map(t=>({x:t.x,m:under(t.m,cAt(t.x)),l:t.l}));
+  parts.n=each((c,x)=>(S.beats===3?[4,8]:[4,12]).flatMap(s=>[...new Set([near(c,60),near(c,66)])].map(m=>({x:x+s,m,l:2})))).filter(n=>!tune.some(t=>t.x<n.x+n.l&&t.x+t.l>n.x&&[1,11].includes(Math.abs(t.m-n.m)%12)));
+  parts.off=tune.filter(t=>t.x%BAR===0).map(t=>({x:t.x,m:t.m+12,l:4}))}
  // ---- the percussion, four layers, one for each piece taken (Marcos, 25 Dec: "taking pieces add percussion"): the hand
  // drums, a shaker, a tambourine on the weak beats with a triangle to open each eight bars, and wood off the beat. Which skin: sound.js SKINS
  const D={pick:[[0,0],[6,2],[8,1],[10,0],[14,2]],roll:S.beats===3?[[0,0],[6,2],[8,1]]:[[0,0],[7,2],[8,1],[14,2]],hop:[[0,0],[4,1],[8,0],[12,1],[14,2]],lilt:[[0,0],[3,2],[6,1],[8,0],[11,2],[14,1]],toll:[[0,4],[8,0],[14,2]],waltz:[[0,0],[4,1],[8,2]],sync:[[0,0],[3,2],[6,1],[8,0],[11,2],[14,1]],stac:[[0,0],[4,1],[8,0],[12,1]],drop:[[0,0],[8,2]]}[S.gait];

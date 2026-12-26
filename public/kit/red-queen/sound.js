@@ -210,6 +210,8 @@ function chunk() {
     const age = (half - 1 >> 1) - o.bar; if (o.out && r.t > beat(ctx.currentTime).t + 2.5 || age > 7 && (phrase + j * 2) % 4 === 3) return;
     lay(o.k, PIECE[o.k], r, VEL[o.k] * (age < 3 ? 1.5 : age < 6 ? 1.2 : 1) * (queen ? .75 : 1) / Math.max(1, (on.length - 2) * .22 + 1), o.from);
   });
+  // while the threat stands: a low cello and a far drum on each bar. Gone, so are they
+  if (r.tense) {lay('k', 'cello', r, .34); if (first) note(r.t, 'far', BAND.far[0][0], 0, .28, mus, band)}
   if (awake || queen) beatIt(r);
 }
 const beatIt = r => {for (let i = 1; i <= hits; i++) lay('p' + i, '', r, VEL['p' + i] * (queen ? .55 : 1), i === 1 ? hitsFrom : 0)};
@@ -260,10 +262,14 @@ export function back() {if (go()) tap(now(), .12, 62)}
 // set down: wood on felt as it lands, and on the next beat the piece's own player sings, alone in front; when it is done it
 // stays in the band. piece: the letter of what moved, as the board has it. scare: black now threatens the pawn or the red
 // queen, and only then does it sing low and dark (Marcos, 25 Dec: "The scary song sounds when a black one is threatening the
-// pawn or queen. Not any piece"); any other move of black's is three light notes, up high, and the song hardly stops for them
+// pawn or queen. Not any piece"); any other move of black's is one small pluck
 export function down(dark = false, delay = 0, piece = '', scare = false) {
   if (!go()) return; const at = now() + delay, k = kind(piece); mover = PIECE[k]; tap(at, .3, dark ? 57 : 64); over(at); const b = beat(at + .01);
-  join(k, dark && scare ? say('b', ['b0', 'b1'], mover, .66, b, {under: .65}) : dark ? say('b', ['u'], mover, .55, b, {under: .8, high: true}) : say('w', ['w0', 'w1', 'w2'], mover, .92, b, {under: .55}));
+  // black never joins the band: its piece is heard when it is after the pawn or the queen, and then the song is cozy again
+  // (Marcos, 25 Dec: "the piece only makes tense song when it's threatening the pawn, and then it goes back to cozy")
+  if (dark && !scare) {note(b.t, 'kalimba', near(chord(b.t + .05), 79), 0, .45, fx, line.b); return}
+  if (dark) {say('b', ['b0', 'b1'], mover, .66, b, {under: .65}); return}
+  join(k, say('w', ['w0', 'w1', 'w2'], mover, .92, b, {under: .55}));
 }
 // a piece taken: wood on wood as it is struck; on the beat whoever took it sings the winner's tune over a turn of the hand
 // drums, and the drums stay: a layer for every capture (table). One of yours taken: two soft beats, and black's
