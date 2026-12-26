@@ -1,94 +1,88 @@
 // Records the songs of score.mjs: node press.mjs <samples dir> <out dir> [ids, by commas]
-//   <id>.mp3    a click, the band once round with its ring, then, whole, the ending of a won puzzle and the sigh of a lost one
-//   <id>-l.mp3  a click, then the singers over that band, to be let in and out
-//   <id>-p.mp3  a click, then the pieces' tunes, one harmony after another, each with its own ring; and the threat under each
+//   <id>.mp3    a click, then the band of every scene, each with its ring; then, whole, the ending of a won puzzle and the sigh of a lost one
+//   <id>-l.mp3  a click, then the singer of every scene, at the same places; then the short things: the way into a scene, the way out of each
+//               instrument, black's low line and the drums a block or a capture bring, a bar or a beat at a time
 //   <id>.json   where everything is (list.mjs gathers them into songs/index.js)
-// The players are MuseScore General's (MIT), whole: every note from its own recording, soft and loud ones apart. Nothing is made up here
-// but the backing a hand would strum: the chords, the bass, and a second voice a chord note under the long notes of the tune.
-import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';import {SCORE} from './score.mjs';import {BASE} from './hand/village.mjs';
+// The players are MuseScore General's (MIT), whole: every note from its own recording, soft and loud ones apart. The tunes are the score's; what
+// is here is how each band plays: four grooves that share nothing.
+import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';import {SCORE} from './score.mjs';
 const [FROM,OUT,ids]=[path.resolve(process.argv[2]??'.'),path.resolve(process.argv[3]??'.'),process.argv[4]?.split(',')];
-const J=path.join(FROM,'jean/package/'),SR=44100;let Synth,Loader,IDX;
+const J=path.join(FROM,'jean/package/'),SR=44100,R=32000;let Synth,Loader,IDX;
 const bank=p=>{const b=fs.readFileSync(J+IDX.files[p==='d'?IDX.drums:IDX.programs[p]].path);return Loader.fromArrayBuffer(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
 let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647-.5};
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 // ABC to [at, length, pitch], in eighths
-export function abc(s,where=''){const out=[];let x=0;for(const t of s.trim().split(/\s+/)){const q=/^([_^]?)([A-Ga-gz])([',]*)(\d*)$/.exec(t);if(!q)throw Error(`${where}: ${t}`);const l=+(q[4]||1);if(q[2]!=='z'){let m=60+PC[q[2].toUpperCase()]+(q[2]>='a'?12:0)+(q[1]==='^'?1:q[1]==='_'?-1:0);for(const c of q[3])m+=c==="'"?12:-12;out.push([x,l,m])}x+=l}return {out,x}}
-export const CH={C:[0,4,7],F:[5,9,0],G:[7,11,2],Am:[9,0,4],Dm:[2,5,9],Em:[4,7,11],Fm:[5,8,0]};
-const at=(label,x,m)=>{const n=label.split(' ');return n[n.length>1&&x>=m/2?1:0]};
-const PIECES=['pawn','knight','bishop','rook','queen'],PLAY={pawn:[8,96,1.4],knight:[12,112,1.4],bishop:[71,92,.97],rook:[42,94,.98],queen:[68,96,.96],threat:[42,84,.98]};
-const STEP={8:{pawn:[1,1,2],knight:[1.5,.5,2],bishop:[1,1,1,1],rook:[4],queen:[3,1]},6:{pawn:[1,1,4],knight:[1.5,.5,4],bishop:[1,1,1,1,2],rook:[6],queen:[3,1,2]},j:{pawn:[1,1,4],knight:[2,1,3],bishop:[1,1,1,1,2],rook:[6],queen:[3,1,2]}};
-// each piece's part over every chord, a step at a time: in, (on), out. The octave is one for the whole song, so no piece jumps when the
-// chord turns. The last note is let go before its step is over: nobody lingers
-export const steps=S=>Object.values(S.say)[0][0].length;
-export function sayings(S){const out={},U=S.m===8?4:6,all=i=>Object.values(S.say).flatMap(v=>v[i].flatMap(t=>abc(t).out.map(n=>n[2]+S.key))),up=PIECES.map((p,i)=>p==='pawn'&&Math.max(...all(i))<80?12:p==='rook'&&Math.max(...all(i))>62?-12:0);
- for(const [c,five] of Object.entries(S.say)){out[c]={};PIECES.forEach((p,i)=>{out[c][p]=five[i].map((t,j)=>{let ns=abc(t,`${S.id} ${c} ${p}`).out.map(n=>n[2]);const last=j===five[i].length-1;if(p==='knight'&&!last)ns=[ns[0],...ns];const st=last?[U*(p==='rook'||p==='queen'||p==='bishop'?.8:.9)]:STEP[S.m===8?8:S.beat===3?'j':6][p];
-   if(ns.length!==st.length)throw Error(`${S.id} ${c} ${p}: ${ns.length} notes, not ${st.length}`);let x=0;return ns.map((m,k)=>{const n=[x,st[k],m+S.key+up[i]];x+=st[k];return n})})});
-  // black after the pawn or the queen: the chord's root, low, and a half step leaning on its fifth
-  const r=36+(CH[c][0]+S.key+120)%12;out[c].threat=[[[0,U/2,r+8],[U/2,U/2,r+7],[0,U,r]]]}
- return out}
-const fit=(pcs,lo)=>{const o=[];for(let m=lo;o.length<4;m++)if(pcs.some(p=>(p-m)%12===0))o.push(m);return o};
-// a stretch of song: parts of [chords, tune, how many play, who leads]
-export function arrange(S,parts,closing=false){const ev=[],E=30/S.bpm/(S.beat===3&&S.m===6?1.5:1)*1,labels=[];let bar=0;
- const put=(who,x,l,m,v)=>ev.push([who,x,l,m,v]);
- for(const [chs,tune,lv,by] of parts){const cs=chs.split('|'),bs=tune.split('|');if(cs.length!==bs.length)throw Error(`${S.id}: ${cs.length} bars of chords, ${bs.length} of tune`);
-  const loud=[-9,-2,7][lv],lead=by==='b'?'lead2':'lead',other=by==='b'?'lead':'lead2',prog=S[lead],oct=(S.up??0)+(S.low8&&prog===70?-12:0)+(prog===10||prog===9?0:0);
-  cs.forEach((c,i)=>{const X=(bar+i)*S.m,last=closing&&i===cs.length-1,{out,x}=abc(bs[i],`${S.id} ${chs} ${i+1}`);if(x!==S.m)throw Error(`${S.id} "${bs[i]}": ${x} eighths, not ${S.m}`);labels.push(c);
-   for(const [a,l,m] of out){const p=m+S.key+oct;put(lead,X+a,l*(S.low===70&&l<=2?.7:.95),p,loud+(a===0?6:a%2?-5:0));
-    if(lv===2&&l>=2){const t=CH[at(c,a,S.m)].map(q=>q+S.key);let u=p-3;while(!t.some(q=>(q-u)%12===0))u--;put(other,X+a,l*.95,u,loud-14)}
-    if(lv===2&&a===0&&i%2===0&&!CH[at(c,0,S.m)].some(q=>[1,11].includes(((q+S.key-p)%12+12)%12)))put('bells',X,S.m,p+12>100?p:p+12,-4)}
-   const chord=b=>fit(CH[at(c,b,S.m)].map(q=>q+S.key+120),53+Math.max(-3,Math.min(3,S.key>5?S.key-12:S.key))),root=b=>{let r=36+(CH[at(c,b,S.m)][0]+S.key+120)%12;return r<38?r+12:r};
-   if(last){const ch=chord(0);ch.slice(0,3).forEach((m,k)=>put('comp',X+k*.06,S.m,m,loud-4));put('bass',X,S.m*.9,root(0),loud);[0,1,2,3].forEach(k=>put('bells',X+1+k*.5,4,fit(CH[c].map(q=>q+S.key+120),84)[k],loud-6-k*3));return}
-   [...S.comp[1]].forEach((k,b)=>{if(k==='x')chord(b).slice(0,3).forEach((m,j)=>put('comp',X+b+j*.05,S.calm?1.8:1.1,m,loud-(b%S.beat?10:4)));else if(k>='1'&&k<='4')put('comp',X+b,S.m-b,chord(b)[+k-1],loud-3);else if(k==='b'&&lv===0)put('comp',X+b,S.m*.45,root(b)+(root(b)<43?12:0),loud)});
-   if(lv===0){if(!S.comp[1].includes('b')){put('comp',X,S.m*.45,root(0)+12,loud);if(S.m===8)put('comp',X+4,3.4,root(4)+12,loud-4)}}
-   else if(S.walk){const r=root(0),q=CH[at(c,0,S.m)];[r,r+((q[1]-q[0]+12)%12),r+7,r+9].forEach((m,k)=>put('bass',X+k*2,1.8,m,loud-(k?5:0)))}
-   else if(S.m===8){put('bass',X,2.8,root(0),loud);put('bass',X+4,2.8,c.includes(' ')?root(4):root(0)+(root(0)>43?-5:7),loud-5);if(lv===2&&!S.calm)put('bass',X+3,.8,root(0),loud-14)}
-   else {put('bass',X,S.beat===3?2.6:4.6,root(0),loud);if(S.beat===3)put('bass',X+3,2.4,root(0)+(root(0)>43?-5:7),loud-6)}
-   const d=(n,b,v)=>put('d',X+b,.5,n,v+(lv-1)*5);
-   if(lv){const off=S.m===8?[1,3,5,7]:S.beat===3?[2,5]:[2,4],back=S.m===8?[2,6]:S.beat===3?[3]:[];
-    if(S.shaker||S.tamb||S.brush||lv===2&&!S.calm)for(const b of off)d(82,b,30);
-    if(S.tamb)for(const b of back)d(54,b,30);if(S.brush)for(const b of back)d(40,b,20);if(S.wood)for(const b of [0,4])d(76,b,30);if(S.timp&&i%2===0)put('timp',X,4,root(0)>46?root(0)-12:root(0),-22)}
-  });bar+=cs.length}
- return {ev,E,labels,bars:bar}}
-const DESK={lead:[92,0],lead2:[88,-.3],comp:[62,.2],bass:[78,0],bells:[44,.4],timp:[70,-.2]},HARD={10:14,11:8,9:-14,59:-8,21:-14,0:-2,12:6,60:-10,75:4,79:-2};
-const SINGS=new Set(['lead','lead2','bells','flute','queen','king','right']);
-async function play(S,{ev,E,bars},tail,only=()=>true){ev=ev.filter(e=>only(e[0]));const who=['lead','lead2','comp','bass','bells','timp'],prog={lead:S.lead,lead2:S.lead2,comp:S.comp[0],bass:S.low,bells:9,timp:47},synth=new Synth(SR,{eventsEnabled:false});await synth.processorInitialized;await synth.ready;
- [...new Set([...Object.values(prog),'d'])].forEach(p=>synth.soundBankManager.addSoundBank(bank(p),'p'+p));
- who.forEach((w,c)=>{synth.programChange(c,prog[w]);synth.controllerChange(c,10,Math.round(64+DESK[w][1]*63));synth.controllerChange(c,91,34);synth.controllerChange(c,93,0)});synth.controllerChange(9,91,20);
- const q=[],sw=x=>S.swing&&x%2===1?x+.28:x;for(const [w,x,l,m,v] of ev){const c=w==='d'?9:who.indexOf(w),t=Math.max(0,sw(x)*E+(c===9?0:rnd()*.012)),vel=c===9?v:DESK[w][0]+(HARD[prog[w]]??0)+v+rnd()*7;q.push([t,1,c,m,Math.max(12,Math.min(122,Math.round(vel)))],[t+l*E,0,c,m])}
- return run(synth,q,Math.ceil((bars*S.m*E+tail)*SR/128)*128)}
-function run(synth,q,N){q.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const pcm=new Float32Array(N*2);let k=0;for(let i=0;i<N;i+=128){while(k<q.length&&q[k][0]*SR<=i){const e=q[k++];e[1]?synth.noteOn(e[2],e[3],e[4]):synth.noteOff(e[2],e[3])}const l=new Float32Array(128),r=new Float32Array(128);synth.process(l,r);for(let j=0;j<128;j++){pcm[2*(i+j)]=l[j];pcm[2*(i+j)+1]=r[j]}}return pcm}
-const rms=(p,a=0,b=p.length)=>{let q=0;for(let i=a;i<b;i++)q+=p[i]*p[i];return Math.sqrt(q/(b-a||1))};
-// a part with few playing stays the quiet one, but never fainter than two thirds of the song
-function level(p,len,part,both){const n=Math.round(len/part),of=i=>rms(p,2*Math.round(i*part*SR),2*Math.round(Math.min(len,(i+1)*part)*SR)),all=rms(p,0,2*Math.round(len*SR)),k=Array.from({length:n},(_,i)=>Math.max(1,Math.min(2,.72*all/of(i))));
- for(const p of both)for(let i=0;i<p.length/2;i++){const t=i/SR/part,j=Math.min(n-1,t|0),d=Math.min(1,(t-j)*part/.35),a=k[Math.max(0,j-1)],v=j?a+(k[j]-a)*d:k[0];p[2*i]*=v;p[2*i+1]*=v}}
-export const laid=S=>arrange(S,S.form.split(' ').map(f=>[...S[f[0]],+f[1],f[2]]));
-// Hometown is laid out by hand, part by part (hand/village.mjs); the queen's own player is the oboe, so there a recorder sings for her
-const VPARTS=[0,1,3,4,5,9],TO={F:'C',Fa:'C',Bb:'F',Dm:'Am',Gm:'Dm',C:'G',Am:'Em'};
-export const village=()=>{const parts=VPARTS.map(i=>BASE.parts[i]);return {S:{...BASE,id:'x',parts,band:{...BASE.band,queen:[74,66,.2]}},labels:parts.flatMap(p=>p.bars.split('|').map(b=>b.split(' ').map(c=>TO[c]).join(' ')))}};
-async function record(S){const E=30/S.bpm/(S.beat===3&&S.m===6?1.5:1);let song,sung,labels,bars;const band=w=>!SINGS.has(w),sings=w=>SINGS.has(w);
- if(S.village){const v=village(),f=path.join(OUT,'.v.f32');process.env.NO_MAIN='1';const {pcmOf}=await import('./hand/record.mjs');song=await pcmOf(v.S,Synth,bank,band);sung=await pcmOf(v.S,Synth,bank,sings);labels=v.labels;bars=labels.length}else {const a=laid(S);song=await play(S,a,2.5,band);sung=await play(S,a,2.5,sings);labels=a.labels;bars=a.bars}
- const w=arrange({...S,up:S.up??0},[[...S.win,2,'a']],true),win=await play(S,w,2.2),F={...S,m:8,beat:2,bpm:92,comp:[0,'x...x...'],lead:[10,9,11,12].includes(S.lead)?71:S.lead,up:S.up===12?0:S.up===-12?-12:0,swing:0},f=arrange(F,[['F Fm|C',S.up===-12?"c''2 a'2 _a'4|g'8":"c'2 a2 _a4|g8",0,'a']],true),fail=await play(F,f,1.2);
- const both=song.map((v,i)=>v+(sung[i]??0));level(both,bars*S.m*E,8*S.m*E,[both,song,sung]);for(const [p,k] of [[win,1.1],[fail,.75]]){const q=k*rms(both)/rms(p);for(let i=0;i<p.length;i++)p[i]*=q}
- const len=bars*S.m*E,g=.115/rms(both),lead=SR/2,out=new Float32Array(2*lead+song.length+win.length+fail.length);for(let i=0;i<64;i+=2)out[2*Math.round(.1*SR)+i]=out[2*Math.round(.1*SR)+i+1]=i%4?-.75:.75;
- let o=2*lead;const from=[];for(const p of [song,win,fail]){from.push(+(o/2/SR).toFixed(4));for(let i=0;i<p.length;i++)out[o+i]=p[i]*g;o+=p.length}
- const enc=(pcm,ch,sr,br,name,af)=>execFileSync('ffmpeg',['-y','-loglevel','error','-f','f32le','-ar',sr,'-ac',ch,'-i','-',...(af?['-af',af]:[]),'-b:a',br,path.join(OUT,name)],{input:Buffer.from(pcm.buffer),maxBuffer:1e9});
- enc(out,2,SR,'96k',S.id+'.mp3','alimiter=limit=.8:level=false');
- const solo=new Float32Array(lead+sung.length/2);for(let i=0;i<sung.length/2;i++)solo[lead+i]=(sung[2*i]+sung[2*i+1])/2*g;for(let i=0;i<32;i++)solo[Math.round(.1*SR)+i]=i%2?-.75:.75;enc(solo,1,SR,'64k',S.id+'-l.mp3','alimiter=limit=.8:level=false');
- // the pieces, cut where a tap can bring them in: every half bar in 8, every bar in 6
- const U=S.m===8?4:6,says=sayings(S),names=Object.keys(says),R=32000,cuts=[],seen={},where={},step=Math.ceil((U*E+.5)*R/128)*128;
- // where[piece][chord] is its steps, in, (on), out: each different one recorded once
- for(const p of [...PIECES,'threat'])where[p]=names.map(n=>says[n][p].map(c=>{const k=p+JSON.stringify(c);if(!(k in seen)){seen[k]=cuts.length;cuts.push([p,c])}return seen[k]}));
- const pp=new Float32Array(R/2+cuts.length*step+R/4),lv={};
- for(const [i,[p,c]] of cuts.entries()){const s=new Synth(R,{eventsEnabled:false});await s.processorInitialized;await s.ready;s.soundBankManager.addSoundBank(bank(PLAY[p][0]),'p');s.programChange(0,PLAY[p][0]);s.controllerChange(0,91,34);s.controllerChange(0,93,0);if(p==='threat'){s.soundBankManager.addSoundBank(bank(47),'t');s.programChange(1,47)}
-  const q=[];c.forEach(([x,l,m],j)=>{q.push([x*E,1,0,m,PLAY[p][1]-(x?6:0)],[(x+l*PLAY[p][2])*E,0,0,m])});if(p==='threat'){const r=Math.min(...c.map(n=>n[2]));q.push([0,1,1,r+12,74],[E,1,1,r+12,50])}
-  q.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let k=0;const b=R/2+i*step;for(let t=0;t<step;t+=128){while(k<q.length&&q[k][0]*R<=t){const e=q[k++];e[1]?s.noteOn(e[2],e[3],e[4]):s.noteOff(e[2],e[3])}const l=new Float32Array(128),r=new Float32Array(128);s.process(l,r);for(let j=0;j<128;j++)pp[b+t+j]=(l[j]+r[j])/2*Math.min(1,(step-t-j)/(R*.2))}
-  (lv[p]??=[]).push(rms(pp,b,b+Math.round(U*E*R)))}
- for(const p in lv){const l=[...lv[p]].sort((a,b)=>a-b),k=.1/l[l.length>>1];cuts.forEach(([q],i)=>{if(q===p)for(let j=0;j<step;j++)pp[R/2+i*step+j]*=k})}
- for(let i=0;i<32;i++)pp[Math.round(.1*R)+i]=i%2?-.75:.75;
- enc(pp,1,R,'56k',S.id+'-p.mp3','alimiter=limit=.85:level=false');
- // how loud the song is at each place, so a piece is always a little over it
- const n=labels.length*S.m/U,chords=labels.flatMap(l=>{const c=l.split(' ');return U===4?[c[0],c.at(-1)]:[c[0]]}),loud=Array.from({length:n},(_,i)=>+(rms(both,2*Math.round(i*U*E*SR),2*Math.round((i+1)*U*E*SR))*g/.1).toFixed(2));
- fs.writeFileSync(path.join(OUT,S.id+'.json'),JSON.stringify({id:S.id,name:S.name,...(S.last?{last:1}:{}),e:+E.toFixed(6),m:S.m,beat:S.beat,unit:U,len:+len.toFixed(5),key:S.key,from,win:+(4*S.m*E).toFixed(3),names,count:labels.length,steps:steps(S),chords:chords.map(l=>names.indexOf(l)),step:step/R,where,loud}));
- if(chords.some(l=>!names.includes(l)))throw Error(`${S.id}: no tunes for ${[...new Set(chords.filter(l=>!names.includes(l)))]}`);
- console.log(S.id,len.toFixed(0)+' s',cuts.length+' cuts','pieces '+(pp.length/R).toFixed(0)+' s')}
+export function abc(s,where=''){const out=[];let x=0;for(const t of s.trim().split(/\s+/)){const q=/^([_^]?)([A-Ga-gz])([',]*)(\d*)(\/?)$/.exec(t);if(!q)throw Error(`${where}: ${t}`);const l=+(q[4]||1)/(q[5]?2:1);if(q[2]!=='z'){let m=60+PC[q[2].toUpperCase()]+(q[2]>='a'?12:0)+(q[1]==='^'?1:q[1]==='_'?-1:0);for(const c of q[3])m+=c==="'"?12:-12;out.push([x,l,m])}x+=l}return {out,x}}
+const KIND={'':[0,4,7],m:[0,3,7],M7:[0,4,7,11],m7:[0,3,7,10],'7':[0,4,7,10],m6:[0,3,7,9],'6':[0,4,7,9]};
+export const pcs=(c,key=0)=>{const q=/^([A-G])(b?)(.*)$/.exec(c);return KIND[q[3]].map(i=>((PC[q[1]]-(q[2]?1:0)+i+key)%12+12)%12)};
+const from=(ps,lo,n)=>{const o=[];for(let m=lo;o.length<n;m++)if(ps.includes(m%12))o.push(m);return o},near=(ps,m)=>{for(let d=0;;d++)for(const x of [m-d,m+d])if(ps.includes(x%12))return x},root=(ps,lo)=>{let m=lo;while(m%12!==ps[0])m++;return m};
+const bars=(s,m,where)=>s.split('|').map((b,i)=>{const {out,x}=abc(b,where);if(Math.abs(x-m)>1e-6)throw Error(`${where} bar ${i+1} "${b}": ${x} eighths, not ${m}`);return out});
+// ---- the four bands. Each lays a bar: put(who, at, length, pitch, how hard), d(drum, at, how hard). lv 0 a few, 1 the band, 2 everybody; thin: room for a low or a plucked singer
+const BAND={
+ waltz:{desk:{keys:[0,60,.12],bass:[32,66,0],harp:[46,54,-.35],horn:[60,44,-.2],bells:[9,40,.4],clar:[71,58,-.3]},
+  bar(put,d,{c,next,i,lv,key}){const ch=from(c,57,3),r=root(c,36+(key>4?0:3));put('keys',0,1.9,r+12,lv*4);for(const b of [2,4])ch.forEach((m,k)=>put('keys',b+k*.03,1.1,m,-12+lv*4-(b===4?4:0)));
+   if(lv){put('bass',0,4.4,r,0);if(i%2)put('bass',4,1.6,near(next,r+1),-10);from(c,60,6).forEach((m,k)=>put('harp',k,k<4?1.4:6-k,m,-6+lv*4));if(i%4===0)d(81,0,34)}
+   if(lv===2){ch.forEach(m=>put('horn',0,5.8,m-(m>62?12:0),0));d(54,2,24);d(54,4,18);d(82,1,20);d(82,3,24);d(82,5,20)}}},
+ jig:{desk:{strum:[25,66,.3],drone:[21,40,-.35],bass:[32,84,0],whis:[72,50,-.3],bells:[9,40,.4],pipe:[40,0,0]},
+  bar(put,d,{c,i,lv,thin}){const r=root(c,38),ch=from(c,55,4);if(!thin)for(const [b,v,up] of [[0,0,0],[2,-14,1],[3,-4,0],[5,-14,1]])(up?[...ch].reverse():ch).slice(0,up?3:4).forEach((m,k)=>put('strum',b+k*.06,b%3?.8:1.7,m,v+lv*4));
+   put('bass',0,2.6,r,thin?-10:0);if(lv||thin)put('bass',3,2.2,r+7>46?r-5:r+7,thin?-18:-8);if(lv||thin)from(c,57,3).slice(0,2).forEach(m=>put('drone',0,5.9,m,thin?-6:lv*5));
+   if(lv){d(64,0,62);d(63,2,30);d(63,3,46);d(63,5,34);d(70,1,24);d(70,4,24)}else if(thin&&i%2)d(63,3,26);if(lv===2){d(54,3,44);d(54,5,24);d(41,0,56);if(i===7){d(43,3,60);d(43,4,66);d(41,5,72)}}}},
+ bounce:{desk:{mar:[12,84,.35],pizz:[45,86,0],xyl:[13,62,-.4],brass:[61,52,-.2],bells:[9,46,.4],tpt:[56,60,-.25]},
+  bar(put,d,{c,i,lv,thin}){const r=root(c,43),ch=from(c,62,4);[[1,0],[1.5,1],[3,2],[4.5,1],[5,0],[6,2],[7,1],[7.5,3]].forEach(([b,k])=>{if(!thin||b<4)put('mar',b,.6,ch[k]-(thin?0:0),-8+lv*4)});
+   if(!thin){put('pizz',0,.8,r,0);put('pizz',2,.6,r+12,-14);put('pizz',3,.6,r+7,-10);put('pizz',4,.8,r,-4);put('pizz',6,.7,r+7,-8)}
+   if(lv){for(let b=0;b<8;b+=.5)if(b%1||b%2)d(82,b,b%1?14:26);d(76,2,40);d(77,6,40);d(36,0,52);d(36,4.5,40)}else d(76,2,26);
+   if(lv===2){ch.slice(0,3).forEach(m=>{put('brass',0,1.2,m,4);put('brass',3,.6,m,0);put('brass',4.5,1.2,m,2)});d(38,2,50);d(38,6,54);if(i===0)d(49,0,46);if(i===7)for(const [k,b] of [6,6.5,7,7.5].entries())d(38,b,40+k*8)}}},
+ swing:{desk:{keys:[4,62,.15],bass:[32,92,0],pad:[52,0,0],vib:[11,54,.35],bells:[9,38,.4],bone:[57,46,-.3]},
+  bar(put,d,{c,next,i,lv}){const r=root(c,37),ch=from([c[1],c[3],c[2]],56,4),n=root(next,37);(i%2?[[1,2.6],[4,1.4]]:[[0,2.6],[3,1.2]]).forEach(([b,l])=>ch.slice(0,3).forEach((m,k)=>put('keys',b+k*.03,l,m,lv*3-(b?6:0))));
+   if(lv){const w=[r,near(c,r+4),near([c[2]],r+7),n>r?n-1:n+1];w.forEach((m,k)=>put('bass',k*2,1.8,m,k?-6:0))}else {put('bass',0,3.6,r,-8);put('bass',4,3.2,near([c[2]],r+6),-14)}
+   if(lv){for(const b of [0,2,3,4,6,7])d(51,b,b%2?18:b%4?34:28);d(44,2,34);d(44,6,34)}else if(i%2)d(40,2,0+12);if(lv===2){d(40,2,34);d(40,6,36);ch.slice(0,3).forEach(m=>{put('bone',1,.7,m,0);put('bone',4,2.6,m,4)});d(36,0,34);d(36,5,28)}}}};
+const HARD={};
+export const eighth=S=>30/S.bpm/(S.beat===3?1.5:1);
+// eight bars of band under a scene, and its singer apart
+export function scene(S,name){const Z=S.scenes[name],G=BAND[S.groove],cs=S.prog[Z.on].split('|').map(c=>pcs(c,S.key)),band=[],lead=[],next=pcs(S.prog.A.split('|')[0],S.key);
+ cs.forEach((c,i)=>G.bar((w,x,l,m,v)=>band.push([w,i*S.m+x,l,m,v]),(n,x,v)=>band.push(['d',i*S.m+x,.5,n,v]),{c,next:cs[i+1]??next,i,lv:Z.lv,thin:Z.thin,key:S.key}));
+ if(Z.motif)bars(Z.motif,S.m,S.id+' '+name).forEach((b,i)=>b.forEach(([x,l,m])=>band.push(['bells',i*S.m+x,l*1.6,m+S.key+(m+S.key<76?12:0),6])));
+ if(Z.tune)bars(Z.tune,S.m,S.id+' '+name).forEach((b,i)=>b.forEach(([x,l,m])=>{const p=m+S.key+(S.cast[Z.by][3]??0);lead.push([Z.by,i*S.m+x,l,p,x===0?5:x%S.beat?-5:0]);
+  // everybody: the tune again an octave under or over, and bells on its long notes
+  if(Z.lv===2){const o={waltz:['clar',-12],jig:['whis',12],bounce:['tpt',-12],swing:['vib',0]}[S.groove];band.push([o[0],i*S.m+x,l,p+o[1],0]);if(l>=2)band.push(['bells',i*S.m+x,3,p+12>100?p:p+12,8])}}));
+ return {band,lead}}
+export function whole(S,[chs,tune],full){const G=BAND[S.groove],cs=chs.split('|').map(c=>pcs(c,S.key)),ev=[];cs.forEach((c,i)=>{if(full&&i===cs.length-1){from(c,57,4).forEach((m,k)=>ev.push([Object.keys(G.desk)[0],i*S.m+k*.08,S.m,m,8]));ev.push([S.groove==='bounce'?'pizz':'bass',i*S.m,S.m*.9,root(c,36),6]);[0,1,2,3].forEach(k=>ev.push(['bells',i*S.m+k*.5,4,from(c,84,4)[k],6]));ev.push(['d',i*S.m,1,49,52]);return}
+   G.bar((w,x,l,m,v)=>ev.push([w,i*S.m+x,l,m,v]),(n,x,v)=>ev.push(['d',i*S.m+x,.5,n,v]),{c,next:cs[i+1]??c,i,lv:full?2:0,key:S.key})});
+ bars(tune,S.m,S.id+' ending').forEach((b,i)=>b.forEach(([x,l,m])=>{const t=m+S.key,p=t+(S.cast.p[3]??0);ev.push(['p',i*S.m+x,l,p,full?8:-8]);if(full){for(const w in S.cast)if(!['p','q','low'].includes(w))ev.push([w,i*S.m+x,l,t+(S.cast[w][3]??0),-2]);if(l>=2)ev.push(['bells',i*S.m+x,3,p+12>100?p:p+12,6])}}));return {ev,bars:cs.length}}
+async function play(S,ev,sec,rate=SR){const G=BAND[S.groove],desk={...G.desk};for(const k in S.cast)desk[k]=[S.cast[k][0],S.cast[k][1],0];const who=[...new Set(ev.map(e=>e[0]).filter(w=>w!=='d'))],synth=new Synth(rate,{eventsEnabled:false}),E=eighth(S);await synth.processorInitialized;await synth.ready;
+ [...new Set([...who.map(w=>desk[w][0]),'d'])].forEach(p=>synth.soundBankManager.addSoundBank(bank(p),'p'+p));const ch=w=>{const c=who.indexOf(w);return c>8?c+1:c};
+ who.forEach(w=>{synth.programChange(ch(w),desk[w][0]);synth.controllerChange(ch(w),10,Math.round(64+desk[w][2]*63));synth.controllerChange(ch(w),91,34);synth.controllerChange(ch(w),93,0)});synth.controllerChange(9,91,22);
+ const RING=new Set([0,4,8,9,11,12,13,24,25,45,46]),sw=x=>S.swing&&Math.abs(x%2-1)<.2?x+.3:x,q=[];for(const [w,x,l,m,v] of ev){const c=w==='d'?9:ch(w),t=Math.max(0,sw(x)*E+(w==='d'?0:Math.abs(rnd())*.01)),vel=w==='d'?v:desk[w][1]+v+rnd()*6;if(vel<8)continue;
+  q.push([t,1,c,m,Math.max(12,Math.min(122,Math.round(vel)))],[t+l*E*(w==='d'?1:RING.has(desk[w][0])?1.15:l<=1?.8:.95),0,c,m])}
+ q.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const N=Math.ceil(sec*rate/128)*128,pcm=new Float32Array(N*2);let k=0;for(let i=0;i<N;i+=128){while(k<q.length&&q[k][0]*rate<=i){const e=q[k++];e[1]?synth.noteOn(e[2],e[3],e[4]):synth.noteOff(e[2],e[3])}const l=new Float32Array(128),r=new Float32Array(128);synth.process(l,r);for(let j=0;j<128;j++){pcm[2*(i+j)]=l[j];pcm[2*(i+j)+1]=r[j]}}
+ return pcm}
+const rms=(p,a=0,b=p.length)=>{let q=0;for(let i=a;i<b;i++)q+=p[i]*p[i];return Math.sqrt(q/(b-a||1))},scale=(p,k)=>{for(let i=0;i<p.length;i++)p[i]*=k;return p},mono=p=>{const o=new Float32Array(p.length/2);for(let i=0;i<o.length;i++)o[i]=(p[2*i]+p[2*i+1])/2;return o};
+// a bar is cut from its line, with the ring after it and the last of the one before it faded in
+export const DRUMS={waltz:{0:[[0,64,60],[2,63,46],[4,63,40],[5,62,30]],1:[[0,64,54],[2,63,44],[3,62,30],[4,63,48]],2:[[0,64,62],[1,54,30],[2,63,46],[3,54,30],[4,63,46],[5,54,34]],3:[[0,64,64],[2,63,54],[3,63,58],[4,64,64],[5,64,70]]},
+ jig:{0:[[0,41,80],[2,43,50],[3,41,66],[5,43,54],[0,39,40]],1:[[0,41,76],[1,43,40],[2,43,52],[3,39,56],[5,43,54]],2:[[0,41,82],[2,43,52],[3,39,60],[4,43,46],[5,43,56]],3:[[0,41,84],[1,43,60],[2,43,66],[3,41,80],[4,41,70],[5,41,84]]},
+ bounce:{0:[[0,36,84],[1.5,62,40],[2,39,56],[3,63,50],[4,36,70],[5,62,44],[6,39,58],[7,64,50]],1:[[0,36,80],[1,63,44],[2,39,56],[3.5,62,44],[4.5,36,66],[6,39,58],[7,63,50]],2:[[0,36,84],[1.5,56,40],[2,39,58],[3,56,40],[4,36,70],[5,63,50],[6,39,60],[7,62,50]],3:[[0,36,86],[2,39,60],[4,64,66],[4.5,64,56],[5,63,64],[6,62,66],[6.5,62,58],[7,63,74]]},
+ swing:{0:[[0,64,58],[2,37,44],[3,63,36],[4,64,46],[6,37,48],[7,63,40]],1:[[0,64,54],[2,37,44],[4,63,44],[5,62,34],[6,37,48]],2:[[0,64,58],[1,75,34],[2,37,46],[3,75,34],[4,64,46],[6,37,48],[7,75,38]],3:[[0,64,60],[2,37,50],[3,63,44],[4,63,54],[5,62,48],[6,64,62],[7,64,56]]}};
+async function record(S){const E=eighth(S),B=S.m*E,TAIL=1.6,names=Object.keys(S.scenes),slot=Math.ceil((8*B+TAIL)*1000)/1000;let peak=0;
+ const bands=[],leads=[];for(const n of names){const {band,lead}=scene(S,n);bands.push(await play(S,band,slot));leads.push(lead.length?mono(await play(S,lead,slot)):new Float32Array(Math.ceil(slot*SR/128)*128))}
+ // the singer stands over the band, the same in every scene; a scene with a few playing stays the quiet one, never fainter than the singer allows
+ const full=Math.max(...bands.map(b=>rms(b)));bands.forEach((b,i)=>{const lv=S.scenes[names[i]].lv,want=[.056,.07,.092][lv];scale(b,want/rms(b))});leads.forEach((l,i)=>{const s=S.scenes[names[i]];if(s.tune)scale(l,(s.lv===2?.115:s.lv?.098:.09)/rms(l))});
+ const W=whole(S,S.win,true),F=whole(S,S.fail,false),win=await play(S,W.ev,W.bars*B+1.8),fail=await play(S,F.ev,F.bars*B+.8);scale(win,.14/rms(win));scale(fail,.08/rms(fail));
+ const lead0=.5,band=new Float32Array(2*Math.ceil((lead0+slot*names.length+win.length/2/SR+fail.length/2/SR+.2)*SR));let at=lead0;const place={};
+ const lay=(p,t)=>{const o=2*Math.round(t*SR);for(let i=0;i<p.length&&o+i<band.length;i++)band[o+i]+=p[i]};names.forEach((n,i)=>{place[n]=+(at-lead0).toFixed(4);lay(bands[i].subarray(0,2*Math.round(slot*SR)),at);at+=slot});const end=[];for(const p of [win,fail]){end.push(+(at-lead0).toFixed(4));lay(p,at);at+=p.length/2/SR}
+ for(let i=0;i<64;i+=2)band[2*Math.round(.1*SR)+i]=band[2*Math.round(.1*SR)+i+1]=i%4?-.75:.75;
+ // ---- the short things
+ const cuts=[],add=async(ev,sec,level,drums)=>{const p=mono(await play(S,ev,sec+.6));const k=drums?.2/p.reduce((a,v)=>Math.max(a,Math.abs(v)),0)*level:level/rms(p,0,Math.round(sec*SR));scale(p,k);for(let i=0;i<p.length;i++){const t=i/SR;if(t>sec)p[i]*=Math.max(0,1-(t-sec)/.55)}cuts.push(p);return cuts.length-1},ref={up:{},out:{},low:{},drums:[]},bl=S.beat*E;
+ for(const n of names){const Z=S.scenes[n];if(!Z.up)continue;const {out,x}=abc(Z.up);if(x%S.beat)throw Error(`${S.id} ${n}: ${x} eighths lead in`);ref.up[n]=[];for(let b=0;b<x;b+=S.beat){const c=out.filter(q=>q[0]>=b&&q[0]<b+S.beat);ref.up[n].push(c.length?await add(c.map(([a,l,m])=>[Z.by,a-b,l,m+S.key+(S.cast[Z.by][3]??0),-2]),bl,.08):-1)}}
+ // the way out: the instrument that was singing lands on the chord the next scene opens with, and steps down off it
+ for(const w in S.cast){if(w==='low')continue;const ps=Object.values(S.scenes).filter(z=>z.by===w&&z.tune).flatMap(z=>bars(z.tune,S.m,'').flat().map(n=>n[2])),mid=ps.reduce((a,b)=>a+b,0)/ps.length+S.key+(S.cast[w][3]??0);ref.out[w]={};
+  for(const g of ['A','B']){const c=pcs(S.prog[g].split('|')[0],S.key).slice(0,3),a=near(c,Math.round(mid)),b=near(c,a-3)===a?near(c,a-4):near(c,a-3),h=S.m/2;ref.out[w][g]=await add([[w,0,h,a,-14],[w,h,h*.9,b===a?a-12:b,-22]],B,.055)}}
+ for(const g of ['A','B']){ref.low[g]=[];for(const b of bars(S.low[g],S.m,S.id+' low '+g))ref.low[g].push(await add(b.map(([x,l,m])=>['low',x,l,m+S.key+(S.cast.low[3]??0),x?-4:0]),B,.075))}
+ for(const i of [0,1,2,3])ref.drums.push(await add(DRUMS[S.groove][i].map(([x,n,v])=>['d',x,.5,n,v]),B,1.5,true));
+ let o=slot*names.length+lead0;const spots=cuts.map(p=>{const t=o;o=Math.ceil((o+p.length/SR+.05)*1000)/1000;return +(t-lead0).toFixed(4)}),solo=new Float32Array(Math.ceil((o+.2)*SR));leads.forEach((l,i)=>solo.set(l.subarray(0,Math.round(slot*SR)),Math.round((lead0+i*slot)*SR)));cuts.forEach((p,i)=>solo.set(p,Math.round((lead0+spots[i])*SR)));
+ for(let i=0;i<32;i++)solo[Math.round(.1*SR)+i]=i%2?-.75:.75;
+ const enc=(pcm,ch,br,name)=>execFileSync('ffmpeg',['-y','-loglevel','error','-f','f32le','-ar',SR,'-ac',ch,'-i','-','-af','alimiter=limit=.8:level=false','-ar',R,'-b:a',br,path.join(OUT,name)],{input:Buffer.from(pcm.buffer),maxBuffer:1e9});enc(band,2,'112k',S.id+'.mp3');enc(solo,1,'72k',S.id+'-l.mp3');
+ const ch=Object.fromEntries(['A','B'].map(g=>[g,S.prog[g].split('|').map(c=>pcs(c,S.key))])),pick=l=>l.map(i=>i<0?-1:spots[i]);
+ fs.writeFileSync(path.join(OUT,S.id+'.json'),JSON.stringify({id:S.id,name:S.name,line:S.line,e:+E.toFixed(6),m:S.m,beat:S.beat,key:S.key,...(S.swing?{swing:1}:{}),len:+(8*B).toFixed(5),order:S.order,by:Object.fromEntries(names.map(n=>[n,S.scenes[n].by??''])),on:Object.fromEntries(names.map(n=>[n,S.scenes[n].on])),then:Object.fromEntries(names.filter(n=>S.scenes[n].then).map(n=>[n,S.scenes[n].then])),at:place,win:end[0],winLen:+(W.bars*B).toFixed(3),fail:end[1],failLen:+(F.bars*B).toFixed(3),
+  up:Object.fromEntries(Object.entries(ref.up).map(([n,l])=>[n,pick(l)])),out:Object.fromEntries(Object.entries(ref.out).map(([w,g])=>[w,{A:spots[g.A],B:spots[g.B]}])),low:{A:pick(ref.low.A),B:pick(ref.low.B)},drums:pick(ref.drums),ch}));
+ console.log(S.id,names.length+' scenes of '+(8*B).toFixed(1)+' s, bar '+B.toFixed(2)+' s, file '+(band.length/2/SR).toFixed(0)+' s and '+(solo.length/SR).toFixed(0)+' s')}
 if(process.argv[1]===new URL(import.meta.url).pathname){const m=await import(path.join(FROM,'node_modules/spessasynth_core/dist/index.js'));Synth=m.SpessaSynthProcessor;Loader=m.SoundBankLoader;IDX=JSON.parse(fs.readFileSync(J+'sounds.json'));fs.mkdirSync(OUT,{recursive:true});for(const S of SCORE)if(!ids||ids.includes(S.id))await record(S)}

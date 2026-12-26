@@ -55,6 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.6.8** Songs are different when their band, groove, meter and tunes are: never two songs from the same instruments or the same
+  pattern. A song follows its puzzle's moves, and an instrument belongs to a piece, not to the whole song.
 - **4.6.3** One melody at a time: a piece's part is short, and the song's own tune rests while it sings. Never lay a second tune over the
   first.
 - **4.6.0** Songs are written by hand and recorded whole; the game only plays files. Never build a song on the phone from short
@@ -164,6 +166,19 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.6.8 · 2026-12-26 01:17
+
+**Claude:** The puzzle is the sheet music now. If it sounds wrong, that isn't the band, that's your knight.
+
+Asked by Marcos, 26 Dec, on 4.6.3: "this ones end up blurring almost into the same mix of instruments ... they have to be different, not remixes" and "there's usually a set of moves that make the puzzle 3 stars, so we can predict which pieces are going to move first and after which. Use that logic to make up the song, the full song. Now split the melody apart and let the player try to play it (while he solves it)". Then: "let's do 4 this time".
+
+- A song for a puzzle, written along its three-star moves. 001 is Grandma's House, a waltz: piano and harp, oboe for the bishop, flute for the pawn. 002 is Down at the Pier, a jig: strummed guitar and hand drum, a guitar for the knight, accordion, recorder. 003 is First Town: marimba, muted trumpet, trombone for the rook, ocarina. 004 is Lamplight, a café: electric piano and walking bass, cello, vibraphone, clarinet.
+- It opens on the band alone. A move brings its piece's instrument in with the notes that lead to it, and the one that was singing lands on the new chord, steps down and is gone. The same piece moved again keeps its instrument and goes on to another melody of the song.
+- The pawn crowned is the whole band at once; then the flute, or whichever it was, goes on alone as the red queen. The red square is a happy ending written for that song.
+- Blocks bring drums for a while, and captures for two bars. Black answers with a low line that goes along with the song.
+- Moves in another order play the same scenes in that order, always on the bar. Nothing stops; the song comes out mixed up.
+- The eight songs of 4.6.3 are gone: they shared their instruments, their rhythms and nearly their backing. The rest of the puzzles borrow these four until they have their own. Home plays Grandma's House whole.
 
 ## 4.6.3 · 2026-12-26 00:45
 

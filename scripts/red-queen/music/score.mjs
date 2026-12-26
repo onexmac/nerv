@@ -1,91 +1,73 @@
-// Kinder's songs, written by hand (Marcos, 25 Dec: "See the difference. That's the approach, redo the engine"; 26 Dec, of the first sixteen:
-// "Let's do just 8": seven that go round and Lights Out for the end of a set). Each is a whole song with its own ending for a won puzzle.
-// It is recorded in two halves that play together: the band (chords, bass, drums) and the singers (the tune, its second voice, bells).
-// A piece's part is a short one, and while it sings the singers rest (Marcos, 26 Dec: "Piece melodies cannot linger, they enter, they sing
-// their part and they leave, all instruments within a song have to be able to play together nicely"). So there is one melody at a time,
-// always over the same band. press.mjs records them; the game only plays the recordings.
+// The songs, written by hand, one for a puzzle (Marcos, 26 Dec: "there's usually a set of moves that make the puzzle 3 stars, so we can
+// predict which pieces are going to move first and after which. Use that logic to make up the song, the full song. Now split the melody
+// apart and let the player try to play it while he solves it"). The first four, of Kinder's 001 to 004.
 //
-// Notes are ABC, an eighth to a letter: C is middle C, c the one above, c' above that; c2 a quarter, z a rest, ^ sharp, _ flat. All
-// written in C and moved by key. m: eighths in a bar (6 with beat 3 is a 6/8, with beat 2 a waltz).
-// form: the parts in order, each with how many play (0 a few, 1 the bass is in, 2 the band up) and which of the two leads sings.
-// say: over each chord,  pawn ; knight ; bishop ; rook ; queen, each as  how it enters | how it goes on | the note it leaves on. A song slow
-// enough goes from the first straight to the last. Each step is half a bar in 8, a bar in 6, and takes its notes from the chord the song has
-// by then. Each piece has its own gait:
-//   in 8: pawn 1 1 2 · knight 1½ ½ 2, the first note twice · bishop 1 1 1 1 · rook 4 · queen 3 1
-//   in 6: pawn 1 1 4 · knight the first note twice, then the leap · bishop 1 1 1 1 2 · rook 6 · queen 3 1 2
-const say=s=>Object.fromEntries(s.trim().split('\n').map(l=>{const [k,v]=l.split(' = ');return [k.trim(),v.split(';').map(x=>x.split('|').map(y=>y.trim()))]}));
+// A song is a row of scenes. It opens on 'I', the band alone; each move of the puzzle's best line brings the next scene, with the
+// instrument of the piece that moved. A piece that moves again keeps its instrument and goes on to another melody of the same song. The pawn
+// crowned is 'C', everyone at once, and the red queen goes on with the pawn's own instrument. The red square is 'win', a happy ending.
+// Out of order the same scenes come in another order: "the song gets mixed up, who knows it may even sound better by mistake".
+// Every scene opens where any other can lead, so nothing breaks.
+//
+// Notes are ABC, an eighth to a letter: C is middle C, c the one above, c' above that; c2 a quarter, c/ a sixteenth, c3/ a dotted
+// eighth, z a rest, ^ sharp, _ flat. Written in C, moved by key. m: eighths in a bar. prog: the two rounds of chords scenes go over.
+// low: black's line over each, a counter tune down below, for when black answers. Not a dark one ("it could go along").
+// cast: each player [General MIDI number, how hard, 1 a singer, moved by].
+// up: the notes that lead into a scene, played on the beats left before its first bar.
 export const SCORE=[
-{id:'hometown',name:'Hometown',village:true,m:8,beat:2,bpm:104,key:5,lead:73,lead2:74,comp:[0,'..x..x..'],low:32,
- win:['C|F G|C|C',"c2 e2 g2 c'2|a2 c'2 b2 d'2|e'3 d' c'2 g2|c'8"],
- say:say(`C = e g a|g a g|c' ; G c|e c|e ; C D E G|A G E D|E ; C|E|C ; e d|g e|g
-F = f a c'|a c' a|c' ; A c|f c|c ; F G A c|c A G F|A ; F|A,|C ; a g|a c'|a
-G = g b d'|b d' b|d' ; B d|g d|B ; G A B d|d B A G|B ; G,|B,|D ; b a|g b|b
-Am = a c' e'|c' b c'|a ; A c|e c|c ; A G E A|c B A c|A ; A,|C|A, ; c' b|a g|a
-Dm = f a d'|a f a|d' ; A d|f d|d ; D F G A|A G F D|F ; D|A,|D ; a f|a d'|a
-Em = g b e'|b g b|e' ; B e|g e|e ; E G B G|B A G E|G ; E|B,|E ; b g|b e'|b`)},
-{id:'boats',name:'Paper Boats',m:6,beat:3,bpm:76,key:2,lead:79,lead2:21,comp:[24,'x..x.x'],low:32,form:'A0a A1a B2b A2a B1a A2b',tamb:1,
- A:['C|F|C|G|C|F|G|C',"G2 E G2 c|A2 F A2 c|G2 E G2 A|d3 B3|G2 E G2 c|A2 c f2 e|d2 e d2 B|c6"],
- B:['F|C|F|G|Am|F|Dm|G',"a2 g f2 e|g3 e3|a2 g f2 a|g6|a2 b c'2 a|f2 g a3|f2 e d2 e|d3 G3"],
- win:['C|F|G|C',"c e g c'2 g|a2 c' f'2 c'|d'2 b g a b|c'6"],
- say:say(`C = g a c'|e' ; G e|c ; C D E G c|G ; E|C ; e' d' c'|c'
-F = a c' f'|c' ; A f|c ; F G A c f|A ; F|A, ; c' a f|a
-G = d g b|d' ; B g|d ; d c B A G|B ; D|B, ; b d' g|b
-Am = e a c'|e' ; A e|c ; A B c d e|c ; E|A, ; c' b a|c'
-Dm = f a d'|a ; A f|d ; f e d c A|d ; F|D ; a d' a|a`)},
-{id:'snow',name:'First Snow',m:6,beat:2,bpm:96,key:-2,lead:10,lead2:73,comp:[11,'1.2.3.'],low:32,form:'A0a A1b B1a A2b',
- A:['C|F|C|G|Am|F|G|C',"e'2 d'2 c'2|a4 c'2|g2 e2 g2|d'6|c'2 b2 a2|c'4 a2|g2 a2 b2|c'6"],
- B:['F|G|Em|Am|F|C|Dm|G',"a2 c'2 f'2|e'2 d'4|b2 g2 b2|c'6|a2 c'2 d'2|e'4 c'2|d'2 a2 c'2|b4 g2"],
- win:['F|G|C|C',"a2 c'2 f'2|d'2 g'2 b2|c'2 e'2 g'2|e'6"],
- say:say(`C = c' d' e'|g' ; E c|e ; c A G E G|c ; C|E ; g e c|e
-F = c' d' f'|a' ; F c|f ; F A c d c|A ; A,|C ; a c' f|f
-G = b d' g'|d' ; D B|d ; B A G B d|B ; B,|D ; b g d|g
-Am = c' e' a'|e' ; E c|c ; e d c A A|c ; C|A, ; a c' e|a
-Em = b e' g'|b ; E B|e ; B G E F G|G ; B,|E ; g b e|g
-Dm = a d' f'|d' ; D A|d ; D F A c A|F ; D|A, ; f a d|f`)},
-{id:'nap',name:'Nap Time',m:6,beat:2,bpm:80,key:0,lead:0,lead2:71,comp:[0,'b.x.x.'],low:32,form:'A0a B1b A1a A2b',calm:1,
- A:['C|F|C|G|Am|F|G|C',"G2 c2 e2|c4 A2|G2 c2 e2|d6|e2 c2 A2|c4 A2|G2 A2 B2|c6"],
- B:['F|C|Dm|G|F|C|Dm|G',"f2 e2 f2|g4 e2|f2 e2 d2|g6|a4 f2|g4 e2|d2 e2 f2|d4 G2"],
- win:['F|C|G|C',"a2 g2 f2|g2 e2 c'2|b2 a2 b2|c'6"],
- say:say(`C = e' d' c'|e' ; G e|c ; E D C D E|G ; E|C ; g c' g|g
-F = f' e' c'|a ; A c|f ; A G F G A|c ; C|A, ; a f c'|a
-G = d' b g|b ; G d|B ; B A G A B|d ; D|G, ; g b d'|b
-Am = e' c' a|c' ; A e|c ; c B A B c|e ; C|A, ; c' a e|a
-Dm = f' d' a|d' ; A d|f ; F E D E F|A ; A,|D ; a f a|a`)},
-{id:'market',name:'Market Morning',m:8,beat:2,bpm:120,key:2,lead:59,lead2:73,comp:[0,'..x.x.x.'],low:32,form:'A1b B1b A2a B2a A2b',tamb:1,
- A:['C|F|G|C|Am|F|G|C',"g2 g2 e f g2|a2 a2 f g a2|b2 b a g2 f2|e4 z4|c'2 c'2 a b c'2|a2 f2 a4|g2 g f e2 d2|c4 c4"],
- B:['F|C|G|C|F|C|Dm|G',"c'3 a f2 a2|g3 e c2 e2|d2 g2 b2 a2|g6 z2|c'3 a f2 a2|g2 c'2 e'2 c'2|d'2 c'2 a2 f2|g4 b4"],
- win:['C|F|G|C',"g g g2 c'2 g2|a a a2 c'2 a2|b b b2 d'2 b2|c'2 g2 c'4"],
- say:say(`C = g g c'|e' d' c'|e' ; c e|g e|g ; c d e c|e f g e|c ; C|E|C ; e' d'|c' g|c'
-F = a a c'|f' e' c'|f' ; c f|a f|a ; f g a f|a g f c|f ; F|C|F ; c' a|f' c'|a
-G = g g b|d' c' b|d' ; B d|g d|g ; d e d B|g f e d|d ; D|G,|D ; d' b|g b|d'
-Am = a a c'|e' c' a|e' ; c e|a e|a ; a g a e|e d c A|c ; A,|E|A, ; e' c'|a c'|e'
-Dm = a a d'|f' d' a|d' ; d f|a f|d ; d e f d|a g f d|f ; D|A,|D ; d' a|f' d'|a`)},
-{id:'kitchen',name:"Grandma's Kitchen",m:6,beat:2,bpm:100,key:5,lead:71,lead2:21,comp:[0,'b.x.x.'],low:32,form:'A0a A1a B2b A2a',
- A:['C|Em|F|C|Dm|G|C|C',"e4 g2|g4 e2|a3 g f2|e4 c2|d2 e2 f2|g2 f2 B2|c6|c4 z2"],
- B:['F|C|Dm|G|Em|Am|Dm|G',"c'4 a2|g4 e2|f2 g2 a2|b4 g2|b4 g2|a2 c'2 a2|f2 a2 f2|g4 f2"],
- win:['C|F|G|C',"e2 g2 c'2|c'2 a2 f2|g2 a2 b2|c'6"],
- say:say(`C = g a c'|e' ; C G|E ; G E C D E|G ; G,|C ; c' b g|g
-Em = g a b|b ; E G|B ; B G E F G|E ; B,|E ; b a g|b
-F = a b c'|c' ; F A|c ; c A F G A|c ; A,|C ; c' d' a|a
-Dm = f g a|d' ; D F|A ; A F D E F|A ; A,|D ; a b a|f
-G = b c' d'|d' ; D G|B ; d B G A B|d ; B,|D ; d' c' b|d'
-Am = a b c'|e' ; E A|c ; e c A B c|e ; C|A, ; c' b a|c'`)},
-{id:'ferry',name:'The Ferry',m:8,beat:2,bpm:96,key:-5,up:12,lead:21,lead2:79,comp:[24,'x..xx.x.'],low:32,form:'A1b A1a B2a A2b',shaker:1,
- A:['C|G|Am|F|C|G|F|C',"e2 g2 g3 e|d3 e d2 B2|c2 e2 a3 g|f2 a2 c'4|g2 e2 g3 a|g3 f d2 B2|A2 c2 f2 a2|g2 e2 c4"],
- B:['Am|F|C|G|Am|F|Dm|G',"a2 c'2 e'3 c'|c'4 a4|g2 c'2 e'2 d'2|d'6 z2|c'2 a2 c'2 e'2|f'3 e' c'2 a2|a2 d'2 c'2 a2|b4 d'4"],
- win:['F|G|C|C',"a2 c'2 f'3 c'|d'2 b2 d'3 b|c'2 e'2 g'2 e'2|c'8"],
- say:say(`C = c' d' e'|g' e' c'|g' ; g c'|e' c'|c' ; e g c' g|a g e g|e ; C|E|G ; c' e'|d' c'|e'
-F = c' d' f'|a' f' c'|f' ; a c'|f' c'|a ; f a c' a|c' a g f|a ; F|C|A, ; a c'|f' c'|c'
-G = b c' d'|g' d' b|d' ; b d'|g' d'|b ; d g b g|a b d' b|g ; D|B,|G, ; b d'|c' b|d'
-Am = a b c'|e' c' a|e' ; a c'|e' c'|c' ; e a c' a|b a e a|c' ; E|C|A, ; c' e'|b a|c'
-Dm = a c' d'|f' d' a|f' ; a d'|f' d'|a ; d f a f|g f d f|a ; D|F|A, ; d' f'|e' d'|a`)},
-{id:'lights',name:'Lights Out',last:true,m:8,beat:2,bpm:63,key:0,lead:0,lead2:73,comp:[4,'b.1.2.3.'],low:32,form:'A0a B1b A2b',calm:1,timp:1,
- A:['Am|F|C|G|Am|F|G|C',"e4 a4|c'4 a4|g4 e4|d6 e2|e4 a4|c'4 f'4|d'4 b4|c'8"],
- B:['F|G|C|Am|F|G|Dm|G',"a4 c'4|b4 d'4|e'6 d'2|c'8|f'4 c'4|d'4 b4|a4 d'4|b6 z2"],
- win:['F|G|C|C',"a2 c'2 f'4|b2 d'2 g'4|e'4 d'4|c'8"],
- say:say(`Am = a c' e'|a' ; A c|e ; A c d c|e ; A,|C ; e' c'|a
-F = a c' f'|a' ; F A|c ; F G A c|c ; F,|A, ; c' a|f
-C = g c' e'|g' ; E G|c ; c A G E|G ; C|G, ; g e|g
-G = g b d'|g' ; D G|B ; D E G A|B ; B,|G, ; b g|d'
-Dm = f a d'|f' ; D F|A ; A F G F|D ; D|F ; a f|a`)}
+// ---- 001, In the way: bishop · pawn takes and is crowned · queen. A waltz at home: felt piano, flute, oboe, bassoon
+{id:'house',name:"Grandma's House",line:'B C Q',m:6,beat:2,bpm:116,key:5,groove:'waltz',
+ cast:{p:[73,92,1,-12],q:[73,92,1,-12],b:[68,82,1,-12],low:[70,84,0,-12]},order:{p:['P'],q:['Q','R'],b:['B']},
+ prog:{A:'C|G|Am|Em|F|C|Dm|G',B:'Am|Em|F|C|F|C|Dm|G'},
+ low:{A:'C4 E2|D4 B,2|C4 A,2|B,4 G,2|A,4 C2|E4 C2|F2 D2 F2|G,6',B:'A,4 C2|B,4 G,2|F,2 A,2 C2|E4 C2|F4 C2|E4 C2|D2 F2 D2|G,6'},
+ scenes:{
+  I:{on:'A',lv:0,motif:'z6|z6|z2 e2 c2|z2 g2 e2|z6|z6|z2 a2 f2|z2 d2 g2'},
+  B:{on:'B',lv:1,by:'b',up:'e f g2',tune:"a3 b c'2|b3 a g2|a3 g f2|e4 g2|a3 b c'2|e'3 d' c'2|d'2 c'2 a2|b4 g2"},
+  P:{on:'A',lv:1,by:'p',up:"b2 d'2",tune:"e'4 d' c'|d'4 g2|c'4 b c'|b4 e2|a4 g a|g2 c'2 e'2|f'3 e' d'2|d'4 b2"},
+  C:{on:'A',lv:2,by:'p',up:"g a b d'",then:'I',tune:"e'4 d' c'|d'2 g'2 b2|c'2 e'2 a'2|g'4 e'2|f'2 a'2 f'2|g'2 e'2 c'2|f'3 e' d'2|g'4 z2"},
+  Q:{on:'A',lv:1,by:'q',up:'g2 b2',tune:"c' d' e' g' e' c'|b c' d' g' d' b|a b c' e' c' a|g a b e' b g|f g a c' f' c'|e' d' c' g e g|d' c' a f a d'|b4 d'2"},
+  R:{on:'B',lv:1,by:'q',up:'a2 b2',tune:"c'2 e'2 a'2|g'3 f' e'2|f'3 e' c'2|e'4 g2|a2 c'2 f'2|e'3 d' c'2|d'2 e'2 f'2|g'4 z2"}},
+ win:["C|G|F|G|C|C","e'2 e' d' c' d'|d'2 g'2 b'2|a'2 c''2 a'2|b'2 d''2 b'2|c''2 g'2 e'2|c''6"],fail:['Fm|C',"c'2 _a4|g6"]},
+// ---- 002, Knight's errand: knight · bishop takes · pawn takes, climbs, is crowned · queen. A jig on the pier: guitars, accordion, tin whistle
+{id:'pier',name:'Down at the Pier',line:'N B P S C Q',m:6,beat:3,bpm:98,key:2,groove:'jig',
+ cast:{p:[74,90,1,-12],q:[74,90,1,-12],n:[24,116,1,-12],b:[21,80,1,-12],low:[42,92,0,-12]},order:{p:['P','S'],q:['Q'],n:['N'],b:['B']},
+ prog:{A:'C|Bb|F|C|C|Bb|F|G',B:'Am|F|C|G|Am|F|G|C'},
+ low:{A:'C2 G, C3|_B,3 F,3|A,2 C F3|E3 C3|C2 G, C3|_B,3 F,3|A,3 C3|G,3 B,3',B:'A,3 C3|F,2 A, C3|E3 C3|G,3 B,3|A,3 E3|F2 C A,3|G,3 D3|C6'},
+ scenes:{
+  I:{on:'A',lv:0,motif:"z6|z6|z6|z3 g e c|z6|z6|z6|z3 g a b"},
+  N:{on:'A',lv:0,thin:1,by:'n',up:'G A B',tune:"c e g c' g e|_B d f _b f d|A c f a f c|c e g e c G|c e g c'2 g|_b2 a f2 d|a2 g f2 c|G d g b3"},
+  B:{on:'B',lv:1,by:'b',up:'e g g',tune:"a2 b c'2 a|a2 g f2 a|g2 a g2 e|d3 g3|a2 b c'2 d'|c'2 a f2 a|g2 a b2 d'|c'3 c'3"},
+  P:{on:'A',lv:1,by:'p',up:"d' e' f'",tune:"g'2 e' c'2 e'|f'2 d' _b2 d'|c'2 d' f'2 a'|g'3 e'3|g'2 e' c'2 e'|f'2 d' _b2 d'|c' d' f' a'2 f'|g'3 d'3"},
+  S:{on:'B',lv:1,by:'p',up:"e' f' g'",tune:"a'2 g' e'2 c'|f'2 g' a'3|g'2 e' g'2 c''|b'3 g'3|c''2 b' a'2 e'|f'2 g' a'2 c''|b' c'' b' a'2 g'|c''3 g'3"},
+  C:{on:'A',lv:2,by:'p',up:"d' e' f'",then:'I',tune:"g' a' g' e' c' e'|f' g' f' d' _b d'|c' d' f' a'2 c''|g'3 e'2 g'|c''2 g' e'2 g'|_b'2 f' d'2 f'|a' _b' a' f'2 a'|b'3 d''3"},
+  Q:{on:'B',lv:1,by:'q',up:"b c' d'",tune:"e'3 a'3|a'2 g' f'3|e'3 g'3|d'3 b3|e'3 a'3|c''2 a' f'3|g'2 a' b'3|c''6"}},
+ win:["C|F|G|C|C","g' g' g' c''2 g'|a' a' a' c''2 a'|b' b' b' d''2 b'|c''2 g' e'2 g'|c''2 c'' c''3"],fail:['Fm|C',"c'2 c' _a3|g6"]},
+// ---- 003, Closing time: bishop · pawn · rook · pawn, crowned · queen twice. A bouncy first town: marimba, muted trumpet, ocarina, trombone, tuba
+{id:'town',name:'First Town',line:'B P R C Q T',m:8,beat:2,bpm:118,key:7,groove:'bounce',
+ cast:{p:[79,96,1,-12],q:[79,96,1,-12],b:[59,84,1,-12],r:[57,84,1,-24],low:[58,92,0,-12]},order:{p:['P','S'],q:['Q','T'],b:['B'],r:['R']},
+ prog:{A:'C|Em|F|G|C|Am|F|G',B:'Am|G|F|C|Dm|Em|F|G'},
+ low:{A:'C2 z2 G,2 z2|E,2 z2 B,2 z2|F,2 z2 C2 A,2|G,2 z2 D2 B,2|C2 z2 E2 C2|A,2 z2 C2 E2|F2 z2 C2 A,2|G,2 A,2 B,2 D2',B:'A,2 z2 E2 C2|G,2 z2 D2 B,2|F,2 z2 C2 A,2|C2 z2 G,2 E,2|D2 z2 A,2 F,2|E2 z2 B,2 G,2|F2 C2 A,2 F,2|G,2 B,2 D4'},
+ scenes:{
+  I:{on:'A',lv:0,motif:"z8|z8|z8|z4 b d' z2|z8|z8|z8|z4 g a b2"},
+  B:{on:'B',lv:1,by:'b',up:'z2 e2 g2',tune:"a2 e a c'2 b a|b2 g b d'4|c'2 a f a2 c'2|g4 z2 e2|f2 d f a2 g f|g2 e g b4|a2 c' a f2 a2|g2 g g b2 d'2"},
+  P:{on:'A',lv:1,by:'p',up:'z2 g g a b',tune:"c' c' z c' e' d' c' g|b b z b d' b g2|a a z a c' b a f|g a b d' z b g2|c' c' z c' e' d' c' e'|a' g' e' c' z a c'2|a c' f' e' d' c' a2|b d' g'2 z2 g2"},
+  R:{on:'A',lv:1,thin:1,by:'r',up:'z2 G2 B2',tune:'c2 e2 g3 e|g2 e2 B4|a2 f2 c3 f|g4 z2 d2|e2 g2 c\'3 g|a2 e2 c4|f2 a2 c\'2 a2|g2 d2 g4'},
+  S:{on:'B',lv:1,by:'p',up:'z2 a2 b2',tune:"c'3 b a2 e2|b3 a g2 d2|a3 g f2 c2|e2 g2 c'4|d'3 c' a2 f2|e'3 d' b2 g2|f'3 e' c'2 a2|d'2 b2 g'4"},
+  C:{on:'A',lv:2,by:'p',up:'g2 a2 b2',then:'I',tune:"c'2 e'2 g'3 e'|g'3 e' b4|a2 c'2 f'3 c'|d'2 e' d' b2 g2|c'2 e'2 g'2 c''2|a'3 g' e'2 c'2|f'2 e' f' a'2 f'2|g'2 a' g' d'4"},
+  Q:{on:'A',lv:1,by:'q',up:'z2 g2 b2',tune:"z e' z g' z e' c'2|z d' z g' z d' b2|z c' z f' z c' a2|z b z d' g'2 d'2|z e' z g' z c'' g'2|z e' z a' z e' c'2|z f' z a' f'2 c'2|d' e' d' b g4"},
+  T:{on:'B',lv:1,by:'q',up:"z2 b2 d'2",tune:"e'2 a'2 g' e' c'2|d'2 g'2 d' b g2|c'2 f'2 e' c' a2|g2 c'2 e'4|f' e' d' f' a'2 f'2|g' f' e' g' b'2 g'2|a'2 f'2 c'2 f'2|g'6 z2"}},
+ win:['C|F|G|C',"c' c' c' e' g'2 g'2|a' a' a' f' c''2 a'2|b' a' g' b' d''2 b'2|c''2 g' e' c''4"],fail:['Fm|C',"c'3 _a f2 _a2|g8"]},
+// ---- 004, Closing time: rook · knight · pawn climbs, is crowned · queen. Late, a café with the lamps on: electric piano, walking bass, cello, vibraphone, clarinet
+{id:'cafe',name:'Lamplight',line:'R N P S C Q',m:8,beat:2,bpm:96,key:3,groove:'swing',swing:1,
+ cast:{p:[71,88,1,-12],q:[71,88,1,-12],n:[11,104,1,-12],r:[42,92,1,-24],low:[67,66,0,-12]},order:{p:['P','S'],q:['Q'],n:['N'],r:['R']},
+ prog:{A:'C6|Am7|Dm7|G7|Em7|A7|Dm7|G7',B:'FM7|Fm6|Em7|A7|Dm7|G7|C6|G7'},
+ low:{A:'C4 G,4|A,4 E,4|D4 A,4|G,4 B,4|E4 B,4|A,4 ^C4|D3 F A,4|G,8',B:'F,4 C4|F,4 _A,4|E4 B,4|A,4 ^C4|D4 F4|G4 D4|C4 E4|G,8'},
+ scenes:{
+  I:{on:'A',lv:0,motif:"z8|z8|z8|z4 z b d' z|z8|z8|z8|z4 z d' b z"},
+  R:{on:'A',lv:0,by:'r',up:'z2 c2 d2',tune:"e4 g4|e6 c2|f4 a4|d8|g4 b4|a4 e2 ^c2|d4 f2 a2|g8"},
+  N:{on:'A',lv:1,by:'n',up:'z2 g2 b2',tune:"z g c' e' z c' g2|z e a c' z a e2|z f a d' z c' a2|z g b d' b2 g2|z g b e' z d' b2|z a ^c' e' z ^c' a2|d' c' a f a2 d'2|b4 z4"},
+  P:{on:'B',lv:1,by:'p',up:'z2 a2 b2',tune:"c'3 a c'2 e'2|d'3 c' _a4|b3 g b2 d'2|^c'3 b a4|a2 a b c'2 d'2|e'3 d' b2 g2|c'6 z2|z2 g a b2 d'2"},
+  S:{on:'A',lv:1,by:'p',up:"z2 b2 d'2",tune:"e'3 d' c' b g2|c'6 z2|f'3 e' d' c' a2|d'6 z2|g'3 e' d' b g2|e'3 ^c' a4|f'2 e' d' c'2 a2|b2 d'2 g'4"},
+  C:{on:'A',lv:2,by:'p',up:"d'2 e'2 f'2",then:'I',tune:"g'3 e' c'2 e'2|a'3 g' e'4|f'3 d' a2 d'2|g'3 f' d'4|g'2 b'2 g' e' d'2|e'2 a'2 e' ^c' a2|d'2 f'2 a'3 f'|g'2 g' a' b'4"},
+  Q:{on:'B',lv:1,by:'q',up:'z2 g2 b2',tune:"z a c' e' g' e' c'2|z _a c' d' f' d' c'2|z g b d' e' d' b2|z a ^c' e' g'2 e'2|f' e' d' c' a2 f2|g b d' f' e' d' b2|c'4 e'2 g'2|d'6 z2"}},
+ win:['FM7|G7|C6|C6',"z a c' f' a'2 f'2|z b d' g' b'2 g'2|c'' g' e' g' c''2 g'2|c''2 z c'' c''4"],fail:['Fm6|C6',"c'4 _a4|g8"]}
 ];
