@@ -55,8 +55,10 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.7.1** The tune never stops for a move. Marcos moves every two seconds or so, a bar: hand the running tune to another
+  instrument, never start another melody, and never let the landing of the winning move, or her dance, stop the ending.
 - **4.6.8** Songs are different when their band, groove, meter and tunes are: never two songs from the same instruments or the same
-  pattern. A song follows its puzzle's moves, and an instrument belongs to a piece, not to the whole song.
+  pattern. A song follows its puzzle's moves, and an instrument belongs to a piece.
 - **4.6.3** One melody at a time: a piece's part is short, and the song's own tune rests while it sings. Never lay a second tune over the
   first.
 - **4.6.0** Songs are written by hand and recorded whole; the game only plays files. Never build a song on the phone from short
@@ -166,6 +168,19 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.7.1 · 2026-12-26 09:18
+
+**Claude:** Fixed a bug where the band stopped to turn the page every time you moved a piece. They've been asked to memorise it.
+
+Asked by Marcos, 26 Dec, on 4.6.8: "Melody seems to stumble. Let's add the ability to measure time to move pieces in eva01 that way you can record me playing and used that as reference", "To fix the songs".
+
+- **"Melody seems to stumble."** He moves every second and a half to two and a half, about one bar, and every move started another melody, so all that was left was first bars. What not to do: a new melody, or a cut, for each move. Now a song is one tune of sixteen bars that never stops, jumps or starts over. The first move starts it from its first note; each move after it hands it to the piece that moved, on the next note that falls on a beat. The one that was singing drops to a second under it for a bar and goes; the same piece moved again is joined by its own second.
+- The ending was cut off as it began, by the red queen's own landing on the red square, and every hop of her dance would have cut it again. It plays through.
+- The first eight bars, once through, are about as long as a puzzle takes when it is solved well. Lamplight and First Town are a little faster.
+- Drums from a block or a capture come in on the next beat, not the next bar.
+- In eva01 the move log times every move: from the puzzle being laid out, when the piece was touched, and where the music was. Nothing is recorded on magi0s's puzzles.
+- A new recording has a new file name, so an old one kept by the phone never plays in its place.
 
 ## 4.6.8 · 2026-12-26 01:17
 

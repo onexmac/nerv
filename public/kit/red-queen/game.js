@@ -405,7 +405,7 @@ function scripted([f,to]){
 }
 function open(i){
  if(gest)cancelDrag(false);unflood();
- clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];trail=null;blackTurn=false;lastAct=null;index=i;if(p)saved.duelLast=false;board.dataset.p=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
+ clearTimeout(eatTimer);hideResult();unfail();clearTimeout(evaTimer);evaText='';if(log.active())log.end('left');log.seen();busy=false;chessWon='';fallen={state:null,i:-1,dir:0};taken='';ending=false;took=gave=0;history=[];trail=null;blackTurn=false;lastAct=null;index=i;if(p)saved.duelLast=false;board.dataset.p=i;p=puzzles[i];state=p.start;count=0;selected=-1;crowned=false;saved.at=sk(i);keep();lz=isLesson(i)?{k:0,looked:new Set(),done:false,good:0}:null;if(lz)enter(0);rs.classList.toggle('lesson',!!lz);if(!lz)$('lesson').textContent='';
  board.style.gridTemplateColumns=`repeat(${p.n},minmax(0,1fr))`;
  // each puzzle has its own tray: the ledge's two pockets sit under the pawn's and the red square's columns
  const key=trayKey(p);$('trayDark').srcset=`board/dark-${key}.webp`;$('trayLight').src=`board/light-${key}.webp`;
@@ -995,7 +995,7 @@ function lieDown(why){
 function drawn(){busy=ending=true;evaText=tt('Stalemate · a draw','Ahogado · tablas');tally();snd.resign();log.end('stalemate');layDown();eatTimer=setTimeout(()=>fail(),700)}
 function reload(frame=false){
  if(gest)cancelDrag(false);unfail();unflood();chessWon='';
- clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');
+ clearTimeout(eatTimer);hideResult();clearTimeout(evaTimer);evaText='';if(log.active())log.end('reset');log.seen();
  // your reset takes a lesson back to its first step (Marcos, 20 Dec: "Resetting the lesson 08 doesn't go back to the
  // first step, it leaves the knight out"); only a piece black took sets up again the frame it was taken on
  const s=frame&&lz&&!lz.done&&lz.snap;
@@ -1271,7 +1271,7 @@ function drop(g){
 }
 board.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0||gest||busy||view!=='play')return;if(giveUp()){e.preventDefault();return}const c=e.target.closest('.cell');if(!c)return;
- e.preventDefault();setTouch(e.pointerType!=='mouse');if(yours(state[+c.dataset.i])&&!solved(state,p)){snd.pick();haptic(4)}gest={id:e.pointerId,from:+c.dataset.i,x:e.clientX,y:e.clientY,dragging:false,bounds:board.getBoundingClientRect()};
+ e.preventDefault();setTouch(e.pointerType!=='mouse');if(yours(state[+c.dataset.i])&&!solved(state,p)){snd.pick();log.pick();haptic(4)}gest={id:e.pointerId,from:+c.dataset.i,x:e.clientX,y:e.clientY,dragging:false,bounds:board.getBoundingClientRect()};
  board.setPointerCapture(e.pointerId);
 });
 board.addEventListener('pointermove',e=>{

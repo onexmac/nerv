@@ -1,15 +1,15 @@
 // Red Queen's music and sounds. The song is a recording; the phone only presses play.
 //
-// A song belongs to a puzzle, and solving it is how it is played (Marcos, 26 Dec: "there's usually a set of moves that make the puzzle 3 stars, so we can
-// predict which pieces are going to move first and after which. Use that logic to make up the song ... now split the melody apart and let the player
-// try to play it while he solves it"). It is written by hand and recorded in scenes (scripts/red-queen/music/score.mjs, press.mjs):
-//   - it opens on the band alone, waiting. Each move leads into the next scene at the next bar: the piece's instrument comes in with the notes that lead
-//     to it, and the one that was singing lands on the new chord, steps down and is gone. The same piece moved again goes on to another melody.
-//   - each piece keeps its own row of scenes. On the puzzle's best line they come in the order the song was written; in any other order "the song gets
-//     mixed up, who knows it may even sound better by mistake".
-//   - black answers with a low line under whatever is playing, not a dark one, and it stays while black threatens the pawn or the red queen.
-//   - a block brings drums for a while; a capture, two bars of them. The pawn crowned is everyone at once. The red square is the song's happy ending.
-// What you touch (wood on felt, a shush, a key) answers at once, from songs/band.mp3. Change the music there, never here.
+// A song belongs to a puzzle, and solving it is how it is played (Marcos, 26 Dec: "split the melody apart and let the player try to play it while he
+// solves it"). It is written by hand and recorded (scripts/red-queen/music/score.mjs, press.mjs) as one tune of sixteen bars, sung through by every
+// piece's instrument, each on its own; here they all run on one clock and only who is heard changes. The tune never stops, jumps or starts over:
+//   - the band waits on a vamp. The first move starts the tune, from its first note, on the next beat.
+//   - each move hands it to the piece that moved, on the next of its notes that falls on a beat, a little louder as it comes in. The one that was
+//     singing drops to a second under it for a bar, and goes. The same piece moved again is joined by its own second.
+//   - black answers with a low line under the tune, and it stays while black threatens the pawn or the red queen.
+//   - a block brings drums for a while; a capture, two bars of them. The pawn crowned is everyone at once, four bars. The red square is the ending.
+// Never a new melody, nor a cut, for each move: he moves every two seconds or so, a bar, and all that is left is first bars (4.6.8: "Melody seems
+// to stumble"). What you touch (wood on felt, a shush, a key) answers at once, from songs/band.mp3. Change the music there, never here.
 import {BAND, CLICK} from './songs/band.js';
 import {SONGS} from './songs/index.js';
 const P = k => {try {return localStorage.getItem(k) !== 'off'} catch {return true}};
@@ -81,7 +81,7 @@ function strike(b, t, from, dur, vol, out, list, tag) {
   const o = {t, s, g, end: t + dur, tag}; list.push(o); log.push([tag, t, vol, dur]); if (log.length > 400) log.splice(0, 200); return o;
 }
 // what is still to come from a time on is taken back; what sounds then dies away
-function hush(list, t, c = .08) {for (const o of [...list]) {if (o.t >= t - .004) {o.s.onended = null; try {o.s.stop()} catch {} o.g.disconnect(); list.splice(list.indexOf(o), 1)} else if (o.end > t) {o.g.gain.setTargetAtTime(0, t, c); try {o.s.stop(t + c * 6)} catch {}}}}
+function hush(list, t, c = .08, only = null, to = Infinity) {for (const o of [...list]) {if (only && o !== only || o.t >= to - .004) continue; if (o.t >= t - .004) {o.s.onended = null; try {o.s.stop()} catch {} o.g.disconnect(); list.splice(list.indexOf(o), 1)} else if (o.end > t) {o.g.gain.setTargetAtTime(0, t, c); try {o.s.stop(t + c * 6)} catch {}}}}
 // one of the small sounds, from the tape
 const HEARD = {kalimba: [.75, -.3], marimba: [.95, .3], seed: [1, -.45], seed2: [1, -.45], jingle: [1, .4], tak: [1, -.12], ka: [1, -.2]}, loose = [];
 function note(t, ins, m, vel) {
@@ -93,97 +93,110 @@ function note(t, ins, m, vel) {
 // Four songs so far, for Kinder's 001 to 004 ("let's do 4 this time"). Until the others have theirs they borrow these in turn
 const cast = i => i == null || i < 0 ? 0 : (i >= 1000 ? i - 1000 : i) % SONGS.length;
 let song = null, songId = null, wanted = -1, pending = null, scene = 'home', show = null, tense = false, tour = true;
-// what plays: scene n since t0, its pass, the one before it, and when it is over
-let cur = null, bars = 0, cnt = {}, crowned = false, spun = false, past = [];
-const owed = {low: 0, drums: []}, PARTS = ['.mp3', '-l.mp3'], main = [], ways = [], low = [], hits = [], ready = new Map();
+// what plays: V the vamp, S the tune, W the ending (home plays a song whole), since t0 and until next
+let cur = null, bars = 0, lead = '', full = 0, spun = false, last = 0, past = [];
+const owed = {low: 0, drums: []}, PARTS = ['.mp3', '-l.mp3'], main = [], hits = [], sung = [], on = new Map(), ready = new Map();
 const fetchSong = k => {
-  if (!ready.has(k)) {const S = SONGS[k], p = Promise.all(PARTS.map(f => open(S.id + f))).then(([a, l]) => ({...S, k, band: a.b, bat: a.at + .5, solo: l.b, sat: l.at + .5})); p.catch(() => ready.delete(k)); ready.set(k, p)}
+  if (!ready.has(k)) {const S = SONGS[k], p = Promise.all(PARTS.map(f => open(S.f + f))).then(([a, l]) => ({...S, k, band: a.b, bat: a.at + .5, solo: l.b, sat: l.at + .5})); p.catch(() => ready.delete(k)); ready.set(k, p)}
   for (const q of ready.keys()) if (q !== k && q !== wanted) ready.delete(q);   // the one asked for, no more: each is some 60 MB open
   return ready.get(k);
 };
 const want = (k, then) => {wanted = k; if (song?.k === k) {pending = null; then?.(song); return} fetchSong(k).then(S => {if (wanted === k) {pending = S; S.then = then; pump()}}, () => {})};
 export function setSong(i) {
-  if (i === songId) return; songId = i; const had = song; tour = i < 0; want(cast(i), S => {if (S === had && !tour) {forget(); if (ctx) enter('I', bar(ctx.currentTime + .05), 0)}});
-  const n = cast(i + 1); if (i >= 0 && n !== wanted) later(() => {if (songId === i) for (const f of PARTS) fetch(new URL('songs/' + SONGS[n].id + f, import.meta.url)).then(r => r.arrayBuffer()).catch(() => {})});   // the next one is on the phone before it is asked for
+  if (i === songId) return; songId = i; const had = song; tour = i < 0; want(cast(i), S => {if (S === had && ctx) from(beat(ctx.currentTime + .05))});
+  const n = cast(i + 1); if (i >= 0 && n !== wanted) later(() => {if (songId === i) for (const f of PARTS) fetch(new URL('songs/' + SONGS[n].f + f, import.meta.url)).then(r => r.arrayBuffer()).catch(() => {})});   // the next one is on the phone before it is asked for
 }
 export const songs = SONGS.map(s => [s.id, s.name, 'kinder']);   // the bench plays them by name, whole, in their right order
 export function listen(id) {songId = 'bench'; tour = true; wake(); want(SONGS.findIndex(s => s.id === id), () => {if (ctx) {if (show) {hush(show.list, ctx.currentTime, .05); show = null} from(ctx.currentTime + .08)}})}
 const beatLen = () => song.beat * song.e, barLen = () => song.m * song.e;
 const grid = (t, b) => cur ? cur.t0 + Math.ceil((t - cur.t0) / b - .001) * b : t, beat = t => song ? grid(t, beatLen()) : t, bar = t => song ? grid(t, barLen()) : t;
-const forget = () => {cnt = {}; crowned = spun = false; past = []; owed.low = 0; owed.drums = []};
-// the whole song, for home and the bench: the band, every scene as the puzzle's best line brings it, the ending, and round again
-const row = () => ['I', ...song.line.split(' '), 'W'];
-// a scene once round. Waiting, the singer rests for half of every other round, and comes back
-function lay(n, t, pass) {
-  if (n === 'W') return strike(song.band, t, song.bat + song.win, song.winLen + 1.7, .8, bed, main, 'W');
-  strike(song.band, t, song.bat + song.at[n], song.len + 1.5, 1, bed, main, n); const h = pass % 2 ? song.len / 2 : 0;
-  if (song.by[n]) strike(song.solo, t + h, song.sat + song.at[n] + h, song.len - h + 1.5, 1, bed, main, n + ' ' + song.by[n]);
+// the notes of the tune, or of black's line, a voice may come in on: the first of them from t on
+const noteOn = (t, l = song.on) => {if (cur.n !== 'S') return beat(t); const x = (t - cur.t0) / song.e - .02, q = l.find(o => o >= x); return q == null ? cur.next : cur.t0 + q * song.e};
+const swell = (o, t) => {const g = o.g.gain; g.setTargetAtTime(1.35, t, .02); g.setTargetAtTime(1, t + barLen() * .7, .35)};
+// voice v is heard from t on; it has been running all along
+function sing(v, t, until = Infinity, loud = false) {
+  const t0 = t >= cur.next - .01 && cur.n === 'S' ? cur.next : cur.t0, x = t - t0; let o = on.has(v) && sung.find(q => q.tag === v && q.t <= t + .01 && q.end > t + .5 && !q.off);
+  if (!o) {quit(v, t); o = strike(song.solo, t, song.sat + song.to[v] + x, song.len - x + 1.5, 1, bed, sung, v)}
+  if (loud) swell(o, t); on.set(v, until);
 }
-const lasts = n => n === 'W' ? Math.ceil(song.winLen / barLen() + .4) * barLen() : song.len;
-// into scene n at bar line t, with so many beats left before it for its way in; whoever sang lands and leaves
-function enter(n, t, beats, jump = true) {
-  const old = cur && cur.t0 > ctx.currentTime + .01 ? cur.old : cur?.n, who = song.by[n], was = song.by[old];
-  if (jump) {hush(main, t - .002, .06); hush(ways, t - beats * beatLen() - .002, .05); const back = l => l.filter(o => o.t >= t - .006).length; owed.low += back(low); hush(low, t - .002, .06); if (back(hits)) owed.drums = [2, 3]; hush(hits, t - .002, .05); bars = Math.min(bars, t)}
-  const U = song.up[n] ?? [], k = Math.min(U.length, beats); for (let i = U.length - k; i < U.length; i++) if (U[i] >= 0) strike(song.solo, t - (U.length - i) * beatLen(), song.sat + U[i], beatLen() + .5, 1, bed, ways, 'way in ' + who);
-  if (was && who !== was && n !== 'W') strike(song.solo, t, song.sat + song.out[was][song.on[n]], barLen() + .5, 1, bed, ways, 'way out ' + was);
-  lay(n, t, 0); cur = {n, t0: t, pass: 0, old, next: t + lasts(n)}; if (!bars || bars > t) bars = t;
+function quit(v, t) {
+  on.delete(v); for (const o of [...sung]) if (o.tag === v && !o.off) {o.g.gain.cancelScheduledValues(t); if (o.t >= t - .004) hush(sung, o.t, 0, o); else {o.off = true; o.g.gain.setTargetAtTime(0, t, .045); try {o.s.stop(t + .35)} catch {}}}
 }
-// a move's scene: from the next beat its way in, from the next bar the scene
-function go2(n, t) {const b = beat(t + .03), B = bar(b); enter(n, B, Math.round((B - b) / beatLen()))}
-function from(t) {forget(); hush(main, t, .1); hush(ways, t); hush(low, t); hush(hits, t); cur = null; bars = 0; enter('I', t, 0, false)}
+const quiet = t => {for (const v of new Set([...on.keys(), ...sung.map(o => o.tag)])) quit(v, t)};
+// the band: the vamp, the sixteen bars, or the same with everyone, taken up wherever the tune is
+const band = (n, t, t0 = t) => strike(song.band, t, song.bat + song.at[n] + t - t0, {V: song.vamp, W: song.winLen}[n] + 1.5 || song.len - (t - t0) + 1.5, n === 'W' ? .8 : 1, bed, main, n);
+function from(t) {hush(main, t, .05); hush(hits, t); quiet(t); lead = ''; full = 0; spun = false; past = []; owed.low = 0; owed.drums = []; band('V', t); cur = {n: 'V', t0: t, next: t + song.vamp}; bars = t}
+function begin(t) {hush(main, t, .06); band('S', t); cur = {n: 'S', t0: t, next: t + song.len, lap: 0}; bars = t; full = 0}
+// the tune goes to piece w at t; crown: with everyone, for four bars
+function hand(w, t, crown = false) {
+  const old = lead; for (const v of [...on.keys()]) if (v !== 'low' && v !== w && !(v === w + '2')) quit(v, t);
+  if (crown || old === w) sing(w + '2', t); else if (old) sing(old + '2', t, bar(t + barLen() * 1.02));
+  sing(w, t, Infinity, true); lead = w; if (crown) everyone(t);
+}
+function everyone(t) {const t0 = t >= cur.next - .01 ? cur.next : cur.t0; hush(main, t, .05); band('F', t, t0); full = t + 4 * barLen()}
+// home and the bench: the song whole, its pieces handing the tune on every four bars, everyone for the last eight, the ending, and round again
+function round(now) {
+  const k = Math.floor((now + .35 - cur.t0) / (4 * barLen()) + .001); if (cur.n !== 'S' || cur.k === k || k > 3 || song.k !== wanted) return; cur.k = k; const t = Math.max(now + .03, cur.t0 + k * 4 * barLen());
+  const w = song.line[(cur.lap * 4 + k) % song.line.length]; hand(w, noteOn(t)); if (cur.lap && k > 1) {everyone(noteOn(t)); full = Infinity}
+}
 function pump() {
   if (!ctx || ctx.state !== 'running') return; const now = ctx.currentTime;
   if (show && now >= show.end) show = null;
   if (pending && (!show || now >= show.free)) {const t = song ? beat(now + .05) : now + .06, S = pending; pending = null; if (show) {hush(show.list, t, .15); show = null} song = S; from(t); S.then?.(S)}
   if (!song || !cur) return;
   if (now > cur.next + .5) return from(now + .06);   // the page was away: on from the top, no catching up
+  for (const [v, u] of [...on]) if (u < now + .3) quit(v, u);
+  if (full && now > full - .3) {const t = bar(full - .02); full = 0; if (cur.n === 'S' && t < cur.next - .1) {hush(main, t, .06); band('S', t, cur.t0)}}
   if (now > cur.next - .4) {
-    const R = row(), n = tour && !show ? R[(R.indexOf(cur.n) + 1) % R.length] : cur.n === 'W' ? 'I' : song.then[cur.n] ?? cur.n;
-    if (n === cur.n) {cur = {...cur, t0: cur.next, pass: cur.pass + 1, next: cur.next + song.len}; lay(n, cur.t0, cur.pass)} else enter(n, cur.next, 0, false);
+    const t = cur.next, lap = cur.lap ?? 0;
+    if (cur.n === 'S' && !(tour && lap)) {   // round again. Nobody moving, the band has the first four bars to itself
+      const rest = !tour && t - last > song.len ? 4 * barLen() : 0, vs = [...on.keys()]; band('S', t); cur = {n: 'S', t0: t, next: t + song.len, lap: lap + 1}; full = 0;
+      for (const v of vs) if (!sung.some(o => o.tag === v && o.t > t - .02)) {const x = v === 'low' ? 0 : rest; strike(song.solo, t + x, song.sat + song.to[v] + x, song.len - x + 1.5, 1, bed, sung, v)}
+    } else if (cur.n === 'S') {quiet(t); hush(main, t, .06); band('W', t); full = 0; cur = {n: 'W', t0: t, next: t + Math.ceil(song.winLen / barLen() + .4) * barLen()}}
+    else if (cur.n === 'V' && tour && !show) {begin(t); cur.lap = 0} else from(t);
   }
-  // black's line and the drums, a bar at a time for as long as they are owed
   if (show || !musOn) {if (bars < now) bars = bar(now + .02); return}
-  while (bars < now + .3) {
-    if (bars >= now - .02) {
-      const x = Math.round((bars - cur.t0) / barLen()), g = song.on[x < 0 ? cur.old : cur.n] ?? 'A', i = ((x % 8) + 8) % 8;
-      if (tense || owed.low > 0) {strike(song.solo, bars, song.sat + song.low[g][i], barLen() + .5, 1.1, bed, low, 'low'); owed.low = Math.max(0, owed.low - 1)}
-      if (owed.drums.length) strike(song.solo, bars, song.sat + song.drums[owed.drums.shift()], barLen() + .5, 1, bed, hits, 'drums');
+  if (tour) {round(now); return}
+  // black's line, for as long as it is owed, and the drums, from the next beat and then a bar at a time
+  if (cur.n === 'S') {
+    if ((tense || owed.low) && now >= cur.t0 - .1) {const u = owed.low ? bar(now + owed.low * barLen()) : bar(now + 1.02 * barLen()); owed.low = 0; if (on.has('low')) on.set('low', Math.max(on.get('low'), u)); else sing('low', noteOn(now + .03, song.lows), u)}
+    if (owed.drums.length && now >= cur.t0 - .1) {
+      if (bars < now) {const t = beat(now + .03), x = (t - cur.t0) % barLen(), i = barLen() - x < .02 ? 0 : x; strike(song.solo, t, song.sat + song.to['D' + owed.drums.shift()] + i, barLen() - i + .5, 1, bed, hits, 'drums'); bars = t + barLen() - i}
+      while (owed.drums.length && bars < now + .3) {strike(song.solo, bars, song.sat + song.to['D' + owed.drums.shift()], barLen() + .5, 1, bed, hits, 'drums'); bars += barLen()}
     }
-    bars += barLen();
   }
 }
-const chord = t => {if (!song || !cur) return [0, 4, 7]; const x = Math.floor((t - cur.t0) / barLen() + .02); return song.ch[song.on[x < 0 ? cur.old : cur.n] ?? 'A'][((x % 8) + 8) % 8]};
+const chord = t => {if (!song || !cur) return [0, 4, 7]; const l = cur.n === 'S' ? song.ch : song.chV, n = l.length; return l[((Math.floor((t - cur.t0) / barLen() + .02) % n) + n) % n]};
 const near = (c, m) => {for (let d = 0; d < 7; d++) for (const x of [m + d, m - d]) if (c.some(p => ((x - p) % 12 + 12) % 12 === 0)) return x; return m};
-// a piece moved: the next scene of its own row. One this song has no player for borrows another's
-function say(c, t) {
+// a piece moved: the tune is its own now. One this song has no player for borrows another's
+function say(c, t, crown = false) {
   if (!musOn || !song || !cur || show || tour) return; if (c === '@' && spun) {spun = false; return}   // the pawn's own last step: promote has it already
-  spun = false; past.push({n: cur.n, cnt: {...cnt}, crowned});
-  if (c === '@' && !crowned) {crowned = true; return go2('C', t)}
-  let w = c === '@' ? 'q' : /[rnbq]/i.test(c || '') ? c.toLowerCase() : /k/i.test(c || '') ? 'r' : 'p'; if (!song.order[w]) w = ['n', 'b', 'r'].find(k => song.order[k]) ?? 'p';
-  const l = song.order[w], i = cnt[w] ?? 0; cnt[w] = i + 1; go2(l[i % l.length], t);
+  let w = /[rnb]/i.test(c || '') ? c.toLowerCase() : /k/i.test(c || '') ? 'r' : 'p'; if (!(w in song.to)) w = song.line.find(k => k !== 'p') ?? 'p';
+  past.push({n: cur.n, lead}); if (past.length > 200) past.shift(); spun = crown; last = t;
+  if (cur.n !== 'S') {const T = beat(t + .03); quiet(T); begin(T); lead = ''; hand(w, T, crown)} else hand(w, noteOn(t + .03), crown);
 }
+export function where() {return song && cur && ctx ? {song: song.id, on: cur.n, bar: +((ctx.currentTime - cur.t0) / barLen()).toFixed(2), sings: lead} : null}   // for the move log
 export function mood({tense: t = false, queen: q = false} = {}) {tense = !!t && !q}
 export function table() {}   // who is on the board no longer changes the band
 const go = () => sfxOn && wake() && ctx.state !== 'closed' && !!tape, now = () => ctx.currentTime;
 const tap = (t, vel, m = 67) => note(t, 'block', m, vel), breath = (t, m, vel) => note(t, 'shush', m, vel);
-const drums = l => {if (song && !show && owed.drums.length < l.length) owed.drums = [...l]};
+const drums = l => {if (song && !show && owed.drums.length < l.length) {owed.drums = [...l]; pump()}};
 
 // ---- the show: a puzzle won or lost ------------------------------------------------------------------------------
-// The song stops on the beat and its ending plays. Won, the band alone comes back after it; lost, the song goes on from where it was
-function stage(len, free, won, t = now() + .04) {
-  const b = beat(t), list = [], n = won ? 'I' : cur.n === 'W' ? 'I' : cur.n; hush(main, b, .05); hush(ways, b, .05); hush(low, b, .05); hush(hits, b, .05); hush(loose, b, .05); show = {t: b, list, free: b + free, end: b + len, n};
-  owed.low = 0; owed.drums = []; bars = b + len; lay(n, b + len, 0); cur = {n, t0: b + len, pass: 0, old: n, next: b + len + song.len}; return b;
+// The song stops on the beat and its ending plays; then the band is back on its vamp, and the next move starts the tune again
+function stage(len, free, t = now() + .04) {
+  const b = beat(t), list = []; from(b + len); hush(main, b, .05, null, b + len); hush(hits, b, .05); quiet(b); hush(loose, b, .05); show = {t: b, list, free: b + free, end: b + len}; return b;
 }
-const over = t => {if (show && t < show.end) {const b = Math.max(t, now() + .03), n = show.n; hush(show.list, b, .1); hush(main, b, .1); show = null; bars = 0; cur = null; enter(n, b, 0, false)}};   // a move while the band is still taking its bow: on with it
+const over = t => {if (show && t < show.end) {const b = Math.max(t, now() + .03); hush(show.list, b, .1); show = null; from(b)}};   // a move while the band is still taking its bow: on with it
 export const fanfares = SONGS.map(s => ({name: 'Ending', of: s.id}));
-const win = (till = 0) => {const b = stage(song.winLen + 1.4, song.winLen * .75, true); strike(song.band, b, song.bat + song.win, till || song.winLen + 1.7, 1, fx, show.list, 'win'); return b};
+const win = (till = 0) => {const b = stage(song.winLen + 1.4, song.winLen * .75); strike(song.band, b, song.bat + song.at.W, till || song.winLen + 1.7, 1, fx, show.list, 'win'); return b};
 export function fanfare(which) {if (!go()) return; if (SONGS[which] && song?.k !== which) {songId = 'bench'; tour = true; return want(which, () => win())} if (song && cur) win()}
 // She stands on a guarded red square (Marcos, 25 Dec: "start sort of hint of win fanfare and then black takes and
 // wawawauu"): the first beats of the ending she thinks she has. Returns the ms until the beat it breaks off on
-export function almost() {if (!go() || !song || !cur) return 0; const n = cur.n, d = Math.max(2, Math.round(1.1 / beatLen())) * beatLen(), b = win(d + .1); show.n = n; return (b + d - now()) * 1000}
+export function almost() {if (!go() || !song || !cur) return 0; const d = Math.max(2, Math.round(1.1 / beatLen())) * beatLen(), b = win(d + .1); return (b + d - now()) * 1000}
 // black lands on her, and from the next beat a muted horn: three short steps down and one long one that sags
 export function wah(delay = 0) {
-  if (!go()) return; const t = now() + delay; tap(t, .8, 79); breath(t + .08, 82, .22); if (!song || !cur) return; if (show) {hush(show.list, t, .05); cur.n = show.n} show = null; const s = .16, b = stage(27 * s, 18 * s, false, t + .1), L = show.list;
+  if (!go()) return; const t = now() + delay; tap(t, .8, 79); breath(t + .08, 82, .22); if (!song || !cur) return; if (show) hush(show.list, t, .05); show = null; const s = .16, b = stage(27 * s, 18 * s, t + .1), L = show.list;
   [[0, 2, 62], [2, 2, 61], [4, 2, 60], [6, 9, 59]].forEach(([x, l, m]) => plunger(b + x * s, m + song.key % 6, l * s * (l > 2 ? 1 : .86), l > 2, L)); note(b + 15 * s, 'dum', 0, .5);
 }
 // a horn with a hand over its bell: it opens and closes on each note, wa; the long one wobbles and slides away
@@ -196,8 +209,8 @@ function plunger(t, m, dur, long, list) {
   else {f.frequency.exponentialRampToValueAtTime(1700, t + dur * .45); f.frequency.exponentialRampToValueAtTime(420, t + dur)}
   g.gain.setTargetAtTime(0, t + dur - .06, long ? .12 : .035); s.connect(f).connect(g).connect(fx); s.start(t, tapeAt + z[1]); s.stop(t + dur + .6); s.onended = () => g.disconnect(); list.push({t, s, g, m, end: t + dur}); log.push(['horn', t]);
 }
-// no way on: the song's own sigh, two bars, and it goes on from where it was
-export function resign() {if (!go() || !song || !cur || show) return; const b = stage(song.failLen, song.failLen * .6, false); strike(song.band, b, song.bat + song.fail, song.failLen + .7, 1, fx, show.list, 'sigh')}
+// no way on: the song's own sigh, two bars, and the band waits on its vamp
+export function resign() {if (!go() || !song || !cur || show) return; const b = stage(song.failLen, song.failLen * .6); strike(song.band, b, song.bat + song.at.X, song.failLen + .7, 1, fx, show.list, 'sigh')}
 
 // ---- the hand and the board ---------------------------------------------------------------------------------------
 export function setScene(s) {scene = s; if (s === 'home') tense = false}
@@ -212,12 +225,14 @@ export function slide(speed, dir = 0) {   // px per ms of the finger; dir +1 up 
 export function slideEnd() {drag.on = false; drag.v = 0}
 export function brush(dur = .25) {if (!go()) return; const c = chord(now()); breath(now(), near(c, 86), .22); if (dur > .3) breath(now() + .1, near(c, 80), .16)}
 export function back() {if (go()) tap(now(), .12, 62)}
-// set down: wood on felt as it lands, and the piece's scene of the song. piece: the letter of what moved, as the board has it. Black's
+// set down: wood on felt as it lands, and the tune goes to the piece. piece: the letter of what moved, as the board has it. Black's
 // answer is two bars of its low line, and more for as long as it threatens the pawn or the red queen (mood)
 export function down(dark = false, delay = 0, piece = '') {
-  if (!go()) return; const at = now() + delay; tap(at, .3, dark ? 57 : 64); over(at); if (dark) owed.low = 2; else say(piece, at);
+  if (!go()) return; const at = now() + delay; tap(at, .3, dark ? 57 : 64);
+  if (!piece || show && at < show.t + 1.5) return;   // a hop of her dance, or the very move that won: the ending plays on (its own landing used to cut it off)
+  over(at); if (dark) {if (song && !tour) owed.low = 2} else say(piece, at);
 }
-// a piece taken: wood on wood as it is struck, and from the next bar two bars of the song's own drums. One of yours taken: only black's line. duel: two
+// a piece taken: wood on wood as it is struck, and from the next beat two bars of the song's own drums. One of yours taken: only black's line. duel: two
 // people at the big board, where every capture is somebody's win
 export function kick(delay = 0, piece = '', duel = false) {
   if (!go()) return; const t = now() + delay; tap(t, .75, 79); breath(t + .08, 82, .22); breath(t + .26, 77, .14); if (duel || !/[RNBQ*@]/.test(piece)) drums([2, 3]);
@@ -225,11 +240,11 @@ export function kick(delay = 0, piece = '', duel = false) {
 // a block bursting up: the ground shakes at once, and the drums are in for a while, and off with a fill
 export function rise() {if (!go()) return; note(now(), 'far', 0, .8); if (song) drums(barLen() < 1.7 ? [0, 1, 2, 1, 0, 1, 2, 3] : [0, 1, 2, 3])}
 // the pawn spinning into the red queen: everyone at once, if her move hasn't brought them in already
-export function promote() {if (!go()) return; over(now()); if (song && cur && !crowned && !show && !tour) {past.push({n: cur.n, cnt: {...cnt}, crowned}); crowned = spun = true; go2('C', now())}}
+export function promote() {if (!go()) return; over(now()); say('@', now(), true)}
 // a run of plucks up the chord from the beat
 function run(ins, start, n, vel) {const b = beat(now() + .02), c = chord(b + .05), s = song ? song.e / 2 : .1; let i = 0; for (let y = near(c, start); i < n && y < 104; y++) if (c.some(p => ((y - p) % 12 + 12) % 12 === 0)) note(b + s * i++, ins, y, vel * (1 - i * .04))}
-export function gather() {if (!go()) return; over(now()); if (song && cur && !tour) {forget(); if (cur.n !== 'I') enter('I', bar(now() + .05), 0)} run('kalimba', 74, 8, .4)}
-export function undo() {if (!go()) return; over(now()); tap(now(), .2, 62); const p = past.pop(); if (p && song && cur) {cnt = p.cnt; crowned = p.crowned; owed.low = 0; if (p.n !== cur.n) enter(p.n, bar(now() + .05), 0)}}
+export function gather() {if (!go()) return; over(now()); if (song && cur && !tour && cur.n === 'S') from(beat(now() + .05)); run('kalimba', 74, 8, .4)}
+export function undo() {if (!go()) return; over(now()); tap(now(), .2, 62); const p = past.pop(); if (!p || !song || !cur || tour || cur.n !== 'S') return; if (p.n !== 'S') return from(beat(now() + .05)); const l = past; if (p.lead && p.lead !== lead) hand(p.lead, noteOn(now() + .05)); past = l}
 export function eva() {if (go()) run('kalimba', 72, 6, .3)}
 export function fly() {if (!go()) return; const c = chord(now()); [72, 77, 84].forEach((m, i) => breath(now() + i * .08, near(c, m), .24 - i * .03))}
 // the keys: a note or two of the chord as the finger lands, up to open or turn on, down to close or turn off
@@ -246,4 +261,4 @@ export function tcha() {if (!go()) return; const t = now(); for (const [k, at, v
 // the reset slider's notches, a step up the chord each, and its slam
 export function notch(i) {if (go()) note(now(), 'marimba', near(chord(now()), 60 + i * 5), .5)}
 export function slam() {if (!go()) return; const c = chord(now()); note(now(), 'dum', 0, .7); for (const m of [55, 60, 64]) note(now(), 'marimba', near(c, m), .4)}
-export const bench = () => ({song: song?.id, id: songId, tour, scene: cur?.n, t0: cur?.t0, pass: cur?.pass, beat: song ? beatLen() : 0, bar: song ? barLen() : 0, crowned, tense, owed: {low: owed.low, drums: [...owed.drums]}, show: !!show, tape: !!tape, now: ctx?.currentTime, bus: mus, fx, src: main.length + ways.length + low.length + hits.length, log: log.splice(0)});   // for the tests
+export const bench = () => ({song: song?.id, id: songId, tour, scene: cur?.n, t0: cur?.t0, lead, on: [...on.keys()], full, beat: song ? beatLen() : 0, bar: song ? barLen() : 0, tense, show: !!show, tape: !!tape, now: ctx?.currentTime, bus: mus, fx, src: main.length + sung.length + hits.length, log: log.splice(0)});   // for the tests
