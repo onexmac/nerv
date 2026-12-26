@@ -814,7 +814,7 @@ function blackMove(from,to,slid){
  const a=board.children[from],c=board.children[to],dx=c.offsetLeft-a.offsetLeft,dy=c.offsetTop-a.offsetTop,ghost=quiet?null:lift(to);
  h.rep=notate(state,from,to);if(hero)taken=v;else if(!quiet)gave++;
  state=go.b;lastAct=[from,to];busy=hero;render();kick(ghost,dx,dy,.06);snd.down(true,0,state[to],scares(state));
- if(quiet)showThreat(to);else{if(hero&&to===p.goal&&!p.king){lured=true;snd.wah(.12)}else snd.kick(.12,v);if(hero)haptic(25)}
+ if(quiet)showThreat(to);else{if(hero&&to===p.goal&&!p.king){lured=true;snd.wah(.12)}else snd.kick(.12,v,false,lost(go.b));if(hero)haptic(25)}
  if(hero)eatTimer=setTimeout(()=>{busy=false;tally();deadEnd()},700);else deadEnd();
  return true;
 }
@@ -939,7 +939,7 @@ function eat(r,then){
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  for(const el of a.querySelectorAll('.figure,.shade')){el.style.setProperty('--mx',dx+'px');el.style.setProperty('--my',dy+'px');el.classList.add('going')}
  if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25);thrownT=performance.now()}
- snd.brush(ms/1000);if(lured){snd.wah(ms/1000);downT.push(setTimeout(unlure,ms))}else{snd.down(true,ms/1000,state[r.from],scares(r.b));if(!r.quiet)snd.kick(ms/1000+.1,state[r.to])}
+ snd.brush(ms/1000);if(lured){snd.wah(ms/1000);downT.push(setTimeout(unlure,ms))}else{snd.down(true,ms/1000,state[r.from],scares(r.b));if(!r.quiet)snd.kick(ms/1000+.1,state[r.to],false,!lz&&lost(r.b))}
  // a quiet move is a threat: once it lands, its line to your piece lights up
  eatTimer=setTimeout(()=>{const h=r.h||history[history.length-1];if(!lz&&h)h.rep=notate(state,r.from,r.to);state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz&&!then)advance();if(then)eatTimer=setTimeout(then,110);else deadEnd()},r.hero?ms+700:ms+20);
 }

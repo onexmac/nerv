@@ -65,10 +65,16 @@ const FAN={t1:[56,104,-.15],t2:[56,90,.2],hrn:[60,84,-.35],tbn:[57,92,.3],timp:[
 function runUp(S){const five=[0,2,4,7,9].map(x=>(x+S.key)%12),N=S.beat*4,top=from(five,84,1)[0],l=[];for(let n=top;l.length<N;n--)if(five.includes(((n%12)+12)%12))l.unshift(n);const ev=[],T=S.beat*2;
  l.forEach((n,k)=>{ev.push(['harpy',k*.5,2.5,n,-6+k*30/N],['glk',k*.5,1,n+12,-34+k*30/N]);if(k>=N/2)ev.push(['picc',k*.5,.45,n,-26+k*22/N])});for(let k=0;k<S.beat*8;k++)ev.push(['d',k*.25,.25,38,18+k*56/(S.beat*8)]);
  ev.push(['d',T,4,49,96],['d',T,.5,36,100],['timp',T,3,root([S.key%12],41),4]);from([S.key%12,(S.key+4)%12,(S.key+7)%12],84,5).reverse().forEach((n,k)=>ev.push(['glk',T+k*.5,3,n,-6-k*4]));return ev}
+// the way down into it, as the last piece is taken: a hit, and drums falling away slower and slower while the bass walks down from the key into its minor, so
+// the change is played and not a cut. Each band its own: [drum, how hard] a stroke. DOWN: when each falls, in eighths; the last is where the tune comes in
+const DOWN=[0,1,2,3.1,4.4,5.9,7.6],FALL={waltz:[[41,104],[45,70],[45,60],[43,64],[43,52],[41,56]],jig:[[64,112],[63,78],[64,66],[64,74],[41,60],[41,66]],bounce:[[41,104],[77,84],[48,62],[77,72],[45,58],[41,60]],swing:[[36,100],[38,56],[48,58],[45,58],[43,54],[41,56]]};
 // a lost puzzle: the tune's own first bars, in the minor and slow, one singer left, the band's keys or strings opening a chord under it, one to a bar
 const SLOW=1.4;
 function mourn(S){const [chs,t,w]=S.fail,cs=chs.split('|').map(c=>pcs(c,S.key)),ev=[],key=Object.keys(BAND[S.groove].desk)[0],T=all(t,S,'lost'),up=sits(T,Math.min(70,S.cast[w][2]));for(const [x,l,n] of T)ev.push([w,x*SLOW,l*SLOW,n+up,x%S.m?-14:-6]);
- cs.forEach((c,i)=>{const x=i*S.m*SLOW,L=S.m*SLOW;ev.push([key,x,L*.95,root(c,38),-14]);from(c.slice(0,3),52,4).forEach((n,k)=>ev.push([key,x+(k+1)*(i===cs.length-1?.7:S.beat*SLOW/2),L*.7,n,-20-k*2]))});return {ev,len:cs.length*S.m*SLOW}}
+ const D=DOWN[6],low=root([S.key%12],40);for(const e of ev)e[1]+=D;FALL[S.groove].forEach(([n,v],k)=>ev.push(['d',DOWN[k],1,n,v]));ev.push(['d',0,4,49,52],['timp',0,2,low,-6]);
+ for(let k=0;k<14;k++)ev.push(['timp',4.4+k*.23,.3,low-5,-66+k*2]);
+ [[0,2,0],[2,2.4,-2],[4.4,1.5,-4],[5.9,1.7,-5]].forEach(([x,l,d],k)=>{ev.push([key,x,l,low+d,2-k*4]);ev.push([key,x,l,low+d+12,-4-k*4])});
+ cs.forEach((c,i)=>{const x=D+i*S.m*SLOW,L=S.m*SLOW;ev.push([key,x,L*.95,root(c,38),-14]);from(c.slice(0,3),52,4).forEach((n,k)=>ev.push([key,x+(k+1)*(i===cs.length-1?.7:S.beat*SLOW/2),L*.7,n,-20-k*2]))});return {ev,len:D+cs.length*S.m*SLOW,from:D}}
 export function whole(S,[chs,t]){const G=BAND[S.groove],cs=chs.split('|').map(c=>pcs(c,S.key)),ev=[],m=S.m,b0=S.beat,N=cs.length,T=all(t,S,'ending').map(([x,l,n,i])=>[x+b0,l,n,i]),end=b0+(N-1)*m;
  cs.forEach((c,i)=>{if(i===N-1)return;G.bar((w,x,l,n,v)=>ev.push([w,b0+i*m+x,l,n,v]),(n,x,v)=>ev.push(['d',b0+i*m+x,.5,n,v]),{c,next:cs[i+1]??c,i,lv:2,key:S.key})});
  const up=w=>sits(T,S.cast[w][2]);
@@ -97,7 +103,8 @@ export const DRUMS={waltz:{0:[[0,64,60],[2,63,46],[4,63,40],[5,62,30]],1:[[0,64,
  swing:{0:[[0,64,58],[2,37,44],[3,63,36],[4,64,46],[6,37,48],[7,63,40]],1:[[0,64,54],[2,37,44],[4,63,44],[5,62,34],[6,37,48]],2:[[0,64,58],[1,75,34],[2,37,46],[3,75,34],[4,64,46],[6,37,48],[7,75,38]],3:[[0,64,60],[2,37,50],[3,63,44],[4,63,54],[5,62,48],[6,64,62],[7,64,56]]}};
 async function record(S){const E=eighth(S),B=S.m*E,TAIL=1.6,ms=t=>Math.ceil(t*1000)/1000,N=S.prog.split('|').length,len=N*B,lead0=.5;
  const loud=(b,to)=>scale(b,to/rms(b)),W=whole(S,S.win),F=mourn(S);
- const parts=[['V',loud(await play(S,under(S,S.vamp[0],0,S.vamp[1]),4*B+TAIL),.052)],['S',loud(await play(S,under(S,S.prog,1),len+TAIL),.062)],['F',loud(await play(S,under(S,S.prog,2),len+TAIL),.088)],['B',loud(await play(S,under(S,S.blue,0,null,true),len+TAIL),.054)],['G',loud(await play(S,runUp(S),2*S.beat*E+2.2),.085)],['W',loud(await play(S,W.ev,W.len*E+1.8),.135)],['X',loud(await play(S,F.ev,F.len*E+1.6),.072)]];
+ const parts=[['V',loud(await play(S,under(S,S.vamp[0],0,S.vamp[1]),4*B+TAIL),.052)],['S',loud(await play(S,under(S,S.prog,1),len+TAIL),.062)],['F',loud(await play(S,under(S,S.prog,2),len+TAIL),.088)],['B',loud(await play(S,under(S,S.blue,0,null,true),len+TAIL),.054)],['G',loud(await play(S,runUp(S),2*S.beat*E+2.2),.085)],['W',loud(await play(S,W.ev,W.len*E+1.8),.135)],['X',await play(S,F.ev,F.len*E+1.6)]];
+ {const x=parts.at(-1)[1],at=2*Math.round(F.from*E*SR);scale(x,.072/rms(x,at))}   // as loud as its tune asks: the drums don't count
  // the voices stand over the band, the low ones a little more: the ear hears them fainter
  const sing=[];for(const w in S.cast){if(w==='low'){sing.push(['low',loud(mono(await play(S,lowLine(S),len+TAIL)),.058)]);continue}const k=S.cast[w][2]<66?1.18:1;sing.push([w,loud(mono(await play(S,voice(S,w),len+TAIL)),.098*k)],[w+'2',loud(mono(await play(S,voice(S,w,true),len+TAIL)),.062*k)])}
  for(const i of [0,1,2,3]){const p=mono(await play(S,DRUMS[S.groove][i].map(([x,n,v])=>['d',x,.5,n,v]),B+.6)),k=.3/p.reduce((a,v)=>Math.max(a,Math.abs(v)),0);for(let j=0;j<p.length;j++)p[j]*=k*Math.min(1,Math.max(0,1-(j/SR-B)/.55));sing.push(['D'+i,p])}

@@ -127,10 +127,10 @@ function sing(v, t, until = Infinity, loud = false) {
   if (!o) {quit(v, t); o = strike(song.solo, t, song.sat + song.to[v] + x, song.len - x + 1.5, 1, bed, sung, v)}
   if (loud) swell(o, t); on.set(v, until);
 }
-function quit(v, t) {
-  on.delete(v); for (const o of [...sung]) if (o.tag === v && !o.off) {o.g.gain.cancelScheduledValues(t); if (o.t >= t - .004) hush(sung, o.t, 0, o); else {o.off = true; o.g.gain.setTargetAtTime(0, t, .045); try {o.s.stop(t + .35)} catch {}}}
+function quit(v, t, c = .045) {
+  on.delete(v); for (const o of [...sung]) if (o.tag === v && !o.off) {o.g.gain.cancelScheduledValues(t); if (o.t >= t - .004) hush(sung, o.t, 0, o); else {o.off = true; o.g.gain.setTargetAtTime(0, t, c); try {o.s.stop(t + c * 8)} catch {}}}
 }
-const quiet = t => {for (const v of new Set([...on.keys(), ...sung.map(o => o.tag)])) quit(v, t)};
+const quiet = (t, c) => {for (const v of new Set([...on.keys(), ...sung.map(o => o.tag)])) quit(v, t, c)};
 // the band: the vamp, the sixteen bars, or the same with everyone, taken up wherever the tune is
 const band = (n, t, t0 = t) => strike(song.band, t, song.bat + song.at[n] + t - t0, {V: song.vamp, W: song.winLen}[n] + 1.5 || song.len - (t - t0) + 1.5, n === 'W' ? .8 : 1, bed, main, n);
 function from(t) {hush(main, t, .05); hush(hits, t); quiet(t); lead = ''; full = 0; spun = false; past = []; owed.low = 0; owed.drums = []; band('V', t); cur = {n: 'V', t0: t, next: t + song.vamp}; bars = t}
@@ -203,9 +203,9 @@ const drums = l => {if (song && !show && owed.drums.length < l.length) {owed.dru
 
 // ---- the show: a puzzle won or lost ------------------------------------------------------------------------------
 // The song stops on the beat and its ending plays. done: the song is over, won or lost, and the next move, or a reset, starts it again
-function stage(len, free, t = now() + .04, done = false) {
-  const b = beat(t), list = []; if (done) {hush(main, b, .05); owed.low = 0; owed.drums = []; past = []} else {from(b + len); hush(main, b, .05, null, b + len)}
-  hush(hits, b, .05); quiet(b); hush(loose, b, .05); if (done) cur = null; show = {t: b, list, free: b + free, end: b + len}; return b;
+function stage(len, free, t = now() + .04, done = false, sad = false) {
+  const b = sad ? grid(t, song.e) : beat(t), list = []; if (done) {hush(main, b, sad ? .22 : .05); owed.low = 0; owed.drums = []; past = []} else {from(b + len); hush(main, b, .05, null, b + len)}
+  hush(hits, b, .05); quiet(b, sad ? .16 : .045); if (!sad) hush(loose, b, .05); if (done) cur = null; show = {t: b, list, free: b + free, end: b + len}; return b;
 }
 const over = t => {if (show && t < show.end) {const b = Math.max(t, now() + .03); hush(show.list, b, .1); show = null; from(b)}};   // a move while the band is still taking its bow: on with it
 export const fanfares = SONGS.map(s => ({name: 'Ending', of: s.id}));
@@ -229,8 +229,11 @@ function plunger(t, m, dur, long, list) {
   else {f.frequency.exponentialRampToValueAtTime(1700, t + dur * .45); f.frequency.exponentialRampToValueAtTime(420, t + dur)}
   g.gain.setTargetAtTime(0, t + dur - .06, long ? .12 : .035); s.connect(f).connect(g).connect(fx); s.start(t, tapeAt + z[1]); s.stop(t + dur + .6); s.onended = () => g.disconnect(); list.push({t, s, g, m, end: t + dur}); log.push(['horn', t]);
 }
-// a lost puzzle (Marcos, 26 Dec: "On game over the song ought to feel sad"): the tune in the minor, slow, one singer left, and then nothing until you try again
-export function resign() {if (!go() || !song || !cur || show) return; const b = stage(song.failLen + 1.4, song.failLen * .6, undefined, true); strike(song.band, b, song.bat + song.at.X, song.failLen + 1.5, 1, musOn ? bed : fx, show.list, 'lost')}
+// a lost puzzle (Marcos, 26 Dec: "On game over the song ought to feel sad"; "the change of tune feels abrupt, may be some percussion to start the change
+// (since is usually after a black takes)"): on the very take, a hit and drums that slow down as the band dies away under them, and into the tune in the
+// minor, slow, one singer left. Then nothing until you try again. kick starts it, with the last pawn or queen taken; resign when nothing was
+const lose = t => {const b = stage(song.failLen + 1.4, song.failLen * .6, t, true, true); strike(song.band, b, song.bat + song.at.X, song.failLen + 1.5, 1, musOn ? bed : fx, show.list, 'lost')};
+export function resign() {if (go() && song && cur && !show) lose()}
 
 // ---- the hand and the board ---------------------------------------------------------------------------------------
 export function setScene(s) {scene = s; if (s === 'home') tense = false}
@@ -254,8 +257,9 @@ export function down(dark = false, delay = 0, piece = '') {
 }
 // a piece taken: wood on wood as it is struck, and from the next beat two bars of the song's own drums. One of yours taken: only black's line. duel: two
 // people at the big board, where every capture is somebody's win
-export function kick(delay = 0, piece = '', duel = false) {
-  if (!go()) return; const t = now() + delay; tap(t, .75, 79); breath(t + .08, 82, .22); breath(t + .26, 77, .14); if (duel || !/[RNBQ*@]/.test(piece)) drums([2, 3]);
+export function kick(delay = 0, piece = '', duel = false, last = false) {
+  if (!go()) return; const t = now() + delay; tap(t, .75, 79); breath(t + .08, 82, .22); breath(t + .26, 77, .14);
+  if (last && song && cur && !show && !tour) return lose(t); if (duel || !/[RNBQ*@]/.test(piece)) drums([2, 3]);
 }
 // a block bursting up: the ground shakes at once, and the drums are in for a while, and off with a fill
 export function rise() {if (!go()) return; note(now(), 'far', 0, .8); if (song) drums(barLen() < 1.7 ? [0, 1, 2, 1, 0, 1, 2, 3] : [0, 1, 2, 3])}

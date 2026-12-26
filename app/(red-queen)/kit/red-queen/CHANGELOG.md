@@ -55,6 +55,7 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.7.8** A song never cuts to another: what happened on the board plays the change (a take is a hit, and the drums carry it over).
 - **4.7.6** A mood is the same tune over other chords or in the minor, never another song, and it follows what the board really is: a mood
   that guesses would tell the player something false.
 - **4.7.3** The ending of a won puzzle is a fanfare on that song's own tune, louder than the song, never a melody of its own.
@@ -172,6 +173,23 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.7.8 · 2026-12-26 10:23
+
+**Claude:** The drummer now takes the bad news first, then breaks it to everyone else slowly.
+
+Asked by Marcos, 26 Dec, on 4.7.6: "when player fails the change of tune feels abrupt, may be some percussion to start the change (since is usually after a black takes)?"
+
+- The cause: the song was cut on a beat after the take, and the sad tune began at once in its place.
+- Now it starts on black's take: a hit, then drums that slow down stroke by stroke while the band dies away under them and the bass walks down, into the sad tune. Each song has its own drums for it.
+
+## 4.7.7 · 2026-12-26 10:23
+
+**Claude:** Puzzles 003 and 004 swapped seats. They are both called Closing time, so nobody at the door noticed.
+
+Asked by Marcos, 26 Dec, on 4.7.6: "Change the order of puzzle 03 with 04".
+
+- They changed places. Stars, bookmarks and songs went with their puzzle.
 
 ## 4.7.6 · 2026-12-26 10:16
 
