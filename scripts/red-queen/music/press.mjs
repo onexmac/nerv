@@ -1,5 +1,6 @@
 // Records the songs of score.mjs: node press.mjs <samples dir> <out dir> [ids, by commas]
-//   <id>.mp3    a click, then the band, each with its ring: the vamp, the sixteen bars, the sixteen with everyone; the ending of a won puzzle, the sigh
+//   <id>.mp3    a click, then the band, each with its ring: the vamp, the sixteen bars, the sixteen with everyone, the sixteen in blue; the run
+//               into a crowning, the ending of a won puzzle, that of a lost one
 //   <id>-l.mp3  a click, then every voice through the same sixteen bars: each singer with the tune, each with a second under it (its name and a 2),
 //               and black's low line; then the drums a block or a capture bring, a bar at a time
 //   <id>.json   where everything is (list.mjs gathers them into songs/index.js)
@@ -48,17 +49,29 @@ export function voice(S,w,second){const T=tune(S),up=sits(T,S.cast[w][2]),ch=S.p
  return T.map(([x,l,m,i])=>{let n=m;if(second){n=m-3;while(!ch[i].includes(n%12))n--}return [w,x,l,n+up,x%S.m===0?5:x%S.beat?-5:0]})}
 export function lowLine(S){const L=all(S.low,S,'low'),up=sits(L,S.cast.low[2]);return L.map(([x,l,m])=>['low',x,l,m+up,x%S.m?-4:0])}
 // the band under so many bars. lv 0 a few, 1 the band, 2 everybody, with the tune doubled an octave off and bells on its long notes
-export function under(S,prog,lv,motif){const G=BAND[S.groove],cs=prog.split('|').map(c=>pcs(c,S.key)),band=[],first=pcs(S.prog.split('|')[0],S.key);
+export function under(S,prog,lv,motif,blue){const G=BAND[S.groove],cs=prog.split('|').map(c=>pcs(c,S.key)),band=[],first=pcs(S.prog.split('|')[0],S.key);
  cs.forEach((c,i)=>G.bar((w,x,l,m,v)=>band.push([w,i*S.m+x,l,m,v]),(n,x,v)=>band.push(['d',i*S.m+x,.5,n,v]),{c,next:cs[i+1]??first,i:i%8,lv,key:S.key}));
  if(motif)for(const [x,l,m] of all(motif,S,'motif'))band.push(['bells',x,l*1.6,m+(m<76?12:0),6]);
+ // in blue: a few of the band, no drums to speak of, and one long note held in the middle of each chord
+ if(blue){const w={waltz:'hrn',jig:'drone',bounce:'reed',swing:'tbn'}[S.groove];cs.forEach((c,i)=>band.push([w,i*S.m,S.m*.97,from([c[1]],53,1)[0],{hrn:-34,drone:4,reed:-22,tbn:-42}[w]]))}
+ // everybody: bells and harp running up and down the chord too, for the queen's first bars
+ if(lv===2)cs.forEach((c,i)=>{const up=from(c.slice(0,3),72,6),l=[...up,...up.slice(1,-1).reverse()];for(let k=0;k<S.m*2;k++){band.push(['glk',i*S.m+k*.5,.5,l[k%l.length]+(k%2?12:0),k%4?-34:-22]);if(k%2===0)band.push(['harpy',i*S.m+k*.5,1.5,l[(k/2)%l.length],-8])}});
  if(lv===2){const T=tune(S),[who,at]={waltz:['clar',65],jig:['whis',88],bounce:['tpt',67],swing:['vib',79]}[S.groove],a=sits(T,at),b=sits(T,86);for(const [x,l,m] of T){band.push([who,x,l,m+a,0]);if(l>=2)band.push(['bells',x,3,m+b,8])}}
  return band}
 // the ending of a won puzzle, a celebration on the same tune: a beat of drum roll and a run up to it, then the tune's first bars in the brass, two trumpets
 // and horns, a flute over them, the pieces' own instruments all with them and the song's band under, to a long last chord with the bells coming down
-const FAN={t1:[56,104,-.15],t2:[56,90,.2],hrn:[60,84,-.35],tbn:[57,92,.3],timp:[47,104,0],picc:[72,84,.35],glk:[9,72,.4]};
-export function whole(S,[chs,t],full){const G=BAND[S.groove],cs=chs.split('|').map(c=>pcs(c,S.key)),ev=[],m=S.m,b0=full?S.beat:0,N=cs.length,T=all(t,S,'ending').map(([x,l,n,i])=>[x+b0,l,n,i]),end=b0+(N-1)*m;
- cs.forEach((c,i)=>{if(full&&i===N-1)return;G.bar((w,x,l,n,v)=>ev.push([w,b0+i*m+x,l,n,v]),(n,x,v)=>ev.push(['d',b0+i*m+x,.5,n,v]),{c,next:cs[i+1]??c,i,lv:full?2:0,key:S.key})});
- const up=w=>sits(T,S.cast[w][2]);if(!full){for(const [x,l,n] of T)ev.push(['p',x,l,n+up('p'),-8]);return {ev,len:N*m}}
+const FAN={t1:[56,104,-.15],t2:[56,90,.2],hrn:[60,84,-.35],tbn:[57,92,.3],timp:[47,104,0],picc:[72,84,.35],glk:[9,72,.4],reed:[68,66,-.2],harpy:[46,62,-.4]};
+// the run into a crowning: two beats, up the key's five notes, harp and bells, on a roll that opens into a crash
+function runUp(S){const five=[0,2,4,7,9].map(x=>(x+S.key)%12),N=S.beat*4,top=from(five,84,1)[0],l=[];for(let n=top;l.length<N;n--)if(five.includes(((n%12)+12)%12))l.unshift(n);const ev=[],T=S.beat*2;
+ l.forEach((n,k)=>{ev.push(['harpy',k*.5,2.5,n,-6+k*30/N],['glk',k*.5,1,n+12,-34+k*30/N]);if(k>=N/2)ev.push(['picc',k*.5,.45,n,-26+k*22/N])});for(let k=0;k<S.beat*8;k++)ev.push(['d',k*.25,.25,38,18+k*56/(S.beat*8)]);
+ ev.push(['d',T,4,49,96],['d',T,.5,36,100],['timp',T,3,root([S.key%12],41),4]);from([S.key%12,(S.key+4)%12,(S.key+7)%12],84,5).reverse().forEach((n,k)=>ev.push(['glk',T+k*.5,3,n,-6-k*4]));return ev}
+// a lost puzzle: the tune's own first bars, in the minor and slow, one singer left, the band's keys or strings opening a chord under it, one to a bar
+const SLOW=1.4;
+function mourn(S){const [chs,t,w]=S.fail,cs=chs.split('|').map(c=>pcs(c,S.key)),ev=[],key=Object.keys(BAND[S.groove].desk)[0],T=all(t,S,'lost'),up=sits(T,Math.min(70,S.cast[w][2]));for(const [x,l,n] of T)ev.push([w,x*SLOW,l*SLOW,n+up,x%S.m?-14:-6]);
+ cs.forEach((c,i)=>{const x=i*S.m*SLOW,L=S.m*SLOW;ev.push([key,x,L*.95,root(c,38),-14]);from(c.slice(0,3),52,4).forEach((n,k)=>ev.push([key,x+(k+1)*(i===cs.length-1?.7:S.beat*SLOW/2),L*.7,n,-20-k*2]))});return {ev,len:cs.length*S.m*SLOW}}
+export function whole(S,[chs,t]){const G=BAND[S.groove],cs=chs.split('|').map(c=>pcs(c,S.key)),ev=[],m=S.m,b0=S.beat,N=cs.length,T=all(t,S,'ending').map(([x,l,n,i])=>[x+b0,l,n,i]),end=b0+(N-1)*m;
+ cs.forEach((c,i)=>{if(i===N-1)return;G.bar((w,x,l,n,v)=>ev.push([w,b0+i*m+x,l,n,v]),(n,x,v)=>ev.push(['d',b0+i*m+x,.5,n,v]),{c,next:cs[i+1]??c,i,lv:2,key:S.key})});
+ const up=w=>sits(T,S.cast[w][2]);
  const a=sits(T,76),hi=sits(T,90),bell=sits(T,86),timp=c=>root(c,41);
  // the way in: up the chord, a sixteenth each, to the first note, over a roll
  {const top=T[0][2]+a,run=[];for(let n=top-1;run.length<S.beat*2;n--)if(cs[0].includes(n%12))run.unshift(n);run.forEach((n,k)=>{ev.push(['t1',k*.5,.45,n,-22+k*4]);ev.push(['picc',k*.5,.45,n+12,-16+k*4]);ev.push(['timp',k*.5,.5,timp(cs[0]),-46+k*9])});for(let k=0;k<S.beat*4;k++)ev.push(['d',k*.25,.25,38,Math.min(92,34+k*(S.beat===3?5:8))])}
@@ -83,8 +96,8 @@ export const DRUMS={waltz:{0:[[0,64,60],[2,63,46],[4,63,40],[5,62,30]],1:[[0,64,
  bounce:{0:[[0,36,84],[1.5,62,40],[2,39,56],[3,63,50],[4,36,70],[5,62,44],[6,39,58],[7,64,50]],1:[[0,36,80],[1,63,44],[2,39,56],[3.5,62,44],[4.5,36,66],[6,39,58],[7,63,50]],2:[[0,36,84],[1.5,56,40],[2,39,58],[3,56,40],[4,36,70],[5,63,50],[6,39,60],[7,62,50]],3:[[0,36,86],[2,39,60],[4,64,66],[4.5,64,56],[5,63,64],[6,62,66],[6.5,62,58],[7,63,74]]},
  swing:{0:[[0,64,58],[2,37,44],[3,63,36],[4,64,46],[6,37,48],[7,63,40]],1:[[0,64,54],[2,37,44],[4,63,44],[5,62,34],[6,37,48]],2:[[0,64,58],[1,75,34],[2,37,46],[3,75,34],[4,64,46],[6,37,48],[7,75,38]],3:[[0,64,60],[2,37,50],[3,63,44],[4,63,54],[5,62,48],[6,64,62],[7,64,56]]}};
 async function record(S){const E=eighth(S),B=S.m*E,TAIL=1.6,ms=t=>Math.ceil(t*1000)/1000,N=S.prog.split('|').length,len=N*B,lead0=.5;
- const loud=(b,to)=>scale(b,to/rms(b)),W=whole(S,S.win,true),F=whole(S,S.fail,false);
- const parts=[['V',loud(await play(S,under(S,S.vamp[0],0,S.vamp[1]),4*B+TAIL),.052)],['S',loud(await play(S,under(S,S.prog,1),len+TAIL),.062)],['F',loud(await play(S,under(S,S.prog,2),len+TAIL),.088)],['W',loud(await play(S,W.ev,W.len*E+1.8),.135)],['X',loud(await play(S,F.ev,F.len*E+.8),.08)]];
+ const loud=(b,to)=>scale(b,to/rms(b)),W=whole(S,S.win),F=mourn(S);
+ const parts=[['V',loud(await play(S,under(S,S.vamp[0],0,S.vamp[1]),4*B+TAIL),.052)],['S',loud(await play(S,under(S,S.prog,1),len+TAIL),.062)],['F',loud(await play(S,under(S,S.prog,2),len+TAIL),.088)],['B',loud(await play(S,under(S,S.blue,0,null,true),len+TAIL),.054)],['G',loud(await play(S,runUp(S),2*S.beat*E+2.2),.085)],['W',loud(await play(S,W.ev,W.len*E+1.8),.135)],['X',loud(await play(S,F.ev,F.len*E+1.6),.072)]];
  // the voices stand over the band, the low ones a little more: the ear hears them fainter
  const sing=[];for(const w in S.cast){if(w==='low'){sing.push(['low',loud(mono(await play(S,lowLine(S),len+TAIL)),.058)]);continue}const k=S.cast[w][2]<66?1.18:1;sing.push([w,loud(mono(await play(S,voice(S,w),len+TAIL)),.098*k)],[w+'2',loud(mono(await play(S,voice(S,w,true),len+TAIL)),.062*k)])}
  for(const i of [0,1,2,3]){const p=mono(await play(S,DRUMS[S.groove][i].map(([x,n,v])=>['d',x,.5,n,v]),B+.6)),k=.3/p.reduce((a,v)=>Math.max(a,Math.abs(v)),0);for(let j=0;j<p.length;j++)p[j]*=k*Math.min(1,Math.max(0,1-(j/SR-B)/.55));sing.push(['D'+i,p])}
@@ -92,6 +105,6 @@ async function record(S){const E=eighth(S),B=S.m*E,TAIL=1.6,ms=t=>Math.ceil(t*10
  const [band,at]=tape(parts,2),[solo,to]=tape(sing,1),enc=(pcm,ch,br,name)=>execFileSync('ffmpeg',['-y','-loglevel','error','-f','f32le','-ar',SR,'-ac',ch,'-i','-','-af','alimiter=limit=.8:level=false','-ar',R,'-b:a',br,path.join(OUT,name)],{input:Buffer.from(pcm.buffer),maxBuffer:1e9});enc(band,2,'112k',S.id+'.mp3');enc(solo,1,'72k',S.id+'-l.mp3');
  // where a voice may come in: the notes that start on a beat
  const on=[...new Set(tune(S).map(n=>n[0]).filter(x=>x%S.beat===0))],lows=lowLine(S).map(n=>n[1]).filter(x=>x%S.beat===0),wait=Math.max(...on.map((x,i)=>(on[i+1]??N*S.m)-x))*E;
- fs.writeFileSync(path.join(OUT,S.id+'.json'),JSON.stringify({id:S.id,name:S.name,line:S.line.split(' '),e:+E.toFixed(6),m:S.m,beat:S.beat,key:S.key,vamp:+(4*B).toFixed(5),len:+len.toFixed(5),winLen:+(W.len*E).toFixed(3),failLen:+(F.len*E).toFixed(3),at,to,on,lows,chV:S.vamp[0].split('|').map(c=>pcs(c,S.key)),ch:S.prog.split('|').map(c=>pcs(c,S.key))}));
+ fs.writeFileSync(path.join(OUT,S.id+'.json'),JSON.stringify({id:S.id,name:S.name,line:S.line.split(' '),e:+E.toFixed(6),m:S.m,beat:S.beat,key:S.key,vamp:+(4*B).toFixed(5),len:+len.toFixed(5),winLen:+(W.len*E).toFixed(3),failLen:+(F.len*E).toFixed(3),at,to,on,lows,chV:S.vamp[0].split('|').map(c=>pcs(c,S.key)),ch:S.prog.split('|').map(c=>pcs(c,S.key)),chB:S.blue.split('|').map(c=>pcs(c,S.key))}));
  console.log(S.id,'bar',B.toFixed(2),'s, sixteen',len.toFixed(1),'s, longest wait to come in',wait.toFixed(2),'s, files',(band.length/2/SR).toFixed(0),'+',(solo.length/SR).toFixed(0),'s')}
 if(process.argv[1]===new URL(import.meta.url).pathname){const m=await import(path.join(FROM,'node_modules/spessasynth_core/dist/index.js'));Synth=m.SpessaSynthProcessor;Loader=m.SoundBankLoader;IDX=JSON.parse(fs.readFileSync(J+'sounds.json'));fs.mkdirSync(OUT,{recursive:true});for(const S of SCORE)if(!ids||ids.includes(S.id))await record(S)}

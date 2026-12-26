@@ -1,6 +1,7 @@
 import {moves as rqMoves,apply as rqApply,solved as rqSolved,reply,walled,hope,stuck as rqStuck,lost as rqLost,attacked,attackLines as rqLines,square,turn,rise,kingChecked,stalemated} from './engine.js';
 import * as C from './chess.js';
 import * as log from './log.js';
+import {track} from './track.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
 import {lessons,sets,kingNo,CASTLE,eats} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
@@ -562,7 +563,15 @@ function way(b){
 }
 // is black on the pawn, or on the red queen? Only that is a danger to the music: your other pieces, or a square on the way, are not
 const scares=b=>[...b].some((t,i)=>(t==='*'||t==='@')&&attacked(b,p,i));
+// how the puzzle is going, for the music only: asked once a turn, with black's answer in
+let asked='';
+function outlook(){
+ if(view!=='play'||!p||lz||p.chess||!count||!snd.musicOn()){asked='';snd.track(false);return}
+ if(busy||ending||blackTurn||solved(state,p)||lost(state))return;const at=index+state+count;if(at===asked)return;asked=at;
+ track(state,p,count,fishIn.get(p.chapter)?.book?.[p.start],bad=>{if(asked===at)snd.track(bad)});
+}
 function feel(){
+ outlook();
  // the black pieces are the band's players, and a block that came up its drums (sound.js table)
  if(view==='play'&&p&&!finale)snd.table(state,(p.rise||[]).some(([sq,at])=>at<=count&&state[sq]==='#'));
  if(view!=='play'||!p||solved(state,p)||lost(state)){snd.mood();return}

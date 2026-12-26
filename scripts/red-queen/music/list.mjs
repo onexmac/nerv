@@ -6,6 +6,6 @@ for(const s of all){const T=['.mp3','-l.mp3'],h=createHash('sha256');for(const f
  for(const f of fs.readdirSync(B))if(new RegExp(`^${s.id}(-[0-9a-f]{6})?(-l)?\\.mp3$`).test(f))fs.rmSync(path.join(B,f));for(const f of T)fs.copyFileSync(path.join(A,s.id+f),path.join(B,s.f+f))}
 fs.writeFileSync(path.join(B,'index.js'),`// Made by scripts/red-queen/music (score.mjs, press.mjs, list.mjs). For each song: f, its files' name; e, seconds to an eighth; m, eighths to a bar; vamp and len,
 // how long the vamp and the sixteen bars are; line, who sings in the order the three-star moves bring them; at, where things are on <id>.mp3 (V the vamp,
-// S the band, F everyone, W the ending, X the sigh) and to, on <id>-l.mp3 (a piece's letter, the tune; with a 2, the second under it; low, black's
-// line; D0 to D3, drums), in seconds; on and lows, the notes a voice may come in on, in eighths; chV and ch, the chord of every bar
+// S the band, F everyone, B in blue, G the run into a crowning, W the ending, X a lost puzzle's) and to, on <id>-l.mp3 (a piece's letter, the tune; with a 2, the second under it; low, black's
+// line; D0 to D3, drums), in seconds; on and lows, the notes a voice may come in on, in eighths; chV, ch and chB, the chord of every bar
 export const SONGS=[\n${all.map(s=>JSON.stringify(s)).join(',\n')}\n];\n`);

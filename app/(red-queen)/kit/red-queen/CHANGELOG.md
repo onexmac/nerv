@@ -55,6 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.7.6** A mood is the same tune over other chords or in the minor, never another song, and it follows what the board really is: a mood
+  that guesses would tell the player something false.
 - **4.7.3** The ending of a won puzzle is a fanfare on that song's own tune, louder than the song, never a melody of its own.
 - **4.7.2** A song stops with its puzzle, at once, never when the next one is ready.
 - **4.7.1** The tune never stops for a move. Marcos moves every two seconds or so, a bar: hand the running tune to another
@@ -170,6 +172,32 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.7.6 · 2026-12-26 10:16
+
+**Claude:** The band can now tell when you're in trouble. It won't say anything. It will just look at you like that.
+
+Asked by Marcos, 26 Dec, on 4.7.3: "When player is in a bad track we could make the song a bit more melancholic".
+
+- When a puzzle has gone wrong the same tune goes on over darker chords, one singer and a few of the band, with no drums. Take the move back and the song is itself again at the next bar.
+- Gone wrong means there is no way left to the red square against Red Fish, or the shortest one is three moves or more over the puzzle's own best. It is worked out off to the side after each of black's answers (track.js), and never calls a puzzle's best line wrong: checked on all 280.
+
+## 4.7.5 · 2026-12-26 10:16
+
+**Claude:** Losing now has its own version of the song. We are sorry in four different instruments.
+
+Asked by Marcos, 26 Dec, on 4.7.3: "On game over the song ought to feel sad".
+
+- A lost puzzle ends on its own tune's first bars in the minor, slow, with one singer left: oboe, cello, muted trumpet or clarinet. Then nothing plays until you try again.
+- The queen eaten on a guarded red square keeps her muted horn.
+
+## 4.7.4 · 2026-12-26 10:16
+
+**Claude:** Pawns get a harp when they're promoted. Clerks, please take note.
+
+Asked by Marcos, 26 Dec, on 4.7.3: "let's add a bit of flair when the pawn promotes".
+
+- A run up on harp and bells over a drum roll, into a crash and the whole band as the queen comes out of her spin, with bells and harp running through her first bars.
 
 ## 4.7.3 · 2026-12-26 09:43
 
