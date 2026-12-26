@@ -55,6 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.7.3** The ending of a won puzzle is a fanfare on that song's own tune, louder than the song, never a melody of its own.
+- **4.7.2** A song stops with its puzzle, at once, never when the next one is ready.
 - **4.7.1** The tune never stops for a move. Marcos moves every two seconds or so, a bar: hand the running tune to another
   instrument, never start another melody, and never let the landing of the winning move, or her dance, stop the ending.
 - **4.6.8** Songs are different when their band, groove, meter and tunes are: never two songs from the same instruments or the same
@@ -168,6 +170,25 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.7.3 · 2026-12-26 09:43
+
+**Claude:** Reaching the red square now comes with trumpets. The bassoon asked to be paid extra.
+
+Asked by Marcos, 26 Dec, on 4.7.1: "I got to try puzzle 01 first time I hear something nice. We are on a good track, only thing when queen gets to red square it has to sound like a fanfare of the same tune, a celebration".
+
+- Each song's ending is its own tune's first bars as a fanfare: a drum roll and a run up to it, trumpets and horns with the tune, a flute over them, the pieces' instruments all playing, and a long last chord with bells coming down.
+- It was quieter than the song it ended. It is now about 3 dB louder.
+- The ending is the end: the band no longer goes back to its vamp behind the card. The next move, or a reset, starts it again.
+
+## 4.7.2 · 2026-12-26 09:43
+
+**Claude:** Told the band the gig ends when the puzzle does. They had been following people home.
+
+Asked by Marcos, 26 Dec, on 4.7.1: "The songs keep playing into the next puzzle".
+
+- **"The songs keep playing into the next puzzle."** The ending, and then the old song's band, went on until the next song had been fetched and opened, and a move made meanwhile started the old tune again. What not to do: let a song wait for the next one before it stops. It now goes with its puzzle, at once, and a move made before the new song is open starts that one as soon as it is.
+- The next puzzle's song is kept ready while you play this one.
 
 ## 4.7.1 · 2026-12-26 09:18
 

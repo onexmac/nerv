@@ -39,8 +39,10 @@ function room() {
 let ctx = null, mus = null, bed = null, fx = null, tape = null, tapeAt = 0, asked = null;
 // a file opened away from the screen's work, at 32 kHz so it stays small. Each phone's decoder adds its own little silence at the
 // front: the click on every one of them says where it really starts
+const shelf = new Map(), get = name => fetch(new URL('songs/' + name, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status));   // shelf: the next song's files, still closed
 function open(name) {
-  return fetch(new URL('songs/' + name, import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => {
+  const had = shelf.get(name); shelf.delete(name);
+  return (had ? had.catch(() => get(name)) : get(name)).then(b => {
     const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; let o; try {o = new O(1, 1, 32000)} catch {o = new O(1, 1, 44100)}
     return new Promise((y, n) => {const p = o.decodeAudioData(b, y, n); p?.then?.(y, n)});
   }).then(b => {const d = b.getChannelData(0); let i = 0; while (i < b.sampleRate * .3 && Math.abs(d[i]) < .35) i++; return {b, at: i / b.sampleRate - CLICK}});
@@ -103,11 +105,15 @@ const fetchSong = k => {
 };
 const want = (k, then) => {wanted = k; if (song?.k === k) {pending = null; then?.(song); return} fetchSong(k).then(S => {if (wanted === k) {pending = S; S.then = then; pump()}}, () => {})};
 export function setSong(i) {
-  if (i === songId) return; songId = i; const had = song; tour = i < 0; want(cast(i), S => {if (S === had && ctx) from(beat(ctx.currentTime + .05))});
-  const n = cast(i + 1); if (i >= 0 && n !== wanted) later(() => {if (songId === i) for (const f of PARTS) fetch(new URL('songs/' + SONGS[n].f + f, import.meta.url)).then(r => r.arrayBuffer()).catch(() => {})});   // the next one is on the phone before it is asked for
+  if (i === songId) return; songId = i; const had = song; tour = i < 0; part(); want(cast(i), S => {if (S === had && ctx) from(ctx.currentTime + .3)});
+  const n = cast(i + 1); if (i >= 0 && n !== wanted) later(() => {if (songId === i) {const l = PARTS.map(f => SONGS[n].f + f); for (const k of shelf.keys()) if (!l.includes(k)) shelf.delete(k); for (const k of l) if (!shelf.has(k)) {const p = get(k); p.catch(() => shelf.delete(k)); shelf.set(k, p)}}});   // the next one is on the phone before it is asked for
 }
 export const songs = SONGS.map(s => [s.id, s.name, 'kinder']);   // the bench plays them by name, whole, in their right order
 export function listen(id) {songId = 'bench'; tour = true; wake(); want(SONGS.findIndex(s => s.id === id), () => {if (ctx) {if (show) {hush(show.list, ctx.currentTime, .05); show = null} from(ctx.currentTime + .08)}})}
+// a song belongs to its puzzle and stops with it (Marcos, 26 Dec: "The songs keep playing into the next puzzle"): it goes at once, the ending too, and
+// the next one doesn't wait for it. early: what moved before that one was open
+let early = '';
+function part() {early = ''; if (!ctx || !song) return; const t = ctx.currentTime + .02; if (show) {hush(show.list, t, .12); show = null} hush(main, t, .12); hush(hits, t, .05); quiet(t); hush(loose, t, .05); cur = null; past = []; owed.low = 0; owed.drums = []}
 const beatLen = () => song.beat * song.e, barLen = () => song.m * song.e;
 const grid = (t, b) => cur ? cur.t0 + Math.ceil((t - cur.t0) / b - .001) * b : t, beat = t => song ? grid(t, beatLen()) : t, bar = t => song ? grid(t, barLen()) : t;
 // the notes of the tune, or of black's line, a voice may come in on: the first of them from t on
@@ -142,7 +148,7 @@ function round(now) {
 function pump() {
   if (!ctx || ctx.state !== 'running') return; const now = ctx.currentTime;
   if (show && now >= show.end) show = null;
-  if (pending && (!show || now >= show.free)) {const t = song ? beat(now + .05) : now + .06, S = pending; pending = null; if (show) {hush(show.list, t, .15); show = null} song = S; from(t); S.then?.(S)}
+  if (pending && (!show || now >= show.free)) {const t = song ? beat(now + .05) : now + .06, S = pending; pending = null; if (show) {hush(show.list, t, .15); show = null} const e = early; early = ''; song = S; from(t); S.then?.(S); if (e && !tour) say(e, t - .03, e === '@')}
   if (!song || !cur) return;
   if (now > cur.next + .5) return from(now + .06);   // the page was away: on from the top, no catching up
   for (const [v, u] of [...on]) if (u < now + .3) quit(v, u);
@@ -166,11 +172,12 @@ function pump() {
     }
   }
 }
-const chord = t => {if (!song || !cur) return [0, 4, 7]; const l = cur.n === 'S' ? song.ch : song.chV, n = l.length; return l[((Math.floor((t - cur.t0) / barLen() + .02) % n) + n) % n]};
+const chord = t => {if (!song) return [0, 4, 7]; if (!cur) return song.chV[0]; const l = cur.n === 'S' ? song.ch : song.chV, n = l.length; return l[((Math.floor((t - cur.t0) / barLen() + .02) % n) + n) % n]};
 const near = (c, m) => {for (let d = 0; d < 7; d++) for (const x of [m + d, m - d]) if (c.some(p => ((x - p) % 12 + 12) % 12 === 0)) return x; return m};
 // a piece moved: the tune is its own now. One this song has no player for borrows another's
 function say(c, t, crown = false) {
-  if (!musOn || !song || !cur || show || tour) return; if (c === '@' && spun) {spun = false; return}   // the pawn's own last step: promote has it already
+  if (!musOn || show || tour) return; if (!song || song.k !== wanted) {early = crown ? '@' : c; return} if (!cur) from(t);
+  if (c === '@' && spun) {spun = false; return}   // the pawn's own last step: promote has it already
   let w = /[rnb]/i.test(c || '') ? c.toLowerCase() : /k/i.test(c || '') ? 'r' : 'p'; if (!(w in song.to)) w = song.line.find(k => k !== 'p') ?? 'p';
   past.push({n: cur.n, lead}); if (past.length > 200) past.shift(); spun = crown; last = t;
   if (cur.n !== 'S') {const T = beat(t + .03); quiet(T); begin(T); lead = ''; hand(w, T, crown)} else hand(w, noteOn(t + .03), crown);
@@ -183,20 +190,21 @@ const tap = (t, vel, m = 67) => note(t, 'block', m, vel), breath = (t, m, vel) =
 const drums = l => {if (song && !show && owed.drums.length < l.length) {owed.drums = [...l]; pump()}};
 
 // ---- the show: a puzzle won or lost ------------------------------------------------------------------------------
-// The song stops on the beat and its ending plays; then the band is back on its vamp, and the next move starts the tune again
-function stage(len, free, t = now() + .04) {
-  const b = beat(t), list = []; from(b + len); hush(main, b, .05, null, b + len); hush(hits, b, .05); quiet(b); hush(loose, b, .05); show = {t: b, list, free: b + free, end: b + len}; return b;
+// The song stops on the beat and its ending plays. Lost, the band goes back to its vamp; won, the song is over, and the next move, or a reset, starts it again
+function stage(len, free, t = now() + .04, won = false) {
+  const b = beat(t), list = []; if (won) {hush(main, b, .05); owed.low = 0; owed.drums = []; past = []} else {from(b + len); hush(main, b, .05, null, b + len)}
+  hush(hits, b, .05); quiet(b); hush(loose, b, .05); if (won) cur = null; show = {t: b, list, free: b + free, end: b + len}; return b;
 }
 const over = t => {if (show && t < show.end) {const b = Math.max(t, now() + .03); hush(show.list, b, .1); show = null; from(b)}};   // a move while the band is still taking its bow: on with it
 export const fanfares = SONGS.map(s => ({name: 'Ending', of: s.id}));
-const win = (till = 0) => {const b = stage(song.winLen + 1.4, song.winLen * .75); strike(song.band, b, song.bat + song.at.W, till || song.winLen + 1.7, 1, fx, show.list, 'win'); return b};
-export function fanfare(which) {if (!go()) return; if (SONGS[which] && song?.k !== which) {songId = 'bench'; tour = true; return want(which, () => win())} if (song && cur) win()}
+const win = (till = 0) => {const b = stage(song.winLen + 1.4, song.winLen * .75, undefined, true); strike(song.band, b, song.bat + song.at.W, till || song.winLen + 1.7, 1, musOn ? bed : fx, show.list, 'win'); return b};
+export function fanfare(which) {if (!go()) return; if (SONGS[which] && song?.k !== which) {songId = 'bench'; tour = true; part(); return want(which, () => win())} if (song) win()}
 // She stands on a guarded red square (Marcos, 25 Dec: "start sort of hint of win fanfare and then black takes and
 // wawawauu"): the first beats of the ending she thinks she has. Returns the ms until the beat it breaks off on
 export function almost() {if (!go() || !song || !cur) return 0; const d = Math.max(2, Math.round(1.1 / beatLen())) * beatLen(), b = win(d + .1); return (b + d - now()) * 1000}
 // black lands on her, and from the next beat a muted horn: three short steps down and one long one that sags
 export function wah(delay = 0) {
-  if (!go()) return; const t = now() + delay; tap(t, .8, 79); breath(t + .08, 82, .22); if (!song || !cur) return; if (show) hush(show.list, t, .05); show = null; const s = .16, b = stage(27 * s, 18 * s, t + .1), L = show.list;
+  if (!go()) return; const t = now() + delay; tap(t, .8, 79); breath(t + .08, 82, .22); if (!song) return; if (show) hush(show.list, t, .05); show = null; const s = .16, b = stage(27 * s, 18 * s, t + .1), L = show.list;
   [[0, 2, 62], [2, 2, 61], [4, 2, 60], [6, 9, 59]].forEach(([x, l, m]) => plunger(b + x * s, m + song.key % 6, l * s * (l > 2 ? 1 : .86), l > 2, L)); note(b + 15 * s, 'dum', 0, .5);
 }
 // a horn with a hand over its bell: it opens and closes on each note, wa; the long one wobbles and slides away
@@ -243,8 +251,8 @@ export function rise() {if (!go()) return; note(now(), 'far', 0, .8); if (song) 
 export function promote() {if (!go()) return; over(now()); say('@', now(), true)}
 // a run of plucks up the chord from the beat
 function run(ins, start, n, vel) {const b = beat(now() + .02), c = chord(b + .05), s = song ? song.e / 2 : .1; let i = 0; for (let y = near(c, start); i < n && y < 104; y++) if (c.some(p => ((y - p) % 12 + 12) % 12 === 0)) note(b + s * i++, ins, y, vel * (1 - i * .04))}
-export function gather() {if (!go()) return; over(now()); if (song && cur && !tour && cur.n === 'S') from(beat(now() + .05)); run('kalimba', 74, 8, .4)}
-export function undo() {if (!go()) return; over(now()); tap(now(), .2, 62); const p = past.pop(); if (!p || !song || !cur || tour || cur.n !== 'S') return; if (p.n !== 'S') return from(beat(now() + .05)); const l = past; if (p.lead && p.lead !== lead) hand(p.lead, noteOn(now() + .05)); past = l}
+export function gather() {if (!go()) return; over(now()); if (song && song.k === wanted && !tour && cur?.n !== 'V') from(beat(now() + .05)); run('kalimba', 74, 8, .4)}
+export function undo() {if (!go()) return; over(now()); tap(now(), .2, 62); if (song && !cur && !tour && song.k === wanted) return from(now() + .05); const p = past.pop(); if (!p || !song || !cur || tour || cur.n !== 'S') return; if (p.n !== 'S') return from(beat(now() + .05)); const l = past; if (p.lead && p.lead !== lead) hand(p.lead, noteOn(now() + .05)); past = l}
 export function eva() {if (go()) run('kalimba', 72, 6, .3)}
 export function fly() {if (!go()) return; const c = chord(now()); [72, 77, 84].forEach((m, i) => breath(now() + i * .08, near(c, m), .24 - i * .03))}
 // the keys: a note or two of the chord as the finger lands, up to open or turn on, down to close or turn off
