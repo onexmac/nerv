@@ -13,7 +13,7 @@
 :root{
  --felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .62' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%237d6253' stroke-width='1.4'/%3E%3C/svg%3E");
- --bg:#2a1f1a;--panel:#362922;--ink:#efe6de;--mute:#a59286;--line:#4a3a31;--key:#45352c;--gold:#e2b04a;--on-gold:#2a1f1a;--crimson:#d9482b;--on-crimson:#fff4ee;--red-square:#a4493d;--drop:#100a07;--well:#140e0b;--on-well:#b3a294;
+ --bg:#2a1f1a;--panel:#362922;--ink:#efe6de;--on-panel:#efe6de;--mute:#a59286;--line:#4a3a31;--key:#45352c;--gold:#e2b04a;--on-gold:#2a1f1a;--crimson:#d9482b;--on-crimson:#fff4ee;--red-square:#a4493d;--drop:#100a07;--well:#140e0b;--on-well:#b3a294;
  /* the night earthy, a reddish brown like the board's wood (Marcos, 21 Dec: "a more reddish brown for the dark mode instead of
     blueish, more earthy so it does better match with the board"; it was blue-black since 16 Dec) */
 --block:url(blocks/dark.webp);--block-shade:url(shadows/block-dark.webp);
@@ -28,7 +28,7 @@
 /* light: the felt and the bar in creams and beiges, the tray in maple and walnut (Marcos, 16 Dec) */
 @media(prefers-color-scheme:light){:root{
  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%23b9a17f' stroke-width='1.4'/%3E%3C/svg%3E");
- --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
+ --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--on-panel:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
 --block:url(blocks/light.webp);--block-shade:url(shadows/block-light.webp);
  --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#c8101c;   /* the rail × this is the red square's red */
  --rail-g:linear-gradient(to bottom right,#2b0a08 4%,#2e0c08 22%,#3f160c 32%,#582916 49%,#522412 68%,#552310 95%);--sq-g:linear-gradient(to bottom right,#6d3118,#7f3d1e 25%,#974e2b 50%,#924e2b);--rail-w:linear-gradient(to left,#2b0a08 2%,#38120a 24%,#542310 48%,#552310 72%,#552310 95%);--sq-w:linear-gradient(to left,#652c1a,#884628 28%,#975030 45%,#a55a34);--tray-face:#381605;--mini-a:#f0d1a3;--mini-block:#a4633a;--mini-block-lo:#4a2011;--mini-red:radial-gradient(85% 85% at 50% 30%,#be331a,#b62b12 55%,#ae2910);--mini-crown:#892515;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
@@ -221,7 +221,6 @@ html:not([data-bench]) :is(#eva,#auto),.rs.lesson #eva{display:none}
 /* the crimson king's red square, under him wherever he stands: the tray's red wood as a flat stain, landing with him */
 .cell.kgoal::before{content:"";position:absolute;inset:0;background:var(--red-square);animation:kgoal .32s ease-out}
 @keyframes kgoal{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.cell.kgoal::before{animation:none}}
 /* the ledge's pockets show less floor than a square (their front wall hides the rest): the name sits higher in them */
 .ledge .coord{bottom:17cqh}
 .hero-dot{position:absolute;left:7%;bottom:9%;width:8cqw;height:calc(8cqw*var(--k));border-radius:50%;background:#f0bf70;border:1px solid #443226;z-index:4;pointer-events:none}
@@ -278,7 +277,7 @@ html:not([data-bench]) :is(#eva,#auto),.rs.lesson #eva{display:none}
 @keyframes pop-shade{from{opacity:0;scale:.5}}
 #lesson{transition:opacity .28s ease}
 #lesson.out{opacity:0}
-@media(prefers-reduced-motion:reduce){.cell.pop .figure,.cell.pop .shade,.cell.pop .hero-dot{animation:none}#lesson{transition:none}}
+@media(prefers-reduced-motion:reduce){#lesson{transition:none}}
 .cell.eaten .figure,.cell.eaten .shade{opacity:0;scale:.55;transition:opacity .16s .14s,scale .24s .08s cubic-bezier(.5,0,.8,.4)}
 
 /* a sprite: its foot (sprites.js: fx, fy) on the square's centre, sw squares wide, sr its height over its width */
@@ -522,7 +521,7 @@ html:not([data-bench]) :is(#eva,#auto),.rs.lesson #eva{display:none}
 .k:disabled{opacity:.3;cursor:default}
 .k.go{background:var(--crimson);color:var(--on-crimson)}
 
-@media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars span{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.cell.hop .figure,.cell.hop .shade,.flood.on,.flood.on.lure,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
+@media(prefers-reduced-motion:reduce){.view,.result,.stars span{transition:none}.flood.on,.flood.on.lure,.flood i,.flood i.g,.flood i.g::after,.figure.flash img{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
 
 /* loading: the film on black, cut where Marcos drew it, the game's name under it with room around both, all of it out of
    black (Marcos, 23 Dec: "Can we have black frame and make the video smaller ... have the title Red Queen below it ...
@@ -777,6 +776,13 @@ html:not([data-bench]) :is(#eva,#auto),.rs.lesson #eva{display:none}
 .bar.fail #reset .kr{max-width:7em;opacity:1;margin-right:8px;transition:max-width .55s cubic-bezier(.3,1.2,.5,1) .15s,margin .55s cubic-bezier(.3,1.2,.5,1) .15s,opacity .3s .25s}
 .bar.fail #reset .g-rs{rotate:-360deg;transition:opacity .2s,scale .3s cubic-bezier(.3,1.6,.5,1),rotate .8s cubic-bezier(.3,1.35,.5,1) .2s}
 .bar.fail .row>#undo{color:var(--ink)}
+/* beside the Retry key the words have what is left: a little smaller, and on two lines when one is not enough, whatever
+   the word, the language and the phone ("Queen taken" lost its end on a 390, "Reina capturada" most of itself) */
+.bar{container-type:inline-size}
+.bar.fail .tally{gap:4px;overflow:visible}   /* nothing left to cut: the words fit, and cut close they lose their caps */
+:lang(es) .bar.fail .row>.slide{flex-basis:124px}
+.bar.fail .tally b{white-space:normal;text-wrap:balance;font-size:clamp(17px,14px + (100cqi - 286px)*.0857,20px);line-height:.95}
+@container (max-width:300px){.bar.fail .row>.slide,:lang(es) .bar.fail .row>.slide{flex-basis:54px}.bar.fail #reset .kr{max-width:0;margin-right:0;opacity:0}}
 @media(prefers-reduced-motion:reduce){#reset .kr{transition:none!important}}
 /* the stars' lesson won short of three (Marcos, 23 Dec: "have the next small as a button with just and arrow, and on his
    left big red button that says try again"): the reset key takes the row, red, with its word; Next is a plain square
@@ -1011,7 +1017,7 @@ html:not([data-bench]) :is(#eva,#auto),.rs.lesson #eva{display:none}
 .duel.paused .d-pause .g-pl{display:block}
 .duel.idle .d-pause,.duel.ended .d-pause{opacity:.3}
 .duel.ended .d-clock{pointer-events:none}
-@media(prefers-reduced-motion:reduce){.dp,.d-bar,.d-grow,.d-stage,.duel .dp.d-pick,.d-bg{transition:none!important}.duel .dp.d-pick.chosen{animation:none;opacity:0}.duel .dp.promoting .figure,.duel .dp.promoting .shade,.duel .dp.d-pick.chosen .figure,.d-bar.nudge .d-clock{animation:none}}
+@media(prefers-reduced-motion:reduce){.d-bar,.d-grow,.d-stage,.duel .dp.d-pick,.d-bg{transition:none!important}.duel .dp.d-pick.chosen{animation:none;opacity:0}.duel .dp.d-pick.chosen .figure,.d-bar.nudge .d-clock{animation:none}}
 .duel.paused .d-bar.nudge .d-clock{animation:none}
 /* the review of a finished game (tall.js; Marcos, 24 Dec: "I like the color momentum bar (who has the edge)"). Its marks'
    colours, from the game's own gold and crimson */
@@ -1187,7 +1193,8 @@ html:not([data-bench]) :is(#eva,#auto),.rs.lesson #eva{display:none}
 .rb-out::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff1f,transparent 45%,#00000030);opacity:calc(1 - var(--lit,0)*.5)}
 .rb-out .rb-plate{top:calc(var(--sat)*.5 + 12cqi)}
 .rb-in{transform:rotateX(180deg);background:radial-gradient(circle,color-mix(in srgb,var(--cloth) 30%,transparent) 0 .8px,transparent 1.2px) 0 0/8px 8px,#f1e7d3;box-shadow:inset 0 0 0 7px var(--cloth)}
-.rb-home{position:absolute;left:var(--gap);bottom:var(--gap);z-index:5;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
+/* the app's own ink: inside the book --ink is the page's, near black, and at night the key was dark on dark */
+.rb-home{position:absolute;left:var(--gap);bottom:var(--gap);z-index:5;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--on-panel);
  background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);box-shadow:0 10px 30px color-mix(in srgb,var(--drop) 45%,transparent);
  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:var(--in,0);scale:calc(.6 + .4*var(--in,0))}
 .rb-home svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}

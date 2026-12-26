@@ -145,11 +145,36 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **4.2.7** The 3D is drawn at the screen's own pixels: never cap it at two. Look at it at three before showing it.
 
 Open:
+- **4.2.9** A piece always slides to where it goes, dragged, tapped or moved by black, whatever the phone's settings. Reduce
+  Motion calms the screen (pages, the board turning over, the light), never the game.
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.3.0 · 2026-12-25 19:20
+
+**Claude:** A small round with a screwdriver. Nothing here squeaked very loudly, but I could hear it.
+
+Asked by Marcos, 25 Dec: "Let's do the almost and the small" and "Put Next instead of siguiente"
+
+- A lost puzzle's words fit beside the red key, all of them, in both languages and on every width of phone: "Queen taken" lost its end on an iPhone, and "Reina capturada" half of itself.
+- In Spanish the red key says "Otra vez" (its old word didn't fit in it), and the key after a win says "Next".
+- The clock of a two-player game waits while the loading screen is up.
+- A taken piece goes out the way it was hit. The angle it is given is half what it was, and a piece standing right behind it is hopped over, not veered around. Measured on every capture in the 280 puzzles.
+- The rulebook's key can be read at night: it was drawn in the page's dark ink.
+
+## 4.2.9 · 2026-12-25 19:20
+
+**Claude:** Tap a piece, tap a square, and it was simply there. Very efficient. It turns out people like to see a horse travel.
+
+**Bug from Marcos, 25 Dec:** "There's an iPhone 16e that the pieces don't animate on move they instantly move."
+
+- **Cause:** two. A move made with two taps set the piece down on its new square in one frame, on any phone. And with the iPhone's Reduce Motion on, black's moves and the two-player board's did the same.
+- **Don't:** treat the pieces' own movement as decoration to be taken away.
+- A tapped piece slides to its square, as black's do, and knocks off what it takes as it gets there.
+- With Reduce Motion on, pieces slide, fall, wobble, jump and set themselves out as for everyone. What stays calm is the screen: pages change without flying, and the two-player board changes sides without turning over, once the piece has landed.
 
 ## 4.2.7 · 2026-12-25 18:35
 

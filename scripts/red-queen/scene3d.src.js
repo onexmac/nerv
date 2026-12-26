@@ -374,7 +374,51 @@ function dyed(target, o) {
   m.customProgramCacheKey = () => 'dyed';
   return m;
 }
-const cloneMat = m => {const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; return c};
+const cloneMat = m => {const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; return c};
+// the pieces under their polish show what stands around them (Marcos, 25 Dec: "How heavy the game will be if we put
+// reflections and ray tracing to the pieces?" ... "Let's do the almost and the small"). Each point's ray is followed off its
+// own curve: going up it lands on the cubes' room, its window on the side the light comes from; going down, on the board,
+// which is flat, so the square it lands on is one division away: its cream or its walnut, the red felt, the dark frame, the
+// table past it. Its edges soften with the distance, and a piece's foot, which mostly sees itself, stays dark. All of it in
+// the coat's own reflection, so the ebony's hard polish shows it and the boxwood's satin only a breath
+// (on eva04 first, to be looked at there; ?mirror=1 turns them on in the game)
+const MIRROR = q('mirror', STUDIO ? 1 : 0);
+function mirrored(m, key) {
+  const prev = m.onBeforeCompile; m.customProgramCacheKey = () => 'mirrored-' + key;
+  m.onBeforeCompile = (sh, r) => {prev(sh, r);
+    for (const k of ['field', 'mk2', 'roomT', 'roomS', 'roomO', 'roomV', 'feltB', 'mirK', 'mirS', 'mirA', 'mirB', 'mirF', 'mirT']) sh.uniforms[k] = BU[k]; sh.uniforms.fadeV = fadeV;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform vec4 field, mk2[${MK}], roomV; uniform sampler2D roomT; uniform vec2 roomS, roomO, mirS; uniform vec3 fadeV, feltB, mirA, mirB, mirF, mirT, mirK;
+      float mirTri(float x){return 1. - 2. * abs(mod(x + .5, 2.) - 1.);}   // 1 in the middle of an even square, -1 of an odd one, 0 on the line`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        #ifdef USE_CLEARCOAT
+        if (mirK.x + mirK.y > .002) {
+          vec3 mN = inverseTransformDirection(geometryClearcoatNormal, viewMatrix), mV = isOrthographic ? fadeV : normalize(cameraPosition - vUw), mR = reflect(-mV, mN);
+          vec3 mF = EnvironmentBRDF(geometryClearcoatNormal, geometryViewDir, material.clearcoatF0, material.clearcoatF90, material.clearcoatRoughness);
+          float down = smoothstep(.02, -.1, mR.y);
+          if (down > .001) {
+            float mt = max(vUw.y, 0.) / max(-mR.y, .06); vec2 mh = vUw.xz + mR.xz * mt, mc = (mh - field.zw) / ${S.toFixed(3)}, me = max(-mc, mc - field.xy);
+            float mw = .05 + mt * (.05 + material.clearcoatRoughness * .5), mo = max(me.x, me.y);
+            float ch = clamp(mirTri(mc.x) / mw, -1., 1.) * clamp(mirTri(mc.y) / mw, -1., 1.);
+            vec3 mb = mix(mirB, mirA, .5 + .5 * ch);
+            vec2 ci = floor(mc); if (mo < 0.) {vec2 ce = min(fract(mc), 1. - fract(mc)); mb = mix(mb, feltB * 1.6, mk2[int(ci.y * field.x + ci.x)].z * smoothstep(0., mw, min(ce.x, ce.y) + mw * .3));}
+            mb = mix(mb, mirF, smoothstep(-mw, mw, mo)); mb = mix(mb, mirT, smoothstep(.45 - mw, .45 + mw, mo));
+            mb *= smoothstep(.0, .55, mt);
+            clearcoatSpecularIndirect = clearcoatSpecularIndirect * (1. - down * mirK.z) + mb * mF * (down * mirK.y);
+          }
+          if (mR.y > -.02 && roomV.z > .002) {
+            vec2 mg = vec2(mR.x < 0. ? -1. : 1., mR.z < 0. ? -1. : 1.), ma = (roomV.w - vUw.xz * mg) / max(abs(mR.xz), vec2(1e-4));
+            bool mz = ma.y < ma.x; float md = min(ma.x, ma.y); vec2 mf = mz ? vec2(0., mg.y) : vec2(mg.x, 0.), ms = vec2(-mf.y, mf.x);
+            vec2 mu = vec2(.5 + dot(vUw.xz + mR.xz * md, ms) / roomS.x + dot(roomO, ms) * .6, (vUw.y + mR.y * md + .3) / ${q('mrh', 6).toFixed(2)} + dot(roomO, mf) * .6);
+            vec2 mm = smoothstep(vec2(0.), vec2(.1, .1), mu) * smoothstep(vec2(0.), vec2(.1, .16), 1. - mu);
+            vec3 mc2 = texture2D(roomT, clamp(mu, 0., 1.)).rgb; float ml = dot(mc2, vec3(.2126, .7152, .0722)); mc2 = mix(vec3(ml), mc2, .72) * (.12 + 2. * ml);
+            clearcoatSpecularIndirect += mc2 * mF * (mirK.x * roomV.z * mm.x * mm.y * mix(.18, 1., clamp(dot(mf, mirS) * 1.3, 0., 1.)));
+          }
+        }
+        #endif`);
+  };
+  return m;
+}
 // live shadows only on wood that faces the window: what is turned away from it is already dark in the render, and
 // there the soft shadow map draws a false band (Marcos, 17 Dec, the tray's front edge: "What is this weird line here?")
 function facing(m) {
@@ -419,6 +463,8 @@ const BU = {
   // the room in the lacquer (roomSeen below): its picture, how big it lies on the board, where it has slid to, and roomV:
   // how high a wall goes for each step off it, nothing, how much of it shows, how far the walls stand
   roomT: {value: null}, roomS: {value: new THREE.Vector2(q('rsx', 7), q('rsy', 6.2))}, roomO: {value: new THREE.Vector2()}, roomV: {value: new THREE.Vector4(0, -1, 0, 0)}, roomK: {value: 1},
+  // the pieces' own reflections (mirrored): how much, where the light comes from, and the colours of what lies under them
+  mirK: {value: new THREE.Vector3()}, mirS: {value: new THREE.Vector2(-1, 0)}, mirA: {value: new THREE.Color()}, mirB: {value: new THREE.Color()}, mirF: {value: new THREE.Color()}, mirT: {value: new THREE.Color()},
   rimY: {value: RIM}, sideK: {value: SW ? new THREE.Vector3(q('skr', 1.2), q('skg', 1.3), q('skb', 1.55)) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
 };
 // the reflection's blur is the wood's (Marcos, 21 Dec: "Mind that the reflexión gets blurred by the texture"): where the
@@ -744,6 +790,9 @@ function roomSeen(much, tall, wall = 3.7) {   // wall: how far each stands, just
   // how high a wall is lit: as high as the playing eye sees it over the board (sinE / cosE up for each step off)
   BU.roomV.value.set(sinE / cosE, 0, much, wall); BU.roomS.value.y = q('rsy', 6.2) * tall;
   BU.roomO.value.set(-tilt.x * q('rtx', .32), -tilt.y * q('rty', .3)); BU.roomK.value = q('rk', dark.matches ? 3.6 : 4.2);
+  // the same room and the board in the pieces (mirrored): x the room, y the board, z how much of the studio's floor the board takes the place of
+  const dk = dark.matches; BU.mirK.value.set(MIRROR * q('mrk', dk ? 2.4 : 4), MIRROR * q('mrb', dk ? 1.2 : 1.5), MIRROR * q('mrz', .7)); {const w = windowAt(weights(tilt.x, tilt.y)), l = Math.hypot(w.x, w.z) || 1; BU.mirS.value.set(w.x / l, w.z / l)}
+  for (const [k, a, b] of [['mirA', 0xf4d2a5, 0xd2b48c], ['mirB', 0x7a3a1e, 0x6a2e16], ['mirF', 0x38160c, 0x2a140a], ['mirT', 0xe8dec8, 0x3a2c26]]) BU[k].value.set(dk ? b : a);
 }
 function dress() {
   const t = THEMES[dark.matches ? 'dark' : 'light'];
@@ -763,7 +812,7 @@ function dress() {
   BU.inlay.value = dark.matches ? .32 : 1; for (const [k, c] of [['feltA', 0xec5a48], ['feltB', 0xc8301f], ['feltD', 0x8f1710]]) BU[k].value.set(c).multiplyScalar(q('fk', dark.matches ? .55 : .64)), BU[k].value.g *= q('fg', 1.35), BU[k].value.b *= q('fb', 1.45);   // the icon's three reds, their blue given back against the room's warm light
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     // the blocks a clearer, browner walnut than the squares they stand on (Marcos, 22 Dec: "Let's make the block a bit more walnut clear")
-    block: sidesAsTop(underlit(wood(SW ? 'dark_wood:rich' : 'dark_wood:dye', SW ? B.sw.map((v, i) => v * q('blk', 1.2) * [1, q('blg', 1.3), q('blb', 1.24)][i]) : B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
+    block: sidesAsTop(underlit(wood(SW ? 'dark_wood:rich' : 'dark_wood:dye', SW ? B.sw.map((v, i) => v * q('blk', 1.2) * [1, q('blg', 1.3), q('blb', 1.24)][i]) : B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: mirrored(underlit(m('box')), 'plain'), ebony: mirrored(underlit(m('ebony')), 'plain'), crimson: mirrored(dyed(t.crimson, gloss), 'dyed'), garnet: mirrored(dyed(t.garnet, gloss), 'dyed'),
     bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : (SW ? bq('sheesham', 'swf', 'frame', 0, .5) : bq('dark_wood:dye', 'frame', 'frame', 1.5, .7)), bA: bq('maple_board', 'a', 'sq', .85), bB: (SW ? bq('dark_wood:rich', 'sw', 'sq', 0, .5) : bq('dark_wood:dye', 'b', 'sq', 1.5, .7)), red: bq('dark_wood', 'red', 'felt'), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the felt
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
@@ -1405,7 +1454,8 @@ function thrown(p, yaw) {
   k.off ??= [0, 0]; k.lv ??= [0, 0]; k.hit ??= new Set();
   // a brush sends it off to the side on a velocity of its own, given once and dying away, never a shove in a frame
   k.off[0] += k.lv[0] * kdt; k.off[1] += k.lv[1] * kdt; const fadeLv = Math.exp(-kdt / .25); k.lv[0] *= fadeLv; k.lv[1] *= fadeLv;
-  const hh = Math.max(0, KICK.up * t - KICK.g / 2 * t * t), c = KV.c.fromArray(shapeOf(p.k).com || [0, shapeOf(p.k).h / 2, 0]);
+  let hh = KICK.up * t - KICK.g / 2 * t * t; for (const [at, v] of k.hops || []) hh += v * (t - at);   // and what it was given by a piece it hopped over
+  hh = Math.max(0, hh); const c = KV.c.fromArray(shapeOf(p.k).com || [0, shapeOf(p.k).h / 2, 0]);
   KV.qy.setFromAxisAngle(KV.y, yaw); KV.qt.setFromAxisAngle(KV.ax.set(k.d[1], 0, -k.d[0]), k.spin * t / KICK.T).multiply(KV.qy);
   // turned about its middle, not its foot: the foot goes where the middle's arc puts it
   const m = KV.m.copy(c).applyQuaternion(KV.qy), f = KV.f.copy(c).applyQuaternion(KV.qt);
@@ -1434,12 +1484,13 @@ function thrown(p, yaw) {
         d: [dx0 * Math.cos(j) - dz0 * Math.sin(j), dx0 * Math.sin(j) + dz0 * Math.cos(j)]};
     }
     // a glancing blow: it is turned off along the line from the standing piece's middle, by how deep and how fast
-    // to the side, across its way, and a little slower for what it gave the other: never back, never stopped dead
+    // to the side, across its way, and a little slower for what it gave the other: never back, never stopped dead. Only
+    // as far aside as the blow was: one it meets head on it hops over and keeps its way. The side was always taken whole
+    // before, so on the small boards, where the next piece stands right behind, a taken one veered off sideways
     if (window.__rqTrace) window.__rqWobN = (window.__rqWobN || 0) + 1;
     k.hit.add(st.p); const kick2 = k.u * (.3 + .4 * (touch - dd) / touch), ex = rx / dd, ez = rz / dd, dot = ex * k.d[0] + ez * k.d[1];
-    let lx = ex - dot * k.d[0], lz = ez - dot * k.d[1], ll = Math.hypot(lx, lz);
-    if (ll < .2) {const sg = Math.random() < .5 ? -1 : 1; lx = k.d[1] * sg; lz = -k.d[0] * sg; ll = 1}
-    k.lv[0] += lx / ll * kick2; k.lv[1] += lz / ll * kick2; k.u *= .85;
+    k.lv[0] += (ex - dot * k.d[0]) * kick2; k.lv[1] += (ez - dot * k.d[1]) * kick2; const most = k.u * .4, lv = Math.hypot(...k.lv); if (lv > most) {k.lv[0] *= most / lv; k.lv[1] *= most / lv}
+    (k.hops ??= []).push([t, Math.min(2.2, Math.max(0, -dot) * kick2 * .8)]); k.u *= .85;
   }
   if (k.t0 != null) {k.was = [k.x0 + k.d[0] * go + k.off[0], k.z0 + k.d[1] * go + k.off[1]]; k.hwas = hh}
   p.obj.position.set(k.x0 + k.d[0] * go + k.off[0] + m.x - f.x, hh + m.y - f.y, k.z0 + k.d[1] * go + k.off[1] + m.z - f.z);
@@ -1488,7 +1539,7 @@ function place(fig, p, dt, mode) {
       const kx = parseFloat(cell.style.getPropertyValue('--kx')) || 0, ky = parseFloat(cell.style.getPropertyValue('--ky')) || 0;
       const dx = kx / scale, dz = ky / (scale * sinE), D = Math.hypot(dx, dz) || 1, [x0, z0] = ground(fx, fy, 0);
       const now = performance.now() / 1000, kd = parseFloat(cell.style.getPropertyValue('--kd')) || 0;
-      const jit = (Math.random() * 2 - 1) * .3;
+      const jit = (Math.random() * 2 - 1) * .15;
       p.kick = {t0: null, at: now + kd, wait: now + kd + .25, x0, z0, jit, d: turnBy([dx / D, dz / D], jit), V: D / KICK.T, s: 0, u: 0,
         spin: Math.abs(parseFloat(cell.style.getPropertyValue('--kr')) || 240) * Math.PI / 180};
     }
@@ -1692,7 +1743,6 @@ function physRun(H, all, boxes, dt) {
   if (W.tapped) {
     if (performance.now() - (P.tapAt || -1e9) > 260) dispatchEvent(new CustomEvent('rq-tap'));
     P.tapAt = performance.now();
-    if (noMotion.matches) for (let t = 0; t < 4 && W.bodies.some(b => !b.still); t += 1 / 240) W.step(1 / 240);   // no motion wanted: he is simply out of her way
   }
   P.t += n / 240; if (P.acc != null) P.acc -= n / 240;
   if (window.__rqTrace) (window.__rqPhysMs ||= []).push(performance.now() - t0);
@@ -1700,7 +1750,7 @@ function physRun(H, all, boxes, dt) {
   return falling;
 }
 const PZ = {P: null}, DU = {P: null};
-const TAP = q('tap', 4), noMotion = matchMedia('(prefers-reduced-motion:reduce)');
+const TAP = q('tap', 4);
 // where the king lies, foot and head, in squares from the board's corner (game.js crownWin finds her a way round him)
 window.__rqLain = () => {const p = [...live.values()].find(p => p.fall && p.k === 'k'); if (!p) return null;
   const o = p.obj.position, c = v => (v + FIELD / 2) / S, r = v => (v + DEPTH / 2) / S; fw.copy(UPV).applyQuaternion(p.obj.quaternion).multiplyScalar(shapeOf('k').h);
@@ -2231,7 +2281,7 @@ function duelTick(now, dt) {
     if (el2.classList.contains('kicked')) {
       if (!p.kick) {
         const kx = parseFloat(el2.style.getPropertyValue('--kx')) || 0, kz = parseFloat(el2.style.getPropertyValue('--kz')) || 0, D = Math.hypot(kx, kz) || 1;
-        const at = performance.now() / 1000, jit = (Math.random() * 2 - 1) * .3;
+        const at = performance.now() / 1000, jit = (Math.random() * 2 - 1) * .15;
         p.kick = {t0: null, at, wait: at + .5, x0: x, z0: z, jit, d: turnBy([kx / D, kz / D], jit), V: DF * .9 / KICK.T, s: 0, u: 0, spin: (200 + Math.random() * 80) * Math.PI / 180};
         p.wob = null; p.obj.scale.setScalar(1);
       }

@@ -167,10 +167,10 @@ function commit(m, picked = false) {
   else if (started) turnTo(mover === 'w' ? 'b' : 'w', true);
 }
 // a taken piece is knocked off the way its taker came, tumbling out past the rail and brushing what stands in its way, as
-// on the puzzles' board (scene3d thrown); with no 3D board, or no motion wanted, it fades where it stands. The taker
+// on the puzzles' board (scene3d thrown); with no 3D board it fades where it stands. The taker
 // slides at one even ease while it does (.taker), so the two meet and part without a jerk
 function knock(v, from, to) {
-  const flies = !reduce.matches && document.documentElement.classList.contains('duel3d');
+  const flies = document.documentElement.classList.contains('duel3d');
   if (!flies) {v.classList.add('eaten'); setTimeout(() => v.remove(), 420); return}
   v.style.setProperty('--kx', to % W - from % W); v.style.setProperty('--kz', ((to / W) | 0) - ((from / W) | 0)); v.classList.add('kicked');
   setTimeout(() => v.remove(), 1400);
@@ -182,14 +182,13 @@ function layDown(side) {
   [...S.b].forEach((q, i) => {
     if (q === '.' || !(side === 'w' ? white(q) : black(q))) return;
     const el = els.get(ids[i]), S0 = S; if (!el) return;
-    mateT.push(setTimeout(() => {if (S !== S0 || !el.isConnected) return; el.style.setProperty('--fall', fallDir(i) + 'deg'); el.classList.add(reduce.matches ? 'fallen' : 'resign')}, t));
-    t += reduce.matches ? 0 : 110;
+    mateT.push(setTimeout(() => {if (S !== S0 || !el.isConnected) return; el.style.setProperty('--fall', fallDir(i) + 'deg'); el.classList.add('resign')}, t));
+    t += 110;
   });
 }
 function crown(el, p, delay = 0) {
   if (!el) return;
   setTimeout(() => {
-    if (reduce.matches) {pic(el, p); return}
     el.classList.remove('promoting'); void el.offsetWidth; el.classList.add('promoting'); snd.promote(.7);
     const fig = el.querySelector('.figure'); let swapped = false;
     // the new piece takes the old one's place at the height of the spin, read off the spin itself (the puzzles' lesson)
@@ -293,7 +292,8 @@ function tick(now) {
   if (duel.hidden) return;
   const dt = now - lastTick; lastTick = now;
   if (lz) return;   // a lesson has no clock
-  if (started && !paused && !over && !asking && dt > 0) {
+  // nor does it run while the loading screen is up, over a game coming back to a board built again
+  if (started && !paused && !over && !asking && dt > 0 && document.documentElement.classList.contains('rq-in')) {
     clocks[mover] -= dt;
     if (clocks[mover] <= 0) {clocks[mover] = 0; paintClocks(true); end({win: mover === 'w' ? 'b' : 'w', why: 'time'}); return}
   }
@@ -490,21 +490,21 @@ function mateShow() {
     if (lines.length) holds.push({f, lines, check: !!reach(b, f, K)});
   }
   holds.sort((a, c) => c.check - a.check);
-  const at = (ms, fn) => mateT.push(setTimeout(fn, ms)), still = reduce.matches;
-  let t0 = still ? 0 : 200;
+  const at = (ms, fn) => mateT.push(setTimeout(fn, ms));
+  let t0 = 200;
   for (const h of holds) {
     at(t0, () => {const c = cells[h.f]; c.classList.remove('watcher'); void c.offsetWidth; c.classList.add('watcher'); setTimeout(() => c.classList.remove('watcher'), 700)});
     let n = 0;
-    for (const l of h.lines) l.forEach((q, k) => {n = Math.max(n, k + 1); at(t0 + (still ? 0 : 260 + k * 130), () => cells[q].classList.add('threatened', 'grow'))});
-    t0 += still ? 0 : 260 + n * 130 + 260;
+    for (const l of h.lines) l.forEach((q, k) => {n = Math.max(n, k + 1); at(t0 + 260 + k * 130, () => cells[q].classList.add('threatened', 'grow'))});
+    t0 += 260 + n * 130 + 260;
   }
   // he goes down: away from the piece giving check, toward the most room on the board
   const from = holds.find(h => h.check)?.f ?? -1;
-  at(t0 + (still ? 0 : 200), () => {
+  at(t0 + 200, () => {
     const el = els.get(ids[K]); if (!el) return;
-    el.style.setProperty('--fall', fallDir(K, from) + 'deg'); el.classList.add(still ? 'fallen' : 'resign'); snd.resign?.(); haptic(14);
+    el.style.setProperty('--fall', fallDir(K, from) + 'deg'); el.classList.add('resign'); snd.resign?.(); haptic(14);
   });
-  return t0 + (still ? 0 : 1600);
+  return t0 + 1600;
 }
 // where a piece goes down: of sixteen ways round, the one with the most room on the board before an edge or a piece,
 // leaning away from what took it (degrees on the board: 0 along the files to the right, 90 down the ranks toward white)
@@ -555,7 +555,8 @@ function turnTo(side, early = false) {
     ? s => {const u = Math.min(1, s / T); return u < .6 ? .5 * (u / .6) ** 3 : .5 + .5 * (1 - (1 - (u - .6) / .4) ** 2)}
     : s => {const u = Math.min(1, s / T); return u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2};
   duel.classList.add('flipping');
-  if (reduce.matches) {view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping'); return}
+  // with Reduce Motion the board changes sides at once, but only when the piece moved has landed (game.js reduce)
+  if (reduce.matches) {setTimeout(() => {if (id !== turning) return; view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping')}, early ? 460 : 0); return}
   let t0 = null, stacked = false;
   const step = now => {
     if (id !== turning) return; t0 ??= now; const s = (now - t0) / 1000, k = spring(s), v = from + (to - from) * k, mid = sstep(0, .5, k) * (1 - sstep(.5, 1, k));
@@ -775,7 +776,7 @@ function rvMarks() {
 function rvShow(i, quick = false) {
   i = Math.max(0, Math.min(rv.N, i)); const from = rv.at; if (i === from) return false;
   for (const x of mateT) clearTimeout(x); mateT = [];
-  const tr = rv.tr[i], s = rv.pos[i], one = i - from === 1 && !quick && !reduce.matches, m = one ? game[from].m : null, want = new Map();
+  const tr = rv.tr[i], s = rv.pos[i], one = i - from === 1 && !quick, m = one ? game[from].m : null, want = new Map();
   tr.forEach((id, q) => {if (id) want.set(id, q)});
   for (const [id, el] of [...els]) {
     if (want.has(id)) continue; els.delete(id);
@@ -955,7 +956,7 @@ function missed() {
   lz.failed = true; clearTimeout(beckonT); over = {lesson: true}; busy = false; sel = -1; mover = 'w'; marks();
   // and white's pieces go down, once the one taken has landed (Marcos, 23 Dec: "the pieces should fall after this, this
   // is failed")
-  mateT.push(setTimeout(() => {if (lz?.failed) {snd.resign?.(); layDown('w')}}, reduce.matches ? 0 : 420));
+  mateT.push(setTimeout(() => {if (lz?.failed) {snd.resign?.(); layDown('w')}}, 420));
   haptic([8, 60, 8]); snd.key('nope'); say(); paintClocks(true);
 }
 function learnt() {
