@@ -1,6 +1,6 @@
 // The songs, written by hand, one for a puzzle (Marcos, 26 Dec: "there's usually a set of moves that make the puzzle 3 stars, so we can
-// predict which pieces are going to move first and after which. Use that logic to make up the song, the full song"). Twelve, of
-// Kinder's 001 to 012, the last as the end of a set would sound ("let's get to 12 the 12th is the end an end of the set test").
+// predict which pieces are going to move first and after which. Use that logic to make up the song, the full song"). Kinder's twenty, the last
+// of them the end of a set.
 //
 // A song is one tune, sixteen bars, that never stops or starts over. It waits on its vamp, the band with little to do; the first move starts the
 // tune from its first note, and from then on each move only changes who sings it. Marcos moves every second and a half to two and a half (his own games,
@@ -59,15 +59,18 @@ export const SCORE=[
  low:'C4 G,4|E,4 G,4|F,4 A,4|C4 G,4|A,4 E,4|F,4 C4|G,4 D4|B,4 G,4|F,4 A,4|G,4 C4|G,4 B,4|A,4 C4|F,4 A,4|E,4 G,4|G,4 D4|C4 G,4',
  win:["C|C|F|G|C","g' e' c' e' g'2 e'2|g' a' g' e' c'2 d' e'|f' a' f' c' a2 c'2|b d' g' g' a'2 b'2|c'' z g' e' c''4"],fail:['Cm|Cm|Fm|Cm',"g' _e' c' _e' g'2 _e'2|g'2 f'2 _e'2 c'2|f'2 c'2 _a2 c'2|g8",'p'],
  blue:'Am|Am7|Dm|Am7|Am7|Dm7|Em7|Em7|Dm7|Am7|Em7|Am|Dm7|Am7|Em7|Am'},
-// ---- 006, First steps: bishop, knight, pawn, queen. A rainy day indoors: one piano; english horn, music box, clarinet, double bass
-{id:'rain',name:"Rainy Window",line:'b n p',m:8,beat:2,bpm:100,key:10,groove:'rain',
- cast:{p:[71,78,72],n:[10,106,82],b:[69,82,66],low:[43,92,44]},vamp:['CM7|FM7|CM7|G',"z8|z4 e'2 c'2|z8|z4 d'2 b2"],
- prog:'C|Am7|F|G|Em7|Am7|Dm7|G7|FM7|G|Em7|Am7|Dm7|Em7|FM7|G',
- tune:"g4 e'2 d'2|c'4 g2 a2|c'4 a'2 g'2|d'4 b2 g2|b4 g'2 e'2|c'4 e'2 g2|a2 d'2 f'2 c'2|d'4 f'2 d'2|"+
-  "a2 c'2 e'4|d'2 b2 g4|g2 b2 d'4|c'2 a2 e4|f2 a2 c'2 d'2|e'4 b2 g2|a2 c'2 e'2 a'2|g'4 d'2 b2",
- low:'C4 G,4|A,4 E4|F,4 C4|G,4 B,4|E4 G,4|A,4 C4|D4 A,4|G,4 B,4|F,4 A,4|G,4 D4|E4 B,4|A,4 E4|D4 F4|E4 B,4|F4 C4|G,8',
- win:["C|Am|F|G|C","g2 e' d' e'2 g'2|c'2 g a c'2 e'2|c'2 a' g' a'2 c'2|d' g' b' g' a'2 b'2|c''2 g'2 c''4"],fail:['Cm|AbM7|Fm7|Cm',"g4 _e'2 d'2|c'4 g2 _a2|c'4 _e'2 c'2|g8",'b'],
- blue:'Am7|FM7|Dm7|Em7|Em7|Am7|Dm7|Em7|Am7|Em7|Em7|Am|Dm7|Em7|Am7|Em7'},
+// ---- 006, First steps: knight, bishop, pawn, queen; and at the end the queen and the bishop step round each other to the red square ("there's a roundabout
+// kinda feel with the bishop and the queen and the end that ought to be pretty melodic"). A merry-go-round: a quick waltz, accordion and harp; celesta, clarinet, flute, cello.
+// round: what goes on under the tune when it is not a plain second: the bishop's own melody, turning the other way. pair: once the pawn is crowned these two keep dancing
+{id:'fair',name:"Merry-go-round",line:'n b p',m:6,beat:2,bpm:148,key:10,groove:'carousel',top:79,pair:'pb',
+ cast:{p:[73,96,77],n:[8,106,80],b:[71,92,64],low:[42,88,46]},vamp:['C|F|C|G',"z6|z2 a2 c'2|z6|z2 b2 d'2"],
+ prog:'C|Em|F|C|Dm|G|C|G|Em|Am|Dm|G|C|F|G|C',
+ tune:"e'4 d' e'|g'4 e'2|c'4 b c'|e'4 c'2|a2 d'2 f'2|b2 d'2 g'2|g'3 f' e'2|d'4 g'2|"+
+  "g'2 b'3 a'|a'3 g' e'2|f'2 a'3 g'|g'3 f' d'2|e'2 g'3 f'|f'3 e' c'2|d'2 e' f' d' b|c'2 g2 c' d'",
+ round:{b:"c' d' e' d' c' g|b c' d' c' b g|a b c' b a f|g a c' a g e|f e d e f a|g f d f g b|c' b g b c' e'|d' c' b a b g|e f g f g b|c' b a b c' e'|a g f g f d|b a g a b d'|g f e f e c|a g f g a c'|b c' d' c' b g|c' b g a c' b"},
+ low:'C4 G,2|E4 B,2|F4 C2|E4 C2|D4 A,2|G,4 D2|C4 E2|G,4 B,2|E4 B,2|A,4 E2|D4 A,2|G,4 B,2|C4 G,2|F,4 A,2|G,4 D2|C4 G,2',
+ win:["C|Em|F|C|F|G|C|C","e'3 e' d' e'|g'3 e' b'2|c''3 b' a'2|g'2 e'2 c'2|a'2 c''3 a'|b'2 a' b' d''2|c''2 g' e' g' b'|c''6"],fail:['Cm|Gm|Ab|Cm',"_e'4 d' _e'|g'3 f' d'2|c'4 _b c'|g6",'b'],
+ blue:'Am|Em7|Am7|Am7|Dm|Em7|Am|Em|Em7|Am|Dm7|Em7|Am7|Dm7|Em7|Am'},
 // ---- 007, Two bites: rook, pawn, queen. Open fields: a harp going round, a hum behind it; french horn, pan flute, cello
 {id:'mill',name:"The Windmill",line:'r p',m:6,beat:3,bpm:69,key:4,groove:'mill',top:79,
  cast:{p:[75,94,81],r:[60,94,62],low:[42,88,46]},vamp:['C|F|C|G',"z6|z3 a c' f'|z6|z3 b d' g'"],
@@ -113,13 +116,87 @@ export const SCORE=[
  low:'C4 G,4|E4 C4|F,4 C4|C4 G,4|C4 G,4|A,4 E4|F,4 A,4|G,4 D4|C4 E4|E4 B,4|F,4 A,4|C4 G,4|F,4 C4|C4 E4|D4 A,4|G,4 B,4',
  win:["C|C|F|G|C","g2 a c' e'2 g'2|e' e' d' c' g2 c'2|f2 a c' f'2 a'2|g' g' a' b' a'2 b'2|c''2 g' e' c''4"],fail:['Cm|Cm|Fm|Cm',"g2 _b c' _e'3 d'|c'2 g _b g2 _e2|f2 _a c' f'3 _e'|g8",'p'],
  blue:'Am7|Am7|Dm7|Am7|Am7|F|Dm7|Em7|Am7|Em7|Dm7|Am7|Dm7|Am7|Dm7|Em7'},
-// ---- 012, Clear the lane: rook, bishop, pawn, queen. The end of a set: slow, in the minor, a heart beating under a piano, and the ending turns to the major; french horn, english horn, flute, double bass
-{id:'crown',name:"One Step Left",line:'r b p',m:6,beat:2,bpm:84,key:3,groove:'solemn',
+// ---- 012, Clear the lane: rook, bishop, pawn, queen. Out to sea with the wind behind: two guitars at a gallop, a far horn; trumpet, oboe, flute, cello
+{id:'sail',name:"Full Sail",line:'r b r p',m:8,beat:2,bpm:138,key:5,groove:'sail',
+ cast:{p:[73,98,82],b:[68,84,72],r:[56,80,66],low:[42,92,46]},vamp:['C|F|C|G',"z8|z4 a2 c'2|z8|z4 b2 d'2"],
+ prog:'C|G|Am|F|C|G|F|G|Am|Em|F|C|Dm|F|G|G',
+ tune:"g2 c'2 e'3 d'|d'4 b2 g2|a2 c'2 e'3 g'|f'3 e' c'2 a2|g2 c'2 e'2 g'2|b'3 a' g'2 d'2|a'3 g' f'2 c'2|d'3 e' d'2 b2|"+
+  "c''3 b' a'2 e'2|b'3 a' g'2 e'2|a'3 g' f'2 a'2|g'3 f' e'2 c'2|d'2 f'2 a'3 f'|c'2 f'2 a'2 c''2|b'3 a' g'2 b'2|d''3 b' g'2 d'2",
+ low:'C4 G,4|G,4 B,4|A,4 C4|F,4 A,4|C4 E4|G,4 D4|F,4 C4|G,4 B,4|A,4 E4|E4 B,4|F,4 C4|C4 G,4|D4 A,4|F,4 C4|G,4 D4|G,4 B,4',
+ win:["C|G|F|G|C","g2 c'2 e'2 g'2|b'3 a' g'2 d'2|a'3 b' c''2 a'2|b' a' b' d'' b'2 g'2|c''2 g' e' c''4"],fail:['Cm|Gm|Ab|Cm',"g2 c'2 _e'3 d'|d'4 _b2 g2|_a2 c'2 _e'3 c'|g8",'b'],
+ blue:'Am|Em|Am7|Dm7|Am7|Em|Dm7|Em7|Am|Em|Dm|Am7|Dm|Dm7|Em|Em7'},
+// ---- 013, Hide N Seek: rook, pawn, queen. A rainy day indoors: one piano; english horn, clarinet, a music box for a knight, double bass
+{id:'rain',name:"Rainy Window",line:'r p',m:8,beat:2,bpm:100,key:10,groove:'rain',
+ cast:{p:[71,78,72],n:[10,106,82],r:[69,82,66],low:[43,92,44]},vamp:['CM7|FM7|CM7|G',"z8|z4 e'2 c'2|z8|z4 d'2 b2"],
+ prog:'C|Am7|F|G|Em7|Am7|Dm7|G7|FM7|G|Em7|Am7|Dm7|Em7|FM7|G',
+ tune:"g4 e'2 d'2|c'4 g2 a2|c'4 a'2 g'2|d'4 b2 g2|b4 g'2 e'2|c'4 e'2 g2|a2 d'2 f'2 c'2|d'4 f'2 d'2|"+
+  "a2 c'2 e'4|d'2 b2 g4|g2 b2 d'4|c'2 a2 e4|f2 a2 c'2 d'2|e'4 b2 g2|a2 c'2 e'2 a'2|g'4 d'2 b2",
+ low:'C4 G,4|A,4 E4|F,4 C4|G,4 B,4|E4 G,4|A,4 C4|D4 A,4|G,4 B,4|F,4 A,4|G,4 D4|E4 B,4|A,4 E4|D4 F4|E4 B,4|F4 C4|G,8',
+ win:["C|Am|F|G|C","g2 e' d' e'2 g'2|c'2 g a c'2 e'2|c'2 a' g' a'2 c'2|d' g' b' g' a'2 b'2|c''2 g'2 c''4"],fail:['Cm|AbM7|Fm7|Cm',"g4 _e'2 d'2|c'4 g2 _a2|c'4 _e'2 c'2|g8",'r'],
+ blue:'Am7|FM7|Dm7|Em7|Em7|Am7|Dm7|Em7|Am7|Em7|Em7|Am|Dm7|Em7|Am7|Em7'},
+// ---- 014, Poisoned rook: rook, knight, pawn, queen. After dark by the pond: a vibraphone blinking, a hum; bassoon, kalimba, ocarina, double bass
+{id:'glow',name:"Fireflies",line:'r n p',m:8,beat:2,bpm:108,key:6,groove:'glow',
+ cast:{p:[79,94,79],n:[108,112,78],r:[70,92,58],low:[43,92,44]},vamp:['C|F|C|G',"z8|z3 c' z2 a2|z8|z3 d' z2 b2"],
+ prog:'C|Am7|F|G|Em7|Am|Dm7|G|F|C|Dm7|Am|F|Em7|Dm7|G',
+ tune:"e'3 d' g2 c'2|e'4 c'2 a2|f'3 e' a2 c'2|d'4 b2 g2|g'3 e' b2 d'2|c'4 e'2 a2|a2 c'2 d'2 f'2|g'3 f' d'2 b2|"+
+  "a'3 g' f'2 c'2|g'3 e' c'2 g2|f'3 d' a2 c'2|e'3 c' a2 e'2|f'2 a'2 c''3 a'|b'3 g' e'2 d'2|f'2 d'2 a'2 f'2|g'4 d'2 b2",
+ low:'C4 G,4|A,4 E4|F,4 C4|G,4 D4|E4 B,4|A,4 C4|D4 A,4|G,4 B,4|F,4 A,4|C4 E4|D4 A,4|A,4 E4|F,4 C4|E4 B,4|D4 A,4|G,4 B,4',
+ win:["C|Am|F|G|C","e'3 d' g'2 e'2|c''3 b' a'2 e'2|f'2 a'2 c''2 a'2|b'2 a' b' d''2 b'2|c''2 g'2 c''4"],fail:['Cm|Ab|Fm|Cm',"_e'3 d' g2 c'2|_e'4 c'2 _a2|f'3 _e' _a2 c'2|g8",'r'],
+ blue:'Am7|Am|Dm7|Em7|Em7|Am|Dm7|Em7|Dm7|Am7|Dm7|Am|Dm7|Em7|Dm7|Em7'},
+// ---- 015, Knight's errand: knight, bishop, pawn, queen. Letters to deliver: guitar and brushes like a little train; hammered dulcimer, clarinet, recorder, trombone
+{id:'mail',name:"The Mail Run",line:'n b p',m:8,beat:2,bpm:152,key:7,groove:'train',
+ cast:{p:[74,94,84],n:[15,110,74],b:[71,92,64],low:[57,78,46]},vamp:['C|F|C|G',"z8|z4 a c' f'2|z8|z4 b d' g'2"],
+ prog:'C|C|F|C|G|G|C|G|F|F|C|Am|Dm|G|C|G',
+ tune:"g a c' d' e'2 c'2|g' e' d' c' a2 g2|a c' f' g' a'2 f'2|e' g' e' d' c'2 g2|b d' g' a' b'2 g'2|a' g' f' d' b2 d'2|c' d' e' g' c''2 g'2|b' a' g' e' d'2 b2|"+
+  "c''2 a' f' c'2 a2|a' f' c' a f2 a2|g'2 e' c' g2 c'2|e' d' c' b a2 e'2|f' e' f' a' d'2 f'2|g' f' g' b' d'2 g'2|e' g' c'' g' e'2 c'2|d' e' d' b g2 b2",
+ low:'C4 G,4|E4 G,4|F,4 C4|C4 G,4|G,4 D4|B,4 G,4|C4 E4|G,4 D4|F,4 C4|A,4 F,4|C4 G,4|A,4 E4|D4 A,4|G,4 B,4|C4 G,4|G,4 B,4',
+ win:["C|C|F|G|C","g a c' d' e'2 g'2|c'' g' e' d' c'2 g'2|a c' f' g' a'2 c''2|b' a' g' a' b'2 d''2|c'' z c'' z c''4"],fail:['Cm|Cm|Fm|Cm',"g _b c' d' _e'2 c'2|g' _e' d' c' _b2 g2|_a c' f' g' _a'2 f'2|g8",'b'],
+ blue:'Am7|Am7|Dm7|Am7|Em7|Em7|Am7|Em7|Dm7|Dm7|Am7|Am|Dm7|Em7|Am7|Em7'},
+// ---- 016, Shut the row: rook, knight, pawn, queen. An old town in the evening, five notes for the most part: harp and marimba, a skin drum; cello, koto, shakuhachi, double bass
+{id:'lantern',name:"Paper Lanterns",line:'r n p',m:8,beat:2,bpm:112,key:0,groove:'lantern',
+ cast:{p:[77,94,78],n:[107,110,72],r:[42,94,60],low:[43,94,44]},vamp:['C|Am|C|G',"z8|z4 a c' e'2|z8|z4 b d' g'2"],
+ prog:'C|C|Am|Am|F|C|G|G|Am|Em|F|C|Dm|Am|G|G',
+ tune:"e'3 g' e'2 d'2|c'4 g2 c'2|a3 c' e'2 d'2|c'3 d' a2 g2|a2 c'2 a'3 g'|g'3 e' c'2 e'2|d'3 e' g'2 d'2|g'2 e' d' b2 d'2|"+
+  "a'3 g' e'2 c'2|g'3 e' b2 e'2|a'3 c'' a'2 f'2|g'2 e'2 c'2 g2|a2 d'2 f'3 d'|e'3 d' c'2 a2|b2 d'2 g'3 a'|g'3 e' d'2 b2",
+ low:'C4 G,4|E4 C4|A,4 E4|C4 A,4|F,4 C4|C4 E4|G,4 B,4|D4 G,4|A,4 C4|E4 B,4|F,4 A,4|C4 G,4|D4 A,4|A,4 E4|G,4 D4|G,4 B,4',
+ win:["C|Am|F|G|C","e'3 g' e'2 g'2|a'3 g' e'2 c''2|a'2 c''3 a' f'2|b'2 a' b' d''2 b'2|c''2 g' e' c''4"],fail:['Cm|Ab|Fm|Cm',"_e'3 g' _e'2 c'2|c'4 _a2 c'2|_a2 c'2 f'3 _e'|g8",'r'],
+ blue:'Am7|Am7|Am|Am|Dm7|Am7|Em7|Em7|Am|Em|Dm|Am7|Dm|Am|Em7|Em7'},
+// ---- 017, First things first: knight, pawn, queen. The children's parade: a side drum, a tuba, horns after the beat; xylophone, fife, tuba
+{id:'parade',name:"Little Parade",line:'n p',m:8,beat:2,bpm:120,key:10,groove:'march',
+ cast:{p:[72,90,84],n:[13,108,80],low:[57,82,46]},vamp:['C|F|C|G',"z8|z4 c' a f2|z8|z4 d' b g2"],
+ prog:'C|G|C|F|C|Am|Dm|G|C|F|G|C|F|Em|Dm|G',
+ tune:"c' e' g' e' c'2 g2|b d' g' d' b2 g2|c' e' g' c'' g'2 e'2|a' g' f' e' f'2 a'2|g' e' c' e' g'2 e'2|a' e' c' e' a'2 e'2|f' e' d' e' f'2 a'2|g' a' g' f' d'2 g2|"+
+  "e'2 e' f' g'2 e'2|f'2 f' g' a'2 f'2|g'2 g' a' b'2 g'2|c''2 b' a' g'2 e'2|a'2 g' f' c'2 f'2|g'2 f' e' b2 e'2|f'2 e' d' a2 d'2|g' f' e' d' b2 g2",
+ low:'C4 G,4|G,4 D4|C4 E4|F4 C4|C4 G,4|A,4 E4|D4 A,4|G,4 B,4|C4 G,4|F,4 C4|G,4 D4|C4 G,4|F,4 A,4|E4 B,4|D4 A,4|G,4 B,4',
+ win:["C|F|G|G|C","c' e' g' c'' g'2 e'2|f'2 f' g' a'2 f'2|g'2 g' a' b'2 g'2|d'' b' g' b' d''2 b'2|c'' g' e' g' c''4"],fail:['Cm|Gm|Ab|Cm',"c' _e' g' _e' c'2 g2|_b d' g' d' _b2 g2|c' _e' _a' g' _e'2 c'2|g8",'low'],
+ blue:'Am|Em|Am7|Dm7|Am7|Am|Dm|Em7|Am7|Dm7|Em7|Am7|Dm7|Em|Dm7|Em7'},
+// ---- 018, Free knight: bishop, pawn, queen. The first morning of snow: celesta, plucked strings and little bells; french horn, flute, cello
+{id:'snow',name:"First Snow",line:'b p',m:8,beat:2,bpm:112,key:4,groove:'snow',
+ cast:{p:[73,92,81],b:[60,92,63],low:[42,88,46]},vamp:['C|F|C|G',"z8|z4 c'2 a2|z8|z4 d'2 b2"],
+ prog:'C|Em7|F|C|Am7|Dm7|F|G|C|Em7|F|Fm6|C|Am7|Dm7|G',
+ tune:"g'4 e'2 c'2|d'3 e' b2 g2|a2 c'2 f'3 e'|e'4 c'2 g2|c'2 e'2 a'3 g'|f'3 e' d'2 a2|c'2 d' e' f'2 a'2|g'4 d'2 b2|"+
+  "c''4 g'2 e'2|b'3 g' e'2 d'2|a'3 f' c'2 f'2|_a'3 f' d'2 c'2|g'3 e' c'2 e'2|a'3 g' e'2 c'2|d'2 f'2 a'2 f'2|g'2 d'2 b2 d'2",
+ low:'C4 G,4|E4 B,4|F,4 C4|C4 E4|A,4 E4|D4 A,4|F,4 A,4|G,4 D4|C4 G,4|E4 B,4|F,4 C4|F,4 _A,4|C4 E4|A,4 C4|D4 A,4|G,4 B,4',
+ win:["C|Em|F|G|C","g'4 e'2 g'2|b'3 g' e'2 b'2|a'2 c''2 f'2 a'2|b'3 a' b'2 d''2|c''2 g'2 c''4"],fail:['Cm|Gm|Ab|Cm',"g'4 _e'2 c'2|d'3 _e' _b2 g2|_a2 c'2 _e'3 c'|g8",'b'],
+ blue:'Am7|Em7|Dm7|Am7|Am7|Dm7|Dm7|Em7|Am|Em7|Dm7|Fm6|Am7|Am7|Dm7|Em7'},
+// ---- 019, Poisoned rook: knight, rook, pawn, queen. The night of the harvest, everyone on the floor: a slip jig, guitar and frame drum; guitar, accordion, fiddle, cello
+{id:'harvest',name:"Harvest Dance",line:'n r n p',m:9,beat:3,bpm:112,key:2,groove:'slip',
+ cast:{p:[110,94,79],n:[25,116,64],r:[21,84,64],low:[42,92,46]},vamp:['C|F|C|G',"z9|z6 a2 c'|z9|z6 b2 d'"],
+ prog:'C|C|F|G|C|Am|Dm|G|F|C|Dm|Am|F|G|Am|G',
+ tune:"g' e' c' e'2 g' g'2 e'|g' a' g' e'2 c' c'2 d'|f' a' f' c'2 f' a'2 f'|g' f' d' b2 d' g2 b|c' d' e' g'2 e' c''2 g'|a' g' e' c'2 e' a'2 e'|f' e' d' a2 d' f'2 d'|g' a' b' d''2 b' g'3|"+
+  "a'2 f' c''2 a' f'2 c'|g'2 e' c''2 g' e'2 c'|f'2 d' a'2 f' d'2 a|e'2 c' a'2 e' c'2 a|f' g' a' c''2 a' f'2 a'|g' a' b' d''2 b' g'2 b'|c'' b' a' e'2 a' c''2 a'|b' a' g' d'2 g' b2 d'",
+ low:'C3 G,3 C3|E3 C3 G,3|F,3 A,3 C3|G,3 B,3 D3|C3 E3 G,3|A,3 C3 E3|D3 F,3 A,3|G,3 B,3 D3|F,3 C3 A,3|C3 G,3 E3|D3 A,3 F,3|A,3 E3 C3|F,3 A,3 C3|G,3 D3 B,3|A,3 C3 E3|G,3 B,3 D3',
+ win:["C|C|F|G|C","g' e' c' e'2 g' g'2 e'|c'' g' e' g'2 c'' c''2 g'|a' c'' a' f'2 a' c''2 a'|b' a' b' g'2 b' d''2 b'|c''9"],fail:['Cm|Fm|Gm|Cm',"g' _e' c' _e'2 g' g'2 _e'|f' _a' f' c'2 f' _a'2 f'|d' _b g _b2 d' d'2 _b|g9",'r'],
+ blue:'Am7|Am7|Dm7|Em7|Am7|Am|Dm|Em7|Dm7|Am7|Dm|Am|Dm7|Em7|Am|Em7'},
+// ---- 020, Corner the knight: rook, bishop, pawn, queen. The last of a set: slow, in the minor, a heart beating under a piano. Once the pawn is crowned it is epic to the
+// end ("After queen promotion on the final set songs it should get epic, fanfare for final puzzles actually becomes soothing"), and the ending lets it all go, in the major;
+// french horn, english horn, flute, double bass
+{id:'crown',name:"One Step Left",line:'b r b p',m:6,beat:2,bpm:84,key:3,groove:'solemn',epic:1,
  cast:{p:[73,92,75],b:[69,84,67],r:[60,98,60],low:[43,98,43]},vamp:['Am|F|Am|G',"z6|z2 c'2 a2|z6|z2 d'2 b2"],
  prog:'Am|F|C|G|Dm|Am|F|G|F|G|Em|Am|F|G|Am|E',
  tune:"a4 c'2|c'3 b a2|g4 c'2|d'4 b2|d'3 e' f'2|e'4 c'2|a2 c'2 f'2|d'4 g'2|"+
   "a'4 f'2|g'3 f' d'2|e'4 b2|c'3 d' e'2|f'3 e' c'2|d'3 c' b2|c'2 e'2 a'2|b4 e'2",
  low:'A,4 E2|F,4 A,2|C4 G,2|G,4 B,2|D4 A,2|A,4 C2|F,4 C2|G,4 D2|F4 C2|G,4 B,2|E4 G,2|A,4 E2|F,4 A,2|G,4 B,2|A,4 C2|E,6',
- win:["C|Am|F|G|C|C","c'4 e'2|e'3 d' c'2|a2 c'2 f'2|g' a' b' g' a' b'|c''2 g'2 e' g'|c''6"],fail:['Cm|Ab|Eb|Cm',"c'4 _e'2|_e'3 d' c'2|_b4 _e'2|g6",'r'],
+ win:["C|Am|F|C|F|G|C|C","c'4 e'2|e'3 d' c'2|a2 c'2 f'2|e'4 c'2|a'4 f'2|g'3 f' d'2|e'4 d'2|c'6"],fail:['Cm|Ab|Eb|Cm',"c'4 _e'2|_e'3 d' c'2|_b4 _e'2|g6",'r'],
  blue:'Am|Dm7|Am7|Em7|Dm|Am|Dm7|Em7|Dm7|Em7|Em|Am|Dm7|Em7|Am|Em'}
 ];

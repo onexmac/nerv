@@ -906,13 +906,16 @@ function attempt(from,to,slid=false){
    log.turn({n:count,you:mine,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    // a king hunt: a check is shown before black gets out of it; a stalemate is a draw, and the puzzle is lost
    const chk=p.king&&go&&kingChecked(state,p)?checkShow(state)+(200):0;
-   if(go){busy=true;eatTimer=setTimeout(()=>eat(go),chk||(wait||go.hero&&!p.king&&go.to===p.goal?120:crowned?PROMOTE+320:330))}
+   // the last blow, known already: the song turns now, and black lands on its beat (Marcos, 26 Dec: "we already know black
+   // upcoming dead blow before it happens"). A guarded red square has its own (lure)
+   if(go&&go.hero&&lost(go.b)&&(p.king||go.to!==p.goal)){busy=true;doomed(least=>{eatTimer=setTimeout(()=>eat(go),Math.max(chk,least-300))},crowned,wait?420:630)}
+   else if(go){busy=true;eatTimer=setTimeout(()=>eat(go),chk||(wait||go.hero&&!p.king&&go.to===p.goal?120:crowned?PROMOTE+320:330))}
    else if(stalemated(state,p)){render();drawn()}
    else if(wait){busy=false;render();deadEnd()}};
   const wait=!ready();
   // the blocks due at this move come up first, kicking what stands on them; then black answers
   const up=rise(state,p,count);
-  if(up.b!==state){busy=true;eatTimer=setTimeout(()=>{raise(up);if(lost(state)){busy=false;tally();deadEnd();return}busy=wait;whenReady(answer);if(!busy){tally();deadEnd()}},crowned?PROMOTE+260:300)}
+  if(up.b!==state){busy=true;const come=()=>{raise(up);if(lost(state)){busy=false;tally();deadEnd();return}busy=wait;whenReady(answer);if(!busy){tally();deadEnd()}};if(!lz&&lost(up.b))doomed(least=>{eatTimer=setTimeout(come,least)},crowned,300);else eatTimer=setTimeout(come,crowned?PROMOTE+260:300)}
   else{if(wait)busy=true;whenReady(answer)}
  }
  render();kick(ghost,dx,dy,.06);snd.down(false,0,state[to]);if(isBlack(victim))snd.kick(.12,victim);if(!busy&&!blackTurn)deadEnd();return true;
@@ -960,6 +963,8 @@ function kick(g,dx,dy,delay){
 }
 // a block comes up out of its slot (scene3d grows it from the floor by --up) and tosses whatever stood there up and off
 // the board, past the far rail
+// a loss already certain: the song turns towards it, and then(ms) is told how long until the beat it falls on. crowned: once the queen is out of her spin
+function doomed(then,crowned,least){const go=()=>then(Math.max(crowned?620:least,snd.doom()));if(crowned)eatTimer=setTimeout(go,PROMOTE-60);else go()}
 function raise(up){
  let heroes=[...state].filter(t=>t==='*'||t==='@').length;const out=up.kicked.map(i=>{const t=state[i];if(t==='*'||t==='@'){if(heroes-->1)gave++;else taken=t+'k'}else if(/[RBNQ]/.test(t))gave++;else took++;return lift(i)});
  state=up.b;render();
@@ -988,7 +993,7 @@ function deadEnd(){
   eatTimer=setTimeout(()=>{if(state!==b0||count!==c0||view!=='play')return;
    // black moved by your hand may still walk into its way, so there it is lost only with none of black's left
    if(auto&&!byHand()?hope(state,p,count):[...state].some(isBlack)){busy=false;tally();return}
-   shutIn=state;lieDown('pawn blocked')},560);
+   shutIn=state;eatTimer=setTimeout(()=>lieDown('pawn blocked'),Math.max(400,snd.doom()))},160);
   return}
  lieDown(lost(state)?'pawn taken':'no moves');
 }

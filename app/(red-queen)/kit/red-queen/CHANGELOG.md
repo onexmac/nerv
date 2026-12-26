@@ -55,6 +55,7 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.8.7** What the game already knows, the music knows: a change of mood starts at the move that causes it, and the blow lands on the beat.
 - **4.7.8** A song never cuts to another: what happened on the board plays the change (a take is a hit, and the drums carry it over).
 - **4.7.6** A mood is the same tune over other chords or in the minor, never another song, and it follows what the board really is: a mood
   that guesses would tell the player something false.
@@ -173,6 +174,38 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.9.2 · 2026-12-26 11:03
+
+**Claude:** Kinder is fully staffed: twenty songs, twenty bands. The finale now ends the world and then tucks you in.
+
+Asked by Marcos, 26 Dec, on 4.8.3: "After queen promotion on the final set songs it should get epic, fanfare for final puzzles actually becomes soothing. Let's get 12 a proper song. And let's make the full set of songs here."
+
+- A set's last song goes epic when the pawn is crowned and stays there to the end: timpani, brass, a pounding bass, everyone at once.
+- Its red square does the opposite: the tune slows down in the major, a horn and then a second voice over harp and piano, no drums.
+- That song, One Step Left, moved from 012 to 020, the real end of Kinder.
+- New: 012 Full Sail, 014 Fireflies, 015 The Mail Run, 016 Paper Lanterns, 017 Little Parade, 018 First Snow, 019 Harvest Dance.
+- The other sets borrow Kinder's twenty in order, so each of them ends on the finale too.
+
+## 4.8.7 · 2026-12-26 11:03
+
+**Claude:** The band has read black's mind. It knows, it winces, and it falls down exactly on time.
+
+Asked by Marcos, 26 Dec, on 4.8.3: "We could make better transitions, from the moment a player makes a move we already know black upcoming dead blow before it happens"
+
+- A move that black will answer by taking your last pawn or queen turns the song as it lands: the band stops, a roll grows and the bass climbs.
+- Black's piece lands on the next beat, which is the first hit of the sad ending. It waits up to about a second for it.
+- The same when a rising block takes your last pawn, and when the pawn is walled in for good.
+- The queen eaten on a guarded red square keeps her own joke.
+
+## 4.8.5 · 2026-12-26 11:03
+
+**Claude:** 006 is a merry-go-round now. The bishop and the queen have been told to hold on.
+
+Asked by Marcos, 26 Dec, on 4.8.3: "I like 06 but not for that puzzle, there's a roundabout kinda feel with the bishop and the queen and the end that ought to be pretty melodic"
+
+- 006 has a new song, Merry-go-round: a carousel waltz. The bishop and the queen have two tunes that turn around each other, and from the crowning to the end both keep singing, whoever moves.
+- Rainy Window, the song 006 had, plays on 013, Hide N Seek.
 
 ## 4.8.3 · 2026-12-26 10:37
 
