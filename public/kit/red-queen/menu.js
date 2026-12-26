@@ -27,7 +27,7 @@ $('pTilt').addEventListener('click', () => {
 if (document.documentElement.hasAttribute('data-lab')) {
   const el = document.createElement('div'); el.className = 'fans';
   const wins = of => fanfares.map((f, k) => f.of === of ? `<button type="button" class="win" data-f="${k}">${f.name}</button>` : '').join('');
-  el.innerHTML = '<b>Songs and fanfares</b>' + songs.map(([id, n, set], i) => `${set !== songs[i - 1]?.[2] ? `<b>${set}</b>${wins(set) && `<div>${wins(set)}</div>`}` : ''}<div><button type="button" data-s="${id}">${n}</button>${wins(id)}</div>`).join('');
+  el.innerHTML = '<b>Songs and fanfares</b>' + songs.map(([id, n, set], i) => `<div><button type="button" data-s="${id}">${n}</button>${wins(id)}</div>`).join('');
   $('pMusic').after(el); el.addEventListener('click', e => {const b = e.target.closest('button'); if (!b) return; haptic(6); if (b.dataset.s) listen(b.dataset.s); else fanfare(+b.dataset.f)});
 }
 addEventListener('rq-lang', langKey);

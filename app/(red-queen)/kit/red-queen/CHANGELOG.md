@@ -55,6 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.6.0** Songs are written by hand and recorded whole; the game only plays files. Never build a song on the phone from short
+  looped notes, and never let a rule pick what a move sings.
 - **4.4.3** The band is recorded from real instruments, never modelled, and has no strings but the rook's cello. The tune a
   move sings is louder than the song, which steps back under it; a piece that moved stays in the band.
 - **4.5.3** Kinder's tunes are real melodies, never made up by rule, over plain chords: a line a rule writes wanders, and
@@ -160,6 +162,18 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.6.0 · 2026-12-25 23:20
+
+**Claude:** The orchestra pit used to improvise. It has been given sheet music, one rehearsal each, and a very firm look.
+
+Asked by Marcos, 25 Dec, on a finished song in eva05 with a key for each piece: "Why does it brake when you put it in game?" and then "See the difference. That's the approach, redo the engine. And let's try 16 swings on kinder to try it out".
+
+- The music engine is gone. It built every song on the phone out of a few short notes, bent and looped, and picked by rule what each move sang; that is what sounded creepy, whatever the tune was. The game now plays recordings.
+- Sixteen songs for Kinder, each written by hand and recorded whole, few playing and then the band up: Hometown, Paper Boats, First Snow, Shoelaces, Nap Time, Puddle Jumping, Teddy's Walk, Window Sill, Market Morning, Grandma's Kitchen, Cat on the Wall, The Ferry, Fireflies, Bicycle, The Old Oak and, for the last puzzle of the set, Lights Out, which is slow. No two share a tune, a speed or a band, and each has its own ending for a won puzzle.
+- Every piece has its own tune in every song, written under it: pawn celesta, knight marimba, bishop clarinet, rook cello, red queen oboe. Move one and it comes in at the next half bar, plays to the end of its phrase and leaves. Taken pieces and blocks bring two bars of hand drums.
+- Black is heard, low, only for as long as it threatens the pawn or the red queen, and the song steps back; then it is cozy again.
+- The other sets, the lessons and the big board borrow these sixteen until they have their own.
 
 ## 4.5.3 · 2026-12-25 22:10
 

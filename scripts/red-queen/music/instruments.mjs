@@ -36,8 +36,9 @@ function round(y){const W=Math.round(.07*SR),X=Math.round(.14*SR);let best=null;
  return{y:out,ls:A/SR,le:(A+L)/SR,r}}
 const range=(a,b,s)=>{const r=[];for(let m=a;m<=b;m+=s)r.push(m);return r};
 // name: [program, lowest, highest, step, how hard, held | how long it rings]
-const HELD={flute:[73,62,90,7,78],recorder:[74,62,90,7,80],ocarina:[79,62,90,7,80],panpipe:[75,60,88,7,80],oboe:[68,60,88,7,70],clarinet:[71,52,87,7,74],bassoon:[70,36,71,7,78],trumpet:[56,57,85,7,62],horn:[60,45,73,7,66],accordion:[21,57,85,7,74],cello:[42,38,66,7,76]};
-const STRUCK={piano:[0,33,89,7,62,1.9],box:[10,72,100,7,86,1.5],celesta:[8,60,95,7,80,1.4],bells:[9,74,102,7,70,1.4],vibes:[11,53,88,7,74,1.8],marimba:[12,45,94,7,84,.9],kalimba:[108,60,95,7,84,1.1]};
+// since the songs are recordings (press.mjs) only the small sounds are left on this tape: the horn is the wah's
+const HELD={horn:[60,52,66,7,66]};
+const STRUCK={marimba:[12,45,94,7,84,.9],kalimba:[108,60,95,7,84,1.1]};
 const KIT={dum:[64,92,.6],tak:[63,84,.45],ka:[62,84,.3],tom:[61,88,.5],seed:[82,84,.2],seed2:[70,80,.16],jingle:[54,72,.35],tri:[81,64,1.1],wood:[76,72,.22],wood2:[77,72,.22],clave:[75,62,.22]};
 const OWN={
  shush:()=>{const n=.36*HR|0,y=new Float64Array(n);for(let i=0;i<n;i++){const t=i/HR;y[i]=nz()*(t<.02?t/.02:Math.exp(-(t-.02)/.07))}const a=biquad(biquad(Float64Array.from(y),'bp',hz(84),12),'bp',hz(84),5),b=biquad(y,'bp',hz(96),9);return room(half(a.map((v,i)=>v+.25*b[i])),.2)},

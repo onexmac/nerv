@@ -1,7 +1,7 @@
 // Records the songs of songs.mjs, each to a plain mp3: node record.mjs <samples dir> <out dir> [id]
 // MuseScore General's players (MIT, see public/kit/red-queen/songs/LICENSE.txt), the bank and its room as they come: nothing bent, nothing looped here.
 import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';import {SONGS} from './songs.mjs';import {VILLAGE,BASE,TAPS,TAPBAND} from './village.mjs';
-const [FROM,OUT,only]=[path.resolve(process.argv[2]),path.resolve(process.argv[3]),process.argv[4]],{SpessaSynthProcessor,SoundBankLoader}=await import(path.join(FROM,'node_modules/spessasynth_core/dist/index.js'));
+const main=process.argv[1]===new URL(import.meta.url).pathname,[FROM,OUT,only]=[path.resolve(process.argv[2]??'.'),path.resolve(process.argv[3]??'.'),process.argv[4]],{SpessaSynthProcessor,SoundBankLoader}=await import(path.join(FROM,'node_modules/spessasynth_core/dist/index.js'));
 const J=path.join(FROM,'jean/package/'),IDX=JSON.parse(fs.readFileSync(J+'sounds.json')),bank=p=>{const b=fs.readFileSync(J+IDX.files[p==='d'?IDX.drums:IDX.programs[p]].path);return SoundBankLoader.fromArrayBuffer(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
 const SR=44100,PC={c:0,d:2,e:4,f:5,g:7,a:9,b:11},midi=n=>{const m=/^([a-g])(#?)(\d)$/.exec(n);if(!m)throw Error('note '+n);return PC[m[1]]+(m[2]?1:0)+12*(+m[3]+1)};
 const DRUM={shaker:[82,34],tamb:[54,34],brush:[40,20],wood:[76,34],tom:[47,46]};
@@ -47,15 +47,18 @@ async function taps(){const R=32000,bt=60/VILLAGE.bpm,LEN=2*bt+.85,{cuts,where}=
  fs.writeFileSync(path.join(OUT,'taps.js'),`// made by music/hand/record.mjs: where each half bar of each piece's tune is on taps.mp3\nwindow.TAPS=${JSON.stringify({bpm:VILLAGE.bpm,bars:TAPS.pawn.length,click:.1,from:.5,step:step/R,up:+(1/down).toFixed(3),pan:Object.fromEntries(Object.entries(TAPBAND).map(([k,v])=>[k,v[2]])),where})};\n`);
  console.log('taps',cuts.length+' halves',(pcm.length/R).toFixed(0)+' s','turned down by',(1/down).toFixed(2))}
 // a song in parts is set to one level and no more, so its quiet parts stay quiet
-async function record(S){const {out,bars,at}=S.parts?parts(S):notes(S),bt=60/S.bpm,sec=bars*S.beats*bt+2.6,synth=new SpessaSynthProcessor(SR,{eventsEnabled:false});await synth.processorInitialized;await synth.ready;
- const who=Object.keys(S.band),ch=c=>c>8?c+1:c;[...new Set(who.map(w=>S.band[w][0]))].forEach(p=>synth.soundBankManager.addSoundBank(bank(p),'p'+p));synth.soundBankManager.addSoundBank(bank('d'),'drums');
+// Hometown's own sound, for ../press.mjs
+export const pcmOf=(S,Synth,b)=>record(S,Synth,b);
+async function record(S,Synth=SpessaSynthProcessor,b=bank){const {out,bars,at}=S.parts?parts(S):notes(S),bt=60/S.bpm,sec=bars*S.beats*bt+2.6,synth=new Synth(SR,{eventsEnabled:false});await synth.processorInitialized;await synth.ready;
+ const who=Object.keys(S.band),ch=c=>c>8?c+1:c;[...new Set(who.map(w=>S.band[w][0]))].forEach(p=>synth.soundBankManager.addSoundBank(b(p),'p'+p));synth.soundBankManager.addSoundBank(b('d'),'drums');
  who.forEach((w,c)=>{const [p,,pan]=S.band[w];c=ch(c);synth.programChange(c,p);synth.controllerChange(c,10,Math.round(64+pan*63));synth.controllerChange(c,91,34);synth.controllerChange(c,93,0)});synth.controllerChange(9,91,20);
  const ev=[];for(const n of out){const c=n.drum?9:ch(who.indexOf(n.who)),late=(n.drum?0:rnd()*.012),t=Math.max(0,n.x*bt+late+.05),vel=Math.max(12,Math.min(120,Math.round((n.drum?0:S.band[n.who][1])+n.v+rnd()*7))),held=n.who==='bells'||n.who==='pawn'?1.4:n.who==='bass'||n.who==='keys'?1:.95;
   ev.push([t,1,c,n.m,vel],[t+n.l*bt*held,0,c,n.m])}ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const N=Math.ceil(sec*SR/128)*128,pcm=new Float32Array(N*2);let k=0,pk=0;
  for(let i=0;i<N;i+=128){while(k<ev.length&&ev[k][0]*SR<=i){const e=ev[k++];e[1]?synth.noteOn(e[2],e[3],e[4]):synth.noteOff(e[2],e[3])}const l=new Float32Array(128),r=new Float32Array(128);synth.process(l,r);for(let j=0;j<128;j++){pcm[2*(i+j)]=l[j];pcm[2*(i+j)+1]=r[j]}}
+ if(b!==bank)return pcm;
  for(const v of pcm)pk=Math.max(pk,Math.abs(v));if(!pk)throw Error(S.id+' is silent');
  fs.mkdirSync(OUT,{recursive:true});execFileSync('ffmpeg',['-y','-loglevel','error','-f','f32le','-ar',SR,'-ac','2','-i','-','-af',S.parts?`volume=${(.115/Math.sqrt(pcm.reduce((q,v)=>q+v*v,0)/pcm.length)).toFixed(4)},alimiter=limit=.8:level=false`:'loudnorm=I=-17:TP=-1.5:LRA=9,aresample=44100','-b:a','128k',path.join(OUT,S.id+'.mp3')],{input:Buffer.from(pcm.buffer),maxBuffer:1e9});
  console.log(S.id,sec.toFixed(1)+' s',out.length+' notes');for(const [t,n] of at??[])console.log(`${t/60|0}:${String(Math.round(t%60)).padStart(2,'0')} ${n}`)}
-if(process.argv[2])for(const S of [VILLAGE,BASE,...SONGS])if(!only||S.id===only)await record(S);
-if(only==='taps')await taps();
+if(main)for(const S of [VILLAGE,BASE,...SONGS])if(!only||S.id===only)await record(S);
+if(main&&only==='taps')await taps();
