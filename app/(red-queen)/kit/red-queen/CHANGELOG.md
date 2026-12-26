@@ -55,6 +55,7 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **5.2.4** The frame is its own wood, black lacquer over dark chocolate: never the squares' walnut darkened, which still fades to walnut at the playing angle. Walnut is only its highlight.
 - **5.0.7** Black's longest defence is not always its best: it takes instead of being taken for nothing. A new rule for black is measured on all 280 before it is kept (`scripts/red-queen/puzzles/redfish.mjs`, then `redfish-write.mjs --check`).
 - **4.9.5** Cozy is measured, not guessed: a new song passes `node scripts/red-queen/music/cozy.mjs` before it is recorded. Fast, busy, high and drummy read as too cheerful.
 - **5.0.0** A song belongs to a set: its instrument and its closing notes are the set's, never its own.
@@ -177,6 +178,17 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.2.4 · 2026-12-26 15:40
+
+**Claude:** The frame has given up walnut and gone dark chocolate. 90% cocoa, black lacquer, do not lick the board.
+
+Asked by Marcos, 26 Dec, on 5.2.3: "Frame looks too walnut now, the highlight above is walnutsy but the frame itself it's actually black lacquered wood, dark chocolate"
+
+- The cause: the frame was still the squares' walnut with the light turned down, and it took the squares' whole fade with it, so at the angle the game is played at half of it had gone walnut.
+- It has a wood of its own now: a near black chocolate under the same lacquer, its grain only just showing. The walnut comes up where the light lands, on the top right, and nowhere else. The front edge is the same dark wood, no longer reddish.
+- The squares, the blocks and the felt are as they were. The crown's red strip and the red of a win keep their strength on the darker frame.
+- The diagrams take the new frame, read off the 3D board from straight above in the light and dark modes, with the light in the same corner. The full boards' diagrams too.
 
 ## 5.2.3 · 2026-12-26 13:40
 

@@ -284,7 +284,12 @@ const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [q
 // the boards more dark wood than walnut so it's clear for the user what's not a square"): the plank down to a near black
 // brown, its red taken down furthest, and little of the blonde sweep, which kept turning it walnut. Not to black: the
 // black pieces stand in front of it
-for (const [k, b] of Object.entries(BOARD)) b.swf = b.sw.map((v, i) => v * [q('fkr', .44), q('fkg', .4), q('fkb', .39)][i] * (k === 'dark' ? q('fkn', .7) : 1));   // darker still at night: the page is brown there too
+// Then, three hours live, "Frame looks too walnut now, the highlight above is walnutsy but the frame itself it's actually black
+// lacquered wood, dark chocolate" (26 Dec): it was still the squares' wood turned down, and its sweep still theirs, so half
+// of it went walnut at the angle the game is played at. Now a colour of its own at rest (swf), its grain read as light and
+// dark over that, and a sweep of its own up to walnut only where the light lands
+const CHOC = {light: [q('cr', .0108), q('cg', .005), q('cb', .0035)], dark: [q('cr', .0108) * .9, q('cg', .005) * .74, q('cb', .0035) * .8]};
+for (const [k, b] of Object.entries(BOARD)) {b.swf = CHOC[k]; b.stain = b.sw.map((v, i) => v * [.44, .4, .39][i] * (k === 'dark' ? .7 : 1))}   // stain: how light the wood under the red marks is taken to be, or they would sink in the dark
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
 // lying flat under a piece reaches only what faces down, the collars' undersides, and a lacquered body facing sideways
@@ -313,7 +318,7 @@ const fadeT = {value: new THREE.Vector2()}, fadeV = {value: new THREE.Vector3(0,
 const LEAN = q('ln', .3);
 const leanFade = () => fadeT.value.set(-tilt.x * Math.tan(24 * LEAN * Math.PI / 180), -tilt.y * Math.tan(18 * LEAN * Math.PI / 180));
 const FADE = `uniform vec2 fadeT; uniform vec3 fadeV;
-  vec3 fadeWood(vec3 p, float g, float amt, float deep) {
+  float fadeAt(vec3 p, float g, float amt, float deep) {
     vec3 V = isOrthographic ? fadeV : normalize(cameraPosition - p);
     vec3 R = reflect(-V, normalize(vec3(fadeT.x, 1., fadeT.y))); float t = 0.;
     for (int i = 0; i < 3; i++) {
@@ -322,8 +327,10 @@ const FADE = `uniform vec2 fadeT; uniform vec3 fadeV;
       t += exp(-(1. - dot(R, D)) / ${q('fw', .16).toFixed(3)});
     }
     t = smoothstep(.04, .92, t * (.82 + .18 * clamp(g, 0., 2.)));
-    t = mix(${q('fm', .56).toFixed(3)}, pow(t, deep), amt);   // amt: how much of the sweep this wood takes; deep: over 1, it stays dark until the light is nearly on it
-    return exp(mix(log(vec3(${q('l0', .33).toFixed(3)}, ${q('l1', .215).toFixed(3)}, ${q('l2', .235).toFixed(3)})), log(vec3(${q('h0', 2.7).toFixed(3)}, ${q('h1', 4.4).toFixed(3)}, ${q('h2', 5).toFixed(3)})), t));
+    return mix(${q('fm', .56).toFixed(3)}, pow(t, deep), amt);   // amt: how much of the sweep this wood takes; deep: over 1, it stays dark until the light is nearly on it
+  }
+  vec3 fadeWood(vec3 p, float g, float amt, float deep) {
+    return exp(mix(log(vec3(${q('l0', .33).toFixed(3)}, ${q('l1', .215).toFixed(3)}, ${q('l2', .235).toFixed(3)})), log(vec3(${q('h0', 2.7).toFixed(3)}, ${q('h1', 4.4).toFixed(3)}, ${q('h2', 5).toFixed(3)})), fadeAt(p, g, amt, deep)));
   }`;
 // a block's sides took the room's warm wall as the frame's did: the same correction (sideK), so a block reads as cut
 // from the board
@@ -465,7 +472,7 @@ const BU = {
   roomT: {value: null}, roomS: {value: new THREE.Vector2(q('rsx', 7), q('rsy', 6.2))}, roomO: {value: new THREE.Vector2()}, roomV: {value: new THREE.Vector4(0, -1, 0, 0)}, roomK: {value: 1},
   // the pieces' own reflections (mirrored): how much, where the light comes from, and the colours of what lies under them
   mirK: {value: new THREE.Vector3()}, mirS: {value: new THREE.Vector2(-1, 0)}, mirA: {value: new THREE.Color()}, mirB: {value: new THREE.Color()}, mirF: {value: new THREE.Color()}, mirT: {value: new THREE.Color()},
-  rimY: {value: RIM}, sideK: {value: SW ? new THREE.Vector3(q('skr', 1.2), q('skg', 1.3), q('skb', 1.55)) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
+  rimY: {value: RIM}, stainK: {value: new THREE.Vector3(1, 1, 1)}, sideK: {value: SW ? new THREE.Vector3(q('skr', 1.2), q('skg', 1.3), q('skb', 1.55)) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, sideF: {value: new THREE.Vector3(q('sfr', .8), q('sfg', .95), q('sfb', 1.1))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
 };
 // the reflection's blur is the wood's (Marcos, 21 Dec: "Mind that the reflexión gets blurred by the texture"): where the
 // grain's coat is smooth the pieces show nearly sharp, where it is rough they go soft, and the grain's own relief bends them
@@ -532,7 +539,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
     sh.fragmentShader = SQ + sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vLw, vLn; uniform vec4 field, edge; uniform vec4 mk[${MK}], mk2[${MK}]; uniform sampler2D carve;
       uniform float mkOn, carveOn, reflOn, reflK, wt, wo, rimY, inlay, gg, rPx, rSpread, rHmax; uniform vec2 goal, rHalf; uniform vec3 glowC, feltA, feltB, feltD;
-      uniform mat4 rmF, rmR; uniform sampler2D rL0, rL1, rL2, rLH, roomT; uniform vec3 sideK; uniform vec2 roomS, roomO; uniform vec4 roomV; uniform float roomK;
+      uniform mat4 rmF, rmR; uniform sampler2D rL0, rL1, rL2, rLH, roomT; uniform vec3 sideF, stainK; uniform vec2 roomS, roomO; uniform vec4 roomV; uniform float roomK;
       float lq(vec3 c){return dot(c, vec3(.2126, .7152, .0722));}
       float carved(vec2 u){return texture2D(carve, u).r;}
       ${kind !== 'frame' ? FELT : ''}
@@ -589,6 +596,9 @@ function lacquer(m, kind, calm = 0, fade = false) {
           // read with the plank's own gradients: the jump from one cut to the next drew a line along the joint
           {vec3 px = dFdx(vLw), py = dFdy(vLw); sampledDiffuseColor = textureGrad(map, cutUv, cutM * vec2(px.z, px.x), cutM * vec2(py.z, py.x)); diffuseColor.rgb = diffuse * sampledDiffuseColor.rgb;}
         #endif
+        #ifdef LQ_FRAME
+        float stainL = lq(diffuseColor.rgb);
+        #endif
         #ifdef LQ_FADE
           {float g = lq(sampledDiffuseColor.rgb) / max(lq(texture2D(map, vMapUv, 14.).rgb), 1e-3);
            
@@ -597,7 +607,10 @@ function lacquer(m, kind, calm = 0, fade = false) {
              #else
              // the frame's whole sweep, dark wood into walnut where the squares' boards go into blonde: at six tenths of it, darkened,
              // it was one flat brown (Marcos, 25 Dec: "Don't lose the gradient into walnut that used to be into blonde")
-             diffuseColor.rgb *= fadeWood(vLw, g, ${q('ffr', 1).toFixed(3)}, ${q('fdp', 1.9).toFixed(3)});
+             // and the walnut kept to the light itself (26 Dec): dark chocolate until it is nearly on it
+             stainL = lq(sampledDiffuseColor.rgb * stainK * fadeWood(vLw, g, 1., 1.9));
+             diffuseColor.rgb = diffuse * mix(vec3(1.), sampledDiffuseColor.rgb / max(texture2D(map, vMapUv, 14.).rgb, vec3(1e-3)), ${q('cgr', .85).toFixed(2)})
+               * pow(vec3(${q('hr', 9.8).toFixed(2)}, ${q('hg', 7.6).toFixed(2)}, ${q('hb', 4.9).toFixed(2)}), vec3(fadeAt(vLw, g, 1., ${q('cdp', 4.6).toFixed(2)})));
              #endif
            }
         #endif
@@ -610,7 +623,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
         #ifdef LQ_FRAME
           // its sides face the room's warm wall and the table's bounce: their wood taken toward the top's grey so the edge
           // reads as the same board
-          if (abs(vLn.y) < .5) diffuseColor.rgb *= sideK;
+          if (abs(vLn.y) < .5) diffuseColor.rgb *= sideF;
         #endif
         vec2 fc0 = (vLw.xz - field.zw) / ${S.toFixed(3)}, ic = floor(fc0), fq = fc0 - ic;
         bool inF = ic.x >= 0. && ic.y >= 0. && ic.x < field.x && ic.y < field.y;
@@ -660,7 +673,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
           float cx = (vLw.x - field.z) / ${S.toFixed(3)} - edge.x;
           float onE = edge.y * step(vLw.z, field.w + .004) * smoothstep(.04, .07, cx) * smoothstep(.96, .93, cx);
           // (as bright as it was on the walnut: the frame gone dark, it was lost in it)
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(${q('er', 9).toFixed(2)}, ${q('eg', .9).toFixed(2)}, ${q('eb', .7).toFixed(2)}), onE * .9);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(stainL) * vec3(${q('er', 9).toFixed(2)}, ${q('eg', .9).toFixed(2)}, ${q('eb', .7).toFixed(2)}), onE * .9);
         #endif
         // the won tray: every wood of it stained red, square by square in rings out from the red square, each flapping
         // down from its far edge on a spring, the frame in squares of the same size as the rings reach it
@@ -672,7 +685,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
           float mm = smoothstep(e + .02, e - .02, fq.y) * smoothstep(hw + .02, hw - .02, abs(fq.x - .5)) * min(1., p * 4.);
           if (p >= 1.) mm = 1.;
           #ifdef LQ_FRAME
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(6., .6, .5), mm * wo);   // the frame's dark wood takes more of it to read red
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(stainL) * vec3(6., .6, .5), mm * wo);   // the frame's dark wood takes more of it to read red
           #else
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(1.55, .25, .2), mm * wo);
           #endif
@@ -806,7 +819,7 @@ function dress() {
   const m = k => wood(t[k][0], t[k][1], finish[k] || {relief: .3});   // the block's grain quieter (Marcos, 17 Dec: "The veta wood is too visible")
   // the board under a hard lacquer: a thick clear coat polished nearly to a mirror, the grain's relief under it
   // the puzzles' board in the render's own colours (read off it, light and dark), its grain calmed
-  const B = BOARD[dark.matches ? 'dark' : 'light'];
+  const B = BOARD[dark.matches ? 'dark' : 'light']; BU.stainK.value.set(...B.stain);
   // under a lacquer the coat does the shining: the wood beneath is sealed in it, with no sheen of its own to grey the ebony
   const bq = (scan, k, kind, calm, relief = .55) => lacquer(wood(scan, B[k], {relief, coat: 1, coatRough: q('coatR', .06), rough: .55, env: .4, spec: q('bspec', .12)}), kind, q('calm', calm), k.startsWith('sw'));
   BU.inlay.value = dark.matches ? .32 : 1; for (const [k, c] of [['feltA', 0xec5a48], ['feltB', 0xc8301f], ['feltD', 0x8f1710]]) BU[k].value.set(c).multiplyScalar(q('fk', dark.matches ? .55 : .64)), BU[k].value.g *= q('fg', 1.35), BU[k].value.b *= q('fb', 1.45);   // the icon's three reds, their blue given back against the room's warm light
