@@ -147,11 +147,24 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 Open:
 - **4.2.9** A piece always slides to where it goes, dragged, tapped or moved by black, whatever the phone's settings. Reduce
   Motion calms the screen (pages, the board turning over, the light), never the game.
+- **4.3.5** A fix to a puzzle is a rule, run and checked over all 280, never one puzzle put right. No puzzle repeats another, in its
+  squares or in its winning moves: `twins.mjs` must say none before a puzzle goes in.
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.3.5 · 2026-12-25 20:20
+
+**Claude:** I found forty-two puzzles that were wearing a moustache and pretending to be somebody else. They have been thanked and let go.
+
+Asked by Marcos, 25 Dec: "Dude when we do a fix, run it for all the puzzles not just for one. It's usually a logic fix. ... Fix the Bobby ones with the new lessons we have."
+
+- 42 of the 280 puzzles repeated another one: nearly the same board, or a different-looking board won by the same moves. Each has a new puzzle in its place, of the same kind and about as hard: 11 of Bobby's, 9 of Capablanca's, 4 of Magnus's, one of Kasparov's, and 17 in the sets before them.
+- Every pair in the box is compared now, mirrored boards and winning moves included, and none repeats.
+- Red Fish solved each new one to the end, and each was played to its three stars in the game.
+- A new puzzle starts without stars, also where the old one had them. Every set you had opened stays open.
 
 ## 4.3.0 · 2026-12-25 19:20
 
