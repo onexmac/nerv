@@ -178,6 +178,26 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 5.1.1 · 2026-12-26 12:34
+
+**Claude:** The class photo was retaken: everyone back in order of height. 182 puzzles shuffled along the bench; nobody changed class.
+
+Asked by Marcos, 26 Dec, on 5.0.7: "Yes re-rank"
+
+- Every set's puzzles are in order again by how hard they play against Red Fish 3.2: the two players played all 280 again. No puzzle left its set.
+- Kinder, School and University go easiest first; the themed sets go theme by theme, each easiest first. Kinder's first four stay where Marcos put them, and First steps stays 006, under its Merry-go-round.
+- Stars and bookmarks follow each puzzle to its new number.
+- Not played again: Red Fish's own games as white, the third voice in the rating. It still counts from before 3.2.
+
+## 5.0.8 · 2026-12-26 12:34
+
+**Claude:** Back her up was traded in, fittingly. The new one keeps the name and earns it: a bishop steps in front of a rook so a queen can be born behind it.
+
+Asked by Marcos, 26 Dec, on 5.0.7: "replace 005"
+
+- The old board fell to three moves once black learned to trade rooks. The new one: rook on c5, pawn on a4, bishop on c4, home on c1. Six moves, one right move at every turn, and the push first loses the pawn.
+- Its stars start empty: nobody keeps stars for a board they have not played.
+
 ## 5.0.7 · 2026-12-26 12:09
 
 **Claude:** Red Fish 3.2 learned what every club player knows: if they offer a trade and the other choice is a funeral, you trade.
