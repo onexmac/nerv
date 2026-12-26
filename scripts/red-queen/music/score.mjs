@@ -12,6 +12,10 @@
 // win: the tune's own first bars as a fanfare, climbing to a last long chord.
 // fail: the tune's first bars in the minor, slow, by one of its singers. blue: other chords, darker, under the very same tune, for when the puzzle has gone wrong.
 // low: black's line, a counter tune down below. A new note on nearly every beat: a voice can only come in where one starts.
+import UNIVERSITY from './sets/university.mjs';
+import PAIRS from './sets/pairs.mjs';
+import PRESSURE from './sets/pressure.mjs';
+import GRANDMASTER from './sets/grandmaster.mjs';
 const ALL=[
 // ---- 001, In the way: bishop, pawn, queen. A waltz at home: piano and harp, oboe, flute, bassoon
 {id:'house',name:"Grandma's House",line:'b p',m:6,beat:2,bpm:116,key:5,groove:'waltz',
@@ -208,7 +212,7 @@ const ALL=[
  low:'A,4 E4|E4 B,4|F,4 C4|C4 G,4|D4 A,4|A,4 E4|D4 F,4|E4 B,4|C4 G,4|G,4 D4|A,4 E4|F,4 C4|D4 A,4|A,4 C4|F,4 A,4|E,8',
  win:["C|Am|F|G|Em|F|G|C","g2 c'2 d'4|g'6 e'2|a'4 f'2 a'2|g'6 d'2|e'4 g'2 b'2|a'4 c''2 a'2|g'4 e'2 d'2|c'8"],fail:['Cm|Ab|Fm|Cm',"g2 c'2 d'4|_e'6 c'2|_a4 f4|g8",'r'],
  blue:'Am7|Em7|Dm7|Am7|Dm7|Am|Dm7|Em|Am7|Em7|Am|Dm7|Dm|Am7|Dm7|E'}
-];
+,...UNIVERSITY,...PAIRS,...PRESSURE,...GRANDMASTER];
 // ---- the sets. Ten songs to a set: nine for its puzzles, twice over (the second time another way, which the game does with the same recordings), and
 // the last for its last puzzle. What makes ten songs one set (Marcos, 26 Dec: "each set must have a common theme, melody or instrument so they feel like
 // they belong but still distinct between puzzles"): a place the names keep to; sig, one instrument that plays every song's vamp figure and rings in
@@ -216,7 +220,16 @@ const ALL=[
 // instrument plays after every ending. A song not listed here waits for its set (Little Parade).
 //   Kinder, home: the house and the village on an ordinary day. A music box. Do, mi, mi, re, do
 //   School, a year out of doors: market, beach, lanterns, snow, harvest. A kalimba. Sol, do, re, sol
+//   University, a port town away from home. A nylon guitar. Mi, sol, la, sol. From here on each set's songs are in sets/<id>.mjs
+//   Pairs, things that come in twos: every song a duet (pair). A vibraphone. Mi, re, sol, mi
+//   Pressure, the mountain, and the weather coming in. A pan flute. Do, sol, mi, sol, coming down
+//   Grandmaster, the old concert hall after hours: twenty, one for each puzzle. A grand piano. Mi, sol, do, ti, sol
+// The other eight sets of the puzzle box play these another way (sound.js, WAYS)
 export const SETS=[
  {id:'kinder',name:'Home',sig:[10,52,96],tag:"c' e' e'2 d' c'4",songs:['house','pier','cafe','town','rain','fair','mill','bakery','road','crown']},
- {id:'school',name:'A year out of doors',sig:[108,62,104],tag:"g c' d'2 g'4",songs:['market','glow','beach','lantern','clock','snow','sail','mail','harvest','bell']}];
+ {id:'school',name:'A year out of doors',sig:[108,62,104],tag:"g c' d'2 g'4",songs:['market','glow','beach','lantern','clock','snow','sail','mail','harvest','bell']},
+ {id:'university',name:'A port town away from home',sig:[24,62,104],tag:"e' g' a'2 g'4",songs:['ferry','tram','library','quay','bike','letters','roofs','lamp','stairs','gown']},
+ {id:'pairs',name:'Things that come in twos',sig:[11,58,100],tag:"e' d' g'2 e'4",songs:['bikes','tea','friends','shoes','swans','hands','echo','pond','dancers','candles']},
+ {id:'pressure',name:'The mountain',sig:[75,56,100],tag:"c'' g' e'2 g'4",songs:['trail','cabin','clouds','goats','kettle','pines','snowed','fire','stars','ridge']},
+ {id:'grandmaster',name:'The old concert hall after hours',sig:[0,60,104],tag:"e' g' c''2 b' g'4",songs:['hall','tuner','dust','velvet','cellist','notes','rehearsal','metronome','caretaker','stagedoor','posters','harpcase','balcony','coats','winds','interval','score','encore','lights','recital']}];
 export const SCORE=SETS.flatMap(t=>t.songs.map(id=>{const S=ALL.find(x=>x.id===id);if(!S)throw Error('no song '+id);return {...S,set:t.id,sig:t.sig,tag:t.tag}}));

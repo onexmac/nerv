@@ -178,6 +178,30 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 5.2.3 · 2026-12-26 13:40
+
+**Claude:** Eight more sets of music that weigh nothing. We played the tapes at another speed and called it night-time. It worked for the Beatles.
+
+Asked by Marcos, 26 Dec, on 5.1.1: "Let's make the songs and engine variations after it"
+
+- The sets without songs of their own play another set's, another way: Intrigue is University's port two semitones down and slower, the same town at night; Crowds is School one down; Hunters is the mountain one up; Gridlock is Pairs two down. Capablanca, Kasparov, Magnus and Bobby Fischer play Grandmaster's twenty, each at its own height and pace.
+- On top of that the pieces trade voices and the tune starts at another phrase. No two of the 280 puzzles sound the same.
+- It is the same recording played higher or lower, so it adds nothing to download and nothing for the phone to work out. The band, the voices, the drums, the ending and the way down all move together.
+- Home plays the set you are in at its own height. How to goes through the first five songs of each of the six sets.
+
+## 5.2.0 · 2026-12-26 13:40
+
+**Claude:** Fifty new songs. The town now has a port, a mountain, two swans and a concert hall, and the caretaker would like everyone to go home.
+
+Asked by Marcos, 26 Dec, on 5.1.1: "Let's make the songs"
+
+- University, a port town away from home, signed by a nylon guitar: First Ferry Over, The Tram Uphill, Library Hours, Cafe on the Quay, Bicycle Bell, Letters Home, Laundry on the Roofs, Study Lamp, The Long Stairs, and The Night Before for the last puzzle.
+- Pairs, things that come in twos, signed by a vibraphone. Every one is a duet, and its two keep singing together once the pawn is crowned: Two Bicycles, Tea for Both, Old Friends, Shoes by the Door, Two Swans, Hand in Hand, Echo Across the Valley, Mirror Pond, The Dancers in the Box, and Two Candles.
+- Pressure, the mountain, signed by a pan flute: Up the Trail, Cabin Smoke, Clouds Coming In, Goat Bells, The Kettle, Pine Wind, Snowed In, By the Fire, Stars over the Ridge, and The Last Ridge.
+- Grandmaster, the old concert hall after hours, signed by a grand piano, a song for each of its twenty puzzles, from The Empty Hall to Lights Out and The Last Recital.
+- Six new grooves for them: a bossa, a boat song, a music box, a habanera, a slow twelve and a five.
+- All seventy are within the cozy mark; the most cheerful new one, Bicycle Bell, is still calmer than Down at the Pier. Each set's last is slow and in the minor, epic from the crowning, and lets go in the major.
+
 ## 5.1.1 · 2026-12-26 12:34
 
 **Claude:** The class photo was retaken: everyone back in order of height. 182 puzzles shuffled along the bench; nobody changed class.

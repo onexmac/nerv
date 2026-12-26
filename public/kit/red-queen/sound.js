@@ -80,9 +80,10 @@ document.addEventListener('visibilitychange', () => {if (ctx) document.hidden ? 
 
 const log = [], pans = new Map();
 const desk = (p, bus) => {const k = p + (bus === fx ? 'f' : 'm'); if (!p || !ctx.createStereoPanner) return bus; let n = pans.get(k); if (!n) {n = ctx.createStereoPanner(); n.pan.value = p; n.connect(bus); pans.set(k, n)} return n};
-// a stretch of a recording: a source and a gain, no more. Kept in a list so it can be hushed
+// a stretch of a recording: a source and a gain, no more. Kept in a list so it can be hushed. A song another way (vary, below) has its buffers marked with
+// their pace, r: from and dur are always the seconds you hear
 function strike(b, t, from, dur, vol, out, list, tag) {
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g).connect(out); s.start(t, Math.max(0, from), dur); s.onended = () => {g.disconnect(); const i = list.indexOf(o); if (i >= 0) list.splice(i, 1)};
+  const s = ctx.createBufferSource(), g = ctx.createGain(), r = b.r ?? 1; s.buffer = b; g.gain.value = vol; if (r !== 1) s.playbackRate.value = r; s.connect(g).connect(out); s.start(t, Math.max(0, from) * r, dur * r); s.onended = () => {g.disconnect(); const i = list.indexOf(o); if (i >= 0) list.splice(i, 1)};
   const o = {t, s, g, end: t + dur, tag}; list.push(o); log.push([tag, t, vol, dur]); if (log.length > 400) log.splice(0, 200); return o;
 }
 // what is still to come from a time on is taken back; what sounds then dies away
@@ -95,39 +96,48 @@ function note(t, ins, m, vel) {
 }
 
 // ---- the song -----------------------------------------------------------------------------------------------------
-// Ten songs to a set (songs/index.js has them set by set, in order). A set's puzzles 1 to 9 play its first nine; 10 to 18 the same nine another way;
-// 19 the first once more, another way again; 20 the tenth, the set's finale. Another way weighs nothing: the same recording, its voices traded among the
-// pieces and the tune taken up from its second half (VARS: how far round the voices go, and whether from the half). A set with no songs of its own yet
-// borrows another's, further round. Home plays the ten of the player's set, one after another; How to, the first five of every set
-// (Marcos, 26 Dec: "On main we loop between the 10 songs of the current set for the player. For how to we reuse the first 5 songs of each set").
+// Seventy songs (songs/index.js has them set by set, in order): ten to a set for the first five sets, twenty for Grandmaster. A set's puzzles 1 to 9 play
+// its first nine; 10 to 18 the same nine another way; 19 the first once more, another way again; 20 the tenth, the set's finale. Grandmaster has one for
+// each of its twenty. The other eight sets play one of those six another way, at another hour: WAYS. Home plays the player's set, one song after another;
+// How to, the first five of every set (Marcos, 26 Dec: "On main we loop between the 10 songs of the current set for the player. For how to we reuse the
+// first 5 songs of each set"; "add variations so it's not as heavy for the rest of the sets").
+// Another way weighs nothing, it is the same recording: up, so many semitones higher or lower and that much quicker or slower with it, as a tape would
+// (two down is the same town at night); and VARS, how far round the pieces the voices are traded, and which quarter of the
+// tune it is taken up from (a duet's voices are never traded, so its three ways are three places to start).
 const SETS = []; for (const [k, s] of SONGS.entries()) (SETS.find(q => q.id === s.set) ?? SETS[SETS.push({id: s.set, k: []}) - 1]).k.push(k);
-const FIRSTS = SETS.flatMap(s => s.k.slice(0, 5)), VARS = [[0, 0], [1, 1], [0, 1], [1, 0], [2, 0], [2, 1]];
+const FIRSTS = SETS.flatMap(s => s.k.slice(0, 5)), VARS = [[0, 0], [1, 2], [0, 1], [1, 0], [2, 2], [0, 1]];
+// for each set of the puzzle box: whose songs, how many semitones up, and the first of its VARS
+const WAYS = [['kinder', 0, 0], ['school', 0, 0], ['university', 0, 0], ['pairs', 0, 0], ['pressure', 0, 0],
+  ['university', -2, 3], ['school', -1, 3], ['pressure', 1, 3], ['pairs', -2, 3], ['grandmaster', 0, 0],   // Intrigue, Crowds, Hunters, Gridlock; Grandmaster
+  ['grandmaster', -1, 1], ['grandmaster', 1, 3], ['grandmaster', -2, 2], ['grandmaster', 2, 4]];   // Capablanca, Kasparov, Magnus, Bobby Fischer
+const way = set => {const [id, up, v] = WAYS[set % WAYS.length]; return {own: (SETS.find(s => s.id === id) ?? SETS[0]).k, up, v}};
 // what game.js asks for: a puzzle from 0, a lesson from 1000, home as -1 less its set
 const plan = i => {
-  if (i < 0) return {k: SETS[(-1 - i) % SETS.length].k[0], v: 0};
-  if (i >= 1000) return {k: FIRSTS[(i - 1000) % FIRSTS.length], v: 0};
-  const set = Math.floor(i / 20), n = i % 20, own = SETS[set % SETS.length].k, lent = Math.floor(set / SETS.length) * 3, end = own.length - 1;
-  return n === 19 ? {k: own[end], v: lent} : n === 18 ? {k: own[0], v: lent + 2} : {k: own[n % end], v: lent + (n >= end ? 1 : 0)};
+  if (i >= 1000) return {k: FIRSTS[(i - 1000) % FIRSTS.length], v: 0, up: 0};
+  const {own, up, v} = way(i < 0 ? -1 - i : Math.floor(i / 20)), n = i % 20, end = own.length - 1; if (i < 0) return {k: own[0], v, up};
+  return n === 19 ? {k: own[end], v, up} : n >= end * 2 ? {k: own[0], v: v + 2, up} : {k: own[n % end], v: v + (n >= end ? 1 : 0), up};
 };
-function vary(S, v = 0) {
-  const [round, half] = VARS[v % VARS.length], vs = Object.keys(S.to0).filter(k => /^[pnbr]$/.test(k)), n = vs.length, by = S.pair ? 0 : round % n; S.to = {...S.to0};
-  if (by) vs.forEach((w, i) => {const q = vs[(i + by) % n]; S.to[w] = S.to0[q]; S.to[w + '2'] = S.to0[q + '2']}); S.half = half ? S.len / 2 : 0; S.v = v; return S;
+const TIMES = ['e', 'vamp', 'len', 'winLen', 'failLen', 'turn', 'bat', 'sat', 'yat'], each = (o, f) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, f(x)]));
+function vary(S, {v = 0, up = 0} = {}) {
+  const O = S.org, r = 2 ** (up / 12), [round, q4] = VARS[v % VARS.length], vs = Object.keys(O.to).filter(k => /^[pnbr]$/.test(k)), n = vs.length, by = O.pair ? 0 : round % n;
+  for (const k of TIMES) S[k] = O[k] / r; for (const b of [S.band, S.solo, S.brink]) b.r = r; S.key = O.key + up; S.at = each(O.at, x => x / r); S.to = each(O.to, x => x / r); for (const k of ['ch', 'chV', 'chB']) S[k] = O[k].map(c => c.map(p => ((p + up) % 12 + 12) % 12));
+  if (by) vs.forEach((w, i) => {const q = vs[(i + by) % n]; S.to[w] = O.to[q] / r; S.to[w + '2'] = O.to[q + '2'] / r}); S.half = S.len * q4 / 4; S.v = v; S.up = up; return S;
 }
 let homeSet = 0, homeAt = -1;
-const atHome = () => tour && typeof songId === 'number' && songId < 0, homeNext = () => SETS[homeSet].k[(homeAt + 1) % SETS[homeSet].k.length];
+const atHome = () => tour && typeof songId === 'number' && songId < 0, homeNext = () => {const l = way(homeSet).own; return l[(homeAt + 1) % l.length]};
 let song = null, songId = null, wanted = -1, pending = null, scene = 'home', show = null, tense = false, tour = true;
 // what plays: V the vamp, S the tune, W the ending (home plays a song whole), since t0 and until next
 let cur = null, bars = 0, lead = '', full = 0, duet = false, epic = false, blue = false, spun = false, last = 0, past = [];
 const owed = {low: 0, drums: []}, files = S => [S.f + '.mp3', S.f + '-l.mp3', S.y + '.mp3'], main = [], hits = [], sung = [], on = new Map(), ready = new Map();
 const fetchSong = k => {
-  if (!ready.has(k)) {const S = SONGS[k], p = Promise.all(files(S).map(open)).then(([a, l, y]) => ({...S, to0: S.to, half: 0, k, band: a.b, bat: a.at + .5, solo: l.b, sat: l.at + .5, brink: y.b, yat: y.at + .5})); p.catch(() => ready.delete(k)); ready.set(k, p)}
-  for (const q of ready.keys()) if (q !== k && q !== wanted) ready.delete(q);   // the one asked for, no more: each is some 60 MB open
+  if (!ready.has(k)) {const S = SONGS[k], p = Promise.all(files(S).map(open)).then(([a, l, y]) => {const org = {...S, bat: a.at + .5, sat: l.at + .5, yat: y.at + .5}; return {...org, org, half: 0, k, band: a.b, solo: l.b, brink: y.b}}); p.catch(() => ready.delete(k)); ready.set(k, p)}
+  for (const q of ready.keys()) if (q !== k && q !== wanted) ready.delete(q);   // the one asked for, no more: each is 50 to 115 MB open
   return ready.get(k);
 };
-const want = (k, then, v = 0) => {wanted = k; if (song?.k === k) {pending = null; then?.(vary(song, v)); return} fetchSong(k).then(S => {if (wanted === k) {pending = vary(S, v); S.then = then; pump()}}, () => {})};
+const want = (k, then, v) => {wanted = k; if (song?.k === k) {pending = null; then?.(vary(song, v)); return} fetchSong(k).then(S => {if (wanted === k) {pending = vary(S, v); S.then = then; pump()}}, () => {})};
 export function setSong(i) {
-  if (i === songId) return; songId = i; const had = song; tour = i < 0; part(); let {k, v} = plan(i);
-  if (i < 0) {const s = (-1 - i) % SETS.length; homeAt = s === homeSet ? (homeAt + 1) % SETS[s].k.length : 0; homeSet = s; k = SETS[s].k[homeAt]}   // home: on to the set's next song each time back
+  if (i === songId) return; songId = i; const had = song; tour = i < 0; part(); let {k, ...v} = plan(i);
+  if (i < 0) {const s = -1 - i, l = way(s).own; homeAt = s === homeSet ? (homeAt + 1) % l.length : 0; homeSet = s; k = l[homeAt]}   // home: on to the set's next song each time back
   want(k, S => {if (S === had && ctx) from(ctx.currentTime + .3)}, v); blue = false;
   const n = plan(i + 1).k; if (i >= 0 && n !== wanted) later(() => {if (songId === i) {const l = files(SONGS[n]); for (const k of shelf.keys()) if (!l.includes(k)) shelf.delete(k); for (const k of l) if (!shelf.has(k)) {const p = get(k); p.catch(() => shelf.delete(k)); shelf.set(k, p)}}});   // the next one is on the phone before it is asked for
 }
@@ -189,7 +199,7 @@ function pump() {
       const rest = !tour && t - last > song.len ? 4 * barLen() : 0, vs = [...on.keys()]; band(plain(), t); cur = {n: 'S', t0: t, next: t + song.len, lap: lap + 1, blue: plain() === 'B'}; full = 0;
       for (const v of vs) if (!sung.some(o => o.tag === v && o.t > t - .02)) {const x = v === 'low' ? 0 : rest; strike(song.solo, t + x, song.sat + song.to[v] + x, song.len - x + 1.5, 1, bed, sung, v)}
     } else if (cur.n === 'S') {quiet(t); hush(main, t, .06); band('W', t); full = 0; cur = {n: 'W', t0: t, next: t + Math.ceil(song.winLen / barLen() + .4) * barLen()}; if (atHome()) fetchSong(homeNext())}   // home: the set's next song is opened while this one ends
-    else if (cur.n === 'V' && tour && !show) {begin(t); cur.lap = 0} else {const done = cur.n === 'W'; from(t); if (done && atHome()) {homeAt = (homeAt + 1) % SETS[homeSet].k.length; want(SETS[homeSet].k[homeAt])}}
+    else if (cur.n === 'V' && tour && !show) {begin(t); cur.lap = 0} else {const done = cur.n === 'W'; from(t); if (done && atHome()) {const {own, ...v} = way(homeSet); homeAt = (homeAt + 1) % own.length; want(own[homeAt], null, v)}}
   }
   if (show || !musOn) {if (bars < now) bars = bar(now + .02); return}
   if (tour) {round(now); return}
@@ -318,4 +328,4 @@ export function tcha() {if (!go()) return; const t = now(); for (const [k, at, v
 // the reset slider's notches, a step up the chord each, and its slam
 export function notch(i) {if (go()) note(now(), 'marimba', near(chord(now()), 60 + i * 5), .5)}
 export function slam() {if (!go()) return; const c = chord(now()); note(now(), 'dum', 0, .7); for (const m of [55, 60, 64]) note(now(), 'marimba', near(c, m), .4)}
-export const bench = () => ({song: song?.id, id: songId, tour, scene: cur?.n, t0: cur?.t0, blue: !!cur?.blue, lead, on: [...on.keys()], full, beat: song ? beatLen() : 0, bar: song ? barLen() : 0, tense, show: !!show, tape: !!tape, now: ctx?.currentTime, bus: mus, fx, src: main.length + sung.length + hits.length, log: log.splice(0)});   // for the tests
+export const bench = () => ({song: song?.id, way: song && [song.v, song.up], id: songId, tour, scene: cur?.n, t0: cur?.t0, blue: !!cur?.blue, lead, on: [...on.keys()], full, beat: song ? beatLen() : 0, bar: song ? barLen() : 0, tense, show: !!show, tape: !!tape, now: ctx?.currentTime, bus: mus, fx, src: main.length + sung.length + hits.length, log: log.splice(0)});   // for the tests
