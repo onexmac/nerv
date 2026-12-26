@@ -1,0 +1,30 @@
+// Records the songs of songs.mjs, each to a plain mp3: node record.mjs <samples dir> <out dir> [id]
+// MuseScore General's players (MIT, see public/kit/red-queen/songs/LICENSE.txt), the bank and its room as they come: nothing bent, nothing looped here.
+import fs from 'node:fs';import path from 'node:path';import {execFileSync} from 'node:child_process';import {SONGS} from './songs.mjs';
+const [FROM,OUT,only]=[path.resolve(process.argv[2]),path.resolve(process.argv[3]),process.argv[4]],{SpessaSynthProcessor,SoundBankLoader}=await import(path.join(FROM,'node_modules/spessasynth_core/dist/index.js'));
+const J=path.join(FROM,'jean/package/'),IDX=JSON.parse(fs.readFileSync(J+'sounds.json')),bank=p=>{const b=fs.readFileSync(J+IDX.files[p==='d'?IDX.drums:IDX.programs[p]].path);return SoundBankLoader.fromArrayBuffer(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
+const SR=44100,PC={c:0,d:2,e:4,f:5,g:7,a:9,b:11},midi=n=>{const m=/^([a-g])(#?)(\d)$/.exec(n);if(!m)throw Error('note '+n);return PC[m[1]]+(m[2]?1:0)+12*(+m[3]+1)};
+const DRUM={shaker:[82,34],tamb:[54,34],brush:[40,20],wood:[76,34]};
+let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647-.5};
+export function notes(S){const out=[],B=S.beats;let bar=0;
+ for(const part of S.form){const cs=S.bars[part].split('|');
+  const read=(who,p)=>{let t=S.lines[who]?.[p];if(!t)return null;if(t==='=tune')return S.lines.tune[p];return t[0]==='='?read(who,t.slice(1)):t};
+  for(const who of ['tune','second','bells']){const t=read(who,part);if(!t)continue;const bs=t.split('|');if(bs.length!==cs.length)throw Error(`${S.id} ${who} ${part}: ${bs.length} bars`);
+   bs.forEach((b,i)=>{let x=0;for(const tok of b.trim().split(/\s+/)){const [n,d='1']=tok.split('*');if(n!=='r')out.push({who,x:(bar+i)*B+x,l:+d,m:midi(n),v:(x===0?6:x%1?-5:0)});x+=+d}if(Math.abs(x-B)>1e-6)throw Error(`${S.id} ${who} ${part} bar ${i+1}: ${x} beats`)})}
+  cs.forEach((c,i)=>{const names=c.trim().split(' '),at=b=>S.chords[names[names.length>1&&b>=B/2?1:0]];
+   for(const b of S.strum.bass){const [lo]=at(b);out.push({who:'bass',x:(bar+i)*B+b,l:S.strum.bass.length>1?1.7:B-.2,m:midi(lo),v:b?-6:0})}
+   for(const b of S.strum.keys)at(b)[1].split(' ').forEach((n,k)=>out.push({who:'keys',x:(bar+i)*B+b+k*.018,l:.8,m:midi(n),v:b%1?-10:0}))
+   if(S.form.indexOf(S.from.drums)<=S.form.indexOf(part)&&S.from.drums)for(const [d,on] of Object.entries(S.drums))for(const b of on.split(' '))out.push({who:'drums',x:(bar+i)*B+ +b,l:.3,m:DRUM[d][0],v:DRUM[d][1]-(b%1?8:0),drum:1})});
+  bar+=cs.length}
+ return {out,bars:bar}}
+async function record(S){const {out,bars}=notes(S),bt=60/S.bpm,sec=bars*S.beats*bt+2.6,synth=new SpessaSynthProcessor(SR,{eventsEnabled:false});await synth.processorInitialized;await synth.ready;
+ const who=['tune','second','bells','keys','bass'];[...new Set(who.map(w=>S.band[w][0]))].forEach(p=>synth.soundBankManager.addSoundBank(bank(p),'p'+p));synth.soundBankManager.addSoundBank(bank('d'),'drums');
+ who.forEach((w,c)=>{const [p,,pan]=S.band[w];synth.programChange(c,p);synth.controllerChange(c,10,Math.round(64+pan*63));synth.controllerChange(c,91,34);synth.controllerChange(c,93,0)});synth.controllerChange(9,91,20);
+ const ev=[];for(const n of out){const c=n.drum?9:who.indexOf(n.who),late=(n.drum?0:rnd()*.012),t=Math.max(0,n.x*bt+late+.05),vel=Math.max(12,Math.min(120,Math.round((n.drum?0:S.band[n.who][1])+n.v+rnd()*7))),held=n.who==='tune'||n.who==='second'?.93:n.who==='bells'?1.4:1;
+  ev.push([t,1,c,n.m,vel],[t+n.l*bt*held,0,c,n.m])}ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const N=Math.ceil(sec*SR/128)*128,pcm=new Float32Array(N*2);let k=0,pk=0;
+ for(let i=0;i<N;i+=128){while(k<ev.length&&ev[k][0]*SR<=i){const e=ev[k++];e[1]?synth.noteOn(e[2],e[3],e[4]):synth.noteOff(e[2],e[3])}const l=new Float32Array(128),r=new Float32Array(128);synth.process(l,r);for(let j=0;j<128;j++){pcm[2*(i+j)]=l[j];pcm[2*(i+j)+1]=r[j]}}
+ for(const v of pcm)pk=Math.max(pk,Math.abs(v));if(!pk)throw Error(S.id+' is silent');
+ fs.mkdirSync(OUT,{recursive:true});execFileSync('ffmpeg',['-y','-loglevel','error','-f','f32le','-ar',SR,'-ac','2','-i','-','-af','loudnorm=I=-17:TP=-1.5:LRA=9,aresample=44100','-b:a','128k',path.join(OUT,S.id+'.mp3')],{input:Buffer.from(pcm.buffer),maxBuffer:1e9});
+ console.log(S.id,sec.toFixed(1)+' s',out.length+' notes')}
+if(process.argv[2])for(const S of SONGS)if(!only||S.id===only)await record(S);

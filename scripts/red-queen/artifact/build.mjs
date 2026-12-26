@@ -41,6 +41,9 @@ if (kind === "eva00" || kind === "eva04" || kind === "eva05") fs.rmSync(path.joi
 // eva04 (25 Dec) is the board as it stands, to turn round too, without eva05's loading screen. Before, it opened on one
 // puzzle's diagram (RQ_COVER), and before that it tried the frame in maple (RQ_FRAME='light')
 if (kind === "eva04" || kind === "eva05") for (const f of fs.readdirSync(`scripts/red-queen/${kind}`)) fs.cpSync(path.join(`scripts/red-queen/${kind}`, f), path.join(out, f), { recursive: true });
+// eva05 opens on the song player (Marcos, 25 Dec: "Let's make a simple player on eva05"). Its board page, index.html here, stays as it
+// is: magi0s serves it, unlisted, at /kit/eva05
+if (kind === "eva05") fs.copyFileSync("scripts/red-queen/eva05/player.html", path.join(out, "index.html"));
 // eva02 (19 Dec) is not the game but its puzzle maker on the tall tray: the game's files under it, its own page, script,
 // tray and the sprites the game does not have yet over them (scripts/red-queen/eva02; prep.py cuts the renders)
 if (kind === "eva02") {
