@@ -45,7 +45,7 @@ svg{width:22px;height:22px;fill:currentColor;display:block}
 <script src="vvv.js"></script>
 <script>{const v=VVV.mountVvv(document.body,{fit:"tall"});v.frame.append(document.getElementById("pl"));v.frame.style.overflow="hidden"}</script>
 <script>
-const SONGS=[['hometown','Hometown','Out the front door on a clear morning. Flute, clarinet, piano.'],['harbour','Harbour Breeze','An island, washing on the line. Ocarina, accordion, guitar.'],['kitchen','Grandma’s Kitchen','Soup on, nowhere to be. Piano, clarinet.'],['sister','Little Sister','Somebody small has taken your hat. Recorder, bells, bassoon.']];
+const SONGS=[['village','Hometown','The whole song. The pieces come in, leave and come home.'],['hometown','Hometown, short','Out the front door on a clear morning. Flute, clarinet, piano.'],['harbour','Harbour Breeze','An island, washing on the line. Ocarina, accordion, guitar.'],['kitchen','Grandma’s Kitchen','Soup on, nowhere to be. Piano, clarinet.'],['sister','Little Sister','Somebody small has taken your hat. Recorder, bells, bassoon.']];
 const $=id=>document.getElementById(id),au=$('au'),PLAY='M8 5v14l11-7z',PAUSE='M7 5h4v14H7zM13 5h4v14h-4z';let cur=0,held=false;
 $('list').innerHTML=SONGS.map(([,n,a],i)=>`<li><button type="button" data-i="${i}"><b>${n}</b><span>${a}</span></button></li>`).join('');
 const rows=[...document.querySelectorAll('#list button')],mark=()=>rows.forEach((r,i)=>r.setAttribute('aria-current',i===cur));
