@@ -95,23 +95,43 @@ function note(t, ins, m, vel) {
 }
 
 // ---- the song -----------------------------------------------------------------------------------------------------
-// Twenty songs, one for each of Kinder's. Until the other sets have theirs they borrow these in turn, so every set ends on the last one
-const cast = i => i == null || i < 0 ? 0 : (i >= 1000 ? i - 1000 : i) % SONGS.length;
+// Ten songs to a set (songs/index.js has them set by set, in order). A set's puzzles 1 to 9 play its first nine; 10 to 18 the same nine another way;
+// 19 the first once more, another way again; 20 the tenth, the set's finale. Another way weighs nothing: the same recording, its voices traded among the
+// pieces and the tune taken up from its second half (VARS: how far round the voices go, and whether from the half). A set with no songs of its own yet
+// borrows another's, further round. Home plays the ten of the player's set, one after another; How to, the first five of every set
+// (Marcos, 26 Dec: "On main we loop between the 10 songs of the current set for the player. For how to we reuse the first 5 songs of each set").
+const SETS = []; for (const [k, s] of SONGS.entries()) (SETS.find(q => q.id === s.set) ?? SETS[SETS.push({id: s.set, k: []}) - 1]).k.push(k);
+const FIRSTS = SETS.flatMap(s => s.k.slice(0, 5)), VARS = [[0, 0], [1, 1], [0, 1], [1, 0], [2, 0], [2, 1]];
+// what game.js asks for: a puzzle from 0, a lesson from 1000, home as -1 less its set
+const plan = i => {
+  if (i < 0) return {k: SETS[(-1 - i) % SETS.length].k[0], v: 0};
+  if (i >= 1000) return {k: FIRSTS[(i - 1000) % FIRSTS.length], v: 0};
+  const set = Math.floor(i / 20), n = i % 20, own = SETS[set % SETS.length].k, lent = Math.floor(set / SETS.length) * 3, end = own.length - 1;
+  return n === 19 ? {k: own[end], v: lent} : n === 18 ? {k: own[0], v: lent + 2} : {k: own[n % end], v: lent + (n >= end ? 1 : 0)};
+};
+function vary(S, v = 0) {
+  const [round, half] = VARS[v % VARS.length], vs = Object.keys(S.to0).filter(k => /^[pnbr]$/.test(k)), n = vs.length, by = S.pair ? 0 : round % n; S.to = {...S.to0};
+  if (by) vs.forEach((w, i) => {const q = vs[(i + by) % n]; S.to[w] = S.to0[q]; S.to[w + '2'] = S.to0[q + '2']}); S.half = half ? S.len / 2 : 0; S.v = v; return S;
+}
+let homeSet = 0, homeAt = -1;
+const atHome = () => tour && typeof songId === 'number' && songId < 0, homeNext = () => SETS[homeSet].k[(homeAt + 1) % SETS[homeSet].k.length];
 let song = null, songId = null, wanted = -1, pending = null, scene = 'home', show = null, tense = false, tour = true;
 // what plays: V the vamp, S the tune, W the ending (home plays a song whole), since t0 and until next
 let cur = null, bars = 0, lead = '', full = 0, duet = false, epic = false, blue = false, spun = false, last = 0, past = [];
 const owed = {low: 0, drums: []}, files = S => [S.f + '.mp3', S.f + '-l.mp3', S.y + '.mp3'], main = [], hits = [], sung = [], on = new Map(), ready = new Map();
 const fetchSong = k => {
-  if (!ready.has(k)) {const S = SONGS[k], p = Promise.all(files(S).map(open)).then(([a, l, y]) => ({...S, k, band: a.b, bat: a.at + .5, solo: l.b, sat: l.at + .5, brink: y.b, yat: y.at + .5})); p.catch(() => ready.delete(k)); ready.set(k, p)}
+  if (!ready.has(k)) {const S = SONGS[k], p = Promise.all(files(S).map(open)).then(([a, l, y]) => ({...S, to0: S.to, half: 0, k, band: a.b, bat: a.at + .5, solo: l.b, sat: l.at + .5, brink: y.b, yat: y.at + .5})); p.catch(() => ready.delete(k)); ready.set(k, p)}
   for (const q of ready.keys()) if (q !== k && q !== wanted) ready.delete(q);   // the one asked for, no more: each is some 60 MB open
   return ready.get(k);
 };
-const want = (k, then) => {wanted = k; if (song?.k === k) {pending = null; then?.(song); return} fetchSong(k).then(S => {if (wanted === k) {pending = S; S.then = then; pump()}}, () => {})};
+const want = (k, then, v = 0) => {wanted = k; if (song?.k === k) {pending = null; then?.(vary(song, v)); return} fetchSong(k).then(S => {if (wanted === k) {pending = vary(S, v); S.then = then; pump()}}, () => {})};
 export function setSong(i) {
-  if (i === songId) return; songId = i; const had = song; tour = i < 0; part(); want(cast(i), S => {if (S === had && ctx) from(ctx.currentTime + .3)}); blue = false;
-  const n = cast(i + 1); if (i >= 0 && n !== wanted) later(() => {if (songId === i) {const l = files(SONGS[n]); for (const k of shelf.keys()) if (!l.includes(k)) shelf.delete(k); for (const k of l) if (!shelf.has(k)) {const p = get(k); p.catch(() => shelf.delete(k)); shelf.set(k, p)}}});   // the next one is on the phone before it is asked for
+  if (i === songId) return; songId = i; const had = song; tour = i < 0; part(); let {k, v} = plan(i);
+  if (i < 0) {const s = (-1 - i) % SETS.length; homeAt = s === homeSet ? (homeAt + 1) % SETS[s].k.length : 0; homeSet = s; k = SETS[s].k[homeAt]}   // home: on to the set's next song each time back
+  want(k, S => {if (S === had && ctx) from(ctx.currentTime + .3)}, v); blue = false;
+  const n = plan(i + 1).k; if (i >= 0 && n !== wanted) later(() => {if (songId === i) {const l = files(SONGS[n]); for (const k of shelf.keys()) if (!l.includes(k)) shelf.delete(k); for (const k of l) if (!shelf.has(k)) {const p = get(k); p.catch(() => shelf.delete(k)); shelf.set(k, p)}}});   // the next one is on the phone before it is asked for
 }
-export const songs = SONGS.map(s => [s.id, s.name, 'kinder']);   // the bench plays them by name, whole, in their right order
+export const songs = SONGS.map(s => [s.id, s.name, s.set]);   // the bench plays them by name, whole, in their right order
 export function listen(id) {songId = 'bench'; tour = true; wake(); want(SONGS.findIndex(s => s.id === id), () => {if (ctx) {if (show) {hush(show.list, ctx.currentTime, .05); show = null} from(ctx.currentTime + .08)}})}
 // a song belongs to its puzzle and stops with it (Marcos, 26 Dec: "The songs keep playing into the next puzzle"): it goes at once, the ending too, and
 // the next one doesn't wait for it. early: what moved before that one was open
@@ -137,7 +157,7 @@ const band = (n, t, t0 = t) => strike(song.band, t, song.bat + song.at[n] + t - 
 function from(t) {hush(main, t, .05); hush(hits, t); quiet(t); lead = ''; full = 0; duet = epic = spun = false; past = []; owed.low = 0; owed.drums = []; band('V', t); cur = {n: 'V', t0: t, next: t + song.vamp}; bars = t}
 // epic: the last song of a set has everyone from the crowning to the end
 const plain = () => blue && !tour ? 'B' : epic ? 'F' : 'S';
-function begin(t) {hush(main, t, .06); band(plain(), t); cur = {n: 'S', t0: t, next: t + song.len, lap: 0, blue: plain() === 'B'}; bars = t; full = 0; duet = epic = false}
+function begin(t) {const t0 = t - (tour ? 0 : song.half); hush(main, t, .06); band(plain(), t, t0); cur = {n: 'S', t0, next: t0 + song.len, lap: 0, blue: plain() === 'B'}; bars = t; full = 0; duet = epic = false}
 // the tune goes to piece w at t; crown: with its second at once, for the queen. In blue it is alone. A song with a pair (006, the bishop and the queen) has
 // the other of the two go on turning round whoever has the tune, from the crowning to the end
 function hand(w, t, crown = false) {
@@ -168,8 +188,8 @@ function pump() {
     if (cur.n === 'S' && !(tour && lap)) {   // round again. Nobody moving, the band has the first four bars to itself
       const rest = !tour && t - last > song.len ? 4 * barLen() : 0, vs = [...on.keys()]; band(plain(), t); cur = {n: 'S', t0: t, next: t + song.len, lap: lap + 1, blue: plain() === 'B'}; full = 0;
       for (const v of vs) if (!sung.some(o => o.tag === v && o.t > t - .02)) {const x = v === 'low' ? 0 : rest; strike(song.solo, t + x, song.sat + song.to[v] + x, song.len - x + 1.5, 1, bed, sung, v)}
-    } else if (cur.n === 'S') {quiet(t); hush(main, t, .06); band('W', t); full = 0; cur = {n: 'W', t0: t, next: t + Math.ceil(song.winLen / barLen() + .4) * barLen()}}
-    else if (cur.n === 'V' && tour && !show) {begin(t); cur.lap = 0} else from(t);
+    } else if (cur.n === 'S') {quiet(t); hush(main, t, .06); band('W', t); full = 0; cur = {n: 'W', t0: t, next: t + Math.ceil(song.winLen / barLen() + .4) * barLen()}; if (atHome()) fetchSong(homeNext())}   // home: the set's next song is opened while this one ends
+    else if (cur.n === 'V' && tour && !show) {begin(t); cur.lap = 0} else {const done = cur.n === 'W'; from(t); if (done && atHome()) {homeAt = (homeAt + 1) % SETS[homeSet].k.length; want(SETS[homeSet].k[homeAt])}}
   }
   if (show || !musOn) {if (bars < now) bars = bar(now + .02); return}
   if (tour) {round(now); return}

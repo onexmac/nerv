@@ -215,6 +215,8 @@ function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){i
 let lz=null;
 const frame=()=>p.frames[lz.k];
 const song=()=>index<L?1000+index:index-L;   // the puzzles keep their tunes
+// home plays the songs of the set the player is in: -1 less the set, for sound.js
+const homeSong=()=>-1-(index>=L?puzzles[index]?.chapter??0:0);
 // the last puzzle of a set has a song of its own (Marcos, 25 Dec: "Only last puzzle of a set gets a more tense high expectation tune")
 const lastOne=()=>index>=L&&puzzles[index+1]?.chapter!==puzzles[index]?.chapter;
 function sayIt(text,no=false){
@@ -532,7 +534,7 @@ const moveRow=(()=>{
 function tally(){
  moveRow.paint();
  const done=solved(state,p);
- rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song(),lastOne());
+ rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?homeSong():song(),lastOne());
  if(view==='home'){
   // under the title, the stars won out of all the box has to give, three a puzzle (Marcos, 22 Dec: "The 280/280 let's do
   // it by amount of stars"). The lessons' are left out, as they are when a masters' set asks for every star (shown)
@@ -1603,7 +1605,7 @@ function seat(tile){
 }
 let flight=null;
 function fly(toHome,i){
- snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song(),lastOne());
+ snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?homeSong():song(),lastOne());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
  if(reduce.matches||busy&&!toHome){if(toHome){arrive();shelf();show('home');land();if(cover)setTimeout(()=>{coverAt();land()},reduce.matches?0:200)}else{open(i);show('play')}return}
@@ -1937,7 +1939,7 @@ function begin(){
 // home from a title page: there is no board on the screen to fly, so the page fades into the box, at the next puzzle's tile
 function titleHome(){
  if(leaving)return;leaving=true;const home=$('home'),play=$('play'),el=$('setTitle'),d=reduce.matches?0:200;
- snd.fly();snd.setScene('home');snd.setSong(-1);arrive();shelf();el.classList.add('out');play.classList.add('out');rs.classList.add('swap');
+ snd.fly();snd.setScene('home');snd.setSong(homeSong());arrive();shelf();el.classList.add('out');play.classList.add('out');rs.classList.add('swap');
  setTimeout(()=>{
   el.hidden=true;play.hidden=true;play.classList.remove('out');titleOff();shell.classList.remove('parked');$('lesson').classList.remove('out');
   home.classList.add('out');home.hidden=false;view='home';busy=false;leaving=false;
@@ -2010,7 +2012,7 @@ open(index);
 // 22 Dec: "Main always have in the top row the most recent one"). A lab opening on its own start (RQ_START) goes straight
 // to that puzzle
 if(window.RQ_START==null){
- $('play').hidden=true;$('home').hidden=false;view='home';arrive();shelf();land();tally();snd.setScene('home');snd.setSong(-1);
+ $('play').hidden=true;$('home').hidden=false;view='home';arrive();shelf();land();tally();snd.setScene('home');snd.setSong(homeSong());
 }
 // ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
 // puzzle"): once the box stands, and again after each puzzle opens, the puzzles likeliest to be tapped next (the one

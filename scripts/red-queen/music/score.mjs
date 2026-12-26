@@ -1,6 +1,5 @@
 // The songs, written by hand, one for a puzzle (Marcos, 26 Dec: "there's usually a set of moves that make the puzzle 3 stars, so we can
-// predict which pieces are going to move first and after which. Use that logic to make up the song, the full song"). Kinder's twenty, the last
-// of them the end of a set.
+// predict which pieces are going to move first and after which. Use that logic to make up the song, the full song"). Ten to a set: see the sets, at the end.
 //
 // A song is one tune, sixteen bars, that never stops or starts over. It waits on its vamp, the band with little to do; the first move starts the
 // tune from its first note, and from then on each move only changes who sings it. Marcos moves every second and a half to two and a half (his own games,
@@ -13,7 +12,7 @@
 // win: the tune's own first bars as a fanfare, climbing to a last long chord.
 // fail: the tune's first bars in the minor, slow, by one of its singers. blue: other chords, darker, under the very same tune, for when the puzzle has gone wrong.
 // low: black's line, a counter tune down below. A new note on nearly every beat: a voice can only come in where one starts.
-export const SCORE=[
+const ALL=[
 // ---- 001, In the way: bishop, pawn, queen. A waltz at home: piano and harp, oboe, flute, bassoon
 {id:'house',name:"Grandma's House",line:'b p',m:6,beat:2,bpm:116,key:5,groove:'waltz',
  cast:{p:[73,92,77],b:[68,82,71],low:[70,84,50]},vamp:['C|F|C|G',"z6|z2 a2 f2|z2 e2 g2|z2 d2 b2"],
@@ -90,7 +89,7 @@ export const SCORE=[
  win:["C6|F6|Dm7|G7|C6","g g z e a2 g2|c' c' z a c'2 d'2|f'2 e' d' c'2 a2|b d' g' g' a'2 b'2|c'' z g' z c''4"],fail:['Cm7|Fm7|AbM7|Cm7',"g2 z _e _b2 g2|c'2 z _a c'2 d'2|_e'2 d' c' _a2 c'2|g8",'b'],
  blue:'Am7|Dm7|Am7|Em7|Am7|Dm7|Em7|Am7|Dm7|Am7|Dm7|Em7|Em7|A7|Dm7|Em7'},
 // ---- 009, Poisoned rook: rook, knight, pawn, queen. The beach town: a calypso, guitar and marimba and congas; tenor sax, guitar, steel pan, baritone sax
-{id:'beach',name:"Sandy Shoes",line:'r n r p',m:8,beat:2,bpm:132,key:0,groove:'calypso',
+{id:'beach',name:"Sandy Shoes",line:'r n r p',m:8,beat:2,bpm:122,key:0,groove:'calypso',
  cast:{p:[114,104,76],n:[24,114,65],r:[66,84,60],low:[67,72,46]},vamp:['C|F|C|G',"z8|z2 a c' z c' a2|z8|z2 b d' z d' b2"],
  prog:'C|F|C|G|C|F|G|C|Am|Em|F|C|F|Em|Dm|G',
  tune:"e'2 z e' g' e' c'2|f'2 z f' a' f' c'2|e' g' z g' e'2 c'2|d' b z b d'2 g2|e'2 z e' g' e' c'2|a'2 g' f' c'2 f'2|g' f' z d' b2 d'2|c'3 g c'2 z2|"+
@@ -117,8 +116,8 @@ export const SCORE=[
  win:["C|C|F|G|C","g2 a c' e'2 g'2|e' e' d' c' g2 c'2|f2 a c' f'2 a'2|g' g' a' b' a'2 b'2|c''2 g' e' c''4"],fail:['Cm|Cm|Fm|Cm',"g2 _b c' _e'3 d'|c'2 g _b g2 _e2|f2 _a c' f'3 _e'|g8",'p'],
  blue:'Am7|Am7|Dm7|Am7|Am7|F|Dm7|Em7|Am7|Em7|Dm7|Am7|Dm7|Am7|Dm7|Em7'},
 // ---- 012, Clear the lane: rook, bishop, pawn, queen. Out to sea with the wind behind: two guitars at a gallop, a far horn; trumpet, oboe, flute, cello
-{id:'sail',name:"Full Sail",line:'r b r p',m:8,beat:2,bpm:138,key:5,groove:'sail',
- cast:{p:[73,98,82],b:[68,84,72],r:[56,80,66],low:[42,92,46]},vamp:['C|F|C|G',"z8|z4 a2 c'2|z8|z4 b2 d'2"],
+{id:'sail',name:"Full Sail",line:'r b r p',m:8,beat:2,bpm:124,key:5,groove:'sail',
+ cast:{p:[73,98,70],b:[68,84,72],r:[56,80,66],low:[42,92,46]},vamp:['C|F|C|G',"z8|z4 a2 c'2|z8|z4 b2 d'2"],
  prog:'C|G|Am|F|C|G|F|G|Am|Em|F|C|Dm|F|G|G',
  tune:"g2 c'2 e'3 d'|d'4 b2 g2|a2 c'2 e'3 g'|f'3 e' c'2 a2|g2 c'2 e'2 g'2|b'3 a' g'2 d'2|a'3 g' f'2 c'2|d'3 e' d'2 b2|"+
   "c''3 b' a'2 e'2|b'3 a' g'2 e'2|a'3 g' f'2 a'2|g'3 f' e'2 c'2|d'2 f'2 a'3 f'|c'2 f'2 a'2 c''2|b'3 a' g'2 b'2|d''3 b' g'2 d'2",
@@ -144,8 +143,8 @@ export const SCORE=[
  win:["C|Am|F|G|C","e'3 d' g'2 e'2|c''3 b' a'2 e'2|f'2 a'2 c''2 a'2|b'2 a' b' d''2 b'2|c''2 g'2 c''4"],fail:['Cm|Ab|Fm|Cm',"_e'3 d' g2 c'2|_e'4 c'2 _a2|f'3 _e' _a2 c'2|g8",'r'],
  blue:'Am7|Am|Dm7|Em7|Em7|Am|Dm7|Em7|Dm7|Am7|Dm7|Am|Dm7|Em7|Dm7|Em7'},
 // ---- 015, Knight's errand: knight, bishop, pawn, queen. Letters to deliver: guitar and brushes like a little train; hammered dulcimer, clarinet, recorder, trombone
-{id:'mail',name:"The Mail Run",line:'n b p',m:8,beat:2,bpm:152,key:7,groove:'train',
- cast:{p:[74,94,84],n:[15,110,74],b:[71,92,64],low:[57,78,46]},vamp:['C|F|C|G',"z8|z4 a c' f'2|z8|z4 b d' g'2"],
+{id:'mail',name:"The Mail Run",line:'n b p',m:8,beat:2,bpm:128,key:7,groove:'train',
+ cast:{p:[74,94,72],n:[15,110,74],b:[71,92,64],low:[57,78,46]},vamp:['C|F|C|G',"z8|z4 a c' f'2|z8|z4 b d' g'2"],
  prog:'C|C|F|C|G|G|C|G|F|F|C|Am|Dm|G|C|G',
  tune:"g a c' d' e'2 c'2|g' e' d' c' a2 g2|a c' f' g' a'2 f'2|e' g' e' d' c'2 g2|b d' g' a' b'2 g'2|a' g' f' d' b2 d'2|c' d' e' g' c''2 g'2|b' a' g' e' d'2 b2|"+
   "c''2 a' f' c'2 a2|a' f' c' a f2 a2|g'2 e' c' g2 c'2|e' d' c' b a2 e'2|f' e' f' a' d'2 f'2|g' f' g' b' d'2 g'2|e' g' c'' g' e'2 c'2|d' e' d' b g2 b2",
@@ -180,7 +179,7 @@ export const SCORE=[
  win:["C|Em|F|G|C","g'4 e'2 g'2|b'3 g' e'2 b'2|a'2 c''2 f'2 a'2|b'3 a' b'2 d''2|c''2 g'2 c''4"],fail:['Cm|Gm|Ab|Cm',"g'4 _e'2 c'2|d'3 _e' _b2 g2|_a2 c'2 _e'3 c'|g8",'b'],
  blue:'Am7|Em7|Dm7|Am7|Am7|Dm7|Dm7|Em7|Am|Em7|Dm7|Fm6|Am7|Am7|Dm7|Em7'},
 // ---- 019, Poisoned rook: knight, rook, pawn, queen. The night of the harvest, everyone on the floor: a slip jig, guitar and frame drum; guitar, accordion, fiddle, cello
-{id:'harvest',name:"Harvest Dance",line:'n r n p',m:9,beat:3,bpm:112,key:2,groove:'slip',
+{id:'harvest',name:"Harvest Dance",line:'n r n p',m:9,beat:3,bpm:94,key:2,groove:'slip',
  cast:{p:[110,94,79],n:[25,116,64],r:[21,84,64],low:[42,92,46]},vamp:['C|F|C|G',"z9|z6 a2 c'|z9|z6 b2 d'"],
  prog:'C|C|F|G|C|Am|Dm|G|F|C|Dm|Am|F|G|Am|G',
  tune:"g' e' c' e'2 g' g'2 e'|g' a' g' e'2 c' c'2 d'|f' a' f' c'2 f' a'2 f'|g' f' d' b2 d' g2 b|c' d' e' g'2 e' c''2 g'|a' g' e' c'2 e' a'2 e'|f' e' d' a2 d' f'2 d'|g' a' b' d''2 b' g'3|"+
@@ -198,5 +197,26 @@ export const SCORE=[
   "a'4 f'2|g'3 f' d'2|e'4 b2|c'3 d' e'2|f'3 e' c'2|d'3 c' b2|c'2 e'2 a'2|b4 e'2",
  low:'A,4 E2|F,4 A,2|C4 G,2|G,4 B,2|D4 A,2|A,4 C2|F,4 C2|G,4 D2|F4 C2|G,4 B,2|E4 G,2|A,4 E2|F,4 A,2|G,4 B,2|A,4 C2|E,6',
  win:["C|Am|F|C|F|G|C|C","c'4 e'2|e'3 d' c'2|a2 c'2 f'2|e'4 c'2|a'4 f'2|g'3 f' d'2|e'4 d'2|c'6"],fail:['Cm|Ab|Eb|Cm',"c'4 _e'2|_e'3 d' c'2|_b4 _e'2|g6",'r'],
- blue:'Am|Dm7|Am7|Em7|Dm|Am|Dm7|Em7|Dm7|Em7|Em|Am|Dm7|Em7|Am|Em'}
+ blue:'Am|Dm7|Am7|Em7|Dm|Am|Dm7|Em7|Dm7|Em7|Em|Am|Dm7|Em7|Am|Em'},
+// ---- School's last: the last bell of the year. Slow and in the minor, a piano tolling and a heart under it; its first four notes are School's own, the ones
+// every School song signs off with. Crowned, it is epic to the end; the ending lets go in the major. Clarinet, kalimba, cello, double bass
+{id:'bell',name:"The Last Bell",line:'n r n p',m:8,beat:2,bpm:76,key:7,groove:'vigil',epic:1,
+ cast:{p:[71,92,72],n:[108,112,76],r:[42,96,58],low:[43,98,43]},vamp:['Am|F|Am|E',"z8|z4 c'2 a2|z8|z4 d'2 b2"],
+ prog:'Am|Em|F|C|Dm|Am|Dm|E|C|G|Am|F|Dm|Am|F|E',
+ tune:"e2 a3 b c'2|e'6 d'2|c'4 a2 c'2|g6 e2|f2 a2 d'4|c'6 a2|a2 d'2 f'2 d'2|e'8|"+
+  "g'4 e'2 g'2|d'6 b2|c'2 e'2 a'4|a'3 g' f'2 c'2|d'2 f'2 a'4|e'6 c'2|f'4 d'2 c'2|b6 ^g2",
+ low:'A,4 E4|E4 B,4|F,4 C4|C4 G,4|D4 A,4|A,4 E4|D4 F,4|E4 B,4|C4 G,4|G,4 D4|A,4 E4|F,4 C4|D4 A,4|A,4 C4|F,4 A,4|E,8',
+ win:["C|Am|F|G|Em|F|G|C","g2 c'2 d'4|g'6 e'2|a'4 f'2 a'2|g'6 d'2|e'4 g'2 b'2|a'4 c''2 a'2|g'4 e'2 d'2|c'8"],fail:['Cm|Ab|Fm|Cm',"g2 c'2 d'4|_e'6 c'2|_a4 f4|g8",'r'],
+ blue:'Am7|Em7|Dm7|Am7|Dm7|Am|Dm7|Em|Am7|Em7|Am|Dm7|Dm|Am7|Dm7|E'}
 ];
+// ---- the sets. Ten songs to a set: nine for its puzzles, twice over (the second time another way, which the game does with the same recordings), and
+// the last for its last puzzle. What makes ten songs one set (Marcos, 26 Dec: "each set must have a common theme, melody or instrument so they feel like
+// they belong but still distinct between puzzles"): a place the names keep to; sig, one instrument that plays every song's vamp figure and rings in
+// everyone's bars, [General MIDI number, how hard there, how hard in the tag]; and tag, a few notes, the first of the set's finale, that the same
+// instrument plays after every ending. A song not listed here waits for its set (Little Parade).
+//   Kinder, home: the house and the village on an ordinary day. A music box. Do, mi, mi, re, do
+//   School, a year out of doors: market, beach, lanterns, snow, harvest. A kalimba. Sol, do, re, sol
+export const SETS=[
+ {id:'kinder',name:'Home',sig:[10,52,96],tag:"c' e' e'2 d' c'4",songs:['house','pier','cafe','town','rain','fair','mill','bakery','road','crown']},
+ {id:'school',name:'A year out of doors',sig:[108,62,104],tag:"g c' d'2 g'4",songs:['market','glow','beach','lantern','clock','snow','sail','mail','harvest','bell']}];
+export const SCORE=SETS.flatMap(t=>t.songs.map(id=>{const S=ALL.find(x=>x.id===id);if(!S)throw Error('no song '+id);return {...S,set:t.id,sig:t.sig,tag:t.tag}}));

@@ -55,6 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.9.5** Cozy is measured, not guessed: a new song passes `node scripts/red-queen/music/cozy.mjs` before it is recorded. Fast, busy, high and drummy read as too cheerful.
+- **5.0.0** A song belongs to a set: its instrument and its closing notes are the set's, never its own.
 - **4.8.7** What the game already knows, the music knows: a change of mood starts at the move that causes it, and the blow lands on the beat.
 - **4.7.8** A song never cuts to another: what happened on the board plays the change (a take is a hit, and the drums carry it over).
 - **4.7.6** A mood is the same tune over other chords or in the minor, never another song, and it follows what the board really is: a mood
@@ -174,6 +176,38 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.0.2 · 2026-12-26 11:32
+
+**Claude:** The menu got a jukebox with ten records and no buttons. How to play borrows five from every shelf.
+
+Asked by Marcos, 26 Dec, on 4.9.2: "On main we loop between the 10 songs of the current set for the player. For how to we reuse the first 5 songs of each set."
+
+- Home plays the ten songs of the set you are in, each one whole, one after another; each time you come back it is on to the next.
+- The next song is opened while the current one ends, so one follows the other.
+- How to's lessons play the first five songs of every set, in turn.
+
+## 5.0.0 · 2026-12-26 11:32
+
+**Claude:** Songs now live in sets of ten and sign their work. Version five arrived by accident, carrying a kalimba.
+
+Asked by Marcos, 26 Dec, on 4.9.2: "try to think how we can make 70 songs (10 per set and 20 for the grandmasters) then add variations so it's not as heavy for the rest of the sets, each set must have a common theme, melody or instrument so they feel like they belong but still distinct between puzzles."
+
+- Ten songs to a set. Its puzzles 1 to 9 play the first nine; 10 to 18 the same nine another way; 19 the first once more; 20 the tenth, the set's finale.
+- Another way weighs nothing: the same recording, the voices traded among the pieces, the tune taken up from its second half.
+- Kinder is home, the house and the village: Grandma's House, Down at the Pier, Lamplight, First Town, Rainy Window, Merry-go-round, The Windmill, Bakery at Dawn, The Road Home, and One Step Left to end. Its instrument is a music box.
+- School is a year out of doors: Market Day, Fireflies, Sandy Shoes, Paper Lanterns, The Clockmaker, First Snow, Full Sail, The Mail Run, Harvest Dance, and a new finale, The Last Bell. Its instrument is a kalimba.
+- A set's instrument plays every one of its songs' opening figure and rings in the crowning; after every ending it plays the set's own few notes, which are the first notes of the set's finale.
+- Little Parade waits for a later set. Sets with no songs yet borrow these two, another way again.
+
+## 4.9.5 · 2026-12-26 11:32
+
+**Claude:** Four songs were asked to sit down. Cheerfulness is now measured, like flour.
+
+Asked by Marcos, 26 Dec, on 4.9.2: "Some songs feel a tad too cheerful. Let's do this let's revisit them. Think them through, carry on the themes we talked about [...] it's a cozy game (we are good so don't deviate as much, let's improve upon what we have)"
+
+- The Mail Run, Full Sail, Harvest Dance and Sandy Shoes are slower (by a tenth to a sixth); the first two sing an octave lower, and Full Sail's guitars play fewer notes.
+- Every song is measured before it is recorded: speed, how busy the tune is, how high the lead sits, drums, how thick the band is, in one number. Grandma's House and Rainy Window, the two Marcos liked first, are the cozy end of it; a song over the mark has its band thinned and its drums turned down, or is not recorded.
 
 ## 4.9.2 · 2026-12-26 11:03
 

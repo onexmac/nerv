@@ -8,5 +8,5 @@ for(const s of all){const T=['.mp3','-l.mp3'],h=createHash('sha256');for(const f
 fs.writeFileSync(path.join(B,'index.js'),`// Made by scripts/red-queen/music (score.mjs, press.mjs, list.mjs). For each song: f, its files' name, and y, that of the turn before a blow, turn seconds long; e, seconds to an eighth; m, eighths to a bar; vamp and len,
 // how long the vamp and the sixteen bars are; line, who sings in the order the three-star moves bring them; at, where things are on <id>.mp3 (V the vamp,
 // S the band, F everyone, B in blue, G the run into a crowning, W the ending, X a lost puzzle's) and to, on <id>-l.mp3 (a piece's letter, the tune; with a 2, the second under it; low, black's
-// line; D0 to D3, drums), in seconds; pair, two that keep singing together once the pawn is crowned; epic, everyone from the crowning to the end; on and lows, the notes a voice may come in on, in eighths; chV, ch and chB, the chord of every bar
+// line; D0 to D3, drums), in seconds; set, the set it belongs to, ten songs to a set and in its order; pair, two that keep singing together once the pawn is crowned; epic, everyone from the crowning to the end; on and lows, the notes a voice may come in on, in eighths; chV, ch and chB, the chord of every bar
 export const SONGS=[\n${all.map(s=>JSON.stringify(s)).join(',\n')}\n];\n`);
