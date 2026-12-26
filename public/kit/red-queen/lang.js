@@ -14,9 +14,9 @@ const device = () => {
 };
 export let LANG = (() => {try {const v = localStorage.getItem(KEY); return v === 'es' || v === 'en' ? v : device()} catch {return device()}})();
 const ES = {
-  'Puzzle': 'Problema', 'Puzzle Box': 'Caja de problemas', 'Puzzles': 'Problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Missed': 'Fallado',
+  'Puzzle': 'Problema', 'Puzzle Box': 'Caja de problemas', 'Puzzles': 'Problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Blocked': 'Bloqueo', 'Missed': 'Fallado',
   'Setting up again': 'Armando de nuevo', 'Fewest': 'Mínimo', 'Material': 'Material', 'Moves': 'Jugadas',
-  'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Siguiente', 'Retry': 'Reintentar', 'Try again': 'Otra vez', 'Moves': 'Jugadas', '‹ Reset': '‹ Reiniciar', '‹ Previous': '‹ Anterior',
+  'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Next', 'Retry': 'Otra vez', 'Try again': 'Otra vez', 'Moves': 'Jugadas', '‹ Reset': '‹ Reiniciar', '‹ Previous': '‹ Anterior',
   '‹ Menu': '‹ Menú', 'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema', 'Begin': 'Empezar', 'Set': 'Serie', 'Lessons': 'Lecciones', 'Bookmark': 'Marcador', 'Bookmarks': 'Marcadores',
   'Cheat: play the next step': 'Trampa: hacer el siguiente paso', 'Cheat': 'Trampa', 'Back to the previous puzzle': 'Volver al problema anterior',
   'Back to the menu': 'Volver al menú', 'Reset (slide left)': 'Reiniciar (deslizá a la izquierda)',
@@ -38,6 +38,9 @@ const ES = {
   'Clock: tap when your move is done': 'Reloj: tocalo al terminar tu jugada',
   'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Draw?': '¿Tablas?', 'Play on': 'Seguir jugando', 'By agreement': 'De común acuerdo', 'Waiting for the other player': 'Esperando al otro jugador', 'Four moves each, no capture, no pawn move': 'Cuatro jugadas cada uno, sin capturas ni peones', 'Two against one': 'Dos contra uno',
   'On time': 'Por tiempo', 'The same position three times': 'La misma posición tres veces', 'Fifty moves without a capture or a pawn move': 'Cincuenta jugadas sin captura ni peón',
+  // the review of a game (tall.js, review.js)
+  'Review': 'Repaso', 'Reading the game': 'Leyendo la partida', 'Accuracy': 'Precisión', 'Brilliant': 'Brillante', 'Great': 'Genial', 'Book': 'Libro', 'Miss': 'Ocasión perdida', 'Next highlight': 'Próximo momento clave', 'The tally': 'El resumen', 'Best': 'La mejor', 'Good': 'Buena', 'Inaccuracy': 'Imprecisión', 'Mistake': 'Error', 'Blunder': 'Error grave',
+  'Better': 'Mejor', 'The start': 'La salida', 'Next move': 'Jugada siguiente', 'Previous move': 'Jugada anterior', 'It could not be read here': 'No se pudo leer aquí', 'White has the edge': 'Ventaja de las blancas', 'Black has the edge': 'Ventaja de las negras', 'Level': 'Parejo',
   'No legal move': 'Sin jugadas legales', 'Pick a piece': 'Elegí una pieza', 'pawn': 'peón', 'rook': 'torre', 'knight': 'caballo', 'bishop': 'alfil', 'red queen': 'reina roja', 'king': 'rey',
 };
 // more words, from the puzzles' own list (game.js): the chapters' and themes' names

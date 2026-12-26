@@ -10,10 +10,12 @@
 // The rules: tall-rules.js. The pieces are the game's sprites on the tall render (scene3d's 3D pieces come next).
 import {W, H, initial, legal, play, result, white, black, kingOf, reach, sq} from './tall-rules.js';
 import * as rec from './chesslog.js';
+import {read, MARKS, STOPS} from './review.js';
 import tall from './tall/tall.js';
 import * as snd from './sound.js';
 import {haptic} from './haptic.js';
 import {t, tt, words} from './lang.js';
+import {wide as lying, off as offTo, onFlip} from './flip.js';
 import {duels, set as duelSet, refusal, answer, reply} from './duel-lessons.js';
 import {sets} from './lessons.js';
 
@@ -46,6 +48,7 @@ boardEl.style.gridTemplateColumns = `repeat(${W},minmax(0,1fr))`; boardEl.style.
 // ---------- the game ----------
 let S, ids, els, nextId, sel, moved, mover, started, ready, paused, over, busy, clocks, base = 5, inc = 3, lastTick = 0, nudgeT = 0, view = 0, asking = false, promo = null, mateT = [], offer = null, handT = 0, movedT = 0;
 function fresh() {
+  rvEnd(); game = []; game0 = null;
   S = initial(); ids = Array(W * H).fill(0); els = new Map(); nextId = 1; dropLost(); men.textContent = '';
   if (window.RQ_DUEL) S = {...S, b: window.RQ_DUEL, seen: {[window.RQ_DUEL + 'w']: 1}};   // a test's position
   for (const x of mateT) clearTimeout(x); mateT = []; for (const c of cells) c.classList.remove('threatened', 'grow', 'watcher');
@@ -53,14 +56,15 @@ function fresh() {
   clocks = {w: base * 60e3, b: base * 60e3};
   rec.begin(S.b, null);
   [...S.b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)});
+  game0 = {S, ids: ids.slice()};
   duel.classList.remove('paused', 'ended'); for (const b of Object.values(bars)) b.classList.remove('times', 'ask', 'end', 'draw', 'nudge', 'picking');
   // the game comes in with white's clock already the picker (Marcos, 20 Dec: "Clock starts with the picker open, not on tap")
   for (const x of bars.w.querySelectorAll('.d-pk [data-m]')) x.setAttribute('aria-pressed', 'false');
   bars.w.classList.add('picking');
   marks(); paintClocks(true);
 }
-function spawn(p, i) {
-  const id = nextId++, el = document.createElement('span');
+function spawn(p, i, id = nextId++) {
+  const el = document.createElement('span');
   el.className = 'dp'; el.innerHTML = '<span class="shade"><img alt="" draggable="false"></span><span class="figure"><img alt="" draggable="false"><i class="crown"></i></span>';
   pic(el, p); place(el, i); men.append(el); els.set(id, el); return id;
 }
@@ -73,6 +77,7 @@ const restack = () => {for (const el of els.values()) place(el, +el.dataset.i)};
 const mine = i => S.b[i] !== '.' && (mover === 'w' ? white(S.b[i]) : black(S.b[i]));
 const canTouch = () => !over && !busy && !paused && !asking && !promo && !moved && !duel.classList.contains('flipping') && duel.classList.contains('live');
 function marks() {
+  if (rv) {rvMarks(); return}
   const to = sel >= 0 ? legal(S, sel) : [];
   cells.forEach((c, i) => {
     c.classList.toggle('selected', i === sel);
@@ -143,6 +148,7 @@ function go(ms, carried = false) {
 function commit(m, picked = false) {
   const el = els.get(ids[m.from]), took = ids[m.to], piece = S.b[m.from];
   S = play(S, m);
+  if (!lz) game.push({m, S});
   if (!lz) {movedT = performance.now(); rec.move({ply: S.ply, side: mover, piece, from: sq(m.from), to: sq(m.to), took: S.took || undefined, promo: m.promo || undefined,
     kinged: S.kinged.length ? S.kinged.map(sq) : undefined, think: Math.round(movedT - handT), clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}, board: S.b})}
   if (lz) cells[m.to].classList.remove('watcher');
@@ -161,10 +167,10 @@ function commit(m, picked = false) {
   else if (started) turnTo(mover === 'w' ? 'b' : 'w', true);
 }
 // a taken piece is knocked off the way its taker came, tumbling out past the rail and brushing what stands in its way, as
-// on the puzzles' board (scene3d thrown); with no 3D board, or no motion wanted, it fades where it stands. The taker
+// on the puzzles' board (scene3d thrown); with no 3D board it fades where it stands. The taker
 // slides at one even ease while it does (.taker), so the two meet and part without a jerk
 function knock(v, from, to) {
-  const flies = !reduce.matches && document.documentElement.classList.contains('duel3d');
+  const flies = document.documentElement.classList.contains('duel3d');
   if (!flies) {v.classList.add('eaten'); setTimeout(() => v.remove(), 420); return}
   v.style.setProperty('--kx', to % W - from % W); v.style.setProperty('--kz', ((to / W) | 0) - ((from / W) | 0)); v.classList.add('kicked');
   setTimeout(() => v.remove(), 1400);
@@ -176,14 +182,13 @@ function layDown(side) {
   [...S.b].forEach((q, i) => {
     if (q === '.' || !(side === 'w' ? white(q) : black(q))) return;
     const el = els.get(ids[i]), S0 = S; if (!el) return;
-    mateT.push(setTimeout(() => {if (S !== S0 || !el.isConnected) return; el.style.setProperty('--fall', fallDir(i) + 'deg'); el.classList.add(reduce.matches ? 'fallen' : 'resign')}, t));
-    t += reduce.matches ? 0 : 110;
+    mateT.push(setTimeout(() => {if (S !== S0 || !el.isConnected) return; el.style.setProperty('--fall', fallDir(i) + 'deg'); el.classList.add('resign')}, t));
+    t += 110;
   });
 }
 function crown(el, p, delay = 0) {
   if (!el) return;
   setTimeout(() => {
-    if (reduce.matches) {pic(el, p); return}
     el.classList.remove('promoting'); void el.offsetWidth; el.classList.add('promoting'); snd.promote(.7);
     const fig = el.querySelector('.figure'); let swapped = false;
     // the new piece takes the old one's place at the height of the spin, read off the spin itself (the puzzles' lesson)
@@ -202,13 +207,14 @@ function crown(el, p, delay = 0) {
 // The board goes down to near the middle of the screen, and they lie in the middle of the room it leaves (Marcos, 23
 // Dec: "Make more room, board should go down nearly at the middle")
 const LOST_GAP = 1.24, EDGE_AT = .48;   // squares, one piece to the next; the board's edge, of the screen from the far end
-function layLost(ms) {
+function layLost(ms, again = false) {
   if (!promo || promo.ms !== ms) return;   // left, or out of time, in between
   dropLost();
   const kinds = [...new Set(ms.map(m => m.promo))], w = mover === 'w';
   // the room: from the other's clock (a lesson's card) to the frame's edge once the board is down
   const b = boardEl.getBoundingClientRect(), row = b.height / H, frame = .5 * row, d = duel.getBoundingClientRect(), f = (lz ? sayEl.parentElement : bars[w ? 'b' : 'w']).getBoundingClientRect();
-  const top = Math.max(8, w ? f.bottom - d.top : d.bottom - f.top), edge = w ? b.top - d.top : d.bottom - b.bottom;
+  // on its side nothing stands over the board: the clocks are in the column beside it
+  const top = lying() ? 8 : Math.max(8, w ? f.bottom - d.top : d.bottom - f.top), edge = w ? b.top - d.top : d.bottom - b.bottom;
   const to = Math.max(edge, d.height * EDGE_AT, top + 2.3 * row), at = Math.min((to - top - frame) / 2 + frame, 2.05 * row) / row;
   duel.style.setProperty('--push', to - edge + 'px');
   promo.lost = kinds.map((p, k) => {
@@ -219,7 +225,7 @@ function layLost(ms) {
     el.dataset.lie = (w ? -90 : 90) + (k % 2 ? 1 : -1) * (42 + k * 3);   // heads away from the player, fallen this way and that
     men.append(el); return el;
   });
-  duel.dataset.mover = mover; void men.offsetWidth; duel.classList.add('promo'); haptic(8); snd.key('open'); showLost(top + .3 * row, Math.min(1.2 * row, to - top - at * row - .35 * row), w);
+  duel.dataset.mover = mover; void men.offsetWidth; duel.classList.add('promo'); if (!again) {haptic(8); snd.key('open')} showLost(top + .3 * row, Math.min(1.2 * row, to - top - at * row - .35 * row), w);
 }
 // how much of each lost piece shows, by where the slide has it: nothing until it comes out from under what stands over the
 // board (the clock, a lesson's card), whole about a square further on, before it stops; going back, the same the other way
@@ -286,7 +292,8 @@ function tick(now) {
   if (duel.hidden) return;
   const dt = now - lastTick; lastTick = now;
   if (lz) return;   // a lesson has no clock
-  if (started && !paused && !over && !asking && dt > 0) {
+  // nor does it run while the loading screen is up, over a game coming back to a board built again
+  if (started && !paused && !over && !asking && dt > 0 && document.documentElement.classList.contains('rq-in')) {
     clocks[mover] -= dt;
     if (clocks[mover] <= 0) {clocks[mover] = 0; paintClocks(true); end({win: mover === 'w' ? 'b' : 'w', why: 'time'}); return}
   }
@@ -364,9 +371,16 @@ for (const [side, bar] of Object.entries(bars)) {
   });
   // either side may pause the game or ask to leave it, whoever's move it is (Marcos, 20 Dec: "Either side should be
   // able to pause and to tap the leave game")
-  bar.querySelector('.d-pause').addEventListener('click', () => {if (!started || over || asking) return; pause(!paused)});
+  bar.querySelector('.d-pause').addEventListener('click', () => {if (rv) {if (rv.bar === bar) rvStep(-1); return} if (!started || over || asking) return; pause(!paused)});
+  bar.querySelector('.d-fwd').addEventListener('click', () => {if (rv?.bar === bar) rvStep(1)});
+  bar.querySelector('.d-hop').addEventListener('click', () => {if (rv?.bar === bar) rvHop()});
+  // a finger along the game's curve goes through the game
+  clock.addEventListener('pointerdown', e => {if (rv?.bar !== bar || !(rv.done || rv.failed) || e.button > 0) return; clock.setPointerCapture?.(e.pointerId); rv.scrub = e.pointerId; clearTimeout(rv.runT); if (rv.card) rvCard(false); rvScrub(e)});
+  clock.addEventListener('pointermove', e => {if (rv && rv.scrub === e.pointerId) rvScrub(e)});
+  for (const k of ['pointerup', 'pointercancel']) clock.addEventListener(k, e => {if (rv && rv.scrub === e.pointerId) rv.scrub = null});
   bar.querySelector('.d-menu').addEventListener('click', () => {
     if (lz) {leave(); return}   // a lesson is left straight away, back to its tile
+    if (rv) {if (rv.bar === bar && (rv.done || rv.failed)) {clearTimeout(rv.runT); rvCard(!rv.card)} return}   // OK: the tally up, and down again
     // a game that has ended: the key goes back to the box, and the next game starts fresh (Marcos, 22 Dec: "When the
     // game finishes the menu button should send me back to main, and restart the game")
     if (over && !busy) {leave(); return}
@@ -385,6 +399,7 @@ for (const [side, bar] of Object.entries(bars)) {
     else if (a === 'draw' && offer) agree(side);
     else if (a === 'leave' || a === 'box') leave();
     else if (a === 'again') again();
+    else if (a === 'review') review(side);
   });
 }
 // the game pauses by itself when the page is put away or loses the phone's attention (Marcos, 22 Dec: "If the player gets
@@ -443,6 +458,8 @@ function end(r) {
   const bar = bars[mover], why = {queen: tt('No red queen and no pawn left', 'Sin reina roja ni peones'), two: t('Two against one'), time: t('On time'),
     repeat: t('The same position three times'), fifty: t('Fifty moves without a capture or a pawn move'), stale: t('No legal move'),
     mate: tt('Checkmate', 'Jaque mate'), agreed: t('By agreement')}[r.why];
+  for (const b of Object.values(bars)) {b.classList.remove('sum'); b.querySelector('.d-sum').textContent = ''}
+  bar.classList.toggle('norev', !!lz || game.length < 2);
   bar.querySelector('.d-end-t').textContent = r.draw ? t('Draw') : r.win === 'w' ? t('White wins') : t('Black wins');
   bar.querySelector('.d-end-w').textContent = why;
   duel.classList.add('ended'); paintClocks(true);
@@ -473,21 +490,21 @@ function mateShow() {
     if (lines.length) holds.push({f, lines, check: !!reach(b, f, K)});
   }
   holds.sort((a, c) => c.check - a.check);
-  const at = (ms, fn) => mateT.push(setTimeout(fn, ms)), still = reduce.matches;
-  let t0 = still ? 0 : 200;
+  const at = (ms, fn) => mateT.push(setTimeout(fn, ms));
+  let t0 = 200;
   for (const h of holds) {
     at(t0, () => {const c = cells[h.f]; c.classList.remove('watcher'); void c.offsetWidth; c.classList.add('watcher'); setTimeout(() => c.classList.remove('watcher'), 700)});
     let n = 0;
-    for (const l of h.lines) l.forEach((q, k) => {n = Math.max(n, k + 1); at(t0 + (still ? 0 : 260 + k * 130), () => cells[q].classList.add('threatened', 'grow'))});
-    t0 += still ? 0 : 260 + n * 130 + 260;
+    for (const l of h.lines) l.forEach((q, k) => {n = Math.max(n, k + 1); at(t0 + 260 + k * 130, () => cells[q].classList.add('threatened', 'grow'))});
+    t0 += 260 + n * 130 + 260;
   }
   // he goes down: away from the piece giving check, toward the most room on the board
   const from = holds.find(h => h.check)?.f ?? -1;
-  at(t0 + (still ? 0 : 200), () => {
+  at(t0 + 200, () => {
     const el = els.get(ids[K]); if (!el) return;
-    el.style.setProperty('--fall', fallDir(K, from) + 'deg'); el.classList.add(still ? 'fallen' : 'resign'); snd.resign?.(); haptic(14);
+    el.style.setProperty('--fall', fallDir(K, from) + 'deg'); el.classList.add('resign'); snd.resign?.(); haptic(14);
   });
-  return t0 + (still ? 0 : 1600);
+  return t0 + 1600;
 }
 // where a piece goes down: of sixteen ways round, the one with the most room on the board before an edge or a piece,
 // leaning away from what took it (degrees on the board: 0 along the files to the right, 90 down the ranks toward white)
@@ -510,6 +527,7 @@ function fallDir(i, away = -1) {
   return best;
 }
 function again() {
+  rvEnd();
   const back = view > .5;
   grow(bars[mover], 'end', false); for (const el of els.values()) el.classList.add('eaten');
   setTimeout(() => {fresh(); for (const el of els.values()) {el.classList.add('fresh'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('fresh')))} if (back) turnTo('w')}, 320);
@@ -537,7 +555,8 @@ function turnTo(side, early = false) {
     ? s => {const u = Math.min(1, s / T); return u < .6 ? .5 * (u / .6) ** 3 : .5 + .5 * (1 - (1 - (u - .6) / .4) ** 2)}
     : s => {const u = Math.min(1, s / T); return u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2};
   duel.classList.add('flipping');
-  if (reduce.matches) {view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping'); return}
+  // with Reduce Motion the board changes sides at once, but only when the piece moved has landed (game.js reduce)
+  if (reduce.matches) {setTimeout(() => {if (id !== turning) return; view = to; setTurn(to, 1); restack(); duel.classList.toggle('far', to === 1); duel.classList.remove('flipping')}, early ? 460 : 0); return}
   let t0 = null, stacked = false;
   const step = now => {
     if (id !== turning) return; t0 ??= now; const s = (now - t0) / 1000, k = spring(s), v = from + (to - from) * k, mid = sstep(0, .5, k) * (1 - sstep(.5, 1, k));
@@ -563,12 +582,22 @@ function setTurn(v, squash = 1, dip = 1, over = 0) {
 
 // ---------- in from its tile, and back: the same board, lying on its side in the box, grows into its place and turns
 // upright; going back, the same way home ----------
-let tile = null;
+let tile = null, glide = null;   // glide: the board's flight or slide under way
 function fit() {
   const ar = parseFloat(tall.css['tray-ar']), w = Math.min(stage.clientWidth - 8, stage.clientHeight * ar, 460);
   shell.style.width = Math.max(120, w) + 'px'; stage.style.setProperty('--sqw', Math.max(120, w) * parseFloat(tall.css.fw) / 400 + 'px');
 }
 new ResizeObserver(fit).observe(stage);
+// the screen turned (flip.js): a piece in hand goes back, unplayed; a flight or a slide is over; and the board, a card
+// that is up and the lost pieces lying by the board are laid again for the new screen
+onFlip(() => {
+  if (g) {const s = g; g = null; cells[s.over]?.classList.remove('over'); if (s.held) {s.el.classList.remove('held'); s.el.style.setProperty('--dx', '0px'); s.el.style.setProperty('--dy', '0px'); sel = -1; marks()}}
+  if (glide?.playState === 'running') glide.finish();
+}, () => {
+  if (duel.hidden) return; fit();
+  for (const b of Object.values(bars)) {const k = ['times', 'ask', 'end', 'draw'].find(k => b.classList.contains(k)); if (k) b.querySelector('.d-grow').style.height = b.querySelector('.d-' + k).offsetHeight + 'px'}
+  if (promo?.lost && !promo.picked && promo.laid !== innerWidth) {promo.laid = innerWidth; duel.style.setProperty('--push', '0px'); layLost(promo.ms, true)}
+});
 // Out and back (Marcos, 22 Dec: "the board shrinks behind the footer not above it"; "the animation kinda janks a little when
 // closing it"; "I like when the board spinned"): from behind the footer for the board's key there, from its tile in the box
 // for a lesson's, spinning a quarter turn on the way. Tipping its camera as it went had the whole scene, its mirror and its
@@ -592,7 +621,7 @@ async function fly(back) {
     if (mini) drawing.push({transform: `translate(${(-dx * q).toFixed(2)}px,${(-dy * q).toFixed(2)}px) rotate(${(-90 * q).toFixed(2)}deg) scale(${(A.height * y / mw).toFixed(4)},${(A.width * x / mh).toFixed(4)})`, opacity: back ? sstep(T - .48, T - .36, s) : 1 - sstep(.2, .3, s), offset});
   }
   duel.classList.add('flying'); tile.classList.add('hold');
-  const how = {duration: T * 1000, fill: 'both'}, runs = [shell.animate(board, how)]; if (mini) runs.push(mini.animate(drawing, how));
+  const how = {duration: T * 1000, fill: 'both'}, runs = [glide = shell.animate(board, how)]; if (mini) runs.push(mini.animate(drawing, how));
   await Promise.race([runs[0].finished.catch(() => {}), new Promise(r => setTimeout(r, T * 1000 + 1500))]);
   // taken off once the board is up, or put away (leave)
   return () => {for (const a of runs) a.cancel(); if (mini) mini.style.transition = ''; duel.classList.remove('flying'); tile.classList.remove('hold')};
@@ -619,7 +648,7 @@ async function slideIn(off) {
   const row = [...els.values()].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || b.getBoundingClientRect().left - a.getBoundingClientRect().left);
   for (const el of row) {el.style.transition = 'none'; el.style.opacity = 0}
   shell.style.opacity = 0; for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r)); shell.style.opacity = ''; off?.cancel();
-  const run = shell.animate([{transform: `translateX(${innerWidth}px)`}, {transform: 'translateX(0)'}], {duration: 640, easing: 'cubic-bezier(.22,1.12,.4,1)'});
+  const run = glide = shell.animate([{transform: offTo(1)}, {transform: 'none'}], {duration: 640, easing: 'cubic-bezier(.22,1.12,.4,1)'});
   setTimeout(() => {
     duel.classList.remove('sliding'); snd.gather();
     row.forEach((el, k) => {el.style.opacity = ''; el.animate([{scale: .25, opacity: 0}, {opacity: 1, offset: .4}, {scale: 1, opacity: 1}], {duration: 500, delay: Math.min(k, 6) * 55, easing: 'cubic-bezier(.3,1.55,.5,1)', fill: 'backwards'})});
@@ -644,6 +673,7 @@ let gliding = false;
 async function leave() {
   if (gliding || busy && !lz?.done) return; busy = true;
   const was = lz; if (was) clearTimeout(lz.noT);
+  rvEnd();
   if (!was && rec.on()) rec.end({left: true, clocks: {w: Math.round(clocks.w), b: Math.round(clocks.b)}});
   offer = null;
   for (const b of Object.values(bars)) {const k = ['ask', 'end', 'draw'].find(k => b.classList.contains(k)); if (k) grow(b, k, false); b.classList.add('away')}
@@ -652,17 +682,183 @@ async function leave() {
   // main under it, at its top, or at the lesson's tile (game.js; it may have laid the box again, so the tile is found anew)
   document.dispatchEvent(new CustomEvent('rq-home'));
   if (was) tile = document.querySelector(`#box .tile[data-dl="${was.n}"]`) || tile;
-  const home = $('home'), r = tile.getBoundingClientRect(), h = home.getBoundingClientRect();
+  const home = $('home'), r = tile.getBoundingClientRect(), h = home.getBoundingClientRect(), foot = lying() ? 16 : 120;
   if (footer()) {/* back behind the footer */}
-  else if (r.bottom > h.bottom - 120) home.scrollTop += r.bottom - h.bottom + 120; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
+  else if (r.bottom > h.bottom - foot) home.scrollTop += r.bottom - h.bottom + foot; else if (r.top < h.top + 60) home.scrollTop -= h.top + 60 - r.top;
   rs.classList.remove('duel-on');
   const landed = reduce.matches ? null : await fly(true);
   duel.hidden = true; landed?.(); busy = false; over = null; started = false; snd.duck(1);
   if (was) {lz = null; duel.classList.remove('lesson'); bars.w.classList.remove('on')}
 }
+// ---------- the review of a finished game (Marcos, 24 Dec, of chess.com's Game Review: "I meant to create a similar
+// system after red queen matches ... Our ui. Not all the features (no need of mascot for example. I like the color
+// momentum bar (who has the edge)"). Red Fish reads the game on the phone itself (review.js, fish-engine.js). It is read
+// from the seat the game ended at: the other player's clock goes out and the reading's head comes in at that end, who
+// has the edge as a bar and the move shown with its mark; this player's row becomes the reading's keys: the menu key
+// reads OK and brings up the tally, the clock is the game's curve (a finger along it goes through the game), and after it
+// the pause key, a step back, a step on beside it, and a round key to the next highlight. The pieces go back and forth on
+// the board itself: the result's card folds and they run back through the game as it is read, one position for each one
+// read, so the board is at its start when the reading is ready (Marcos, 24 Dec: "as you analyze start making the pieces
+// go back in time super fast"). The card comes back with OK, or a step past the last move ----------
+let game = [], game0 = null, rv = null, fish = null;
+const head = $('dHead');
+const SIGN = {brilliant: '!!', great: '!', book: '', best: '', good: '', inaccuracy: '?!', mistake: '?', miss: '?', blunder: '??'};
+const MARK = {brilliant: 'Brilliant', great: 'Great', book: 'Book', miss: 'Miss', best: 'Best', good: 'Good', inaccuracy: 'Inaccuracy', mistake: 'Mistake', blunder: 'Blunder'};
+// Red Fish: in a worker, or on the page itself where a framed page is given no worker
+function fishAsk() {
+  if (fish) return fish;
+  let n = 0, w = null, own = null; const waits = new Map();
+  const local = async d => {own ??= import('./fish-engine.js').then(m => m.engine()); const E = await own; await new Promise(r => setTimeout(r)); return E.ask(d)};
+  try {
+    w = new Worker(new URL('./fish-worker.js', import.meta.url), {type: 'module'});
+    w.onmessage = ({data}) => {const f = waits.get(data.id); waits.delete(data.id); f?.(data)};
+    w.onerror = () => {w = null; const all = [...waits.values()]; waits.clear(); for (const f of all) f({error: 'worker'})};
+  } catch {w = null}
+  return fish = d => !w ? local(d) : new Promise((res, rej) => {const id = ++n; waits.set(id, r => r.error ? (w ? rej(new Error(r.error)) : local(d).then(res, rej)) : res(r)); w.postMessage({...d, id})});
+}
+// who stands where at each position of the game: the pieces' own numbers, played again from the start
+function tracks() {let cur = game0.ids.slice(); const at = [cur]; for (const {m} of game) {cur = cur.slice(); cur[m.to] = cur[m.from]; cur[m.from] = 0; at.push(cur)} return at}
+async function review(side) {
+  if (rv || lz || !over || game.length < 2 || !game0) return;
+  const bar = bars[side], N = game.length, run = {}, moves = game.slice(), start = game0.S;
+  rv = {seat: side, bar, run, N, at: N, pos: [start, ...moves.map(x => x.S)], tr: tracks(), edge: [], plies: [], got: -1, done: false, card: false, sum: null, scrub: null, runT: 0};
+  for (const x of mateT) clearTimeout(x); mateT = [];
+  grow(bar, 'end', false);
+  duel.classList.add('review'); bars[side === 'w' ? 'b' : 'w'].classList.add('away');
+  head.dataset.seat = side; void head.offsetWidth; head.classList.remove('away');
+  rowTo(bar, () => bar.classList.add('rev', 'reading')); duel.classList.add('rewind'); turnTo(side);
+  paintHead(); drawCurve(); rvKeys();
+  const ask = fishAsk(); let first = true;
+  try {
+    const out = await read(start, moves, (s, past, most, ms) => {const fresh = first; first = false; return ask({board: s.b, turn: s.side === 'w' ? 0 : 1, quiet: s.quiet, past, most, ms, whole: true, fresh})},
+      ({at, of, edge, ply}) => {if (rv?.run !== run) return; rv.edge[at] = edge; if (ply) rv.plies[ply.k] = ply; rv.got = at; drawCurve(); rvShow(of - at, true); paintHead()});
+    if (rv?.run !== run) return;
+    rv.done = true; rv.sum = out; bar.classList.remove('reading'); duel.classList.remove('rewind');
+    // the tally, waiting in the folded card: white's count, the mark, black's, as a tennis match is told (Marcos, 24 Dec)
+    const row = (k, a, b) => `<span class="d-sr" data-mark="${k}"><b${a ? '' : ' class="z"'}>${a}</b><span><i></i>${t(MARK[k])}</span><b${b ? '' : ' class="z"'}>${b}</b></span>`;
+    bar.querySelector('.d-sum').innerHTML = `<span class="d-sr d-sh"><b>${out.acc.w ?? ''}</b><span>${t('Accuracy')}</span><b>${out.acc.b ?? ''}</b></span>` + MARKS.map(k => row(k, out.counts.w[k], out.counts.b[k])).join('');
+    bar.classList.add('sum');
+    paintHead(); drawCurve(); rvMarks(); rvKeys(); haptic(12); snd.key('on');
+  } catch {
+    if (rv?.run !== run) return;
+    rv.failed = true; bar.classList.remove('reading'); duel.classList.remove('rewind'); paintHead(); rvKeys(); haptic([8, 60, 8]); snd.key('nope');
+  }
+}
+// the head: who has the edge at the position shown (while the reading runs, at the last position read, so the bar goes
+// through the game's swings as the curve is drawn), and the move that led there, with its mark and the better move
+function paintHead() {
+  if (!rv) return;
+  const i = rv.done ? rv.at : Math.max(0, rv.got), e = rv.edge[i] ?? .5, pct = Math.round(e * 100), bar = head.querySelector('.d-edge');
+  bar.style.setProperty('--w', e.toFixed(3));
+  head.querySelector('.d-edge-w').textContent = pct >= 50 ? pct : ''; head.querySelector('.d-edge-b').textContent = pct < 50 ? 100 - pct : '';
+  bar.setAttribute('aria-label', `${pct > 50 ? t('White has the edge') : pct < 50 ? t('Black has the edge') : t('Level')} ${Math.max(pct, 100 - pct)}%`);
+  const mv = head.querySelector('.d-mv'), mn = head.querySelector('.d-mn'), bt = head.querySelector('.d-bt');
+  const p = rv.done && rv.at ? rv.plies[rv.at - 1] : null;
+  head.dataset.mark = p ? p.mark : '';
+  if (rv.failed) {mv.textContent = t('It could not be read here'); mn.textContent = bt.textContent = ''; return}
+  if (!rv.done) {mv.textContent = t('Reading the game'); mn.textContent = `${Math.max(0, rv.got)} / ${rv.N}`; bt.textContent = ''; return}
+  mv.textContent = p ? `${(p.k >> 1) + 1}${p.side === 'w' ? '.' : '...'} ${p.san}${SIGN[p.mark]}` : t('The start');
+  mn.textContent = p ? t(MARK[p.mark]) : '';
+  bt.textContent = ''; if (p?.best) {const a = document.createElement('span'), b = document.createElement('b'); a.textContent = t('Better'); b.textContent = p.best.san; bt.append(a, ' ', b)}
+  else if (p?.mark === 'book' && p.line) {const b = document.createElement('b'); b.textContent = p.line; bt.append(b)}
+}
+// on the board: the square the move went to, lit, or red when the move was a mistake; and where the better move went, a dot
+function rvMarks() {
+  const p = rv.done && rv.at ? rv.plies[rv.at - 1] : null, m = rv.at ? game[rv.at - 1].m : null, bad = p?.mark === 'mistake' || p?.mark === 'miss' || p?.mark === 'blunder', to = p?.best ? p.best.m.to : -1;
+  cells.forEach((c, i) => {
+    c.classList.remove('grow', 'watcher');
+    c.classList.toggle('selected', !!m && !bad && i === m.to); c.classList.toggle('threatened', !!m && bad && i === m.to);
+    c.classList.toggle('legal', i === to); c.classList.toggle('take', i === to && S.b[i] !== '.');
+  });
+}
+// a position of the game on the board: each piece goes to where it stood, the ones taken since come back, the ones not
+// yet taken go. One move on, it is played as it was: the taken piece knocked off, the pawn crowned
+function rvShow(i, quick = false) {
+  i = Math.max(0, Math.min(rv.N, i)); const from = rv.at; if (i === from) return false;
+  for (const x of mateT) clearTimeout(x); mateT = [];
+  const tr = rv.tr[i], s = rv.pos[i], one = i - from === 1 && !quick, m = one ? game[from].m : null, want = new Map();
+  tr.forEach((id, q) => {if (id) want.set(id, q)});
+  for (const [id, el] of [...els]) {
+    if (want.has(id)) continue; els.delete(id);
+    if (one && rv.tr[from][m.to] === id) {knock(el, m.from, m.to); snd.kick?.(.05)} else {el.classList.add('eaten'); setTimeout(() => el.remove(), 420)}
+  }
+  for (const [id, q] of want) {
+    const p = s.b[q]; let el = els.get(id);
+    if (!el) {spawn(p, q, id); el = els.get(id); el.classList.add('fresh'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('fresh'))); continue}
+    el.classList.remove('resign', 'fallen');
+    if (+el.dataset.i !== q) place(el, q);
+    if (el.dataset.p !== p) {if (one) crown(el, p, 360); else pic(el, p)}
+  }
+  ids = tr.slice(); S = s; rv.at = i;
+  // back on the last position of a game that ended in mate, the king lies down again
+  if (i === rv.N && over?.why === 'mate') els.get(ids[kingOf(s.b, s.side)])?.classList.add('fallen');
+  rvMarks(); paintHead(); drawCurve(true); rvKeys();
+  return true;
+}
+function rvStep(d) {
+  if (!rv || !(rv.done || rv.failed)) return; clearTimeout(rv.runT);
+  if (rv.card) {if (d < 0) rvCard(false); return}                  // the first step back folds the card: the position under it, whole
+  if (d > 0 && rv.at === rv.N) {rvCard(true); return}             // and a step past the last move raises it again
+  const from = rv.at; if (!rvShow(from + d)) {haptic([6, 40, 6]); return}
+  haptic(6); d > 0 ? snd.down(rv.pos[from].side === 'b') : snd.key('tap');
+}
+// on to the next highlight, the moves between run through fast and its own played as it was; past the last of them, to
+// the end of the game, and from there the tally
+function rvHop() {
+  if (!rv || !rv.done || rv.card) return; clearTimeout(rv.runT);
+  if (rv.at === rv.N) {rvCard(true); return}
+  const p = rv.plies.find(x => x.k >= rv.at && STOPS.has(x.mark)), to = p ? p.k + 1 : rv.N, run = rv.run;
+  haptic(8);
+  const on = () => {if (rv?.run !== run) return; if (reduce.matches && to - rv.at > 1) rvShow(to - 1, true); if (to - rv.at > 1) {rvShow(rv.at + 1, true); rv.runT = setTimeout(on, 90)} else {const s = rv.pos[rv.at].side; rvShow(to); snd.down(s === 'b')}};
+  on();
+}
+function rvCard(on) {rv.card = on; grow(rv.bar, 'end', on); rvKeys()}
+function rvKeys() {
+  const can = rv.done || rv.failed, off = (k, v) => {const el = rv.bar.querySelector(k); el.classList.toggle('off', v); el.setAttribute('aria-disabled', v)};
+  off('.d-menu', !can); off('.d-pause', !can || !rv.card && rv.at === 0); off('.d-fwd', !can || rv.card); off('.d-hop', !rv.done || rv.card);
+}
+// the row changes places (the pause key goes over to the other side of the curve and back): each key slides from where
+// it stood to where it stands now
+function rowTo(bar, change) {
+  const ks = [...bar.querySelectorAll('.d-pause,.d-clock')], was = ks.map(k => k.offsetLeft); change();
+  for (const [k, x] of [['.d-menu', rv ? 'The tally' : 'Home'], ['.d-pause', rv ? 'Previous move' : 'Pause']]) {const el = bar.querySelector(k); el.dataset.ta = x; el.setAttribute('aria-label', t(x))}
+  if (!reduce.matches) ks.forEach((k, i) => {const dx = was[i] - k.offsetLeft; if (dx) k.animate([{transform: `translateX(${dx}px)`}, {transform: 'none'}], {duration: 520, easing: 'cubic-bezier(.3,1.25,.5,1)'})});
+}
+function rvScrub(e) {
+  const r = rv.bar.querySelector('.d-curve').getBoundingClientRect(), u = ((rv.seat === 'b' ? r.right - e.clientX : e.clientX - r.left) - CV) / (r.width - 2 * CV);
+  if (rvShow(Math.round(Math.max(0, Math.min(1, u)) * rv.N), true)) haptic(4);
+}
+// the game's curve, where the clock was: white's chance from the foot up, a position at a time as it is read; a dot on
+// each highlight; the position shown, a line across it
+const CV = 9;
+function drawCurve(only = false) {
+  if (!rv) return;
+  const box = rv.bar.querySelector('.d-curve'), svg = box.firstElementChild, w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+  const N = rv.N, x = i => CV + (w - 2 * CV) * i / N, y = e => 4 + (h - 8) * (1 - e), n = rv.done ? N : rv.got, f = v => v.toFixed(1);
+  if (!only || !svg.childElementCount) {
+    let line = ''; for (let i = 0; i <= n; i++) line += `${i ? 'L' : 'M'}${f(x(i))} ${f(y(rv.edge[i] ?? .5))}`;
+    const dots = rv.plies.map(p => p && STOPS.has(p.mark) && rv.edge[p.k + 1] != null ? `<circle class="cv-dot" data-mark="${p.mark}" cx="${f(x(p.k + 1))}" cy="${f(y(rv.edge[p.k + 1]))}" r="${p.mark === 'book' ? 2 : 2.8}"/>` : '').join('');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = `<path class="cv-w" d="${n >= 0 ? `${line}L${f(x(n))} ${h}L${f(x(0))} ${h}Z` : ''}"/><path class="cv-mid" d="M0 ${h / 2}H${w}"/>${dots}<g class="cv-at"><path d="M0 0V${h}"/><circle r="3.6"/></g>`;
+  }
+  const at = svg.querySelector('.cv-at'); at.setAttribute('transform', `translate(${f(x(rv.at))} 0)`); at.querySelector('circle').setAttribute('cy', f(y(rv.edge[rv.at] ?? .5))); at.style.opacity = rv.done ? 1 : 0;
+}
+new ResizeObserver(() => drawCurve()).observe(bars.w.querySelector('.d-curve')); new ResizeObserver(() => drawCurve()).observe(bars.b.querySelector('.d-curve'));
+// the reading put away: the row is the clock's again, the other player's bar comes back; the card keeps what it shows
+// until it is down (end clears it for the next game)
+function rvEnd() {
+  if (!rv) return; const {bar} = rv; clearTimeout(rv.runT); rv = null;
+  duel.classList.remove('review', 'rewind'); head.classList.add('away'); rowTo(bar, () => bar.classList.remove('rev', 'reading'));
+  for (const b of Object.values(bars)) {b.classList.remove('away'); for (const k of b.querySelectorAll('.k.off')) k.classList.remove('off')}
+  for (const c of cells) c.classList.remove('selected', 'threatened', 'legal', 'take');
+}
 // for the bench: read the game, or lay a position to try (a promotion, an ending)
 window.__rqDuel = {get S() {return S}, get lesson() {return lz && {key: lz.d.key, k: lz.k, done: lz.done, failed: lz.failed}}, get busy() {return busy}, get mover() {return mover}, get view() {return view}, tip: 0,
-  set(b, eaten = {w: '', b: ''}, side = 'w') {S = {...initial(), b, eaten, side, seen: {}}; mover = side; moved = false; sel = -1; clearTimeout(nudgeT); for (const x of Object.values(bars)) x.classList.remove('nudge'); ids.fill(0); els.clear(); men.textContent = ''; [...b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)}); marks()}};
+  set(b, eaten = {w: '', b: ''}, side = 'w') {S = {...initial(), b, eaten, side, seen: {}}; mover = side; moved = false; sel = -1; clearTimeout(nudgeT); for (const x of Object.values(bars)) x.classList.remove('nudge'); ids.fill(0); els.clear(); men.textContent = ''; [...b].forEach((p, i) => {if (p !== '.') ids[i] = spawn(p, i)}); game = []; game0 = {S, ids: ids.slice()}; marks()},
+  // a move laid straight on the board with no clock, and a flag fallen: to bring a game to its end for the review's bench
+  move(from, to, promo) {const m = legal(S, from).find(x => x.to === to && (!promo || x.promo === promo)); if (!m || over) return false; mover = S.side; commit(m, true); if (!result(S)) mover = S.side; moved = false; return true},
+  flag() {end({win: mover === 'w' ? 'b' : 'w', why: 'time'})},
+  get review() {return rv && {at: rv.at, N: rv.N, done: rv.done, failed: !!rv.failed, card: rv.card, got: rv.got, sum: rv.sum && {acc: rv.sum.acc, counts: rv.sum.counts}, plies: rv.plies.map(p => p && p.san + SIGN[p.mark])}}};
 
 // ---------- How to Red Queen's last lessons, on this tray (duel-lessons.js; Marcos, 20 Dec: "8 in all including red
 // chess"). Out of their tiles in the box, as the game comes out of its own; no clock: its face says whose move it is
@@ -760,7 +956,7 @@ function missed() {
   lz.failed = true; clearTimeout(beckonT); over = {lesson: true}; busy = false; sel = -1; mover = 'w'; marks();
   // and white's pieces go down, once the one taken has landed (Marcos, 23 Dec: "the pieces should fall after this, this
   // is failed")
-  mateT.push(setTimeout(() => {if (lz?.failed) {snd.resign?.(); layDown('w')}}, reduce.matches ? 0 : 420));
+  mateT.push(setTimeout(() => {if (lz?.failed) {snd.resign?.(); layDown('w')}}, 420));
   haptic([8, 60, 8]); snd.key('nope'); say(); paintClocks(true);
 }
 function learnt() {
@@ -776,7 +972,7 @@ async function lessonNext() {
   const {n, last} = lz; let off = null;
   if (!reduce.matches) {
     duel.classList.add('slid'); void duel.offsetWidth; duel.classList.add('going');
-    off = shell.animate([{transform: 'translateX(0)'}, {transform: `translateX(${-innerWidth}px)`}], {duration: 330, delay: 140, easing: 'cubic-bezier(.5,0,.85,.3)', fill: 'forwards'});
+    off = glide = shell.animate([{transform: 'none'}, {transform: offTo(-1)}], {duration: 330, delay: 140, easing: 'cubic-bezier(.5,0,.85,.3)', fill: 'forwards'});
     await Promise.race([off.finished.catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
   }
   if (!last) {duel.classList.add('sliding'); duel.classList.remove('going'); lessonStart(n + 1); busy = true; await slideIn(off); gliding = busy = false; return}

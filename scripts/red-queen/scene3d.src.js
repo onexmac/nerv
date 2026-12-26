@@ -41,6 +41,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const STUDIO = !!window.RQ_STUDIO;
 
 // ---- the light: a window on the left, behind; the room fills the rest
+// a shadow's edge smooth, not grainy: three softens it with five looks turned at random in each pixel, and at a phone's own
+// sharpness that is a stipple down every edge (Marcos, 25 Dec: "game gotta look as sharp. Shadows and reflections"); here
+// sixteen looks, the same ones in every pixel
+{const k = 'shadowmap_pars_fragment', was = THREE.ShaderChunk[k], re = /float phi = interleavedGradientNoise\( gl_FragCoord\.xy \) \* PI2;\s*shadow = \([\s\S]*?\) \* 0\.2;/;
+  if (re.test(was)) THREE.ShaderChunk[k] = was.replace(re, 'shadow = 0.; for (int i = 0; i < 16; i ++) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 16, .6 ) * radius, shadowCoord.z ) ); shadow *= .0625;'); else console.warn('shadow edges: three has changed')}
 const scene = new THREE.Scene();
 const sun = new THREE.DirectionalLight(0xfff1e0, 2.6);
 sun.position.set(-6.4, 9, -2.2); sun.castShadow = true;
@@ -59,6 +64,26 @@ handSun.shadow.camera.near = .3; handSun.shadow.camera.far = 20;
 handSun.shadow.mapSize.set(1024, 1024);   // half the sun's, its blur halved with it: its shadow is soft
   handSun.shadow.blurSamples = 16; handSun.shadow.bias = -.0004; handSun.shadow.normalBias = .015;
 handSun.shadow.camera.layers.set(31); scene.add(handSun, handSun.target);
+// ---- a shadow map is drawn when what it shows has moved, and only then (Marcos, 24 Dec: "we need to have a big performance
+// sweep, app is too slow in main and puzzles. Frame drops"). three draws every light's map again in every picture it makes:
+// the window's (2048 a side) and the lamp's, on both canvases, though most frames only a mark's light or the view had
+// changed. Here each is asked for by name (cast), ahead of the pictures that use it, so the mirror under the lacquer has
+// this frame's shadows and not the last one's, and a change is drawn once, not twice to let the mirror catch up.
+// noShadow: a map of one point, clear, for a lamp that is off
+const noShadow = new THREE.WebGLRenderTarget(1, 1); noShadow.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
+Object.assign(noShadow.depthTexture, {format: THREE.DepthFormat, compareFunction: THREE.LessEqualCompare, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter});
+let cleared = new WeakSet();   // the canvases it has been cleared on (tidy starts it over: a context handed back has it empty)
+sun.shadow.camera.layers.enable(30); sun.shadow.autoUpdate = handSun.shadow.autoUpdate = false; handSun.shadow.map = noShadow; let handMap = null;
+const castCam = new THREE.Camera(), castTo = new THREE.WebGLRenderTarget(1, 1), castSeen = new WeakSet(); castCam.layers.set(29);   // an eye that sees the lights and nothing they light
+function cast(r, sc, light) {
+  if (!castSeen.has(sc)) {castSeen.add(sc); sc.traverse(o => {if (o.isLight) o.layers.enable(29)})}
+  light.shadow.needsUpdate = r.shadowMap.needsUpdate = true;
+  r.setRenderTarget(castTo); r.render(sc, castCam); r.setRenderTarget(null);
+}
+function clearNone(r) {
+  if (cleared.has(r)) return; cleared.add(r);
+  r.setRenderTarget(noShadow); r.state.buffers.depth.setMask(true); r.clear(true, true, false); r.setRenderTarget(null);
+}
 let lift = -1, sLift = 0; const handAt = new THREE.Vector3();   // sLift: the lift the hand's shadow shows, eased after it
 // (a shadow camera that sees layer 0 alone takes the view's layers instead: layer 30, empty, keeps the window's to its own)   // how high the piece in hand is, 0 on the wood to 1 at full lift; -1 none
 const sky = new THREE.HemisphereLight(0xfff4e6, 0x3a2a1c, .05); scene.add(sky);
@@ -81,13 +106,14 @@ const Q = new URLSearchParams(location.search), q = (k, d) => Q.has(k) ? +Q.get(
 // you hold drifts to level over a few seconds, so only a turn of the hand reads as a tilt. Without a sensor (a
 // computer), the pointer leans the light a little instead.
 const clamp = v => Math.max(-1, Math.min(1, v));
-const tilt = {x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0}; let rest = null, sensing = false;
+const tilt = {x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0}; let rest = null, held = 0, sensing = false;
 function orient(e) {
   if (e.beta == null || e.gamma == null) return; sensing = true;
   if (window.__rqTiltOff) {tilt.tx = tilt.ty = 0; return}   // the menu's Tilt off: the light rests where it is when still
   const a = screen.orientation?.angle ?? window.orientation ?? 0;
   let g = e.gamma, b = e.beta;
   if (a === 90) [g, b] = [b, -g]; else if (a === -90 || a === 270) [g, b] = [-b, g];
+  if (a !== held) {held = a; rest = null}   // the phone turned on its side: how it is held now is level
   if (!rest) rest = [g, b];
   rest[0] += (g - rest[0]) * .004; rest[1] += (b - rest[1]) * .004;
   // the board's right side going down turns the room the other way about it: the window drops toward the left edge
@@ -125,17 +151,22 @@ function weights(x, y) {
   for (const k in w) w[k] /= sum; return w;
 }
 // the window where the render had it (Blender's axes), turned as the tray was turned for each render, in the scene's
-const WIN = new THREE.Vector3(-6.4, 2.2, 9.0);
+const WIN = new THREE.Vector3(-6.4, 2.2, 9.0), winV = new THREE.Vector3();
+const WINS = Object.entries(STATES).map(([k, [rx, ry]]) => [k, WIN.clone().applyEuler(new THREE.Euler(rx * Math.PI / 180, ry * Math.PI / 180, 0))]);
 function windowAt(w) {
-  const v = new THREE.Vector3();
-  for (const [k, [rx, ry]] of Object.entries(STATES)) v.addScaledVector(WIN.clone().applyEuler(new THREE.Euler(rx * Math.PI / 180, ry * Math.PI / 180, 0)), w[k]);
-  return new THREE.Vector3(v.x, v.z, -v.y);
+  winV.set(0, 0, 0); for (const [k, v] of WINS) winV.addScaledVector(v, w[k]);
+  return winV.set(winV.x, winV.z, -winV.y);
 }
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 60);
 // the render's own camera, where the board is played from; `camera` is it, or it turned up toward overhead while the
 // board flies between its tile and its place (tip, below)
 const playCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 60);
 
+// drawn at every pixel the screen has. It stopped at two to a point, and a phone has three: each piece's edge was a
+// two-pixel picture stretched over three (Marcos, 25 Dec: "the border of this pieces look pixelated here ... game gotta
+// look as sharp. Shadows and reflections. Gpu baby"). A screen of one is drawn at two and brought down, smoother edges.
+// A phone that can't keep up at that goes back to two, by its own frames (keepUp, below); ?sharp=n holds it at n
+let sharp = q('sharp', 0) || Math.max(2, Math.min(devicePixelRatio || 1, 3));
 function renderer(canvas) {
   const r = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
   r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace;
@@ -143,12 +174,25 @@ function renderer(canvas) {
   // PCF, not VSM: the variance map darkened a strip of the tray's floor by the left wall and laid a fine hatch over
   // the squares where no piece stands, worst on real GPUs (Marcos, 17 Dec, on desktop: "There's a rendering bug").
   // PCF still takes the shadow's radius, so the soft edges and the lifted piece's blur stay as they were.
-  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false;   // cast, above
+  r.debug.checkShaderErrors = !!q('glcheck', 0);   // asked for its log, each program stopped the page until it was made (?glcheck=1 to read them)
+  r.setPixelRatio(sharp);
   const pm = new THREE.PMREMGenerator(r); r.env = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
   return r;
 }
-let rUnder = renderer(under), rOver = renderer(over);
+// opened by a phone short of memory, as it is when the app comes back and the page has to load again, a canvas may be
+// refused for a moment: asked for again, on a clean one, behind the loading screen. It was asked once, and the screen
+// stood a whole minute and lifted on no board (Marcos, 25 Dec: "Sometimes the pieces or the board don't load after I
+// come back"). Refused for good, the page's own pictures play
+let rUnder = null, rOver = null;
+for (let n = 0; !rOver;) {
+  try {rUnder ??= renderer(under); rOver = renderer(over)} catch (e) {
+    console.warn('no canvas', n, e.message);
+    if (++n > 10) {document.dispatchEvent(new CustomEvent('rq-ready')); await new Promise(() => {})}
+    await new Promise(r => setTimeout(r, 900)); while (document.hidden) await new Promise(r => setTimeout(r, 300));
+    const old = rUnder ? over : under, c = old.cloneNode(false); old.replaceWith(c); if (rUnder) over = c; else under = c;
+  }
+}
 // the room the tray was rendered in, seen from just above the squares: the window, the fill and the rim in it, so a
 // piece's coat shines where the render's would. The light theme's room is the open sky and the sun (room-sun.hdr);
 // the other theme's is fetched only when it is first worn
@@ -236,8 +280,11 @@ const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [q
                dark: {frame: [.13, .041, .02], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.13, .041, .02], block: [.101, .032, .016], red: [.3, .03, .025], sw: [q('swr', 1) * .86, q('swg', 1) * .86, q('swb', 1) * .86]}};
 // the frame, and the ledge that is one with it, a little darker than the dark squares (Marcos, 23 Dec: "darken the board's
 // frame a little bit but just a bit so it is more clear what's a step able square and what's the extended frame next to the
-// red square"): the same wood and the same fade, less of it
-for (const b of Object.values(BOARD)) b.swf = b.sw.map(v => v * q('fk', .7));
+// red square"): the same wood and the same fade, less of it. Then a dark wood of its own (Marcos, 25 Dec: "make the frames of
+// the boards more dark wood than walnut so it's clear for the user what's not a square"): the plank down to a near black
+// brown, its red taken down furthest, and little of the blonde sweep, which kept turning it walnut. Not to black: the
+// black pieces stand in front of it
+for (const [k, b] of Object.entries(BOARD)) b.swf = b.sw.map((v, i) => v * [q('fkr', .44), q('fkg', .4), q('fkb', .39)][i] * (k === 'dark' ? q('fkn', .7) : 1));   // darker still at night: the page is brown there too
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
 // lying flat under a piece reaches only what faces down, the collars' undersides, and a lacquered body facing sideways
@@ -266,7 +313,7 @@ const fadeT = {value: new THREE.Vector2()}, fadeV = {value: new THREE.Vector3(0,
 const LEAN = q('ln', .3);
 const leanFade = () => fadeT.value.set(-tilt.x * Math.tan(24 * LEAN * Math.PI / 180), -tilt.y * Math.tan(18 * LEAN * Math.PI / 180));
 const FADE = `uniform vec2 fadeT; uniform vec3 fadeV;
-  vec3 fadeWood(vec3 p, float g, float amt) {
+  vec3 fadeWood(vec3 p, float g, float amt, float deep) {
     vec3 V = isOrthographic ? fadeV : normalize(cameraPosition - p);
     vec3 R = reflect(-V, normalize(vec3(fadeT.x, 1., fadeT.y))); float t = 0.;
     for (int i = 0; i < 3; i++) {
@@ -275,7 +322,7 @@ const FADE = `uniform vec2 fadeT; uniform vec3 fadeV;
       t += exp(-(1. - dot(R, D)) / ${q('fw', .16).toFixed(3)});
     }
     t = smoothstep(.04, .92, t * (.82 + .18 * clamp(g, 0., 2.)));
-    t = mix(${q('fm', .56).toFixed(3)}, t, amt);   // amt: how much of the sweep this wood takes
+    t = mix(${q('fm', .56).toFixed(3)}, pow(t, deep), amt);   // amt: how much of the sweep this wood takes; deep: over 1, it stays dark until the light is nearly on it
     return exp(mix(log(vec3(${q('l0', .33).toFixed(3)}, ${q('l1', .215).toFixed(3)}, ${q('l2', .235).toFixed(3)})), log(vec3(${q('h0', 2.7).toFixed(3)}, ${q('h1', 4.4).toFixed(3)}, ${q('h2', 5).toFixed(3)})), t));
   }`;
 // a block's sides took the room's warm wall as the frame's did: the same correction (sideK), so a block reads as cut
@@ -284,7 +331,7 @@ function sidesAsTop(m) {
   const prev = m.onBeforeCompile; m.customProgramCacheKey = () => 'block-sides';
   m.onBeforeCompile = (sh, r) => {prev(sh, r); sh.uniforms.sideK = BU.sideK; sh.uniforms.fadeT = fadeT; sh.uniforms.fadeV = fadeV;
     sh.fragmentShader = sh.fragmentShader.replace('uniform float gg;', 'uniform float gg; uniform vec3 sideK;' + (SW ? '\n' + FADE : ''))
-      .replace('#include <map_fragment>', '#include <map_fragment>\n        if (abs(normalize(vUn).y) < .5) diffuseColor.rgb *= sideK;' + (SW ? '\n        diffuseColor.rgb *= fadeWood(vUw, 1., ' + q('fsq', .45).toFixed(3) + ');' : ''))};
+      .replace('#include <map_fragment>', '#include <map_fragment>\n        if (abs(normalize(vUn).y) < .5) diffuseColor.rgb *= sideK;' + (SW ? '\n        diffuseColor.rgb *= fadeWood(vUw, 1., ' + q('fsq', .45).toFixed(3) + ', 1.);' : ''))};
   return m;
 }
 function underlit(m) {
@@ -327,7 +374,51 @@ function dyed(target, o) {
   m.customProgramCacheKey = () => 'dyed';
   return m;
 }
-const cloneMat = m => {const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; return c};
+const cloneMat = m => {const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; return c};
+// the pieces under their polish show what stands around them (Marcos, 25 Dec: "How heavy the game will be if we put
+// reflections and ray tracing to the pieces?" ... "Let's do the almost and the small"). Each point's ray is followed off its
+// own curve: going up it lands on the cubes' room, its window on the side the light comes from; going down, on the board,
+// which is flat, so the square it lands on is one division away: its cream or its walnut, the red felt, the dark frame, the
+// table past it. Its edges soften with the distance, and a piece's foot, which mostly sees itself, stays dark. All of it in
+// the coat's own reflection, so the ebony's hard polish shows it and the boxwood's satin only a breath
+// (on eva04 first, to be looked at there; ?mirror=1 turns them on in the game)
+const MIRROR = q('mirror', STUDIO ? 1 : 0);
+function mirrored(m, key) {
+  const prev = m.onBeforeCompile; m.customProgramCacheKey = () => 'mirrored-' + key;
+  m.onBeforeCompile = (sh, r) => {prev(sh, r);
+    for (const k of ['field', 'mk2', 'roomT', 'roomS', 'roomO', 'roomV', 'feltB', 'mirK', 'mirS', 'mirA', 'mirB', 'mirF', 'mirT']) sh.uniforms[k] = BU[k]; sh.uniforms.fadeV = fadeV;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform vec4 field, mk2[${MK}], roomV; uniform sampler2D roomT; uniform vec2 roomS, roomO, mirS; uniform vec3 fadeV, feltB, mirA, mirB, mirF, mirT, mirK;
+      float mirTri(float x){return 1. - 2. * abs(mod(x + .5, 2.) - 1.);}   // 1 in the middle of an even square, -1 of an odd one, 0 on the line`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        #ifdef USE_CLEARCOAT
+        if (mirK.x + mirK.y > .002) {
+          vec3 mN = inverseTransformDirection(geometryClearcoatNormal, viewMatrix), mV = isOrthographic ? fadeV : normalize(cameraPosition - vUw), mR = reflect(-mV, mN);
+          vec3 mF = EnvironmentBRDF(geometryClearcoatNormal, geometryViewDir, material.clearcoatF0, material.clearcoatF90, material.clearcoatRoughness);
+          float down = smoothstep(.02, -.1, mR.y);
+          if (down > .001) {
+            float mt = max(vUw.y, 0.) / max(-mR.y, .06); vec2 mh = vUw.xz + mR.xz * mt, mc = (mh - field.zw) / ${S.toFixed(3)}, me = max(-mc, mc - field.xy);
+            float mw = .05 + mt * (.05 + material.clearcoatRoughness * .5), mo = max(me.x, me.y);
+            float ch = clamp(mirTri(mc.x) / mw, -1., 1.) * clamp(mirTri(mc.y) / mw, -1., 1.);
+            vec3 mb = mix(mirB, mirA, .5 + .5 * ch);
+            vec2 ci = floor(mc); if (mo < 0.) {vec2 ce = min(fract(mc), 1. - fract(mc)); mb = mix(mb, feltB * 1.6, mk2[int(ci.y * field.x + ci.x)].z * smoothstep(0., mw, min(ce.x, ce.y) + mw * .3));}
+            mb = mix(mb, mirF, smoothstep(-mw, mw, mo)); mb = mix(mb, mirT, smoothstep(.45 - mw, .45 + mw, mo));
+            mb *= smoothstep(.0, .55, mt);
+            clearcoatSpecularIndirect = clearcoatSpecularIndirect * (1. - down * mirK.z) + mb * mF * (down * mirK.y);
+          }
+          if (mR.y > -.02 && roomV.z > .002) {
+            vec2 mg = vec2(mR.x < 0. ? -1. : 1., mR.z < 0. ? -1. : 1.), ma = (roomV.w - vUw.xz * mg) / max(abs(mR.xz), vec2(1e-4));
+            bool mz = ma.y < ma.x; float md = min(ma.x, ma.y); vec2 mf = mz ? vec2(0., mg.y) : vec2(mg.x, 0.), ms = vec2(-mf.y, mf.x);
+            vec2 mu = vec2(.5 + dot(vUw.xz + mR.xz * md, ms) / roomS.x + dot(roomO, ms) * .6, (vUw.y + mR.y * md + .3) / ${q('mrh', 6).toFixed(2)} + dot(roomO, mf) * .6);
+            vec2 mm = smoothstep(vec2(0.), vec2(.1, .1), mu) * smoothstep(vec2(0.), vec2(.1, .16), 1. - mu);
+            vec3 mc2 = texture2D(roomT, clamp(mu, 0., 1.)).rgb; float ml = dot(mc2, vec3(.2126, .7152, .0722)); mc2 = mix(vec3(ml), mc2, .72) * (.12 + 2. * ml);
+            clearcoatSpecularIndirect += mc2 * mF * (mirK.x * roomV.z * mm.x * mm.y * mix(.18, 1., clamp(dot(mf, mirS) * 1.3, 0., 1.)));
+          }
+        }
+        #endif`);
+  };
+  return m;
+}
 // live shadows only on wood that faces the window: what is turned away from it is already dark in the render, and
 // there the soft shadow map draws a false band (Marcos, 17 Dec, the tray's front edge: "What is this weird line here?")
 function facing(m) {
@@ -362,12 +453,18 @@ const BU = {
   field: {value: new THREE.Vector4(4, 5, -FIELD / 2, -DEPTH / 2)},   // columns, rows, the field's far left corner
   mk: {value: Array.from({length: MK}, () => new THREE.Vector4())},  // lit, threatened, dot, dot's kind
   mk2: {value: Array.from({length: MK}, () => new THREE.Vector4())}, // blocked, flash, red, slot
+  mkOn: {value: 0},   // whether any square is lit: with none the wood skips looking at all twenty for their light
   carve: {value: null}, carveOn: {value: 0}, reflOn: {value: 0}, reflK: {value: q('reflK', 1)},
   // the mirror (reflect below): the two lacquered planes, the squares' and the rim's, each seen from its mirrored eye, side
   // by side in one picture with a gap between; its sharp level, two blurred ones, and the height above the wood blurred
   rmF: {value: new THREE.Matrix4()}, rmR: {value: new THREE.Matrix4()}, rL0: {value: null}, rL1: {value: null}, rL2: {value: null}, rLH: {value: null},
   rHalf: {value: new THREE.Vector2(.5, .5)}, rPx: {value: 1}, rSpread: {value: q('spread', .035)}, rHmax: {value: 3},
   feltA: {value: new THREE.Color()}, feltB: {value: new THREE.Color()}, feltD: {value: new THREE.Color()}, wt: {value: -1}, wo: {value: 1}, goal: {value: new THREE.Vector2()}, edge: {value: new THREE.Vector4()},
+  // the room in the lacquer (roomSeen below): its picture, how big it lies on the board, where it has slid to, and roomV:
+  // how high a wall goes for each step off it, nothing, how much of it shows, how far the walls stand
+  roomT: {value: null}, roomS: {value: new THREE.Vector2(q('rsx', 7), q('rsy', 6.2))}, roomO: {value: new THREE.Vector2()}, roomV: {value: new THREE.Vector4(0, -1, 0, 0)}, roomK: {value: 1},
+  // the pieces' own reflections (mirrored): how much, where the light comes from, and the colours of what lies under them
+  mirK: {value: new THREE.Vector3()}, mirS: {value: new THREE.Vector2(-1, 0)}, mirA: {value: new THREE.Color()}, mirB: {value: new THREE.Color()}, mirF: {value: new THREE.Color()}, mirT: {value: new THREE.Color()},
   rimY: {value: RIM}, sideK: {value: SW ? new THREE.Vector3(q('skr', 1.2), q('skg', 1.3), q('skb', 1.55)) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
 };
 // the reflection's blur is the wood's (Marcos, 21 Dec: "Mind that the reflexión gets blurred by the texture"): where the
@@ -395,6 +492,20 @@ const FELT = `
     // down its rolled edge the cloth goes into the dark of the seam
     return c * mix(.3, 1., smoothstep(${q('fe0', -.075).toFixed(3)}, -.004, vLw.y));
   }`;
+// a frame's faces, rounded where it turns a corner: an extruded shape is flat face by face, and drawn at every pixel of the
+// phone its corners showed the steps. Each vertex takes the mean of the faces beside it along the same band (the wall with
+// the wall, each strip of the soft edge with itself), so nothing of the flat top or the wall is bent up or down
+function roundTurns(g) {
+  const p = g.attributes.position, n = g.attributes.normal, at = new Map(), out = new Float32Array(n.count * 3);
+  const key = i => `${Math.round(p.getX(i) * 2e3)},${Math.round(p.getY(i) * 2e3)},${Math.round(p.getZ(i) * 2e3)},${Math.round(n.getY(i) * 12)}`;
+  for (let i = 0; i < n.count; i++) {const k = key(i); (at.get(k) ?? at.set(k, []).get(k)).push(i)}
+  for (const l of at.values()) for (const i of l) {
+    let x = 0, y = 0, z = 0; const a = [n.getX(i), n.getY(i), n.getZ(i)], seen = [];
+    for (const j of l) {const b = [n.getX(j), n.getY(j), n.getZ(j)]; if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < .9 || seen.some(c => Math.abs(c[0] - b[0]) + Math.abs(c[2] - b[2]) < 1e-3)) continue; seen.push(b); x += b[0]; y += b[1]; z += b[2]}
+    const d = Math.hypot(x, y, z) || 1; out.set([x / d, y / d, z / d], i * 3);
+  }
+  n.array.set(out); n.needsUpdate = true;
+}
 function lacquer(m, kind, calm = 0, fade = false) {
   m.customProgramCacheKey = () => 'lacquer-' + kind + calm + (fade ? '-fade' : '');
   m.onBeforeCompile = sh => {
@@ -402,7 +513,12 @@ function lacquer(m, kind, calm = 0, fade = false) {
     // the frame's sides took the warm room in their coat at a glance and read red-brown under the board (Marcos, 22 Dec:
     // "the frame has to match"): their coat throws back less, so the edge is the top's wood
     if (kind === 'frame') sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
-      if (abs(vLn.y) < .5) {material.clearcoat *= .3; material.specularColor *= .4; material.specularF90 *= .4;}`);
+      {float lie = smoothstep(${q('gl0', .3).toFixed(2)}, ${q('gl1', .9).toFixed(2)}, abs(vLn.y));   // and as the edge turns down it lets go of the room little by little: seen at a glance, a rim one pixel wide drew a light line round the dark board
+      material.clearcoat *= mix(${q('gls', .12).toFixed(2)}, 1., lie); material.specularColor *= mix(.4, 1., lie); material.specularF90 *= mix(${q('gls', .12).toFixed(2)}, 1., lie);
+      #ifdef USE_SHEEN
+      material.sheenColor *= lie;
+      #endif
+      }`);
     // the felt takes no coat, so no mirror either; what sheen it has is the red of its own fibres
     else sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
       material.clearcoat *= 1. - felt; material.specularColor *= 1. - .8 * felt; material.specularF90 *= 1. - .8 * felt;
@@ -415,12 +531,12 @@ function lacquer(m, kind, calm = 0, fade = false) {
     const SQ = (kind !== 'frame' ? '#define LQ_SQ\n' : '#define LQ_FRAME\n') + (kind === 'felt' ? '#define LQ_FELT\n' : '') + (calm ? `#define LQ_CALM ${calm.toFixed(2)}\n` : '') + (SW ? '#define LQ_SEAM\n' : '') + (fade ? '#define LQ_FADE\n' : '');
     sh.fragmentShader = SQ + sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vLw, vLn; uniform vec4 field, edge; uniform vec4 mk[${MK}], mk2[${MK}]; uniform sampler2D carve;
-      uniform float carveOn, reflOn, reflK, wt, wo, rimY, inlay, gg, rPx, rSpread, rHmax; uniform vec2 goal, rHalf; uniform vec3 glowC, feltA, feltB, feltD;
-      uniform mat4 rmF, rmR; uniform sampler2D rL0, rL1, rL2, rLH; uniform vec3 sideK;
+      uniform float mkOn, carveOn, reflOn, reflK, wt, wo, rimY, inlay, gg, rPx, rSpread, rHmax; uniform vec2 goal, rHalf; uniform vec3 glowC, feltA, feltB, feltD;
+      uniform mat4 rmF, rmR; uniform sampler2D rL0, rL1, rL2, rLH, roomT; uniform vec3 sideK; uniform vec2 roomS, roomO; uniform vec4 roomV; uniform float roomK;
       float lq(vec3 c){return dot(c, vec3(.2126, .7152, .0722));}
       float carved(vec2 u){return texture2D(carve, u).r;}
       ${kind !== 'frame' ? FELT : ''}
-      ${fade ? FADE : ''}`)
+      ${fade ? FADE : 'uniform vec3 fadeV;'}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         #if defined(LQ_SQ) && !defined(LQ_FELT)
           // where the wrapped square lies there is no wood under it: its rolled edge goes down into the seam
@@ -477,9 +593,11 @@ function lacquer(m, kind, calm = 0, fade = false) {
           {float g = lq(sampledDiffuseColor.rgb) / max(lq(texture2D(map, vMapUv, 14.).rgb), 1e-3);
            
              #ifdef LQ_SQ
-             diffuseColor.rgb *= fadeWood(vLw, g, ${q('fsq', .45).toFixed(3)});
+             diffuseColor.rgb *= fadeWood(vLw, g, ${q('fsq', .45).toFixed(3)}, 1.);
              #else
-             diffuseColor.rgb *= fadeWood(vLw, g, 1.);
+             // the frame's whole sweep, dark wood into walnut where the squares' boards go into blonde: at six tenths of it, darkened,
+             // it was one flat brown (Marcos, 25 Dec: "Don't lose the gradient into walnut that used to be into blonde")
+             diffuseColor.rgb *= fadeWood(vLw, g, ${q('ffr', 1).toFixed(3)}, ${q('fdp', 1.9).toFixed(3)});
              #endif
            }
         #endif
@@ -541,7 +659,8 @@ function lacquer(m, kind, calm = 0, fade = false) {
           // the crowning rail: the far rail red over the column where the pawn is crowned, from its outside to the square
           float cx = (vLw.x - field.z) / ${S.toFixed(3)} - edge.x;
           float onE = edge.y * step(vLw.z, field.w + .004) * smoothstep(.04, .07, cx) * smoothstep(.96, .93, cx);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(2.2, .34, .28), onE * .9);
+          // (as bright as it was on the walnut: the frame gone dark, it was lost in it)
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(${q('er', 9).toFixed(2)}, ${q('eg', .9).toFixed(2)}, ${q('eb', .7).toFixed(2)}), onE * .9);
         #endif
         // the won tray: every wood of it stained red, square by square in rings out from the red square, each flapping
         // down from its far edge on a spring, the frame in squares of the same size as the rings reach it
@@ -552,7 +671,11 @@ function lacquer(m, kind, calm = 0, fade = false) {
           float e = 1. + 2.70158 * qq * qq * qq + 1.70158 * qq * qq, hw = .5 * mix(.35, 1., e);
           float mm = smoothstep(e + .02, e - .02, fq.y) * smoothstep(hw + .02, hw - .02, abs(fq.x - .5)) * min(1., p * 4.);
           if (p >= 1.) mm = 1.;
+          #ifdef LQ_FRAME
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(6., .6, .5), mm * wo);   // the frame's dark wood takes more of it to read red
+          #else
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(1.55, .25, .2), mm * wo);
+          #endif
         }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         #ifdef LQ_SQ
@@ -591,7 +714,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
           totalEmissiveRadiance += vec3(1., .12, .05) * onE * edge.z * .8;
         #endif
         // what a lit square throws under the coat onto the wood round it, falling off with the distance
-        {vec3 sp = vec3(0.); int nc = int(field.x * field.y);
+        if (mkOn > .5) {vec3 sp = vec3(0.); int nc = int(field.x * field.y);
          for (int i = 0; i < ${MK}; i++) {
            if (i >= nc) break;
            float a = mk[i].x, b = mk[i].y, sm = max(0., mk2[i].w * 2. - 1.); if (a + b + sm < .002) continue;
@@ -609,6 +732,32 @@ function lacquer(m, kind, calm = 0, fade = false) {
         // Fresnel, the room shut out where a piece stands in it. A glossy coat blurs what is further from it, so each
         // point's blur grows with its height over the wood (Marcos, 21 Dec: "not real 3d on the surface but a cheap mask")
         #ifdef USE_CLEARCOAT
+        // the room first (Marcos, 25 Dec: "Dark frame ought to be more reflective, where are the reflections? Also use the
+        // reflection room we used for the cubes, only here ought to be blurred a bit, like a chess board reflection"). The
+        // board is seen without perspective, so every ray off its flat top goes the same way, and a room far off (the
+        // environment map) gives back one point of itself: a sheen, never a picture. The cubes' room is near instead, its
+        // window wall on each of the four sides, and each ray is followed to where it lands: near you the top of the
+        // window, further off its foot, the desk and the lamp, upside down as in any table top; seen from straight above,
+        // the ceiling, which has nothing. Soft, bent a little by the wood's relief, and strongest in the frame's dark wood
+        if (roomV.z > .002 && vLn.y > .5) {
+          vec3 rv = isOrthographic ? fadeV : normalize(cameraPosition - vLw), rr = reflect(-rv, vec3(0., 1., 0.));
+          vec2 rh = rr.xz, rg0 = vec2(rh.x < 0. ? -1. : 1., rh.y < 0. ? -1. : 1.), rt = (roomV.w - vLw.xz * rg0) / max(abs(rh), vec2(1e-4));   // the game's eye looks dead along one side: no wall is ever met on the other
+          bool rz = rt.y < rt.x; float rd = rz ? rt.y : rt.x;
+          vec2 rf = rz ? vec2(0., rg0.y) : vec2(rg0.x, 0.), rs = vec2(-rf.y, rf.x);
+          vec2 ru = vec2(.5 + dot(vLw.xz + rh * rd, rs) / roomS.x + dot(roomO, rs), ${q('rcy', .55).toFixed(3)} + (rr.y * rd - roomV.w * roomV.x) / (roomS.y * roomV.x) + dot(roomO, rf));
+          ru += (normal.xy - nonPerturbedNormal.xy) * ${q('rnb', .05).toFixed(3)};
+          vec2 rg = smoothstep(vec2(0.), vec2(.14, .12), ru) * smoothstep(vec2(0.), vec2(.16, .2), 1. - ru);
+          vec3 rc = texture2D(roomT, clamp(ru, 0., 1.)).rgb; rc = mix(vec3(lq(rc)), rc, .72); rc *= .12 + ${q('rhi', 2).toFixed(2)} * lq(rc);   // its lights brighter than a picture can hold, its lamp's yellow calmed: on dark wood it read as brass
+          vec3 rb = EnvironmentBRDF(geometryClearcoatNormal, geometryViewDir, material.clearcoatF0, material.clearcoatF90, material.clearcoatRoughness);
+          #ifdef LQ_FRAME
+          // through the wood, never white on it (Marcos, 25 Dec: "Wood cannot have that much white, a little more wood, a
+          // bit less reflection. On the dark wood frame I mean"): its light takes the frame's own colour and grain
+          rb *= ${q('rfr', .8).toFixed(2)} * mix(vec3(1.), diffuseColor.rgb / max(max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), .02) * (.7 + 6. * lq(diffuseColor.rgb)), ${q('rtint', .6).toFixed(2)});
+          #else
+          rb *= ${q('rsq', .4).toFixed(2)};   // over the squares only a breath of it: they are what is played on
+          #endif
+          clearcoatSpecularIndirect += rc * rb * (roomK * roomV.z * rg.x * rg.y);
+        }
         if (reflOn > .5 && vLn.y > .5) {
           bool rimP = vLw.y > rimY * .5;
           vec4 tc = (rimP ? rmR : rmF) * vec4(vLw, 1.);
@@ -634,6 +783,17 @@ function lacquer(m, kind, calm = 0, fade = false) {
   };
   return m;
 }
+// the window wall in the lacquer: how much of it, how tall it lies; and it
+// slides under the hand as a reflection does, twice as far as the board turns (Marcos, 25 Dec: "Accelerometer sensitive")
+function roomSeen(much, tall, wall = 3.7) {   // wall: how far each stands, just past the tray, so the windows meet at the corners as the eye goes round
+  if (!BU.roomT.value) {const t = tex('room-window', true); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; BU.roomT.value = t}
+  // how high a wall is lit: as high as the playing eye sees it over the board (sinE / cosE up for each step off)
+  BU.roomV.value.set(sinE / cosE, 0, much, wall); BU.roomS.value.y = q('rsy', 6.2) * tall;
+  BU.roomO.value.set(-tilt.x * q('rtx', .32), -tilt.y * q('rty', .3)); BU.roomK.value = q('rk', dark.matches ? 3.6 : 4.2);
+  // the same room and the board in the pieces (mirrored): x the room, y the board, z how much of the studio's floor the board takes the place of
+  const dk = dark.matches; BU.mirK.value.set(MIRROR * q('mrk', dk ? 2.4 : 4), MIRROR * q('mrb', dk ? 1.2 : 1.5), MIRROR * q('mrz', .7)); {const w = windowAt(weights(tilt.x, tilt.y)), l = Math.hypot(w.x, w.z) || 1; BU.mirS.value.set(w.x / l, w.z / l)}
+  for (const [k, a, b] of [['mirA', 0xf4d2a5, 0xd2b48c], ['mirB', 0x7a3a1e, 0x6a2e16], ['mirF', 0x38160c, 0x2a140a], ['mirT', 0xe8dec8, 0x3a2c26]]) BU[k].value.set(dk ? b : a);
+}
 function dress() {
   const t = THEMES[dark.matches ? 'dark' : 'light'];
   // the pieces' woods as the Soviet set's photograph has them (Marcos, 21 Dec: "Your texture as well is subpar"): ebony
@@ -652,7 +812,7 @@ function dress() {
   BU.inlay.value = dark.matches ? .32 : 1; for (const [k, c] of [['feltA', 0xec5a48], ['feltB', 0xc8301f], ['feltD', 0x8f1710]]) BU[k].value.set(c).multiplyScalar(q('fk', dark.matches ? .55 : .64)), BU[k].value.g *= q('fg', 1.35), BU[k].value.b *= q('fb', 1.45);   // the icon's three reds, their blue given back against the room's warm light
   mats = {felt: underlit(new THREE.MeshPhysicalMaterial({color: new THREE.Color(...t.felt), roughness: 1, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color(.3, .55, .25)})),
     // the blocks a clearer, browner walnut than the squares they stand on (Marcos, 22 Dec: "Let's make the block a bit more walnut clear")
-    block: sidesAsTop(underlit(wood(SW ? 'dark_wood:rich' : 'dark_wood:dye', SW ? B.sw.map((v, i) => v * q('blk', 1.2) * [1, q('blg', 1.3), q('blb', 1.24)][i]) : B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: underlit(m('box')), ebony: underlit(m('ebony')), crimson: dyed(t.crimson, gloss), garnet: dyed(t.garnet, gloss),
+    block: sidesAsTop(underlit(wood(SW ? 'dark_wood:rich' : 'dark_wood:dye', SW ? B.sw.map((v, i) => v * q('blk', 1.2) * [1, q('blg', 1.3), q('blb', 1.24)][i]) : B.block.map(v => v / .5), {relief: .3, coat: 1, coatRough: .08, rough: .55, env: .4, spec: .12}))), box: mirrored(underlit(m('box')), 'plain'), ebony: mirrored(underlit(m('ebony')), 'plain'), crimson: mirrored(dyed(t.crimson, gloss), 'dyed'), garnet: mirrored(dyed(t.garnet, gloss), 'dyed'),
     bFrame: LIGHT_FRAME ? bq('maple_board', 'frameL', 'frame', .85) : (SW ? bq('sheesham', 'swf', 'frame', 0, .5) : bq('dark_wood:dye', 'frame', 'frame', 1.5, .7)), bA: bq('maple_board', 'a', 'sq', .85), bB: (SW ? bq('dark_wood:rich', 'sw', 'sq', 0, .5) : bq('dark_wood:dye', 'b', 'sq', 1.5, .7)), red: bq('dark_wood', 'red', 'felt'), base: new THREE.MeshBasicMaterial({color: new THREE.Color(.012, .005, .002)}),   // red: the felt
     floor: new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA) * 1.1}),
     catcher: facing(new THREE.ShadowMaterial({color: new THREE.Color(...t.shade), opacity: q('shade', t.shadeA)})),
@@ -820,6 +980,7 @@ function liveTray(key) {
   fg.rotateX(-Math.PI / 2); fg.translate(0, -T + bv, 0); fg.computeVertexNormals();
   // the streaks along each rail, as a board's frame is cut, at the wood's real size
   boxUV(fg, KW, [1, 1, 1], (x, zz) => Math.abs(x) > FIELD / 2 - .01 && Math.abs(zz) < DEPTH / 2 + .01 ? 'z' : 'x', [.5, .5]);
+  roundTurns(fg);
   const frame = new THREE.Mesh(fg, mats.bFrame); frame.receiveShadow = frame.castShadow = true; frame.userData.w = 'bFrame'; g.add(frame);
   // under the squares, the well's floor: what shows between them
   const base = new THREE.Mesh(new THREE.PlaneGeometry(FIELD, DEPTH).rotateX(-Math.PI / 2), mats.base); base.position.y = -DEEP + .01; base.userData.w = 'base'; g.add(base);
@@ -861,6 +1022,7 @@ const dressTray = o => {if (o.isMesh) o.material = LIVE ? mats[o.userData.w] ?? 
 
 // ---- the marks: read off the page's squares every frame and eased, so each comes and goes on the wood without a jump
 const mkNow = Array.from({length: MK}, () => [0, 0, 0, 0, 0, 0, 0, 0]);
+const anyLit = () => {BU.mkOn.value = BU.mk.value.some((a, i) => a.x + a.y + Math.max(0, BU.mk2.value[i].w * 2 - 1) >= .002) ? 1 : 0};
 const pulse = (t, per, up, hold, down) => {const f = (t % per) / per; return f < up ? f / up : f < hold ? 1 : f < down ? 1 - (f - hold) / (down - hold) : 0};
 let edgeA = 0;
 // each board its own carving: the puzzles' 4 × 5, Red Chess's 4 × 9
@@ -883,10 +1045,13 @@ function carveFrom(names, cv) {
   const P = 220, cols = 4, rows = Math.ceil(names.length / cols);
   if (cv.c.height !== rows * P) {cv.c.height = rows * P; cv.t.dispose()}   // another size needs its room given anew
   if (!cv.n++) for (const ms of [700, 2500]) setTimeout(() => recarve(cv), ms);
-  const x = cv.c.getContext('2d'); x.filter = 'none'; x.fillStyle = '#000'; x.fillRect(0, 0, cv.c.width, cv.c.height);
-  const fam = getComputedStyle(document.documentElement).getPropertyValue('--ui') || 'system-ui';
-  x.font = `700 ${Math.round(P * .15)}px ${fam}`; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.filter = 'blur(.8px)';
-  names.forEach((n, i) => {if (!n) return; const ledge = n.endsWith('_'); x.fillText(n.replace('_', ''), (i % cols + 1) * P - P * .07, (Math.floor(i / cols) + 1) * P - P * (ledge ? .2 : .07))});
+  // the names set sharp on a sheet of their own, then blurred once, all together: blurred one by one, each was a blur of the
+  // whole sheet, twenty of them on the frame a puzzle opened (thirty-six for Red Chess's)
+  const x = cv.c.getContext('2d', {willReadFrequently: true}), sheet = document.createElement('canvas'); sheet.width = cv.c.width; sheet.height = cv.c.height;
+  const fam = getComputedStyle(document.documentElement).getPropertyValue('--ui') || 'system-ui', y = sheet.getContext('2d', {willReadFrequently: true});
+  y.font = `700 ${Math.round(P * .15)}px ${fam}`; y.textAlign = 'right'; y.textBaseline = 'alphabetic'; y.fillStyle = '#fff';
+  names.forEach((n, i) => {if (!n) return; const ledge = n.endsWith('_'); y.fillText(n.replace('_', ''), (i % cols + 1) * P - P * .07, (Math.floor(i / cols) + 1) * P - P * (ledge ? .2 : .07))});
+  x.filter = 'none'; x.fillStyle = '#000'; x.fillRect(0, 0, cv.c.width, cv.c.height); x.filter = 'blur(.8px)'; x.drawImage(sheet, 0, 0); x.filter = 'none'; sheet.width = 0;
   cv.t.needsUpdate = true;
 }
 // the light in a due block's seam comes and goes (Marcos, 23 Dec: "have the light glow On and off, and after 4 seconds it
@@ -901,9 +1066,10 @@ function seamLight(now) {
   const u = ((s - GLOW.T * GLOW.n) % BLINK.T) / BLINK.T, st = x => {x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x)};
   return st(u / BLINK.edge) * (1 - st((u - BLINK.on) / BLINK.edge));
 }
-function readMarks(now, dt) {
+let easing = false;   // marks on their way to where they will stay, with none beating: they are drawn every frame, a beat 30 times a second
+function readMarks(now, dt, read = true) {
   const cells = [...board.children].filter(c => !c.classList.contains('laid')), shell2 = board.parentElement, k = 1 - Math.exp(-dt / .09);
-  carveNames(cells, carveP, board.dataset.p);
+  if (read) carveNames(cells, carveP, board.dataset.p);
   const toGoal = shell2.classList.contains('to-goal'), flash = pulse(now / 1000, 1.8, .14, .3, .72);
   let moving = false, s = '';
   const due = cells.some(c => c.classList.contains('due')) && !shell2.closest('.flying'), seam = due ? seamLight(now) : (dueT = 0);   // the count starts once the board is in its place
@@ -926,9 +1092,8 @@ function readMarks(now, dt) {
   edgeA += (on - edgeA) * (1 - Math.exp(-dt / .25)); if (Math.abs(on - edgeA) > .004) moving = true; else edgeA = on;
   const ef = shell2.classList.contains('to-crown') ? pulse(now / 1000, 1.8, .16, .16, .6) : 0;
   BU.edge.value.set(+getComputedStyle(shell2).getPropertyValue('--cc') || 0, edgeA, ef, 0);
-  if (toGoal || ef) moving = true;
-  layWrapped();
-  void moving; return s + `e${edgeA.toFixed(2)},${ef.toFixed(2)};`;
+  easing = moving && !toGoal && !ef && !due && !cells.some(c => c.classList.contains('hint-to'));
+  layWrapped(); return s + `e${edgeA.toFixed(2)},${ef.toFixed(2)};`;
 }
 
 // ---- the reflection: a real mirror (Marcos, 21 Dec: "Reflections are bad, not real 3d on the surface but a cheap mask so
@@ -999,14 +1164,20 @@ const blurInto = (r, from, to, k) => {
 // r the renderer, sc the scene, cam the eye; tray: the board's group (its squares are the lower mirror's own wood, its
 // frame stands over that mirror); hide: what never shows in the coat (the pieces' contact shadows); show: the pieces'
 // materials, written while the mirror is drawn
+// what of a frame is drawn again: the shadows under the page and over it, the mirror's colours and heights, the pieces' canvas
+const ALL = {sunU: true, sunO: true, color: true, height: true, over: true};
 let mirror = true;   // off once it has failed for good: the board without its reflections, never no board
-function reflect(r, sc, cam, tray, hide, show) {
+// again: which of it to draw again, the colours and the heights apart (the light moving changes no height)
+const rClear = new THREE.Color();
+function reflect(r, sc, cam, tray, hide, show, again = ALL) {
+  if (REFL && mirror && tray && BU.reflOn.value && !again.color && !again.height) return;
   BU.reflOn.value = 0; BU.rL0.value = BU.rL1.value = BU.rL2.value = BU.rLH.value = null;   // never sampled while drawn into
   if (!REFL || !mirror || !tray) return;
   r.getDrawingBufferSize(rSize);
   const dv = REFL >= 2 ? 2 : 3, w = Math.max(1, Math.round(rSize.x / dv)), h = Math.max(1, Math.round(rSize.y / dv)), W = 2 * w + GAP;
+  let {color, height} = again;
   if (rC0.width !== W || rC0.height !== h) {
-    rC0.setSize(W, h); rH0.setSize(W, h);
+    color = height = true; rC0.setSize(W, h); rH0.setSize(W, h);
     const w1 = Math.max(1, W >> 1), h1 = Math.max(1, h >> 1), w2 = Math.max(1, W >> 2), h2 = Math.max(1, h >> 2);
     rC1.setSize(w1, h1); rT1.setSize(w1, h1); rC2.setSize(w2, h2); rH2.setSize(w2, h2); rT2.setSize(w2, h2);
   }
@@ -1014,35 +1185,35 @@ function reflect(r, sc, cam, tray, hide, show) {
   const was = hide.map(o => o.visible); hide.forEach(o => o.visible = false);
   const wood = []; tray.traverse(o => {if (o.isMesh) wood.push([o, o.visible])});
   for (const m of show) {m.colorWrite = true; m.depthWrite = true}
-  const au = r.shadowMap.autoUpdate, clear = new THREE.Color(), ca = r.getClearAlpha(), ov = sc.overrideMaterial; r.getClearColor(clear);
+  const clear = r.getClearColor(rClear), ca = r.getClearAlpha(), ov = sc.overrideMaterial;
   // the wood is hidden for the pass and must come back whatever happens in it: one frame cut short here left it hidden for
   // good, and the pieces stood on bare paper (Marcos, 23 Dec: "sometimes the boards don't load up and we end up seeing
   // just the pieces")
   let whole = false;
   try {
-  r.shadowMap.autoUpdate = false; r.setClearColor(0, 0);
-  for (const rt of [rC0, rH0]) {r.setRenderTarget(rt); r.clear()}
+  r.setClearColor(0, 0);
+  for (const rt of [color && rC0, height && rH0]) if (rt) {r.setRenderTarget(rt); r.clear()}
   // the squares' plane (left), then the rim's (right)
   [[0, BU.rmF.value, 0], [RIM, BU.rmR.value, w + GAP]].forEach(([py, texM, x0]) => {
     // standing over the squares: the frame's inner walls; over the rim: nothing of the tray
     for (const [o] of wood) o.visible = py === 0 && o.userData.w === 'bFrame';
     const v = mirrorOf(cam, py, texM);
     for (const rt of [rC0, rH0]) {rt.viewport.set(x0, 0, w, h); rt.scissor.set(x0, 0, w, h); rt.scissorTest = true}
-    sc.overrideMaterial = null; r.setRenderTarget(rC0); r.render(sc, v);
-    heightMat.uniforms.py.value = py; sc.overrideMaterial = heightMat; r.setRenderTarget(rH0); r.render(sc, v);
+    if (color) {sc.overrideMaterial = null; r.setRenderTarget(rC0); r.render(sc, v)}
+    if (height) {heightMat.uniforms.py.value = py; sc.overrideMaterial = heightMat; r.setRenderTarget(rH0); r.render(sc, v)}
   });
   sc.overrideMaterial = ov;
   for (const rt of [rC0, rH0]) {rt.viewport.set(0, 0, W, h); rt.scissor.set(0, 0, W, h); rt.scissorTest = false}
   // blurred: a half-size level, a quarter-size one blurred twice; the height only wide
-  blurInto(r, rC0, rC1, 1.2); blurInto(r, rC1, rC2, 1.4); blurInto(r, rC2, rC2, 2.2);
-  blurInto(r, rH0, rH2, 1.6); blurInto(r, rH2, rH2, 2.2);
+  if (color) {blurInto(r, rC0, rC1, 1.2); blurInto(r, rC1, rC2, 1.4); blurInto(r, rC2, rC2, 2.2)}
+  if (height) {blurInto(r, rH0, rH2, 1.6); blurInto(r, rH2, rH2, 2.2)}
   whole = true;
   } finally {
     sc.overrideMaterial = ov;
     for (const rt of [rC0, rH0]) {rt.viewport.set(0, 0, W, h); rt.scissor.set(0, 0, W, h); rt.scissorTest = false}
     for (const [o, vis] of wood) o.visible = vis;
     hide.forEach((o, i) => o.visible = was[i]);
-    r.setRenderTarget(null); r.setClearColor(clear, ca); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = true;
+    r.setRenderTarget(null); r.setClearColor(clear, ca);
   }
   if (!whole) return;
   BU.rL0.value = rC0.texture; BU.rL1.value = rC1.texture; BU.rL2.value = rC2.texture; BU.rLH.value = rH2.texture; BU.reflOn.value = 1;
@@ -1165,7 +1336,7 @@ const keyOf = fig => fig.classList.contains('block') ? 'block' : (fig.querySelec
 // ---- the camera: the render's own (52° up, straight down the board, no perspective), laid so the squares fall exactly
 // on the page's squares
 let scale = 1, origin = [0, 0];
-let tip = 0; const pivot = new THREE.Vector3(), turn = new THREE.Quaternion(), AX = new THREE.Vector3(1, 0, 0);
+let tip = 0, seenAt = ''; const pivot = new THREE.Vector3(), turn = new THREE.Quaternion(), AX = new THREE.Vector3(1, 0, 0);
 function frameCamera(now) {
   const b = board.getBoundingClientRect(), c = under.getBoundingClientRect();
   if (!b.width || !c.width) {boardUp = false; return false}
@@ -1173,6 +1344,7 @@ function frameCamera(now) {
   scale = b.width / FIELD; origin = [b.left + b.width / 2, b.top + b.height / 2];
   const cx = c.left + c.width / 2, cy = c.top + c.height / 2, tx = (cx - origin[0]) / scale, tz = (cy - origin[1]) / (scale * sinE);
   Object.assign(playCam, {left: -c.width / 2 / scale, right: c.width / 2 / scale, top: c.height / 2 / scale, bottom: -c.height / 2 / scale});
+  seenAt = `${(c.width / scale).toFixed(3)},${(c.height / scale).toFixed(3)},${tx.toFixed(3)},${tz.toFixed(3)}`;   // in squares, not in pixels: carried across the page whole, the board is the same picture
   playCam.position.set(tx, 20 * sinE, tz + 20 * cosE); playCam.lookAt(tx, 0, tz); playCam.updateProjectionMatrix(); playCam.updateMatrixWorld();
   // the board tipping (Marcos, 17 Dec: "make the 3d board come from a top view and into the angle it's going to be
   // played, so it matches the preview when tapped"): game.js flies the board between its tile and its place and says
@@ -1187,7 +1359,7 @@ function frameCamera(now) {
   } else tip = 0;
   camera.updateMatrixWorld();
   // the buffer at the canvas's own size, not its drawn one: a board flying to its tile is scaled, never reallocated
-  for (const r of [rUnder, rOver]) {const w = under.offsetWidth, h = under.offsetHeight; if (r.domElement.width !== Math.round(w * r.getPixelRatio())) r.setSize(w, h, false)}
+  for (const r of [rUnder, rOver]) {const w = under.offsetWidth, h = under.offsetHeight; if (r.domElement.width !== Math.round(w * r.getPixelRatio())) {r.setSize(w, h, false); dirty = Math.max(dirty, 2)}}   // a new buffer is an empty one
   const sh = shell.getBoundingClientRect();
   Object.assign(trayCam, {left: 0, right: c.width, top: 0, bottom: -c.height}); trayCam.updateProjectionMatrix();
   trayQuad.position.set(sh.left - c.left + sh.width / 2, -(sh.top - c.top + sh.height / 2), 0); trayQuad.scale.set(sh.width, sh.height, 1);
@@ -1282,7 +1454,8 @@ function thrown(p, yaw) {
   k.off ??= [0, 0]; k.lv ??= [0, 0]; k.hit ??= new Set();
   // a brush sends it off to the side on a velocity of its own, given once and dying away, never a shove in a frame
   k.off[0] += k.lv[0] * kdt; k.off[1] += k.lv[1] * kdt; const fadeLv = Math.exp(-kdt / .25); k.lv[0] *= fadeLv; k.lv[1] *= fadeLv;
-  const hh = Math.max(0, KICK.up * t - KICK.g / 2 * t * t), c = KV.c.fromArray(shapeOf(p.k).com || [0, shapeOf(p.k).h / 2, 0]);
+  let hh = KICK.up * t - KICK.g / 2 * t * t; for (const [at, v] of k.hops || []) hh += v * (t - at);   // and what it was given by a piece it hopped over
+  hh = Math.max(0, hh); const c = KV.c.fromArray(shapeOf(p.k).com || [0, shapeOf(p.k).h / 2, 0]);
   KV.qy.setFromAxisAngle(KV.y, yaw); KV.qt.setFromAxisAngle(KV.ax.set(k.d[1], 0, -k.d[0]), k.spin * t / KICK.T).multiply(KV.qy);
   // turned about its middle, not its foot: the foot goes where the middle's arc puts it
   const m = KV.m.copy(c).applyQuaternion(KV.qy), f = KV.f.copy(c).applyQuaternion(KV.qt);
@@ -1311,12 +1484,13 @@ function thrown(p, yaw) {
         d: [dx0 * Math.cos(j) - dz0 * Math.sin(j), dx0 * Math.sin(j) + dz0 * Math.cos(j)]};
     }
     // a glancing blow: it is turned off along the line from the standing piece's middle, by how deep and how fast
-    // to the side, across its way, and a little slower for what it gave the other: never back, never stopped dead
+    // to the side, across its way, and a little slower for what it gave the other: never back, never stopped dead. Only
+    // as far aside as the blow was: one it meets head on it hops over and keeps its way. The side was always taken whole
+    // before, so on the small boards, where the next piece stands right behind, a taken one veered off sideways
     if (window.__rqTrace) window.__rqWobN = (window.__rqWobN || 0) + 1;
     k.hit.add(st.p); const kick2 = k.u * (.3 + .4 * (touch - dd) / touch), ex = rx / dd, ez = rz / dd, dot = ex * k.d[0] + ez * k.d[1];
-    let lx = ex - dot * k.d[0], lz = ez - dot * k.d[1], ll = Math.hypot(lx, lz);
-    if (ll < .2) {const sg = Math.random() < .5 ? -1 : 1; lx = k.d[1] * sg; lz = -k.d[0] * sg; ll = 1}
-    k.lv[0] += lx / ll * kick2; k.lv[1] += lz / ll * kick2; k.u *= .85;
+    k.lv[0] += (ex - dot * k.d[0]) * kick2; k.lv[1] += (ez - dot * k.d[1]) * kick2; const most = k.u * .4, lv = Math.hypot(...k.lv); if (lv > most) {k.lv[0] *= most / lv; k.lv[1] *= most / lv}
+    (k.hops ??= []).push([t, Math.min(2.2, Math.max(0, -dot) * kick2 * .8)]); k.u *= .85;
   }
   if (k.t0 != null) {k.was = [k.x0 + k.d[0] * go + k.off[0], k.z0 + k.d[1] * go + k.off[1]]; k.hwas = hh}
   p.obj.position.set(k.x0 + k.d[0] * go + k.off[0] + m.x - f.x, hh + m.y - f.y, k.z0 + k.d[1] * go + k.off[1] + m.z - f.z);
@@ -1365,7 +1539,7 @@ function place(fig, p, dt, mode) {
       const kx = parseFloat(cell.style.getPropertyValue('--kx')) || 0, ky = parseFloat(cell.style.getPropertyValue('--ky')) || 0;
       const dx = kx / scale, dz = ky / (scale * sinE), D = Math.hypot(dx, dz) || 1, [x0, z0] = ground(fx, fy, 0);
       const now = performance.now() / 1000, kd = parseFloat(cell.style.getPropertyValue('--kd')) || 0;
-      const jit = (Math.random() * 2 - 1) * .3;
+      const jit = (Math.random() * 2 - 1) * .15;
       p.kick = {t0: null, at: now + kd, wait: now + kd + .25, x0, z0, jit, d: turnBy([dx / D, dz / D], jit), V: D / KICK.T, s: 0, u: 0,
         spin: Math.abs(parseFloat(cell.style.getPropertyValue('--kr')) || 240) * Math.PI / 180};
     }
@@ -1448,7 +1622,7 @@ function place(fig, p, dt, mode) {
   if (p.kick) {const o = p.obj.position; p.shadow.position.set(o.x, .003, o.z); p.shadow.scale.setScalar(Math.max(0, 1 - Math.max(0, o.y) / .3) * .7)}   // the dark of a foot on wood: gone once it leaves it
   p.shadow.material = blob;
   if (kt >= 0) sig += `K${kt.toFixed(3)};`;
-  sig += `${p.key}${wob.toFixed(4)}${x.toFixed(3)},${h.toFixed(3)},${z.toFixed(3)},${roll.toFixed(3)},${yaw.toFixed(3)},${sc.toFixed(3)},${p.obj.scale.y.toFixed(3)},${op > .02},${blur.toFixed(2)};`;
+  sig += `${p.key}${wob.toFixed(4)}${x.toFixed(3)},${h.toFixed(3)},${z.toFixed(3)},${roll.toFixed(3)},${yaw.toFixed(3)},${sc.toFixed(3)},${p.obj.scale.y.toFixed(3)},${op.toFixed(2)},${blur.toFixed(2)};`;
 }
 
 // ---- a piece laid down (game.js topple; Marcos, 21 Dec: "King is not falling as it should be, put it with physics the
@@ -1569,7 +1743,6 @@ function physRun(H, all, boxes, dt) {
   if (W.tapped) {
     if (performance.now() - (P.tapAt || -1e9) > 260) dispatchEvent(new CustomEvent('rq-tap'));
     P.tapAt = performance.now();
-    if (noMotion.matches) for (let t = 0; t < 4 && W.bodies.some(b => !b.still); t += 1 / 240) W.step(1 / 240);   // no motion wanted: he is simply out of her way
   }
   P.t += n / 240; if (P.acc != null) P.acc -= n / 240;
   if (window.__rqTrace) (window.__rqPhysMs ||= []).push(performance.now() - t0);
@@ -1577,7 +1750,7 @@ function physRun(H, all, boxes, dt) {
   return falling;
 }
 const PZ = {P: null}, DU = {P: null};
-const TAP = q('tap', 4), noMotion = matchMedia('(prefers-reduced-motion:reduce)');
+const TAP = q('tap', 4);
 // where the king lies, foot and head, in squares from the board's corner (game.js crownWin finds her a way round him)
 window.__rqLain = () => {const p = [...live.values()].find(p => p.fall && p.k === 'k'); if (!p) return null;
   const o = p.obj.position, c = v => (v + FIELD / 2) / S, r = v => (v + DEPTH / 2) / S; fw.copy(UPV).applyQuaternion(p.obj.quaternion).multiplyScalar(shapeOf('k').h);
@@ -1610,34 +1783,53 @@ function fallShadow(p) {
 // And the pieces' canvas the same way, at the pieces' own middles (Marcos, 23 Dec: "Same issue on magi0s but on
 // multiplayer": the wood and its shadows there, no pieces, and none mirrored in the lacquer either: their canvas failed
 // on every frame, after the wood was drawn, and only the wood was ever looked at)
-let rebuilding = null, rebuilds = 0, boardUp = false, lookAt = 0, lostAt = 0, checked = 0;
+let rebuilding = null, boardUp = false, lookAt = 0, lostAt = 0, checked = 0;
 let drawing = 'under';   // the canvas being drawn, so a frame that fails says which one
 const blind = {under: 0, over: 0};
 const lookSoon = (ms = 300) => {const t = performance.now() + ms; if (!lookAt || t < lookAt) lookAt = t};
 function watch(now) {
   if (!booted || rebuilding) return;
-  if (lookAt && performance.now() >= lookAt) dirty = Math.max(dirty, 1);
+  if (lookAt && performance.now() >= lookAt) peek = true;   // the two pictures alone, as they are
+  readLook();
   if (now - checked < 700) return; checked = now;
   if (!isLost(rUnder) && !isLost(rOver)) lostAt = 0; else if (!lostAt) lostAt = now; else if (now - lostAt > 1200) {lostAt = 0; rebuild()}
 }
 const LOOK = q('look', 4000);   // ms from one look to the next
-const lp = new THREE.Vector3(), px = new Uint8Array(4), bx3 = new THREE.Box3();
-const painted = (r, cam, pts) => {   // of the points on screen, how many have something drawn on them
-  const gl = r.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; let n = 0, on = 0;
-  for (const p of pts) {
-    lp.copy(p).project(cam); if (Math.abs(lp.x) > .98 || Math.abs(lp.y) > .98) continue;
-    gl.readPixels((lp.x + 1) / 2 * w | 0, (lp.y + 1) / 2 * h | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); n++; if (px[3] > 60) on++;
-  }
-  return [n, on];
-};
+const lp = new THREE.Vector3(), bx3 = new THREE.Box3();
+// the points are asked for in the frame that drew them and read some frames later, when the graphics card has them: read
+// at once, each look stopped the page until every frame waiting there was drawn, a hitch every four seconds
+let peek = false, asked3 = null;
+const pbo = new WeakMap();
+function painted(r, cam, pts) {   // of the points on screen, how many have something drawn on them
+  const gl = r.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, at = [];
+  for (const p of pts) {lp.copy(p).project(cam); if (Math.abs(lp.x) <= .98 && Math.abs(lp.y) <= .98) at.push([(lp.x + 1) / 2 * w | 0, (lp.y + 1) / 2 * h | 0])}
+  if (!at.length) return {n: 0, on: 0};
+  let buf = pbo.get(gl); if (!buf || !gl.isBuffer(buf)) pbo.set(gl, buf = gl.createBuffer());
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, at.length * 4, gl.STREAM_READ);
+  at.forEach(([x, y], i) => gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, i * 4));
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+  return {gl, buf, sync, n: at.length, on: null};
+}
+function answered(a) {   // true once it has its answer; an ask that failed (a canvas lost meanwhile) says so
+  if (a.on != null) return true; const {gl} = a, st = a.sync ? gl.clientWaitSync(a.sync, 0, 0) : gl.WAIT_FAILED;
+  if (st === gl.TIMEOUT_EXPIRED) return false; if (a.sync) gl.deleteSync(a.sync);
+  if (st === gl.WAIT_FAILED) {a.on = -1; return true}
+  const px = new Uint8Array(a.n * 4); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, a.buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+  a.on = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 60) a.on++; return true;
+}
 function lookOver(cam, wood, ps) {   // wood: points on the squares; ps: the pieces, those fading or on their way out aside
-  if (!lookAt || performance.now() < lookAt || !LIVE || rebuilding || isLost(rUnder) || isLost(rOver) || rsEl?.classList.contains('flying') || duelEl?.classList.contains('flying')) return;   // never while a board flies in or out
+  if (!lookAt || asked3 || performance.now() < lookAt || !LIVE || rebuilding || isLost(rUnder) || isLost(rOver) || rsEl?.classList.contains('flying') || duelEl?.classList.contains('flying')) return;   // never while a board flies in or out
   lookAt = 0;
   const men = []; for (const p of ps) {if (men.length >= 12) break; if (!p.obj.visible) continue; bx3.setFromObject(p.obj); const m = bx3.getCenter(new THREE.Vector3()); men.push(m, m.clone().setY(bx3.min.y + (bx3.max.y - bx3.min.y) * .75))}
-  const u = painted(rUnder, cam, wood.map(([x, z]) => new THREE.Vector3(x * S, 0, z * S))), o = painted(rOver, cam, men);
-  if (window.__rqTrace) (window.__rqSeen ??= []).push(`${u[0]}/${u[1]} ${o[0]}/${o[1]}`);
-  const bad = u[0] && !u[1] ? 'under' : o[0] && !o[1] ? 'over' : null;
-  if (!bad) {blind.under = blind.over = 0; if (u[1] && (o[1] || !men.length)) broken = 0; lookSoon(LOOK); return}
+  asked3 = {u: painted(rUnder, cam, wood.map(([x, z]) => new THREE.Vector3(x * S, 0, z * S))), o: painted(rOver, cam, men), men: men.length, t: performance.now()};
+}
+function readLook() {
+  if (!asked3) return; const {u, o, men, t} = asked3, all = [u, o].map(answered).every(Boolean);
+  if (!all) {if (performance.now() - t > 3000) {asked3 = null; lookSoon(1000)} return}
+  asked3 = null; if (u.on < 0 || o.on < 0 || rebuilding) {lookSoon(400); return}
+  if (window.__rqTrace) (window.__rqSeen ??= []).push(`${u.n}/${u.on} ${o.n}/${o.on}`);
+  const bad = u.n && !u.on ? 'under' : o.n && !o.on ? 'over' : null;
+  if (!bad) {blind.under = blind.over = 0; if (u.on && (o.on || !men)) broken = 0; lookSoon(LOOK); return}
   const n = ++blind[bad]; console.warn(bad === 'under' ? 'no wood' : 'no pieces', n);
   if (n <= 2) {if (n === 2 && bad === 'under') mirror = false; tidy(); lookSoon(200)} else mend(bad);
 }
@@ -1645,16 +1837,42 @@ function lookOver(cam, wood, ps) {   // wood: points on the squares; ps: the pie
 // page's own pictures take over
 let broken = 0;
 function mend(k) {if (rebuilding) return; blind.under = blind.over = 0; if (++broken > 2) flat(); else rebuild(k)}
-for (const [t, on] of [[document, 'visibilitychange'], [window, 'pageshow']]) t.addEventListener(on, () => {if (!document.hidden) {dirty = Math.max(dirty, 8); lookSoon(400)}});
+for (const [t, on] of [[document, 'visibilitychange'], [window, 'pageshow']]) t.addEventListener(on, () => {if (!document.hidden && (booted || flatWas)) cameBack()});
+// back from behind another app (Marcos, 25 Dec: "Sometimes the pieces or the board don't load after I come back"): the phone
+// may have thrown away what the canvases showed, or not be ready to show the first frames drawn on them. Both are made new
+// at the size they have and drawn whole, now and a few times over the next seconds; a look asked for before is forgotten;
+// and a board that had given up on its canvases tries again
+let fresh = false;
+function cameBack() {
+  asked3 = null; blind.under = blind.over = 0; broken = 0;
+  if (flatWas) {document.documentElement.classList.add(...flatWas); flatWas = null; booted = true; refusedAt = 0; rebuild('both'); return}
+  fresh = true; dirty = Math.max(dirty, 8); lookSoon(400);
+  for (const ms of [300, 900, 2000]) setTimeout(() => {dirty = Math.max(dirty, 2)}, ms);
+}
+const fv = new THREE.Vector2();
+const renew = () => {fresh = false; for (const r of [rUnder, rOver]) if (!isLost(r)) {r.getSize(fv); r.setSize(fv.x, fv.y, false)} dirty = Math.max(dirty, 8)};
 // the last resort: the page's own pictures of the board and the pieces, as before the 3D board stood
+const DRESS = ['three', 'relit', 'relit-win', 'live']; let flatWas = null;   // what the page wore before, for when it comes back
 function flat() {
-  booted = false; if (lent) duelOff(); window.__rqLoad?.done?.();
+  flatWas = DRESS.filter(c => document.documentElement.classList.contains(c)); booted = false; refusedAt = 0; if (lent) duelOff(); window.__rqLoad?.done?.();
   document.documentElement.classList.remove('three', 'relit', 'relit-win', 'live', 'duel3d');
 }
 let booted = false, drawn = false, dDrawn = false;   // drawn: each board has been drawn for real (ahead, below)
 function tick(now) {
   requestAnimationFrame(tick);
   try {step(now)} catch (e) {stumble(e)}
+  keepUp(now);
+}
+// of the last forty frames drawn one after another, more than half took over 1/40 s: the sharpness comes down to two for
+// good (this visit), and from two on a screen of one, to one. Only frames in a run count: a still board draws none
+let kept = [], keptAt = 0, keptDraws = 0;
+function keepUp(now) {
+  const n = rOver.info.render.frame, gap = now - keptAt, ran = n !== keptDraws; keptAt = now; keptDraws = n;
+  if (!booted || q('sharp', 0) || !ran || gap > 250 || document.hidden) return;
+  kept.push(gap > 25); if (kept.length < 40) return;
+  const slow = kept.filter(Boolean).length; kept = []; const least = Math.min(devicePixelRatio || 1, 2);
+  if (slow <= 20 || sharp <= least) return;
+  sharp = sharp > 2 ? 2 : least; for (const r of [rUnder, rOver]) r.setPixelRatio(sharp); dirty = Math.max(dirty, 8); lastSig = ''; dSig = '';
 }
 // a frame cut short: whatever it had put aside is put back and it is drawn again; failing three times running, the
 // reflections go, and the board stays
@@ -1672,74 +1890,108 @@ function tidy() {
   for (const m of [...liveMats(), ...Object.values(mats)]) for (const x of [].concat(m)) if (x?.isMaterial) x.colorWrite = true;
   for (const m of [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.block, mats.felt]) if (m) m.depthWrite = true;
   for (const r of [rUnder, rOver]) try {r.setRenderTarget(null); r.autoClear = true} catch {}
-  scene.overrideMaterial = dScene.overrideMaterial = null; dirty = 6; lastSig = ''; dSig = '';
+  scene.overrideMaterial = dScene.overrideMaterial = null; dirty = 6; lastSig = ''; dSig = ''; cleared = new WeakSet();
 }
 function step(now) {
-  watch(now);
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  watch(now); if (booted && (isLost(rUnder) || isLost(rOver))) return;   // nothing to draw on until it is replaced: each frame failed on it counted toward giving up
+  if (fresh && booted && !rebuilding) renew();
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
   if (STUDIO) {if (booted && tray) studioTick(now, dt); return}
   if (booted && duelOn()) {lean(dt); duelTick(now, dt); return}
-  if (!booted || !tray || !frameCamera(now)) return;
-  lean(dt);
-  sig = `${scale.toFixed(3)},${origin[0].toFixed(1)},${origin[1].toFixed(1)},${Math.round(tilt.x * 160)},${Math.round(tilt.y * 160)},${tip.toFixed(4)};`;   // a sensor's tremor below a step redraws nothing
+  if (!booted || !tray) return;
+  // the page is read every frame while anything on the board moves or has just been touched; once it has stood still a
+  // while, eight times a second (every piece's place and look, asked of the page sixty times a second, was most of what a
+  // board at rest cost). Whatever the game does to the board or its pieces wakes it on the same frame (stir)
+  const read = !(LIVE && stillFor > 40 && dirty <= 0 && now - stirred > 700 && now - readAt < 120 && !window.__rqTip && !window.__rqTrace);
+  if (read) {if (!frameCamera(now)) return; readAt = now; now9.view = `${seenAt},${tip.toFixed(4)}`}
+  lean(dt); now9.tilt = leant();
   const w = weights(tilt.x, tilt.y); leanFade(); fadeV.value.set(0, sinE, cosE);
   trayMat.uniforms.w.value.set(w.l, w.r, w.f, w.b); trayMat.uniforms.wc.value = w.c;
   sun.position.copy(windowAt(w));
   const rx = 18 * (w.f - w.b) * Math.PI / 180, ry = 24 * (w.r - w.l) * Math.PI / 180;
+  roomSeen(Math.max(0, 1 - tip * 1.6), 1);
   scene.environmentRotation.set(rx, q('envRot', 0) * Math.PI / 180, -ry);
-  const fl = document.getElementById('flood'), fcs = fl?.classList.contains('on') ? getComputedStyle(fl) : null;
-  const won = fcs ? parseFloat(fcs.getPropertyValue('--won')) : 1, gl = fcs ? (parseFloat(fcs.getPropertyValue('--glow')) || 0) * (Number.isFinite(won) ? won : 1) : 0;
-  winLamp.intensity = gl * q('lampA', 14); glowU.gg.value = gl;
-  if (gl > 0) {
-    const c = board.querySelector('.cell.goal')?.getBoundingClientRect();
-    if (c) {const [x, z] = ground(c.left + c.width / 2, c.top + c.height / 2, 0); winLamp.position.set(x, .012, z); winLamp.lookAt(x, 1, z); glowU.gc.value.set(x, 0, z)}
+  if (read) {
+    const fl = document.getElementById('flood'), fcs = fl?.classList.contains('on') ? getComputedStyle(fl) : null;
+    const won = fcs ? parseFloat(fcs.getPropertyValue('--won')) : 1, gl = fcs ? (parseFloat(fcs.getPropertyValue('--glow')) || 0) * (Number.isFinite(won) ? won : 1) : 0;
+    winLamp.intensity = gl * q('lampA', 14); glowU.gg.value = gl;
+    if (gl > 0) {
+      const c = board.querySelector('.cell.goal')?.getBoundingClientRect();
+      if (c) {const [x, z] = ground(c.left + c.width / 2, c.top + c.height / 2, 0); winLamp.position.set(x, .012, z); winLamp.lookAt(x, 1, z); glowU.gc.value.set(x, 0, z)}
+    }
+    now9.glow = `${gl.toFixed(2)};`;
+    // the won tray coming in: drawn every frame while its squares flap in, then held
+    const t0 = fl?.classList.contains('on') && document.documentElement.classList.contains('relit-win') ? +fl.dataset.t0 : NaN;
+    const wt = Number.isFinite(t0) ? window.__rqWt ?? Math.min(2.6, (now - t0) / 1000) : -1;   // __rqWt: a test's clock
+    trayMat.uniforms.wt.value = wt;
+    trayMat.uniforms.wo.value = wt >= 0 && Number.isFinite(won) ? won : 1;
+    if (wt >= 0) trayMat.uniforms.goal.value.set(+fl.dataset.gc, +fl.dataset.gr);
+    now9.glow += `${wt.toFixed(3)},${trayMat.uniforms.wo.value.toFixed(3)};`;
+    if (LIVE) {
+      BU.wt.value = wt; BU.wo.value = trayMat.uniforms.wo.value;
+      if (wt >= 0) BU.goal.value.set(+fl.dataset.gc, +fl.dataset.gr);
+      else {const gi = +board.querySelector('.cell.goal')?.dataset.i; if (gi >= 0) BU.goal.value.set(gi % 4, Math.floor(gi / 4))}
+    }
+    sig = '';
+    const seen = new Set(); lift = -1; knights.clear(); goersWere = goers.splice(0); standers.length = 0;
+    const take = (fig, mode) => {
+      const key = keyOf(fig); if (!key) return;
+      let p = live.get(fig); if (p && p.key !== key) {drop(p); p = null}
+      if (!p) {p = make(key, key === 'block' ? grainOf(fig) : 0); live.set(fig, p)}
+      seen.add(fig); place(fig, p, dt, mode);
+    };
+    for (const fig of board.querySelectorAll('.figure')) take(fig, 'board');
+    for (const fig of kicks.querySelectorAll('.figure')) take(fig, 'flying');
+    now9.men = sig; sig = '';
+    for (const fig of document.querySelectorAll('.lifted .model')) take(fig, 'hand');
+    now9.hand = sig; sig = '';
+    for (const [el, p] of live) if (!seen.has(el)) {drop(p); live.delete(el)}
+    // the pieces down, moved by the world, and their dark on the wood
+    physTick(dt);   // __rqPhysT: a test's clock, the world's time
+    if (window.__rqTrace) window.__rqUp = [...live.values()].filter(p => p.fall).map(p => {fw.set(0, 1, 0).applyQuaternion(p.obj.quaternion); return `${p.key} ${p.obj.position.x.toFixed(2)},${p.obj.position.y.toFixed(2)},${p.obj.position.z.toFixed(2)} up ${fw.x.toFixed(2)},${fw.y.toFixed(2)},${fw.z.toFixed(2)}`}).join(' | ');
+    for (const p of live.values()) if (p.fall) {fallShadow(p); sig += `F${p.obj.position.x.toFixed(4)},${p.obj.position.y.toFixed(4)},${p.obj.position.z.toFixed(4)},${p.obj.quaternion.x.toFixed(4)},${p.obj.quaternion.y.toFixed(4)},${p.obj.quaternion.z.toFixed(4)};`}
+    for (const i of yawAt.keys()) if (!knights.has(i) && !board.children[i]?.classList.contains('landing-piece')) yawAt.delete(i);
+    for (const i of carry.keys()) if (!knights.has(i)) carry.delete(i);
+    // the hand's shadow eases into its lifted look, and back out quicker, so it is home by the time the piece is down
+    sLift = lift < 0 ? 0 : sLift + (lift - sLift) * (1 - Math.exp(-dt / (lift > sLift ? .14 : .06)));
+    now9.men += sig; now9.hand += `${sLift.toFixed(3)};`;
   }
-  sig += `${gl.toFixed(2)};`;
-  // the won tray coming in: drawn every frame while its squares flap in, then held
-  const t0 = fl?.classList.contains('on') && document.documentElement.classList.contains('relit-win') ? +fl.dataset.t0 : NaN;
-  const wt = Number.isFinite(t0) ? window.__rqWt ?? Math.min(2.6, (now - t0) / 1000) : -1;   // __rqWt: a test's clock
-  trayMat.uniforms.wt.value = wt;
-  trayMat.uniforms.wo.value = wt >= 0 && Number.isFinite(won) ? won : 1;
-  if (wt >= 0) trayMat.uniforms.goal.value.set(+fl.dataset.gc, +fl.dataset.gr);
-  sig += `${wt.toFixed(3)},${trayMat.uniforms.wo.value.toFixed(3)};`;
-  if (LIVE) {
-    BU.wt.value = wt; BU.wo.value = trayMat.uniforms.wo.value;
-    if (wt >= 0) BU.goal.value.set(+fl.dataset.gc, +fl.dataset.gr);
-    else {const gi = +board.querySelector('.cell.goal')?.dataset.i; if (gi >= 0) BU.goal.value.set(gi % 4, Math.floor(gi / 4))}
-    // marks alone redraw at most 30 times a second, as the light following the hand does (below)
-    sig = readMarks(now, dt).replace(/;/g, '|') + sig;
-  }
-  const seen = new Set(); lift = -1; knights.clear(); goersWere = goers.splice(0); standers.length = 0;
-  const take = (fig, mode) => {
-    const key = keyOf(fig); if (!key) return;
-    let p = live.get(fig); if (p && p.key !== key) {drop(p); p = null}
-    if (!p) {p = make(key, key === 'block' ? grainOf(fig) : 0); live.set(fig, p)}
-    seen.add(fig); place(fig, p, dt, mode);
-  };
-  for (const fig of board.querySelectorAll('.figure')) take(fig, 'board');
-  for (const fig of kicks.querySelectorAll('.figure')) take(fig, 'flying');
-  for (const fig of document.querySelectorAll('.lifted .model')) take(fig, 'hand');
-  for (const [el, p] of live) if (!seen.has(el)) {drop(p); live.delete(el)}
-  // the pieces down, moved by the world, and their dark on the wood
-  physTick(dt);   // __rqPhysT: a test's clock, the world's time
-  if (window.__rqTrace) window.__rqUp = [...live.values()].filter(p => p.fall).map(p => {fw.set(0, 1, 0).applyQuaternion(p.obj.quaternion); return `${p.key} ${p.obj.position.x.toFixed(2)},${p.obj.position.y.toFixed(2)},${p.obj.position.z.toFixed(2)} up ${fw.x.toFixed(2)},${fw.y.toFixed(2)},${fw.z.toFixed(2)}`}).join(' | ');
-  for (const p of live.values()) if (p.fall) {fallShadow(p); sig += `F${p.obj.position.x.toFixed(4)},${p.obj.position.y.toFixed(4)},${p.obj.position.z.toFixed(4)},${p.obj.quaternion.x.toFixed(4)},${p.obj.quaternion.y.toFixed(4)},${p.obj.quaternion.z.toFixed(4)};`}
-  for (const i of yawAt.keys()) if (!knights.has(i) && !board.children[i]?.classList.contains('landing-piece')) yawAt.delete(i);
-  for (const i of carry.keys()) if (!knights.has(i)) carry.delete(i);
-  // the hand's shadow eases into its lifted look, and back out quicker, so it is home by the time the piece is down
-  sLift = lift < 0 ? 0 : sLift + (lift - sLift) * (1 - Math.exp(-dt / (lift > sLift ? .14 : .06)));
-  sig += `${sLift.toFixed(3)};`;
+  if (LIVE) now9.marks = readMarks(now, dt, read);
   // a test's trace of every piece, every frame (window.__rqTrace = [] to start it)
   if (window.__rqTrace) window.__rqTrace.push({t: now, hand: lift, ps: [...live.values()].map(p => `${p.key}${p.hand ? '*' : ''}:${p.obj.visible ? 1 : 0}:${p.faded ? p.faded[0]?.opacity.toFixed(2) : 's'}:${p.obj.position.x.toFixed(2)},${p.obj.position.y.toFixed(2)},${p.obj.position.z.toFixed(2)}:${p.obj.scale.x.toFixed(2)}:${p.obj.rotation.y.toFixed(2)}`)});
-  if (sig === lastSig && dirty <= 0) return;
-  // a phone is never still: the light following the hand, with nothing else moving, redraws at most 30 times a second,
-  // so the hand's tremor never keeps the whole scene drawing every frame (Marcos, 17 Dec: "Some animations are stuttering")
-  const core = sig.slice(sig.indexOf(';') + 1);
-  if (core === lastCore && dirty <= 0 && now - lastDraw < 32) return;
-  if (sig !== lastSig) dirty = 2; lastSig = sig; lastCore = core; lastDraw = now; dirty--;
-  drawn = true; draw(); stumbles = 0; lookOver(camera, [[-.5, -.5], [.5, .5], [-1.5, .5]], [...live.values()].filter(p => !p.faded));
+  // what moved since the last picture, and so what of it is drawn again (draw): a mark's light changes the wood alone,
+  // the view the pictures but no shadow, the window's lean the shadows and the light but no height in the mirror
+  const all = dirty > 0 || !lastSig, d = {}; let some = all;
+  for (const k in now9) if (all || now9[k] !== was9[k]) d[k] = some = true;
+  if (d.view || d.glow || d.men || d.hand) stillFor = 0; else if (read) stillFor++;
+  if (!some && !peek) return;
+  // a phone is never still: the light following the hand, or a mark beating, with nothing else moving, redraws at most 30
+  // times a second, so the hand's tremor never keeps the whole scene drawing every frame (Marcos, 17 Dec: "Some animations
+  // are stuttering")
+  const light = !d.view && !d.glow && !d.men && !d.hand;
+  if (light && !all && !peek && !(easing && !d.tilt) && now - lastDraw < 30) return;
+  Object.assign(was9, now9); lastSig = 'drawn'; lastDraw = now; dirty = Math.max(0, dirty - 1);
+  const pic = d.view || d.tilt || d.glow || d.men || d.hand, looking = peek; peek = false;
+  drawn = true; draw(all ? ALL : {sunU: d.tilt || d.men, sunO: d.tilt || d.men || d.hand, color: pic || d.marks, height: d.view || d.men || d.hand, over: pic || looking}); stumbles = 0;
+  if (all || looking) lookOver(camera, [[-.5, -.5], [.5, .5], [-1.5, .5]], [...live.values()].filter(p => !p.faded));
 }
-let lastSig = '', lastCore = '', lastDraw = 0;
+// each part of a frame, written out as it stands; was9: as it was last drawn
+const now9 = {view: '', tilt: '', glow: '', marks: '', men: '', hand: ''}, was9 = {...now9};
+let stillFor = 0, stirred = 0, readAt = 0;
+const stir = () => {stirred = performance.now()};
+{const mo = new MutationObserver(stir), what = {attributes: true, childList: true, subtree: true};
+  mo.observe(board.parentElement, what); if (!board.parentElement.contains(kicks)) mo.observe(kicks, what);
+  const fl = document.getElementById('flood'); if (fl && !board.parentElement.contains(fl)) mo.observe(fl, what);
+  mo.observe(document.body, {childList: true}); mo.observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
+  for (const t of ['pointerdown', 'pointerup', 'keydown', 'resize', 'animationstart', 'transitionrun']) addEventListener(t, stir, {passive: true, capture: true})}
+// the light's lean, in steps: a sensor's tremor inside a step redraws nothing, nor does one that crosses back and forth
+// over the line between two
+const leans = [0, 0];
+function leant() {
+  [tilt.x, tilt.y].forEach((v, i) => {if (Math.abs(v * 160 - leans[i]) > .75) leans[i] = Math.round(v * 160)});
+  return `${leans[0]},${leans[1]}`;
+}
+let lastSig = '', lastDraw = 0;
 // ---- the glare (Marcos, 17 Dec: "Still the glowing square doesn't feel like light"): a light reads as light by what it
 // does to the eye: it spills past its own edges, over what stands in front of it. The square is drawn alone, bright, in
 // the scene's own depth, with every piece and the rim black in front of it, so what hides it hides its source; that is
@@ -1772,7 +2024,7 @@ const glare = (() => {
     if (src.width !== w || src.height !== h) {src.setSize(w, h); lv.forEach((p, i) => p.forEach(t => t.setSize(Math.max(1, w >> i), Math.max(1, h >> i))))}
     emit.position.copy(glowU.gc.value).setY(.013);
     emit.material.color.copy(glowC.value).lerp(new THREE.Color(1, .8, .62), .2).multiplyScalar(q('glare', .8) * glowU.gg.value);
-    const mask = cam.layers.mask, au = r.shadowMap.autoUpdate; cam.layers.enableAll(); r.shadowMap.autoUpdate = false;
+    const mask = cam.layers.mask; cam.layers.enableAll();
     r.getClearColor(clear); const ca = r.getClearAlpha();
     r.setRenderTarget(src); r.setClearColor(0, 1); r.clear();
     scene.overrideMaterial = black; r.render(scene, cam); scene.overrideMaterial = null;
@@ -1787,7 +2039,7 @@ const glare = (() => {
     r.setRenderTarget(null); r.setClearColor(clear, ca);
     quad.material = comp; comp.uniforms.a.value = lv[0][1].texture; comp.uniforms.b.value = lv[1][1].texture; comp.uniforms.c.value = lv[2][1].texture;
     r.autoClear = false; r.render(qScene, qCam); r.autoClear = true;
-    cam.layers.mask = mask; r.shadowMap.autoUpdate = au;
+    cam.layers.mask = mask;
   };
 })();
 // the tray and its squares under the page's marks, the pieces over them
@@ -1796,49 +2048,57 @@ const rimDepth = new THREE.MeshBasicMaterial({colorWrite: false});
 // went down before the rail and nothing hid them (Marcos, 22 Dec: "Queen is on top of the board frame. It shouldn't")
 const rimFirst = (g, keep = () => false) => g?.traverse(o => {if (!o.isMesh) return; o.userData.ro ??= o.renderOrder; if (!keep(o)) {o.material = rimDepth; o.renderOrder = -2}});
 const rimDone = g => g?.traverse(o => {if (o.isMesh) o.renderOrder = o.userData.ro ?? o.renderOrder});
-function draw() {
+function draw(again = ALL) {
   const tw = LIVE ? liveMats() : [mats.catcher], pw = [mats.box, mats.ebony, mats.crimson, mats.block, mats.felt, ...fades];
-  const set = (list, on) => {for (const m of list) {m.colorWrite = on; m.depthWrite = true}};
-  drawing = 'under'; scene.environment = rUnder.env;
-  if (LIVE) {
-    BU.field.value.set(4, 5, -FIELD / 2, -DEPTH / 2); BU.carve.value = carveP.t; BU.carveOn.value = carveP.sig ? 1 : 0;
-    reflect(rUnder, scene, camera, tray, [...live.values()].map(p => p.shadow).filter(Boolean), pw);
-  }
-  set(tw, true); for (const m of pw) {m.colorWrite = false; m.depthWrite = false}
-  rUnder.autoClear = true; if (relit && !LIVE) {if (tip) {rUnder.render(projScene, camera); rUnder.clearDepth()} else rUnder.render(trayScene, trayCam); rUnder.autoClear = false}
-  const hands = [...live.values()].filter(p => p.hand);
+  const men = [...live.values()], hands = men.filter(p => p.hand), up = hands.length && lift >= 0;
   const layer = m => {for (const p of hands) p.obj.traverse(o => o.layers.mask = m)};
-  camera.layers.enable(1);
-  layer(2);   // in hand: off the window's own shadow, onto its twin's
-  sun.shadow.camera.layers.set(0); sun.shadow.camera.layers.enable(30); handSun.shadow.camera.layers.set(31);
-  rUnder.render(scene, camera); rUnder.autoClear = true;
-  if (hands.length && lift >= 0) {
+  drawing = 'under'; scene.environment = rUnder.env; camera.layers.enable(1); clearNone(rUnder); anyLit();
+  // the shadows, ahead of everything that shows them. In hand (layer 1): off the window's own shadow, onto its twin's
+  layer(2); if (carveP.sig) rUnder.initTexture(carveP.t);   // the names, if they were cut again, before anything is queued
+  if (again.sunU) cast(rUnder, scene, sun);
+  if (up) {
     // the piece in hand's shadow alone, drawn over: a touch softer and fainter the higher it goes
     // as it rises the lamp comes in and climbs toward overhead: the shadow grows a little and stays near where it
     // stood, not thrown far off (Marcos: "a tad smaller and closer to the original shadow, not that far apart");
     // at rest the lamp is far and on the window's line, the window's own shadow
     const sd = sun.position.clone().normalize(), k = 1 - .5 * sLift, u = new THREE.Vector3(sd.x * k, sd.y, sd.z * k).normalize();
     handSun.target.position.copy(handAt); handSun.position.copy(handAt).addScaledVector(u, (q('lamp', 4.2) + 16 * (1 - sLift) ** 2) / u.y);
-    handSun.target.updateMatrixWorld(); handSun.updateMatrixWorld();
-    handSun.shadow.radius = 1.5 + 2.5 * sLift; mats.lifted.opacity = mats.catcher.opacity * (1 - .28 * sLift);
-    sun.shadow.camera.layers.set(31); handSun.shadow.camera.layers.set(1);
-    for (const p of live.values()) p.shadow.visible = false;
+    handSun.target.updateMatrixWorld(); handSun.updateMatrixWorld(); handSun.shadow.radius = 1.5 + 2.5 * sLift;
+    handSun.shadow.camera.layers.set(1); handSun.shadow.map = handMap; cast(rUnder, scene, handSun); handMap = handSun.shadow.map; handSun.shadow.map = noShadow;
+  }
+  layer(3);
+  if (LIVE) {
+    BU.field.value.set(4, 5, -FIELD / 2, -DEPTH / 2); BU.carve.value = carveP.t; BU.carveOn.value = carveP.sig ? 1 : 0;
+    reflect(rUnder, scene, camera, tray, men.map(p => p.shadow).filter(Boolean), pw, again);
+  }
+  // the wood and what falls on it: the pieces are not in this picture, only their shadows and their mirror (they were
+  // drawn in it unseen, every pixel of them lit and thrown away)
+  for (const m of tw) {m.colorWrite = true; m.depthWrite = true}
+  const shown = men.map(p => [p.obj.visible, p.shadow.visible]);
+  for (const p of men) {p.obj.visible = false; for (const t of p.trail || []) t.o.visible = false}
+  rUnder.autoClear = true; if (relit && !LIVE) {if (tip) {rUnder.render(projScene, camera); rUnder.clearDepth()} else rUnder.render(trayScene, trayCam); rUnder.autoClear = false}
+  rUnder.render(scene, camera); rUnder.autoClear = true;
+  for (const p of men) p.shadow.visible = false;
+  if (up) {
+    mats.lifted.opacity = mats.catcher.opacity * (1 - .28 * sLift); mats.lifted.colorWrite = true;
+    const sunMap = sun.shadow.map; sun.shadow.map = noShadow; handSun.shadow.map = handMap;
     tray?.traverse(o => {if (o.isMesh) o.material = mats.lifted});
     rUnder.autoClear = false; rUnder.render(scene, camera); rUnder.autoClear = true;
-    tray?.traverse(dressTray);
-    sun.shadow.camera.layers.set(0); sun.shadow.camera.layers.enable(30); handSun.shadow.camera.layers.set(31);
+    tray?.traverse(dressTray); sun.shadow.map = sunMap; handSun.shadow.map = noShadow;
   }
-  layer(3);   // over the page, the piece in hand shades what stands below it as any other
-  set([...tw, mats.lifted], false); for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
-  for (const p of live.values()) p.shadow.visible = false;
-  // the rim stands in front of what is behind it (Marcos, 17 Dec: "Block looks off here with the wooden frame": a stone on
-  // the square behind the ledge showed its foot over the ledge's wood): over the page the tray is drawn into depth alone,
-  // solid, so it goes down before the pieces; as the see-through shadow catcher it went down after them and hid nothing
-  rimFirst(tray); drawing = 'over';
-  scene.environment = rOver.env; rOver.render(scene, camera);
-  rimDone(tray); tray?.traverse(dressTray);
-  if (glowU.gg.value > .002) glare(rOver);
-  for (const m of [...tw, mats.lifted]) m.colorWrite = true;
+  men.forEach((p, i) => {p.obj.visible = shown[i][0]; for (const t of p.trail || []) t.o.visible = true});
+  if (again.over) {
+    // over the page, the piece in hand (layer 3) shades what stands below it as any other
+    drawing = 'over'; scene.environment = rOver.env; clearNone(rOver);
+    // the rim stands in front of what is behind it (Marcos, 17 Dec: "Block looks off here with the wooden frame": a stone on
+    // the square behind the ledge showed its foot over the ledge's wood): over the page the tray is drawn into depth alone,
+    // solid, so it goes down before the pieces; as the see-through shadow catcher it went down after them and hid nothing
+    rimFirst(tray); if (again.sunO) cast(rOver, scene, sun);   // cast with the tray in its plain dress: in its woods, they would go up to this canvas too
+    rOver.render(scene, camera);
+    rimDone(tray); tray?.traverse(dressTray);
+    if (glowU.gg.value > .002) glare(rOver);
+  }
+  men.forEach((p, i) => p.shadow.visible = shown[i][1]);
 }
 
 dark.addEventListener('change', () => {dress(); roomEnv(); paint(); relight(); duelPaint(); dirty = 6});
@@ -1856,11 +2116,15 @@ function warm() {
   for (const p of [ps[0], ps[5], ps[10], ps[11]]) fade(p, .5);
   trail(ps[0], .5); trail(ps[10], .5);
   try {
-    scene.environment = rUnder.env; rUnder.compile(scene, camera); rUnder.compile(projScene, camera); rUnder.compile(trayScene, trayCam);
+    scene.environment = rUnder.env; rUnder.compile(scene, camera);
+    // and as the mirror under the lacquer draws them, programs of their own: the see-through ones were made on the frames of
+    // the crowning's spin
+    if (LIVE && REFL) {rUnder.setRenderTarget(rC0); rUnder.compile(scene, camera); rUnder.setRenderTarget(null)}
+    rUnder.compile(projScene, camera); rUnder.compile(trayScene, trayCam);
     tray?.traverse(o => {if (o.isMesh) o.material = mats.lifted}); rUnder.compile(scene, camera); tray?.traverse(dressTray);
     scene.environment = rOver.env; tray?.traverse(o => {if (o.isMesh) o.material = rimDepth}); rOver.compile(scene, camera); tray?.traverse(dressTray);
     glowU.gg.value = .01; glare(rOver); glowU.gg.value = 0; rOver.clear();
-  } catch (e) {console.warn('warm', e)}
+  } catch (e) {console.warn('warm', e); rUnder.setRenderTarget(null)}
   for (const p of ps) {
     scene.remove(p.obj, p.shadow);
     for (const t of p.trail || []) {scene.remove(t.o); for (const m of t.m) {fades.delete(m); warmKeep.push(m)}}
@@ -1882,7 +2146,7 @@ const duelEl = $('duel'), dShell = $('dShell'), dBoard = $('dBoard'), dMen = $('
 const duelOn = () => !!duelEl && !duelEl.hidden && !!dShell;
 const dScene = new THREE.Scene(), dCam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 80);
 dCam.up.set(0, 0, -1);   // the tray's far end, black's, is always up the screen: the view turns over it, never round it
-const dSun = new THREE.DirectionalLight(0xfff1e0, 2.6); dSun.castShadow = true;
+const dSun = new THREE.DirectionalLight(0xfff1e0, 2.6); dSun.castShadow = true; dSun.shadow.autoUpdate = false; dSun.shadow.camera.layers.enable(30);
 Object.assign(dSun.shadow.camera, {left: -6.2, right: 6.2, top: 6.2, bottom: -6.2, near: 1, far: 40});
 dSun.shadow.mapSize.set(2048, 2048); dSun.shadow.radius = 4; dSun.shadow.blurSamples = 16; dSun.shadow.bias = -.0004; dSun.shadow.normalBias = .015;
 const dSky = new THREE.HemisphereLight(0xfff4e6, 0x3a2a1c, .05), dFill = new THREE.DirectionalLight(0xe8efff, .45), dRim = new THREE.DirectionalLight(0xfff4e6, .7);
@@ -1901,6 +2165,7 @@ function tallTray() {
   fg.rotateX(-Math.PI / 2); fg.translate(0, -DT + bv, 0); fg.computeVertexNormals();
   // the grain along each rail: the long ones down the tray, the short ones across it
   boxUV(fg, KW, [1, 1, 1], (x, z) => Math.abs(x) > DF / 2 - .01 && Math.abs(z) < DD / 2 + .01 ? 'z' : 'x', [.5, .5]);
+  roundTurns(fg);
   const frame = new THREE.Mesh(fg, mats.bFrame); frame.receiveShadow = true; frame.castShadow = true; frame.userData.w = 'bFrame'; g.add(frame);
   // the squares, each cut from its own part of the sheet; the dark ones' figure runs the other way
   const sq = new RoundedBoxGeometry(S - .008, .14, S - .008, 2, .012);
@@ -1988,10 +2253,11 @@ function duelTick(now, dt) {
   for (const r of [rUnder, rOver]) if (r.domElement.width !== Math.round(cw * r.getPixelRatio()) || r.domElement.height !== Math.round(ch * r.getPixelRatio())) {r.setSize(cw, ch, false); dirty = 4}
   // the room's light, leaning with the hand as on the puzzles
   const w = weights(tilt.x, tilt.y); leanFade(); fadeV.value.set(0, Math.sin(a), Math.cos(a)); dSun.position.copy(windowAt(w)); dSun.target.position.set(0, 0, 0);
+  {const up = Math.abs(Math.cos(el)) / Math.cos(E); roomSeen(Math.max(0, Math.min(1, 1.6 * up - .6)), q('rtall', 1.45), 5.2)}   // gone straight over the top, where it turns to the other player's side
   for (const [a2, b2] of [[dSun, sun], [dSky, sky], [dFill, fill], [dRim, rim]]) {a2.color.copy(b2.color); a2.intensity = b2.intensity; if (b2.groundColor) a2.groundColor.copy(b2.groundColor)}
   dScene.environmentRotation.set(18 * (w.f - w.b) * Math.PI / 180, q('envRot', 0) * Math.PI / 180, -24 * (w.r - w.l) * Math.PI / 180);
   dScene.environmentIntensity = scene.environmentIntensity;
-  let sig = `${el.toFixed(4)},${cw},${ch},${bx.toFixed(1)},${by.toFixed(1)},${Math.round(tilt.x * 160)},${Math.round(tilt.y * 160)};`;
+  let sig = ''; const view = `${el.toFixed(4)},${cw},${ch},${(bx / sc).toFixed(3)},${(by / sc).toFixed(3)},${sc.toFixed(2)}`, lean9 = leant();
   // the pieces, from where the game has laid them: each one's box in the page, its middle the middle of its square
   const seen = new Set(), sinE2 = sc * sinE, ox = dMen.offsetLeft, oy = dMen.offsetTop, taken = []; goersWere = goers.splice(0); standers.length = 0;
   for (const el2 of dMen.children) {
@@ -2015,7 +2281,7 @@ function duelTick(now, dt) {
     if (el2.classList.contains('kicked')) {
       if (!p.kick) {
         const kx = parseFloat(el2.style.getPropertyValue('--kx')) || 0, kz = parseFloat(el2.style.getPropertyValue('--kz')) || 0, D = Math.hypot(kx, kz) || 1;
-        const at = performance.now() / 1000, jit = (Math.random() * 2 - 1) * .3;
+        const at = performance.now() / 1000, jit = (Math.random() * 2 - 1) * .15;
         p.kick = {t0: null, at, wait: at + .5, x0: x, z0: z, jit, d: turnBy([kx / D, kz / D], jit), V: DF * .9 / KICK.T, s: 0, u: 0, spin: (200 + Math.random() * 80) * Math.PI / 180};
         p.wob = null; p.obj.scale.setScalar(1);
       }
@@ -2076,11 +2342,16 @@ function duelTick(now, dt) {
     fallShadow(p); const o = p.obj;
     sig += `F${o.position.x.toFixed(4)},${o.position.y.toFixed(4)},${o.position.z.toFixed(4)},${o.quaternion.x.toFixed(4)},${o.quaternion.y.toFixed(4)},${o.quaternion.z.toFixed(4)};`;
   }
-  sig += duelMarks(dt);
-  if (sig === dSig && dirty <= 0) return;
-  if (sig !== dSig) dirty = 2; dSig = sig; dirty--;
-  duelDraw(); stumbles = 0; lookOver(dCam, [[-.5, 0], [.5, -2], [-.5, 2]], [...dLive.values()].filter(p => !p.mats && !p.kick && !p.lost));
+  // drawn again as the puzzles' board is: only what moved, the light alone at most 30 times a second
+  const marks = duelMarks(dt), all = dirty > 0 || !dSig, d = {view: all || view !== dWas.view, tilt: all || lean9 !== dWas.tilt, men: all || sig !== dWas.men, marks: all || marks !== dWas.marks};
+  if (!d.view && !d.tilt && !d.men && !d.marks && !peek) return;
+  if (!d.view && !d.men && !d.marks && !peek && now - lastDraw < 30) return;
+  Object.assign(dWas, {view, tilt: lean9, men: sig, marks}); dSig = 'drawn'; lastDraw = now; dirty = Math.max(0, dirty - 1);
+  const pic = d.view || d.tilt || d.men, looking = peek; peek = false;
+  duelDraw(all ? ALL : {sunU: d.tilt || d.men, sunO: d.tilt || d.men, color: pic || d.marks, height: d.view || d.men, over: pic || looking}); stumbles = 0;
+  if (all || looking) lookOver(dCam, [[-.5, 0], [.5, -2], [-.5, 2]], [...dLive.values()].filter(p => !p.mats && !p.kick && !p.lost));
 }
+const dWas = {};
 // Red Chess's marks, in the wood as the puzzles' are (Marcos: "check that the lighting of squares, the red marks, that
 // everything works in 3D, don't do cheap 2d masks on top"): the square picked up lit, its moves' dots and rings, and the
 // squares a mate covers turning red, each eased in and out. Read off the page's squares; a square's place in the wood is
@@ -2098,25 +2369,29 @@ function duelMarks(dt) {
   }
   return s;
 }
-function duelDraw() {
-  const pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.felt, ...[...dLive.values()].flatMap(p => [...(p.mats || []), ...(p.trail || []).flatMap(t => t.m)])];
-  const tw = [mats.floor];
-  // under the page: the tray, the felt's shadows and the pieces' shadows on the wood; the pieces themselves unseen
+function duelDraw(again = ALL) {
+  const men = [...dLive.values()], pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.felt, ...men.flatMap(p => [...(p.mats || []), ...(p.trail || []).flatMap(t => t.m)])];
+  // under the page: the tray, the felt's shadows and the pieces' shadows on the wood; the pieces themselves not drawn
   // the same lacquer as the puzzles' tray, the pieces mirrored in it, and its own marks in the wood (duelMarks)
   carveNames([...dBoard.children], carveD); BU.field.value.set(DW, DH, -DF / 2, -DD / 2); BU.carve.value = carveD.t; BU.carveOn.value = LIVE ? 1 : 0; BU.wt.value = -1; BU.edge.value.set(0, 0, 0, 0);
   for (let i = 0; i < MK; i++) {const v = dMk[i] || [0, 0, 0, 0]; BU.mk.value[i].set(v[0], v[1], v[2], v[3]); BU.mk2.value[i].set(0, 0, 0, 0)}
-  drawing = 'under'; dScene.environment = rUnder.env;
-  if (LIVE) reflect(rUnder, dScene, dCam, dTray, [...dLive.values()].flatMap(p => p.lost ? [p.shadow, p.obj, ...(p.trail || []).map(t => t.o)] : [p.shadow]).filter(Boolean), pw);
-  for (const m of pw) {m.colorWrite = false; m.depthWrite = false}
+  drawing = 'under'; dScene.environment = rUnder.env; anyLit();
+  if (LIVE) rUnder.initTexture(carveD.t);
+  if (again.sunU) cast(rUnder, dScene, dSun);
+  if (LIVE) reflect(rUnder, dScene, dCam, dTray, men.flatMap(p => p.lost ? [p.shadow, p.obj, ...(p.trail || []).map(t => t.o)] : [p.shadow]).filter(Boolean), pw, again);
+  const shown = men.map(p => p.obj.visible);
+  for (const p of men) {p.obj.visible = false; for (const t of p.trail || []) t.o.visible = false}
   rUnder.autoClear = true; rUnder.render(dScene, dCam);
+  men.forEach((p, i) => {p.obj.visible = shown[i]; for (const t of p.trail || []) t.o.visible = true});
+  if (!again.over) return;
   // over it: the tray in depth only, so the rail hides what stands behind it, then the pieces
-  for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
+  drawing = 'over'; dScene.environment = rOver.env;
   rimFirst(dTray, o => o.userData.w === 'floor' || o.userData.w === 'pad');
-  for (const p of dLive.values()) p.shadow.visible = false;
-  drawing = 'over'; dScene.environment = rOver.env; rOver.render(dScene, dCam);
-  for (const p of dLive.values()) p.shadow.visible = p.obj.visible;
+  if (again.sunO) cast(rOver, dScene, dSun);
+  for (const p of men) p.shadow.visible = false;
+  rOver.render(dScene, dCam);
+  for (const p of men) p.shadow.visible = p.obj.visible;
   rimDone(dTray); dTray.traverse(o => {if (o.isMesh && mats[o.userData.w]) o.material = mats[o.userData.w]});
-  void tw;
 }
 // back in the box: the canvases home, the puzzles' board drawn again
 function duelOff() {
@@ -2138,16 +2413,56 @@ const rsEl = document.getElementById('rs');
 const calm = () => !duelOn() && !rsEl?.classList.contains('flying') && !rsEl?.classList.contains('book-on');
 const still = () => calm() && !board.getBoundingClientRect().width;   // and the puzzles' board not up: its canvases are free
 // a piece of the work in an idle moment with room for it, when nothing moves (and `need`, when it asks more)
+// and never under a hand: iOS has no idle callback, so there each piece ran on its timer, in the middle of a scroll, and one
+// asked for with a timeout runs on it whatever is happening (the box froze for seconds, scrolled just after the load)
+let touched = 0; for (const t of ['scroll', 'touchstart', 'touchmove', 'pointerdown', 'wheel']) addEventListener(t, () => {touched = performance.now()}, {passive: true, capture: true});
 const when = (f, need = calm) => new Promise(r => {
-  const go = () => idle(d => {if (!need() || d && !d.didTimeout && d.timeRemaining() < 8) return setTimeout(go, 120); try {f()} catch (e) {console.warn('ahead', e)} r()});
+  const go = () => idle(d => {if (!need() || performance.now() - touched < 600 || d && !d.didTimeout && d.timeRemaining() < 8) return setTimeout(go, 120); try {f()} catch (e) {console.warn('ahead', e)} r()});
   go();
 });
+// a scan sent up to the graphics card. Handed over as the page's picture it is unpacked there and then, on the page's own
+// thread (most of the freeze after the load); unpacked first off the thread, sending it is a copy. The page's picture goes
+// back in its place after, small in memory and there for a canvas that has to be made again
+const flips = (async () => {   // whether this browser turns a picture over as it unpacks it, as the scans are laid
+  try {
+    const c = document.createElement('canvas'); c.width = 1; c.height = 2; const x = c.getContext('2d'); x.fillStyle = '#f00'; x.fillRect(0, 0, 1, 1); x.fillStyle = '#00f'; x.fillRect(0, 1, 1, 1);
+    const bm = await createImageBitmap(await new Promise(r => c.toBlob(r)), {imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
+    x.clearRect(0, 0, 1, 2); x.drawImage(bm, 0, 0); bm.close(); return x.getImageData(0, 0, 1, 1).data[2] > 200;
+  } catch {return false}
+})();
+const sent = new WeakMap();
+const unpack = async t => {
+  if (!(t.image instanceof HTMLImageElement && t.flipY && await flips)) return null;
+  try {return await createImageBitmap(await (await fetch(t.image.src)).blob(), {imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none'})} catch {return null}
+};
+async function send(t, rs) {
+  const has = sent.get(t) || new Set(), left = rs.filter(r => !has.has(r)); if (!left.length) return; sent.set(t, has);
+  const bm = await unpack(t), img = t.image;
+  if (bm) {t.image = bm; t.flipY = false}
+  for (const r of left) {await when(() => {r.initTexture(t); has.add(r)}); await caught(r)}
+  if (bm) {if (t.image === bm) {t.image = img; t.flipY = true} bm.close()}
+}
+// what was asked of the graphics card done, before it is asked for more: work queued behind it held up the page's own
+// pictures, and the next upload stood waiting for it to finish
+async function caught(r) {
+  const gl = r.getContext(), sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!sync) return; gl.flush();
+  for (let n = 0; n < 300 && gl.clientWaitSync(sync, 0, 0) === gl.TIMEOUT_EXPIRED; n++) await new Promise(ok => setTimeout(ok, 30));
+  gl.deleteSync(sync);
+}
+// the programs waited for, off the thread where the browser makes them so, then each opened on a moment of its own: the
+// first draw with all of them at once stopped the page until the last was made
+async function opened(r) {
+  for (let n = 0; n < 200 && r.info.programs.some(p => !p.isReady()); n++) await new Promise(ok => setTimeout(ok, 50));
+  for (const p of [...r.info.programs]) await when(() => {if (r.info.programs.includes(p)) p.getUniforms()});
+  await caught(r);
+}
 const lazy = t => {when(() => {rUnder.initTexture(t); dirty = Math.max(dirty, 1)})};
 async function ahead() {
   // the puzzles' woods first (the next puzzle is the likeliest tap), each up to both canvases on its own moment
   const up = async ms => {const ts = new Set(); for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m?.[k]) ts.add(m[k]);
-    for (const t of ts) for (const r of [rUnder, rOver]) await when(() => r.initTexture(t))};
+    for (const t of ts) await send(t, [rUnder, rOver])};
   await up([mats.block, mats.box, mats.ebony, mats.crimson, blob]);
+  for (const r of [rUnder, rOver]) await opened(r);
   await when(() => {
     if (drawn) return;
     const ps = ['p', 'r', 'b', 'n', 'q', 'black-p', 'black-r', 'black-b', 'black-n', 'black-q', 'red-q', 'block'].map(k => make(k));
@@ -2157,6 +2472,7 @@ async function ahead() {
   }, () => calm() && (drawn || still()));
   // Red Chess: its own woods, its tray cut, its room's programs made off the page's thread where the browser can, then
   // drawn once, a piece of each colour standing and one fading as a taken piece does (its see-through copies kept)
+  for (const r of [rUnder, rOver]) await caught(r);
   await up([mats.garnet]);
   if (!dTray) await when(() => {dTray ??= tallTray(); if (!dTray.parent) dScene.add(dTray)});
   if (dDrawn) {window.__rqAhead = true; return}
@@ -2172,6 +2488,7 @@ async function ahead() {
     if (r.extensions.has('KHR_parallel_shader_compile')) {dScene.environment = r.env; await r.compileAsync(held, dCam, dScene).catch(() => {})}
     else await when(() => {dScene.environment = r.env; r.compile(held, dCam, dScene)});
   }
+  for (const r of [rUnder, rOver]) await opened(r);
   await when(() => {
     if (dDrawn) return;
     for (const p of dps) {dScene.add(p.obj, p.shadow); dLive.set(p, p)}
@@ -2198,7 +2515,7 @@ function preload(keys) {
   try {dTray ??= tallTray(); if (!dTray.parent) dScene.add(dTray)} catch (e) {console.warn('preload tall', e)}
   const ts = new Set();
   for (const m of liveMats()) for (const k of ['map', 'normalMap', 'roughnessMap', 'bumpMap', 'clearcoatNormalMap']) if (m?.[k]) ts.add(m[k]);
-  for (const t of ts) try {rUnder.initTexture(t)} catch (e) {console.warn('preload', e)}
+  for (const t of ts) try {rUnder.initTexture(t); sent.set(t, new Set([rUnder]))} catch (e) {console.warn('preload', e)}   // straight from the page's pictures: quicker in all, and nothing is under a hand yet
 }
 const settled = async () => {let n; do {n = pending.length; await Promise.allSettled(pending)} while (n !== pending.length)};
 track('pieces', ready).then(async () => {
@@ -2229,16 +2546,22 @@ function watchLoss(c) {
   c.addEventListener('webglcontextrestored', () => {if (rebuilding) return; for (const k of Object.keys(envs)) delete envs[k]; rebuilt = true; roomEnv(); tidy(); dirty = 8; lookSoon(500)});
 }
 watchLoss(under); watchLoss(over);
+// one try at a time: the lost canvas's own event, the watch and the retry each asked for one, and between them used up
+// every try in a few seconds
+let retry = 0, refusedAt = 0;
 function rebuild(which) {   // which: that canvas replaced though it says it is well (mend)
+  if (retry) return retry.p;
   return rebuilding ??= (async () => {
     const bar = window.__rqLoad; bar?.show(); bar?.progress(.04); await frame();
     for (const k of ['under', 'over']) {
-      const r = k === 'under' ? rUnder : rOver; if (!isLost(r) && which !== k) continue;
-      const old = r.domElement, c = old.cloneNode(false); old.replaceWith(c);
+      const r = k === 'under' ? rUnder : rOver; if (!isLost(r) && which !== k && which !== 'both') continue;
+      // the canvas on the page, not the renderer's: a phone that refuses the new one has left the last try's there, and the
+      // next was put in the place of one already gone, so it was never on the page
+      const old = k === 'under' ? under : over, c = old.cloneNode(false); old.replaceWith(c); if (k === 'under') under = c; else over = c;
       for (const v of Object.values(home)) if (v[1] === old) v[1] = c;   // or, home again, the wood would go in after the pieces, over them
       try {if (!isLost(r)) r.forceContextLoss(); r.dispose()} catch {}
       const nr = renderer(c); watchLoss(c); if (c.offsetWidth) nr.setSize(c.offsetWidth, c.offsetHeight, false);
-      if (k === 'under') {rUnder = nr; under = c} else {rOver = nr; over = c}
+      if (k === 'under') rUnder = nr; else rOver = nr;
     }
     // the room's light is each canvas's own: made again for the new ones
     rebuilt = true; for (const k of Object.keys(envs)) delete envs[k]; roomEnv();
@@ -2253,10 +2576,12 @@ function rebuild(which) {   // which: that canvas replaced though it says it is 
     // the programs, the puzzles' and Red Chess's, made now and not on the first frame that needs them
     warm(); bar?.progress(.85); await frame();
     try {for (const r of [rUnder, rOver]) {dScene.environment = r.env; r.compile(dScene, dCam)}} catch (e) {console.warn('rebuild', e)}
-    mirror = true; stumbles = 0; tidy(); dirty = 8; sig = ''; await frame(); await frame(); bar?.done(); rebuilding = null; rebuilds = 0; lookSoon(600);
+    mirror = true; stumbles = 0; tidy(); dirty = 8; sig = ''; await frame(); await frame(); bar?.done(); rebuilding = null; refusedAt = 0; lookSoon(600);
   })().catch(e => {
-    // a phone short of memory may refuse the new canvas too: again in a moment, and after three the flat board
-    console.warn('rebuild', e); rebuilding = null; if (++rebuilds < 3) setTimeout(() => rebuild(which), 1500); else flat();
+    // a phone short of memory may refuse the new canvas too: again every moment for twenty-five seconds, as it does just
+    // after coming back, and only then the flat board
+    console.warn('rebuild', e); rebuilding = null; const t = performance.now(); refusedAt ||= t; if (t - refusedAt > 25000) {refusedAt = 0; flat(); return}
+    retry = {}; retry.p = new Promise(r => setTimeout(() => {retry = 0; r(rebuild(which))}, 1200));
   });
 }
 window.__rqRebuild = rebuild; window.__rqBU = BU;   // for the bench
@@ -2330,14 +2655,16 @@ function studioTick(now, dt) {
   orb.az += (orb.taz - orb.az) * k; orb.el += (orb.tel - orb.el) * k; orb.d += (orb.td - orb.d) * k;
   const lensT = studio.knight ? NEAR : FLAT; orb.lens += (lensT - orb.lens) * k;
   let moving = Math.abs(orb.taz - orb.az) + Math.abs(orb.tel - orb.el) + Math.abs(orb.td - orb.d) + Math.abs(lensT - orb.lens) > 1e-4;
-  const D = orb.d * tanD(NEAR) / tanD(orb.lens); sCam.fov = orb.lens * 2; sCam.near = Math.max(.1, D - 20); sCam.far = D + 60;
+  // turned to a corner the board is wider: the eye steps back just as much, so it never runs off the screen
+  const wide = studio.knight ? 1 : Math.abs(Math.cos(orb.az)) + Math.abs(Math.sin(orb.az));
+  const D = orb.d * wide * tanD(NEAR) / tanD(orb.lens); sCam.fov = orb.lens * 2; sCam.near = Math.max(.1, D - 20); sCam.far = D + 60;
   sCam.aspect = w / h; sCam.position.set(D * Math.cos(orb.el) * Math.sin(orb.az), D * Math.sin(orb.el), D * Math.cos(orb.el) * Math.cos(orb.az) + .2);
   // the eye turns round the knights in their tab, round the board otherwise
   {const [, kz] = sq(1, 2), to = studio.knight ? {x: 0, y: .5, z: kz} : {x: 0, y: -.1, z: .2};
    for (const a of ['x', 'y', 'z']) {look[a] += (to[a] - look[a]) * k; if (Math.abs(to[a] - look[a]) > 1e-4) moving = true}}
   sCam.position.x += look.x; sCam.position.z += look.z - .2;
   sCam.lookAt(look.x, look.y, look.z); sCam.updateProjectionMatrix(); sCam.updateMatrixWorld();
-  const wt2 = weights(tilt.x, tilt.y); sun.position.copy(windowAt(wt2)); leanFade();
+  const wt2 = weights(tilt.x, tilt.y); sun.position.copy(windowAt(wt2)); leanFade(); roomSeen(1, 1);
   // each piece on a spring: down onto its square with a small settle, or up and away, fading
   for (const e of sP) {
     if (now < e.t0) {moving = true; continue}
@@ -2377,6 +2704,7 @@ function studioDraw() {
   scene.environment = rUnder.env;
   const pw = [mats.box, mats.ebony, mats.crimson, mats.block, mats.felt, ...fades];
   for (const e of sP) e.p.obj.traverse(o => {if (o.isMesh) o.layers.mask = 1});
+  clearNone(rUnder); anyLit(); cast(rUnder, scene, sun);
   reflect(rUnder, scene, sCam, tray, sP.map(e => e.p.shadow).filter(Boolean), pw);
   for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
   rUnder.autoClear = true; rUnder.render(scene, sCam);

@@ -179,7 +179,11 @@ struct Late {u8 r[64][64]{}; constexpr Late() {double l[64]{}; for (int i = 1; i
 inline constexpr Late LMR;
 // the engine that plays: its search's switches. 37 (0, 2, 5) until 24 Dec; then switch 10 too (memory in the capture
 // search), the judge's exam: level in play, 10 to 12% faster (SEARCH.md). One line to change; @37 stays reachable in tests
+#ifdef PLAY_AS   // the phone's build says which player it is (build.mjs, OPT)
+constexpr int PLAYS = PLAY_AS;
+#else
 constexpr int PLAYS = 1061;
+#endif
 // switch 31, Red Fish's use of its thinking, on Crimson Fish's 19 (25 Dec, after the night match: "Let's merge the learnings").
 // 19 stops early on a move that has not changed and goes on when the move or the judgement just changed. 31 adds where
 // the positions go over a game and how each look is entered: TM[0] the game's first half-moves, which get TM[1]% of the

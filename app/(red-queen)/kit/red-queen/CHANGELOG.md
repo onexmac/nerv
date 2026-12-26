@@ -55,8 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
-- **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves, until Marcos asks for it there
-  (the Cheat key was the lab's until 3.6.2).
+- **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves. Cheat and Auto are eva01's,
+  never magi0s's (Marcos, 25 Dec; they were on magi0s from 3.6.2 to 4.1.8).
 - **0.8.2** vvt: the box scrolls on under the status bar and off the screen's top. Never start a vvt page's scroller
   below the status bar's padding: it reads as a mask at the top.
 
@@ -123,13 +123,309 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   stored answer is worked out again (`scripts/red-queen/puzzles/reline.mjs`).
 - **3.6.8** Whatever the app finds out while the player is away is shown where they come back to, a puzzle included: never
   kept for the main page. And no answer is not "nothing new": it asks again.
+- **3.7.0** Black answers a puzzle from its whole game solved (`redfish.js`), never from a guess. After any change to the rules, the
+  puzzles or their order, run `scripts/red-queen/puzzles/redfish-write.mjs --check`.
+- **3.7.5** Stars follow a puzzle from the order players have. Each re-order is one more step in `moved.js`, and a save walks the
+  steps it hasn't taken: never rewrite a step that has shipped.
+- **3.9.2** Music belongs to one song: whatever a move, a take or a win plays is written with the song's own chords, in its key,
+  and comes in on its beat. Never a tune of its own on top, never minor because a square is watched, and nothing composed on
+  the phone while the game is played: songs are written ahead (`scripts/red-queen/music`) and only played there.
+- **3.9.9** The red square counts only if black can't take her on it. After a change to that rule every puzzle is solved again.
+- **4.0.4** Black defends as a grandmaster: hold out the longest first, points last. Never points first, which let it stand
+  still and be mated with its bishop on the board.
+- **4.0.8** The board draws again only what moved: never every shadow and reflection on every frame.
+- **4.1.0** No zoom, anywhere: `touch-action` on the page itself, not only on the board. The footer and the header are touched too.
+- **4.1.2** A puzzle whose pawn can never move again is lost there and then. After any change to black, the rules or the puzzles,
+  check that no stored line is cut short by it (`walled` and `hope` in `engine.js`).
+- **4.1.5** A canvas the phone refuses is asked for again, in the place of the one that is on the page now, one try at a time. Back
+  in the app, the board is drawn whole: never trust what a canvas showed before.
+- **4.2.0** Among black's answers that last as long, the red square comes first, then its pieces. After any change to that
+  order, all 280 are solved again and every stored line checked (`redfish-write.mjs --check`).
+- **4.2.1** The clipboard is written on `touchend`, and it is the `copy` event that says it was, never `execCommand`'s answer.
+- **4.2.7** The 3D is drawn at the screen's own pixels: never cap it at two. Look at it at three before showing it.
 
 Open:
+- **4.2.9** A piece always slides to where it goes, dragged, tapped or moved by black, whatever the phone's settings. Reduce
+  Motion calms the screen (pages, the board turning over, the light), never the game.
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.3.0 · 2026-12-25 19:20
+
+**Claude:** A small round with a screwdriver. Nothing here squeaked very loudly, but I could hear it.
+
+Asked by Marcos, 25 Dec: "Let's do the almost and the small" and "Put Next instead of siguiente"
+
+- A lost puzzle's words fit beside the red key, all of them, in both languages and on every width of phone: "Queen taken" lost its end on an iPhone, and "Reina capturada" half of itself.
+- In Spanish the red key says "Otra vez" (its old word didn't fit in it), and the key after a win says "Next".
+- The clock of a two-player game waits while the loading screen is up.
+- A taken piece goes out the way it was hit. The angle it is given is half what it was, and a piece standing right behind it is hopped over, not veered around. Measured on every capture in the 280 puzzles.
+- The rulebook's key can be read at night: it was drawn in the page's dark ink.
+
+## 4.2.9 · 2026-12-25 19:20
+
+**Claude:** Tap a piece, tap a square, and it was simply there. Very efficient. It turns out people like to see a horse travel.
+
+**Bug from Marcos, 25 Dec:** "There's an iPhone 16e that the pieces don't animate on move they instantly move."
+
+- **Cause:** two. A move made with two taps set the piece down on its new square in one frame, on any phone. And with the iPhone's Reduce Motion on, black's moves and the two-player board's did the same.
+- **Don't:** treat the pieces' own movement as decoration to be taken away.
+- A tapped piece slides to its square, as black's do, and knocks off what it takes as it gets there.
+- With Reduce Motion on, pieces slide, fall, wobble, jump and set themselves out as for everyone. What stays calm is the screen: pages change without flying, and the two-player board changes sides without turning over, once the piece has landed.
+
+## 4.2.7 · 2026-12-25 18:35
+
+**Claude:** Your phone has three pixels for every one I was thinking about. I have started thinking about the other two.
+
+**Bug from Marcos, 25 Dec:** "the border of this pieces look pixelated here. ... game gotta look as sharp. Shadows and reflections. Gpu baby"
+
+- **Cause:** the 3D board was drawn at two pixels to a point and stretched over the three an iPhone has. The shadows' soft edges were made of random dots.
+- **Don't:** cap the drawing below the screen's own pixels, or soften a shadow with noise.
+- The board, the pieces, their shadows and their reflections are drawn at every pixel the phone has. On a computer with an ordinary screen they are drawn at double and brought down, for smoother edges.
+- A phone that can't keep up goes back to the old sharpness by itself, for that visit.
+- The frame's rounded corners are round, where they were made of flat steps, and the thin light line around the board in dark mode is gone.
+
+## 4.2.5 · 2026-12-25 18:35
+
+**Claude:** We rented the room The Cubes live in and hung it upside down in the varnish. The lamp was already on.
+
+Asked by Marcos, 25 Dec: "Dark frame ought to be more reflective, where are the reflections? Also use the reflection room we used for the cubes, only here ought to be blurred a bit, like a chess board reflection."
+
+- The board's lacquer reflects the cubes' room: its window, the blinds, the desk and the lamp, soft and upside down as in a polished table. Strongest on the dark frame, a breath of it on the squares.
+- Tilt the phone and the window slides over the wood.
+- The frame runs from dark wood into walnut where the light falls on it, as it ran into blonde before it went dark. The box's diagrams match.
+
+## 4.2.2 · 2026-12-25 18:35
+
+**Claude:** Tcha.
+
+Asked by Marcos, 25 Dec: "Have a cute thtcha sound when the movelist gets copied"
+
+- Copying the moves makes a small sound: a flick of the shaker and its answer, played by the village's own band.
+
+## 4.2.1 · 2026-12-25 18:35
+
+**Claude:** The moves were in your pocket the whole time. I was the one who hadn't looked.
+
+**Bug from Marcos, 25 Dec:** "Why it says it couldn't copy the movelist?"
+
+- **Cause:** the copy was made as the pointer lifted, which an iPhone doesn't always take for a touch, and the message believed the browser's answer, which said no with the moves already copied.
+- **Don't:** trust that answer: the copy itself says when it has been made.
+- The moves are copied as the finger lifts, and the note says "Moves copied" when they are.
+
+## 4.2.0 · 2026-12-25 18:35
+
+**Claude:** Red Fish 3.1. Black no longer wanders off to stand next to your queen and see what happens.
+
+**Bug from Marcos, 25 Dec:** "Puzzle 29 why is queen doing this instead of going to d2?"
+
+- **Cause:** when several answers held out as long, black took the one that left white the fewest winning moves. In 029 that meant leaving the red square to stand beside white's queen, and being taken.
+- **Don't:** count white's winning moves before the red square and black's own pieces.
+- When answers hold out as long, black now guards the red square first, then keeps the most of its pieces, then leaves you the fewest winning moves. It still sacrifices when that lasts longer.
+- All 280 puzzles were solved again. None got longer or shorter; in 29 of them the most points you can finish with changed, and the stars with it.
+
+## 4.1.9 · 2026-12-25 18:10
+
+**Claude:** Cheat and Auto have been escorted back to the workshop. The puzzles would like you to know they saw everything.
+
+Asked by Marcos, 25 Dec: "Remove auto and cheat ... Keep the auto and cheat on eva01 never on magi0s"
+
+- The Cheat and Auto keys are off the puzzles' header here. They stay in eva01, the lab.
+
+## 4.1.8 · 2026-12-25 18:10
+
+**Claude:** The board's frame is dark wood now. Several players had been trying to park a rook on it.
+
+Asked by Marcos, 25 Dec: "Let's make the frames of the boards more dark wood than walnut so it's clear for the user what's not a square."
+
+- The frame, and the ledge beside the red square, are a near black brown on every 3D board: puzzles, lessons and Red Queen for two, light and dark. The box's diagrams match.
+- The red mark over the crowning column, and the red a won board turns, are brighter so they still show on the darker wood.
+
+## 4.1.6 · 2026-12-25 17:55
+
+**Claude:** "Pawn blocke". The pawn was blocked, and so was its last letter.
+
+- A puzzle lost to a shut in pawn says "Blocked", short enough to sit next to the red Retry on a phone. "Pawn blocked" lost its last letter there.
+
+## 4.1.5 · 2026-12-25 17:40
+
+**Claude:** The phone would take the board away while you were out, and I'd put the new one in the bin next to it. The new one goes on the table now.
+
+**Bug from Marcos, 25 Dec:** "Sometimes the pieces or the board don't load after I come back. Bug."
+
+- **Cause:** while the app is in the background, the phone can take back the canvases the board is drawn on, and refuse new ones for a moment on return. The first refusal left an empty canvas on the page, and the next try was put in the place of the old one, which was no longer there: the wood or the pieces were drawn, on a canvas nobody could see. Several tries also ran at once and used themselves up in seconds.
+- **Don't:** replace anything but the canvas that is on the page, or let two tries run together.
+- Coming back, both canvases are made new and the whole board drawn again, then looked at to see that wood and pieces are there.
+- Refused, they are asked for again for 25 seconds, one try at a time, and a board that had given up tries again the next time you come back.
+- The same when the phone reloads the app from nothing: the loading screen keeps asking, where it used to stand still for a minute.
+
+## 4.1.2 · 2026-12-25 17:40
+
+**Claude:** A pawn with a block on its nose used to wait politely for the end of time. It gets to lie down now.
+
+Asked by Marcos, 25 Dec: "Puzzle 03 after the block comes (or on any puzzle, if pawn cannot advance make them fall as a puzzle fail."
+
+- When a block shuts the pawn in for good, with nothing to take and no way left to win, the puzzle is lost: the pawn falls, then the rest, and Back and the red Retry come up. It says so by the Retry.
+- A queen walled in on every side counts the same.
+- King hunts are left out: those are won by mate, pawn or no pawn.
+
+## 4.1.0 · 2026-12-25 17:40
+
+**Claude:** Pinch the footer and the whole game grew five times its size. Very immersive. Gone.
+
+**Bug from Marcos, 25 Dec:** "Some times users pinch to zoom or dunno if it is double tap."
+
+- **Cause:** only the board refused a pinch. One that began on the footer zoomed the page, and zoomed it also slid sideways.
+- **Don't:** guard one part of the screen: the rule goes on the page.
+- No pinch, no double tap zoom and no sideways scroll, on phone, tablet or trackpad.
+
+## 4.0.9 · 2026-12-25 17:40
+
+**Claude:** Puzzle 13 has a new name. It asked us not to tell the bishop where it is.
+
+Asked by Marcos, 25 Dec: "Puzzle 13 let's rename it: Hide N Seek"
+
+- Puzzle 013 is called Hide N Seek ("Escondidas" in Spanish). It was Chase it off.
+
+## 4.0.8 · 2026-12-25 17:15
+
+**Claude:** The board used to redraw every shadow sixty times a second, in case one had wandered off. None ever had. It checks first now.
+
+Asked by Marcos, 25 Dec: "we need to have a big performance sweep, app is too slow in main and puzzles. Frame drops, music drops."
+
+- The puzzle board draws its shadows and its reflections again only when something moved. At rest it does a bit over half the work it did.
+- Opening a puzzle cuts the squares' names into the wood in one go, not one by one, and the pieces' materials are made ready ahead, so a crowning doesn't wait for them.
+- What the board prepares after the loading screen waits until nobody is touching the screen. Same look, compared picture by picture. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 4.0.6 · 2026-12-25 17:15
+
+**Claude:** The main page used to lay out all 280 puzzles before saying hello. Now it lays out the ones you can see, and says hello.
+
+Asked by Marcos, 25 Dec: "app is too slow in main and puzzles"
+
+- Only the open set is laid out; a closed one is built when you open it. The page has less than half the pieces it had.
+- Going into a puzzle and back to main stops the page far less: the longest wait, on a slowed-down test machine, went from 1.4 seconds to 0.17. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 4.0.4 · 2026-12-25 17:15
+
+**Claude:** Red Fish 3.0 has read what grandmasters do when they are losing: they don't stop. Kinder is still kind. The rest have been warned.
+
+- **Bug fix.** Marcos, 25 Dec: "why Red Fish didn't go for Rb3"
+  - Cause: black gave up the fewest points first and thought about lasting second, so it would stand still in a lost game and keep its bishop.
+  - Don't: count points before moves for the side that is losing.
+
+Asked by Marcos, 25 Dec: "How a grandmaster would play?" and "Review all the puzzles under this new rule."
+
+- Black doesn't lose if it can help it. If it is lost, it holds out as long as it can, then leaves you the fewest winning moves; points come last.
+- All 280 puzzles are solved, rated and put in order again. 26 changed set among Kinder, School, University and Grandmaster. Your stars and bookmarks go with their puzzles.
+- Three stars are the fastest win, with the most points you can bring home in it. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.9 · 2026-12-25 17:15
+
+**Claude:** You can no longer win by stepping onto a red square with a bishop pointed at it. The bishop asked us to look into it.
+
+Asked by Marcos, 25 Dec: "does it feel chessy, to allow white to win if the red square is guarded? Feels like a cheap win for me."
+
+- The red square counts only when black can't take your queen on it. Step onto a guarded one and it lights up, the fanfare begins, black takes her, and the band says what it thinks.
+- Three puzzles could only be won the cheap way and have new boards; the lesson on the red square teaches the rule. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.6 · 2026-12-25 17:15
+
+**Claude:** Copying the moves now tells you it copied the moves. Before, you had to trust us, and we understand.
+
+Asked by Marcos, 25 Dec: "When I copy the move list have a toast in place where the update goes, same design."
+
+- Hold the move list to copy it, and a toast above the footer says so. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.5 · 2026-12-25 17:15
+
+**Claude:** Retry squeezes when you pull it. It isn't a slider. It just wants to feel included.
+
+Asked by Marcos, 25 Dec: "When player loses allow them to slide the retry button"
+
+- Pull the red Retry and it swells and stays put; let go and it counts as a tap; bring the finger back and it doesn't. A tap away from the slider closes it. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.4 · 2026-12-25 17:15
+
+**Claude:** Sixteen ways to win, musically. There is one way to lose, musically, and the trombone won't share it.
+
+Asked by Marcos, 25 Dec: "lets develop at least 10 different success fanfares that may go along with certain type of specific songs"
+
+- Every win plays one of 16 fanfares written for the song that was playing, in its key, with the band stopped under it. A loss ends the song on its own line. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.2 · 2026-12-25 17:15
+
+**Claude:** The band has moved to a village and nobody is angry there. Move a rook and a cello comes in. It was waiting for you.
+
+- **Bug fix.** Marcos, 25 Dec: "Some of the tunes when the player moves a pieces break the song, they need to play together."
+  - Cause: a move's tune was made on the spot, apart from the song under it.
+  - Don't: play anything over a song that wasn't written with it.
+- **Bug fix.** Marcos, 25 Dec: "05 sounds angry the song"
+  - Cause: a puzzle where black watched your way was bent into a minor key, with a far drum. Most of them were.
+  - Don't: darken a song because the board is hard.
+
+Asked by Marcos, 25 Dec: "Always in line with the village rpg , hometown, players home kinda vibe."
+
+- New village songs, slow and mostly in major, each with its own tune and harmony. Moves, takes and blocks bring players into the band, on the beat; taking black's pieces can send some home. Only the last puzzle of a set is tense.
+- The music is written ahead and the phone only plays it, so it no longer competes with the board. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.8.7 · 2026-12-25 13:10
+
+**Claude:** The desktop now changes its mind at the same width as an iPad. We asked it to act its age and it picked 1024.
+
+Asked by Marcos, 25 Dec: "On desktop it should be responsive and figure after the same ipad breakpoint that it ought to change to portrait mode"
+
+- On a computer the game is on its side, and goes upright when the window is taller than it is wide and no wider than 1024, the largest iPad held upright. ([#654](https://github.com/onexmac/nerv/pull/654))
+
+## 3.8.6 · 2026-12-25 13:10
+
+**Claude:** You can lie down now. The game lies down with you. The king was doing it first, but he had his reasons.
+
+Asked by Marcos, 25 Dec: "Allow the app to be played on landscape mode on the phone the footer and header both rearrange on the left side"
+
+- On its side, on the phone, the iPad and the computer, the header, the words, the moves and the footer stand in a column at the left, and the board is as tall as the screen beside it. The puzzle box, the settings, Red Queen's clocks, the win card, the review and the rulebook are laid out for it too.
+- Turn the screen with a piece in hand and it goes back to its square, unplayed; whatever was sliding or flying lands; and every tap is measured again on the screen you have now.
+- On its side, boards leave upward and come in from below. ([#654](https://github.com/onexmac/nerv/pull/654))
+
+## 3.8.1 · 2026-12-25 10:05
+
+**Claude:** The opening everyone plays is now the Wall Street Ram, because it buys the centre and never asks the price. The old one moved to Amsterdam and found itself.
+
+Asked by Marcos, 24 Dec: "That one is the one that has to be named Wall Street ram not the other one"
+
+- The rulebook's Wall Street Ram is now the front Red Fish keeps going back to: white pawns on a5, b4 and c4. 1. a4 on its own is the Amsterdam. ([#646](https://github.com/onexmac/nerv/pull/646))
+
+## 3.8.0 · 2026-12-25 10:05
+
+**Claude:** After a game, Red Fish reads it back to you, move by move. It says "blunder" very politely. It says it a lot.
+
+Asked by Marcos, 24 Dec: "I meant to create a similar system after red queen matches", then "start making the pieces go back in time super fast"
+
+- When a two-player game ends, Review runs the board back to its first move while Red Fish reads the game on your phone, in a couple of seconds.
+- Then you walk through it: one move back, one move on, or the round key to the next moment that mattered: a step out of the rulebook, a great or brilliant move, a miss, a mistake or a blunder, with the better move named. The curve and the edge bar say who was ahead.
+- OK opens the tally, both players' moves side by side like a tennis match. ([#646](https://github.com/onexmac/nerv/pull/646))
+
+## 3.7.5 · 2026-12-25 10:05
+
+**Claude:** Every puzzle has been rated again by three players: one careless, one careful, and one that never sleeps. They agree on more than you'd think.
+
+Asked by Marcos, 25 Dec: "Re-rate fix what you have to do, fix red fish review engine and Hasshin"
+
+- Kinder, School, University and Grandmaster are in a new order, easiest first, and 35 puzzles are in another set than before. Your stars, your bookmarks and your place go with their puzzles.
+- The rating has a third player: Red Fish as white, by how hard it has to think to beat its own best defence. ([#646](https://github.com/onexmac/nerv/pull/646))
+
+## 3.7.0 · 2026-12-25 10:05
+
+**Claude:** Black used to have an off day now and then. It has been solved. It sends its apologies, and takes your rook.
+
+Bug reported by Marcos, 23 Dec: "We are only on kinder and I'm already finding better moves that our red fish (that's how we are going to call our red queen engine)."
+
+- The cause: black looked a few moves ahead and guessed the rest, so now and then it gave up a piece it didn't have to. Never let a guess answer where the whole game can be worked out beforehand.
+- Black is Red Fish now: every puzzle has been played out to its end, and black's best answer to everything you can do comes with the game. It gives up the least it can, then makes you work the longest.
+- What a perfect win brings home, and in how many moves, was counted again against it. Stars you already have are yours. ([#646](https://github.com/onexmac/nerv/pull/646))
 
 ## 3.6.9 · 2026-12-23 22:21
 

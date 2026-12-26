@@ -17,7 +17,7 @@ using Board = std::array<uint8_t, 20>;
 constexpr int PTS[14] = {0, 0, 0, 1, 1, 9, 5, 3, 3, 9, 5, 3, 3, 0};
 inline bool white(int t) {return t >= PAWN && t <= WN;}
 inline bool black(int t) {return t >= BQ;}
-struct Puzzle {int id = 0, goal = -1, set = 0; bool king = false; Board start{}; std::vector<std::array<int, 2>> rise; int last = 0, full = 0;};
+struct Puzzle {int id = 0, goal = -1, set = 0; bool king = false; Board start{}; std::vector<std::array<int, 2>> rise; int last = 0, full = 0, all = 0;};   // full: white's points at the start; all: both sides', the most a win can cost
 struct Move {uint8_t from, to;};
 struct Rays {   // 0-3 straight, 4-7 slanted: the squares from each one out, nearest first
   int len[20][8]{}, at[20][8][4]{}, nl[20]{}, nat[20][8]{};
@@ -56,6 +56,7 @@ inline bool checked(const Board& b) {   // black's king attacked
   }
   return false;
 }
+inline bool guarded(const Board& b, int g) {for (int s = 0; s < 20; s++) if (black(b[s])) {bool hit = false; reach(b, s, kindOf(b[s]), [&](int q) {if (q == g) hit = true;}); if (hit) return true;} return false;}   // a black piece could take there
 inline void blackAnswers(const Board& b, bool king, std::vector<Board>& out) {
   out.clear(); if (!king) out.push_back(b);   // it may stand still, but not in a king hunt
   for (int s = 0; s < 20; s++) if (black(b[s])) reach(b, s, kindOf(b[s]), [&](int q) {
@@ -63,10 +64,10 @@ inline void blackAnswers(const Board& b, bool king, std::vector<Board>& out) {
 }
 inline bool raiseBlocks(Board& b, const Puzzle& p, int n) {bool any = false; for (auto& r : p.rise) if (r[1] == n) {b[r[0]] = STONE; any = true;} return any;}
 inline int shortfall(const Board& b, const Puzzle& p) {int v = p.full; for (auto t : b) v += white(t) ? -PTS[t] : black(t) ? PTS[t] : 0; return v;}   // white's lost and black's left, in points
-inline bool won(const Board& b, const Puzzle& p, std::vector<Board>& tmp) {if (!p.king) return b[p.goal] == RED; if (!checked(b)) return false; blackAnswers(b, true, tmp); return tmp.empty();}
+inline bool won(const Board& b, const Puzzle& p, std::vector<Board>& tmp) {if (!p.king) return b[p.goal] == RED && !guarded(b, p.goal); if (!checked(b)) return false; blackAnswers(b, true, tmp); return tmp.empty();}
 inline std::vector<Puzzle> load(const char* f) {   // id set goal king board rises...
   std::ifstream in(f); std::string l; std::vector<Puzzle> v; const std::string L = ".#_*@QRBNqrbnk";
-  while (std::getline(in, l)) {std::istringstream s(l); Puzzle p; std::string b; s >> p.id >> p.set >> p.goal >> p.king >> b; for (int i = 0; i < 20; i++) {p.start[i] = L.find(b[i]); if (white(p.start[i])) p.full += PTS[p.start[i]];}
+  while (std::getline(in, l)) {std::istringstream s(l); Puzzle p; std::string b; s >> p.id >> p.set >> p.goal >> p.king >> b; for (int i = 0; i < 20; i++) {p.start[i] = L.find(b[i]); if (white(p.start[i])) p.full += PTS[p.start[i]]; if (white(p.start[i]) || black(p.start[i])) p.all += PTS[p.start[i]];}
     int a, n; while (s >> a >> n) {p.rise.push_back({a, n}); p.last = std::max(p.last, n);} v.push_back(p);}
   return v;
 }

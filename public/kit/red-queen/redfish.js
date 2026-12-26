@@ -1,9 +1,9 @@
 // Red Fish, black's engine (Marcos, 23 Dec: "Black should work like a perfect red queen engine. It has to be our stock
 // fish"; its name is his). Each puzzle's whole game is solved beforehand (scripts/red-queen/puzzles/redfish.mjs) and black's
 // best answer to every position you can reach is kept in fish/<set>.js, one character each, in the order the game walks
-// them: so here the same walk is made again and each answer lands on its position. Best is what the stars count: you bring
-// home the least, then need the most moves; among equals, the one that is easiest to go wrong against. Nothing is thought
-// out on the phone. A position no walk reaches (black moved by hand, Auto off) is not in it, and black.js answers there.
+// them: so here the same walk is made again and each answer lands on its position. Best is a grandmaster's: not lost while
+// it can help it, then the longest defence, then the one that guards the red square, then the one that keeps the most of its
+// pieces, then the one that leaves you the fewest winning moves. Nothing is thought out on the phone. A position no walk reaches (black moved by hand, Auto off) is not in it, and black.js answers there.
 import {moves,apply,solved,lost,rise,isSentry} from './engine.js';
 import {blackAnswers} from './forced.js';
 const books=new Map(),keyOf=p=>p.start+p.goal;

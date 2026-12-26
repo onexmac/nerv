@@ -127,8 +127,10 @@ if (OUT === LEVELS) {
   const dir = dirname(LEVELS), all = {}; for (const c of chOrder) Object.assign(all, (await import(pathToFileURL(`${dir}/fish/${c}.js`).href)).default);
   for (const c of setOrder) {const o = {}; for (const x of after.get(c)) {if (!all[x.p.start]) throw new Error('no answers for ' + x.p.start); o[x.p.start] = all[x.p.start]}
     writeFileSync(`${dir}/fish/${renum.get(c)}.js`, `// Red Fish's answers, written by scripts/red-queen/puzzles/redfish-write.mjs (redfish.js reads them): do not edit by hand\nexport default ${JSON.stringify(o)};\n`)}
-  const to = []; newItems.forEach((x, k) => {to[x.k] = k});
-  writeFileSync(`${dir}/moved.js`, `// where each puzzle went when the sets were last put in order (arrange.mjs), counting from 0: a player's stars follow\nexport const moved=${JSON.stringify(to)};\n`);
+  // each re-order is a step of its own, added after the ones before it, so a save from any of them walks the rest (game.js);
+  // moved and since are the first one's two starts (24 Dec) and stay
+  const to = []; newItems.forEach((x, k) => {to[x.k] = k}); const {moved, since, orders = []} = await import(pathToFileURL(`${dir}/moved.js`).href);
+  writeFileSync(`${dir}/moved.js`, `// where each puzzle went each time the sets were put in order (arrange.mjs), counting from 0: a player's stars follow. moved: from the order\n// players had on 24 Dec; since: from the one before that in the lab; orders: every order after it, one step each\nexport const moved=${JSON.stringify(moved)};\nexport const since=${JSON.stringify(since)};\nexport const orders=${JSON.stringify([...orders, to])};\n`);
 }
 
 // ---- the summary ----
