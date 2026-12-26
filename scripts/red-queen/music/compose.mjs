@@ -10,7 +10,7 @@
 //      step against either if there is any other way.
 //   3. An event is a phrase, never a note: it goes somewhere and lands.
 //   4. Every part is a tune of its own, worth singing alone; what the tune does, it doesn't.
-import fs from 'node:fs';import {SONGS,BLACK,FANFARES} from './songs.mjs';
+import fs from 'node:fs';import {SONGS,SETS,FANFARES} from './songs.mjs';
 const OUT=new URL('../../../public/kit/red-queen/songs/',import.meta.url).pathname;
 let seed=1;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const PC={c:0,'c#':1,'g#':8,'d#':3,eb:3,d:2,e:4,f:5,'f#':6,g:7,a:9,bb:10,b:11},midi=s=>s==='-'?0:12*(+s.at(-1)+1)+PC[s.slice(0,-1)];
@@ -93,11 +93,13 @@ export function compose(S){
  // the glints: high, off the beat, one or two a bar; and the bells that ring the tune's beats once she is queen
  {const es=[];bars.forEach((b,i)=>{for(const s of S.beats===3?[i%2?6:10]:i%2?[6,14]:[10])es.push({x:i*BAR+s,l:2,g:84+(i%4)*2-3})});parts.off=solve(es,77,93,{pull:.25,leap:.4}).n}
  parts.bells=tune.filter(t=>t.x%4===0&&t.l>=3).map(t=>({x:t.x,m:t.m+12,l:4}));
- // ---- the hand drums (0 dum, 1 tak, 2 ka, 3 tom, 4 far) and the seeds (5, 6) with a jingle (7)
- const D={pick:[[0,0],[6,2],[8,1],[10,0],[14,2]],roll:S.beats===3?[[0,0],[6,2],[8,1]]:[[0,0],[7,2],[8,1],[14,2]],hop:[[0,0],[4,1],[8,0],[12,1],[14,2]],lilt:[[0,0],[3,2],[6,1],[8,0],[11,2],[14,1]],toll:[[0,4],[6,4],[8,0],[14,2]],waltz:[[0,0],[4,1],[8,2]]}[S.gait];
- const FILL=S.beats===3?[[0,0],[4,1],[6,2],[8,1],[9,2],[10,1],[11,2]]:[[0,0],[4,1],[8,0],[10,2],[12,1],[14,2],[15,2]];
- parts.drum=[];parts.seed=[];bars.forEach((b,i)=>{const x=i*BAR;for(const [s,d] of i%8===7?FILL:D)parts.drum.push({x:x+s,m:36+d,l:1});if(i%2&&S.beats===3)parts.drum.push({x:x+10,m:38,l:1});for(let s=0;s<BAR;s+=2)parts.seed.push({x:x+s,m:s%4?42:41,l:1});if((i>>3)===2)for(let s=4;s<BAR;s+=8)parts.seed.push({x:x+s,m:43,l:1})});
- parts.drum.sort((a,b)=>a.x-b.x);parts.seed.sort((a,b)=>a.x-b.x);
+ // ---- the percussion, four layers, one for each piece taken (Marcos, 25 Dec: "taking pieces add percussion"): the hand
+ // drums, a shaker, a tambourine on the weak beats with a triangle to open each eight bars, and wood off the beat. Which skin: sound.js SKINS
+ const D={pick:[[0,0],[6,2],[8,1],[10,0],[14,2]],roll:S.beats===3?[[0,0],[6,2],[8,1]]:[[0,0],[7,2],[8,1],[14,2]],hop:[[0,0],[4,1],[8,0],[12,1],[14,2]],lilt:[[0,0],[3,2],[6,1],[8,0],[11,2],[14,1]],toll:[[0,4],[8,0],[14,2]],waltz:[[0,0],[4,1],[8,2]]}[S.gait];
+ const FILL=S.beats===3?[[0,0],[4,1],[6,2],[8,1],[9,2],[10,1],[11,2]]:[[0,0],[4,1],[8,0],[10,2],[12,1],[14,2],[15,2]],WOOD=S.beats===3?[[2,9],[6,10],[10,9]]:[[2,9],[6,10],[10,9],[12,9],[14,10]];
+ parts.p1=[];parts.p2=[];parts.p3=[];parts.p4=[];const hit=(k,x,d)=>parts[k].push({x,m:36+d,l:1});
+ bars.forEach((b,i)=>{const x=i*BAR;for(const [s,d] of i%8===7?FILL:D)hit('p1',x+s,d);for(let s=0;s<BAR;s+=2)hit('p2',x+s,s%4?6:5);if(i%8===0)hit('p3',x,8);for(let s=4;s<BAR;s+=S.beats===3?4:8)hit('p3',x+s,7);for(const [s,d] of WOOD)if(i%2||s<8)hit('p4',x+s,d)});
+ for(const k of ['p1','p2','p3','p4'])parts[k].sort((a,b)=>a.x-b.x);
  // ---- the phrases: for every beat, what an event there plays. Shapes in steps of the scale from where they start and in
  // sixteenths; every shape is tried and the best tune of them wins, never the one the beat before got
  const W=[[[0,2],[2,2],[4,4],[3,2],[2,2],[4,6]],[[0,4],[2,2],[4,2],[5,4],[4,4]],[[0,3],[1,1],[2,4],[4,2],[2,2],[1,4]],[[0,2],[1,2],[2,2],[4,2],[6,4],[4,6]],[[0,4],[4,4],[3,2],[2,2],[0,6]],[[0,2],[-1,2],[0,2],[2,2],[4,4],[2,4]],[[0,6],[2,2],[1,2],[0,2],[2,6]],[[0,2],[2,2],[1,2],[3,2],[2,2],[4,2],[4,6]],[[0,4],[-1,2],[0,2],[2,4],[0,4]],[[0,2],[4,2],[2,2],[5,2],[4,8]],
@@ -123,10 +125,12 @@ export function cheer(F){const S=SONGS.find(s=>s.id===F.of),out={tune:[],two:[],
 const chr=v=>{v=Math.round(v);if(v<0||v>91)throw new Error('out of range '+v);return String.fromCharCode(35+v)};
 export const pack=ns=>{let x=0,s='';for(const n of [...ns].sort((a,b)=>a.x-b.x||a.m-b.m)){let d=Math.round((n.x-x)*2);while(d>91){s+=chr(91)+chr(0)+chr(0);d-=91}s+=chr(d)+chr(n.m-24)+chr(Math.min(91,n.l*2));x=n.x}return s};
 if(process.argv[1]?.endsWith('compose.mjs')){
- const only=process.argv[2];fs.mkdirSync(OUT,{recursive:true});
- for(const S of SONGS){if(only&&S.id!==only)continue;const c=compose(S),names=[...new Set(c.bars.map(b=>b.c))];
-  const o={id:S.id,name:S.name,bar:c.BAR,bpm:S.bpm,minor:c.minor,lead:S.lead,hands:S.hands,line:S.line,answer:S.answer,low:S.low,reply:S.reply,black:BLACK[S.id],kinds:names.map(n=>CH[n]),chords:c.bars.map(b=>names.indexOf(b.c)),parts:Object.fromEntries(Object.entries(c.parts).map(([k,v])=>[k,pack(v)])),lines:Object.fromEntries(Object.entries(c.lines).map(([k,v])=>[k,v.map(pack).join(' ')]))};
+ const only=process.argv[2],sets={};fs.mkdirSync(OUT,{recursive:true});
+ for(const S of SONGS){if(only&&S.id!==only&&S.set!==only)continue;const c=compose(S),names=[...new Set(c.bars.map(b=>b.c))];
+  const o={id:S.id,name:S.name,bar:c.BAR,bpm:S.bpm,minor:c.minor,lead:S.lead,hands:S.hands,answer:S.answer,kinds:names.map(n=>CH[n]),chords:c.bars.map(b=>names.indexOf(b.c)),parts:Object.fromEntries(Object.entries(c.parts).map(([k,v])=>[k,pack(v)])),lines:Object.fromEntries(Object.entries(c.lines).map(([k,v])=>[k,v.map(pack).join(' ')]))};
+  if(S.set){(sets[S.set]??=[]).push(o);continue}
   fs.writeFileSync(OUT+S.id+'.js','// '+S.name+', written by scripts/red-queen/music/compose.mjs\nexport default '+JSON.stringify(o)+';\n')}
+ for(const [k,l] of Object.entries(sets))if(l.length===9)fs.writeFileSync(OUT+k+'.js','// The nine songs of a set, the last for its last puzzle, written by scripts/red-queen/music/compose.mjs\nexport default ['+l.map(o=>JSON.stringify(o)).join(',\n')+'];\n');
  if(!only||only==='index'){const f=FANFARES.map(cheer).map(c=>({...c,tune:pack(c.tune),two:pack(c.two),chord:pack(c.chord)}));
-  fs.writeFileSync(OUT+'index.js','// The songs there are and how each is won, written by scripts/red-queen/music/compose.mjs\nexport const SONGS='+JSON.stringify(SONGS.map(s=>[s.id,s.name]))+';\nexport const FANFARES='+JSON.stringify(f)+';\n')}
+  fs.writeFileSync(OUT+'index.js','// The songs there are and how each is won, written by scripts/red-queen/music/compose.mjs\nexport const SONGS='+JSON.stringify(SONGS.map(s=>[s.id,s.name,s.set??'village']))+';\nexport const FANFARES='+JSON.stringify(f)+';\n')}
 }

@@ -17,71 +17,85 @@
 // song with an answer is two winds or keys talking, nobody strumming: until the first move there are no chords at all, then a
 // piano. answer: who sings back in the tune's rests; low: who has the bass; reply: who speaks for black. Its strings are the
 // black rook's cello and no other ("Rook as cello sounds fine by me"). The rest are to follow once he has heard these three.
-export const SONGS=[
- {id:'hometown',name:'Hometown',beats:4,bpm:78,gait:'pick',lead:['flute','piano','trumpet','ocarina'],hands:['piano'],line:['kalimba','bells'],answer:'clarinet',low:'bassoon',reply:'clarinet',
+export const VILLAGE=[
+ {id:'hometown',name:'Hometown',beats:4,bpm:78,gait:'pick',lead:['flute','piano','trumpet','ocarina'],hands:['piano'],answer:'recorder',
   a:`G: b4 2 d5 2 g5 4 d5 4 b4 4 | C: c5 2 e5 2 g5 4 e5 8 | G: b4 2 d5 2 g5 4 a5 4 b5 4 | D: a5 4 f#5 4 d5 8 | G: b4 2 d5 2 g5 4 d5 4 b4 4 | C: c5 2 e5 2 a5 4 g5 8 | Am: c5 2 e5 2 a5 4 g5 4 e5 4 | D: d5 12 - 4`,
   z:`D7: c5 2 d5 2 f#5 4 a5 4 f#5 4 | G: g5 4 d5 4 g4 8`,
   b:`C: e5 6 g5 2 c6 8 | G: b5 6 g5 2 d5 8 | C: e5 6 g5 2 a5 4 g5 4 | G: d5 12 - 4 | C: e5 6 g5 2 c6 8 | G: b5 6 a5 2 g5 8 | Am: a5 4 g5 4 e5 4 c5 4 | D7: d5 8 f#5 8`},
- {id:'home',name:"Player's Home",beats:3,bpm:86,gait:'waltz',lead:['piano','flute','box'],hands:['piano'],line:['bells','kalimba'],answer:'clarinet',low:'marimba',reply:'bassoon',
+ {id:'home',name:"Player's Home",beats:3,bpm:86,gait:'waltz',lead:['piano','flute','box'],hands:['piano'],answer:'recorder',
   a:`G: g5 4 d5 4 b4 4 | D: a5 8 f#5 4 | C: g5 4 e5 4 c5 4 | G: d5 12 | G: g5 4 d5 4 b4 4 | D: a5 4 f#5 4 d5 4 | C: e5 4 g5 4 e5 4 | D: d5 12`,
   z:`D7: a4 4 d5 4 f#5 4 | G: g5 12`,
   b:`C: e5 4 g5 4 c6 4 | G: b5 8 g5 4 | C: e5 4 g5 4 a5 4 | G: d5 12 | C: e5 4 g5 4 c6 4 | G: b5 4 a5 4 g5 4 | Am: a5 4 g5 4 e5 4 | D7: f#5 8 d5 4`},
- {id:'market',name:'Market Morning',beats:4,bpm:90,gait:'hop',lead:['accordion','marimba','clarinet'],hands:['guitar','uke'],line:['pizz','marimba'],
+ {id:'market',name:'Market Morning',beats:4,bpm:90,gait:'hop',lead:['accordion','vibes','recorder'],hands:['piano'],
   a:`G: d5 2 - 2 b4 2 d5 2 g5 4 d5 4 | C: e5 2 - 2 c5 2 e5 2 g5 4 e5 4 | G: d5 2 - 2 b4 2 d5 2 g5 2 a5 2 b5 4 | D: a5 4 f#5 4 d5 8 | G: d5 2 - 2 b4 2 d5 2 g5 4 d5 4 | C: e5 2 - 2 c5 2 e5 2 a5 4 g5 4 | Am: c5 2 - 2 e5 2 c5 2 e5 4 a5 4 | D: f#5 2 g5 2 f#5 2 e5 2 d5 8`,
   z:`D7: f#5 2 - 2 d5 2 f#5 2 a5 4 f#5 4 | G: g5 2 b5 2 g5 4 g4 8`,
   b:`C: g5 4 e5 2 g5 2 c6 4 g5 4 | G: d5 4 b4 2 d5 2 g5 8 | C: g5 4 e5 2 g5 2 a5 4 g5 4 | G: d5 12 - 4 | C: g5 4 e5 2 g5 2 c6 4 g5 4 | G: b5 4 g5 2 b5 2 d5 8 | Am: a5 4 e5 2 a5 2 g5 4 e5 4 | D7: d5 4 f#5 4 a5 8`},
- {id:'windmill',name:'Windmill',beats:3,bpm:92,gait:'waltz',lead:['clarinet','accordion','fiddle'],hands:['guitar','harp'],line:['harp','pizz'],
+ {id:'windmill',name:'Windmill',beats:3,bpm:92,gait:'waltz',lead:['recorder','accordion','flute'],hands:['piano'],
   a:`G: d5 6 e5 2 d5 4 | C: g5 8 e5 4 | D: f#5 6 g5 2 a5 4 | G: b5 12 | G: d5 6 e5 2 d5 4 | C: g5 8 e5 4 | A7: c#5 6 e5 2 a5 4 | D: f#5 12`,
   z:`D7: a5 6 f#5 2 d5 4 | G: g5 12`,
   b:`C: c6 6 a5 2 g5 4 | G: b5 8 g5 4 | C: a5 6 g5 2 e5 4 | G: d5 12 | C: c6 6 a5 2 g5 4 | G: b5 8 d5 4 | Am: e5 6 g5 2 a5 4 | D7: f#5 8 a5 4`},
- {id:'pier',name:'Fishing Pier',beats:4,bpm:72,gait:'pick',lead:['ocarina','accordion','flute'],hands:['marimba','piano'],line:['bells','marimba'],answer:'panpipe',low:'bassoon',reply:'clarinet',
+ {id:'pier',name:'Fishing Pier',beats:4,bpm:72,gait:'pick',lead:['ocarina','accordion','flute'],hands:['piano'],answer:'panpipe',
   a:`C: e5 6 g5 2 e5 8 | G: d5 6 b4 2 d5 8 | C: e5 6 g5 2 a5 8 | G: b5 6 a5 2 g5 8 | C: e5 6 g5 2 e5 8 | G: d5 6 b4 2 g5 8 | Am: a5 6 g5 2 e5 4 c5 4 | D: d5 12 - 4`,
   z:`D7: f#5 6 a5 2 f#5 4 d5 4 | G: g5 16`,
   b:`G: b5 8 d5 8 | C: c6 8 g5 8 | G: b5 6 a5 2 g5 4 d5 4 | D: a5 12 - 4 | G: b5 8 d5 8 | C: c6 8 g5 8 | Am: a5 6 g5 2 e5 4 c5 4 | D7: f#5 8 a5 8`},
- {id:'bakery',name:'Bakery',beats:4,bpm:84,gait:'hop',lead:['clarinet','marimba','piano'],hands:['uke','piano'],line:['pizz','kalimba'],
+ {id:'bakery',name:'Bakery',beats:4,bpm:84,gait:'hop',lead:['recorder','vibes','piano'],hands:['piano'],
   a:`G: g5 2 g5 2 d5 4 e5 4 d5 4 | E7: g#5 2 g#5 2 e5 4 d5 4 b4 4 | Am: c5 2 e5 2 a5 4 g5 4 e5 4 | D: f#5 4 e5 4 d5 8 | G: g5 2 g5 2 d5 4 e5 4 d5 4 | E7: g#5 2 g#5 2 b5 4 g#5 4 e5 4 | A7: a5 2 a5 2 e5 4 c#5 4 e5 4 | D: d5 12 - 4`,
   z:`D7: c5 2 d5 2 f#5 4 a5 4 f#5 4 | G: g5 4 b5 4 g5 8`,
   b:`C: e5 4 - 2 g5 2 c6 4 g5 4 | G: d5 4 - 2 g5 2 b5 4 g5 4 | C: e5 4 - 2 g5 2 a5 4 g5 4 | G: d5 8 b4 8 | C: e5 4 - 2 g5 2 c6 4 g5 4 | G: d5 4 - 2 g5 2 b5 8 | Am: a5 4 - 2 g5 2 e5 4 c5 4 | D7: d5 4 e5 4 f#5 8`},
- {id:'lantern',name:'Lantern Street',beats:4,bpm:72,gait:'roll',lead:['kalimba','fiddle','guitar'],hands:['harp','piano'],line:['guitar','harp'],
+ {id:'lantern',name:'Lantern Street',beats:4,bpm:72,gait:'roll',lead:['kalimba','flute','piano'],hands:['piano'],
   a:`C: e5 4 - 2 g5 2 c6 4 b5 4 | D: a5 12 - 4 | G: b5 4 - 2 g5 2 d5 4 g5 4 | G: d5 12 - 4 | C: e5 4 - 2 g5 2 c6 4 b5 4 | D: a5 4 f#5 4 d5 8 | Am: e5 4 - 2 c5 2 e5 4 a5 4 | D: f#5 12 - 4`,
   z:`D7: a5 4 f#5 4 e5 4 d5 4 | G: g5 16`,
   b:`G: d5 4 g5 4 b5 8 | C: a5 4 g5 4 e5 8 | G: d5 4 g5 4 b5 8 | D: a5 12 - 4 | G: d5 4 g5 4 b5 8 | E7: b5 4 g#5 4 e5 8 | Am: a5 4 g5 4 e5 8 | D7: d5 4 f#5 4 a5 8`},
- {id:'well',name:'Old Well',beats:3,bpm:80,gait:'roll',lead:['harp','clarinet','guitar'],hands:['guitar','harp'],line:['marimba','guitar'],
+ {id:'well',name:'Old Well',beats:3,bpm:80,gait:'roll',lead:['celesta','recorder','piano'],hands:['piano'],
   a:`G: g4 4 b4 4 d5 4 | D: f#5 8 d5 4 | C: e5 4 g5 4 e5 4 | G: d5 12 | G: g4 4 b4 4 d5 4 | D: f#5 8 a5 4 | C: g5 4 e5 4 c5 4 | D: d5 12`,
   z:`D7: a4 4 c5 4 f#5 4 | G: g5 12`,
   b:`C: g5 8 e5 4 | G: d5 8 b4 4 | C: c5 4 e5 4 g5 4 | D: a5 12 | C: g5 8 e5 4 | G: d5 4 g5 4 b5 4 | Am: a5 4 g5 4 e5 4 | D7: d5 8 f#5 4`},
  // the green country (Marcos, 25 Dec: "Always nice the shire like tunes"), on strings now, not whistles
- {id:'air',name:'Air',beats:4,bpm:76,gait:'roll',lead:['fiddle','harp','ocarina'],hands:['harp'],line:['harp','guitar'],
+ {id:'air',name:'Air',beats:4,bpm:76,gait:'roll',lead:['flute','celesta','ocarina'],hands:['piano'],
   a:`G: d5 6 e5 2 g5 4 b5 4 | D: a5 6 g5 2 f#5 8 | C: e5 6 g5 2 e5 4 c5 4 | G: d5 12 - 4 | G: d5 6 e5 2 g5 4 b5 4 | D: a5 6 f#5 2 d5 8 | C: e5 6 g5 2 a5 4 g5 4 | D: d5 12 - 4`,
   z:`D: a5 6 g5 2 f#5 4 e5 4 | G: d5 4 b4 4 g4 8`,
   b:`C: e5 6 g5 2 c6 8 | G: b5 6 a5 2 g5 8 | C: e5 6 g5 2 a5 8 | G: d5 12 - 4 | C: e5 6 g5 2 c6 8 | G: b5 6 a5 2 g5 4 d5 4 | Am: e5 6 g5 2 a5 8 | D7: f#5 8 d5 8`},
- {id:'lane',name:'Lane',beats:4,bpm:84,gait:'hop',lead:['fiddle','accordion','marimba'],hands:['guitar','harp'],line:['pizz','harp'],
+ {id:'lane',name:'Lane',beats:4,bpm:84,gait:'hop',lead:['flute','accordion','vibes'],hands:['piano'],
   a:`G: g5 3 d5 1 b4 4 d5 4 g5 4 | F: a5 3 f5 1 c5 4 f5 8 | G: b4 3 d5 1 g5 4 b5 4 g5 4 | D: a5 4 f#5 4 d5 8 | G: g5 3 d5 1 b4 4 d5 4 g5 4 | F: a5 3 f5 1 c5 4 a5 8 | C: g5 3 e5 1 c5 4 e5 4 g5 4 | D: d5 3 e5 1 f#5 4 d5 8`,
   z:`D7: a5 3 f#5 1 d5 4 f#5 4 a5 4 | G: g5 3 d5 1 b4 4 g4 8`,
   b:`C: c6 3 a5 1 g5 4 e5 4 g5 4 | G: b5 3 g5 1 d5 4 g5 8 | C: c6 3 a5 1 g5 4 e5 4 g5 4 | D: a5 3 f#5 1 d5 4 a4 8 | C: c6 3 a5 1 g5 4 e5 4 g5 4 | G: b5 3 g5 1 d5 4 b4 8 | Am: c5 3 e5 1 a5 4 g5 4 e5 4 | D7: f#5 4 a5 4 d5 8`},
- {id:'hearth',name:'Hearth',beats:4,bpm:78,gait:'lilt',lead:['guitar','fiddle','piano'],hands:['harp','guitar'],line:['kalimba','harp'],
+ {id:'hearth',name:'Hearth',beats:4,bpm:78,gait:'lilt',lead:['piano','flute'],hands:['piano'],
   a:`G: d5 3 g5 3 b5 2 a5 4 g5 4 | F: a5 3 f5 3 c5 2 f5 8 | C: e5 3 g5 3 a5 2 g5 4 e5 4 | G: d5 12 - 4 | G: d5 3 g5 3 b5 2 a5 4 g5 4 | F: a5 3 f5 3 c5 2 a5 8 | C: g5 3 e5 3 c5 2 e5 4 g5 4 | D: d5 12 - 4`,
   z:`D7: f#5 3 a5 3 f#5 2 e5 4 d5 4 | G: g5 3 d5 3 b4 2 g4 8`,
   b:`C: c6 3 g5 3 e5 2 g5 8 | G: b5 3 g5 3 d5 2 g5 8 | C: e5 3 g5 3 a5 2 g5 4 e5 4 | G: d5 12 - 4 | C: c6 3 g5 3 e5 2 g5 8 | G: b5 3 g5 3 d5 2 b4 8 | Am: c5 3 e5 3 a5 2 g5 4 e5 4 | D7: f#5 3 a5 3 f#5 2 d5 8`},
  // the last puzzle of a set: slow, low, waiting for something
- {id:'gate',name:'The Last Gate',beats:4,bpm:66,gait:'toll',minor:true,lead:['cello','fiddle','piano'],hands:['piano','harp'],line:['harp','piano'],
+ {id:'gate',name:'The Last Gate',beats:4,bpm:66,gait:'toll',minor:true,lead:['bassoon','flute','piano'],hands:['piano'],
   a:`Em: e5 8 b5 8 | C: a5 4 g5 4 e5 8 | Am: c5 4 e5 4 a5 6 g5 2 | B7: f#5 8 d#5 8 | Em: e5 4 g5 4 b5 8 | C: c6 6 b5 2 g5 8 | Am: a5 4 g5 4 f#5 4 e5 4 | B7: d#5 4 f#5 4 b5 8`,
   z:`B7: a5 4 f#5 4 d#5 4 b4 4 | Em: e5 16`,
   b:`C: g5 8 e5 4 g5 4 | D: a5 8 f#5 4 a5 4 | Em: b5 12 g5 4 | Em: e5 16 | Am: c6 8 a5 4 e5 4 | Em: b5 8 g5 8 | Am: a5 4 c6 4 e5 8 | B7: f#5 8 b5 8`},
  // the box: the tune the game has had from the start, on a guitar by the window
- {id:'box',name:'The Puzzle Box',beats:4,bpm:80,gait:'pick',lead:['guitar'],hands:['piano'],line:['kalimba','guitar'],
+ {id:'box',name:'The Puzzle Box',beats:4,bpm:80,gait:'pick',lead:['box'],hands:['piano'],
   a:`G: d5 4 b4 2 d5 2 g5 4 f#5 2 e5 2 | Em: e5 4 g5 2 e5 2 b4 8 | C: c5 2 e5 2 g5 2 e5 2 a5 4 g5 4 | D: f#5 2 e5 2 d5 2 c5 2 b4 2 a4 2 d5 4 | G: b4 4 d5 2 g5 2 b5 4 a5 2 g5 2 | C: e5 4 g5 2 e5 2 c5 4 e5 4 | Am: a4 2 c5 2 e5 2 a5 2 g5 2 e5 2 c5 4 | D: d5 4 f#5 2 a5 2 d5 8`,
   z:`D: a5 2 f#5 2 d5 2 f#5 2 e5 2 d5 2 c5 2 b4 2 | G: g5 4 d5 2 b4 2 g4 8`,
   b:`Em: g5 8 f#5 4 e5 4 | C: e5 8 d5 4 c5 4 | G: d5 4 b4 4 g4 4 b4 4 | D: a4 8 f#4 4 a4 4 | Em: b4 4 e5 4 g5 4 b5 4 | Am: a5 8 g5 4 e5 4 | D: f#5 4 a5 4 d6 4 c6 4 | D7: b5 2 a5 2 g5 2 f#5 2 e5 2 d5 2 c5 2 a4 2`},
 ];
-// who each black piece is in the band, song by song: a rook the low string, a knight the hopping one, a bishop the one
-// that sings back, a queen the second voice, a king what holds it all together
-export const BLACK={
- hometown:{r:'cello',n:'marimba',b:'panpipe',q:'accordion',k:'horn'},home:{r:'cello',n:'kalimba',b:'panpipe',q:'accordion',k:'horn'},market:{r:'bass',n:'marimba',b:'clarinet',q:'fiddle',k:'horn'},
- windmill:{r:'cello',n:'pizz',b:'accordion',q:'fiddle',k:'strings'},pier:{r:'cello',n:'kalimba',b:'clarinet',q:'trumpet',k:'horn'},bakery:{r:'cello',n:'marimba',b:'clarinet',q:'accordion',k:'horn'},
- lantern:{r:'cello',n:'marimba',b:'clarinet',q:'fiddle',k:'strings'},well:{r:'cello',n:'kalimba',b:'fiddle',q:'clarinet',k:'horn'},air:{r:'cello',n:'pizz',b:'clarinet',q:'fiddle',k:'horn'},
- lane:{r:'cello',n:'marimba',b:'clarinet',q:'accordion',k:'horn'},hearth:{r:'cello',n:'kalimba',b:'clarinet',q:'fiddle',k:'strings'},gate:{r:'cello',n:'pizz',b:'clarinet',q:'fiddle',k:'horn'},box:{r:'cello',n:'marimba',b:'clarinet',q:'fiddle',k:'strings'},
-};
+// each piece is one player, the whole game over, black's or white's (Marcos, 25 Dec: "I like that some pieces are some
+// instruments. Rook as cello sounds fine by me"). They live in sound.js (PIECE). The songs above lost their strings that day
+// ("Ugh still to many strings it sounds cheap"): keys and winds play what they played, until each set has its own nine.
+// ---- the sets, nine songs each (Marcos, 25 Dec: "Let's have 9 per set (that way we can have a recurring theme for each) 8
+// that rotate and 1 for the final puzzle"): sets/<set>.txt. All nine open on the set's hook, dressed otherwise. Kinder is the
+// first, and what the others are held to ("this are our baseline to see you don't deviate too much").
+// A song there: name | beats, bpm, gait | who sings, who sings the middle / who answers; then its A, its last two bars (Z)
+// and its middle (B), a bar being its chord, its rhythm (CELL) and its notes in ABC.
+const CELL={a:'22444',b:'448',c:'628',d:'4444',e:'6244',f:'c4',g:'88',h:'42244',i:'4228',j:'31444',k:'3148',l:'33244',m:'3328',n:'222244',o:'44224',p:'844',q:'22228',r:'g',s:'422224',t:'6262',u:'33424',v:'24244',w:'484',y:'228',
+ A:'444',B:'84',C:'c',D:'624',E:'2244',F:'4224',G:'3144',H:'48',I:'22224',J:'66',K:'4422',L:'6222',M:'228',N:'822'},LEN={c:12,g:16};
+CELL.y='2248';
+const STEP={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const NAME=['c','c#','d','eb','e','f','f#','g','g#','a','bb','b'];
+function bars(t,beats,where){return t.trim().split('|').map((x,i)=>{const [ch,w]=x.trim().split(' '),ls=[...(CELL[w[0]]??'')].map(c=>LEN[c]??+c),ns=[...w.slice(1).matchAll(/([_^=]?)([A-Ga-gz])('*)/g)];
+  if(ls.length!==ns.length||ls.reduce((a,b)=>a+b,0)!==beats*4)throw new Error(where+' bar '+(i+1)+': '+x+' has '+ns.length+' notes for '+ls.join('+'));
+  return ch+': '+ns.map((n,k)=>{if(n[2]==='z')return'- '+ls[k];const up=n[2]===n[2].toUpperCase()?0:12;let m=60+up+12*n[3].length+STEP[n[2].toUpperCase()];m+=n[1]==='^'?1:n[1]==='_'?-1:n[1]!=='='&&n[2].toUpperCase()==='F'?1:0;return NAME[m%12]+(Math.floor(m/12)-1)+' '+ls[k]}).join(' ')}).join(' | ')}
+import fs from 'node:fs';
+export const SETS=['kinder'].map(set=>{const ls=fs.readFileSync(new URL('sets/'+set+'.txt',import.meta.url),'utf8').split('\n').filter(l=>l&&!'#@'.includes(l[0])),out=[];
+ for(let i=0;i<ls.length;i+=4){const [name,g,who]=ls[i].split('|').map(x=>x.trim()),[beats,bpm,gait,last]=g.split(' '),[lead,answer]=who.split('/').map(x=>x.trim()),w=set+' '+name;
+  out.push({id:set+'.'+out.length,set,name,beats:+beats,bpm:+bpm,gait,minor:!!last,lead:lead.split(' '),hands:['piano'],answer,a:bars(ls[i+1].slice(2),+beats,w),z:bars(ls[i+2].slice(2),+beats,w),b:bars(ls[i+3].slice(2),+beats,w)})}
+ return out});
+export const SONGS=[...SETS.flat(),...VILLAGE];
 // The wins (Marcos, 25 Dec: "at least 10 different success fanfares that may go along with certain type of specific songs"):
 // each song has its own, in its own instruments. In sixteenths of its own beat, home within a couple of bars.
 export const FANFARES=[

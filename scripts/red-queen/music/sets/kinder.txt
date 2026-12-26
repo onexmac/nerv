@@ -1,0 +1,37 @@
+# Kinder. The hook, in all nine: B d g d B, c e g e. Toys, a small room, a garden.
+Hometown | 4 78 pick | flute trumpet / recorder
+A G aBdgdB|C ycege|G aBdgab|D bafd|G aBdgdB|C yceag|Am aceage|D fdz
+Z D7 acdfaf|G bgdG
+B C cegc'|G cbgd|C eegag|G fdz|C cegc'|G cbag|Am dagec|D7 gdf
+Paper Boats | 3 84 waltz | recorder flute / vibes
+A G ABdg|G BdB|C Aceg|C Cg|G ABdg|Em Bbg|Am Agec|D Cd
+Z D7 Acdf|G Cg
+B C Dgag|G Bbg|C Degc'|G Cb|C Dgag|G Bbd|Am Aceg|D7 Baf
+First Snow | 4 72 roll | box flute / vibes
+A G bBdg|C bceg|G bBdg|D bagf|G bBdb|Em bbge|Am bcea|D fdz
+Z D7 oafdcA|G rg
+B C pegc'|G gbd|C pega|G fdz|Em pgbg|Bm gfd|Am peac|D7 gdf
+Shoelaces | 4 88 hop | recorder ocarina / panpipe
+A G hBdBgd|C hcecge|G hBdBgb|D iafad|G hBdBgd|C hcecag|Am scecece|D bdef
+Z D7 hfafdc|G bBdg
+B C segcege|G idgdb|C iegea|G bgdz|C segcege|G idgdb|Am hagecA|D7 bdfa
+Nap Time | 3 74 roll | piano box / flute
+A G ABdg|G Bdz|C Aceg|C Bez|G ABdg|G BbB|Am Acea|D Cd
+Z D7 Afdc|G CG
+B C Beg|G Bdg|C Bec'|G Bbg|C Beg|G Bdb|Am Bag|D7 Bfd
+Puddle Jumping | 4 92 hop | ocarina accordion / recorder
+A G yBdgd|C hcegec|G nBdBdgb|D iafad|G yBdgb|C hcegea|Am ncecega|D bfdz
+Z D7 ndfdfaf|G bgBG
+B C oegegc'|G odgdgb|C oegaga|D fdz|C oegegc'|G odgdgb|Am ocecea|D7 bfad'
+Teddy's Walk | 4 78 pick | bassoon piano / flute
+A G jBdgdB|C kcege|G jBdgab|D kafad|G jBdgdB|C kcega|Am jcegec|D fdz
+Z D7 jfdcdf|G kgdBG
+B Em jgbgeg|Bm kfdBd|C jegc'ge|G kdBdg|Em jgbgeg|Bm kfdfb|Am jagece|D7 gfd
+Window Sill | 3 86 waltz | accordion recorder / flute
+A G EBdgd|C Ecege|G EBdgb|D Baf|G EBdgd|C Ecega|Am Aeca|D Cf
+Z D7 Eafdf|G Cg
+B C Hgc'|G Hdb|Am Hca|G CB|C Hgc'|G Hdb|Am Aage|D7 Bfd
+Lights Out | 4 62 toll final | flute trumpet / bassoon
+A Em bBeg|C bceg|Em bBeb|B7 gfB|Em bBeg|C bcea|Am bcea|B7 gfB
+Z B7 dafdB|Em re
+B C pegc'|G gbd|Am peac|Em gBe|C pegc'|G gbg|Am paec|B7 gfa

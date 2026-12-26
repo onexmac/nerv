@@ -55,6 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.4.3** The band is recorded from real instruments, never modelled, and has no strings but the rook's cello. The tune a
+  move sings is louder than the song, which steps back under it; a piece that moved stays in the band.
 - **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves. Cheat and Auto are eva01's,
   never magi0s's (Marcos, 25 Dec; they were on magi0s from 3.6.2 to 4.1.8).
 - **0.8.2** vvt: the box scrolls on under the status bar and off the screen's top. Never start a vvt page's scroller
@@ -154,6 +156,20 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.4.3 · 2026-12-25 21:15
+
+**Claude:** The village fired its synthesizer and hired actual people. The violins asked if this was about last night. It was. The cello stays, because he is a rook and nobody wants to tell him.
+
+Asked by Marcos, 25 Dec: "still to many strings it sounds cheap. I don't hear the pieces adding melody and instruments, remember the first tune of a move has to be louder, taking pieces add percussion", "Let's have 9 per set (that way we can have a recurring theme for each) 8 that rotate and 1 for the final puzzle", "let's have kinder first 15 puzzles as reference" and "15 will be the end of the set kinda song".
+
+- Every instrument is a recording of a real one now. They were imitations made by sums, which is why they sounded cheap. The game's own touch sounds (wood on felt, the clock) stay as they were.
+- No strings in any song but the rook's cello. What they played in the older songs, keys and winds play.
+- Kinder has nine songs of its own, all opening on the same few notes: Hometown, Paper Boats, First Snow, Shoelaces, Nap Time, Puddle Jumping, Teddy's Walk, Window Sill, and Lights Out, slow and hushed, for the end of the set. For now 015 plays Lights Out as well as 020. The other sets keep the village's songs until theirs are written.
+- Each piece is one instrument in every song: rook cello, knight marimba, bishop clarinet, queen oboe, king horn, pawn celesta. Move one and it sings its tune in front, with the song stepping back under it, then it stays in the band with a part of its own. Before, the tune was quieter than the song and the part could hardly be heard.
+- Each capture adds a layer of percussion: hand drums, a shaker, a tambourine, wood. A block coming up adds one too.
+- All of them play in one room, a small wooden hall.
+- The recordings are MuseScore General's, free to use with their notice, which is in `songs/LICENSE.txt`.
 
 ## 4.3.8 · 2026-12-25 20:55
 
