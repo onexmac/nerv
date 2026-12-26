@@ -8,6 +8,7 @@ import {writeFileSync, existsSync, readFileSync} from 'node:fs';
 import {THEMES, CHAPTERS, pick, spec as themeSpec, fits} from './themes.mjs';
 import {solve, narrowness, record, clever, opensOnCapture, blackMatters, trapped} from './solve.mjs';
 import {moves} from '../../../public/kit/red-queen/engine.js';
+import {apart} from './twins.mjs';
 const [, , secs, out, id, ...seedFiles] = process.argv;
 const T = THEMES.find(t => t.id === id); if (!T) throw new Error('no theme ' + id);
 // black defends off the whole game's table, built on the phone as the puzzle opens: a puzzle with black stays small
@@ -72,6 +73,9 @@ function fit(p) {
   if (T.rise && !p.rise) return null; if (!T.rise && p.rise) return null;
   return {...p, start: b.join('')};
 }
+// NOVEL: nothing kept that looks like a puzzle already in the game (twins.mjs); such a board may still be walked from
+const rest = process.env.NOVEL ? (await import('../../../public/kit/red-queen/levels.js')).puzzles.filter((q, i) => !process.env.NOVEL.split(',').includes(String(i + 1))) : [];
+const known = p => rest.some(q => apart(p, q) <= 3);
 const why = {};
 const no = k => {why[k] = (why[k] || 0) + 1; return null};
 const D = x => x.forced + .4 * x.nar;
@@ -99,6 +103,7 @@ function look(p, floor = -Infinity) {
   if (T.clever && !black) {const c = clever(S, p, F); x.clever = c.score; x.cl = c; if (c.spare) return {...x, off: true}}
   if (score(x) < floor) return no('easier');
   // a theme whose rule is rare says how near a board comes to it (near, 0 to 1), and the walk climbs toward it
+  if (known(p)) {no('known'); return {...x, off: true}}
   if (!T.ok({...r, forced: S.forced, nar, only})) return {...x, off: true, ...(T.near ? {near: T.near({...r, forced: S.forced, nar, only})} : {})};
   // against black as it plays (Marcos, 19 Dec): no opening on a free bite, and every black piece in the game
   if (black && !T.bite && opensOnCapture(r)) return no('opens on capture');

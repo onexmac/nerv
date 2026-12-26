@@ -22,7 +22,7 @@ import { buzz, feel } from "./prefs";
 import { blockKeySvg, flipCuboSvg, glowKey, LOOK, photoCubeSvg, SHADES, type Mood, type Square } from "./skins";
 import * as music from "./music";
 import { api, keep, kept, me, rival, tag, tally, them as themOf, type Game as NetGame, type Mode } from "./net";
-import { codeSvg, encode, QH, QW, readFrom, shareCode } from "./qrc";
+import { codeSvg, encode, QH, QW, readFrom, watch, shareCode } from "./qrc";
 import { clack, wake } from "./sound";
 
 type Box4 = [number, number, number, number];
@@ -345,6 +345,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     timeBox.classList.toggle("sc-low", secs <= 10 && secs > 0);
   };
 
+  let dropSlide = () => {};   // (Ship's slide let go: set below; the pause calls it)
   // ---- Ship goes on a slide, as Red Queen's reset does (Marcos, 18 Dec: "Ship does the same trick as reset a puzzle on
   // red queen, tapping it hints that's a slider, sliding it confirms"): a tap pushes the key out a little and back, the
   // track showing under it; pulled left the key stretches along the track, ticking at each quarter, ready from half
@@ -377,8 +378,14 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       foot.classList.toggle("sc-ready", s >= m * 0.5);
     };
     const disarm = () => { clearTimeout(foldT); knob(0, "back"); foot.classList.remove("sc-ready"); later(320, () => { if (!g) { foot.classList.remove("sc-armed"); unskip(); } }); };
+    // a slide whose finger the phone took away (its own gesture along the screen's foot, a call, the app left), so no
+    // lift ever came: it lets go where it is, never left hanging over the keys (Marcos, 21 Dec: "Game stuck here", the
+    // key stretched over Flip, lit, and nothing answering)
+    const drop = () => { if (!g) return; g = null; disarm(); };
+    dropSlide = drop;
     ship.key.addEventListener("pointerdown", (e) => {
-      if (!e.isPrimary || g) return;
+      if (!e.isPrimary) return;
+      if (g) { if (e.pointerId === g.id) return; drop(); }
       wake();
       if (plain()) { words(false); skipW = ship.wrap.offsetWidth; }
       if (!isSkip() && !game.canShip()) { const w = game.why(); if (w === "order" || w === "stencil") empty(w); else { buzz.error(); clack(0.6, true); game.refused(); } return; }
@@ -407,11 +414,13 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
         foldT = later(TAPPED, disarm);
       } else if (s >= reach() * 0.5) {
         knob(reach(), "slam"); buzz.select(); clack(1.6, true);
-        later(300, () => { game.ship(); disarm(); });
+        later(300, () => { try { game.ship(); } finally { disarm(); } });
       } else { knob(0, "back"); foot.classList.remove("sc-ready"); foldT = later(ARMED, disarm); }
     };
     ship.key.addEventListener("pointerup", up);
     ship.key.addEventListener("pointercancel", up);
+    // (the capture lost with no lift, as iOS does when its own gesture takes the touch: let go, as at a lift)
+    ship.key.addEventListener("lostpointercapture", (e) => { if (g && e.pointerId === g.id) up(e); });
     ship.key.addEventListener("click", (e) => {
       // (SKIP and Ship are both slid; a keyboard press does it at once)
       if (e.detail === 0 && (isSkip() || game.canShip())) game.ship();
@@ -751,7 +760,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
   }
   function pairing(mode: Mode, from: HTMLElement) {
     const code = encode(me(), mode);
-    let cam = false, stream: MediaStream | null = null, scanT = 0, pollT = 0, found = false, holdT = 0;
+    let cam = false, stream: MediaStream | null = null, unwatch = () => {}, pollT = 0, found = false, holdT = 0;
     const say = el("div", "sc-qsay");
     const tell = (...t: string[]) => say.replaceChildren(...t.map((x) => pixText(x, { cls: "sc-t-ink", align: "center" })));
     // with my code up, the line says the cubo turns over into the camera, and until it first does the cubo beckons:
@@ -777,19 +786,19 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
     file.type = "file"; file.accept = "image/*"; file.hidden = true;
     const qfoot = el("div", "sc-qfoot");
     qfoot.append(photo, turn.wrap, el("span"), file);
-    const stopCam = () => { clearInterval(scanT); stream?.getTracks().forEach((t) => t.stop()); stream = null; video.srcObject = null; };
+    const stopCam = () => { unwatch(); stream?.getTracks().forEach((t) => t.stop()); stream = null; video.srcObject = null; };
+    // (the camera is asked for on the tap, not once the code has turned over, and set in as its box comes up)
+    let shown = () => {}, asked = 0;
     const startCam = () => {
+      const mine = ++asked;
       tell("POINT AT THEIR CODE");
       const md = navigator.mediaDevices;
       if (!md?.getUserMedia) { tell("NO CAMERA HERE: USE A PHOTO"); return; }
-      md.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then((s) => {
-        if (!cam) { s.getTracks().forEach((t) => t.stop()); return; }
+      md.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false }).then((s) => new Promise<MediaStream>((ok) => { if (cam && mine === asked && camBox.hidden) shown = () => ok(s); else ok(s); })).then((s) => {
+        // (turned back meanwhile, or asked for again: this one is let go)
+        if (!cam || mine !== asked) { s.getTracks().forEach((t) => t.stop()); return; }
         stream = s; video.srcObject = s; void video.play();
-        scanT = window.setInterval(() => {
-          if (video.readyState < 2 || !video.videoWidth) return;
-          const got = readFrom(video, video.videoWidth, video.videoHeight);
-          if (got) meet(got.player);
-        }, 280);
+        unwatch = watch(video, (got) => meet(got.player));
       }).catch(() => tell("NO CAMERA HERE: USE A PHOTO"));
     };
     turn.key.addEventListener("click", () => {
@@ -802,9 +811,10 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       photo.classList.remove("sc-shown", "sc-going"); void photo.offsetWidth;
       photo.classList.add(cam ? "sc-shown" : "sc-going");
       later(160, () => {
-        art.hidden = cam; camBox.hidden = !cam;
-        if (cam) startCam(); else { stopCam(); onCode(); }
+        art.hidden = cam; camBox.hidden = !cam; shown(); shown = () => {};
+        if (!cam) { stopCam(); onCode(); }
       });
+      if (cam) startCam();
     });
     photo.addEventListener("animationend", () => photo.classList.remove("sc-going"));
     photo.addEventListener("click", () => { wake(); buzz.select(); file.click(); });
@@ -879,7 +889,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       box(qbox, all(3), u);
       body.append(label(games.length ? "A new game" : mode === "match" ? "Play someone here" : "Play someone"), card(qbox, say, qfoot));
       onCode();
-    }, from, () => { stopCam(); clearInterval(pollT); unhold(); unTease(); });
+    }, from, () => { cam = false; shown(); stopCam(); clearInterval(pollT); unhold(); unTease(); });
     pollT = window.setInterval(poll, 2500);
     poll();
   }
@@ -1033,7 +1043,7 @@ export function cubeDesk(frame: HTMLElement, game: Game, release?: Release): Chr
       later(50 * STEPS.length, () => f.remove());
     },
     busy: () => !title.hidden || layer.classList.contains("sc-up"),
-    pause: () => { if (title.hidden && !layer.classList.contains("sc-up")) pause(menuKey.wrap); },
+    pause: () => { dropSlide(); if (title.hidden && !layer.classList.contains("sc-up")) pause(menuKey.wrap); },
     tour(v) {
       page.classList.toggle("sc-touring", v);
       cargo.wrap.classList.toggle("sc-gone", v); cargo.wrap.classList.remove("sc-off");

@@ -251,3 +251,76 @@ Red Fish against itself, 3,000 positions a move, white's score. It is young: thr
 
 A lesson: start test games from varied positions (3 to 7 loose moves). With 1 to 3, the same few games repeat, and a control that
 should score 50 scored 56.
+
+## Revisited after the night match (24 Dec, late)
+
+Marcos: "Based on our new learning can we revisit the openings?" and "Are there new openings being more used that we
+haven't named? Or variations?"
+
+**The names, as Marcos set them on seeing this**: "That one is the one that has to be named Wall Street ram not the other one
+which looks more like a Amsterdam (side hustle)." So the front below is the **Wall Street Ram**, and 1. a4 alone, the old Wall
+Street Ram, is the **Amsterdam**. The rulebook has both (`ram.mjs` writes them into the app's `openings-data.js`). The files
+of before keep their keys: in `book-lines.txt`, the tables above and the stored games, "Wall Street Ram / ..." is an
+Amsterdam line.
+
+### What the engines open with when nobody hands them a book
+
+The night's games from the first move with no book on either side: 2,384 (`openings-used.txt.gz`, read with
+`usedread.py`; the players are the night's Red Fish and Crimson entries at 30,000 to 110,000 positions a move). The
+board picks the first two moves each among those a short look puts within a quarter of a pawn of the best, so those
+four half-moves are the network's taste, not a choice made at full weight: white's is always 1. a4, black's one of
+six (a7, c7, b6, Na7, d6, c6, a sixth each). **What the players choose themselves is moves 3 to 6.**
+
+| what stands after six moves each | of the games | white scores | drawn |
+|---|---|---|---|
+| all | 100% | 51.9 ±0.5 | 79% |
+| white: the whole front, a5 b4 c4 d4 | 21.4% | 54.5 ±0.9 | 81% |
+| white: three up, a5 b4 c4, the d-pawn back | 21.3% | 53.5 ±1.0 | 80% |
+| white: a5 and c4 with the b-pawn still at home | 10.1% | 46.9 ±1.5 | 79% |
+| white: the a-pawn stays on a4 | 21.5% | 51.2 ±1.1 | 74% |
+| white's red queen on c3 / at home / on b2 / on d2 | 36.5 / 36.7 / 8.8 / 7.9% | 51.3 / 51.3 / 55.0 ±1.5 / 51.6 | |
+| black: a6 b6 d6, the c-pawn back | 13% | 52.4 ±1.2 | 82% |
+| black: c6 and d6 | 28.6% | 52.2 ±0.9 | 76% |
+
+- **One system, and the book does not have it: the Wall Street Ram.** White's moves 3 to 6 are c4 (69% of games), b4 (63%), a5 (59%), d4
+  (42%) and Qc3 (38%): the pawns go up side by side behind the a-pawn's ram and the red queen steps in behind them.
+  Three pawns stand on a5, b4, c4 in 45% of the games (1,082), half of those with d4 too. No game is still on one of the 38
+  named lines after three moves each (1.8% after two), and 11% reach a white pawn shape any named line has (black's:
+  22%).
+- **It is what Marcos called momentum**: pawns higher up the board, not more pawn moves. In these games it is worth
+  about two points to white where the front is whole, and it costs three where the b-pawn is left behind (a5 and c4
+  with a hole between them). Those are what the players got, not what they were given: a side gets its front when
+  the other allows it, so the figure wants playing out from the position before it is believed.
+- **The variations** are where the red queen goes (c3 behind the front, at home, b2, d2) and whether the d-pawn joins.
+  Black's two usual shapes: a6, b6, d6 with the c-pawn back and the queen on b8 or c9; or c6 and d6. It meets a5
+  with ...a6 in 31% of the games and lets the pawn stand there in 40%.
+- The commonest position after four moves each: 1. a4 b6 2. d4 d6 3. a5 c7 4. c4 a6 (96 games, white 52%).
+
+### The lines replayed by the merged player
+
+The 38 named lines, Crimson's three, the tree's nine main lines and the six commonest positions above: 14 different
+games from each, both sides the merged Red Fish (`fish512.raw`, switches 4731965: Crimson's uneven thinking on Red
+Fish's search), 60,000 positions a move as on 24 Dec (`openings-replay-starts.txt`, `openings-replay.txt.gz`, read
+with `replayread.py`; 784 games, 15 minutes on four threads).
+
+| | games | white | drawn | both red queens off within 20 moves |
+|---|---|---|---|---|
+| the 38 named lines | 532 | 49.6 ±0.7 | 91% | 38% |
+| Crimson's three | 42 | 48.8 ±2.1 | 93% | 26% |
+| the tree's main lines | 126 | 49.6 ±1.2 | 93% | 33% |
+| the engines' own six | 84 | 51.8 ±1.6 | 92% | 35% |
+
+- **The better the players, the less the opening decides.** 91% drawn against about 80% on 24 Dec; 20 of the 38 lines
+  gave fourteen draws in fourteen. The lines' scores spread 5.6 points now (7.2 then; chance alone, 2.8).
+- **Three named lines are not level, three times over** (this replay and 24 Dec's agree at 0.52 over the 38, and the
+  250 games a line of the earlier player, just above, said 59.6, 35.0 and 41.0 for the same three): the Amsterdam's Dancing Queen line (the files' Wall Street Ram / Dancing Queen) for white (64 ±8, was 68, and only 57%
+  drawn: the liveliest line in the book);
+  Rook's Ram against the Linares Window, 1. b3 a6, for black (white 25 ±7, was 39: half its games decided); the Amsterdam's Bear Defense, 1. a4 a6, for black (43 ±5, was 39). Fischer's Gate / Spassky's Mirror is 57 both
+  times. Two that stood out then are level now: Polgar Wedge / Dancing Queen (50, was 29) and the Seabiscuit /
+  Dancing Queen (50, was 64).
+- **The red queens no longer mark the decided games**: 7% decided where both fall within 20 moves, 9% otherwise (10%
+  and 26% on 24 Dec). "Trading them holds, keeping them wins" was true of the weaker player.
+- The engines' own positions and Crimson's lines play like the rest: nothing in them is a better opening by result.
+  One of the six is lively (1. a4 b6 2. b4 c7 3. c4 a6 4. a5 d6: 57 ±7, 71% drawn).
+- With 14 games a line a score is good to about 5 points; only what repeats across the two replays is claimed. The
+  twelve moves to replace were not played again here.

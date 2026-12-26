@@ -15,7 +15,7 @@ const TWENTY = [
   ['...r/*.../N.../..../..__',17,'01','Shield and step','Escudo y paso'],
   '...R#.N.....r....*__',   // Lurking rook, 007 until 22 Dec
   ['n..r/.*R./#.../..../..__',16,'10','Two bites','Dos bocados'],
-  ['..../b*../..R./..../..__',17,'01','Chase it off','Espantalo'],
+  ['..../b*../..R./..../..__',17,'01','Hide N Seek','Escondidas'],
   'R...........N...*_._',   // Closing time, 008 until 22 Dec; b3 rises the turn after a2 (Marcos, 23 Dec), not on the eighth
   ['...r/.*../..../R.../..__',16,'10','Back her up','Cubrile la espalda'],
   'N..b.......B.....*__',   // Knight's errand, 011 until 22 Dec

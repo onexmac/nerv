@@ -179,7 +179,11 @@ struct Late {u8 r[64][64]{}; constexpr Late() {double l[64]{}; for (int i = 1; i
 inline constexpr Late LMR;
 // the engine that plays: its search's switches. 37 (0, 2, 5) until 24 Dec; then switch 10 too (memory in the capture
 // search), the judge's exam: level in play, 10 to 12% faster (SEARCH.md). One line to change; @37 stays reachable in tests
+#ifdef PLAY_AS   // the phone's build says which player it is (build.mjs, OPT)
+constexpr int PLAYS = PLAY_AS;
+#else
 constexpr int PLAYS = 1061;
+#endif
 struct Fish {
   const Net* net = nullptr; const Ends* ends = nullptr; Slot* tt = nullptr; uint32_t mask = 0; u64 salt = 0;
   u64 past[512]; int np = 0;                       // the game's positions since the last capture or pawn move

@@ -1,4 +1,4 @@
-import {moves as rqMoves,apply as rqApply,solved as rqSolved,reply,stuck as rqStuck,lost as rqLost,attacked,attackLines as rqLines,square,turn,rise,kingChecked,stalemated} from './engine.js';
+import {moves as rqMoves,apply as rqApply,solved as rqSolved,reply,walled,hope,stuck as rqStuck,lost as rqLost,attacked,attackLines as rqLines,square,turn,rise,kingChecked,stalemated} from './engine.js';
 import * as C from './chess.js';
 import * as log from './log.js';
 import {puzzles as PZ,chapters as CH,themes} from './levels.js';
@@ -6,11 +6,12 @@ import {lessons,sets,kingNo,CASTLE,eats} from './lessons.js';
 import {duels,set as duelSet} from './duel-lessons.js';
 import {blackAnswers,forced} from './forced.js';
 import {teach} from './redfish.js';
-import {moved} from './moved.js';
+import {moved,since,orders} from './moved.js';
 import {useMind} from './engine.js';
 import {landing,liftFor,squareAt,setTouch} from './drop.js';
 import sprite from './sprites.js';
 import {t,tt,flap,paint as paintWords,words} from './lang.js';
+import {wide as lying,off as offTo,onFlip} from './flip.js';
 // How to play (lessons.js), in two sets before the puzzles, How to chess and How to Red Queen (Marcos, 20 Dec: "So it's a
 // how to chess and how to red queen"): a chapter each at the top of the box, unnumbered as Red Chess is, so the puzzles'
 // chapters still count from 01. They sit at the front of the one list the game walks; what is kept for each is keyed
@@ -63,11 +64,12 @@ if(!saved.kinder){
 }
 // the sets put in order against Red Fish (Marcos, 24 Dec: "Yes reorder"; arrange.mjs): each puzzle's stars and bookmark
 // go to its new place, once, and as many puzzles as were open stay open, whichever they are now
-if(!saved.order){
- let open=0;while(saved.best[open])open++;if(open)saved.open=open;
- for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)now[/^\d+$/.test(i)?moved[i]??i:i]=was[i];saved[k]=now}
- if(typeof saved.at==='number')saved.at=moved[saved.at]??saved.at;
- saved.order=1;
+// every order after that one is a step of its own (25 Dec: rated again against Red Fish 3.0), and a save walks those it has not
+for(let n=saved.order>=2?saved.order:0;n<2+orders.length;n=saved.order){
+ const to=n>=2?orders[n-2]:saved.order?since:moved;let open=saved.open||0;while(saved.best[open])open++;if(open)saved.open=open;   // an eva01 save from 24 Dec has had one order already
+ for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)now[/^\d+$/.test(i)?to[i]??i:i]=was[i];saved[k]=now}
+ if(typeof saved.at==='number')saved.at=to[saved.at]??saved.at;
+ saved.order=n>=2?n+1:2;
 }
 // the secret chapter (Marcos, 19 Dec: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer
 // set"): out of the box until every puzzle before it has three stars; always there in the labs
@@ -167,21 +169,29 @@ function showResult(){
  const st=byHand()?0:starsFor(count);
  [...$('stars').children].forEach((s,k)=>s.classList.toggle('on',k<st));$('stars').setAttribute('aria-label',tt(st+' of 3 stars',st+' de 3 estrellas'));
   $('rEaten').innerHTML=stakes()&&!(lz&&!could())?`${haul(state)}<small> / ${could()}</small>`:'—';$('rMoves').innerHTML=`${count}<small> / ${p.par}</small>`;$('rEff').textContent=score(count)+'%';
- const H=$('result').firstElementChild.offsetHeight,shell=document.querySelector('.board-shell').getBoundingClientRect();
- // the card pushes the board up rather than cover it, as far as the room under the puzzle's label, or a lesson's words, allows
- const words=document.createRange();words.selectNodeContents($('lesson'));const over=Math.max($('label').getBoundingClientRect().bottom,lz?words.getBoundingClientRect().bottom:0);
- const need=shell.bottom-($('bar').getBoundingClientRect().top-H)+10,row=moveRow.foot(),tuck=row>0&&need>shell.top-row-6;   // no room for the moves too: they step aside while the card is up
- $('moves').classList.toggle('tuck',tuck);const room=shell.top-(tuck?over:Math.max(over,row))-6;
- rs.style.setProperty('--lift',Math.max(0,Math.min(room,need))+'px');
+ const H=$('result').firstElementChild.offsetHeight;
+ makeRoom(H);
  // short of three on a lesson of the stars, trying again is the big red key and Next only its arrow (Marcos, 23 Dec:
  // "have the next small as a button with just and arrow, and on his left big red button that says try again")
  const again=!!(lz&&p.stars&&st<3);$('bar').classList.toggle('again',again);
  if(again){redWord('Try again');$('reset').setAttribute('aria-label',t('Try again'))}
  spinStars();$('bar').classList.add('open');$('result').style.height=H+'px';
 }
+// the card pushes the board up rather than cover it, as far as the room under the puzzle's label, or a lesson's words,
+// allows. On its side the card grows in its own column and never meets the board: it is the moves, or a lesson's words,
+// that step aside when it reaches them
+function makeRoom(H,open=0){
+ const words=document.createRange();words.selectNodeContents($('lesson'));const said=lz?words.getBoundingClientRect().bottom:0,over=Math.max($('label').getBoundingClientRect().bottom,said);
+ const top=$('bar').getBoundingClientRect().top-(H-open),row=moveRow.foot();
+ if(lying()){$('moves').classList.toggle('tuck',row>top-8);$('lesson').classList.toggle('tuck',said>top-8);rs.style.setProperty('--lift','0px');return}
+ $('lesson').classList.remove('tuck');const shell=document.querySelector('.board-shell').getBoundingClientRect();
+ const need=shell.bottom-top+10,tuck=row>0&&need>shell.top-row-6;   // no room for the moves too: they step aside while the card is up
+ $('moves').classList.toggle('tuck',tuck);const room=shell.top-(tuck?over:Math.max(over,row))-6;
+ rs.style.setProperty('--lift',Math.max(0,Math.min(room,need))+'px');
+}
 // the red key's word: Retry on a failed board, Try again on the stars' lesson. Set while it is folded away
 function redWord(w){const e=$('reset').querySelector('.kr');e.dataset.t=w;e.textContent=t(w)}
-function hideResult(){$('moves').classList.remove('tuck');clearTimeout(resultTimer);$('bar').classList.remove('open','again');$('result').style.height='0px';rs.style.setProperty('--lift','0px')}
+function hideResult(){$('moves').classList.remove('tuck');$('lesson').classList.remove('tuck');clearTimeout(resultTimer);$('bar').classList.remove('open','again');$('result').style.height='0px';rs.style.setProperty('--lift','0px')}
 let holdGather=false;
 const CROWN_HINT=4;   // how many puzzles show the red mark on the far rail
 // the column the pawn is crowned in, on the puzzle's own line: the rail above that square is the one marked
@@ -201,6 +211,8 @@ function crownCol(q){let h=q.start.indexOf('*');for(const [f,t] of q.line||[]){i
 let lz=null;
 const frame=()=>p.frames[lz.k];
 const song=()=>index<L?1000+index:index-L;   // the puzzles keep their tunes
+// the last puzzle of a set has a song of its own (Marcos, 25 Dec: "Only last puzzle of a set gets a more tense high expectation tune")
+const lastOne=()=>index>=L&&puzzles[index+1]?.chapter!==puzzles[index]?.chapter;
 function sayIt(text,no=false){
  const el=$('lesson');
  if(el.textContent===text&&el.classList.contains('no')===no&&!el.classList.contains('swap'))return;
@@ -333,7 +345,7 @@ function miss(m,to=history.length-1,quiet=false){
  // under it, the pieces it would have brushed were already falling and never rocked (Marcos, 21 Dec: "I tried lesson 04
  // several times and not a single time the horse made the other pieces wobble when it was taken")
  if(!quiet)downT.push(setTimeout(()=>layDown(),reduce.matches?0:Math.max(300,thrownT+1250-performance.now())));
- eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(m.en,m.es),true);haptic([10,50,18]);if(!quiet)snd.resign();
+ eatTimer=setTimeout(()=>{clearTimeout(lz.noT);sayIt(tt(m.en,m.es),true);haptic([10,50,18]);if(!quiet&&!lured)snd.resign();
   fail(to)},reduce.matches?0:300);
 }
 // A board gone wrong stops there (Marcos, 21 Dec: "the pieces stay there hanging, nothing stops to indicate fails ...
@@ -343,7 +355,7 @@ function miss(m,to=history.length-1,quiet=false){
 // puzzle up again (a lesson from its first step).
 let failTo=-1;
 function fail(to=history.length-1){failTo=Math.max(0,to);busy=ending=true;redWord('Retry');$('bar').classList.add('fail');tally()}
-function unfail(){failTo=-1;evaText='';jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
+function unfail(){failTo=-1;shutIn=null;evaText='';jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
 // A lesson's pawn left stuck for good while your other pieces can still move (How to Red Queen 06, the rook taking the
 // bishop; Marcos, 23 Dec: "after any attempted touch on the board or after 3 seconds (whichever happens first), have the
 // pawn hint to move forward and fall"): the board waits, then the pawn steps up, meets the stone and goes down. jam is
@@ -400,7 +412,7 @@ function open(i){
  // part ought to be red so player knows that's where the pawn needs to go ... the rest won't need them")
  const cc=(lz?p.crown:i-L<CROWN_HINT)?crownCol(p):-1;board.parentElement.classList.toggle('crown-hint',cc>=0);board.parentElement.style.setProperty('--cc',Math.max(0,cc));
  defend(i);
- setName();copied.off();$('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
+ setName();$('label').textContent=title(i);$('count').textContent=pad(i)+' / '+(lz?String(setSize(i)).padStart(2,'0'):pad(shown()-1));say();
  render();
  // a board whose pieces gather later is laid out bare until they do: the 3D canvas draws each piece where the page has
  // it, and the board's fade during the flight hides the page's copy but not the canvas's, so a piece at rest for the
@@ -445,22 +457,21 @@ function goTo(k){
 }
 // Held, the row copies the whole run (Marcos, 23 Dec: "Allow me to long press to copy to clipboard the whole puzzle
 // nomenclature"): the puzzle's name, then its moves as a chess book prints them, the dimmed ones past where you are too.
-// The line over the row, the puzzle's own, says so for a moment and flaps back
-const copied=(()=>{
- let timer=0;const el=()=>$('label');
- const say=s=>{const e=el(),was=e._to??e.textContent;if(was===s)return;flap(e,was,s)};
- return {
-  off(){clearTimeout(timer);const e=el();e._flap=(e._flap||0)+1;e._to=undefined;e.removeAttribute('data-flap');e.style.minWidth=''},
-  text(list){return `Red Queen · ${title(index)}\n`+list.map((h,k)=>`${k+1}. ${h.mv}${h.rep?' '+h.rep:''}`).join(' ')},
-  now(ok){const e=el();clearTimeout(timer);if(!e.style.minWidth)e.style.minWidth=e.offsetWidth+'px';   // the wave after it stays where it is
-   say(t(ok?'Moves copied':"Couldn't copy"));timer=setTimeout(()=>{say(title(index));timer=setTimeout(()=>{e.style.minWidth=''},1200)},2400)}
- };
-})();
+// The toast over the footer says so (update.js; Marcos, 25 Dec)
+const movesText=list=>`Red Queen · ${title(index)}\n`+list.map((h,k)=>`${k+1}. ${h.mv}${h.rep?' '+h.rep:''}`).join(' ');
+const copied=ok=>{if(ok)snd.tcha();dispatchEvent(new CustomEvent('rq-note',{detail:ok?'Moves copied':"Couldn't copy"}))};
+// Copied the old way first, at once, while the finger's own event is still running, and it is the copy itself that says it was
+// made (its event, where the text is handed over), not the answer execCommand gives: on the phone that said no with the
+// moves already on the clipboard (Marcos, 25 Dec: "Why it says it couldn't copy the movelist?"). The newer way answers
+// later and is refused inside another page's frame, so it is the second try
 function copyMoves(){
- const s=copied.text(trail?trail.list:history),old=()=>{const a=document.createElement('textarea');a.value=s;a.readOnly=true;
-  a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(a);a.select();a.setSelectionRange(0,s.length);
-  let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();copied.now(ok)};
- try{navigator.clipboard.writeText(s).then(()=>copied.now(true),old)}catch{old()}
+ const s=movesText(trail?trail.list:history),a=document.createElement('textarea');let ok=false;
+ const hand=e=>{e.clipboardData?.setData('text/plain',s);e.preventDefault();e.stopImmediatePropagation();ok=!!e.clipboardData};
+ a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(a);
+ a.focus({preventScroll:true});a.select();a.setSelectionRange(0,s.length);document.addEventListener('copy',hand,true);
+ try{ok=document.execCommand('copy')||ok}catch{}document.removeEventListener('copy',hand,true);a.remove();
+ if(ok){copied(true);return}
+ try{navigator.clipboard.writeText(s).then(()=>copied(true),()=>copied(false))}catch{copied(false)}
 }
 // The row itself: one x, held by the finger, pulled past its ends against friction, and on a spring for the rest: let go it
 // lands with a move at its edge, and a new move, or one gone back to, brings itself into view
@@ -476,13 +487,15 @@ const moveRow=(()=>{
  rail.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;drag={id:e.pointerId,x0:e.clientX,at:x,on:Math.abs(v)>40,t:[[e.timeStamp,e.clientX]]};stop();v=0;
   unhold();holdT=setTimeout(()=>{if(!drag||drag.held)return;drag.copy=true;rail.classList.add('hold');haptic(12)},420)});
  rail.addEventListener('contextmenu',e=>e.preventDefault());
+ // a finger's copy is made on its touchend: a pointerup is not a touch to every phone, and the clipboard opens only to one
+ let owed=false;rail.addEventListener('touchend',()=>{if(owed){owed=false;copyMoves()}});
  rail.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=e.clientX-drag.x0;
   if(!drag.held&&Math.abs(d)<(drag.copy?14:drag.on?1:6))return;if(!drag.held){unhold();drag.copy=false;drag.on=drag.held=true;rail.setPointerCapture(e.pointerId)}
   drag.t.push([e.timeStamp,e.clientX]);if(drag.t.length>6)drag.t.shift();
   const q=drag.at+d,c=clamp(q);x=c+(q-c)*.32;put()});
  const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;unhold();
   // the copy is made as the finger lifts: a phone lets a page write to the clipboard only then
-  if(g.copy){gone=e.timeStamp;if(e.type==='pointerup'){haptic(12);copyMoves()}if(x!==to)glide(to);return}
+  if(g.copy){gone=e.timeStamp;if(e.type==='pointerup'){haptic(12);if(e.pointerType==='touch')owed=true;else copyMoves()}if(x!==to)glide(to);return}
   gone=g.on?e.timeStamp:0;if(!g.on&&x===to)return;
   const a=g.t[0],b=g.t[g.t.length-1];v=g.held&&e.timeStamp-b[0]<60&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
   // where the flick would carry it, then the nearest move's own edge
@@ -491,6 +504,8 @@ const moveRow=(()=>{
  // the click that ends a slide, or a touch that stopped one, picks no move
  rail.addEventListener('click',e=>{if(gone&&e.timeStamp-gone<400){gone=0;return}const b=e.target.closest('.mv');if(b&&!b.disabled)goTo(+b.dataset.k)});
  return {
+  // the screen turned: its width is another, so it stands at once with the move you are on in the middle
+  lay(){if(drag)return;stop();v=0;const el=row.children[history.length];if(!el||!rail.classList.contains('on'))return;x=to=clamp(room()/2-el.offsetLeft-el.offsetWidth/2);put()},
   foot(){return rail.classList.contains('on')?rail.getBoundingClientRect().top+46:0},
   paint(){
    const list=lz||!p?[]:trail?trail.list:history,on=list.length>0;
@@ -513,7 +528,7 @@ const moveRow=(()=>{
 function tally(){
  moveRow.paint();
  const done=solved(state,p);
- rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song());
+ rs.classList.toggle('won',done&&view!=='home');rs.classList.toggle('at-home',view==='home');snd.setScene(view==='home'?'home':'play');snd.setSong(view==='home'?-1:song(),lastOne());
  if(view==='home'){
   // under the title, the stars won out of all the box has to give, three a puzzle (Marcos, 22 Dec: "The 280/280 let's do
   // it by amount of stars"). The lessons' are left out, as they are when a masters' set asks for every star (shown)
@@ -523,7 +538,7 @@ function tally(){
   $('big').textContent=t('Solved');$('small').textContent=byHand()?t('You moved black · no stars'):tt(`${count} moves · ${took} taken · ${gave} lost`,`${count} jugadas · ${took} capturadas · ${gave} perdidas`);
  }else{
   const out=ending||(!busy&&!blackTurn&&stuck(state,p)),gone=out&&lost(state);
-  $('big').textContent=p.chess&&out?t('Missed'):gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t('No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
+  $('big').textContent=p.chess&&out?t('Missed'):gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t(shutIn===state?'Blocked':'No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
   $('small').textContent=blackTurn&&!evaText&&!out?t('Black to move'):evaText&&ending?evaText:failTo>=0?tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas'):evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
  }
  $('reset').disabled=view==='home';window.resetGlyph?.();
@@ -543,6 +558,8 @@ function way(b){
  const out=[h];for(let q=h-p.n;q>=0;q-=p.n)out.push(q);return out;
 }
 function feel(){
+ // the black pieces are the band's players, and a block that came up its drums (sound.js table)
+ if(view==='play'&&p&&!finale)snd.table(state,(p.rise||[]).some(([sq,at])=>at<=count&&state[sq]==='#'));
  if(view!=='play'||!p||solved(state,p)||lost(state)){snd.mood();return}
  if(state.includes('@')){snd.mood({queen:true});return}
  const path=way(state),seen=new Set();for(const l of attackLines(state,p))for(const q of l.squares)seen.add(q);
@@ -773,7 +790,7 @@ function celebrate(mate=false){
   c.classList.add('celebrate');setTimeout(()=>c.classList.remove('celebrate'),CELEBRATE)};
  setTimeout(go,220);
 }
-function unflood(){for(const t of downT)clearTimeout(t);downT=[];const fl=$('flood');fl.classList.remove('on','leave','plain');fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
+function unflood(){for(const t of downT)clearTimeout(t);downT=[];const fl=$('flood');fl.classList.remove('on','leave','plain','lure');lured=false;fl.innerHTML='';board.parentElement.classList.remove('flooded');board.querySelector('.celebrate')?.classList.remove('celebrate')}
 // black's move made by you, Auto off: dragged, it is already there; tapped, it slides as black's own does
 function blackMove(from,to,slid){
  const w=state[from],v=state[to],hero=v==='*'||v==='@',quiet=v==='.',nb=[...state];nb[to]=w;nb[from]='.';
@@ -784,7 +801,7 @@ function blackMove(from,to,slid){
  const a=board.children[from],c=board.children[to],dx=c.offsetLeft-a.offsetLeft,dy=c.offsetTop-a.offsetTop,ghost=quiet?null:lift(to);
  h.rep=notate(state,from,to);if(hero)taken=v;else if(!quiet)gave++;
  state=go.b;lastAct=[from,to];busy=hero;render();kick(ghost,dx,dy,.06);snd.down(true);
- if(quiet)showThreat(to);else{snd.kick(.12);if(hero)haptic(25)}
+ if(quiet)showThreat(to);else{if(hero&&to===p.goal&&!p.king){lured=true;snd.wah(.12)}else snd.kick(.12,v);if(hero)haptic(25)}
  if(hero)eatTimer=setTimeout(()=>{busy=false;tally();deadEnd()},reduce.matches?0:700);else deadEnd();
  return true;
 }
@@ -865,7 +882,7 @@ function attempt(from,to,slid=false){
    log.turn({n:count,you:mine,black:go?{move:`${state[go.from]}${square(go.from,p)}-${square(go.to,p)}${go.quiet?'':' takes '+state[go.to]}`,why:go.why,weighed:go.options}:{move:'stays',why:r?.why,weighed:r?.options},board:go?go.b:state});
    // a king hunt: a check is shown before black gets out of it; a stalemate is a draw, and the puzzle is lost
    const chk=p.king&&go&&kingChecked(state,p)?checkShow(state)+(reduce.matches?0:200):0;
-   if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:chk||(wait?120:crowned?PROMOTE+320:330))}
+   if(go){busy=true;eatTimer=setTimeout(()=>eat(go),reduce.matches?0:chk||(wait||go.hero&&!p.king&&go.to===p.goal?120:crowned?PROMOTE+320:330))}
    else if(stalemated(state,p)){render();drawn()}
    else if(wait){busy=false;render();deadEnd()}};
   const wait=!ready();
@@ -874,19 +891,31 @@ function attempt(from,to,slid=false){
   if(up.b!==state){busy=true;eatTimer=setTimeout(()=>{raise(up);if(lost(state)){busy=false;tally();deadEnd();return}busy=wait;whenReady(answer);if(!busy){tally();deadEnd()}},reduce.matches?0:crowned?PROMOTE+260:300)}
   else{if(wait)busy=true;whenReady(answer)}
  }
- render();kick(ghost,dx,dy,.06);snd.down();if(isBlack(victim))snd.kick(.12);if(!busy&&!blackTurn)deadEnd();return true;
+ render();kick(ghost,dx,dy,.06);snd.down();if(isBlack(victim))snd.kick(.12,victim);if(!busy&&!blackTurn)deadEnd();return true;
 }
 // black's answer: the sentry slides onto the piece it takes, or, with nothing to take, to where it does the most harm.
 // Whatever is taken, by either side, is knocked off the board the way it was hit, tumbling out past the rail
 // (Marcos, 16 Dec, for the pawn; 17 Dec: "let's kick any piece out with a similar animation as with the pawn").
 // when black last threw a piece off: a miss lays the others down only once it has landed
 let thrownT=-1e9;
+// The red queen on a guarded red square (Marcos, 25 Dec: "Basically it gets eaten if queen steps on the guarded square, we
+// could start sort of hint of win fanfare and then black takes and wawawauu"): the square lights under her and the
+// fanfare begins; two beats in, on the beat, black lands on her, the light goes out and the trombone has the last word.
+// lured holds until that is over, so the sigh of a lost puzzle doesn't sound over it
+let lured=false;
+function lure(then){
+ const ms=snd.almost()||1100,fl=$('flood');lured=true;
+ if(!reduce.matches){delete fl.dataset.t0;fl.innerHTML='';fl.classList.remove('leave');fl.style.setProperty('--lu',ms+'ms');fl.classList.add('on','lure')}
+ eatTimer=setTimeout(then,reduce.matches?0:Math.max(0,ms-300));
+}
+function unlure(){const fl=$('flood');if(!fl.classList.contains('lure'))return;fl.classList.add('leave');downT.push(setTimeout(()=>fl.classList.remove('on','lure','leave'),200))}
 function eat(r,then){
+ if(r.hero&&!lured&&!p.king&&!p.chess&&r.to===p.goal&&state[r.to]===(p.hero==='P'?'@':'*')){busy=true;lure(()=>eat(r,then));return}
  const a=board.children[r.from],v=board.children[r.to],ms=reduce.matches?0:300;
  const dx=v.offsetLeft-a.offsetLeft,dy=v.offsetTop-a.offsetTop;
  for(const el of a.querySelectorAll('.figure,.shade')){el.style.setProperty('--mx',dx+'px');el.style.setProperty('--my',dy+'px');el.classList.add('going')}
  if(!r.quiet){if(r.hero)taken=state[r.to];else gave++;kick(lift(r.to),dx,dy,.2);if(r.hero)haptic(25);thrownT=performance.now()}
- snd.brush(ms/1000);snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1);
+ snd.brush(ms/1000);if(lured){snd.wah(ms/1000);downT.push(setTimeout(unlure,ms))}else{snd.down(true,ms/1000);if(!r.quiet)snd.kick(ms/1000+.1,state[r.to])}
  // a quiet move is a threat: once it lands, its line to your piece lights up
  eatTimer=setTimeout(()=>{const h=r.h||history[history.length-1];if(!lz&&h)h.rep=notate(state,r.from,r.to);state=r.b;lastAct=[r.from,r.to];if(!then)busy=false;render();if(r.quiet)showThreat(r.to);if(lz&&!then)advance();if(then)eatTimer=setTimeout(then,reduce.matches?0:110);else deadEnd()},r.hero&&!reduce.matches?ms+700:ms+20);
 }
@@ -923,9 +952,24 @@ function raise(up){
 // A dead end resigns itself (Marcos, 16 Dec): with no move left the pawn tips over on its square, as a king is laid
 // down; then the board sets up again, every piece floating in from the edge, swaying, back to where it started.
 // A pawn knocked off the board goes straight to the setting up.
+// And a pawn shut in for good is one, whatever your other pieces can still do (Marcos, 25 Dec: "after the block comes (or on
+// any puzzle, if pawn cannot advance make them fall as a puzzle fail"): a block in front of it and nothing to take, with no
+// play left that wins. It waits for the block to have come up, then it all goes down. shutIn: the board it happened on
+let shutIn=null;
 function deadEnd(){
- if(solved(state,p)||!stuck(state,p))return;
- busy=ending=true;tally();snd.resign();log.end(lost(state)?'pawn taken':'no moves');
+ if(solved(state,p))return;
+ if(!stuck(state,p)){
+  if(lz||p.chess||shutIn===state||!walled(state,p))return;
+  const b0=state,c0=count;busy=true;
+  eatTimer=setTimeout(()=>{if(state!==b0||count!==c0||view!=='play')return;
+   // black moved by your hand may still walk into its way, so there it is lost only with none of black's left
+   if(auto&&!byHand()?hope(state,p,count):[...state].some(isBlack)){busy=false;tally();return}
+   shutIn=state;lieDown('pawn blocked')},reduce.matches?0:560);
+  return}
+ lieDown(lost(state)?'pawn taken':'no moves');
+}
+function lieDown(why){
+ busy=ending=true;tally();if(!lured)snd.resign();log.end(why);
  const hero=Math.max(state.indexOf('*'),state.indexOf('@')),c=hero>=0?board.children[hero]:null;
  if(c)topple(hero);layDown(hero);
  // then it stops there, the pieces lying, with Back and a red Retry (fail)
@@ -1296,6 +1340,14 @@ if(cover){
  for(const ev of ['pointerup','pointercancel','pointerleave'])cover.addEventListener(ev,()=>unpress(cover,ev));
  addEventListener('resize',coverAt);addEventListener('rq-lang',coverIn);
 }
+// a puzzle in its set: its tile, the row's name over it where it starts one, the two-player lessons after their last
+const setTile=(q,i)=>(newRow(q,puzzles[i-1],i)&&!plain(q)&&rowName(prevRow(i)||{})!==rowName(q)?`<div class="th" data-t="${rowName(q)}">${t(rowName(q))}</div>`:'')+tileFor(q,i)+(i===lastDS?duelLessonTiles():'');
+// A folded set holds nothing until it opens, and gives it up once folded: every set's tiles laid out unseen, 280 diagrams
+// of 20 squares, were nine tenths of the layout as main came up, on every trip home too (Marcos, 25 Dec: "app is too slow in main and
+// puzzles"). fill lays a set's tiles where it has none: before it opens, and for anything that needs a tile of it
+function fill(ch){
+ const el=$('box').querySelector(`.sect[data-ch="${ch}"]>.sect-in`);if(!el||el.firstChild)return;
+ el.innerHTML=puzzles.slice(0,reach()).map((q,i)=>q.chapter===ch?setTile(q,i):'').join('')}
 function shelf(){
  // bookmarked puzzles keep a shelf of their own at the top of the box (Marcos, 19 Dec: "bookmarked puzzles go into the
  // puzzle box"), the same tiles, carried there by their own copies
@@ -1305,13 +1357,12 @@ function shelf(){
  // order we had"); then the bookmarked, seen on their own page (pageOf)
  const shelfOf=marks.map(i=>tileFor(puzzles[i],i,true)).join('');
  const html=new Map();puzzles.slice(0,upTo).forEach((q,i)=>{
-  const was=puzzles[i-1],c=chapters[q.chapter],shut=newChap(q,was)&&shutOf(q.chapter);
+  const was=puzzles[i-1],c=chapters[q.chapter],shut=shutOf(q.chapter);
   // each set is its header and, under it, a section that folds away (sect), its tiles inside
   const ch=newChap(q,was)?`<div class="chap${c.lessons?' how':''}${shut?' shut':''}">${c.lessons?'':`<span class="cn">${String(q.chapter-S+1).padStart(2,'0')}</span>`}<b data-t="${c.name}">${t(c.name)}</b><i></i>`
    +`<button class="fold" type="button" data-fold="${q.chapter}" aria-expanded="${!shut}" aria-label="${t(c.name)}"><span class="fp">${figurine('p')}</span><span class="fq">${figurine('q')}</span></button></div>`
    +`<div class="sect${shut?' closed shut':''}" data-ch="${q.chapter}"><div class="sect-in">`:'';
-  const th=newRow(q,was,i)&&!plain(q)&&rowName(prevRow(i)||{})!==rowName(q)?`<div class="th" data-t="${rowName(q)}">${t(rowName(q))}</div>`:'';
-  html.set(q.chapter,(html.get(q.chapter)||'')+ch+th+tileFor(q,i)+(i===lastDS?duelLessonTiles():''))});
+  if(ch||!shut)html.set(q.chapter,(html.get(q.chapter)||'')+ch+(shut?'':setTile(q,i)))});
  coverIn();$('box').innerHTML=[...html.keys()].sort((a,b)=>a-b).map(c=>html.get(c)+'</div></div>').join('')+shelfOf;marksLine();
 }
 // The most recent set is the one played last, a two-player lesson counting for the set it is in. Coming home it is set
@@ -1327,7 +1378,7 @@ function arrive(){
 // show there; a set too far down for that has its header at the top of the screen, as when it is opened by hand
 function land(){
  const home=$('home');home.scrollTop=0;if(cover)return;const s=$('box').querySelector('.sect:not(.closed)'),tile=s?.querySelector('.tile');if(!tile?.offsetParent)return;
- const h=home.getBoundingClientRect();if(tile.getBoundingClientRect().bottom>h.bottom-120)home.scrollTop=s.previousElementSibling.getBoundingClientRect().top-h.top-8}
+ const h=home.getBoundingClientRect();if(tile.getBoundingClientRect().bottom>h.bottom-(lying()?16:120))home.scrollTop=s.previousElementSibling.getBoundingClientRect().top-h.top-8}
 // the two-player board put away (tall.js): main again, at its top, whichever page it was opened from (Marcos, 22 Dec:
 // "When closing the red queen board it goes back to main")
 document.addEventListener('rq-home',()=>{if(arrive())shelf();pageOf(null);land()});
@@ -1345,7 +1396,7 @@ function foldSet(s,shut){
  for(const a of s._an||[])a.cancel();clearTimeout(s._t);
  const rows=[];for(const el of s.querySelector('.sect-in').children){const y=el.offsetTop,r=rows.find(r=>Math.abs(r.y-y)<4);if(r){r.els.push(el);r.h=Math.max(r.h,el.offsetHeight)}else rows.push({y,h:el.offsetHeight,els:[el]})}
  rows.sort((a,b)=>a.y-b.y);
- const n=rows.length,y0=rows[0]?.y??0,{D,G}=FOLD,cb=a=>`cubic-bezier(${a.join(',')})`;
+ const n=rows.length,y0=rows[0]?.y??0;s._full=Math.max(0,...rows.map(r=>r.y-y0+r.h));const {D,G}=FOLD,cb=a=>`cubic-bezier(${a.join(',')})`;
  // each row's own timing: folding, the rows under the first go first, top down, the first last; opening, top down.
  // The first row fades as it shrinks into the header, and fades in as it grows out of it (Marcos, 21 Dec: "The first
  // row has to fade in shrink and fade in grow as well"), so the space it holds is never cut across it: folding, it
@@ -1368,7 +1419,8 @@ function foldSet(s,shut){
   s.classList.remove('closed','shut');s._an.push(s.animate(fr,{duration:T,easing:'linear',fill:'forwards'}));
  }else if(!shut)s.classList.remove('closed','shut');
  s._t=setTimeout(()=>{if(shut)s.classList.add('closed','shut');for(const a of s._an)a.cancel();s._an=[];s.classList.remove('moving');
-  for(const el of s.querySelector('.sect-in').children){el.style.zIndex='';el.style.transformOrigin=''}},T?T+20:0);
+  for(const el of s.querySelector('.sect-in').children){el.style.zIndex='';el.style.transformOrigin=''}
+  if(shut&&!rs.classList.contains('flying')&&!rs.classList.contains('duel-on'))s.querySelector('.sect-in').textContent=''},T?T+20:0);
  return T;
 }
 // the set opened comes to the top of the box, carried there over the fold (Marcos, 22 Dec: "be careful how you anchor
@@ -1380,18 +1432,22 @@ function foldSet(s,shut){
 // the room they give back until the end, and the header goes only as high as the box, once settled, lets it stay
 let anchorRun=0;
 function anchorTo(hd,T,closing,opening){
- const home=$('home'),box=$('box'),run=++anchorRun,h0=home.getBoundingClientRect().top,y0=hd.getBoundingClientRect().top-h0,t0=performance.now(),dur=Math.max(420,T);
+ const home=$('home'),box=$('box'),run=++anchorRun,h0=home.getBoundingClientRect().top,y0=hd.getBoundingClientRect().top-h0,dur=Math.max(420,T);let t0=0;
  const hdDoc=y0+home.scrollTop,above=closing.filter(o=>o.compareDocumentPosition(hd)&Node.DOCUMENT_POSITION_FOLLOWING).reduce((a,o)=>a+o.offsetHeight,0);
- const gone=closing.reduce((a,o)=>a+o.offsetHeight,0),grow=opening.querySelector('.sect-in').scrollHeight-opening.offsetHeight;
+ const gone=closing.reduce((a,o)=>a+o.offsetHeight,0),grow=opening._full-opening.offsetHeight;   // measured by foldSet: asked of the section still shut it was one row, and a set far down stopped with its header half way up
  const endMax=home.scrollHeight-gone+grow-home.clientHeight,endDoc=hdDoc-above,y1=endDoc-Math.max(0,Math.min(endDoc-8,endMax));
  const pad=parseFloat(getComputedStyle(box).paddingBottom);box.style.paddingBottom=pad+gone+'px';
  const E=bez(.45,0,.2,1),stop=()=>{anchorRun++;home.removeEventListener('touchstart',stop);home.removeEventListener('wheel',stop);box.style.paddingBottom=''};
  home.addEventListener('touchstart',stop,{passive:true});home.addEventListener('wheel',stop,{passive:true});
- const step=now=>{if(run!==anchorRun)return;const p=reduce.matches?1:Math.min(1,(now-t0)/dur);
+ // its clock starts with the folds' own, on the first frame drawn, and it holds the header until they have all come to
+ // rest: started at the tap, a late first frame had it done before them, and the header was left short of the top
+ const step=now=>{if(run!==anchorRun)return;t0||=now;const p=reduce.matches?1:Math.min(1,(now-t0)/dur);
   const cur=hd.getBoundingClientRect().top-home.getBoundingClientRect().top,want=y0+(y1-y0)*E(p);home.scrollTop+=cur-want;
-  if(p<1)requestAnimationFrame(step);else stop()};
+  if(p<1||now-t0<dur+1500&&[opening,...closing].some(o=>o.classList.contains('moving')))requestAnimationFrame(step);else stop()};
  requestAnimationFrame(step);
 }
+// a folded set's tiles are laid as the finger comes down on its header, so the opening itself starts on time
+$('box').addEventListener('pointerdown',e=>{const b=e.target.closest('.chap')?.querySelector('.fold');if(b&&shutOf(+b.dataset.fold))fill(+b.dataset.fold)},{passive:true});
 $('box').addEventListener('click',e=>{
  // the whole header is the key, the title as much as the piece at its end (Marcos, 23 Dec: "Tapping on the title set should
  // also expand the set or minimize it like pressing the button")
@@ -1403,7 +1459,7 @@ $('box').addEventListener('click',e=>{
  // was taken for open, so the first tap threw every folded set open for a frame (Marcos, 22 Dec: "the first time I do this,
  // it janks the scroll")
  if(!shut)for(const o of $('box').querySelectorAll('.sect[data-ch]'))if(o!==s&&!shutOf(+o.dataset.ch))closing.push(o);
- let T=foldSet(s,shut);
+ if(!shut)fill(ch);let T=foldSet(s,shut);
  if(!shut){
   // the one open before folds, quietly
   for(const o of closing){const c2=+o.dataset.ch;
@@ -1434,7 +1490,7 @@ const duelLesson=()=>{saved.duelLast=true;keep()};
 // like a puzzle board"). It covers this page first; once it stands, the box is laid under it, where closing it goes back
 // to (tall.js, rq-duel-in). off puts this page's own board, still off to the left, back in its place
 function toDuel(off){
- const tile=$('box').querySelector('.tile[data-dl="0"]');duelLesson();undock();
+ fill(DS);const tile=$('box').querySelector('.tile[data-dl="0"]');duelLesson();undock();
  document.dispatchEvent(new CustomEvent('rq-duel-in',{detail:{tile,under(){
   const home=$('home');hideResult();unflood();$('play').hidden=true;home.hidden=false;view='home';off();busy=false;
   if(arrive())shelf();pageOf(null);land();const top=document.querySelector('.top');top.style.transition='none';top.style.translate=`0 ${-home.scrollTop}px`;tally();
@@ -1486,7 +1542,7 @@ let undock=()=>{};
   if(!docked)return;docked=false;top.classList.remove('docked');for(const k of ['top','left','width'])top.style[k]='';
   top.style.transition='none';top.style.translate=`0 ${-home.scrollTop}px`;rs.insertBefore(top,rs.firstElementChild);top.offsetHeight;
  };
- addEventListener('resize',()=>{undock();tall()});
+ addEventListener('resize',()=>{undock();tall()});onFlip(undock,tall);
  for(const ev of ['touchstart','pointerdown','wheel'])home.addEventListener(ev,dock,{passive:true,capture:true});
  home.addEventListener('scroll',()=>{if(view==='home'&&!docked){top.style.transition='none';top.style.translate=`0 ${-home.scrollTop}px`}},{passive:true});
  // leaving the box, the header comes home with the fade; coming back, it takes the box's scroll again
@@ -1510,11 +1566,12 @@ const sstep=(a,b,t)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-
 const OUT={move:under(14,.7),tip:under(12,.62),end:.8},HOME={pop:.13,move:crit(13),tip:crit(12),end:.79};
 // the box scrolled just enough for a tile to stand clear of the header and the bar
 function seat(tile){
- const home=$('home');if(!tile||cover)return;const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-120;
+ const home=$('home');if(!tile||cover)return;const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-(lying()?16:120);
  if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top;
 }
+let flight=null;
 function fly(toHome,i){
- snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song());
+ snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?-1:song(),lastOne());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
  if(reduce.matches||busy&&!toHome){if(toHome){arrive();shelf();show('home');land();if(cover)setTimeout(()=>{coverAt();land()},reduce.matches?0:200)}else{open(i);show('play')}return}
@@ -1522,6 +1579,7 @@ function fly(toHome,i){
  if(toHome){arrive();shelf()}
  home.hidden=false;play.hidden=false;home.classList.remove('out');play.classList.remove('out');
  if(toHome)coverAt();
+ fill(puzzles[i].chapter);
  const tile=(cover&&!fromBm&&(toHome||fromCover)&&cover.querySelector('.tile'))||(fromBm&&$('box').querySelector(`.tile.bm[data-l="${i}"]`))||$('box').querySelector(`.tile:not(.bm)[data-l="${i}"]`),mini=tile?.querySelector('.mini');
  // no tile to fly from or to (the box drawn again under a flight already on its way, a tap on it mid-flight): the page
  // just changes, as with reduced motion
@@ -1576,6 +1634,7 @@ function fly(toHome,i){
   {const k=Math.cos(a)*u/(m*Math.sin(a));mini.style.setProperty('--face',`${((UP+FOOT-.035)*k).toFixed(2)}px`);mini.style.setProperty('--well',`${(UP*k).toFixed(2)}px`)}
   const o=window.__rqFlyOp;shell.style.opacity=o?o[0]:f.op;mini.style.opacity=o?o[1]:f.mop;shell.style.setProperty('--tip',tips?f.tip:0)};   // __rqFlyOp: a test's fixed share
  let t0=null;
+ flight=()=>{t0=-1e7};   // the screen turned under it: it is there (flip.js)
  const clock=now=>window.__rqFlyT??(t0===null?0:Math.max(0,(now-t0)/1000));   // __rqFlyT: a test's clock
  window.__rqTip=tips?now=>at(clock(now)).tip:null;
  // the bar and the header's keys swap from one screen's to the other's by a fade, half way, never at once (Marcos, 18
@@ -1583,13 +1642,13 @@ function fly(toHome,i){
  put(0);rs.classList.add('flying','swap',toHome?'pre-home':'pre-play');
  const swapAt=setTimeout(()=>{view=toHome?'home':'play';tally();rs.classList.remove('swap')},Math.round(T*.42));
  requestAnimationFrame(()=>requestAnimationFrame(now0=>{
-  t0=now0;rs.classList.add(toHome?'to-home':'to-play');rs.classList.remove('pre-home','pre-play');
+  t0??=now0;rs.classList.add(toHome?'to-home':'to-play');rs.classList.remove('pre-home','pre-play');
   undock();top.style.transition='';top.style.translate=toHome?`0 ${-home.scrollTop}px`:'';
   if(!toHome)gather(FLY*.5);
   const step=now=>{const t=clock(now);put(t);if(t*1000<T||window.__rqFlyT!=null)requestAnimationFrame(step);else done()};
   requestAnimationFrame(step);
   const done=()=>{
-   window.__rqTip=null;clearTimeout(swapAt);rs.classList.remove('swap');
+   flight=null;window.__rqTip=null;clearTimeout(swapAt);rs.classList.remove('swap');
    (toHome?play:home).hidden=true;rs.classList.remove('flying','to-home','to-play');tile.classList.remove('hold');
    for(const e of [shell,mini]){e.style.transition='';e.style.translate='';e.style.scale='';e.style.opacity=''}mini.style.removeProperty('--face');mini.style.removeProperty('--well');shell.style.removeProperty('--tip');
    view=toHome?'home':'play';if(toHome)busy=false;tally();
@@ -1659,28 +1718,47 @@ $('reset').onclick=e=>{if(view==='play'&&failTo>=0){snd.key('close');reload();re
  // length, pinned at both ends, and pushed on its left end flares, up and down, the way a soft hose spreads against a
  // wall: full height at the wall, easing back into the band along a concave curve. One element: the key grows taller
  // and is cut to that shape (clip-path), so the icon keeps its place and shape. Let go and the flare springs back.
- const R=8;
- const flareShape=(w,F)=>{const H=K+2*F,L=Math.min(w*.5,34+F*2.4),rl=Math.min(R+F*.4,(H)/2),cy=F;
-  return `path('M ${w-R} ${cy} Q ${w} ${cy} ${w} ${cy+R} L ${w} ${cy+K-R} Q ${w} ${cy+K} ${w-R} ${cy+K} L ${L} ${cy+K} C ${L*.42} ${cy+K} ${L*.34} ${H} ${rl} ${H} Q 0 ${H} 0 ${H-rl} L 0 ${rl} Q 0 0 ${rl} 0 C ${L*.34} 0 ${L*.42} ${cy} ${L} ${cy} Z')`};
+ // the key's own box: 48 in the well, or the whole 54 of the row once it is the red Retry; side −1 flares its right end
+ const WELL=[48,3,8],FULL=[54,0,11],boxOf=()=>/\b(fail|open)\b/.test($('bar').className)?FULL:WELL;let box=WELL,side=1;
+ const flareShape=(w,F)=>{const [K,,R]=box,H=K+2*F,L=Math.min(w*.5,34+F*2.4),rl=Math.min(R+F*.4,(H)/2),cy=F,X=x=>side>0?x:w-x;
+  return `path('M ${X(w-R)} ${cy} Q ${X(w)} ${cy} ${X(w)} ${cy+R} L ${X(w)} ${cy+K-R} Q ${X(w)} ${cy+K} ${X(w-R)} ${cy+K} L ${X(L)} ${cy+K} C ${X(L*.42)} ${cy+K} ${X(L*.34)} ${H} ${X(rl)} ${H} Q ${X(0)} ${H} ${X(0)} ${H-rl} L ${X(0)} ${rl} Q ${X(0)} 0 ${X(rl)} 0 C ${X(L*.34)} 0 ${X(L*.42)} ${cy} ${X(L)} ${cy} Z')`};
  let F=0,flareRaf=0;
  const setFlare=f=>{F=f;const w=key.offsetWidth;
   if(Math.abs(f)<.2){key.style.clipPath='';key.style.height='';key.style.top='';return}
-  key.style.height=K+2*f+'px';key.style.top=3-f+'px';key.style.clipPath=flareShape(w,f)};
- const relax=()=>{cancelAnimationFrame(flareRaf);const f0=F,t0=performance.now();if(!f0)return;
-  const tick=t=>{const s=(t-t0)/1000,f=f0*Math.exp(-s/.11)*Math.cos(s*2*Math.PI/.3);setFlare(Math.max(-3,f));if(s<.7)flareRaf=requestAnimationFrame(tick);else setFlare(0)};
+  key.style.height=box[0]+2*f+'px';key.style.top=box[1]-f+'px';key.style.clipPath=flareShape(w,f)};
+ const relax=()=>{cancelAnimationFrame(flareRaf);const f0=F,t0=performance.now(),b0=box;if(!f0){box=boxOf();return}
+  // the box goes over to the one the bar has now, should letting go have put the red key away
+  const tick=t=>{const s=(t-t0)/1000,b1=boxOf(),q=1-(1-Math.min(1,s/.35))**3;box=b0===b1?b1:b0.map((v,i)=>v+(b1[i]-v)*q);const f=f0*Math.exp(-s/.11)*Math.cos(s*2*Math.PI/.3);setFlare(Math.max(-3,f));if(s<.7)flareRaf=requestAnimationFrame(tick);else{setFlare(0);box=boxOf()}};
   flareRaf=requestAnimationFrame(tick)};
  const knob=(s,how)=>{const m=reach(),over=Math.max(0,s-m);
   key.style.transition='background .2s,color .2s,box-shadow .2s'+EASE[how];
   key.style.width=K+Math.min(s,m)+'px';
   if(how==='drag'){cancelAnimationFrame(flareRaf);setFlare(over?20*(1-Math.exp(-over/110)):0)}else relax();
   slide.style.setProperty('--fill',Math.max(0,Math.min(1,s/m)));slide.classList.toggle('ready',s>=m*.5)};
+ // the red key on a board that is lost (Marcos, 25 Dec: "allow them to slide the retry button (the tend to slide out of
+ // habbit, button shall do the squeeze that the slider has but no slide, on release it counts as a tab"): pulled either
+ // way it stays where it is and its end swells, as the slider's does at the end of its well, and letting go anywhere is
+ // the tap. The stars' lesson's Try again too. And the way out the slider has ("we need a slide cancel for the button"):
+ // brought back most of the way, or slid well off the key, it goes pale, and letting go then does nothing
+ const pr={on:false};let tapped=0;const red=()=>view==='play'&&(failTo>=0||$('bar').classList.contains('again'));
+ key.addEventListener('pointerdown',e=>{if(!red()||key.disabled||!e.isPrimary||pr.on)return;e.preventDefault();key.setPointerCapture(e.pointerId);Object.assign(pr,{on:true,id:e.pointerId,x:e.clientX,y:e.clientY,n:0,far:0,way:0,out:false});
+  cancelAnimationFrame(flareRaf);box=boxOf();key.style.transition='background .2s,color .2s,box-shadow .2s';haptic(4)});
+ key.addEventListener('pointermove',e=>{if(!pr.on||e.pointerId!==pr.id)return;const d=pr.x-e.clientX,over=Math.max(0,Math.abs(d)-TAP);if(!pr.way&&over){pr.way=side=d<0?-1:1}const p=Math.max(0,d*pr.way-TAP);pr.far=Math.max(pr.far,p);
+  const out=(pr.far>=24&&p<pr.far*.5)||Math.abs(e.clientY-pr.y)>72;if(out!==pr.out){pr.out=out;slide.classList.toggle('let',out);haptic(out?6:4);snd.notch(out?1:3)}
+  setFlare(p&&!(Math.abs(e.clientY-pr.y)>72)?20*(1-Math.exp(-p/110)):0);
+  const n=Math.min(4,Math.floor(over/28));if(n>pr.n)haptic(3);pr.n=n});
+ const let_=e=>{if(!pr.on||e.pointerId!==pr.id)return;pr.on=false;const go=e.type==='pointerup'&&red()&&!pr.out;tapped=performance.now();slide.classList.remove('let');key.style.transition='width .5s cubic-bezier(.3,1.25,.5,1),background .2s,color .2s,box-shadow .2s';
+  if(go){haptic(12);snd.key('close');reload()}relax();setTimeout(()=>{if(!pr.on&&!g.on){key.style.transition='';side=1}},720)};
+ key.addEventListener('pointerup',let_);key.addEventListener('pointercancel',let_);
+ key.addEventListener('click',e=>{if(e.detail&&performance.now()-tapped<500)e.stopImmediatePropagation()},true);   // the release was the tap already
  let foldT=0;
  const fold=(wait=380)=>{clearTimeout(foldT);knob(0,'back');slide.classList.remove('ready');setTimeout(()=>{if(!g.on&&!g.armed){slide.classList.remove('active','done');key.style.width='';setFlare(0)}},wait)};
  const arm=()=>{clearTimeout(foldT);g.armed=true;slide.style.setProperty('--T',reach()+'px');slide.classList.add('active')};
  const disarm=()=>{g.armed=false;fold()};
  document.addEventListener('pointerdown',e=>{if(g.armed&&!slide.contains(e.target))disarm()},true);
  key.addEventListener('pointerdown',e=>{
-  if($('bar').classList.contains('open')||view!=='play'||ending||key.disabled||!e.isPrimary||slide.classList.contains('done'))return;
+  if(red()||pr.on||$('bar').classList.contains('open')||view!=='play'||ending||key.disabled||!e.isPrimary||slide.classList.contains('done'))return;
+  box=WELL;side=1;
   e.preventDefault();
   measure();slide.querySelector('.track span').textContent=t(atStart()?(index?'‹ Previous':'‹ Menu'):'‹ Reset');
   key.setPointerCapture(e.pointerId);Object.assign(g,{on:true,id:e.pointerId,x:e.clientX,s:0,tick:0});arm();knob(0,'drag');haptic(4);snd.key('tap');
@@ -1773,22 +1851,21 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])nextKey.addEventLis
 // row from the top, right to left in a row (upr). One board, carried round: it leaves by one edge and comes back by the
 // other holding the next lesson. A press while it moves does nothing.
 const shell=board.parentElement;
-let leaving=false;
+let leaving=false,slid=null;   // slid: the slide under way
 function leave(then,next=true,dir=1,wait=140,titled=false){
  leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
  const land=()=>{leaving=false;$('lesson').classList.remove('out')};
  if(reduce.matches){setTimeout(()=>{if(titled){leaving=false;stage(then);titleIn();return}if(!next){then(land);return}land();then()},260);return}
- const W=innerWidth*dir;
- const out=shell.animate([{transform:'translateX(0)'},{transform:`translateX(${-W}px)`}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
+ const out=slid=shell.animate([{transform:'none'},{transform:offTo(-dir)}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
  out.onfinish=()=>{
   if(!next){then(()=>{out.cancel();land()});return}
   if(titled){stage(then);out.cancel();leaving=false;titleIn();return}
   shell.classList.add('bare');holdGather=true;then();holdGather=false;
-  come(W,dir,land);out.cancel();
+  come(dir,land);out.cancel();
  };
 }
-function come(W,dir,land){
- shell.animate([{transform:`translateX(${W}px)`},{transform:'translateX(0)'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});
+function come(dir,land){
+ slid=shell.animate([{transform:offTo(dir)},{transform:'none'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});
  setTimeout(()=>{land();pop(dir)},340);
 }
 // a set's title page (Marcos, 22 Dec: "When we finish a set before the next puzzle have like a welcome screen of the next
@@ -1796,12 +1873,11 @@ function come(W,dir,land){
 // puzzle pushes the board off as ever, and before the new one comes in, the next set's number, name, squiggle and one line
 // (about: levels.js, lessons.js) rise into the page one after another. The next puzzle is already set up, its board
 // waiting bare off the right edge, so Begin (the Next key, its word changed) or a tap anywhere brings it straight in.
-let titled=false,parked=null;
+let titled=false;
 const newSet=(to,from)=>to>from&&puzzles[to].chapter!==puzzles[from].chapter;
 function stage(then){
  shell.classList.add('bare');holdGather=true;then();holdGather=false;
- parked=shell.animate([{transform:`translateX(${innerWidth}px)`},{transform:`translateX(${innerWidth}px)`}],{duration:1,fill:'forwards'});
- titled=true;rs.classList.add('titled');$('lesson').classList.add('out');
+ shell.classList.add('parked');titled=true;rs.classList.add('titled');$('lesson').classList.add('out');
 }
 function titleText(){
  const n=puzzles[index].chapter,c=chapters[n],[no,h,,s]=$('setTitle').children;
@@ -1822,16 +1898,16 @@ function begin(){
  if(!titled||leaving||rs.classList.contains('flying'))return;
  const el=$('setTitle');leaving=true;titleOff();el.classList.add('out');
  const land=()=>{leaving=false;$('lesson').classList.remove('out')};
- setTimeout(()=>{el.hidden=true;const h=parked;parked=null;
-  if(reduce.matches){h?.cancel();land();gather();return}
-  come(innerWidth,1,land);h?.cancel()},reduce.matches?0:300);
+ setTimeout(()=>{el.hidden=true;
+  if(reduce.matches){shell.classList.remove('parked');land();gather();return}
+  come(1,land);shell.classList.remove('parked')},reduce.matches?0:300);
 }
 // home from a title page: there is no board on the screen to fly, so the page fades into the box, at the next puzzle's tile
 function titleHome(){
  if(leaving)return;leaving=true;const home=$('home'),play=$('play'),el=$('setTitle'),d=reduce.matches?0:200;
  snd.fly();snd.setScene('home');snd.setSong(-1);arrive();shelf();el.classList.add('out');play.classList.add('out');rs.classList.add('swap');
  setTimeout(()=>{
-  el.hidden=true;play.hidden=true;play.classList.remove('out');titleOff();parked?.cancel();parked=null;$('lesson').classList.remove('out');
+  el.hidden=true;play.hidden=true;play.classList.remove('out');titleOff();shell.classList.remove('parked');$('lesson').classList.remove('out');
   home.classList.add('out');home.hidden=false;view='home';busy=false;leaving=false;
   pageOf(null);land();seat($('box').querySelector(`.tile:not(.bm)[data-l="${index}"]`));document.querySelector('.top').style.translate=`0 ${-home.scrollTop}px`;
   tally();rs.classList.remove('swap');requestAnimationFrame(()=>requestAnimationFrame(()=>home.classList.remove('out')));
@@ -1840,7 +1916,7 @@ function titleHome(){
 // and after the last of the full board's lessons (tall.js lessonNext), with the box under it, the title page comes up in
 // the board's place
 function titleFromHome(i){
- undock();snd.setScene('play');stage(()=>open(i));snd.setSong(song());rs.classList.add('swap');show('play');
+ undock();snd.setScene('play');stage(()=>open(i));snd.setSong(song(),lastOne());rs.classList.add('swap');show('play');
  setTimeout(()=>{document.querySelector('.top').style.translate='';titleIn();rs.classList.remove('swap')},reduce.matches?0:220);
 }
 $('setTitle').onclick=()=>{if(!titled)return;snd.key('open');begin()};
@@ -1872,8 +1948,21 @@ $('undo').onclick=()=>{
  log.turn({n:count+1,undo:true,board:state});render();
 };
 // a change of language rewrites what is up now (lang.js)
-addEventListener('rq-lang',()=>{if(p)setName();if(p){copied.off();$('label').textContent=title(index)}say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
+addEventListener('rq-lang',()=>{if(p)setName();if(p)$('label').textContent=title(index);say();tally();if(titled)titleText();else if($('bar').classList.contains('open'))showResult()});
 paintWords();
+// the screen turned (flip.js): a piece in hand goes back to its square, unplayed, a slide or a flight on its way is over,
+// and what was measured is measured again. The box holds the boards it was showing: the tile nearest the middle of the
+// screen stays the nearest (zero jerks), and a box at its top stays there
+{const home=$('home');let mid=null,soon=0;
+ const mark=()=>{mid=null;if(view!=='home'||home.scrollTop<40)return;const h=home.getBoundingClientRect(),y=h.top+h.height/2;let d=1e9;
+  for(const e of $('box').querySelectorAll('.tile,.chap')){if(!e.offsetParent||e.closest('.closed'))continue;const r=e.getBoundingClientRect(),q=Math.abs(r.top+r.height/2-y);if(q<d){d=q;mid=e}}};
+ home.addEventListener('scroll',()=>{clearTimeout(soon);soon=setTimeout(mark,90)},{passive:true});
+ onFlip(()=>{clearTimeout(soon);if(gest){const held=gest.dragging;cancelDrag(false);if(held){selected=-1;render()}}for(const r of [...rides]){rides.delete(r);endRide(r);r.done?.(r)}flight?.();if(slid?.playState==='running')slid.finish()},
+  ()=>{moveRow.lay();
+   if($('bar').classList.contains('open')&&parseFloat($('result').style.height)>0){const H=$('result').firstElementChild.offsetHeight;$('result').style.height=H+'px';rs.style.setProperty('--lift','0px');makeRoom(H,$('result').offsetHeight)}
+   if(view!=='home'||rs.classList.contains('flying'))return;
+   if(mid?.isConnected&&mid.offsetParent){const h=home.getBoundingClientRect(),r=mid.getBoundingClientRect();home.scrollTop+=r.top+r.height/2-h.top-h.height/2;clearTimeout(soon)}});
+}
 // in a lab, what goes wrong is shown on the screen, a line above the bar, so a phone's failure can be read off it
 // (Marcos, 20 Dec, on an iPhone: "Rulebook still doesn't open"): uncaught errors, refused promises and warnings
 if(lab()){

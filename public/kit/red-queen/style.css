@@ -18,7 +18,7 @@
     blueish, more earthy so it does better match with the board"; it was blue-black since 16 Dec) */
 --block:url(blocks/dark.webp);--block-shade:url(shadows/block-dark.webp);
  --crown-stain:#a4493d;--crown-blend:color;--crown-flash:#ff2a10;--red-flash:#ff3418;   /* the red square's own red, read off the render, over the rail's light and dark */
- --rail-g:linear-gradient(to bottom right,#451c0a 4%,#5c2c12 22%,#6a3618 32%,#723e1d 49%,#784421 68%,#7f4626 95%);--sq-g:linear-gradient(to bottom right,#612a0f,#713413 25%,#84411c 50%,#81411c);--rail-w:linear-gradient(to left,#3d1a0b 2%,#623219 24%,#804625 48%,#814c2a 72%,#7e4a2a 95%);--sq-w:linear-gradient(to left,#5a2812,#773a1b 28%,#864320 45%,#904b21);--tray-face:#3b1706;--mini-a:#cdb086;--mini-block:#8f5126;--mini-block-lo:#3f1c0b;--mini-red:radial-gradient(85% 85% at 50% 30%,#a7290d,#a0230b 55%,#982108);--mini-crown:#6a1a14;--rail-hi:#5a4436;--rail:#382920;--rail-lo:#1c1410;--edge-b:#110b08;--sq-a1:#7a685b;--sq-b2:#3a2c24;--coord:#6b5748;--coord-dark:#574639;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
+ --rail-g:linear-gradient(to bottom right,#240f06 4%,#260f06 22%,#321507 32%,#43200c 49%,#3f1d0a 68%,#411c09 95%);--sq-g:linear-gradient(to bottom right,#612a0f,#713413 25%,#84411c 50%,#81411c);--rail-w:linear-gradient(to left,#240f06 2%,#2c1207 24%,#411c09 48%,#411c09 72%,#411c09 95%);--sq-w:linear-gradient(to left,#5a2812,#773a1b 28%,#864320 45%,#904b21);--tray-face:#230c02;--mini-a:#cdb086;--mini-block:#8f5126;--mini-block-lo:#3f1c0b;--mini-red:radial-gradient(85% 85% at 50% 30%,#a7290d,#a0230b 55%,#982108);--mini-crown:#481308;--rail-hi:#5a4436;--rail:#382920;--rail-lo:#1c1410;--edge-b:#110b08;--sq-a1:#7a685b;--sq-b2:#3a2c24;--coord:#6b5748;--coord-dark:#574639;--coord-goal:#8e3520;--coord-won:#6a2620;--coord-lip:#ffffff1f;--coord-wall:#0000003d;
  --ui:"Inter",system-ui,-apple-system,sans-serif;--serif:"Newsreader",Georgia,serif;
  --queen-red:linear-gradient(#e5503f,#a81d15);   /* the loading mark's */
  --frame-r:28px;--gap:8px;
@@ -31,13 +31,16 @@
  --bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#8d7760;--line:#d9c8aa;--key:#eadcc3;--gold:#c08a24;--on-gold:#fff8ea;--crimson:#c23d22;--on-crimson:#fff8ea;--red-square:#da6057;--drop:#5a3d20;--well:#d2bf9c;--on-well:#7d6650;
 --block:url(blocks/light.webp);--block-shade:url(shadows/block-light.webp);
  --crown-stain:#f392b0;--crown-blend:multiply;--crown-flash:#dc4466;--red-flash:#c8101c;   /* the rail × this is the red square's red */
- --rail-g:linear-gradient(to bottom right,#4e1f0f 4%,#6a341b 22%,#794225 32%,#844b2e 49%,#8d5334 68%,#91573a 95%);--sq-g:linear-gradient(to bottom right,#6d3118,#7f3d1e 25%,#974e2b 50%,#924e2b);--rail-w:linear-gradient(to left,#421a10 2%,#703b26 24%,#925539 48%,#955d40 72%,#915c3e 95%);--sq-w:linear-gradient(to left,#652c1a,#884628 28%,#975030 45%,#a55a34);--tray-face:#4d200d;--mini-a:#f0d1a3;--mini-block:#a4633a;--mini-block-lo:#4a2011;--mini-red:radial-gradient(85% 85% at 50% 30%,#be331a,#b62b12 55%,#ae2910);--mini-crown:#7c1f17;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
+ --rail-g:linear-gradient(to bottom right,#2b0a08 4%,#2e0c08 22%,#3f160c 32%,#582916 49%,#522412 68%,#552310 95%);--sq-g:linear-gradient(to bottom right,#6d3118,#7f3d1e 25%,#974e2b 50%,#924e2b);--rail-w:linear-gradient(to left,#2b0a08 2%,#38120a 24%,#542310 48%,#552310 72%,#552310 95%);--sq-w:linear-gradient(to left,#652c1a,#884628 28%,#975030 45%,#a55a34);--tray-face:#381605;--mini-a:#f0d1a3;--mini-block:#a4633a;--mini-block-lo:#4a2011;--mini-red:radial-gradient(85% 85% at 50% 30%,#be331a,#b62b12 55%,#ae2910);--mini-crown:#892515;--rail-hi:#e0b47e;--rail:#b98450;--rail-lo:#7c4f2c;--edge-b:#5c341b;--sq-a1:#e4c08f;--sq-b2:#6e4426;--coord:#cfa576;--coord-dark:#8b6444;--coord-goal:#93301b;--coord-won:#8a2a1c;--coord-lip:#fff3dc66;--coord-wall:#4a2a1229;
  color-scheme:light}}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
+/* a finger scrolls up and down and nothing else: no pinch, no double tap zoom, no sideways drift (index.html holds the rest;
+ Marcos, 25 Dec: "Some times users pinch to zoom or dunno if it is double tap") */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
 body{position:fixed;inset:0;-webkit-tap-highlight-color:transparent;font-family:var(--ui);color:var(--ink)}
 /* nothing in the game is text to copy (Marcos, 18 Dec: "Text selection should be disabled in game. By mistake players
    ends up Selecting the whole screen for copy n paste"): no selection, no long-press callout, no image dragged off */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* a phone turned on its side makes the type bigger by itself otherwise */
 body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 img,svg,canvas{-webkit-user-drag:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
@@ -61,9 +64,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .eva.busy svg{animation:eva-spin 1s linear infinite}
 @keyframes eva-spin{to{rotate:90deg}}
 .eva:disabled{opacity:.35}
-/* Cheat (once Eva) lived only on eva01 until Marcos asked for it on magi0s too (24 Dec: "Let's add cheat ... here"). A
-   lesson has its own hints, so it is out of the way there */
-.rs.lesson #eva{display:none}
+/* Cheat (once Eva) and Auto are eva01's alone (Marcos, 25 Dec: "Keep the auto and cheat on eva01 never on magi0s"): only the
+   lab's build marks its page data-bench (artifact/build.mjs), so the page magi0s serves never shows them. A lesson has its
+   own hints, so they are out of the way there */
+html:not([data-bench]) :is(#eva,#auto),.rs.lesson #eva{display:none}
 .eva{text-transform:uppercase}
 /* Auto, beside Cheat: lit while black answers by itself, hollow while its pieces are yours to move (eva01's until 23 Dec) */
 .eva.auto{padding:0 8px 0 9px;color:var(--mute)}.eva.auto i{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;transition:background .2s}
@@ -362,6 +366,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
    washes out in its own light (Marcos, 17 Dec: "the a1 a3 naming is getting outside the overlay") */
 .flooded .coord{color:var(--coord-won);transition:color .25s var(--fd,0s),opacity .4s var(--fd,0s)}
 .flooded .goal .coord{opacity:0}
+/* she stepped onto a guarded red square: it lights as a win does, and goes out as black lands on her (game.js lure) */
+.flood.on.lure{animation:lure var(--lu,1.1s) cubic-bezier(.4,0,.5,1) both}.flood.on.lure.leave{transition-duration:.16s}
+@keyframes lure{0%{--glow:0}55%{--glow:.8}100%{--glow:1.25}}
 @keyframes glow{0%{--glow:0}30%{--glow:1.5}100%{--glow:1}}
 .flood i{position:relative;background:var(--crown-stain);mix-blend-mode:var(--crown-blend);opacity:0;
  transform:perspective(240px) rotateX(75deg) scale(.35);animation:flood .55s var(--fd) cubic-bezier(.3,1.5,.5,1) both}
@@ -401,7 +408,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mini{aspect-ratio:.8263;border-radius:5.1%/4.25%;padding:7.94%;
  background:var(--rail-g);   /* the box's diagrams in the board's rosewood (Marcos, 21 Dec: "the menu puzzle diagram in dark wood"), and
    its fade from ox-blood to blonde (22 Dec: "Eva01 this board, match diagram"): the stops read off the 3D board at the flight's
-   first frame (scene3d.js FADE holds the fade at the play angle all flight), the rails' in --rail-g, the dark squares' in --sq-g;
+   first frame (scene3d.js FADE holds the fade at the play angle all flight), the rails' in --rail-g (dark wood since 25 Dec), the dark squares' in --sq-g;
    -w are the tall tray's, lying on its side. A new wood or fade is measured again, never guessed */
  box-shadow:0 8px 16px color-mix(in srgb,var(--drop) 55%,transparent);
  transition:scale .62s linear(0,0.075,0.26,0.496,0.734,0.941,1.095,1.19,1.231,1.226,1.191,1.139,1.082,1.031,0.99,0.962,0.948,0.946,0.952,0.963,0.976,0.989,0.999,1.007,1.011,1.013,1.012,1.01,1.007,1.004,1.001)}
@@ -411,15 +418,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mini-grid{display:grid;grid-template-columns:repeat(4,1fr);height:100%;background:var(--sq-g) 0 0/100% 80% no-repeat;border-radius:1px;overflow:hidden} /* harmonics: the tray's corner (~5.6 px) drawn in by its rail (~8.7 px) asks no more than its own 1 px */
 /* the diagrams are the 3D board seen from straight above, where the flight starts (Marcos, 21 Dec: "The board after
    touch is not starting like the diagram"): its maple and rosewood, its blocks standing on their squares, its red */
-.mini-grid i{display:grid;place-items:center;--sq:var(--mini-a);background:var(--sq)}
+.mini-grid i{display:block;--sq:var(--mini-a);background:var(--sq)}
 .mini-grid i:nth-child(8n+2),.mini-grid i:nth-child(8n+4),.mini-grid i:nth-child(8n+5),.mini-grid i:nth-child(8n+7){--sq:transparent}   /* the dark squares are one sheet behind the light ones, so the fade crosses them unbroken */
 /* the ledge and its pockets in the board's rosewood, as the 3D board has them (Marcos, 21 Dec: "it's not replicating the dark wood on the bottom") */
 .mini-grid i.x{background:none}.mini-grid i.g{background:var(--mini-red);border-radius:7%;box-shadow:inset 0 0 0 .5px #2a0a04b3}   /* the red square's felt (22 Dec): the icon's radial gradient, its reds read off the 3D board as the woods are; its rolled edge and the seam round it */
 .mini-grid i.w{background:linear-gradient(var(--mini-block),var(--mini-block)) 42% 40%/66% 66% no-repeat,linear-gradient(var(--mini-block-lo),var(--mini-block-lo)) 58% 58%/66% 66% no-repeat,var(--sq)}
-.mini-grid i::after{content:"";width:38%;aspect-ratio:1;border-radius:50%}
-.mini-grid i.p::after{background:#f3dfae;box-shadow:0 1px #6d4b28}.mini-grid i.s::after{background:#2b2420;box-shadow:0 0 0 1px #f3dab259}.mini-grid i.h::after{background:#f3dfae;outline:2px solid var(--gold)}
-/* eva04: the paper book's pieces in the dots' place (game.js pc) */
-.mini-grid i[data-p]{position:relative}.mini-grid i[data-p]::after{position:absolute;inset:7%;width:auto;aspect-ratio:auto;border-radius:0;outline:0;box-shadow:none;background:center/contain no-repeat}
+/* the paper book's pieces (game.js pc); an empty square draws nothing but itself, so a box of diagrams is quick to lay */
+.mini-grid i[data-p]{position:relative}.mini-grid i[data-p]::after{content:"";position:absolute;inset:7%;background:center/contain no-repeat}
 .tile.current .mini{outline:2px solid var(--gold);outline-offset:3px;transition:outline-color .3s}
 /* in flight the drawing is the board: the ring that marks the current puzzle and the tile's name stay out of it, and
    come back once it is down in its tile */
@@ -517,7 +522,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .k:disabled{opacity:.3;cursor:default}
 .k.go{background:var(--crimson);color:var(--on-crimson)}
 
-@media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars span{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.cell.hop .figure,.cell.hop .shade,.flood.on,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
+@media(prefers-reduced-motion:reduce){.figure,.lifted,.lifted .model,.view,.result,.stars span{transition:none}.cell.promoting .figure,.cell.promoting .shade,.cell.celebrate .figure,.cell.hop .figure,.cell.hop .shade,.flood.on,.flood.on.lure,.flood i,.flood i.g,.flood i.g::after,.figure.flash img,.cell.kicked .figure,.cell.resign .figure,.cell.arrive .figure,.cell.arrive .shade{animation:none}.flood i{opacity:1;transform:none}.flood.on{--glow:1}}
 
 /* loading: the film on black, cut where Marcos drew it, the game's name under it with room around both, all of it out of
    black (Marcos, 23 Dec: "Can we have black frame and make the video smaller ... have the title Red Queen below it ...
@@ -559,15 +564,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* and the toast that says there is one (update.js; Marcos, 23 Dec: "a nearly dark with gradient toast button above the
    footer"): it comes up from behind the footer, on the app's pages and over a puzzle being played; under a
    finished board's card, a two-player game or the rulebook it waits */
-.newer-key{--dx:0px;--dy:0px;position:absolute;z-index:2;left:50%;bottom:calc(var(--gap) + 72px + 10px);height:46px;min-width:128px;padding:0 26px;display:grid;place-items:center;white-space:nowrap;
+.newer-key{--dx:0px;--dy:0px;position:absolute;z-index:4;left:50%;bottom:calc(var(--gap) + var(--up,72px) + 10px);height:46px;min-width:128px;padding:0 26px;display:grid;place-items:center;white-space:nowrap;
  border-radius:12px;border:1px solid var(--toast-line);background:var(--toast);color:var(--toast-ink);font:400 16px/1 var(--serif);box-shadow:0 10px 26px -6px color-mix(in srgb,var(--drop) 70%,transparent),inset 0 1px 0 var(--toast-line);
  translate:calc(-50% + var(--dx)) var(--dy);touch-action:none;transition:translate .55s cubic-bezier(.3,1.35,.5,1),scale .55s cubic-bezier(.3,1.35,.5,1),opacity .22s ease,visibility 0s}
 .newer-key:active{scale:.97}.newer-key.held{transition:none}
-.rs:is(:not(.newer),.won,.duel-on,.book-on) .newer-key{translate:-50% 58px;scale:.9;opacity:0;visibility:hidden;pointer-events:none;transition:translate .32s cubic-bezier(.5,0,.8,.5),scale .32s ease,opacity .26s ease .04s,visibility 0s .34s}
-.rs:is(:not(.newer),.won,.duel-on,.book-on) .newer-key.aside{translate:60% 0;scale:1}
+.rs:not(.noted):is(:not(.newer),.won,.duel-on,.book-on) .newer-key{translate:-50% 58px;scale:.9;opacity:0;visibility:hidden;pointer-events:none;transition:translate .32s cubic-bezier(.5,0,.8,.5),scale .32s ease,opacity .26s ease .04s,visibility 0s .34s}
+.rs:not(.noted):is(:not(.newer),.won,.duel-on,.book-on) .newer-key.aside{translate:60% 0;scale:1}
 /* room under the pages' ends for it, kept once given: taking it back would move a page read to its end */
 .newer-room .box{padding-bottom:calc(166px + var(--gap))}.newer-room #settings{padding-bottom:152px}
-@media(prefers-reduced-motion:reduce){.newer-key,.rs:is(:not(.newer),.won,.duel-on,.book-on) .newer-key{transition:opacity .2s ease,visibility 0s;translate:-50% 0;scale:1}}
+@media(prefers-reduced-motion:reduce){.newer-key,.rs:not(.noted):is(:not(.newer),.won,.duel-on,.book-on) .newer-key{transition:opacity .2s ease,visibility 0s;translate:-50% 0;scale:1}}
 /* the version and its list of changes (changes.js). The sheet sits a gutter in from the frame, so its corners are the
    frame's drawn in by the gap (harmonics: 28 − 8 = 20), as the bar's are. */
 .ver{font:500 11px/1 var(--ui);letter-spacing:.06em;color:var(--mute);padding:8px 2px 8px 6px;margin:-8px 0;font-variant-numeric:tabular-nums}
@@ -693,6 +698,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .prefs-in{display:flex;flex-direction:column;width:100%;max-width:420px;margin:0 auto;padding:4px 0 10px}
 .pref{display:flex;align-items:center;gap:12px;min-height:62px;padding:0 6px 0 10px;text-align:left;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);font:inherit}
 .pref[hidden]{display:none}
+/* eva01's bench: the fanfares by name (menu.js) */
+.fans{padding:16px 6px 14px 10px;border-bottom:1px solid var(--line);text-align:left}.fans>b{font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
+.fans div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.fans small{flex:0 0 84px;font:500 12px/1.2 var(--ui);color:var(--mute)}
+.fans button{min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:11px;background:var(--key);color:var(--ink);font:500 13px/1 var(--ui);transition:scale .3s cubic-bezier(.3,1.6,.5,1)}.fans button:active{scale:.95}
 .pref .pl{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
 .pref b{font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
 .pref small{font:500 12px/1.2 var(--ui);letter-spacing:.02em;color:var(--mute)}
@@ -763,6 +772,8 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .bar.fail .row>.slide{flex:0 0 112px}
 .bar.fail .slide .track{opacity:0}
 .bar.fail .slide #reset{right:0;top:0;width:100%;height:54px;border-radius:11px;box-shadow:none;background:var(--crimson);color:var(--on-crimson)}
+/* the finger brought back: letting go now leaves it (game.js) */
+.bar.fail .slide.let #reset,.bar.open.again .slide.let #reset{background:var(--key);color:var(--ink)}
 .bar.fail #reset .kr{max-width:7em;opacity:1;margin-right:8px;transition:max-width .55s cubic-bezier(.3,1.2,.5,1) .15s,margin .55s cubic-bezier(.3,1.2,.5,1) .15s,opacity .3s .25s}
 .bar.fail #reset .g-rs{rotate:-360deg;transition:opacity .2s,scale .3s cubic-bezier(.3,1.6,.5,1),rotate .8s cubic-bezier(.3,1.35,.5,1) .2s}
 .bar.fail .row>#undo{color:var(--ink)}
@@ -820,11 +831,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .chap b{font:500 24px/1 var(--serif);color:var(--ink)}
 .chap i{flex:1;height:8px;background:var(--wave) repeat-x left center/16px 8px;opacity:.9}
 /* a set folds under its header (game.js shutOf, foldSet): its rows cascade up behind one another and the section's height
-   follows the lowest (game.js), and opens the other way round; the columns are the box's own (subgrid),
+   follows the lowest (game.js), and opens the other way round; the columns are the box's own (inherited, not a
+   subgrid: so a set on the move is laid by itself and the rest of the page stands still),
    and while it moves, or lies shut, it is cut at its foot only, so the current tile's ring and the shadows keep their sides */
-.sect{grid-column:1/-1;display:grid;grid-template-columns:subgrid;grid-template-rows:1fr;row-gap:inherit}
-.sect-in{grid-column:1/-1;display:grid;grid-template-columns:subgrid;row-gap:10px;min-height:0;align-content:start}
+.sect{grid-column:1/-1;display:grid;grid-template-columns:inherit;column-gap:inherit;grid-template-rows:1fr;row-gap:inherit}
+.sect-in{grid-column:1/-1;display:grid;grid-template-columns:inherit;column-gap:inherit;row-gap:10px;min-height:0;align-content:start}
 .sect.closed{grid-template-rows:0fr}
+.sect.moving{contain:layout style}
 .sect.moving .sect-in,.sect.closed .sect-in{clip-path:inset(-14px -30px 0 -30px)}
 .sect.shut .sect-in{visibility:hidden}
 /* clip-path cuts what is seen, not what scrolls: a set lying shut left its height as empty scroll under the box's foot */
@@ -1000,6 +1013,83 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .duel.ended .d-clock{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.dp,.d-bar,.d-grow,.d-stage,.duel .dp.d-pick,.d-bg{transition:none!important}.duel .dp.d-pick.chosen{animation:none;opacity:0}.duel .dp.promoting .figure,.duel .dp.promoting .shade,.duel .dp.d-pick.chosen .figure,.d-bar.nudge .d-clock{animation:none}}
 .duel.paused .d-bar.nudge .d-clock{animation:none}
+/* the review of a finished game (tall.js; Marcos, 24 Dec: "I like the color momentum bar (who has the edge)"). Its marks'
+   colours, from the game's own gold and crimson */
+.duel{--mark-brilliant:color-mix(in srgb,var(--gold) 55%,var(--ink));--mark-book:color-mix(in srgb,var(--gold) 45%,var(--mute));--mark-miss:color-mix(in srgb,var(--crimson) 60%,var(--mute));--mark-great:var(--gold);--mark-best:var(--ink);--mark-good:var(--mute);--mark-inaccuracy:color-mix(in srgb,var(--gold) 45%,var(--crimson));--mark-mistake:color-mix(in srgb,var(--crimson) 78%,var(--gold));--mark-blunder:var(--crimson)}
+[data-mark="brilliant"]{--mark:var(--mark-brilliant)}[data-mark="book"]{--mark:var(--mark-book)}[data-mark="miss"]{--mark:var(--mark-miss)}
+[data-mark="great"]{--mark:var(--mark-great)}[data-mark="best"]{--mark:var(--mark-best)}[data-mark="good"]{--mark:var(--mark-good)}
+[data-mark="inaccuracy"]{--mark:var(--mark-inaccuracy)}[data-mark="mistake"]{--mark:var(--mark-mistake)}[data-mark="blunder"]{--mark:var(--mark-blunder)}
+/* the head, at the far end from whoever reads, where the other player's clock was: the same panel, the edge bar a pill
+   drawn from its corner (20 - 1 - 8 = 11) */
+.d-head{position:absolute;left:var(--gap);right:var(--gap);z-index:5;display:flex;flex-direction:column;gap:7px;padding:8px 8px 7px;color:var(--ink);
+ border-radius:calc(var(--frame-r) - var(--gap));background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);
+ box-shadow:0 10px 30px color-mix(in srgb,var(--drop) 45%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ translate:0 0;transition:translate .62s .16s cubic-bezier(.3,1.3,.5,1)}
+.d-head[data-seat="w"]{top:calc(var(--sat) + var(--gap))}
+.d-head[data-seat="b"]{bottom:var(--gap);rotate:180deg}
+.d-head.away{transition:translate .34s cubic-bezier(.5,0,.8,.4);pointer-events:none}
+.d-head.away[data-seat="w"]{translate:0 calc(-100% - var(--sat) - 2*var(--gap) - 40px)}
+.d-head.away[data-seat="b"]{translate:0 calc(100% + 2*var(--gap) + 40px)}
+.d-edge{position:relative;display:block;height:22px;border-radius:11px;background:var(--man-b);overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--man-w) 22%,transparent)}
+.d-edge i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--w,.5)*100%);background:var(--man-w);transition:width .5s cubic-bezier(.3,1.2,.5,1)}
+.d-edge::after{content:"";position:absolute;left:calc(50% - .5px);top:6px;bottom:6px;width:1px;background:var(--crimson)}
+.d-edge b{position:absolute;top:0;font:600 11px/22px var(--ui);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.d-edge-w{left:10px;color:var(--man-b)}.d-edge-b{right:10px;color:var(--man-w)}
+.d-verdict{display:flex;align-items:baseline;gap:8px;min-height:22px;padding:0 6px;white-space:nowrap}
+.d-mk{flex:none;align-self:center;width:8px;height:8px;border-radius:50%;background:var(--mark,transparent)}
+.d-head:not([data-mark]) .d-mk,.d-head[data-mark=""] .d-mk{display:none}
+.d-mv{flex:none;font:500 18px/22px var(--serif);font-variant-numeric:tabular-nums}
+.d-mn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:600 10px/22px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mark,var(--mute))}
+.d-head[data-mark="best"] .d-mn,.d-head[data-mark="good"] .d-mn{color:var(--mute)}
+.d-bt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:auto;font:600 10px/22px var(--ui);letter-spacing:.16em;color:var(--mute)}
+.d-bt span{text-transform:uppercase}.d-bt b{font:500 15px/22px var(--serif);letter-spacing:0;color:var(--ink)}
+/* this player's row (Marcos, 24 Dec): OK where the menu key was, the clock the game's curve, and to its right the pause key,
+   now a step back, with the step on beside it; then the round key to the next highlight, the one that calls */
+.d-pause .g-bk,.d-ok{display:none}
+.d-ok{font:600 13px/1 var(--ui);letter-spacing:.08em}
+.d-bar.rev .d-menu{border-radius:11px;height:54px;background:var(--key)}
+.d-bar.rev .d-menu svg{display:none}.d-bar.rev .d-ok{display:block;animation:d-unfold .32s cubic-bezier(.3,1.4,.5,1)}
+.d-bar.rev .d-clock{order:1}.d-bar.rev .d-pause{order:2;width:40px;opacity:1}.d-bar.rev .d-fwd{order:3}.d-bar.rev .d-hop{order:4}
+.d-bar.rev .d-pause .g-pa,.d-bar.rev .d-pause .g-pl{display:none}.d-bar.rev .d-pause .g-bk{display:block}
+.d-fwd,.d-hop{flex:0 0 0;width:auto;min-width:0;margin-left:-6px;opacity:0;scale:.6;overflow:hidden;pointer-events:none;
+ transition:flex .5s cubic-bezier(.3,1.25,.5,1),margin .5s cubic-bezier(.3,1.25,.5,1),opacity .22s,scale .45s cubic-bezier(.3,1.4,.5,1),background .2s}
+.d-bar.rev .d-fwd{flex:0 0 40px;margin-left:-6px;opacity:1;scale:1;pointer-events:auto}
+.d-hop{height:54px;background:var(--crimson);color:var(--on-crimson)}
+.d-hop:active{background:color-mix(in srgb,var(--crimson) 82%,var(--ink))}
+.d-bar.rev .d-hop{flex:0 0 54px;margin-left:0;opacity:1;scale:1;pointer-events:auto}
+/* the pieces going back through the game as it is read: quick enough to keep up with it */
+.duel.rewind .dp{transition-duration:.14s}
+.d-bar.rev .k.off{opacity:.3}
+.d-curve{display:none;position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.d-curve svg{display:block;width:100%;height:100%}
+.d-bar.rev .d-clock{position:relative;padding:0;pointer-events:auto;touch-action:none;background:var(--man-b);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--man-w) 22%,transparent)}
+.d-bar.rev .d-clock>:not(.d-curve){display:none}
+.d-bar.rev .d-curve{display:block;animation:d-unfold .32s cubic-bezier(.3,1.4,.5,1)}
+.cv-w{fill:var(--man-w)}.cv-mid{fill:none;stroke:var(--crimson);stroke-width:1;opacity:.7}
+.cv-dot{fill:var(--mark);stroke:var(--man-b);stroke-width:1.2}
+.cv-at path{stroke:var(--crimson);stroke-width:1.5}.cv-at circle{fill:var(--crimson);stroke:var(--on-crimson);stroke-width:1.3}
+.cv-at{transition:opacity .25s}
+/* the result's card: once the game is read the Review key gives its room to the two beside it, and the tally sits above the
+   result, the card held by its foot */
+.d-rev{transition:flex .5s cubic-bezier(.3,1.25,.5,1),margin .5s cubic-bezier(.3,1.25,.5,1),opacity .22s,padding .5s}
+.d-bar.sum .d-rev{flex:0 0 0;min-width:0;margin-left:-6px;padding:0;opacity:0;overflow:hidden;pointer-events:none}
+.d-bar.norev .d-rev{display:none}
+.d-sum{display:none}
+.d-bar.sum .d-grow{display:flex;flex-direction:column;justify-content:flex-end}
+.d-bar.sum[data-kind="end"] .d-end{flex:none}
+.d-bar.sum .d-sum{display:grid;gap:1px;padding:0 8px 10px}
+/* told as a tennis match is: white's count at the left, black's at the right, the mark between them */
+.d-sr{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;min-height:23px;font:500 13px/1 var(--ui)}
+.d-sr>span{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;white-space:nowrap}
+.d-sr>span>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mark)}
+.d-sr>b{justify-self:center;min-width:30px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font:600 12px/1 var(--ui);font-variant-numeric:tabular-nums}
+.d-sr>b:nth-of-type(1){background:var(--man-w);color:var(--man-b)}.d-sr>b:nth-of-type(2){background:var(--man-b);color:var(--man-w);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--man-w) 22%,transparent)}
+.d-sr>b.z{opacity:.35}
+.d-sh{min-height:38px;margin-bottom:2px}.d-sh>span{font:500 20px/1.1 var(--serif)}
+.d-sh>b{min-width:52px;height:30px;border-radius:15px;font-size:16px}
+/* a short screen: the rows closer, so the card stays clear of the head */
+@media (max-height:640px){.d-bar.sum .d-sum{gap:0;padding-bottom:4px}.d-sr{min-height:20px}.d-sr:not(.d-sh)>b{height:18px}.d-sh{min-height:34px}}
+@media(prefers-reduced-motion:reduce){.d-head,.d-fwd,.d-hop,.d-rev,.d-edge i,.cv-at{transition:none!important}.d-bar.rev .d-curve,.d-bar.rev .d-ok{animation:none}}
 
 /* the clock running is lit: its key turns white, the time on it dark (Marcos, 20 Dec: "Once clock starts the clock frame
    goes white, it gotta feel on"); paused or over, it goes back to the key's own colour */
@@ -1282,3 +1372,88 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
 .rs.to-play #home .cover>:not(.tile){transition:opacity .25s;opacity:0}
 .cover .tile.locked .mini{opacity:1;filter:none}.cover .tile.locked b{opacity:1}   /* the one in hand is never dimmed */
 @media(max-height:620px){.cover .tile{gap:8px}.cover .tile b{font-size:20px}.cover .tile b small{font-size:16px}.cov-all{height:30px;bottom:calc(var(--cb) + 2px)}}
+
+/* ---- on its side (Marcos, 25 Dec: "Allow the app to be played on landscape mode on the phone the footer and header both
+   rearrange on the left side ... Also do this for ipad and desktop"). The same elements in a column at the left, as wide
+   as a small phone: the header and what it says at its head, the footer at its foot, and the board the height of the
+   screen in the rest. A screen wider than it is tall has it, whatever it is on. A computer's
+   window goes upright where an iPad does (Marcos, 25 Dec: "On desktop it should be responsive and figure after the same
+   ipad breakpoint that it ought to change to portrait mode"): taller than wide and no wider than the largest iPad held
+   upright, 1024; the turn itself is flip.js's.
+   --edge-l, --edge-r: where the column starts and the board's room ends, clear of the phone's own notch; --col-end: the column's end */
+.board-shell.parked{transform:translateX(100vw)}
+.turning,.turning *,.turning *::before,.turning *::after{transition:none!important}
+.hero-t{display:contents}
+.say.tuck{opacity:0}
+@media(orientation:landscape),(min-width:1025px) and (hover:hover) and (pointer:fine){
+ :root{--col:clamp(320px,34vw,380px);--edge-l:max(var(--gap),env(safe-area-inset-left,0px));--edge-r:max(var(--gap),env(safe-area-inset-right,0px));--col-end:calc(var(--edge-l) + var(--col))}
+ .board-shell.parked{transform:translateY(100vh)}
+ .rs{display:block;padding:0}
+ .rs .top{position:absolute;left:calc(var(--edge-l) + 12px);width:calc(var(--col) - 24px);padding:18px 0 0}
+ #eva{padding:0 7px}#eva span{display:none}
+ #play,.rs.flying #play{position:absolute;inset:0;display:grid;grid-template:auto auto auto 1fr/var(--col-end) minmax(0,1fr);padding-right:var(--edge-r)}
+ #play>.label{grid-area:1/1;margin:calc(var(--top-h,31px) + 24px) 12px 0 calc(var(--edge-l) + 12px)}
+ /* the moves in a groove of their own, the column's width: its edge is the line they slide under. harmonics: a move's 17
+    and the 4 round it, 21 */
+ .moves{grid-area:2/1;height:44px;margin:14px 0 0 var(--edge-l);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+ .rs.lesson .moves{display:none}
+ .mv-row{top:4px;padding:0 4px}
+ .say{grid-area:3/1;margin:14px 12px 0 calc(var(--edge-l) + 12px)}
+ .stage,.rs:not(.lesson) .stage{grid-area:1/2/-1/3;padding:0;translate:none}
+ .board-shell,.rs.lesson .board-shell{--s:min(calc(100vw - var(--col-end) - var(--edge-r) - 40px),calc((100svh - 72px)*var(--tray-ar)),620px)}
+ .bar,.d-bar,.d-head{left:var(--edge-l);right:auto;width:var(--col)}
+ .set-title{left:var(--col-end);right:var(--edge-r);padding:24px 28px}
+ .set-title h2{font-size:min(68px,calc((100vw - var(--col-end) - var(--edge-r) - 56px)/(var(--n,8)*.56)))}
+ .newer-key{left:calc(var(--edge-l) + var(--col)/2)}
+ .lab-err{left:var(--edge-l);right:auto;width:var(--col)}
+ .log{top:var(--gap);left:var(--edge-l);right:var(--edge-r);max-width:640px;margin:0 auto}
+ /* the pages: the title stands in the column, what it heads scrolls beside it */
+ #home:not([hidden]),#settings{display:grid;grid-template-columns:var(--col-end) minmax(0,1fr);padding:var(--sat,env(safe-area-inset-top,0px)) var(--edge-r) 0 0}
+ #home>.hero,.hero-t{grid-area:1/1;position:sticky;top:0;align-self:start;display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(100svh - 118px);padding:0 12px 0 calc(var(--edge-l) + 12px)}
+ .hero h1{font-size:min(68px,calc((var(--col) - 40px)/(var(--n,9)*.56)))}
+ .hero :is(.hq,.hk),.hero .hq{margin-top:0}
+ .box,.newer-room .box{grid-area:1/2;width:100%;max-width:760px;margin:0 auto;padding:0 16px 28px}
+ #settings{grid-template-rows:1fr auto auto auto 1fr;justify-items:center}
+ #settings .hero{display:contents}
+ .hero-t{grid-area:1/1/-1/2;justify-self:stretch}
+ #settings :is(.book-key,.book-cap,.prefs-in){grid-column:2}
+ #settings .book-key{grid-row:2;margin-top:24px}#settings .book-cap{grid-row:3}
+ #settings .prefs-in{grid-row:4;padding:4px 20px 28px;max-width:460px}
+ .newer-room #settings{padding-bottom:0}
+ /* the two-player board: both clocks in the column, white's at its foot, black's at its head turned to its player */
+ .d-stage,.duel.lesson .d-stage{left:var(--col-end);right:var(--edge-r);top:14px;bottom:14px}
+ .d-pk{margin:0 -8px 0 -12px}.d-pk>span{gap:2px;font-size:19px}.d-pk small{font-size:9px;letter-spacing:0}
+ /* the shadow it throws fades out before its canvas ends: upright the canvas ran past the screen, here its edge would show */
+ .duel:not(.flying,.slid) .d-gl{-webkit-mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000);mask-image:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000)}
+ .duel.lesson .d-lesson{left:calc(var(--edge-l) + 12px);right:auto;width:calc(var(--col) - 24px);top:calc(var(--sat) + 24px)}
+ .duel.lesson .d-lesson .say{margin:14px 0 0}
+ /* the rulebook: its page is the whole screen, its text a column in the middle of it as wide as a book's */
+ .rb-home{left:var(--edge-l)}
+ .rb-face{padding-left:max(34px,calc(50% - 230px));padding-right:max(34px,calc(50% - 230px))}
+}
+/* a phone's height: the titles smaller, and a page of the book set in two columns side by side */
+@media(orientation:landscape) and (max-height:560px){
+ .hero :is(.hq,.hk),.hero .hq{width:64px;height:64px}
+ .hero h1{margin-top:10px;font-size:min(48px,calc((var(--col) - 40px)/(var(--n,9)*.56)))}.hero .hw{margin:12px 0 10px}
+ .set-title h2{margin-top:14px;font-size:min(56px,calc((100vw - var(--col-end) - var(--edge-r) - 56px)/(var(--n,8)*.56)))}.set-title i{margin:16px 0 14px}
+ .rs .top{padding-top:14px}#play>.label{margin-top:calc(var(--top-h,31px) + 16px)}
+ .rb-face:not(.rb-title,.rb-part){display:block;columns:2;column-gap:44px;column-fill:auto;padding:24px calc(var(--edge-r) + 28px) 34px calc(var(--edge-l) + 72px)}
+ /* two draw offers one over the other: their keys say it all. And the tally in two columns */
+ .d-draw>:is(b,small){display:none}.d-draw{padding:0 0 8px}.d-draw .d-keys{margin:0}
+ .d-bar.sum .d-sum{grid-template:auto repeat(5,18px)/1fr 1fr;grid-auto-flow:column;column-gap:10px;padding:0 0 4px}
+ .d-sr{grid-template-columns:24px 1fr 24px;min-height:0;font-size:11px}.d-sr>span{gap:5px}.d-sr>span>i{width:6px;height:6px}
+ .d-sr:not(.d-sh)>b{min-width:22px;height:15px;padding:0 4px;font-size:10px}
+ .d-sh{grid-column:1/-1;grid-template-columns:52px 1fr 52px;min-height:32px}.d-sh>span{font-size:18px}
+ .d-bar.sum .d-end{gap:2px;padding-top:6px}.d-bar.sum .d-end>small{padding-bottom:2px}
+ .rb-face:has(.rb-toc){columns:3!important;column-gap:36px!important;column-fill:balance!important}.rb-face .rb-ch{text-align:left}.rb-toc{display:block}.rb-toc li{break-inside:avoid}
+ /* an opening: what it is on the left, its board and its answers on the right, the board as tall as the page leaves it */
+ .rb-face:has(.rb-vars){display:grid!important;grid-template:auto auto auto auto 1fr/minmax(0,1fr) minmax(0,1fr);column-gap:44px}
+ .rb-face:has(.rb-vars)>:not(.rb-pn){grid-column:1}.rb-face:has(.rb-vars)>.rb-body{grid-area:1/2/-1/3;margin:0;gap:14px}
+ .rb-face .rb-vars{min-width:0}.rb-body:has(.rb-vars) .rb-diag{width:auto;align-items:center}.rb-body:has(.rb-vars) .rb-board{width:calc((100svh - 142px)*4/9)}.rb-body:has(.rb-vars) .rb-step{min-width:112px;align-self:stretch}
+ .rb-title{padding-top:calc(50svh - 100px);padding-bottom:24px}.rb-pn{bottom:12px}
+}
+@media(orientation:landscape) and (max-height:350px){.rb-face:not(.rb-title,.rb-part) :is(p,.rb-toc button){font-size:14px}.rb-toc button{padding:.45em 0}}
+@media(orientation:landscape) and (max-height:385px){
+ .duel:has(.d-bar.sum.end) .d-head{opacity:0;pointer-events:none}
+ .d-bar.sum .d-end>small{display:none}.d-bar.sum .d-end{padding-top:2px}.d-bar.sum .d-end>.d-keys{margin-top:2px}
+}

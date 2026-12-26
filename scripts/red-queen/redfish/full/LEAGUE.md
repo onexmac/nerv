@@ -92,3 +92,72 @@ White learnt from 2,798 boards made up and solved, never from the puzzles, and f
   puzzles have a free surprise it doesn't use: 2 40 48 50 71 72 135 199 227 228 244 246 253 254 255 259 267.
 - Shown its mistakes by its judge, white ends up with no way past it in 277 (not yet on 23, 44 and 138, within the limits of the run).
 - As black, the lessons changed nothing: best answer 90.6% on puzzles new to both (91.0% before), 92.7% on the rest (91.8%).
+
+**It was not short of looks, it stopped looking** (24 Dec, night). A ladder of looks against the answers written down:
+4,000 a move 181 won and 97 at par (the best points in the fewest moves), 16,000 180 and 93, 64,000 181 and 94. The
+head stopped deepening as soon as a look met no position new to it, which after a move or two was at once, so a
+bigger allowance bought nothing. Now it stops only when nothing it stands on is the network's judgement, every line
+played to its end (`soft` in `duo.cpp`; `OLD=1` keeps the old rule and replays the old 280 games exactly):
+
+| at 4,000 looks, all 280 | won against the written answers | at par | lets the win slip | wanders, never finishing | won against Red Fish's black | time |
+|---|---|---|---|---|---|---|
+| the old stop | 181 | 97 | 77 | 22 | 237 | 1 min |
+| the new stop | 227 | 201 | 38 | 15 | 256 | 12 min |
+
+48 puzzles gained, 2 lost (67, 199). `LEAGUE.md`'s numbers above are the old stop's. `LEAN=1 duo play ...` plays only
+the two games, without the judges' hunt for surprises.
+
+**The puzzle match** (24 Dec, 9:14 to 9:40 pm; Marcos: "a heavier fat red fish against a fat crimson fish on puzzles",
+then "Crimson is white, red is black. Always each trying to beat each other"). On every puzzle Crimson plays white
+against Red Fish's black, 16,000 looks a move each, on the three machines at once (`duo duel`, `CW=1`; the games are in
+`../duel/match/fat16.json`). On the puzzles the two are one network (`puzzle-taught.net`); what differs is how the
+looks are spent: Red Fish evenly, Crimson unevenly (`Head::enough`, its switch 19 carried over). Each game is set
+against the solved answer (par: the points white must give up, then the moves):
+
+| all 280 | puzzles |
+|---|---|
+| Crimson won | 257 |
+| exactly the solved answer | 194 |
+| Crimson better than the solved answer (Red Fish's black slipped) | 25 |
+| Red Fish ahead: Crimson did not win | 23 |
+| Red Fish ahead: Crimson won, at more points or moves | 38 |
+
+Marcos: "Let me know if fat red fish is able to beat consistently on a puzzle at crimson." Every puzzle where Red Fish
+was ahead was played again at 4,000 and 8,000 looks, and at 48,000 where the time allowed (`again*.json`; the table,
+a puzzle a line, is `ahead.txt`). Ahead at every weight, 36: 9 (Kinder); 23, 31, 36, 40 (School); 44, 46, 48
+(University); 71, 77 (Pairs); 89 (Pressure); 120 (Intrigue); 126, 129, 130, 131, 139 (Hunters); 180 (Gridlock); 191,
+194, 195 (Grandmaster); 217, 219 (Capablanca); 226, 233, 234 (Kasparov); 246, 247 (Magnus); 264, 267, 271, 272, 275,
+276, 277, 280 (Bobby Fischer). In twelve of them Crimson never wins (23, 31, 44, 89, 126, 129, 131, 233, 234, 246,
+267, 271). The other 25 flip with the weight.
+
+What it says, and what it does not:
+- The solved answers stand: every puzzle is still won as written. Where Red Fish holds, it is white's head that does
+  not find the win. So the match measures how hard the win is to find, which is what a rating should hold.
+- Seven of the twelve never won are puzzles whose win costs white 11 to 15 points (23, 44, 126, 131, 233, 246, 267).
+  Of the four looked at (23, 44, 126, 233) both heads lose the same way at every weight, in 44 by pushing the pawn
+  into the queen on the first move: the head's blind spot, not black's defence. To look into before those are
+  re-rated.
+- As players the two are level. Both ways round on 80 puzzles at 16,000 (`bothways16.json`): the white that thinks
+  evenly won 73, the one that thinks unevenly 71; Crimson's own machine, a third weight included, had them at 70 wins
+  of 80 each. Uneven thinking has nothing to buy where a puzzle is solved to its end inside the allowance, which is
+  most of them, and it used about a fifth fewer looks for the same allowance.
+- From the two sessions, to try: black, among moves that all lose, picks the one that leaves white the fewest winning
+  replies; white spends more when its line stops making progress, not when its judgement falls (here the network
+  says "won" long before the win is found).
+
+**White's blind spot was a scale** (25 Dec). What a win costs was set against white's points alone (`full`), so one that left black's
+pieces standing could score worse than losing (13 lost of a "full" of 6 is 1.73; a loss is 1): 32 of the 280, 9 of the 12 never won
+above. It is set against both sides' points now (`all`), and the network sees what is gone and what there was (428 inputs). Taught
+again for 15 minutes on 2,803 boards made up, white against the written answers:
+
+| looks a move | played | won | exactly the solved answer |
+|---|---|---|---|
+| 250 | 280 | 211 | 92 |
+| 1,000 | 280 | 245 | 155 |
+| 4,000 | the 195 not at par on both | 184 | 142 |
+| 16,000 | the 53 still not | 51 | 33 |
+
+At 4,000, 269 of 280 won (227 before) and 227 at par (201); in the end 278, all but 44 and 233 of that night's numbers, 260 at par.
+The seventeen "free surprises" went with it: hunted again among all the answers as good as the best (`FREE=1`), black's written
+answers are already the tricky ones. `puzzles/heads.json` keeps the ladder; it is the rating's third player (`puzzles/heads.mjs`).
+`../duel/puzzles.txt` and the match keep that night's numbers, from before the reorder.

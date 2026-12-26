@@ -1,13 +1,20 @@
 // Red Fish, black's engine (Marcos, 23 Dec: "Black should work like a perfect red queen engine. It has to be our stock
 // fish ... red fish (that's how we are going to call our red queen engine)"). A puzzle's whole game is solved, every white
-// move against every black answer with the jumping blocks in, and black's best answer to each position read off it. What
-// best means is what the stars count: white's win brings home the least, in points (its own lost, black's left standing),
-// and then takes the most moves; where white can't win any more, it stays that way. Answers that tie on both go to the one
-// that is easiest to go wrong against (the fewest white moves keep the win as good), then the one white's quickest win
-// takes longest against.
+// move against every black answer with the jumping blocks in, and black's best answer to each position read off it. It
+// defends as a grandmaster does (Marcos, 25 Dec: "How a grandmaster would play?", then "Review all the puzzles under this
+// new rule"; until then it counted its pieces first, and in 021 stood still with the bishop while you walked home):
+//   1. where white can't force the win, it keeps it so
+//   2. lost, it holds out the longest, which mostly means guarding the red square
+//   3. of the answers that hold as long, one that guards the red square (Marcos, 25 Dec: "He ought to try to win, and taking
+//      care of the red square is the best tactic it has"; 029 had her leave it to stand next to his queen and be taken)
+//   4. then the one that ends with the least material lost
+//   5. then the one that leaves white the fewest moves that still win, so a sacrifice is fine when it earns that ("the
+//      sacrifice is ok if it makes sense for black"); with that even too, the one that leaves the least to be taken on the spot
+// The stars are counted against that defence, and white's best is a grandmaster's too: the fastest win, with the most points it
+// can bring home. (Points first, as it was, asked for twenty moves of picking off a black that holds on, in a game won in eight.)
 //   node scripts/red-queen/puzzles/redfish.mjs --part k/N <outDir>   solves the k-th of N shares, a file a puzzle
 import {readFileSync, writeFileSync, existsSync, mkdirSync} from 'node:fs';
-import {apply, solved, rise as riseAt, lost, moves, isSentry} from '../../../public/kit/red-queen/engine.js';
+import {apply, solved, rise as riseAt, lost, moves, isSentry, attacked} from '../../../public/kit/red-queen/engine.js';
 import {think} from '../../../public/kit/red-queen/black.js';
 import {blackAnswers} from '../../../public/kit/red-queen/forced.js';
 
@@ -50,22 +57,45 @@ export function solve(p, MAX = 5e6) {
     return val;
   };
   const cost = back(x => x), fast = back(() => 1);
-  const moveCost = m => {if (win[m]) return win[m]; let w = 0; for (let q = moveAt[m]; q < moveAt[m + 1]; q++) {if (kid[q] < 0) return BIG; w = Math.max(w, cost[kid[q]])} return w >= BIG ? BIG : w + 1};
-  const keeps = j => {let n = 0; for (let m = nodeAt[j]; m < nodeAt[j + 1]; m++) if (moveCost(m) <= cost[j]) n++; return n};
-  // white's best move there: the cheapest, and how many are as cheap
-  const pick = j => {let w = BIG, k = -1, n = 0; for (let m = nodeAt[j]; m < nodeAt[j + 1]; m++) {const v = moveCost(m); if (v < w) {w = v; k = m; n = 1} else if (v === w && w < BIG) n++} return {k: k - nodeAt[j], n}};
-  return {N, last, lvl, maps, cost, fast, keeps, pick, find: (b, c) => maps[lvl(c)].get(b)};
+  // what white ends the fastest win with, black holding out the longest: the points it lost and the ones black keeps, white
+  // after the least of them and black after the most. Worked out from the shortest wins up, each on the ones before it
+  const keep = new Int32Array(N).fill(-1), byFast = []; for (let j = 0; j < N; j++) if (fast[j] < BIG) (byFast[fast[j]] ||= []).push(j);
+  for (const js of byFast) if (js) for (const j of js) {let v = BIG;
+    for (let m = nodeAt[j]; m < nodeAt[j + 1]; m++) {if (win[m]) {if (fast[j] === 1) v = Math.min(v, Math.floor(win[m] / 1000)); continue}
+      let top = 0, held = -1, ok = moveAt[m] < moveAt[m + 1]; for (let q = moveAt[m]; q < moveAt[m + 1] && ok; q++) {const k = kid[q]; if (k < 0 || fast[k] >= BIG) {ok = false; break} if (fast[k] > top) {top = fast[k]; held = keep[k]} else if (fast[k] === top) held = Math.max(held, keep[k])}
+      if (ok && top + 1 === fast[j]) v = Math.min(v, held)}
+    keep[j] = v}
+  // how many of white's moves there still force the win
+  const kept = new Int16Array(N).fill(-1);
+  const keeps = j => {if (kept[j] >= 0) return kept[j]; let n = 0; for (let m = nodeAt[j]; m < nodeAt[j + 1]; m++) {let ok = true; if (!win[m]) for (let q = moveAt[m]; q < moveAt[m + 1] && ok; q++) ok = kid[q] >= 0 && fast[kid[q]] < BIG; if (ok) n++} return kept[j] = n};
+  // the most black loses at once there: its dearest piece one of white's winning moves takes
+  const hung = new Int16Array(N).fill(-1);
+  const hangs = j => {if (hung[j] >= 0) return hung[j]; const b = boards[j]; let v = 0, m = nodeAt[j]; for (const [, to] of whiteMoves(b, p)) {const u = b[to], k = m++; if (!isSentry(u) || !V[u] || V[u] <= v) continue; let ok = true; if (!win[k]) for (let q = moveAt[k]; q < moveAt[k + 1] && ok; q++) ok = kid[q] >= 0 && fast[kid[q]] < BIG; if (ok) v = V[u]} return hung[j] = v};
+  return {N, last, lvl, maps, cost, fast, keep, keeps, hangs, find: (b, c) => maps[lvl(c)].get(b)};
 }
 // black's answer to a position, as its place in blackAnswers' own order
-export function best(S, p, a, c) {
+export function best(S, p, a, c) {const m = (S.memo ??= new Map()), k = a + S.lvl(c), h = m.get(k); if (h !== undefined) return h; const i = choose(S, p, a, c); m.set(k, i); return i}
+function choose(S, p, a, c) {
   const ans = blackAnswers(a, p); if (!ans.length) return -1; if (ans.length === 1) return 0;
   const t = ans.findIndex(lost); if (t >= 0) return t;
-  const js = ans.map(r => S.find(r, c)), top = Math.max(...js.map(j => S.cost[j])), tied = ans.map((r, i) => i).filter(i => S.cost[js[i]] === top);
+  const js = ans.map(r => S.find(r, c)), top = Math.max(...js.map(j => S.fast[j])), tied = ans.map((r, i) => i).filter(i => S.fast[js[i]] === top);
   if (tied.length === 1) return tied[0];
-  if (top >= BIG) {   // white can't win: of the answers that keep it so, the one a chess player likes most
+  if (top >= BIG) {   // white can't force it: of the answers that keep it so, the one a chess player likes most
     const sc = new Map(think(a, p).scores); return tied.reduce((x, y) => (sc.get(ans[y]) ?? -BIG) > (sc.get(ans[x]) ?? -BIG) ? y : x);
   }
-  const rank = tied.map(i => [S.keeps(js[i]), -S.fast[js[i]], i]).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]); return rank[0][2];
+  const guard = i => !p.king && (attacked(ans[i], p, p.goal) || isSentry(ans[i][p.goal])) ? 0 : 1;
+  const rank = tied.map(i => [guard(i), -S.keep[js[i]], S.keeps(js[i]), S.hangs(js[i]), i]).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3] || x[4] - y[4]); return rank[0][4];
+}
+// white's best against that answer to everything: what each position it can lead to costs (moves, then points lost or left)
+export function plan(S, p) {
+  const W0 = pts(p.start, true), at = Array.from({length: S.last + 1}, () => new Map()), nodes = [[p.start, 0]], ways = [], from = [], said = at.map(() => new Map()); at[0].set(p.start, 0);
+  for (let k = 0; k < nodes.length; k++) {const [b, c] = nodes[k], l = S.lvl(c + 1), w = []; ways.push(w); from[k] ??= [];
+    for (const [f, to] of whiteMoves(b, p)) {let a = apply(b, f, to, p); if (solved(a, p)) {w.push([f, to, -1, 1000 + W0 - pts(a, true) + pts(a, false)]); continue}
+      if (S.last) a = riseAt(a, p, c + 1).b; if (lost(a)) continue; let nb = said[l].get(a); if (nb === undefined) {const i = best(S, p, a, l); nb = i < 0 ? null : blackAnswers(a, p)[i]; said[l].set(a, nb)} if (nb == null || lost(nb)) continue;
+      let j = at[l].get(nb); if (j === undefined) {j = nodes.length; at[l].set(nb, j); nodes.push([nb, l])} w.push([f, to, j, 0]); (from[j] ??= []).push(k)}}
+  const v = new Array(nodes.length).fill(BIG), q = []; ways.forEach((w, k) => w.forEach(x => {if (x[2] < 0) (q[x[3]] ||= []).push(k)}));
+  for (let d = 0; d < q.length; d++) if (q[d]) for (const k of q[d]) {if (v[k] < BIG) continue; v[k] = d; for (const u of from[k] || []) if (v[u] === BIG) (q[d + 1000] ||= []).push(u)}
+  return {v, ways, nodes};
 }
 // every position you can reach with black answering its best, in the order the game walks them (redfish.js), and that answer
 export function book(S, p) {
@@ -77,10 +107,9 @@ export function book(S, p) {
   return out;
 }
 // the best win against it, move by move, with how many moves were as good at each step
-export function line(S, p) {
-  const out = [], as = []; let b = p.start, c = 0;
-  for (; c < 60;) {const {k, n} = S.pick(S.find(b, c)); if (k < 0) return null; const [f, to] = whiteMoves(b, p)[k]; out.push([f, to]); as.push(n); let a = apply(b, f, to, p); c++; if (solved(a, p)) {b = a; break}
-    if (S.last) a = riseAt(a, p, c).b; b = blackAnswers(a, p)[best(S, p, a, c)]}
+export function line(S, p, W = plan(S, p)) {
+  const out = [], as = []; let k = 0, b = p.start; if (W.v[0] >= BIG) return null;
+  for (;;) {const price = x => x[2] < 0 ? x[3] : W.v[x[2]] + 1000, w = W.ways[k].filter(x => price(x) === W.v[k]), [f, to, j] = w[0]; out.push([f, to]); as.push(w.length); if (j < 0) {b = apply(W.nodes[k][0], f, to, p); break} k = j}
   const own = b => [...b].filter(t => V[t] && !isSentry(t)).length, his = b => [...b].filter(t => V[t] && isSentry(t)).length;
   return {line: out, as, take: his(p.start) - his(b), lose: own(p.start) - own(b), end: b};
 }
@@ -91,7 +120,7 @@ if (mode === '--part') {
   for (const [i, p] of puzzles.entries()) {
     if (only ? !only.includes(i + 1) : i % n !== k) continue; const file = `${dir}/${i + 1}.json`; if (existsSync(file) && !process.env.AGAIN) continue; if (Date.now() - t0 > secs * 1000) break;
     const t = Date.now(), S = solve(p, +(process.env.MAX || 4e5)); if (!S) {console.log(i + 1, 'too big'); continue}
-    const t1 = Date.now(), B = book(S, p), full = pts(p.start, true) - 1 + pts(p.start, false), v = S.cost[0];
-    writeFileSync(file, JSON.stringify({i: i + 1, N: S.N, worth: full - Math.floor(v / 1000), par: v % 1000, win: v < BIG, fast: S.fast[0], ms: [t1 - t, Date.now() - t1], ...line(S, p), book: B}));
+    const t1 = Date.now(), B = book(S, p), W = plan(S, p), full = pts(p.start, true) - 1 + pts(p.start, false), v = W.v[0];
+    writeFileSync(file, JSON.stringify({i: i + 1, N: S.N, worth: full - v % 1000, par: Math.floor(v / 1000), win: S.fast[0] < BIG, fast: S.fast[0], open: S.keeps(0), ms: [t1 - t, Date.now() - t1], ...line(S, p, W), book: B}));
   }
 }

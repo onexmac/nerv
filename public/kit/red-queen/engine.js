@@ -117,7 +117,10 @@ const put=(b,i,t)=>b.slice(0,i)+t+b.slice(i+1);
 export function apply(b,from,to,p){const t=b[to]==='k'||p?.hero==='P'&&b[from]==='*'&&isBackRank(to,p)?'@':b[from];const nb=put(put(b,to,t),from,'.');
   // castling: the rook comes over the king with him
   const c=t==='K'&&(p?.castle||[]).find(c=>c[0]===from&&c[1]===to);return c?put(put(nb,c[3],'R'),c[2],'.'):nb}
-export function solved(b,p){return p.king?kingChecked(b,p)&&!blackAnswers(b,p).length:b[p.goal]===(p.hero==='P'?'@':'*')}
+// The red square counts only where black can't take her on it (Marcos, 25 Dec, on 021: "does it feel chessy, to allow white
+// to win if the red square is guarded? Feels like a cheap win for me" ... "Basically it gets eaten if queen steps on the
+// guarded square"). Stepping onto a guarded one is a move like any other: black answers it, and takes her
+export function solved(b,p){return p.king?kingChecked(b,p)&&!blackAnswers(b,p).length:b[p.goal]===(p.hero==='P'?'@':'*')&&!attacked(b,p,p.goal)}
 // a king hunt drawn: black to move with no move, not in check (a lost puzzle)
 export const stalemated=(b,p)=>!!p.king&&b.includes('k')&&!kingChecked(b,p)&&!blackAnswers(b,p).length;
 // Rising blocks (Marcos, 17 Dec: "a special square that has the block indented and it starts to glow from the cracks,
@@ -241,6 +244,22 @@ export function whiteSees(b,p,sq){
 }
 // a whole turn: your move, then black's answer
 export function step(b,from,to,p){const nb=apply(b,from,to,p);if(solved(nb,p))return nb;const r=reply(nb,p);return r?r.b:nb}
+// Every pawn of yours shut in: a block, or the tray's edge, in front of it for good and nothing to take; a queen with stone
+// or edge all round her too. Not a king hunt, won by mate
+export function walled(b,p){
+  if(p.king||p.hero!=='P'||lost(b))return false;const n=W(p),h=H(p),[fx,fy]=p.forward||[0,-1];
+  const shut=(i,dx,dy)=>{const a=i%n+dx,c=((i/n)|0)+dy;return a<0||a>=n||c<0||c>=h||wall(b[c*n+a])};
+  for(let i=0;i<b.length;i++)if(b[i]==='*'){if(!shut(i,fx,fy)||moves(b,p,i).length)return false}else if(b[i]==='@'&&!ALL.every(([x,y])=>shut(i,x,y)))return false;
+  return true;
+}
+// whether any play of yours still reaches a win against black as it answers, c moves in (past `cap` boards it isn't known: yes)
+export function hope(b,p,c,cap=4000){
+  const last=Math.max(0,...(p.rise||[]).map(r=>r[1])),K=(b,c)=>b+'|'+Math.min(c,last),seen=new Set([K(b,c)]),q=[[b,c]];
+  for(let k=0;k<q.length;k++){const [s,m]=q[k];if(q.length>cap)return true;
+    for(let f=0;f<s.length;f++){const t=s[f];if(t==='.'||wall(t)||isSentry(t))continue;
+      for(const to of moves(s,p,f)){const nb=turn(s,f,to,p,m+1);if(solved(nb,p))return true;if(lost(nb))continue;const x=K(nb,m+1);if(!seen.has(x)){seen.add(x);q.push([nb,m+1])}}}}
+  return false;
+}
 // white to move with nothing to play; a stalemate is black's, checked after white's move (game.js), never here, where
 // it is white's turn and black having no move means nothing
 export function stuck(b,p){if(lost(b))return true;for(let f=0;f<b.length;f++){const t=b[f];if(t==='.'||wall(t)||isSentry(t))continue;if(moves(b,p,f).length)return false}return true}
