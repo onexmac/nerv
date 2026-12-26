@@ -3,6 +3,10 @@
 Marcos, 25 Dec: "Let's version red fish. What are we now? Red Fish x.x". The first number goes up when it thinks another
 way, the second when it learns or fixes something within the same way. It is Red Fish's own number, not the app's.
 
+- **3.1** · 25 Dec 2026, Red Queen 4.2.0. The red square comes first among the answers that hold out as long: it guards it
+  before anything else, then ends with the most of its own pieces, then leaves white the fewest winning moves, so a
+  sacrifice has to earn its keep (puzzle 029, where the queen left the square to stand beside white's and be taken; Marcos:
+  "taking care of the red square is the best tactic it has"). All 280 solved again.
 - **3.0** · 25 Dec 2026, eva01's next build. Defends as a grandmaster: doesn't lose if it can help it; lost, holds out the
   longest; then leaves white the fewest winning moves; points last. All 280 puzzles solved again, and three stars are the
   fastest win with the most points in it.

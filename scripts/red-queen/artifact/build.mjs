@@ -26,22 +26,24 @@ if (kind !== "app") {
   html = html.replace("<title>Red Queen</title>", `<title>Red Queen · ${kind}</title>`);
   html = html.replace('<html lang="en"', '<html lang="en" data-lab');
   if (start) html = html.replace("<head>", `<head><script>window.RQ_START=${(+start - 1) | 0}</script>`);
-  // eva04 (23 Dec) opens on one puzzle's diagram, which becomes the 3D board (game.js coverIn). Its trial before, the
-  // frame in maple (RQ_FRAME='light'), was turned down
   // eva01's bench (21 Dec): every set through Grandmaster open (game.js openTo)
   if (kind === "eva01") html = html.replace("<head>", `<head><script>window.RQ_OPEN='Grandmaster'</script>`);
   // its Cheat and Auto keys, which magi0s never shows (style.css)
   if (kind === "eva01") html = html.replace('<html lang="en"', '<html lang="en" data-bench');
   // and its toast for a new version, which an artifact has no way to find (update.js)
   if (kind === "eva01") html = html.replace("<head>", `<head><script>window.RQ_NEWER='bench'</script>`);
-  if (kind === "eva04") html = html.replace("<head>", `<head><script>window.RQ_COVER=1</script>`);
 }
 fs.writeFileSync(path.join(out, "index.html"), html);
 // eva00 (21 Dec) is the board live: its tray is cut in the scene, so the tray's renders stay home (and the artifact
 // under the host's file count)
-if (kind === "eva00" || kind === "eva05") fs.rmSync(path.join(out, "relit"), { recursive: true, force: true });
+if (kind === "eva00" || kind === "eva04" || kind === "eva05") fs.rmSync(path.join(out, "relit"), { recursive: true, force: true });
 // eva05 (21 Dec) is the board alone, to turn round: its own page over the game's files, the scene in its studio mode
-if (kind === "eva05") for (const f of fs.readdirSync("scripts/red-queen/eva05")) fs.cpSync(path.join("scripts/red-queen/eva05", f), path.join(out, f), { recursive: true });
+// eva04 (25 Dec) is the board as it stands, to turn round too, without eva05's loading screen. Before, it opened on one
+// puzzle's diagram (RQ_COVER), and before that it tried the frame in maple (RQ_FRAME='light')
+if (kind === "eva04" || kind === "eva05") for (const f of fs.readdirSync(`scripts/red-queen/${kind}`)) fs.cpSync(path.join(`scripts/red-queen/${kind}`, f), path.join(out, f), { recursive: true });
+// eva05 opens on the song player (Marcos, 25 Dec: "Let's make a simple player on eva05"). Its board page, index.html here, stays as it
+// is: magi0s serves it, unlisted, at /kit/eva05
+if (kind === "eva05") fs.copyFileSync("scripts/red-queen/eva05/player.html", path.join(out, "index.html"));
 // eva02 (19 Dec) is not the game but its puzzle maker on the tall tray: the game's files under it, its own page, script,
 // tray and the sprites the game does not have yet over them (scripts/red-queen/eva02; prep.py cuts the renders)
 if (kind === "eva02") {

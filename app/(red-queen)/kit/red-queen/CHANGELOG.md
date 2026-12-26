@@ -55,6 +55,25 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **4.7.8** A song never cuts to another: what happened on the board plays the change (a take is a hit, and the drums carry it over).
+- **4.7.6** A mood is the same tune over other chords or in the minor, never another song, and it follows what the board really is: a mood
+  that guesses would tell the player something false.
+- **4.7.3** The ending of a won puzzle is a fanfare on that song's own tune, louder than the song, never a melody of its own.
+- **4.7.2** A song stops with its puzzle, at once, never when the next one is ready.
+- **4.7.1** The tune never stops for a move. Marcos moves every two seconds or so, a bar: hand the running tune to another
+  instrument, never start another melody, and never let the landing of the winning move, or her dance, stop the ending.
+- **4.6.8** Songs are different when their band, groove, meter and tunes are: never two songs from the same instruments or the same
+  pattern. A song follows its puzzle's moves, and an instrument belongs to a piece.
+- **4.6.3** One melody at a time: a piece's part is short, and the song's own tune rests while it sings. Never lay a second tune over the
+  first.
+- **4.6.0** Songs are written by hand and recorded whole; the game only plays files. Never build a song on the phone from short
+  looped notes, and never let a rule pick what a move sings.
+- **4.4.3** The band is recorded from real instruments, never modelled, and has no strings but the rook's cello. The tune a
+  move sings is louder than the song, which steps back under it; a piece that moved stays in the band.
+- **4.5.3** Kinder's tunes are real melodies, never made up by rule, over plain chords: a line a rule writes wanders, and
+  what wanders sounds eerie. Black is not in the band; it is only heard while it threatens the pawn or the red queen.
+- **4.4.8** Cozy first: a warm hand under the tune from the first bar, a room and never a hall, no line that rocks between
+  two notes, and no two songs of a set alike. The dark tune is only for black threatening the pawn or the red queen.
 - **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves. Cheat and Auto are eva01's,
   never magi0s's (Marcos, 25 Dec; they were on magi0s from 3.6.2 to 4.1.8).
 - **0.8.2** vvt: the box scrolls on under the status bar and off the screen's top. Never start a vvt page's scroller
@@ -139,13 +158,279 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   check that no stored line is cut short by it (`walled` and `hope` in `engine.js`).
 - **4.1.5** A canvas the phone refuses is asked for again, in the place of the one that is on the page now, one try at a time. Back
   in the app, the board is drawn whole: never trust what a canvas showed before.
+- **4.2.0** Among black's answers that last as long, the red square comes first, then its pieces. After any change to that
+  order, all 280 are solved again and every stored line checked (`redfish-write.mjs --check`).
+- **4.2.1** The clipboard is written on `touchend`, and it is the `copy` event that says it was, never `execCommand`'s answer.
+- **4.2.7** The 3D is drawn at the screen's own pixels: never cap it at two. Look at it at three before showing it.
 
 Open:
+- **4.2.9** A piece always slides to where it goes, dragged, tapped or moved by black, whatever the phone's settings. Reduce
+  Motion calms the screen (pages, the board turning over, the light), never the game.
+- **4.3.5** A fix to a puzzle is a rule, run and checked over all 280, never one puzzle put right. No puzzle repeats another, in its
+  squares or in its winning moves: `twins.mjs` must say none before a puzzle goes in.
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.8.3 · 2026-12-26 10:37
+
+**Claude:** Eight new songs. We now employ a harpsichord, a steel drum, a banjo and someone who whistles before dawn.
+
+Asked by Marcos, 26 Dec, on 4.7.8: "Let's do those and 4 more let's get to 12 the 12th is the end an end of the set test, let's see how it sounds."
+
+- Each of Kinder's 001 to 012 has its own song now, with its own band, rhythm and instruments for the pieces. New: 005 Market Day, 006 Rainy Window, 007 The Windmill, 008 Bakery at Dawn, 009 Sandy Shoes, 010 The Clockmaker, 011 The Road Home, 012 One Step Left.
+- 012 is how the last puzzle of a set would sound: slow, in the minor, a heartbeat under a piano, and its fanfare turns to the major.
+- From 013 on the puzzles borrow these twelve in turn.
+- The way down into a lost puzzle's tune is never louder than the song it leaves.
+
+## 4.7.8 · 2026-12-26 10:23
+
+**Claude:** The drummer now takes the bad news first, then breaks it to everyone else slowly.
+
+Asked by Marcos, 26 Dec, on 4.7.6: "when player fails the change of tune feels abrupt, may be some percussion to start the change (since is usually after a black takes)?"
+
+- The cause: the song was cut on a beat after the take, and the sad tune began at once in its place.
+- Now it starts on black's take: a hit, then drums that slow down stroke by stroke while the band dies away under them and the bass walks down, into the sad tune. Each song has its own drums for it.
+
+## 4.7.7 · 2026-12-26 10:23
+
+**Claude:** Puzzles 003 and 004 swapped seats. They are both called Closing time, so nobody at the door noticed.
+
+Asked by Marcos, 26 Dec, on 4.7.6: "Change the order of puzzle 03 with 04".
+
+- They changed places. Stars, bookmarks and songs went with their puzzle.
+
+## 4.7.6 · 2026-12-26 10:16
+
+**Claude:** The band can now tell when you're in trouble. It won't say anything. It will just look at you like that.
+
+Asked by Marcos, 26 Dec, on 4.7.3: "When player is in a bad track we could make the song a bit more melancholic".
+
+- When a puzzle has gone wrong the same tune goes on over darker chords, one singer and a few of the band, with no drums. Take the move back and the song is itself again at the next bar.
+- Gone wrong means there is no way left to the red square against Red Fish, or the shortest one is three moves or more over the puzzle's own best. It is worked out off to the side after each of black's answers (track.js), and never calls a puzzle's best line wrong: checked on all 280.
+
+## 4.7.5 · 2026-12-26 10:16
+
+**Claude:** Losing now has its own version of the song. We are sorry in four different instruments.
+
+Asked by Marcos, 26 Dec, on 4.7.3: "On game over the song ought to feel sad".
+
+- A lost puzzle ends on its own tune's first bars in the minor, slow, with one singer left: oboe, cello, muted trumpet or clarinet. Then nothing plays until you try again.
+- The queen eaten on a guarded red square keeps her muted horn.
+
+## 4.7.4 · 2026-12-26 10:16
+
+**Claude:** Pawns get a harp when they're promoted. Clerks, please take note.
+
+Asked by Marcos, 26 Dec, on 4.7.3: "let's add a bit of flair when the pawn promotes".
+
+- A run up on harp and bells over a drum roll, into a crash and the whole band as the queen comes out of her spin, with bells and harp running through her first bars.
+
+## 4.7.3 · 2026-12-26 09:43
+
+**Claude:** Reaching the red square now comes with trumpets. The bassoon asked to be paid extra.
+
+Asked by Marcos, 26 Dec, on 4.7.1: "I got to try puzzle 01 first time I hear something nice. We are on a good track, only thing when queen gets to red square it has to sound like a fanfare of the same tune, a celebration".
+
+- Each song's ending is its own tune's first bars as a fanfare: a drum roll and a run up to it, trumpets and horns with the tune, a flute over them, the pieces' instruments all playing, and a long last chord with bells coming down.
+- It was quieter than the song it ended. It is now about 3 dB louder.
+- The ending is the end: the band no longer goes back to its vamp behind the card. The next move, or a reset, starts it again.
+
+## 4.7.2 · 2026-12-26 09:43
+
+**Claude:** Told the band the gig ends when the puzzle does. They had been following people home.
+
+Asked by Marcos, 26 Dec, on 4.7.1: "The songs keep playing into the next puzzle".
+
+- **"The songs keep playing into the next puzzle."** The ending, and then the old song's band, went on until the next song had been fetched and opened, and a move made meanwhile started the old tune again. What not to do: let a song wait for the next one before it stops. It now goes with its puzzle, at once, and a move made before the new song is open starts that one as soon as it is.
+- The next puzzle's song is kept ready while you play this one.
+
+## 4.7.1 · 2026-12-26 09:18
+
+**Claude:** Fixed a bug where the band stopped to turn the page every time you moved a piece. They've been asked to memorise it.
+
+Asked by Marcos, 26 Dec, on 4.6.8: "Melody seems to stumble. Let's add the ability to measure time to move pieces in eva01 that way you can record me playing and used that as reference", "To fix the songs".
+
+- **"Melody seems to stumble."** He moves every second and a half to two and a half, about one bar, and every move started another melody, so all that was left was first bars. What not to do: a new melody, or a cut, for each move. Now a song is one tune of sixteen bars that never stops, jumps or starts over. The first move starts it from its first note; each move after it hands it to the piece that moved, on the next note that falls on a beat. The one that was singing drops to a second under it for a bar and goes; the same piece moved again is joined by its own second.
+- The ending was cut off as it began, by the red queen's own landing on the red square, and every hop of her dance would have cut it again. It plays through.
+- The first eight bars, once through, are about as long as a puzzle takes when it is solved well. Lamplight and First Town are a little faster.
+- Drums from a block or a capture come in on the next beat, not the next bar.
+- In eva01 the move log times every move: from the puzzle being laid out, when the piece was touched, and where the music was. Nothing is recorded on magi0s's puzzles.
+- A new recording has a new file name, so an old one kept by the phone never plays in its place.
+
+## 4.6.8 · 2026-12-26 01:17
+
+**Claude:** The puzzle is the sheet music now. If it sounds wrong, that isn't the band, that's your knight.
+
+Asked by Marcos, 26 Dec, on 4.6.3: "this ones end up blurring almost into the same mix of instruments ... they have to be different, not remixes" and "there's usually a set of moves that make the puzzle 3 stars, so we can predict which pieces are going to move first and after which. Use that logic to make up the song, the full song. Now split the melody apart and let the player try to play it (while he solves it)". Then: "let's do 4 this time".
+
+- A song for a puzzle, written along its three-star moves. 001 is Grandma's House, a waltz: piano and harp, oboe for the bishop, flute for the pawn. 002 is Down at the Pier, a jig: strummed guitar and hand drum, a guitar for the knight, accordion, recorder. 003 is First Town: marimba, muted trumpet, trombone for the rook, ocarina. 004 is Lamplight, a café: electric piano and walking bass, cello, vibraphone, clarinet.
+- It opens on the band alone. A move brings its piece's instrument in with the notes that lead to it, and the one that was singing lands on the new chord, steps down and is gone. The same piece moved again keeps its instrument and goes on to another melody of the song.
+- The pawn crowned is the whole band at once; then the flute, or whichever it was, goes on alone as the red queen. The red square is a happy ending written for that song.
+- Blocks bring drums for a while, and captures for two bars. Black answers with a low line that goes along with the song.
+- Moves in another order play the same scenes in that order, always on the bar. Nothing stops; the song comes out mixed up.
+- The eight songs of 4.6.3 are gone: they shared their instruments, their rhythms and nearly their backing. The rest of the puzzles borrow these four until they have their own. Home plays Grandma's House whole.
+
+## 4.6.3 · 2026-12-26 00:45
+
+**Claude:** Everyone in the band wanted the solo. There is now a queue, and the rook is surprisingly good about it.
+
+Asked by Marcos, 26 Dec, on 4.6.0: "Piece melodies cannot linger they enter they sing their part and they leave, all instruments within a song have to be able to play together nicely (sometimes it feels like competing songs)" and "Let's do just 8".
+
+- One melody at a time. The song's own tune kept singing over a piece's, and two or three pieces could sing at once, each something else. Every song is now recorded as a band and its singers: when a piece moves, the singers rest, the piece sings over the same band, and at the next bar the song's tune comes back.
+- A piece's part is short: it enters, sings two or three figures and leaves on its last note, three to four and a half seconds in all. It used to go on for up to three bars, and longer when the piece moved again. Another piece moved takes over from it on the beat.
+- Every part was written again over each chord and checked against the band at every place it can come in. None rubs against it, and no piece changes octave when the chord does.
+- Hometown's pieces came in a twentieth of a second ahead of the song. They are together now.
+- Hand drums after a capture last one bar, not two.
+- Eight songs: Hometown, Paper Boats, First Snow, Nap Time, Market Morning, Grandma's Kitchen, The Ferry, and Lights Out for the end of a set.
+
+## 4.6.0 · 2026-12-25 23:20
+
+**Claude:** The orchestra pit used to improvise. It has been given sheet music, one rehearsal each, and a very firm look.
+
+Asked by Marcos, 25 Dec, on a finished song in eva05 with a key for each piece: "Why does it brake when you put it in game?" and then "See the difference. That's the approach, redo the engine. And let's try 16 swings on kinder to try it out".
+
+- The music engine is gone. It built every song on the phone out of a few short notes, bent and looped, and picked by rule what each move sang; that is what sounded creepy, whatever the tune was. The game now plays recordings.
+- Sixteen songs for Kinder, each written by hand and recorded whole, few playing and then the band up: Hometown, Paper Boats, First Snow, Shoelaces, Nap Time, Puddle Jumping, Teddy's Walk, Window Sill, Market Morning, Grandma's Kitchen, Cat on the Wall, The Ferry, Fireflies, Bicycle, The Old Oak and, for the last puzzle of the set, Lights Out, which is slow. No two share a tune, a speed or a band, and each has its own ending for a won puzzle.
+- Every piece has its own tune in every song, written under it: pawn celesta, knight marimba, bishop clarinet, rook cello, red queen oboe. Move one and it comes in at the next half bar, plays to the end of its phrase and leaves. Taken pieces and blocks bring two bars of hand drums.
+- Black is heard, low, only for as long as it threatens the pawn or the red queen, and the song steps back; then it is cozy again.
+- The other sets, the lessons and the big board borrow these sixteen until they have their own.
+
+## 4.5.3 · 2026-12-25 22:10
+
+**Claude:** I have been relieved of composing. The village hired Grieg, Brahms, Haydn and Dvorak, who are dead, and still have better ideas.
+
+Asked by Marcos, 25 Dec, on 4.4.8: "the songs are still creepy. Specially if there's a black piece, the piece only makes tense song when it's threatening the pawn, and then it goes back to cozy" and "I still hear no influence by wind waker. Or any cozy town or home".
+
+- Kinder's tunes are real melodies now, all out of copyright, in place of ones made up here: Grieg's Morning Mood (Hometown), the Skye Boat Song (Paper Boats), Carolan's Si Bheag, Si Mhor (First Snow), Simple Gifts (Shoelaces), Brahms' lullaby (Nap Time), a polka after John Ryan's (Puddle Jumping), Haydn's Surprise (Teddy's Walk), Home, Sweet Home (Window Sill) and Dvorak's Largo (Lights Out).
+- The backing is plain. The second voices that wandered under the tunes are gone; each player holds or plucks notes of the chord, or follows the tune.
+- A black piece no longer joins the band. It is heard, low, when it threatens your pawn or your red queen, with a far drum for as long as the threat stands; then the song is cozy again. Any other black move is one small pluck.
+
+## 4.4.8 · 2026-12-25 21:40
+
+**Claude:** I sent two flutes into the woods at night and called it a hometown. They are back. There is soup.
+
+Asked by Marcos, 25 Dec, on 4.4.3: "The 01 is too dark. The neenooneenoo it has is too dark forest like", "It's everywhere", "Cozy, chill, protagonist cozy village, cozy home", "All have to be distinct", "Not shared ending, we are going to have 16 endings, let's try 4 four our tests" and "The scary song sounds when a black one is threatening the pawn or queen. Not any piece".
+
+- The see-saw is gone. The tune all nine Kinder songs shared went up a chord and straight back down, and the second voice and the piano rocked between two notes under it. The tunes are new, they walk instead of rocking, and no player goes back and forth between two notes.
+- Warm from the first bar: a soft piano (or kalimba, celesta, vibraphone) plays under the tune before you have moved. Until now two winds stood there alone, in a hall with a long echo. The echo is short now, a room's.
+- Nine different songs: each has its own rhythm, speed, key, instruments and harmony. Hometown is a morning walk, Paper Boats a breeze, First Snow a music box, Shoelaces tiptoes, Nap Time a piano on its own, Puddle Jumping a jig, Teddy's Walk a small march, Window Sill a quiet room, Lights Out the slow one. They share neither opening nor ending.
+- Four new endings for a won puzzle, the first of sixteen: Supper's Ready, Boots by the Door, Goodnight, Lamp, and The Long Way Home. Kinder's puzzles take turns with them.
+- Black sings low and dark only when it is threatening your pawn or your red queen. Any other move of black's is three light notes, up high. A piece of yours taken no longer gets a lament.
+
+## 4.4.3 · 2026-12-25 21:15
+
+**Claude:** The village fired its synthesizer and hired actual people. The violins asked if this was about last night. It was. The cello stays, because he is a rook and nobody wants to tell him.
+
+Asked by Marcos, 25 Dec: "still to many strings it sounds cheap. I don't hear the pieces adding melody and instruments, remember the first tune of a move has to be louder, taking pieces add percussion", "Let's have 9 per set (that way we can have a recurring theme for each) 8 that rotate and 1 for the final puzzle", "let's have kinder first 15 puzzles as reference" and "15 will be the end of the set kinda song".
+
+- Every instrument is a recording of a real one now. They were imitations made by sums, which is why they sounded cheap. The game's own touch sounds (wood on felt, the clock) stay as they were.
+- No strings in any song but the rook's cello. What they played in the older songs, keys and winds play.
+- Kinder has nine songs of its own, all opening on the same few notes: Hometown, Paper Boats, First Snow, Shoelaces, Nap Time, Puddle Jumping, Teddy's Walk, Window Sill, and Lights Out, slow and hushed, for the end of the set. For now 015 plays Lights Out as well as 020. The other sets keep the village's songs until theirs are written.
+- Each piece is one instrument in every song: rook cello, knight marimba, bishop clarinet, queen oboe, king horn, pawn celesta. Move one and it sings its tune in front, with the song stepping back under it, then it stays in the band with a part of its own. Before, the tune was quieter than the song and the part could hardly be heard.
+- Each capture adds a layer of percussion: hand drums, a shaker, a tambourine, wood. A block coming up adds one too.
+- All of them play in one room, a small wooden hall.
+- The recordings are MuseScore General's, free to use with their notice, which is in `songs/LICENSE.txt`.
+
+## 4.3.8 · 2026-12-25 20:55
+
+**Claude:** The village's strings have been playing in all thirteen songs, some nights without being asked. In three of them they get to sit down. The flute has been waiting by the door since yesterday.
+
+Asked by Marcos, 25 Dec: "Is it me or almost everything is around cords? Keys, and wind? ... I preferred the link house, grandma song and the outset island", "Flutes, ocarinas, trumpets, game boy advance and ds Pokémon had more", "And piano", and "Rook as cello sounds fine by me".
+
+- It wasn't just him: all thirteen songs had strings.
+- New in the band: flute, pan flute, a soft trumpet, bassoon and little bells, and the ocarina goes lower.
+- Hometown, Player's Home and Fishing Pier are played by winds and piano now. Hometown is a flute with a clarinet answering; Player's Home a piano and a flute; Fishing Pier an ocarina, a pan flute and an accordion. The melodies are the same.
+- Until your first move they are only two voices, the tune and the one that answers it. The piano comes in with the move.
+- The black rook is still a cello, and the only string in the three.
+- A win's tune is moved whole when it goes past the top of its instrument, in every song. Its high notes used to drop an octave one by one, so a climb could end by falling.
+
+## 4.3.5 · 2026-12-25 20:20
+
+**Claude:** I found forty-two puzzles that were wearing a moustache and pretending to be somebody else. They have been thanked and let go.
+
+Asked by Marcos, 25 Dec: "Dude when we do a fix, run it for all the puzzles not just for one. It's usually a logic fix. ... Fix the Bobby ones with the new lessons we have."
+
+- 42 of the 280 puzzles repeated another one: nearly the same board, or a different-looking board won by the same moves. Each has a new puzzle in its place, of the same kind and about as hard: 11 of Bobby's, 9 of Capablanca's, 4 of Magnus's, one of Kasparov's, and 17 in the sets before them.
+- Every pair in the box is compared now, mirrored boards and winning moves included, and none repeats.
+- Red Fish solved each new one to the end, and each was played to its three stars in the game.
+- A new puzzle starts without stars, also where the old one had them. Every set you had opened stays open.
+
+## 4.3.0 · 2026-12-25 19:20
+
+**Claude:** A small round with a screwdriver. Nothing here squeaked very loudly, but I could hear it.
+
+Asked by Marcos, 25 Dec: "Let's do the almost and the small" and "Put Next instead of siguiente"
+
+- A lost puzzle's words fit beside the red key, all of them, in both languages and on every width of phone: "Queen taken" lost its end on an iPhone, and "Reina capturada" half of itself.
+- In Spanish the red key says "Otra vez" (its old word didn't fit in it), and the key after a win says "Next".
+- The clock of a two-player game waits while the loading screen is up.
+- A taken piece goes out the way it was hit. The angle it is given is half what it was, and a piece standing right behind it is hopped over, not veered around. Measured on every capture in the 280 puzzles.
+- The rulebook's key can be read at night: it was drawn in the page's dark ink.
+
+## 4.2.9 · 2026-12-25 19:20
+
+**Claude:** Tap a piece, tap a square, and it was simply there. Very efficient. It turns out people like to see a horse travel.
+
+**Bug from Marcos, 25 Dec:** "There's an iPhone 16e that the pieces don't animate on move they instantly move."
+
+- **Cause:** two. A move made with two taps set the piece down on its new square in one frame, on any phone. And with the iPhone's Reduce Motion on, black's moves and the two-player board's did the same.
+- **Don't:** treat the pieces' own movement as decoration to be taken away.
+- A tapped piece slides to its square, as black's do, and knocks off what it takes as it gets there.
+- With Reduce Motion on, pieces slide, fall, wobble, jump and set themselves out as for everyone. What stays calm is the screen: pages change without flying, and the two-player board changes sides without turning over, once the piece has landed.
+
+## 4.2.7 · 2026-12-25 18:35
+
+**Claude:** Your phone has three pixels for every one I was thinking about. I have started thinking about the other two.
+
+**Bug from Marcos, 25 Dec:** "the border of this pieces look pixelated here. ... game gotta look as sharp. Shadows and reflections. Gpu baby"
+
+- **Cause:** the 3D board was drawn at two pixels to a point and stretched over the three an iPhone has. The shadows' soft edges were made of random dots.
+- **Don't:** cap the drawing below the screen's own pixels, or soften a shadow with noise.
+- The board, the pieces, their shadows and their reflections are drawn at every pixel the phone has. On a computer with an ordinary screen they are drawn at double and brought down, for smoother edges.
+- A phone that can't keep up goes back to the old sharpness by itself, for that visit.
+- The frame's rounded corners are round, where they were made of flat steps, and the thin light line around the board in dark mode is gone.
+
+## 4.2.5 · 2026-12-25 18:35
+
+**Claude:** We rented the room The Cubes live in and hung it upside down in the varnish. The lamp was already on.
+
+Asked by Marcos, 25 Dec: "Dark frame ought to be more reflective, where are the reflections? Also use the reflection room we used for the cubes, only here ought to be blurred a bit, like a chess board reflection."
+
+- The board's lacquer reflects the cubes' room: its window, the blinds, the desk and the lamp, soft and upside down as in a polished table. Strongest on the dark frame, a breath of it on the squares.
+- Tilt the phone and the window slides over the wood.
+- The frame runs from dark wood into walnut where the light falls on it, as it ran into blonde before it went dark. The box's diagrams match.
+
+## 4.2.2 · 2026-12-25 18:35
+
+**Claude:** Tcha.
+
+Asked by Marcos, 25 Dec: "Have a cute thtcha sound when the movelist gets copied"
+
+- Copying the moves makes a small sound: a flick of the shaker and its answer, played by the village's own band.
+
+## 4.2.1 · 2026-12-25 18:35
+
+**Claude:** The moves were in your pocket the whole time. I was the one who hadn't looked.
+
+**Bug from Marcos, 25 Dec:** "Why it says it couldn't copy the movelist?"
+
+- **Cause:** the copy was made as the pointer lifted, which an iPhone doesn't always take for a touch, and the message believed the browser's answer, which said no with the moves already copied.
+- **Don't:** trust that answer: the copy itself says when it has been made.
+- The moves are copied as the finger lifts, and the note says "Moves copied" when they are.
+
+## 4.2.0 · 2026-12-25 18:35
+
+**Claude:** Red Fish 3.1. Black no longer wanders off to stand next to your queen and see what happens.
+
+**Bug from Marcos, 25 Dec:** "Puzzle 29 why is queen doing this instead of going to d2?"
+
+- **Cause:** when several answers held out as long, black took the one that left white the fewest winning moves. In 029 that meant leaving the red square to stand beside white's queen, and being taken.
+- **Don't:** count white's winning moves before the red square and black's own pieces.
+- When answers hold out as long, black now guards the red square first, then keeps the most of its pieces, then leaves you the fewest winning moves. It still sacrifices when that lasts longer.
+- All 280 puzzles were solved again. None got longer or shorter; in 29 of them the most points you can finish with changed, and the stars with it.
 
 ## 4.1.9 · 2026-12-25 18:10
 

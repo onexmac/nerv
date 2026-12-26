@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Red Queen · eva05</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<!-- eva05's song player (Marcos, 25 Dec: "Can we make the songs without the engine. Let's make a simple player on eva05").
+     Each song is one finished recording (music/hand); this page plays the file and does nothing else to it. -->
+<style>
+:root{--serif:"Newsreader",Georgia,serif;--bg:#dfd0b4;--panel:#f6eee0;--ink:#3b2a1d;--mute:#7b6650;--line:#d9c8aa;--key:#eadcc3;--on:#3b2a1d;--on-ink:#f6eee0;--red:#b3341f;--on-red:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#241a14;--panel:#32251c;--ink:#efe4d4;--mute:#b39d86;--line:#463529;--key:#46362a;--on:#efe4d4;--on-ink:#241a14;--red:#ee6a50;--on-red:#241a14}}
+html,body{margin:0;background:#000;-webkit-tap-highlight-color:transparent}
+#pl{position:absolute;inset:0;background:var(--bg);color:var(--ink);font:400 17px/1.3 var(--serif);display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 24px) 14px calc(env(safe-area-inset-bottom) + 14px);-webkit-user-select:none;user-select:none}
+#pl>*{width:100%;max-width:460px;margin-inline:auto;box-sizing:border-box}
+h1{font-weight:400;font-size:34px;line-height:1.1;margin-block:0 18px;padding-inline:16px;text-wrap:balance}
+ul{list-style:none;margin-block:0 12px;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow-y:auto;min-height:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+li button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:14px}
+li b{display:block;font-weight:500;font-size:18px}
+/* the four pieces: tapped, a key waits for the next half bar (its edge breathes), is red while its tune plays, and is itself again */
+#taps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-block:0 12px;flex:none}
+#taps button{position:relative;height:104px;border-radius:22px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:16px;overflow:hidden}
+#taps svg{width:52px;height:52px;--ink:currentColor;--paper:var(--panel)}
+#taps .on svg{--paper:var(--red)}
+#taps button.wait{animation:wait .58s ease-in-out infinite alternate}
+#taps button.on{background:var(--red);border-color:var(--red);color:var(--on-red)}
+#taps button:disabled{opacity:.4;cursor:default}
+#taps button:active:not(:disabled){transform:scale(.96)}
+@keyframes wait{to{border-color:var(--red);color:var(--red)}}
+@media (prefers-reduced-motion:reduce){#taps button.wait{animation:none;border-color:var(--red);color:var(--red)}}
+@media (max-height:560px){h1{display:none}#taps button{height:58px;flex-direction:row}#taps svg{width:34px;height:34px}}
+li [aria-current=true]{background:var(--key)}
+li [aria-current=true] b{color:var(--red)}
+#bar{display:flex;align-items:center;gap:14px;padding:11px 13px;background:var(--panel);border:1px solid var(--line);border-radius:36px}
+#go{flex:none;width:48px;height:48px;border-radius:50%;background:var(--on);color:var(--on-ink);display:grid;place-items:center}
+#next{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+svg{width:22px;height:22px;fill:currentColor;display:block}
+#at{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--red)}
+#left{flex:none;width:38px;text-align:right;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main id="pl">
+ <h1>Hometown</h1>
+ <ul id="list"></ul>
+ <div id="taps" role="group" aria-label="Bring a piece in"></div>
+ <div id="bar">
+  <button id="go" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+  <input id="at" type="range" min="0" max="1000" value="0" aria-label="Place in the song">
+  <span id="left">0:00</span>
+  <button id="next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M5 5v14l10-7zM16 5h3v14h-3z"/></svg></button>
+ </div>
+</main>
+<audio id="au" preload="auto"></audio>
+<script src="vvv.js"></script>
+<script>{const v=VVV.mountVvv(document.body,{fit:"tall"});v.frame.append(document.getElementById("pl"));v.frame.style.overflow="hidden"}</script>
+<script src="hand/taps.js"></script>
+<script type="module">
+import {figurine} from './figurines.js';
+// the first is the one you play: the song on one track, and each piece's tune cut at every half bar on another, all on one clock
+const SONGS=[['live','You bring the pieces in'],['village','The whole song'],['hometown','Hometown, short'],['harbour','Harbour Breeze'],['kitchen','Grandma’s Kitchen'],['sister','Little Sister']],PIECES=[['pawn','Pawn','p'],['rook','Rook','r'],['knight','Horse','n'],['bishop','Bishop','b']];
+const $=id=>document.getElementById(id),au=$('au'),PLAY='M8 5v14l11-7z',PAUSE='M7 5h4v14H7zM13 5h4v14h-4z';let cur=0,held=false;
+$('list').innerHTML=SONGS.map(([,n],i)=>`<li><button type="button" data-i="${i}"><b>${n}</b></button></li>`).join('');
+$('taps').innerHTML=PIECES.map(([id,n,g])=>`<button type="button" data-p="${id}">${figurine(g)}<span>${n}</span></button>`).join('');
+const rows=[...document.querySelectorAll('#list button')],keys=Object.fromEntries([...document.querySelectorAll('#taps button')].map(b=>[b.dataset.p,b]));
+// ---- the live song
+const L=(()=>{const T=window.TAPS,HALF=120/T.bpm,HALVES=T.bars*2,LEN=HALVES*HALF,LEAD=.05,AC=window.AudioContext||window.webkitAudioContext;let ctx,song,tape,shift=0,ready=null,on=false,zero=0,at=0,src=[],due={},wish=null;
+ const load=()=>ready??=(async()=>{ctx=new AC();if(navigator.audioSession)navigator.audioSession.type='playback';const get=async f=>ctx.decodeAudioData(await(await fetch(f)).arrayBuffer());
+  [song,tape]=await Promise.all([get('hand/village-base.mp3'),get('hand/taps.mp3')]);
+  const d=tape.getChannelData(0);for(let i=0;i<tape.sampleRate*.4;i++)if(Math.abs(d[i])>.35){shift=i/tape.sampleRate-T.click;break}
+ })().catch(e=>{ready=null;throw e});
+ const pos=()=>on?((ctx.currentTime-zero)%LEN+LEN)%LEN:at;
+ const strike=(buf,t,from,dur,g,pan=0)=>{const s=ctx.createBufferSource(),a=ctx.createGain();s.buffer=buf;a.gain.value=g;s.connect(a);let o=a;if(pan&&ctx.createStereoPanner){o=ctx.createStereoPanner();o.pan.value=pan;a.connect(o)}o.connect(ctx.destination);dur?s.start(t,from,dur):s.start(t,from);src.push(s);s.onended=()=>{src=src.filter(q=>q!==s)};return s};
+ let next=0;
+ const roll=()=>{if(on&&ctx.currentTime>next-1.5){strike(song,next,0,0,1);next+=LEN}};   // round again: the last ring goes on under the first bar
+ const stop=()=>{src.forEach(s=>{s.onended=null;try{s.stop()}catch{}});src=[];due={}};
+ const start=async p=>{await load();await ctx.resume();stop();const t=ctx.currentTime+.06;zero=t-p;next=zero+LEN;strike(song,t,p,0,1);on=true};
+ // how loud the song is around a moment, so a piece is always a little over the band and never far over it
+ const loud=t=>{const d=song.getChannelData(0),a=Math.floor(t*song.sampleRate),n=Math.floor(HALF*song.sampleRate);let q=0,k=0;for(let i=a;i<a+n&&i<d.length;i+=16){q+=d[i]*d[i];k++}return Math.sqrt(q/(k||1))};
+ return {HALF,LEN,pos,dur:()=>LEN,paused:()=>!on,roll,due:()=>due,now:()=>ctx?ctx.currentTime:0,load,
+  play:()=>start(at),pause(){at=pos();on=false;stop()},seek(p){at=Math.min(p,LEN-.01);if(on)return start(at)},
+  // a piece comes in at the next half bar and plays to the end of its two bars, or of the two after when little is left of them
+  async tap(who){if(!on)await start(at);const c=ctx.currentTime,busy=due[who]&&due[who].to>c?due[who]:null;let h=busy?busy.h:Math.ceil((c+.045-zero-LEAD)/HALF),end=(Math.floor(h/4)+1)*4;if(end-h<3)end+=4;const from=h;
+   for(;h<end;h++){const k=((h%HALVES)+HALVES)%HALVES;strike(tape,zero+LEAD+h*HALF,shift+T.from+T.where[who][k]*T.step,T.step-.02,Math.min(2.1,Math.max(1.1,loud(LEAD+k*HALF)/.1*1.05)),T.pan[who])}
+   due[who]={from:busy?busy.from:zero+LEAD+from*HALF,to:zero+LEAD+end*HALF,h:end}}}})();
+const A={dur:()=>au.duration||0,pos:()=>au.currentTime,paused:()=>au.paused,play:()=>au.play().catch(()=>{}),pause:()=>au.pause(),seek:p=>{au.currentTime=p}};
+const it=()=>cur?A:L;
+const fail=()=>{$('left').textContent='—'};
+const pick=(i,play=true)=>{it().pause();cur=(i+SONGS.length)%SONGS.length;if(cur){au.src=`hand/${SONGS[cur][0]}.mp3`}else L.seek(0);$('at').value=0;rows.forEach((r,k)=>r.setAttribute('aria-current',k===cur));for(const k in keys)keys[k].disabled=!!cur;if(play)Promise.resolve(it().play()).catch(fail)};
+const toggle=()=>it().paused()?Promise.resolve(it().play()).catch(fail):it().pause();
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)+b.dataset.i===cur&&it().pos()?toggle():pick(+b.dataset.i)});
+$('go').addEventListener('click',toggle);$('next').addEventListener('click',()=>pick(cur+1));
+$('taps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(!b.classList.contains('on'))b.classList.add('wait');L.tap(b.dataset.p).catch(()=>{b.classList.remove('wait');fail()})});
+let face=null;
+const tick=()=>{requestAnimationFrame(tick);const p=it(),off=p.paused();if(off!==face){face=off;$('go').querySelector('path').setAttribute('d',off?PLAY:PAUSE);$('go').setAttribute('aria-label',off?'Play':'Pause')}
+ if(!cur)L.roll();const d=p.dur(),t=held?$('at').value/1000*d:p.pos(),s=Math.max(0,Math.round(d-t)),w=`${s/60|0}:${String(s%60).padStart(2,'0')}`;if($('left').textContent!==w)$('left').textContent=w;if(!held&&d)$('at').value=t/d*1000;
+ const due=L.due(),n=L.now();for(const k in keys){const q=due[k],c=keys[k].classList;if(q){c.toggle('wait',n<q.from);c.toggle('on',n>=q.from&&n<q.to)}else if(!L.paused()||cur){c.remove('on')}else c.remove('on')}};
+au.addEventListener('ended',()=>pick(cur+1));
+$('at').addEventListener('input',()=>{held=true});$('at').addEventListener('change',()=>{it().seek($('at').value/1000*it().dur());held=false});
+pick(0,false);requestAnimationFrame(tick);window.L=L;
+</script>
+</body>
+</html>

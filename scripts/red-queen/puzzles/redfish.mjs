@@ -5,8 +5,11 @@
 // new rule"; until then it counted its pieces first, and in 021 stood still with the bishop while you walked home):
 //   1. where white can't force the win, it keeps it so
 //   2. lost, it holds out the longest, which mostly means guarding the red square
-//   3. of the answers that hold as long, the one that leaves white the fewest moves that still win
-//   4. then points: the one that leaves white the least; and then the one that guards the red square
+//   3. of the answers that hold as long, one that guards the red square (Marcos, 25 Dec: "He ought to try to win, and taking
+//      care of the red square is the best tactic it has"; 029 had her leave it to stand next to his queen and be taken)
+//   4. then the one that ends with the least material lost
+//   5. then the one that leaves white the fewest moves that still win, so a sacrifice is fine when it earns that ("the
+//      sacrifice is ok if it makes sense for black"); with that even too, the one that leaves the least to be taken on the spot
 // The stars are counted against that defence, and white's best is a grandmaster's too: the fastest win, with the most points it
 // can bring home. (Points first, as it was, asked for twenty moves of picking off a black that holds on, in a game won in eight.)
 //   node scripts/red-queen/puzzles/redfish.mjs --part k/N <outDir>   solves the k-th of N shares, a file a puzzle
@@ -54,10 +57,21 @@ export function solve(p, MAX = 5e6) {
     return val;
   };
   const cost = back(x => x), fast = back(() => 1);
+  // what white ends the fastest win with, black holding out the longest: the points it lost and the ones black keeps, white
+  // after the least of them and black after the most. Worked out from the shortest wins up, each on the ones before it
+  const keep = new Int32Array(N).fill(-1), byFast = []; for (let j = 0; j < N; j++) if (fast[j] < BIG) (byFast[fast[j]] ||= []).push(j);
+  for (const js of byFast) if (js) for (const j of js) {let v = BIG;
+    for (let m = nodeAt[j]; m < nodeAt[j + 1]; m++) {if (win[m]) {if (fast[j] === 1) v = Math.min(v, Math.floor(win[m] / 1000)); continue}
+      let top = 0, held = -1, ok = moveAt[m] < moveAt[m + 1]; for (let q = moveAt[m]; q < moveAt[m + 1] && ok; q++) {const k = kid[q]; if (k < 0 || fast[k] >= BIG) {ok = false; break} if (fast[k] > top) {top = fast[k]; held = keep[k]} else if (fast[k] === top) held = Math.max(held, keep[k])}
+      if (ok && top + 1 === fast[j]) v = Math.min(v, held)}
+    keep[j] = v}
   // how many of white's moves there still force the win
   const kept = new Int16Array(N).fill(-1);
   const keeps = j => {if (kept[j] >= 0) return kept[j]; let n = 0; for (let m = nodeAt[j]; m < nodeAt[j + 1]; m++) {let ok = true; if (!win[m]) for (let q = moveAt[m]; q < moveAt[m + 1] && ok; q++) ok = kid[q] >= 0 && fast[kid[q]] < BIG; if (ok) n++} return kept[j] = n};
-  return {N, last, lvl, maps, cost, fast, keeps, find: (b, c) => maps[lvl(c)].get(b)};
+  // the most black loses at once there: its dearest piece one of white's winning moves takes
+  const hung = new Int16Array(N).fill(-1);
+  const hangs = j => {if (hung[j] >= 0) return hung[j]; const b = boards[j]; let v = 0, m = nodeAt[j]; for (const [, to] of whiteMoves(b, p)) {const u = b[to], k = m++; if (!isSentry(u) || !V[u] || V[u] <= v) continue; let ok = true; if (!win[k]) for (let q = moveAt[k]; q < moveAt[k + 1] && ok; q++) ok = kid[q] >= 0 && fast[kid[q]] < BIG; if (ok) v = V[u]} return hung[j] = v};
+  return {N, last, lvl, maps, cost, fast, keep, keeps, hangs, find: (b, c) => maps[lvl(c)].get(b)};
 }
 // black's answer to a position, as its place in blackAnswers' own order
 export function best(S, p, a, c) {const m = (S.memo ??= new Map()), k = a + S.lvl(c), h = m.get(k); if (h !== undefined) return h; const i = choose(S, p, a, c); m.set(k, i); return i}
@@ -70,7 +84,7 @@ function choose(S, p, a, c) {
     const sc = new Map(think(a, p).scores); return tied.reduce((x, y) => (sc.get(ans[y]) ?? -BIG) > (sc.get(ans[x]) ?? -BIG) ? y : x);
   }
   const guard = i => !p.king && (attacked(ans[i], p, p.goal) || isSentry(ans[i][p.goal])) ? 0 : 1;
-  const rank = tied.map(i => [S.keeps(js[i]), -S.cost[js[i]], guard(i), i]).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3]); return rank[0][3];
+  const rank = tied.map(i => [guard(i), -S.keep[js[i]], S.keeps(js[i]), S.hangs(js[i]), i]).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3] || x[4] - y[4]); return rank[0][4];
 }
 // white's best against that answer to everything: what each position it can lead to costs (moves, then points lost or left)
 export function plan(S, p) {
