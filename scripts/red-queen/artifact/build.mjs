@@ -30,6 +30,8 @@ if (kind !== "app") {
   // frame in maple (RQ_FRAME='light'), was turned down
   // eva01's bench (21 Dec): every set through Grandmaster open (game.js openTo)
   if (kind === "eva01") html = html.replace("<head>", `<head><script>window.RQ_OPEN='Grandmaster'</script>`);
+  // its Cheat and Auto keys, which magi0s never shows (style.css)
+  if (kind === "eva01") html = html.replace('<html lang="en"', '<html lang="en" data-bench');
   // and its toast for a new version, which an artifact has no way to find (update.js)
   if (kind === "eva01") html = html.replace("<head>", `<head><script>window.RQ_NEWER='bench'</script>`);
   if (kind === "eva04") html = html.replace("<head>", `<head><script>window.RQ_COVER=1</script>`);
