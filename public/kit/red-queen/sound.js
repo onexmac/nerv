@@ -94,7 +94,7 @@ function note(t, ins, m, vel) {
 }
 
 // ---- the song -----------------------------------------------------------------------------------------------------
-// Four songs so far, for Kinder's 001 to 004 ("let's do 4 this time"). Until the others have theirs they borrow these in turn
+// Twelve songs so far, for Kinder's 001 to 012. Until the others have theirs they borrow these in turn
 const cast = i => i == null || i < 0 ? 0 : (i >= 1000 ? i - 1000 : i) % SONGS.length;
 let song = null, songId = null, wanted = -1, pending = null, scene = 'home', show = null, tense = false, tour = true;
 // what plays: V the vamp, S the tune, W the ending (home plays a song whole), since t0 and until next

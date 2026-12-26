@@ -174,6 +174,17 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 4.8.3 · 2026-12-26 10:37
+
+**Claude:** Eight new songs. We now employ a harpsichord, a steel drum, a banjo and someone who whistles before dawn.
+
+Asked by Marcos, 26 Dec, on 4.7.8: "Let's do those and 4 more let's get to 12 the 12th is the end an end of the set test, let's see how it sounds."
+
+- Each of Kinder's 001 to 012 has its own song now, with its own band, rhythm and instruments for the pieces. New: 005 Market Day, 006 Rainy Window, 007 The Windmill, 008 Bakery at Dawn, 009 Sandy Shoes, 010 The Clockmaker, 011 The Road Home, 012 One Step Left.
+- 012 is how the last puzzle of a set would sound: slow, in the minor, a heartbeat under a piano, and its fanfare turns to the major.
+- From 013 on the puzzles borrow these twelve in turn.
+- The way down into a lost puzzle's tune is never louder than the song it leaves.
+
 ## 4.7.8 · 2026-12-26 10:23
 
 **Claude:** The drummer now takes the bad news first, then breaks it to everyone else slowly.
