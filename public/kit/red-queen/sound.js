@@ -305,6 +305,9 @@ export function key(kind = 'tap', lift = 0) {
   ({open: [0, 1, 2], close: [2, 1, 0], on: [1, 3], off: [3, 1], tap: [1], lang: [0, 2, 4, 3], nope: [1, 0]}[kind] ?? [1]).forEach((i, n) => note(t + n * .085, 'kalimba', ts[i] ?? ts[0], 0, .28, fx));
 }
 export function clock() {if (go()) note(now(), 'clock', 60, 0, 1.5, fx)}   // the chess clock's button: at once, as the hand hits it (Marcos, 20 Dec)
+// the moves copied (Marcos, 25 Dec: "Have a cute thtcha sound when the movelist gets copied"): a flick of the shaker, then the
+// "tcha", the shaker's long side with a tap on the drum's rim and a sprinkle of bells. No note in it, as with all you touch
+export function tcha() {if (!go()) return; const t = now(); for (const [k, at, v] of [['seed2', 0, .65], ['seed', .075, 1.15], ['ka', .075, .2], ['jingle', .08, .2]]) note(t + at, k, BAND[k][0][0], 0, v, fx)}
 // the reset slider's notches, a step up the chord each, and its slam
 export function notch(i) {if (go()) note(now(), 'pizz', near(chord(now()), 60 + i * 5), 0, .4, fx)}
 export function slam() {if (!go()) return; const c = chord(now()); note(now(), 'dum', BAND.dum[0][0], 0, .7, fx); for (const m of [55, 60, 64]) note(now(), 'guitar', near(c, m), 0, .22, fx)}

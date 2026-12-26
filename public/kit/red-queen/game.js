@@ -459,12 +459,19 @@ function goTo(k){
 // nomenclature"): the puzzle's name, then its moves as a chess book prints them, the dimmed ones past where you are too.
 // The toast over the footer says so (update.js; Marcos, 25 Dec)
 const movesText=list=>`Red Queen · ${title(index)}\n`+list.map((h,k)=>`${k+1}. ${h.mv}${h.rep?' '+h.rep:''}`).join(' ');
-const copied=ok=>dispatchEvent(new CustomEvent('rq-note',{detail:ok?'Moves copied':"Couldn't copy"}));
+const copied=ok=>{if(ok)snd.tcha();dispatchEvent(new CustomEvent('rq-note',{detail:ok?'Moves copied':"Couldn't copy"}))};
+// Copied the old way first, at once, while the finger's own event is still running, and it is the copy itself that says it was
+// made (its event, where the text is handed over), not the answer execCommand gives: on the phone that said no with the
+// moves already on the clipboard (Marcos, 25 Dec: "Why it says it couldn't copy the movelist?"). The newer way answers
+// later and is refused inside another page's frame, so it is the second try
 function copyMoves(){
- const s=movesText(trail?trail.list:history),old=()=>{const a=document.createElement('textarea');a.value=s;a.readOnly=true;
-  a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(a);a.select();a.setSelectionRange(0,s.length);
-  let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();copied(ok)};
- try{navigator.clipboard.writeText(s).then(()=>copied(true),old)}catch{old()}
+ const s=movesText(trail?trail.list:history),a=document.createElement('textarea');let ok=false;
+ const hand=e=>{e.clipboardData?.setData('text/plain',s);e.preventDefault();e.stopImmediatePropagation();ok=!!e.clipboardData};
+ a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(a);
+ a.focus({preventScroll:true});a.select();a.setSelectionRange(0,s.length);document.addEventListener('copy',hand,true);
+ try{ok=document.execCommand('copy')||ok}catch{}document.removeEventListener('copy',hand,true);a.remove();
+ if(ok){copied(true);return}
+ try{navigator.clipboard.writeText(s).then(()=>copied(true),()=>copied(false))}catch{copied(false)}
 }
 // The row itself: one x, held by the finger, pulled past its ends against friction, and on a spring for the rest: let go it
 // lands with a move at its edge, and a new move, or one gone back to, brings itself into view
@@ -480,13 +487,15 @@ const moveRow=(()=>{
  rail.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;drag={id:e.pointerId,x0:e.clientX,at:x,on:Math.abs(v)>40,t:[[e.timeStamp,e.clientX]]};stop();v=0;
   unhold();holdT=setTimeout(()=>{if(!drag||drag.held)return;drag.copy=true;rail.classList.add('hold');haptic(12)},420)});
  rail.addEventListener('contextmenu',e=>e.preventDefault());
+ // a finger's copy is made on its touchend: a pointerup is not a touch to every phone, and the clipboard opens only to one
+ let owed=false;rail.addEventListener('touchend',()=>{if(owed){owed=false;copyMoves()}});
  rail.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const d=e.clientX-drag.x0;
   if(!drag.held&&Math.abs(d)<(drag.copy?14:drag.on?1:6))return;if(!drag.held){unhold();drag.copy=false;drag.on=drag.held=true;rail.setPointerCapture(e.pointerId)}
   drag.t.push([e.timeStamp,e.clientX]);if(drag.t.length>6)drag.t.shift();
   const q=drag.at+d,c=clamp(q);x=c+(q-c)*.32;put()});
  const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;unhold();
   // the copy is made as the finger lifts: a phone lets a page write to the clipboard only then
-  if(g.copy){gone=e.timeStamp;if(e.type==='pointerup'){haptic(12);copyMoves()}if(x!==to)glide(to);return}
+  if(g.copy){gone=e.timeStamp;if(e.type==='pointerup'){haptic(12);if(e.pointerType==='touch')owed=true;else copyMoves()}if(x!==to)glide(to);return}
   gone=g.on?e.timeStamp:0;if(!g.on&&x===to)return;
   const a=g.t[0],b=g.t[g.t.length-1];v=g.held&&e.timeStamp-b[0]<60&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;
   // where the flick would carry it, then the nearest move's own edge

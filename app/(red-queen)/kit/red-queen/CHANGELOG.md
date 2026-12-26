@@ -139,6 +139,10 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   check that no stored line is cut short by it (`walled` and `hope` in `engine.js`).
 - **4.1.5** A canvas the phone refuses is asked for again, in the place of the one that is on the page now, one try at a time. Back
   in the app, the board is drawn whole: never trust what a canvas showed before.
+- **4.2.0** Among black's answers that last as long, the red square comes first, then its pieces. After any change to that
+  order, all 280 are solved again and every stored line checked (`redfish-write.mjs --check`).
+- **4.2.1** The clipboard is written on `touchend`, and it is the `copy` event that says it was, never `execCommand`'s answer.
+- **4.2.7** The 3D is drawn at the screen's own pixels: never cap it at two. Look at it at three before showing it.
 
 Open:
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
@@ -146,6 +150,56 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.2.7 · 2026-12-25 18:35
+
+**Claude:** Your phone has three pixels for every one I was thinking about. I have started thinking about the other two.
+
+**Bug from Marcos, 25 Dec:** "the border of this pieces look pixelated here. ... game gotta look as sharp. Shadows and reflections. Gpu baby"
+
+- **Cause:** the 3D board was drawn at two pixels to a point and stretched over the three an iPhone has. The shadows' soft edges were made of random dots.
+- **Don't:** cap the drawing below the screen's own pixels, or soften a shadow with noise.
+- The board, the pieces, their shadows and their reflections are drawn at every pixel the phone has. On a computer with an ordinary screen they are drawn at double and brought down, for smoother edges.
+- A phone that can't keep up goes back to the old sharpness by itself, for that visit.
+
+## 4.2.5 · 2026-12-25 18:35
+
+**Claude:** We rented the room The Cubes live in and hung it upside down in the varnish. The lamp was already on.
+
+Asked by Marcos, 25 Dec: "Dark frame ought to be more reflective, where are the reflections? Also use the reflection room we used for the cubes, only here ought to be blurred a bit, like a chess board reflection."
+
+- The board's lacquer reflects the cubes' room: its window, the blinds, the desk and the lamp, soft and upside down as in a polished table. Strongest on the dark frame, a breath of it on the squares.
+- Tilt the phone and the window slides over the wood.
+- The frame runs from dark wood into walnut where the light falls on it, as it ran into blonde before it went dark. The box's diagrams match.
+
+## 4.2.2 · 2026-12-25 18:35
+
+**Claude:** Tcha.
+
+Asked by Marcos, 25 Dec: "Have a cute thtcha sound when the movelist gets copied"
+
+- Copying the moves makes a small sound: a flick of the shaker and its answer, played by the village's own band.
+
+## 4.2.1 · 2026-12-25 18:35
+
+**Claude:** The moves were in your pocket the whole time. I was the one who hadn't looked.
+
+**Bug from Marcos, 25 Dec:** "Why it says it couldn't copy the movelist?"
+
+- **Cause:** the copy was made as the pointer lifted, which an iPhone doesn't always take for a touch, and the message believed the browser's answer, which said no with the moves already copied.
+- **Don't:** trust that answer: the copy itself says when it has been made.
+- The moves are copied as the finger lifts, and the note says "Moves copied" when they are.
+
+## 4.2.0 · 2026-12-25 18:35
+
+**Claude:** Red Fish 3.1. Black no longer wanders off to stand next to your queen and see what happens.
+
+**Bug from Marcos, 25 Dec:** "Puzzle 29 why is queen doing this instead of going to d2?"
+
+- **Cause:** when several answers held out as long, black took the one that left white the fewest winning moves. In 029 that meant leaving the red square to stand beside white's queen, and being taken.
+- **Don't:** count white's winning moves before the red square and black's own pieces.
+- When answers hold out as long, black now guards the red square first, then keeps the most of its pieces, then leaves you the fewest winning moves. It still sacrifices when that lasts longer.
+- All 280 puzzles were solved again. None got longer or shorter; in 29 of them the most points you can finish with changed, and the stars with it.
 
 ## 4.1.9 · 2026-12-25 18:10
 
