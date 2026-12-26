@@ -1005,7 +1005,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 59
+   "n": 61
   },
   "business-news": {
    "name": "business news",
@@ -1553,7 +1553,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 117
+   "n": 122
   },
   "cyberpunk-2077": {
    "name": "Cyberpunk 2077",
@@ -1608,7 +1608,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-salt-and-sacrilege-announced-coming-to-p",
-   "n": 58
+   "n": 59
   },
   "dark-energy": {
    "name": "dark energy",
@@ -1788,7 +1788,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 10
+   "n": 12
   },
   "design-and-conjure": {
    "name": "Design & Conjure",
@@ -3156,7 +3156,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-persona-6-trailer-hopes-hit-high-as-stea",
-   "n": 38
+   "n": 39
   },
   "hoyoverse": {
    "name": "HoYoverse",
@@ -3186,7 +3186,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 92
+   "n": 98
   },
   "inde-navarette": {
    "name": "Inde Navarette",
@@ -4150,7 +4150,7 @@
    "born": "2026-12-13",
    "by": "model",
    "from": "ps-marieclaire-princess-lilibet-is-very-talented-at-a-special-s",
-   "n": 5
+   "n": 6
   },
   "memoir": {
    "name": "memoir",
@@ -4169,7 +4169,7 @@
    "born": "2026-12-15",
    "by": "model",
    "from": "mag-lithub-sarah-chihaya-bibliophile-and-memoirist-has-died",
-   "n": 6
+   "n": 7
   },
   "memory-of-memorie-a-chill-story": {
    "name": "Memory of Memorie: A Chill Story",
@@ -4318,7 +4318,7 @@
    "born": "2026-12-13",
    "by": "model",
    "from": "mag-newyorker-mike-leigh-s-demands-on-the-heart",
-   "n": 1
+   "n": 2
   },
   "mimikyu": {
    "name": "Mimikyu",
@@ -4364,7 +4364,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 3
+   "n": 4
   },
   "misinformation": {
    "name": "misinformation",
@@ -4414,7 +4414,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-neverness-to-everness-version-1-6-update",
-   "n": 18
+   "n": 19
   },
   "molecular-biology": {
    "name": "molecular biology",
@@ -4762,7 +4762,7 @@
    "born": "2026-12-14",
    "by": "model",
    "from": "tf-nvidia-finally-launches-reflex-2-in-the",
-   "n": 3
+   "n": 4
   },
   "oni": {
    "name": "oni",
@@ -5021,7 +5021,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 159
+   "n": 168
   },
   "persona-4-revival": {
    "name": "Persona 4 Revival",
@@ -5089,7 +5089,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 133
+   "n": 137
   },
   "physics": {
    "name": "physics",
@@ -5245,7 +5245,7 @@
    "born": "2026-12-11",
    "by": "model",
    "from": "mag-wip-the-tragedy-of-emmanuel-macron",
-   "n": 43
+   "n": 44
   },
   "post-apocalyptic": {
    "name": "post-apocalyptic",
@@ -5314,7 +5314,7 @@
    "born": "2026-12-13",
    "by": "model",
    "from": "mag-pagesix-why-the-royal-family-still-won-t-reconcile-with",
-   "n": 9
+   "n": 10
   },
   "princess-diana": {
    "name": "Princess Diana",
@@ -5381,7 +5381,7 @@
    "born": "2026-12-14",
    "by": "model",
    "from": "mag-vanityfair-kytr1baa9bu",
-   "n": 5
+   "n": 6
   },
   "ps-plus": {
    "name": "PS Plus",
@@ -5522,7 +5522,7 @@
    "born": "2026-12-11",
    "by": "model",
    "from": "ps-marieclaire-queen-camilla-adds-a-pop-of-leopard-print-to-her",
-   "n": 3
+   "n": 4
   },
   "rachel-sennott": {
    "name": "Rachel Sennott",
@@ -5942,7 +5942,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-pagesix-why-the-royal-family-still-won-t-reconcile-with",
-   "n": 15
+   "n": 19
   },
   "rpg": {
    "name": "RPG",
@@ -6150,7 +6150,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 101
+   "n": 105
   },
   "sebastian-stan": {
    "name": "Sebastian Stan",
@@ -6233,7 +6233,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-pagesix-bnoqkokwwts",
-   "n": 162
+   "n": 165
   },
   "shrek-5": {
    "name": "Shrek 5",
@@ -6661,7 +6661,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 68
+   "n": 72
   },
   "subnautica-2": {
    "name": "Subnautica 2",
@@ -6980,7 +6980,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 128
+   "n": 130
   },
   "tense": {
    "name": "tense",
@@ -7382,7 +7382,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "ps-elle-2026-was-the-year-of-the-personality-coat",
-   "n": 57
+   "n": 58
   },
   "tv": {
    "name": "tv",
@@ -7551,7 +7551,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "ps-mcmx-vivienne-westwood-presenta-su-coleccio-n-spring",
-   "n": 1
+   "n": 2
   },
   "vr": {
    "name": "VR",

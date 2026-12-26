@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "year": 2026,
   "week": 52,
-  "date": "2026-12-25",
-  "updatedAt": "2026-12-26T00:02:19.729Z",
+  "date": "2026-12-26",
+  "updatedAt": "2026-12-26T11:01:59.989Z",
   "isSample": false,
   "items": [
     {
@@ -59,6 +59,9 @@
       "genre": "Arena shooter",
       "source": "Steam",
       "url": "https://store.steampowered.com/news/app/2073850/view/1852363463758763",
+      "also": [
+        "https://www.youtube.com/shorts/pMa30q7hiMI"
+      ],
       "image": "https://clan.akamai.steamstatic.com/images/42849803/6fe47cfcf80d52e34d664352d83be1a6b1d1f7d6.png",
       "added": "2026-12-24",
       "focus": {
@@ -2119,37 +2122,33 @@
       }
     },
     {
-      "id": "trl-libi-announcement",
-      "franchise": "radar",
+      "id": "trl-ridu-tour-vlog-edition",
+      "franchise": "zzz",
       "kind": "game",
       "status": "out",
-      "importance": 1,
-      "title": "Libi – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
+      "importance": 2,
+      "title": "The Ridu Tour: Vlog Edition",
+      "dek": "Trailer from Zenless Zone Zero's channel.",
       "body": [
-        "Libi is a survival horror where you peek into the mind of a hero saving her kidnapped lover while making excuses for her crimes. Fight an undying jestress ruling an uncivilized world, scavenge for limited resources, avoid enemies, trick them with food and lay traps. For you are the hero... right? ​",
-        "That is Indie Games Hub's own description of the video."
+        "\"Give it up for Ridu's rising stars — Madam Kafka and Miss Robin! They're here to bring us a short video of them taking a stroll through the city!\" \"Their journey's still ongoing! For collab inquiries, please contact...\"",
+        "\"—Huh, that's weird. Those two... never left their contact info?\"",
+        "That is Zenless Zone Zero's own description of the video."
       ],
       "date": "2026-12-25",
       "tags": [
-        "trailer",
-        "announcement"
+        "trailer"
       ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=b7zCqKztNDk",
-      "image": "https://i.ytimg.com/vi/b7zCqKztNDk/maxresdefault.jpg",
+      "source": "Zenless Zone Zero",
+      "url": "https://www.youtube.com/watch?v=Xty6XM3WiFM",
+      "image": "https://i.ytimg.com/vi/Xty6XM3WiFM/maxresdefault.jpg",
       "video": {
-        "id": "b7zCqKztNDk",
+        "id": "Xty6XM3WiFM",
         "kind": "video",
-        "title": "Libi - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/b7zCqKztNDk/maxresdefault.jpg"
+        "title": "The Ridu Tour: Vlog Edition",
+        "by": "Zenless Zone Zero",
+        "thumb": "https://i.ytimg.com/vi/Xty6XM3WiFM/maxresdefault.jpg"
       },
-      "reel": true,
-      "focus": {
-        "x": 0.598,
-        "y": 0.076
-      }
+      "reel": true
     },
     {
       "id": "trl-abominable-behaviour-set-finals",
@@ -2181,39 +2180,6 @@
       "focus": {
         "x": 0.681,
         "y": 0.24
-      }
-    },
-    {
-      "id": "trl-babel-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Babel – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "The gods have disappeared from the heavens, all magic has vanished from the world. This coincided with the emergence of a mysterious tower on the horizon, visible from anywhere in the world, which has attracted countless lost souls thirsting for answers. You are Tola, a warrior tormented by the past who, by a twist of fate, saves the angel Azazel from being swallowed by the tower.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-24",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=C3CetWjTtb4",
-      "image": "https://i.ytimg.com/vi/C3CetWjTtb4/maxresdefault.jpg",
-      "video": {
-        "id": "C3CetWjTtb4",
-        "kind": "video",
-        "title": "Babel - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/C3CetWjTtb4/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.328,
-        "y": 0.109
       }
     },
     {
@@ -2250,38 +2216,6 @@
       }
     },
     {
-      "id": "trl-eternal-hunters-branford-legacy-final-kickst",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Eternal Hunters: The Branford Legacy – Final Kickstarter Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Eternal Hunters is a brand-new Action RPG developed natively for the Super Nintendo. The Super Nintendo version is the original version of the project, not a later port.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-24",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=ZlqzdVPO94A",
-      "image": "https://i.ytimg.com/vi/ZlqzdVPO94A/maxresdefault.jpg",
-      "video": {
-        "id": "ZlqzdVPO94A",
-        "kind": "video",
-        "title": "Eternal Hunters: The Branford Legacy - Official Final Kickstarter Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/ZlqzdVPO94A/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.632,
-        "y": 0.483
-      }
-    },
-    {
       "id": "trl-ill-holiday",
       "franchise": "radar",
       "kind": "game",
@@ -2309,196 +2243,6 @@
         "thumb": "https://i.ytimg.com/vi/-62GYyz8Jvk/maxresdefault.jpg"
       },
       "reel": true
-    },
-    {
-      "id": "trl-rad-repeat-after-death-end-of-year-update",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "RAD: Repeat After Death – End of Year Update Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
-      "body": [
-        "Get a fresh look at gameplay features, boss fights, and more from RAD: Repeat After Death in this latest trailer for the action roguelike platformer game. A new update brings a checkpoint, new player skins, and a hard mode. RAD: Repeat After Death is available now on PC.",
-        "In RAD: Repeat After Death, the task is simple, defeat enemies using various characters. But, your past move will consume you the more you continue down the path. Discover the dungeon mysteries while engaging with the other dungeon dwellers.",
-        "That is GameTrailers' own description of the video."
-      ],
-      "date": "2026-12-24",
-      "tags": [
-        "trailer",
-        "update"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=aExv_CU96Ro",
-      "image": "https://i.ytimg.com/vi/aExv_CU96Ro/maxresdefault.jpg",
-      "video": {
-        "id": "aExv_CU96Ro",
-        "kind": "video",
-        "title": "RAD: Repeat After Death - Official End of Year Update Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/aExv_CU96Ro/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-succubi-domini-demo-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Succubi Domini – Demo Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "The Succubi Domini demo will be released on 29 January 2027.",
-        "After the fall of the Old Empire, the world has descended into constant war and chaos.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-24",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=WNxbAVvvBIM",
-      "image": "https://i.ytimg.com/vi/WNxbAVvvBIM/maxresdefault.jpg",
-      "video": {
-        "id": "WNxbAVvvBIM",
-        "kind": "video",
-        "title": "Succubi Domini - Official Demo Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/WNxbAVvvBIM/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-waterfall-dreams-gameplay",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Waterfall Dreams – Gameplay Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Waterfall Dreams is an expressive diorama-builder with realistic water behavior. Build your own cozy waterfalls and watch water find its path among the nature scenery. Relax without any goal and paint in a 3D world full of procedural helpers. Imagine a new place - or recreate the one you saw before.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-24",
-      "tags": [
-        "trailer",
-        "gameplay"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=D6FsbqVk23k",
-      "image": "https://i.ytimg.com/vi/D6FsbqVk23k/maxresdefault.jpg",
-      "video": {
-        "id": "D6FsbqVk23k",
-        "kind": "video",
-        "title": "Waterfall Dreams - Official Gameplay Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/D6FsbqVk23k/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-13z-zodiac-trials-release-date",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "13Z: The Zodiac Trials – Release Date Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "13Z: The Zodiac Trials will come to PC, PS5, Xbox, and Nintendo Switch 2 on 14 January 2027.",
-        "Welcome to the Zodiac Trials, where aspiring animal spirits from across the realms compete for a divine seat among the stars. Face demons, Guardians, and your own limits to claim the title of the 13th Zodiac in this roguelike hack-and-slash inspired by Eastern mythology. You are the plucky underdog fighting for celestial glory — forge powerful builds, conquer shifting arenas, and rise stronger after every fall.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-23",
-      "tags": [
-        "trailer",
-        "release date"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=8eXO2B5b6BU",
-      "image": "https://i.ytimg.com/vi/8eXO2B5b6BU/maxresdefault.jpg",
-      "video": {
-        "id": "8eXO2B5b6BU",
-        "kind": "video",
-        "title": "13Z: The Zodiac Trials - Official Release Date Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/8eXO2B5b6BU/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.396,
-        "y": 0.43
-      }
-    },
-    {
-      "id": "trl-arisen-force-vonimir-gameplay",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Arisen Force: Vonimir – Gameplay Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Arisen Force: Vonimir is an A-RPG that blends exquisite HD pixel art, fast-paced action combat, and the charm of medieval fantasy adventure. As the next evolution of the Arisen Force series, this title deepens the combat system while enriching the story, exploration, and adventure elements.",
-        "Coming to PC, PS5, & Nintendo Switch on 18 January 2027",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-23",
-      "tags": [
-        "trailer",
-        "gameplay"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=FrI50xfRmO4",
-      "image": "https://i.ytimg.com/vi/FrI50xfRmO4/maxresdefault.jpg",
-      "video": {
-        "id": "FrI50xfRmO4",
-        "kind": "video",
-        "title": "Arisen Force: Vonimir - Official Gameplay Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/FrI50xfRmO4/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.769,
-        "y": 0.31
-      }
-    },
-    {
-      "id": "trl-enlisted-welcome-to-frontline",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Enlisted – 'Welcome to the Frontline' Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
-      "body": [
-        "Watch the latest trailer for Enlisted to see what to expect from the Frontline update, a new large-scale game experience for the online military shooter game. In Frontline, two teams of 20 players each command a combined force of up to 200 soldiers, fighting for control of vast territories in prolonged battles where logistics and coordination are just as important as marksmanship.",
-        "Frontline features its own progression system, and the first test season introduces American and German forces against each other. The first test season for Frontline runs now until February 9, 2027.",
-        "That is GameTrailers' own description of the video."
-      ],
-      "date": "2026-12-23",
-      "tags": [
-        "trailer"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=3SOTY_vvuzM",
-      "image": "https://i.ytimg.com/vi/3SOTY_vvuzM/maxresdefault.jpg",
-      "video": {
-        "id": "3SOTY_vvuzM",
-        "kind": "video",
-        "title": "Enlisted - Official 'Welcome to the Frontline' Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/3SOTY_vvuzM/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.297,
-        "y": 0.663
-      }
     },
     {
       "id": "trl-fortnite-x-murder-drones",
@@ -2812,39 +2556,6 @@
       "reel": true
     },
     {
-      "id": "trl-pragmata-cup-noodles-pack",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 2,
-      "title": "Pragmata – Cup Noodles Pack Trailer",
-      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
-      "body": [
-        "Check out the latest trailer for Pragmata to see what to expect from the Nissin Cup Noodles pack collaboration, which features skins featuring the iconic ramen brand. Pragmata is available now on PlayStation 5 (PS5), Xbox Series X/S, Nintendo Switch 2, and Steam. The Cup Noodles pack is available to download now.",
-        "Pragmata is an all-new science fiction action-adventure with its own unique hacking twist! It is the near future, and protagonists Hugh and his android companion Diana, must work together as they make their way through the cold lunar research station.",
-        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=gLswxlE4pnY",
-      "image": "https://i.ytimg.com/vi/gLswxlE4pnY/maxresdefault.jpg",
-      "video": {
-        "id": "gLswxlE4pnY",
-        "kind": "video",
-        "title": "Pragmata - Official Cup Noodles Pack Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/gLswxlE4pnY/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.739,
-        "y": 0.107
-      }
-    },
-    {
       "id": "trl-call-of-duty-modern-warfare-4-holiday-sale",
       "franchise": "cod",
       "kind": "game",
@@ -2999,6 +2710,39 @@
       "focus": {
         "x": 0.759,
         "y": 0.183
+      }
+    },
+    {
+      "id": "sht-holiday-return-skins-2024-2025-the-first-des",
+      "franchise": "descendant",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Holiday Return Skins: 2024 & 2025 – The First Descendant",
+      "dek": "Short from The First Descendant's channel.",
+      "body": [
+        "Holiday favorites from 2024 and 2025 are back in the shop!",
+        "2025: Viessa's Cozy Winter, Gley's Cozy Winter, Freyna's Winter Reindeer, Serena's Winter Soldier, Polar Observation Camouflage 2024: Bunny's Winter Fairy, Valby's Winter Fairy, Hailey's Winter Fairy, Snowman Camouflage",
+        "From The First Descendant's channel."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "short"
+      ],
+      "source": "The First Descendant",
+      "url": "https://www.youtube.com/shorts/qSgMkULEfj0",
+      "image": "https://i.ytimg.com/vi/qSgMkULEfj0/oar2.jpg",
+      "video": {
+        "id": "qSgMkULEfj0",
+        "kind": "short",
+        "title": "Holiday Return Skins: 2024 & 2025 | The First Descendant",
+        "by": "The First Descendant",
+        "thumb": "https://i.ytimg.com/vi/qSgMkULEfj0/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.638,
+        "y": 0.286
       }
     },
     {
@@ -3226,6 +2970,857 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-pagesix-r59ydlb-np0",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Prince William & Kate enjoy Christmas Day with royal family as Harry and Meghan return to US",
+      "dek": "From Page Six's channel.",
+      "body": [
+        "Prince William and Kate Middleton joined the royal family’s traditional Christmas celebrations at Sandringham on Friday — while Meghan Markle and Prince Harry celebrated the holidays back in the U.S. The Prince and Princess of Wales, as well as their three children — Prince George, 13, Princess Charlotte, 11, and Prince Louis, 8 — cheerfully walked together to church services.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "That is Page Six's own description of the video."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/watch?v=r59YdlB-Np0",
+      "image": "https://i.ytimg.com/vi/r59YdlB-Np0/maxresdefault.jpg",
+      "video": {
+        "id": "r59YdlB-Np0",
+        "kind": "video",
+        "title": "Prince William & Kate enjoy Christmas Day with royal family as Harry and Meghan return to US",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/r59YdlB-Np0/maxresdefault.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.495,
+        "y": 0.231
+      },
+      "nodes": [
+        "culture",
+        "royal-family",
+        "meghan-markle",
+        "prince-harry"
+      ]
+    },
+    {
+      "id": "mag-insideedition-tocl_13o77e",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Smugglers Might Cry After Cops Seize Cocaine Found In Fake Onions",
+      "dek": "From Inside Edition's channel.",
+      "body": [
+        "Authorities in Valencia, Spain dismantled an international drug trafficking ring and seized around 100 kg of cocaine. The drugs were concealed inside realistic-looking fake onions transported alongside 20 tons of real onions. The shipment was stored in an abandoned warehouse, which police placed under surveillance.",
+        "That is Inside Edition's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/watch?v=tOCl_13O77E",
+      "image": "https://i.ytimg.com/vi/tOCl_13O77E/maxresdefault.jpg",
+      "video": {
+        "id": "tOCl_13O77E",
+        "kind": "video",
+        "title": "Smugglers Might Cry After Cops Seize Cocaine Found In Fake Onions",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/tOCl_13O77E/maxresdefault.jpg"
+      },
+      "added": "2026-12-26",
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-verge-i-tried-adam-mosseri-s-300-negroni-and-unfortuna",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "I tried Adam Mosseri’s $300 Negroni and unfortunately it’s very good",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "I was tapping idly through Instagram stories earlier this year when a Negroni recipe stopped me in my tracks.",
+        "Adam Mosseri, Meta’s head of Instagram, was the author of the post. He and his friends, it said, had been working on a “dialed” Negroni recipe. For the uninitiated, a Negroni is a famously simple cocktail. It has three ingredients in equal portions: gin, sweet vermouth, and Campari. Adam Mosseri’s Negroni, as described by the recipe in the post, contains seven ingredients — none of which are Campari.",
+        "I took a screenshot and moved on, but the seven ingredient, Campari-less Negroni continued to haunt me throughout the rest of the year. What would it taste like, I wondered? Why so many ingredients? How does one dial in a Negroni? By December I couldn’t take it any more — I had to know.",
+        "A Negroni — and maybe more specifically, Campari — is an acquired taste. If you’re not a fan of bitter drinks, you’ll probably agree with Verge managing editor Kara Verlaney who describes them as “vile.” For a long time, I agreed. I ordered one at a work happy hour sometime around 2016 and spent the next 30 minutes regretting it. But some combination of pregnancy, parenthood, and aging altered my brain chemistry over the past five years and I started liking them. Seeking them out, even.",
+        "The Negroni is Italian by birth, and according to my copy of 3-Ingredient Cocktails by cocktail writer Robert Simonson, was named after “a bibulous, globetrotting, rodeo-riding Florentine count who liked his Americanos strong… a crazy origin story that nonetheless seems to be true.” Simonson’s book includes a handful of Negroni variations, but as you might guess they’re all…. three ingredients. So I turned to the best Negroni expert I know: Richard Butler, managing editor at DPReview . What can I say? I guess managing editors are an opinionated bunch."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/tech/1060515/meta-instagram-adam-mosseri-negroni",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/DSC04494_processed.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-26",
+      "photos": [
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/DSC04494_processed.jpg?quality=90&strip=all&crop=0,0,100,100",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mosseri_negroni.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/DSC04512_processed.jpg"
+      ],
+      "focus": {
+        "x": 0.408,
+        "y": 0.089
+      },
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-verge-jensen-huang-and-the-dark-side-of-the-founder-my",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Jensen Huang and the dark side of the founder myth",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "It was such a transparently bad idea to put Jensen Huang back in charge of Nvidia that I was amused that anyone would advocate for it, and surprised the board actually did it. But Huang himself wanted it — his post about being willing to come back signaled his regret at resigning, and he got a hero’s welcome among employees on his first day back. Then, days later, we all watched Huang dig a deeper hole for himself in his congressional testimony. At this point, I believe we are dealing with a man sunk so deep in delusion that he has fully detached from reality. Which is to say, we are dealing with a founder.",
+        "Nvidia, founded in 1993, actually has two other cofounders, microchip designers Chris Malachowsky and Curtis Priem. Malachowsky is still a member of Nvidia’s executive staff; Priem retired in 2003 and sold all his Nvidia shares . But as Nvidia’s CEO, the most public-facing position at the company, Huang has acquired mascot status. He’s the founder.",
+        "It was in this capacity that other Silicon Valley notables such as SpaceX founder and CEO Elon Musk, Epic Games founder and CEO Tim Sweeney, and Travis Kalanick, the founder and former CEO of Uber, began to agitate on Huang’s behalf. Huang had, after all, resigned from Nvidia, after two affairs — one with a businesswoman who had ties to the Chinese intelligence community and one with a subordinate — came to public attention. Now, CEOs have been fired before for sleeping with subordinates; last year, the CEO of Nestlé, and more recently, the CEO of Accenture were both ousted for these affairs. But a founder ? Surely the rules couldn’t apply to him.",
+        "The centrality of founders is practically a religion in Silicon Valley: the man, the garage , and the holy spirit, amen. In this mythos, an obsessive, technically inclined genius starts a company somewhere humble — the canonical garage is, in Huang’s case, a Denny’s restaurant — and in so doing, drives forward American innovation. (Pay no attention to the military-industrial complex behind the curtain; noting that Silicon Valley’s existence is the result of public policy is the kind of thing that will get you put on Peter Thiel’s enemies list.)"
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/ai-artificial-intelligence/1057707/jensen-huang-founder-myth",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/JENSEN.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-26",
+      "photos": [
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/JENSEN.jpg?quality=90&strip=all&crop=0,0,100,100",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/WEARABLES.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/SMART-HOME.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/AI-LOPATTO.jpg"
+      ],
+      "focus": {
+        "x": 0.472,
+        "y": 0.366
+      },
+      "nodes": [
+        "tech",
+        "dark",
+        "nvidia"
+      ]
+    },
+    {
+      "id": "mag-wallpaper-unmissable-fashion-exhibitions-to-add-to-your-ca",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Unmissable fashion exhibitions to add to your calendar in 2027",
+      "dek": "From reimagining the ‘ordinary’ at The Met to a fashion character study at the Barbican – alongside displays on Azzedine Alaïa, Vivienne…",
+      "body": [
+        "From reimagining the ‘ordinary’ at The Met to a fashion character study at the Barbican – alongside displays on Azzedine Alaïa, Vivienne Westwood and Viktor&Rolf – these are ten style exhibitions to look out for in the new year",
+        "a]:text-inherit [&>a]:underline\"> When you purchase through links on our site, we may earn an affiliate commission. Here’s how it works .",
+        "The end of one year, while naturally a reflective time, is also an exciting opportunity to look ahead to what’s around the corner in January and beyond. A wealth of fashion exhibitions are opening in 2027, spotlighting designers both established and emerging, historic and contemporary, and the varied ways that music, literature, photography and more are informed by fashion, and vice versa. Spanning institutions around the world, the programming throughout next year takes a distinctly global approach, with exhibits dedicated to designers from the Americas, Europe and South Asia. With no doubt more shows still yet to be announced, the ten exhibitions highlighted here are all well worth adding to your cultural calendar for 2027.",
+        "Bringing together two cult designers, this New York exhibition hones in on the work of Willy Chavarria and Bárbara Sánchez-Kane. The throughline of the show is how they explore desire in their designs, from sexuality and gender to race and identity. Both of Mexican heritage, Chavarria and Sánchez-Kane have an undeniable influence on contemporary American fashion, and ‘Fashioning Desire’ – a bilingual exhibition – sees their distinctive practices examined together for the first time.",
+        "A landmark exhibition at the V&A’s newest outpost will spotlight art, fashion, architecture and design from Bangladesh, India , Nepal, Pakistan and Sri Lanka. The focus of the expansive show, which will feature over 200 pieces, is the most exciting voices emerging from the region today, and how their practices influence creativity both locally and globally. In terms of fashion, expect to see designs from the likes of Amesh and Raw Mango.",
+        "Taking us back to a pre-internet time, ‘Punk to Pop’ in South Kensington is described by the V&A as “immersive” and “multi-sensory”. Its focus will be the trailblazing music and aesthetics that defined the period from 1972–1985, moving from glam rock and disco to punk and pop via artists like The Slits, X-Ray Spex, Grace Jones and Eurythmics. While primarily exploring musicians of the era, fashion, beauty and design played huge roles in how the featured artists came to define themselves – as such the show will feature clothes by the likes of Granny Takes a Trip and Vivienne Westwood.",
+        "Receive our daily digest of inspiration, escapism and design stories from around the world direct to your inbox."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "design",
+        "magazine"
+      ],
+      "source": "Wallpaper*",
+      "url": "https://wallpaper.com/fashion-beauty/best-fashion-exhibitions-2027",
+      "image": "https://cdn.mos.cms.futurecdn.net/9H4o6s6W7S4f6e2TfmnPTe-1920-80.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/9H4o6s6W7S4f6e2TfmnPTe-1920-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/N7VYi5XYwxSBVY4s7mf4RW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/iPvkYEKVgNbPJhRUGvHE8E-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/wxenw9qJvrRHVp9ZrqPiGm-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.445,
+        "y": 0.257
+      },
+      "nodes": [
+        "design",
+        "vivienne-westwood"
+      ]
+    },
+    {
+      "id": "mag-wallpaper-atelier-igor-zigor-brings-an-instinctive-quality",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Atelier Igor Zigor brings an instinctive quality to furniture design",
+      "dek": "One of our emerging designers to watch in 2027, self-taught craftsman Zachary Bleau-Prevost of Atelier Igor Zigor uses forest-sourced…",
+      "body": [
+        "One of our emerging designers to watch in 2027, self-taught craftsman Zachary Bleau-Prevost of Atelier Igor Zigor uses forest-sourced wood and a sculptor’s eye",
+        "a]:text-inherit [&>a]:underline\"> When you purchase through links on our site, we may earn an affiliate commission. Here’s how it works .",
+        "In a world of mass-produced furniture, there is a particular poetry to objects that carry the memory of their origin, the grain telling a story that the maker’s hands continue. For Montreal-based, self-taught artist and craftsman Zachary Bleau-Prevost, who works under the creative alter ego Igor Zigor , each object is part of an ongoing conversation with a material.",
+        "Having studied international business and finance, he pursued professional football until multiple injuries led him towards photography. Later, driving towards Mexico , he stopped in Tofino, where surfing gave way to life in a forest commune. Building camping platforms among ancient trees, he discovered a connection to nature that would shape his relationship with materials and making.",
+        "Soft Host floor lamp, alongside taller versions which glow like molten lava",
+        "In Mexico, he learnt frame-making from a family of craftspeople, initially framing his photographs before working with other artists, finding both a livelihood and the freedom to explore his creativity. In fact, this love of making took him back to his roots: his family’s forested land in Rawdon.",
+        "‘My family's land is sacred to me and working there gives me a much deeper connection to my roots and to the land itself. It's an environment that shapes how I think, how I work and how I understand my responsibilities as a maker. It is here that I began by geeking out on wood,’ he shares.",
+        "My family's land is sacred to me, and working there gives me a much deeper connection to my roots and to the land itself",
+        "He established Atelier Igor Zigor in 2020, and alongside frames, began exploring other objects. ‘Moving into furniture felt like a natural evolution,’ says Bleau-Prevost. It offered another way to explore the questions already running through his practice: how a material behaves, what the hand discovers and where experimentation might lead. An early prototype of his Spiky Stool marked the beginning of his first furniture collection, bringing the spikes, Gothic references and darker aesthetic of his sculptures and drawings into functional form.",
+        "His time with local artisans and artists in Mexico had also opened up new ways of working, expanding his material vocabulary beyond wood to include metal and ceramics. ‘I like the fact that these materials have their own temperaments. They can be shaped and transformed, but they also resist, react and sometimes behave in ways you didn’t anticipate,’ he says."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "design",
+        "magazine"
+      ],
+      "source": "Wallpaper*",
+      "url": "https://wallpaper.com/design-interiors/atelier-igor-zigor-profile",
+      "image": "https://cdn.mos.cms.futurecdn.net/4FK9WzETdpp6vaCaafNuCT-1920-80.png",
+      "added": "2026-12-26",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/4FK9WzETdpp6vaCaafNuCT-1920-80.png",
+        "https://cdn.mos.cms.futurecdn.net/Cz5oeTeJ5pe5n3gyAoBQ5U-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/SoWUoES3CLcBHwuD679vCQ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/FKNBWEp3Bw7VPx33xqwKAS-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/f6JJiWFC6Wg5p5PTm7oMvT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/LkQHCf8KFBe2gn5pcUQLXW-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.224,
+        "y": 0.239
+      },
+      "nodes": [
+        "design",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-pagesix-j-k-rowling-heaps-praise-on-hbo-s-new-harry-pott",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "J.K. Rowling heaps praise on HBO’s new Harry Potter show, fiercely defends its most controversial casting",
+      "dek": "Harry Potter author J.K. Rowling has heaped praise on the new TV adaptation of her story and defended its most controversial casting under questioning from sceptical fans.",
+      "body": [
+        "Harry Potter author J.K. Rowling has heaped praise on the new TV adaptation of her story and defended its most controversial casting under questioning from sceptical fans.",
+        "The first two episodes of HBO’s new television series, titled Harry Potter and the Philosopher’s Stone for its first season, dropped on Christmas night, Australian time.",
+        "Rowling started a spree of social media posts about the show today by saying she had watched the premiere with her family.",
+        "“Merry Christmas! Just watched the HBO Harry Potter with the family (I’d already seen it, they hadn’t). I got four 10/10s and one 12/10,” she said.",
+        "When a few fans replied to her suggesting, perhaps a little cheekily, that her family might be feigning enthusiasm, Rowling stressed that they were “incurably honest” and “none of them can lie to save their lives”.",
+        "She also threw a tiny but unmistakeable bit of shade at the earlier film adaptations.",
+        "“I said to my family before we pressed play: ‘This time, we did it right,’” said Rowling.",
+        "The seven Harry Potter books were published between 1997 and 2007. The films overlapped with much of that period, running from 2001 to 2011.",
+        "They performed extremely well at the box office, earning a collective $12 billion, and generally received quite warm, though not outstanding, reviews.",
+        "In the years since the movies’ release, Rowling’s relationship with some of the lead cast members has become strained.",
+        "Most notably, the actors who portrayed Harry Potter himself (Daniel Radcliffe) and Hermione Granger (Emma Watson) have drawn her ire by publicly criticising her stance on transgender issues.",
+        "Judging by her social media output today, Rowling has no issue whatsoever with HBO’s new cast, which is led by Dominic McLaughlin (Harry), Alastair Stout (Ron Weasley) and Arabella Stanton (Hermione)."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "culture",
+        "magazine"
+      ],
+      "source": "Page Six",
+      "url": "https://pagesix.com/2026/12/26/entertainment/j-k-rowling-praises-hbos-harry-potter-show-fiercely-defends-casting",
+      "image": "https://pagesix.com/wp-content%2Fuploads%2Fsites%2F3%2F2026%2F12%2Fjk-rowling-attends-fantastic-beasts-153079633.jpg?w%3D693",
+      "added": "2026-12-26",
+      "photos": [
+        "https://pagesix.com/wp-content%2Fuploads%2Fsites%2F3%2F2026%2F12%2Fjk-rowling-attends-fantastic-beasts-153079633.jpg?w%3D693",
+        "https://pagesix.com/wp-content/uploads/sites/3/2026/12/jk-rowling-attends-fantastic-beasts-153079633.jpg",
+        "https://pagesix.com/wp-content/uploads/sites/3/2026/12/image-released-hbo-shows-paapa-150874726.jpg",
+        "https://pagesix.com/wp-content/uploads/sites/3/2026/12/image-released-hbo-shows-arabella-150874730_2bbc97.jpg",
+        "https://pagesix.com/wp-content/uploads/sites/3/2026/12/dominic-mclaughlin-harry-potter-philosophers-152859848.jpg",
+        "https://pagesix.com/wp-content/uploads/sites/3/2026/12/cast-attends-harry-potter-philosophers-152390950.jpg"
+      ],
+      "focus": {
+        "x": 0.485,
+        "y": 0.224
+      },
+      "nodes": [
+        "culture",
+        "people",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-gq-shai-gilgeous-alexander-s-debut-nike-sneaker-has",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Shai Gilgeous-Alexander’s Debut Nike Sneaker Has Landed",
+      "dek": "For hoops fans, Christmas Day is the gift that keeps on giving.",
+      "body": [
+        "For hoops fans, Christmas Day is the gift that keeps on giving. The holiday has long been a marquee game day for the NBA, featuring a full slate of elite matchups—which often come complete with elite sneakers , too. In years past, Christmas games have debuted iconic kicks like the Nike Kobe 6 ‘Grinch’ and Nick Young’s player-exclusive Air Jordan 11 Lows in Lakers purple and gold. And 2026 is no different: When Shai Gilgeous-Alexander and the Thunder take the court tonight against the Minnesota Timberwolves, the two-time MVP will be doing so in one of the year’s most hotly anticipated signature sneakers: the Nike Shai 002 .",
+        "When Shai’s first signature sneaker, the Converse Shai 001 , was unveiled in early 2025, it was a revelation. Designed in large part by SGA himself, the futuristic silhouette singlehandedly revived Converse’s basketball line and—as you might expect from the best-dressed player in league —was the rare modern hoops shoe that looked as good off on the streets as it did on the court. The model’s runaway success made it all the more surprising when it was announced in June that the Shai line was moving from Converse to its parent company Nike.",
+        "The swap comes at a time of great transition for Nike’s hoops division. The brand’s long-serving legends, like LeBron James and Kyrie Irving, are starting to age out (or, in the case of Kevin Durant, abruptly and contentiously falling out of favor ). The Swoosh is still capable of delivering a killer signature shoe, like Devin Booker’s Book 1 or Ja Morant’s Ja 4, but it’s been a minute since the company has had a true crossover hit on the scale of the Kobe franchise. By porting Shai over to mothership alongside Victor Wembanyama, Nike now has arguably the two best players of the current generation leading the way for years to come.",
+        "Once again co-designed by its namesake, the Nike Shai 002 draws heavy inspiration from work boots and soccer cleats (the first sport he played as a kid). It’s light on textile paneling and instead features a molded synthetic upper. Detailing across the silhouette creates a sense of flow across the forefoot leading to the toe, where you’ll find a small metallic detail meant to mimic the aesthetic of steel-toed boots that have had their suede or leather worn down so much that the metal beneath is visible. That sense of forward flow is accentuated by the asymmetrical lacing system, which slants towards the arch of the foot. In terms of tech specs, it’s got a forefoot Air Zoom cushion and a full cushioned foam sole in the same color as the upper, meant to create a uniform look from the top down."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "GQ",
+      "url": "https://gq.com/story/nike-shai-002-debut-12-25-2026",
+      "image": "https://media.gq.com/photos/6b2ef2974114c032661fcdc8/master/pass/nike-shai-002-4.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://media.gq.com/photos/6b2ef2974114c032661fcdc8/master/pass/nike-shai-002-4.jpg",
+        "https://media.gq.com/photos/6b2ef3096293f7b272a75d63/master/w_1600,c_limit/nike-shai-002-3.jpg",
+        "https://media.gq.com/photos/6b2ef2a46293f7b272a75d58/master/w_1600,c_limit/nike-shai-002-1.jpg",
+        "https://media.gq.com/photos/6b2ef2bd52a92ad0132a908d/master/w_1600,c_limit/nike-shai-002-2.jpg",
+        "https://media.gq.com/photos/6b2ef2b94be8f78e9c2e1c69/master/w_1600,c_limit/nike-shai-002-8.jpg"
+      ],
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "style"
+      ]
+    },
+    {
+      "id": "mag-psychologies-overstimulation-at-christmas-how-to-look-after-y",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Overstimulation at Christmas: how to look after yourself if you’re autistic or have ADHD",
+      "dek": "Christmas can be overwhelming for us all, but for people who are autistic or have ADHD, the constant stimulation and disruption of usual routines can be especially destabilising.",
+      "body": [
+        "Christmas can be overwhelming for us all, but for people who are autistic or have ADHD, the constant stimulation and disruption of usual routines can be especially destabilising.",
+        "Cheryl Kennedy MacDonald , a psychotherapist who has ADHD herself, describes the challenges that Christmas can pose for people with ADHD: “The TV’s on, three people are talking at once and someone’s asking you where the gravy is. When you have ADHD, keeping up with all of that can be absolutely exhausting, especially when your usual routine’s gone out the window.”",
+        "Dr Becky Quicke, clinical psychologist and founder of Autistic Women , explains why this time of year can be challenging for autistic people, and how to look after yourself if things feel too much.",
+        "Sensory stimulation is often dialled up at Christmas. Becky explains that “with increased sensory sensitivity, autistic people can find that the noise, lights, smells and foods tip their nervous systems into overwhelm. It can all easily become too much.”",
+        "Becky advises autistic people who might feel overstimulated at Christmas to “spend 10 minutes thinking about what stresses, soothes and stimulates or excites your body. Minimise being in environments that stress you, do as much as you can of what soothes you, and sprinkle in a few things that stimulate and excite you. Remember to do what brings you…"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "mind",
+        "magazine"
+      ],
+      "source": "Psychologies",
+      "url": "https://psychologies.co.uk/overstimulation-at-christmas-how-to-look-after-yourself-if-youre-autistic-or-have-adhd",
+      "image": "https://www.psychologies.co.uk/wp-content/uploads/sites/3/2026/12/GettyImages-1890622727.jpg",
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.514,
+        "y": 0.289
+      },
+      "nodes": [
+        "mind"
+      ]
+    },
+    {
+      "id": "mag-wmag-kate-o-flynn-on-widow-s-bay-tender-loving-care-a",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Kate O’Flynn on 'Widow’s Bay,' 'Tender Loving Care,' and Her Breakout Year",
+      "dek": "The Emmy winner opens up about her two Golden Globe nominations, starring in Mike Leigh’s Tender Loving Care , and what to expect from season two of the horror hit.",
+      "body": [
+        "The Emmy winner opens up about her two Golden Globe nominations, starring in Mike Leigh’s Tender Loving Care , and what to expect from season two of the horror hit.",
+        "Kate O’Flynn is still wrapping her head around her breakout year. After close to two decades working across film, theater, and TV in the UK, the British actor captivated U.S. audiences with her scene-stealing, Emmy-winning performance as small-town outcast Patricia in the Apple TV horror-comedy Widow’s Bay . Now, she’s a double Golden Globe nominee for that role and for the drama Tender Loving Care , billed as Mike Leigh’s final film.",
+        "O’Flynn plays Amy, an overextended social worker in the midst of a bad breakup who moves back in with her best friend Rosie (Alice Bailey Johnson). Together, the duo commiserate over the seeming impossibility of success in their field, break out into spontaneous song over large glasses of wine, and visit Amy’s parents, the upbeat Birdie (Marion Bailey) and the increasingly sickly Geoff (Paul Jesson). As a character, Amy is miles away from Patricia, but taken together, these back-to-back roles have announced O’Flynn as one of the most exciting actors working today.",
+        "Ahead of the holidays, O’Flynn hopped on Zoom with W to talk about Leigh’s process, winning an Emmy, and what to expect from Widow’s Bay season two.",
+        "Your first film role was in Mike Leigh’s Happy-Go-Lucky . How did you end up starring in another of his films 18 years later?",
+        "I auditioned for Mike in my last term of RADA [the Royal Academy of Dramatic Art]. It was my first film and pretty much my first job. I’ve done small bits in between with him, but it’s always been a question in my head of, ‘I wonder if I’ll get to work with Mike in depth at some point?’ I had finally let it go, and then he calls me up and says, “Do you want to do something in six weeks?” And I said, “Sure.” It was in the nick of time!",
+        "Well, his process hasn’t changed since the ’70s. It’s my perspective on the process that has changed. I’m a different person to who I was at 21. I was gobby and plucky, but really didn’t have a clue.",
+        "Kate O'Flynn, Marion Bailey, and Paul Jesson in Tender Loving Care",
+        "Leigh famously starts without a script and works with his actors to create the characters first. What is that like for you?",
+        "It’s a full collaboration, and you have the time to put in texture. There’s no pressure on the improvisations to find something interesting. Creating something from nothing is a unique thing. But it also feels more exposing to me, because he very much values you as an artist. You have to come with your experience and your perception of people and how they tick. I never didn’t find it terrifying."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "W Magazine",
+      "url": "https://wmagazine.com/culture/kate-oflynn-widows-bay-tender-loving-care-interview",
+      "image": "https://imgix.bustle.com/uploads/image/2026/12/23/b7650b20/widows_bay_photo_010403.jpg?w=1200&fit=max",
+      "added": "2026-12-26",
+      "photos": [
+        "https://imgix.bustle.com/uploads/image/2026/12/23/b7650b20/widows_bay_photo_010403.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/image/2026/12/23/f2a80f9e/still-5-_-kate.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/image/2026/12/23/c411eaeb/widows_bay_photo_010202.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/image/2026/12/23/05585459/widows_bay_photo_010606.jpg?w=1200&fit=max",
+        "https://imgix.bustle.com/uploads/getty/2026/12/23/8b9ffd26/los-angeles-california-september.jpg?w=1200&fit=max"
+      ],
+      "focus": {
+        "x": 0.476,
+        "y": 0.232
+      },
+      "nodes": [
+        "style",
+        "mike-leigh",
+        "horror",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-vanityfair-why-christmas-falls-on-december-25-the-history-b",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Why Christmas Falls on December 25: The History Behind Our Holiday Traditions",
+      "dek": "Let’s start with the date of Christmas. The fact that it is on December 25 is not as self-evident as you might think.",
+      "body": [
+        "Let’s start with the date of Christmas. The fact that it is on December 25 is not as self-evident as you might think. None of the Gospels specify the date when Jesus was born. As with many contemporary religious holidays, Christmas has its roots in ancient beliefs, most notably pagan celebrations of the sun’s return and the lengthening days after the darkness of the winter solstice on December 21.",
+        "And we have more news that may come as a surprise: Santa Claus’s role as the figure at the heart of the holiday is relatively recent, while other Christmas traditions, like decorating our homes with fir trees and holly, vary widely from country to country.",
+        "Obviously, in the Christian tradition, Christmas marks the day of the birth of Jesus Christ, but before that, different cultures celebrated the “rebirth” of the sun when, after the winter solstice, the days began to grow longer. December 25 likely does not coincide with the date of Jesus’s birth, as no one knows exactly when it took place and no date is mentioned in the Gospels. The Catholic Church settled on the date in the early fourth century, while Eastern Christian churches followed Rome’s lead later.",
+        "The Latin phrase Dies Natalis Solis Invicti refers to the “Birthday of the Unconquered Sun.” This pagan festival falls on the same day as Christmas. Between December 24 and 25, the sun was said to be reborn after the darkest days of the year around the winter solstice, which falls between December 21 and 22. In AD 274, Emperor Aurelian consecrated the Temple of Sol Invictus in Rome on December 25. During the same period, the Romans celebrated Saturnalia, a period of gift-giving and feasting that ran from December 17 to 23. Beginning in the third century, the Romans also honored another god, Mithras, in December, a practice introduced from the East by Emperor Elagabalus.",
+        "The Chronograph of 354, a compilation of calendars, chronological records, and other texts related to the Roman Empire, notes that in 336, the birth of Jesus was celebrated on December 25. It was not until 380, with the Edict of Thessalonica establishing Christianity as the empire’s sole religion, that the cult of Sol Invictus, along with the worship of all other pagan gods, was outlawed."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "culture",
+        "magazine"
+      ],
+      "source": "Vanity Fair",
+      "url": "https://vanityfair.com/story/history-of-christmas-traditions",
+      "image": "https://media.vanityfair.com/photos/6b22ab294add1ea1d60af5c3/master/pass/GettyImages-2177278249.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://media.vanityfair.com/photos/6b22ab294add1ea1d60af5c3/master/pass/GettyImages-2177278249.jpg",
+        "https://media.vanityfair.com/photos/681cf013200a14c4e963757c/master/w_1600,c_limit/20231124_233709%20(1).jpg",
+        "https://media.vanityfair.com/photos/6b2432d7fc2c2a06ed9ff703/master/w_1600,c_limit/1192150205",
+        "https://media.vanityfair.com/photos/6b22abdf74233a61effef226/master/w_1600,c_limit/2309443724",
+        "https://media.vanityfair.com/photos/6b22ac0f22d54a3417b56bd6/master/w_1600,c_limit/517200568",
+        "https://media.vanityfair.com/photos/6b22ac2afc2c2a06ed9fee9e/master/w_1600,c_limit/1185933764"
+      ],
+      "nodes": [
+        "culture",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-maxim-maxim-models-competition-spotlight-rachel-kim-ka",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Maxim Models Competition Spotlight: Rachel Kim, Kayla Bebita, Lauren Green, Carys Hodson & Casey",
+      "dek": "“Friday Features” spotlights standout Maxim Models contestants.",
+      "body": [
+        "“Friday Features” spotlights standout Maxim Models contestants.",
+        "A barrel racer who works as an equine bodyworker and a 23-year-old entrepreneur who founded her own nonprofit are among the five Maxim Models community members in this week’s Friday Feature. The common thread: They all know how to command a camera.",
+        "At 23, New York-based model, influencer, and entrepreneur Rachel Kim combines her creative ambitions with a passion for philanthropy. Having studied marketing and psychology at the University of Miami, Kim is the founder of Hope for Pulo Children, a nonprofit close to her heart. Beyond her professional pursuits, she enjoys music, dancing, fitness, painting, and exploring museums.",
+        "A free spirit with a passion for self-expression, Casey embraces femininity, individuality, and personal growth. Her interests span holistic wellness, spirituality, fitness, travel, and entrepreneurship.",
+        "With Texas roots and a home base in New York City, Lauren Green believes beauty is defined by authenticity, kindness, and confidence. An animal lover who enjoys spending time at local shelters, Green is also passionate about discovering new destinations, exploring different cuisines, and spending time with family.",
+        "Born and raised on Vancouver Island, Carys Hodson is a proud Métis woman, self-employed equine bodyworker, aspiring saddle fitter, and barrel racer. Beyond her equestrian pursuits, Hodson channels her artistic side through modeling and photography, bringing creative concepts to life.",
+        "Kayla Bebita embraces a variety of interests spanning fitness, fashion, and creative expression. From golfing and Pilates to writing and reading, Bebita enjoys an active and creative lifestyle while maintaining a special appreciation for animals."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Maxim",
+      "url": "https://maxim.com/news/maxim-models-competition-spotlight-rachel-kim-kayla-bebita-lauren-green-carys-hodson-casey",
+      "image": "https://www.maxim.com/wp-content/uploads/2026/12/Friday-Features-95-Promo.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://www.maxim.com/wp-content/uploads/2026/12/Friday-Features-95-Promo.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Rachel.webp",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Casey.webp",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Lauren.webp",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Carys.webp",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Kayla.webp"
+      ],
+      "focus": {
+        "x": 0.49,
+        "y": 0.136
+      },
+      "nodes": [
+        "style",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-atlantic-who-will-you-be-at-the-end-of-the-world",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Who Will You Be at the End of the World?",
+      "dek": "Subscribe here: Apple Podcasts | Spotify | YouTube",
+      "body": [
+        "Subscribe here: Apple Podcasts | Spotify | YouTube",
+        "Emily St. John Mandel is a master of writing future worlds onto the pages of her dystopian fiction. Her novel Station Eleven was about surviving in a post-pandemic landscape, published years before the world was hit with COVID-19. In this edited conversation of a live taping from Seattle Arts & Lectures, Galaxy Brain host Charlie Warzel talks with Mandel about her newest work, Exit Party —which takes place in a future after a second American civil war. They discuss what it was like to write about parallel timelines in a future United States, her hostility toward AI, and where she sees hope in the future.",
+        "The following is a transcript of the episode:",
+        "Charlie Warzel: How are you reacting to this moment, not just as a person, too, but as an artist, a writer?",
+        "Emily St. John Mandel: I feel immense hostility toward AI. Yeah; thank you. I’m struggling to see the upside here.",
+        "Warzel: I’m Charlie Warzel, and this is Galaxy Brain . So much of what we cover on the podcast focuses on the future: on the tools that people are building, how those tools are changing the ways that we behave and we live, and about the uncertainty, excitement, and anxiety that we all have about the ways that all of this stuff is going to shape the years to come.",
+        "And lately, a lot of these discussions have felt really urgent and existential. Sometimes reality…"
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/podcasts/2026/12/emily-st-john-mandel-exit-party-timelines/689840",
+      "image": "https://cdn.theatlantic.com/thumbor/FRzKFNjadW9evr9tz6ESJSKHjac=/media/img/mt/2026/12/2026_12_18_GB_Exit_Party/original.png",
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.51,
+        "y": 0.341
+      },
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-newyorker-a-christmas-reflection-on-private-miracles-and-p",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "A Christmas Reflection on Private Miracles and Public Tyranny",
+      "dek": "One of the many galling paradoxes of the Christmas story is its stubborn grounding in the politics of a certain place and time.",
+      "body": [
+        "One of the many galling paradoxes of the Christmas story is its stubborn grounding in the politics of a certain place and time. Before Jesus could grow to manhood and make his many universal assertions—about the rigors of salvation and the true sources of human greatness; about God’s passionate closeness, a closeness unto death, amid so much darkness, with mankind—the Christ child had to be born under the sign of a particular government, his tiny, helpless person subject to the whims of a ruler with terrible power. Herod the Great, the king of Judea at the time of Jesus’ birth, was a master builder who erected fortresses and a giant port and vastly expanded and gussied up the Second Temple in Jerusalem. He navigated a sometimes tense relationship with Augustus Caesar and, in his paranoid zeal for amassing and keeping power, maintained a security force of thousands of men. Josephus, the prominent historian of the era, deemed Herod a tyrant whose transgressions against the dignities of the people were many: his harsh tax regime (the better to build with), his penchant for wanton and unwarranted executions, his tendency to offend the religious sensibilities of his Jewish subjects.",
+        "Little wonder, then, that the tale of the Nativity has the ring of a political thriller. When Herod hears the news of luminous messages written in the stars, heralding the birth of a messiah—not only startling spiritually but problematic to the power structure—he orders the killings of all the boys under the age of two in Bethlehem and its environs, a drastic measure he might have excused, in the privacy of his mind, or in public, among his advisers, as a regrettable but reasonable tactic of “just war,” meant to ward off a terroristic threat to the Empire whose sovereignty he was bound by the duties of his office to defend. After the rustic, harried birth of the child, his mother and father whisk him away, seeking asylum in Egypt, surely moving slowly and carefully, avoiding the ubiquitous eyes and ears of the king’s swarms of secret police.",
+        "It would have been easier, I think, for the authors of the Gospels to tell their story against a blander background, less caught up with the complications of the state. The miracle of the virgin birth could have shone on its own, otherworldly and full of promise. Why drag temporal trouble into the frame?"
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/culture/2026-in-review/a-christmas-reflection-on-private-miracles-and-public-tyranny",
+      "image": "https://media.newyorker.com/photos/6b2965a488dd692ee298735a/master/pass/NewYorker-2026-USA250-tall.gif",
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "ideas",
+        "politics"
+      ]
+    },
+    {
+      "id": "mag-vox-how-germany-s-far-right-party-is-winning-power",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "How Germany’s far-right party is winning power",
+      "dek": "Ulrich Siegmund, the rising star of Germany’s Nazi-curious AfD party, explained.",
+      "body": [
+        "Ulrich Siegmund, the rising star of Germany’s Nazi-curious AfD party, explained.",
+        "A German state elected the country’s first far-right leader since World War II earlier this month, sending shockwaves across the nation and continent.",
+        "Ulrich Siegmund, the newly elected premier of Saxony-Anhalt, in eastern Germany, is a member of Germany’s far-right Alternative für Deutschland (AfD), a party considered racist, Islamophobic, and extremist even by Germany’s own intelligence service. Siegmund campaigned on curbing immigration, eliminating public broadcasting, banning LGBTQ pride flags in schools, and creating a “remigration” task force, a term freighted with white nationalist baggage .",
+        "Siegmund’s election comes after his party won a large plurality of seats in Saxony-Anhalt’s parliament in the fall. He needed a majority to become premier, and he eventually won over five members of parliament from other parties. Other lawmakers turned their backs on Siegmund in protest after his victory.",
+        "Siegmund is a controversial figure in German politics, to say the least. Several of his colleagues in the AfD are former members of a banned neo-Nazi youth group. Siegmund himself attended a secret 2023 meeting with white nationalist extremists to discuss a “master plan” for mass deportations.",
+        "As Matthew Moore, a political correspondent for the German international broadcaster Deutsche Welle who has spent time on the campaign trail with Siegmund, explains, he also has a great deal of political talent, which has helped propel him further than any other far-right politician in Germany since 1945.",
+        "“Ulrich Siegmund is a gift to the far right — an incredibly friendly, incredibly charismatic, easygoing politician, in real contrast to the stiff political elite that we have here in Germany,” Moore told Today, Explained . “When people were confronted with his positions, which are incredibly radical in the German context, it’s hard for them to square these radical positions that he and his party have with this figure who is young, youthful and always smiling, and seems incredibly friendly and affable.”",
+        "Germans have long been very nervous about far-right parties and politicians. For decades, politicians at all levels of government have implemented a “firewall” policy, called the Brandmauer, to keep mainstream parties from working with extreme parties on either the far left or the far right. But this victory in Saxony-Anhalt could mark a shift.",
+        "Moore joined Today, Explained co-host Noel King to explain who Siegmund is, how his far-right political party has risen to prominence, and how the rest of Europe may be feeling about this recent election."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/podcasts/514767/germany-far-right-afd-ulrich-siegmund",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-2309758900.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.401,
+        "y": 0.283
+      },
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-atlantic-joe-biden-s-winter",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Joe Biden’s Winter",
+      "dek": "T he glimpses we get of Joe Biden these days are fleeting and tinged with sadness.",
+      "body": [
+        "T he glimpses we get of Joe Biden these days are fleeting and tinged with sadness. A slow, halting walk around Nantucket on Thanksgiving; a brief appearance at the ground-breaking for Biden Hall at the University of Delaware; a ride on his beloved Amtrak. He was too frail last month to go on tour to promote his memoir, a book that hasn’t sold like those of his predecessors. He has received few of the public honors that normally come to former presidents, and his presidential library has struggled to raise enough money to find a home. Only a few Democrats considering a White House run are seeking the counsel of the most recent man in their party to win.",
+        "Shielded by family and fiercely loyal advisers as he battles Stage 4 cancer, the 46th president of the United States has largely been abandoned by those he led just a few years ago. Biden spent more than five decades in politics, devoting his life—one shaped by grief—to public service. And yet his legacy has been reduced to his ill-fated decision to ignore his advancing age and seek reelection in 2024.",
+        "It’s a choice that Biden, now 84, tries to explain and defend in his memoir , plainly stating what I had heard from his closest advisers at the time: He had defeated Trump before and believed he was the one man who could do it again. But a faltering debate performance validated what many Americans had already believed—that Biden,…"
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/politics/2026/12/joe-biden-legacy/689944",
+      "image": "https://cdn.theatlantic.com/thumbor/1YSSc32yE78F3wYk5rd0ayqWcrw=/media/img/mt/2026/12/2026_Biden_in_Winter/original.jpg",
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.544,
+        "y": 0.536
+      },
+      "nodes": [
+        "ideas",
+        "memoir"
+      ]
+    },
+    {
+      "id": "mag-newyorker-new-dance-from-tiktok-to-primordial-at-lincoln-c",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "New Dance, from TikTok to Primordial, at Lincoln Center",
+      "dek": "When the philanthropist-funded Lincoln Center Contemporary Dance Festival débuted, last June, it filled a hole in New York’s summer dance…",
+      "body": [
+        "When the philanthropist-funded Lincoln Center Contemporary Dance Festival débuted, last June, it filled a hole in New York’s summer dance calendar and served the vital function of bringing in international artists, both well-known and not. The festival’s first January season comes at a busier time—when a swarm of presenters in town for an annual conference induces companies to display their wares all at once—but it addresses an even more imperative need: selecting and supporting choreographers based in the city.",
+        "The strongest offerings cluster at either end. First up is Netta Yerushalmy’s “MOVEMENT” (Jan. 6-7), which ingeniously remixes samples of choreography stored in the bodies and brains of its excellent dancers. Though the cast is small, the source list is lengthy: “Swan Lake,” Martha Graham, TikTok, wedding dances. What does all the movement mean when stripped from its context and mashed up?",
+        "Near the festival’s finish is “Marks of RED” by the MacArthur Fellow Shamel Pitts and his collective, TRIBE (Jan. 17-18). It implants six formidable dancers—all Black, all female—inside a red, womblike cave set designed by Mimi Lien. There, amid an overstimulating flood of sound and video, they writhe and converge in moves now primordial, now ready for the club.",
+        "In between those peaks, the hum of an MRI machine is a drone of mortality underneath Heidi Latsky’s “Days of Awe” (Jan. 9-10). Inspired by Latsky’s own experience with a brain tumor, it’s a slow-build dance during which she and fellow cast members (many with non-visible disabilities) move from confinement to release.",
+        "The other works in the festival’s middle are lighter. “Slumber,” by Hannah Garner’s 2nd Best Dance Company (Jan. 12), is talky, self-referential, and silly. “Somberistas,” by Omar Román de Jesús’s Boca Tuya (Jan. 13-14), is childlike whimsy with many hats. The dance department of the Juilliard School closes things out with a seventy-fifth-anniversary celebration (Jan. 20) featuring pieces by Pam Tanowitz, Justin Peck, and Jamar Roberts. All the events are pay-what-you-choose.—Brian Seibert"
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/culture/goings-on/new-dance-from-tiktok-to-primordial-at-lincoln-center",
+      "image": "https://media.newyorker.com/photos/6b24052952d5f01da5d9c694/master/pass/MoR%20-%20Alex%20Apt%20-%2002-20%20-%202025%20copy.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://media.newyorker.com/photos/6b24052952d5f01da5d9c694/master/pass/MoR%20-%20Alex%20Apt%20-%2002-20%20-%202025%20copy.jpg",
+        "https://media.newyorker.com/photos/66c756f6103d7ae62b3d074d/master/w_1600,c_limit/r44732.jpg",
+        "https://media.newyorker.com/photos/6b2411b37a28533633e131bf/master/w_1600,c_limit/oobah-butler_0.jpg",
+        "https://media.newyorker.com/photos/6b254dfe6e36eeed6d1a3d54/master/w_1600,c_limit/2026_04_03_Surreal_Diego_0378.jpg",
+        "https://media.newyorker.com/photos/66a2b9eda3bbab7ac8a88520/master/w_1600,c_limit/TNYbartabsdef.q%20(1).jpg",
+        "https://media.newyorker.com/photos/6b259a14a1dd674bce128db8/master/w_1600,c_limit/Bar%20Tab_DokiDoki.jpg"
+      ],
+      "focus": {
+        "x": 0.69,
+        "y": 0.218
+      },
+      "nodes": [
+        "ideas",
+        "people",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-vox-the-case-against-love-actually",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The case against Love Actually",
+      "dek": "Editor’s note, December 25, 8 am ET: This story is being republished for the holiday season.",
+      "body": [
+        "Editor’s note, December 25, 8 am ET: This story is being republished for the holiday season. It was originally published in 2020.",
+        "I will not stay silent on this, my hottest take, any longer: Love Actually, the “classic” holiday rom-com that is very dear to at least one person in your life, is actually a very bad movie.",
+        "Now, I know a lot of you are likely clutching your pearls in disbelief. Maybe you yourself have been fond of this film since its November 2003 release, more than 17 years ago. Even after all these years, Love Actually still prevails for some as the quintessential Christmas film. It has been lauded for its heartwarming clichés and general cutesy-ness, neatly wrapped up in a rom-com package.",
+        "Here’s the gist: The movie introduces us to several different couples, living out their ideas of “love” a few weeks before Christmas. They take big chances in the name of love, suffer heartbreaks, isolate themselves, surround themselves with friends and family, and pursue love, all in the name of the holidays. Each relationship is angled as a way to make a statement about the nature of love. The characters are imperfect, and maybe that’s what the movie attempts to say about love, but it also fails to articulate this clearly. Some of the relationships feel flimsy; others are so underdeveloped that they don’t give me a chance to feel anything at all. Nothing about the movie comes off as romantic at all — at least, not in a way that doesn’t feel cheap.",
+        "I know this is the kind of opinion that makes people salivate at the opportunity to send hate mail. But in the spirit of Christmastime, I ask that you be kind and allow me to make my case that Love Actually is bad actually.",
+        "[Media: https://www.youtube.com/watch?v=H9Z3_ifFheQ]",
+        "This is where the scene is set: Christmastime, in England, with a star-studded cast that does very little to impress. There are nine — nine! — main storylines, and each one attempts to depict a tale of love. But English accents, the holiday season, and celebrities barely masquerading as normal people feel like a failed insurance policy of a movie. The combination of all these pieces is an insult to the viewer’s imagination. Surely, writer-director Richard Curtis seems to be thinking as the movie drags itself deeper and deeper into a tedious hole, this will be a success. I’ve slapped all of British Hollywood into a supposed “rom-com” that grasps for straws when it comes to romance and comedy, but hey, they’ll love it — it is Christmastime, after all."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/culture/22189822/love-actually-review-overrated-hugh-grant-liam-neeson-keira-knightley-christmas-holiday-movie",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/22189227/7O0lgo2ukEMhMyYw9TFV1t1iftU.jpg?quality=90&strip=all&crop=0,31.333333333333,100,57.3",
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.442,
+        "y": 0.348
+      },
+      "nodes": [
+        "ideas",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-fastco-how-to-stop-being-an-npc-at-work",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "How to stop being an NPC at work",
+      "dek": "Do you ever feel stuck on autopilot at work?",
+      "body": [
+        "Do you ever feel stuck on autopilot at work? Like you’re living Groundhog Day and someone somewhere up above is calling the shots? You might be an office NPC.",
+        "The video game term for a “non-playable character” (NPC) has entered the cultural lexicon as an insult for those lacking original thought or agency, like a background character in a digital world.",
+        "Heading into the new year, 61% of Gen Zers said they feel like a “non-playable character” in someone else’s narrative, and 77% wouldn’t rule out the possibility that we’re living in a simulation. (And it’s not just because of too many hours playing Grand Theft Auto VI .)",
+        "The survey of 2,000 Gen Z gamers was conducted by OneState , a mobile role-play game—but it speaks to a wider feeling among workers that’s present in social media and in everyday conversation.",
+        "“This is my day in the life as an NPC coworker,” the closed captions of one viral TikTok skit read. The NPC jumps out of bed, dressed in running trainers and accessorized with a Stanley Quencher. “Commuting is so enjoyable,” he says. “I finally make it to the most exciting place on Earth: the office.” The worker logs on to LinkedIn to hype every single company post and is dubbed a “corporate glazer” by the Gen Z interns.",
+        "It’s a tongue-in-cheek label for that colleague who fits every corporate stereotype and seems to have little going on outside of work. According to those…"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "business",
+        "magazine",
+        "games"
+      ],
+      "source": "Fast Company",
+      "url": "https://fastcompany.com/91662596/how-to-stop-being-an-npc-at-work",
+      "image": "https://images.fastcompany.com/image/upload/w_1280,q_auto,f_auto,fl_lossy/f_webp,q_auto,c_fit/wp-cms-2/2026/12/p-1-91662596-how-to-stop-being-an-npc-at-work.jpg",
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.613,
+        "y": 0.149
+      },
+      "nodes": [
+        "business",
+        "mobile"
+      ]
+    },
+    {
+      "id": "mag-pagesix-qsxekvfjqrq",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Mariah Carey shopping with her twins, Moroccan and Monroe, in Aspen",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "All I want for Christmas is....a photo with Mariah Carey! The \"Queen of Christmas\" was spotted in Aspen dressed in a jolly red coat and taking photos with fans.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/qSxekVFJqRQ",
+      "image": "https://i.ytimg.com/vi/qSxekVFJqRQ/oar2.jpg",
+      "video": {
+        "id": "qSxekVFJqRQ",
+        "kind": "short",
+        "title": "Mariah Carey shopping with her twins, Moroccan and Monroe, in Aspen  #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/qSxekVFJqRQ/oar2.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.609,
+        "y": 0.151
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-xt9fwx8q_hu",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Lily Collins Names Her Top Three Audrey Hepburn Movies",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/xt9FWX8Q_HU",
+      "image": "https://i.ytimg.com/vi/xt9FWX8Q_HU/oar2.jpg",
+      "video": {
+        "id": "xt9FWX8Q_HU",
+        "kind": "short",
+        "title": "Lily Collins Names Her Top Three Audrey Hepburn Movies",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/xt9FWX8Q_HU/oar2.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.59,
+        "y": 0.511
+      },
+      "nodes": [
+        "style",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-ft-ug-74cdzfg4",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "The ultimate sour cocktail – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "The classic daiquiri is traditionally made with limes and was a favourite of John F Kennedy. But swapping limes for lemons gives the cocktail a wonderfully refreshing twist, making it an ideal pre-dinner ‘livener’, explains the FT’s food writer Tim Hayward.",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/Ug-74cDzfG4",
+      "image": "https://i.ytimg.com/vi/Ug-74cDzfG4/oar2.jpg",
+      "video": {
+        "id": "Ug-74cDzfG4",
+        "kind": "short",
+        "title": "The ultimate sour cocktail | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/Ug-74cDzfG4/oar2.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.369,
+        "y": 0.216
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
     },
     {
       "id": "mag-bazaar-hfxmkegm_li",
@@ -8290,6 +8885,189 @@
       ]
     },
     {
+      "id": "ps-elle-princess-charlotte-wore-a-burgundy-coat-and-bow",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Princess Charlotte Wore a Burgundy Coat and Bow to the 2026 Royal Family Christmas Service",
+      "dek": "Princess Charlotte had a standout fashion moment at the Christmas Day service in Sandringham.",
+      "body": [
+        "Princess Charlotte had a standout fashion moment at the Christmas Day service in Sandringham. The 11-year-old joined the royal family during their church walk, wearing a burgundy coat dress. She accessorized with a small velvet hair bow as she walked alongside her parents and brothers, Prince George and Prince Louis.",
+        "The coat appears to be the same look Charlotte wore to her mother’s Together at Christmas carol service earlier this month, where she accessorized with Queen Elizabeth II’s diamond horseshoe brooch, notably her first significant piece of royal jewelry.",
+        "While Kate Middleton and Prince William have sought to give their children a largely private childhood, Charlotte made another major appearance during the Commonwealth Games in Glasgow back in August, opting to wear a navy polka-dot dress."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/celebrities/a74655885/princess-charlotte-outfit-photos-royal-family-christmas-service-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/c4abcd1c-aa90-4e19-9653-157403b1734d.jpeg?resize=1600:*",
+      "added": "2026-12-26",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/c4abcd1c-aa90-4e19-9653-157403b1734d.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/ca41e860-01d4-4078-8df4-7cd03854a89d.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/0572311a-6f75-4b9d-9d34-cb0b32473fb4.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4baedbd2-c202-4db2-b844-cf8fdd537843.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/5ba8d123-54ab-4c21-bc19-1f0a5603c8e4.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/5223f9e7-69d2-49e8-b42b-8b05bb64de17.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/98568a99-78a1-4eb8-bafd-fb33b437d353.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/66b9ddb0-28b5-447d-aef0-8dcf4a593626.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4ef7f0ba-44df-47a8-b2cd-a73f368c368d.jpeg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.347,
+        "y": 0.348
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "royal-family"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-why-queen-camilla-wasn-t-at-the-royal-family-s-c",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Why Queen Camilla Wasn't at the Royal Family's Christmas Walk",
+      "dek": "The Royal Family's annual Christmas Day walk to church is a time-honored tradition.",
+      "body": [
+        "The Royal Family's annual Christmas Day walk to church is a time-honored tradition. But an important family member was missing from this year's celebration.",
+        "In a statement provided to multiple media outlets, Buckingham Palace confirmed that Camilla is recovering from the flu and was too sick to attend the Christmas church service. \"Her Majesty is recovering from a seasonal flu virus and has been advised by doctors to prioritize rest,\" the statement reads.",
+        "\"The queen is greatly disappointed to be missing out on the traditional church service and the chance to thank members of the public for their kind support, but hopes to join the family for some elements of the private celebrations later in the day,\" the palace statement added."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/queen-camilla-christmas-walk-flu",
+      "image": "https://cdn.mos.cms.futurecdn.net/PLAMUWYuXUDmBYXjvBQrxR-1600-80.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/PLAMUWYuXUDmBYXjvBQrxR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/sqrGVVFhs84zjFnFT3dqhY-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/tD4WFmETYVsTYyd5Q7KZAo-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/K4zw2ChKFdYpkXhKvrvvfD-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/7vpHW7egFVoUNYeeSRvwGB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/CxoV5cMzZUeFpCiUBEPJ33-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.462,
+        "y": 0.191
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "queen-camilla",
+        "royal-family"
+      ]
+    },
+    {
+      "id": "ps-elle-kate-middleton-s-2026-royal-family-christmas-ser",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Kate Middleton’s 2026 Royal Family Christmas Service Outfit Included 2 Familiar Pieces",
+      "dek": "Every item on this page was chosen by an ELLE editor.",
+      "body": [
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "Kate Middleton wore her holiday best this morning: a light brown wool Maria de la Orden coat for the Christmas Day service in Sandringham. The Princess of Wales accessorized with two pieces she has worn before, per Town & Country : a pair of emerald Cassandra Goad earrings that she first debuted in October and a chocolate-brown Lock & Co. pillbox hat that she also wore on St. Patrick’s Day in 2012.",
+        "Last year, Kate also stepped out in a brown ensemble , pairing a Blazé Milano plaid coat with a chocolate-brown hat and a matching scarf. Her coat choice was especially poignant, as she first wore it while visiting Royal Marsden Hospital, the hospital where she received cancer treatment, in January 2025."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/celebrities/a74655212/kate-middleton-outfit-photos-rewear-details-royal-family-christmas-service-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/526c1dcc-8cfc-4ab7-aa76-ac973e722a4d.jpeg?resize=1600:*",
+      "added": "2026-12-26",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/526c1dcc-8cfc-4ab7-aa76-ac973e722a4d.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b8a375de-db40-45e7-8f7b-53f1ad32ef27.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/a946d578-95ea-4975-8e2a-2682e6a0bc79.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c9d55b8a-9007-440a-9190-24cbfff4b7f5.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3ac85c79-1cc7-4362-a73b-fe0ec73ea8f2.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/80c8390f-6b16-4f25-9300-8f26ae36f5a5.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/46bc35f3-3643-498f-b77c-e6a48c76ed17.jpeg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.337,
+        "y": 0.113
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "royal-family"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-i-finally-boarded-the-adidas-samba-bandwagon-and",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "I Finally Boarded the Adidas Samba Bandwagon—And It's All Thanks to Zoë Kravitz",
+      "dek": "For me, Zoe Kravitz was, once again, the most influential style setter of the year.",
+      "body": [
+        "For me, Zoe Kravitz was, once again, the most influential style setter of the year. Little did she know, she persuaded me to sample statement socks , purple as a neutral , and one of the only It shoes I hadn’t dipped my toes into (yet): Adidas Samba Sneakers . I know, as a sneakerhead, I can’t believe I didn’t welcome the trusty celebrity trainers onto my shoe rack until now. But as soon as I saw Kravitz pull her four-year-old pair out of storage earlier this fall, I realized it’s never too late to board the Adidas Samba bandwagon.",
+        "In case you missed the street style return of her signature 2022 shoes, here’s a quick recap: The low-profile sneakers—in the athletic label’s most iconic color combination (black with white stripes)—scored a leading role in Kravitz’s new rom-com, Die Alive . While filming the movie in New York, Hollywood cameras captured the best-selling shoes from every angle, highlighting the suede T-toe overlays, the serrated trio of stripes, and the famous gumsoles.",
+        "The actor’s new AppleTV+ project doesn't have a release date, but I don’t have to wait to style Adidas Sambas the Zoe Kravitz Way."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/celebrity-style/zoe-kravitz-adidas-samba-sneakers-styling-tips",
+      "image": "https://cdn.mos.cms.futurecdn.net/XpX92jj6VeFPYkFkSnJfLn-1600-80.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/XpX92jj6VeFPYkFkSnJfLn-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/NfCS8A2RtHamsSWoPbYbcd-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/6z2UQe3rgCbC5q98mkgRom-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/HPbqtjoF9WacSVejmoGM9f-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/YwdMTzjw5iSeyx2CYTaRR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ebbH5x5boBffjbWXoTf2cL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/gPfQ4EJM4zNhYSG6PDqSPW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/jWgQzyAH5Ta89CHYxvRWu8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/pbwzmgdCybhLzxTq8nmaUL-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/kZZ4b4FY9ab9eV7kFGYGjJ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/GwYbYj3AHv6RQmkGdWbXCA-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/BmyRkLwrQa9cnH2vFA7ioc-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/CmDCrsuFfJCGEDMH9RL3bY-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/7z68YL8qNj72qf2VPbtzvg-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/3ziTGdaJkRwUHnTTyDroCe-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/DjewBXjTXtbyNz2Gfob3A-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/vQ7UCX3sP7f3NSoj3f7eN7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QA4dSS8ZAoc4oAPqoTXJK8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/bgzGSit9xm6pjWm6sPktrJ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/6EBFkKVJG8WqefsctX3y8D-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/nkwVWy5b65bTueTryzYF2G-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/KTQ63DzU78ftTEN9NMaYfN-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/EMnsWhPKCQjtzsBW3ZJVhV-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/tSULw4MLnwAZxEABhzBDHY-1600-80.png"
+      ],
+      "focus": {
+        "x": 0.524,
+        "y": 0.081
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "profile"
+      ]
+    },
+    {
       "id": "ps-marieclaire-king-charles-christmas-speech-includes-warning-a",
       "franchise": "shoots",
       "kind": "shoot",
@@ -9952,7 +10730,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "full",
+  "run": "morning",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f",
     "rdr-zeverland-launches-in-early-access-on-fe"
