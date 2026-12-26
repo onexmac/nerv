@@ -270,8 +270,11 @@ const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [q
                dark: {frame: [.13, .041, .02], frameL: [.52, .39, .23], a: [.62, .49, .31], b: [.13, .041, .02], block: [.101, .032, .016], red: [.3, .03, .025], sw: [q('swr', 1) * .86, q('swg', 1) * .86, q('swb', 1) * .86]}};
 // the frame, and the ledge that is one with it, a little darker than the dark squares (Marcos, 23 Dec: "darken the board's
 // frame a little bit but just a bit so it is more clear what's a step able square and what's the extended frame next to the
-// red square"): the same wood and the same fade, less of it
-for (const b of Object.values(BOARD)) b.swf = b.sw.map(v => v * q('fk', .7));
+// red square"): the same wood and the same fade, less of it. Then a dark wood of its own (Marcos, 25 Dec: "make the frames of
+// the boards more dark wood than walnut so it's clear for the user what's not a square"): the plank down to a near black
+// brown, its red taken down furthest, and little of the blonde sweep, which kept turning it walnut. Not to black: the
+// black pieces stand in front of it
+for (const [k, b] of Object.entries(BOARD)) b.swf = b.sw.map((v, i) => v * [q('fkr', .26), q('fkg', .31), q('fkb', .4)][i] * (k === 'dark' ? q('fkn', .6) : 1));   // darker still at night: the page is brown there too
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
 // lying flat under a piece reaches only what faces down, the collars' undersides, and a lacquered body facing sideways
@@ -514,7 +517,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
              #ifdef LQ_SQ
              diffuseColor.rgb *= fadeWood(vLw, g, ${q('fsq', .45).toFixed(3)});
              #else
-             diffuseColor.rgb *= fadeWood(vLw, g, 1.);
+             diffuseColor.rgb *= fadeWood(vLw, g, ${q('ffr', .6).toFixed(3)});
              #endif
            }
         #endif
@@ -576,7 +579,8 @@ function lacquer(m, kind, calm = 0, fade = false) {
           // the crowning rail: the far rail red over the column where the pawn is crowned, from its outside to the square
           float cx = (vLw.x - field.z) / ${S.toFixed(3)} - edge.x;
           float onE = edge.y * step(vLw.z, field.w + .004) * smoothstep(.04, .07, cx) * smoothstep(.96, .93, cx);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(2.2, .34, .28), onE * .9);
+          // (as bright as it was on the walnut: the frame gone dark, it was lost in it)
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(${q('er', 9).toFixed(2)}, ${q('eg', .9).toFixed(2)}, ${q('eb', .7).toFixed(2)}), onE * .9);
         #endif
         // the won tray: every wood of it stained red, square by square in rings out from the red square, each flapping
         // down from its far edge on a spring, the frame in squares of the same size as the rings reach it
@@ -587,7 +591,11 @@ function lacquer(m, kind, calm = 0, fade = false) {
           float e = 1. + 2.70158 * qq * qq * qq + 1.70158 * qq * qq, hw = .5 * mix(.35, 1., e);
           float mm = smoothstep(e + .02, e - .02, fq.y) * smoothstep(hw + .02, hw - .02, abs(fq.x - .5)) * min(1., p * 4.);
           if (p >= 1.) mm = 1.;
+          #ifdef LQ_FRAME
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(6., .6, .5), mm * wo);   // the frame's dark wood takes more of it to read red
+          #else
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lq(diffuseColor.rgb)) * vec3(1.55, .25, .2), mm * wo);
+          #endif
         }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         #ifdef LQ_SQ

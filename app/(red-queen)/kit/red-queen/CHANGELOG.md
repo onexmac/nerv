@@ -55,8 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
-- **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves, until Marcos asks for it there
-  (the Cheat key was the lab's until 3.6.2).
+- **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves. Cheat and Auto are eva01's,
+  never magi0s's (Marcos, 25 Dec; they were on magi0s from 3.6.2 to 4.1.8).
 - **0.8.2** vvt: the box scrolls on under the status bar and off the screen's top. Never start a vvt page's scroller
   below the status bar's padding: it reads as a mask at the top.
 
@@ -146,6 +146,23 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 4.1.9 · 2026-12-25 18:10
+
+**Claude:** Cheat and Auto have been escorted back to the workshop. The puzzles would like you to know they saw everything.
+
+Asked by Marcos, 25 Dec: "Remove auto and cheat ... Keep the auto and cheat on eva01 never on magi0s"
+
+- The Cheat and Auto keys are off the puzzles' header here. They stay in eva01, the lab.
+
+## 4.1.8 · 2026-12-25 18:10
+
+**Claude:** The board's frame is dark wood now. Several players had been trying to park a rook on it.
+
+Asked by Marcos, 25 Dec: "Let's make the frames of the boards more dark wood than walnut so it's clear for the user what's not a square."
+
+- The frame, and the ledge beside the red square, are a near black brown on every 3D board: puzzles, lessons and Red Queen for two, light and dark. The box's diagrams match.
+- The red mark over the crowning column, and the red a won board turns, are brighter so they still show on the darker wood.
 
 ## 4.1.6 · 2026-12-25 17:55
 
