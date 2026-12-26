@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 52,
   "date": "2026-12-25",
-  "updatedAt": "2026-12-25T18:02:01.563Z",
+  "updatedAt": "2026-12-26T00:02:19.729Z",
   "isSample": false,
   "items": [
     {
@@ -441,7 +441,6 @@
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/salt-and-sacrilege-combat.jpg",
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/chums-clown-fish.jpeg"
       ],
-      "away": "2026-12-25T18:01:51.350Z",
       "nodes": [
         "games",
         "game-awards",
@@ -972,6 +971,42 @@
         "collab",
         "games",
         "new-character"
+      ]
+    },
+    {
+      "id": "rdr-sugar-lies-for-switch-launches-april-28",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Sugar Lies for Switch launches April 28, 2027",
+      "dek": "The Switch [19,496 articles]\" href=\"https://www.gematsu.com/platforms/nintendo/switch\">Switch version of romance visual novel Sugar Lies…",
+      "body": [
+        "In Japan, the Switch version will be available both physically and digitally. Pre-orders are available now at retailers like Play-Asia .",
+        "Their love tastes just like a sweet little lie. A young man who hates lies, and a girl who lies like she breathes.",
+        "A short visual novel featuring a boy-meets-girl summer story.",
+        "Whenever he sees someone lying or acting, he feels physically repulsed and nauseous."
+      ],
+      "date": "2026-12-25",
+      "when": "2027-04-28",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/sugar-lies-for-switch-launches-april-28-2027",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Sugar-Lies-Switch_12-25-26.jpg",
+      "random": true,
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.164,
+        "y": 0.388
+      },
+      "nodes": [
+        "games",
+        "switch",
+        "romance",
+        "japan",
+        "short"
       ]
     },
     {
@@ -2049,6 +2084,74 @@
       ]
     },
     {
+      "id": "trl-harry-potter-philosopher-stone-weeks-ahead",
+      "franchise": "tv",
+      "kind": "tv",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Harry Potter and the Philosopher's Stone – Weeks Ahead Trailer",
+      "dek": "Trailer from HBO Max's channel.",
+      "body": [
+        "See what magic and mischief awaits in Season 1 of the HBO Original Series Harry Potter and the Philosopher's Stone. New episodes Sundays at 8 pm ET beginning January 3.",
+        "About HBO Max: HBO Max is the premier global streaming platform from Skydance that delivers the most unique and captivating stories, ranging from the highest quality in scripted programming, movies, documentaries, true crime, adult animation, and live sports and news (where available).",
+        "That is HBO Max's own description of the video."
+      ],
+      "date": "2026-12-25",
+      "when": "2027-01-03",
+      "tags": [
+        "trailer",
+        "series"
+      ],
+      "source": "HBO Max",
+      "url": "https://www.youtube.com/watch?v=DgVW9W2AfUk",
+      "image": "https://i.ytimg.com/vi/DgVW9W2AfUk/maxresdefault.jpg",
+      "video": {
+        "id": "DgVW9W2AfUk",
+        "kind": "video",
+        "title": "Harry Potter and the Philosopher's Stone | Weeks Ahead Trailer | HBO Max",
+        "by": "HBO Max",
+        "thumb": "https://i.ytimg.com/vi/DgVW9W2AfUk/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.525,
+        "y": 0.218
+      }
+    },
+    {
+      "id": "trl-libi-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Libi – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Libi is a survival horror where you peek into the mind of a hero saving her kidnapped lover while making excuses for her crimes. Fight an undying jestress ruling an uncivilized world, scavenge for limited resources, avoid enemies, trick them with food and lay traps. For you are the hero... right? ​",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=b7zCqKztNDk",
+      "image": "https://i.ytimg.com/vi/b7zCqKztNDk/maxresdefault.jpg",
+      "video": {
+        "id": "b7zCqKztNDk",
+        "kind": "video",
+        "title": "Libi - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/b7zCqKztNDk/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.598,
+        "y": 0.076
+      }
+    },
+    {
       "id": "trl-abominable-behaviour-set-finals",
       "franchise": "finals",
       "kind": "skin",
@@ -2078,6 +2181,39 @@
       "focus": {
         "x": 0.681,
         "y": 0.24
+      }
+    },
+    {
+      "id": "trl-babel-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Babel – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "The gods have disappeared from the heavens, all magic has vanished from the world. This coincided with the emergence of a mysterious tower on the horizon, visible from anywhere in the world, which has attracted countless lost souls thirsting for answers. You are Tola, a warrior tormented by the past who, by a twist of fate, saves the angel Azazel from being swallowed by the tower.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=C3CetWjTtb4",
+      "image": "https://i.ytimg.com/vi/C3CetWjTtb4/maxresdefault.jpg",
+      "video": {
+        "id": "C3CetWjTtb4",
+        "kind": "video",
+        "title": "Babel - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/C3CetWjTtb4/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.328,
+        "y": 0.109
       }
     },
     {
@@ -2114,6 +2250,38 @@
       }
     },
     {
+      "id": "trl-eternal-hunters-branford-legacy-final-kickst",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Eternal Hunters: The Branford Legacy – Final Kickstarter Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Eternal Hunters is a brand-new Action RPG developed natively for the Super Nintendo. The Super Nintendo version is the original version of the project, not a later port.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=ZlqzdVPO94A",
+      "image": "https://i.ytimg.com/vi/ZlqzdVPO94A/maxresdefault.jpg",
+      "video": {
+        "id": "ZlqzdVPO94A",
+        "kind": "video",
+        "title": "Eternal Hunters: The Branford Legacy - Official Final Kickstarter Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/ZlqzdVPO94A/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.632,
+        "y": 0.483
+      }
+    },
+    {
       "id": "trl-ill-holiday",
       "franchise": "radar",
       "kind": "game",
@@ -2141,6 +2309,196 @@
         "thumb": "https://i.ytimg.com/vi/-62GYyz8Jvk/maxresdefault.jpg"
       },
       "reel": true
+    },
+    {
+      "id": "trl-rad-repeat-after-death-end-of-year-update",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "RAD: Repeat After Death – End of Year Update Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Get a fresh look at gameplay features, boss fights, and more from RAD: Repeat After Death in this latest trailer for the action roguelike platformer game. A new update brings a checkpoint, new player skins, and a hard mode. RAD: Repeat After Death is available now on PC.",
+        "In RAD: Repeat After Death, the task is simple, defeat enemies using various characters. But, your past move will consume you the more you continue down the path. Discover the dungeon mysteries while engaging with the other dungeon dwellers.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "update"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=aExv_CU96Ro",
+      "image": "https://i.ytimg.com/vi/aExv_CU96Ro/maxresdefault.jpg",
+      "video": {
+        "id": "aExv_CU96Ro",
+        "kind": "video",
+        "title": "RAD: Repeat After Death - Official End of Year Update Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/aExv_CU96Ro/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-succubi-domini-demo-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Succubi Domini – Demo Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "The Succubi Domini demo will be released on 29 January 2027.",
+        "After the fall of the Old Empire, the world has descended into constant war and chaos.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=WNxbAVvvBIM",
+      "image": "https://i.ytimg.com/vi/WNxbAVvvBIM/maxresdefault.jpg",
+      "video": {
+        "id": "WNxbAVvvBIM",
+        "kind": "video",
+        "title": "Succubi Domini - Official Demo Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/WNxbAVvvBIM/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-waterfall-dreams-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Waterfall Dreams – Gameplay Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Waterfall Dreams is an expressive diorama-builder with realistic water behavior. Build your own cozy waterfalls and watch water find its path among the nature scenery. Relax without any goal and paint in a 3D world full of procedural helpers. Imagine a new place - or recreate the one you saw before.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=D6FsbqVk23k",
+      "image": "https://i.ytimg.com/vi/D6FsbqVk23k/maxresdefault.jpg",
+      "video": {
+        "id": "D6FsbqVk23k",
+        "kind": "video",
+        "title": "Waterfall Dreams - Official Gameplay Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/D6FsbqVk23k/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-13z-zodiac-trials-release-date",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "13Z: The Zodiac Trials – Release Date Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "13Z: The Zodiac Trials will come to PC, PS5, Xbox, and Nintendo Switch 2 on 14 January 2027.",
+        "Welcome to the Zodiac Trials, where aspiring animal spirits from across the realms compete for a divine seat among the stars. Face demons, Guardians, and your own limits to claim the title of the 13th Zodiac in this roguelike hack-and-slash inspired by Eastern mythology. You are the plucky underdog fighting for celestial glory — forge powerful builds, conquer shifting arenas, and rise stronger after every fall.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer",
+        "release date"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=8eXO2B5b6BU",
+      "image": "https://i.ytimg.com/vi/8eXO2B5b6BU/maxresdefault.jpg",
+      "video": {
+        "id": "8eXO2B5b6BU",
+        "kind": "video",
+        "title": "13Z: The Zodiac Trials - Official Release Date Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/8eXO2B5b6BU/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.396,
+        "y": 0.43
+      }
+    },
+    {
+      "id": "trl-arisen-force-vonimir-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Arisen Force: Vonimir – Gameplay Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Arisen Force: Vonimir is an A-RPG that blends exquisite HD pixel art, fast-paced action combat, and the charm of medieval fantasy adventure. As the next evolution of the Arisen Force series, this title deepens the combat system while enriching the story, exploration, and adventure elements.",
+        "Coming to PC, PS5, & Nintendo Switch on 18 January 2027",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=FrI50xfRmO4",
+      "image": "https://i.ytimg.com/vi/FrI50xfRmO4/maxresdefault.jpg",
+      "video": {
+        "id": "FrI50xfRmO4",
+        "kind": "video",
+        "title": "Arisen Force: Vonimir - Official Gameplay Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/FrI50xfRmO4/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.769,
+        "y": 0.31
+      }
+    },
+    {
+      "id": "trl-enlisted-welcome-to-frontline",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Enlisted – 'Welcome to the Frontline' Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Watch the latest trailer for Enlisted to see what to expect from the Frontline update, a new large-scale game experience for the online military shooter game. In Frontline, two teams of 20 players each command a combined force of up to 200 soldiers, fighting for control of vast territories in prolonged battles where logistics and coordination are just as important as marksmanship.",
+        "Frontline features its own progression system, and the first test season introduces American and German forces against each other. The first test season for Frontline runs now until February 9, 2027.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=3SOTY_vvuzM",
+      "image": "https://i.ytimg.com/vi/3SOTY_vvuzM/maxresdefault.jpg",
+      "video": {
+        "id": "3SOTY_vvuzM",
+        "kind": "video",
+        "title": "Enlisted - Official 'Welcome to the Frontline' Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/3SOTY_vvuzM/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.297,
+        "y": 0.663
+      }
     },
     {
       "id": "trl-fortnite-x-murder-drones",
@@ -2202,6 +2560,40 @@
       "focus": {
         "x": 0.756,
         "y": 0.284
+      }
+    },
+    {
+      "id": "trl-matcho-release-date",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Matcho – Release Date Trailer",
+      "dek": "Trailer from GameTrailers' channel; the same one is on Indie Games Hub.",
+      "body": [
+        "Matcho gets a new trailer showcasing gameplay and a release date. Watch the latest trailer for Matcho, an upcoming action-adventure match-3 shooter game. Matcho will be available on March 3, 2027.",
+        "Move fast, think faster, tag three or more enemies of the same color, create a match, and watch enemies explode in terrifying blows. Chain further matches and create l combos leading to bigger scores. Use the extensive, built-in parkour system to wall-run, double-jump, float, and dash in any direction you like.",
+        "That is GameTrailers' own description of the video. The same trailer is on Indie Games Hub too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "trailer",
+        "release date"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=xA097iLlAu4",
+      "image": "https://i.ytimg.com/vi/xA097iLlAu4/maxresdefault.jpg",
+      "video": {
+        "id": "xA097iLlAu4",
+        "kind": "video",
+        "title": "Matcho - Official Release Date Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/xA097iLlAu4/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.532,
+        "y": 0.156
       }
     },
     {
@@ -2642,6 +3034,38 @@
       }
     },
     {
+      "id": "sht-terrorize-the-arena-the-finals",
+      "franchise": "finals",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Terrorize the Arena – THE FINALS",
+      "dek": "Short from The Finals' channel.",
+      "body": [
+        "Your abominable behavior will terrorize the Arena with this week’s store update! ❄️ –",
+        "From The Finals' channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "short"
+      ],
+      "source": "The Finals",
+      "url": "https://www.youtube.com/shorts/W7riqQvXDP4",
+      "image": "https://i.ytimg.com/vi/W7riqQvXDP4/oar2.jpg",
+      "video": {
+        "id": "W7riqQvXDP4",
+        "kind": "short",
+        "title": "Terrorize the Arena ❄️ | THE FINALS",
+        "by": "THE FINALS",
+        "thumb": "https://i.ytimg.com/vi/W7riqQvXDP4/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.44,
+        "y": 0.045
+      }
+    },
+    {
       "id": "sht-caustic-lullaby-vandal-marathon",
       "franchise": "radar",
       "kind": "game",
@@ -2802,6 +3226,121 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-bazaar-hfxmkegm_li",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Lily Collins Picks the Best of Emily Cooper's Boyfriends",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "Who was Emily Cooper’s best boyfriend? costars and have thoughts. In the latest episode of Bazaar’s , the duo debate Emily’s love interests, her best fashion moments, and more.",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/HfXmkeGm_lI",
+      "image": "https://i.ytimg.com/vi/HfXmkeGm_lI/oar2.jpg",
+      "video": {
+        "id": "HfXmkeGm_lI",
+        "kind": "short",
+        "title": "Lily Collins Picks the Best of Emily Cooper's Boyfriends",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/HfXmkeGm_lI/oar2.jpg"
+      },
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.469,
+        "y": 0.475
+      },
+      "nodes": [
+        "style",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-pagesix-l_y87u_xx-c",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Bethenny Frankel thanks Andy Cohen for paying her bills",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Bethenny Frankel thanks Andy Cohen for paying her bills",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/L_y87u_xx-c",
+      "image": "https://i.ytimg.com/vi/L_y87u_xx-c/oar2.jpg",
+      "video": {
+        "id": "L_y87u_xx-c",
+        "kind": "short",
+        "title": "Bethenny Frankel thanks Andy Cohen for paying her bills #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/L_y87u_xx-c/oar2.jpg"
+      },
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.61,
+        "y": 0.334
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-ft-57a-zg1y-wy",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Andreessen Horowitz invested in 'nudify' apps and sex chatbots – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "One of the largest venture capital firms in the world invested millions of dollars in AI companies that offer 'nudify' apps and sex chatbots. How do they work — and what's behind these sketchy platforms?⁠",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/57A-zg1y-WY",
+      "image": "https://i.ytimg.com/vi/57A-zg1y-WY/oar2.jpg",
+      "video": {
+        "id": "57A-zg1y-WY",
+        "kind": "short",
+        "title": "Andreessen Horowitz invested in 'nudify' apps and sex chatbots | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/57A-zg1y-WY/oar2.jpg"
+      },
+      "added": "2026-12-25",
+      "focus": {
+        "x": 0.485,
+        "y": 0.255
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
     },
     {
       "id": "mag-insideedition-5b8ju8xmgic",
@@ -3335,6 +3874,18 @@
       "url": "https://bigthink.com/starts-with-a-bang/how-many-copies-in-the-multiverse",
       "image": "https://bigthink.com/wp-content/uploads/2023/03/secondo-teoria-universo-trovarsi-buco-nero-v4-635292-1280x720-1.webp?quality=85&w=640",
       "added": "2026-12-25",
+      "photos": [
+        "https://bigthink.com/wp-content/uploads/2023/03/secondo-teoria-universo-trovarsi-buco-nero-v4-635292-1280x720-1.webp?quality=85&w=640",
+        "https://bigthink.com/wp-content/uploads/2021/09/https___blogs-images.forbes.com_startswithabang_files_2016_10_parallel.jpg",
+        "https://bigthink.com/wp-content/uploads/2022/10/0_L1QxMWIyTLrv8sek.jpg",
+        "https://bigthink.com/wp-content/uploads/2023/03/RealSet_w1000.png",
+        "https://bigthink.com/wp-content/uploads/2021/09/0_3Saq9QC6ccHTvG75.jpg",
+        "https://bigthink.com/wp-content/uploads/2021/09/0_ZFGlNB7Pg3B7_obu.jpg",
+        "https://bigthink.com/wp-content/uploads/2021/10/https___specials-images.forbesimg.com_imageserve_5f3b1342853b256e2a65f132_How-inflation-and-quantum-fluctuations-give-rise-to-the-Universe-we-observe-today-_960x0.jpg",
+        "https://bigthink.com/wp-content/uploads/2021/01/origin-94.jpg",
+        "https://bigthink.com/wp-content/uploads/2017/07/origin-3.png",
+        "https://bigthink.com/wp-content/uploads/2023/03/multiverse-permutations.jpg"
+      ],
       "nodes": [
         "ideas",
         "space"
@@ -7739,6 +8290,167 @@
       ]
     },
     {
+      "id": "ps-marieclaire-king-charles-christmas-speech-includes-warning-a",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "King Charles' Christmas Speech Includes Warning About AI",
+      "dek": "Even King Charles is worried about the future of artificial intelligence.",
+      "body": [
+        "Even King Charles is worried about the future of artificial intelligence.",
+        "During his annual Christmas address, which was filmed at Highgrove House this year, the king said that AI has potential for \"tremendous good and also for great harm.\" Charles also encouraged viewers to remember \"the light of humanity\" amid the tech revolution.",
+        "Charles also spoke about the \"human qualities\" and values he considers \"timeless,\" no matter what the world throws at us. \"These are the values, I believe, that remain constant, timeless and eternal,\" he said. \"They can sometimes feel in short supply in our complex and troubled world. Yet, just as the Wise Men followed the star to Bethlehem, let us take them as our guiding star into a New Year: one that I pray may be filled with those precious human qualities of truth, kindness and forgiveness.\""
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/king-charles-christmas-address-ai",
+      "image": "https://cdn.mos.cms.futurecdn.net/nNjeQD3ejzRsLoQWwgyUjR-1600-80.jpg",
+      "added": "2026-12-25",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/nNjeQD3ejzRsLoQWwgyUjR-1600-80.jpg",
+        "https://img.youtube.com/vi/jsWmkUrLtvc/maxresdefault.jpg",
+        "https://cdn.mos.cms.futurecdn.net/wdrq8npaQePghCDdzqYF99-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/mTYD6V5JvXbbxqvyMH8hKR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Vf5iXi8ovZaaypAY5VqEuB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/6jLe47n8z9AveC5m6umhMH-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.522,
+        "y": 0.151
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "short"
+      ]
+    },
+    {
+      "id": "ps-elle-kendall-jenner-wore-a-blue-velvet-schiaparelli-j",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Kendall Jenner Wore a Blue Velvet Schiaparelli Jacket to the Kardashian-Jenner Christmas Eve Party",
+      "dek": "Kendall Jenner showed up to the 2026 Kardashian-Jenner Christmas Eve party in her most festive look of the year.",
+      "body": [
+        "Kendall Jenner showed up to the 2026 Kardashian-Jenner Christmas Eve party in her most festive look of the year. The 31-year-old model wore a blue velvet jacket from Schiaparelli’s spring/summer 2027 collection adorned with black embroidery and accessorized with statement blue earrings. She teased her look on her Instagram Story, posting photos of it from the waist up.",
+        "She later posted an Instagram showing off the full-length outfit:",
+        "Last year, Jenner stepped out in a white vintage Mugler blazer and miniskirt for the celebration. The year before, she wore a long-sleeve ivory Phoebe Philo gown ."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/celebrities/a74687303/kendall-jenner-schiaparelli-jacket-kardashian-jenner-christmas-eve-party-2026-photos",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/75a58212-1692-4934-8caa-a95ff2bbf240.jpg?resize=1600:*",
+      "added": "2026-12-25",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/75a58212-1692-4934-8caa-a95ff2bbf240.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/d3a4033b-fe36-42af-a14c-421b72a45b10.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/62887e6a-22ad-4e8a-aff4-b35cf81e4ffc.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/2a622297-90ce-4a77-83d9-f97188a38229.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6b41fcf9-b24e-4b50-ac84-3e13a73a639c.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/img-9046-png-694d315288910.png?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.284,
+        "y": 0.226
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "kendall-jenner"
+      ]
+    },
+    {
+      "id": "ps-elle-kylie-jenner-s-snow-dusted-plunge-dress-wasn-t-h",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Kylie Jenner’s ‘Snow’-Dusted Plunge Dress Wasn’t Her Only Christmas Eve Look",
+      "dek": "Every item on this page was chosen by an ELLE editor.",
+      "body": [
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "Kylie Jenner chose a dramatic black-and-white John Galliano gown for last year’s Kardashian-Jenner Christmas Eve party. Yesterday, the Kylie Cosmetics entrepreneur decided to wear two different festive ensembles to the 2026 event. Her first look was a red “snow”-dusted plunge dress from Celia Kritharioti’s fall/winter 2026 collection .",
+        "She later changed into a form-fitting beaded sleeveless dress:"
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/celebrities/a74687336/kylie-jenner-dress-kardashian-jenner-christmas-eve-party-2026-photos",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/b6c7cdbd-d7a8-4e16-880f-69c2cf337528.jpg?resize=1600:*",
+      "added": "2026-12-25",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/b6c7cdbd-d7a8-4e16-880f-69c2cf337528.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/29ffdca5-b39e-4b1b-9a11-7bec65a78ed6.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4c30673b-9e80-4456-b331-f05fea7dbd46.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/27832ef2-924d-4c7d-ac95-b10aa2f62bf5.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/10f79720-9ddb-406f-8286-6db82f5ed67b.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/19ab2659-1d70-49b9-bfa9-2bd95e61e217.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/img-9048-png-694d379605d5a.png?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.495,
+        "y": 0.043
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-princess-kate-rocked-a-vintage-hat-and-fur-coat",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Princess Kate Rocked a Vintage Hat and Fur Coat for Christmas",
+      "dek": "Kate Middleton was all smiles as she greeted fans on the royal family's annual walk to the Christmas Day service at St.",
+      "body": [
+        "Kate Middleton was all smiles as she greeted fans on the royal family's annual walk to the Christmas Day service at St. Mary Magdalene Church. The Princess of Wales sported a faux fur-trimmed brown wool coat from Spanish label Maria de la Orden, along with a vintage-style Lock & Co. pillbox hat she was first seen wearing in 2012.",
+        "Beneath the festive wool coat, which featured decorative bows, Kate sported a tartan Gucci skirt .",
+        "Princess Kate is beloved for rewearing classic pieces from her wardrobe, and this year's Christmas festivities were no exception. The princess has a fondness for Lock & Co. pillbox hats ; for this year's Christmas festivities, she wore a chocolate brown one with a festive bow. That hat appears to be one of Kate's favorites—the princess wore it in August while showing off her summer-ready lighter hair shade . She first wore it paired with a green coat at a St. Patrick's Day parade in 2012."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/kate-middleton-christmas-walk-outfit",
+      "image": "https://cdn.mos.cms.futurecdn.net/NGng9foiuzANhEtnBPcevN-1600-80.jpg",
+      "added": "2026-12-25",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/NGng9foiuzANhEtnBPcevN-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/52Jr5euszzAvwnwdQDtueP-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/HDeTkxeko2cJab9yWpkdoG-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/yDYSxHbZmcnJ88dpASU2vW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/VeQuxoTFq5DfActn8VRqqb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/4XMtmv4V4ophdryiuTTxBJ-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.492,
+        "y": 0.195
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "princess-kate",
+        "royal-family"
+      ]
+    },
+    {
       "id": "ps-maxim-maxim-models-competition-spotlight-rachel-kim-ka",
       "franchise": "shoots",
       "kind": "shoot",
@@ -9240,7 +9952,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "refresh",
+  "run": "full",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f",
     "rdr-zeverland-launches-in-early-access-on-fe"
