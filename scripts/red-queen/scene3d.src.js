@@ -446,6 +446,20 @@ const FELT = `
     // down its rolled edge the cloth goes into the dark of the seam
     return c * mix(.3, 1., smoothstep(${q('fe0', -.075).toFixed(3)}, -.004, vLw.y));
   }`;
+// a frame's faces, rounded where it turns a corner: an extruded shape is flat face by face, and drawn at every pixel of the
+// phone its corners showed the steps. Each vertex takes the mean of the faces beside it along the same band (the wall with
+// the wall, each strip of the soft edge with itself), so nothing of the flat top or the wall is bent up or down
+function roundTurns(g) {
+  const p = g.attributes.position, n = g.attributes.normal, at = new Map(), out = new Float32Array(n.count * 3);
+  const key = i => `${Math.round(p.getX(i) * 2e3)},${Math.round(p.getY(i) * 2e3)},${Math.round(p.getZ(i) * 2e3)},${Math.round(n.getY(i) * 12)}`;
+  for (let i = 0; i < n.count; i++) {const k = key(i); (at.get(k) ?? at.set(k, []).get(k)).push(i)}
+  for (const l of at.values()) for (const i of l) {
+    let x = 0, y = 0, z = 0; const a = [n.getX(i), n.getY(i), n.getZ(i)], seen = [];
+    for (const j of l) {const b = [n.getX(j), n.getY(j), n.getZ(j)]; if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < .9 || seen.some(c => Math.abs(c[0] - b[0]) + Math.abs(c[2] - b[2]) < 1e-3)) continue; seen.push(b); x += b[0]; y += b[1]; z += b[2]}
+    const d = Math.hypot(x, y, z) || 1; out.set([x / d, y / d, z / d], i * 3);
+  }
+  n.array.set(out); n.needsUpdate = true;
+}
 function lacquer(m, kind, calm = 0, fade = false) {
   m.customProgramCacheKey = () => 'lacquer-' + kind + calm + (fade ? '-fade' : '');
   m.onBeforeCompile = sh => {
@@ -453,7 +467,12 @@ function lacquer(m, kind, calm = 0, fade = false) {
     // the frame's sides took the warm room in their coat at a glance and read red-brown under the board (Marcos, 22 Dec:
     // "the frame has to match"): their coat throws back less, so the edge is the top's wood
     if (kind === 'frame') sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
-      if (abs(vLn.y) < .5) {material.clearcoat *= .3; material.specularColor *= .4; material.specularF90 *= .4;}`);
+      {float lie = smoothstep(${q('gl0', .3).toFixed(2)}, ${q('gl1', .9).toFixed(2)}, abs(vLn.y));   // and as the edge turns down it lets go of the room little by little: seen at a glance, a rim one pixel wide drew a light line round the dark board
+      material.clearcoat *= mix(${q('gls', .12).toFixed(2)}, 1., lie); material.specularColor *= mix(.4, 1., lie); material.specularF90 *= mix(${q('gls', .12).toFixed(2)}, 1., lie);
+      #ifdef USE_SHEEN
+      material.sheenColor *= lie;
+      #endif
+      }`);
     // the felt takes no coat, so no mirror either; what sheen it has is the red of its own fibres
     else sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
       material.clearcoat *= 1. - felt; material.specularColor *= 1. - .8 * felt; material.specularF90 *= 1. - .8 * felt;
@@ -912,6 +931,7 @@ function liveTray(key) {
   fg.rotateX(-Math.PI / 2); fg.translate(0, -T + bv, 0); fg.computeVertexNormals();
   // the streaks along each rail, as a board's frame is cut, at the wood's real size
   boxUV(fg, KW, [1, 1, 1], (x, zz) => Math.abs(x) > FIELD / 2 - .01 && Math.abs(zz) < DEPTH / 2 + .01 ? 'z' : 'x', [.5, .5]);
+  roundTurns(fg);
   const frame = new THREE.Mesh(fg, mats.bFrame); frame.receiveShadow = frame.castShadow = true; frame.userData.w = 'bFrame'; g.add(frame);
   // under the squares, the well's floor: what shows between them
   const base = new THREE.Mesh(new THREE.PlaneGeometry(FIELD, DEPTH).rotateX(-Math.PI / 2), mats.base); base.position.y = -DEEP + .01; base.userData.w = 'base'; g.add(base);
@@ -2095,6 +2115,7 @@ function tallTray() {
   fg.rotateX(-Math.PI / 2); fg.translate(0, -DT + bv, 0); fg.computeVertexNormals();
   // the grain along each rail: the long ones down the tray, the short ones across it
   boxUV(fg, KW, [1, 1, 1], (x, z) => Math.abs(x) > DF / 2 - .01 && Math.abs(z) < DD / 2 + .01 ? 'z' : 'x', [.5, .5]);
+  roundTurns(fg);
   const frame = new THREE.Mesh(fg, mats.bFrame); frame.receiveShadow = true; frame.castShadow = true; frame.userData.w = 'bFrame'; g.add(frame);
   // the squares, each cut from its own part of the sheet; the dark ones' figure runs the other way
   const sq = new RoundedBoxGeometry(S - .008, .14, S - .008, 2, .012);
@@ -2584,7 +2605,9 @@ function studioTick(now, dt) {
   orb.az += (orb.taz - orb.az) * k; orb.el += (orb.tel - orb.el) * k; orb.d += (orb.td - orb.d) * k;
   const lensT = studio.knight ? NEAR : FLAT; orb.lens += (lensT - orb.lens) * k;
   let moving = Math.abs(orb.taz - orb.az) + Math.abs(orb.tel - orb.el) + Math.abs(orb.td - orb.d) + Math.abs(lensT - orb.lens) > 1e-4;
-  const D = orb.d * tanD(NEAR) / tanD(orb.lens); sCam.fov = orb.lens * 2; sCam.near = Math.max(.1, D - 20); sCam.far = D + 60;
+  // turned to a corner the board is wider: the eye steps back just as much, so it never runs off the screen
+  const wide = studio.knight ? 1 : Math.abs(Math.cos(orb.az)) + Math.abs(Math.sin(orb.az));
+  const D = orb.d * wide * tanD(NEAR) / tanD(orb.lens); sCam.fov = orb.lens * 2; sCam.near = Math.max(.1, D - 20); sCam.far = D + 60;
   sCam.aspect = w / h; sCam.position.set(D * Math.cos(orb.el) * Math.sin(orb.az), D * Math.sin(orb.el), D * Math.cos(orb.el) * Math.cos(orb.az) + .2);
   // the eye turns round the knights in their tab, round the board otherwise
   {const [, kz] = sq(1, 2), to = studio.knight ? {x: 0, y: .5, z: kz} : {x: 0, y: -.1, z: .2};

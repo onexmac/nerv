@@ -161,6 +161,7 @@ Open:
 - **Don't:** cap the drawing below the screen's own pixels, or soften a shadow with noise.
 - The board, the pieces, their shadows and their reflections are drawn at every pixel the phone has. On a computer with an ordinary screen they are drawn at double and brought down, for smoother edges.
 - A phone that can't keep up goes back to the old sharpness by itself, for that visit.
+- The frame's rounded corners are round, where they were made of flat steps, and the thin light line around the board in dark mode is gone.
 
 ## 4.2.5 · 2026-12-25 18:35
 
