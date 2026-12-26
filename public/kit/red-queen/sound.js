@@ -136,7 +136,7 @@ function hand(w, t, crown = false) {
 function everyone(t) {const t0 = t >= cur.next - .01 ? cur.next : cur.t0; hush(main, t, .05); band('F', t, t0); full = t + 4 * barLen()}
 // home and the bench: the song whole, its pieces handing the tune on every four bars, everyone for the last eight, the ending, and round again
 function round(now) {
-  const k = Math.floor((now + .35 - cur.t0) / (4 * barLen()) + .001); if (cur.n !== 'S' || cur.k === k || k > 3 || song.k !== wanted) return; cur.k = k; const t = Math.max(now + .03, cur.t0 + k * 4 * barLen());
+  const k = Math.floor((now + .35 - cur.t0) / (4 * barLen()) + .001); if (cur.n !== 'S' || cur.k === k || k < 0 || k > 3 || song.k !== wanted) return; cur.k = k; const t = Math.max(now + .03, cur.t0 + k * 4 * barLen());
   const w = song.line[(cur.lap * 4 + k) % song.line.length]; hand(w, noteOn(t)); if (cur.lap && k > 1) {everyone(noteOn(t)); full = Infinity}
 }
 function pump() {
