@@ -1,5 +1,5 @@
 // Makes components/quiver/library.json out of Quiver's own SVGs, so they can sit together in one page.
-//   node scripts/quiver/icons.mjs <raw.json>      raw.json: [{ name, count, icons: [{ name, svg }] }]
+//   node scripts/quiver/icons.mjs <raw.json>      raw.json: [{ name, icons: [{ name, svg }] }]
 // Each icon's ids get a prefix of their own (every file says "tap", "flood", "art"), black ink becomes the page's ink,
 // and the square that starts an icon's animation grows from the 24 px drawing to its whole 51 px tile.
 import fs from "node:fs";
@@ -23,10 +23,13 @@ const own = (svg, p) => {
   }
   return svg
     .replace(/<title>.*?<\/title>/g, "")
-    .replace(/#000000/g, "currentColor")
+    // typography-aa was saved as a sheet of five; the other four are in the set already, so its tile shows the first
+    .replace('viewBox="0 0 120 24"', 'viewBox="0 0 24 24"')
+    // ink is ink however it was written (#000, #000000, black), but in a mask black means "cut here"
+    .split(/(<mask\b[\s\S]*?<\/mask>)/).map((t, i) => (i % 2 ? t : t.replace(/#000000\b|#000\b|(?<=[":])black(?=[";])/g, "currentColor"))).join("")
     .replace(/<rect\b[^>]*pointer-events="all"[^>]*\/>/g, (r) =>
       r.replace(/ (x|y|width|height)="[^"]*"/g, "").replace("<rect", `<rect x="${-PAD}" y="${-PAD}" width="${TILE}" height="${TILE}"`))
     .replace(/>\s+</g, "><");
 };
-const out = raw.map((s, i) => ({ ...s, icons: s.icons.map((c, j) => ({ name: c.name, svg: own(c.svg, `q${i}${j}`) })) }));
+const out = raw.map((s, i) => ({ ...s, icons: s.icons.map((c, j) => ({ name: c.name, svg: own(c.svg, `q${i}_${j}_`) })) }));
 fs.writeFileSync(new URL("../../components/quiver/library.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
