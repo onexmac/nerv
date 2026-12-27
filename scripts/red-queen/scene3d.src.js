@@ -2634,15 +2634,37 @@ const KN = [[1, 2, 'n'], [2, 2, 'black-n']], look = {x: 0, y: -.1, z: .2};
 let redA = 0, litA = 0, litOn = 0, litGl = 0, sDirty = 4;
 function studioPiece(key, c, r, i, show) {
   const p = make(key), [x, z] = sq(c, r);
-  return {p, x, z, i, show, y: show() ? 0 : 2.2, v: 0, t0: 0};
+  return {p, x, z, i, show, y: show() ? 0 : 2.2, v: 0, t0: 0, c, r, c0: c, r0: r, cx: x, cz: z, h: 0};
+}
+// a tap on the board (Marcos, 27 Dec: "On tap the board should move the pieces with our animations and take each other,
+// tap again and they come back"): a short skirmish, legal move by legal move, each on the game's own motions: a move is
+// the game's slide (game.js eat: .3 s on its curve), white's carried a little off the wood as a hand carries it, a
+// knight's a hop over what stands in its way; a piece
+// taken is thrown as the game throws it (thrown), pushed off by its taker, and one it brushes rocks on its foot
+// (rocked). Tapped again, what moved or was taken lifts away and the set comes down where it started.
+//   Rxa4 Rxa4, Nxa4 Na3, Nxc5 Kxc5: from and to, as column and row
+const SHOW = [[0, 3, 0, 1], [0, 0, 0, 1], [1, 3, 0, 1], [1, 0, 0, 2], [0, 1, 2, 0], [3, 0, 2, 0]];
+const show = {on: false, i: 0, at: 0};
+const slideK = u => {   // cubic-bezier(.4, 0, .2, 1), the slide's own curve
+  let t = u; for (let n = 0; n < 6; n++) {const x = 3 * (1 - t) * (1 - t) * t * .4 + 3 * (1 - t) * t * t * .2 + t * t * t, d = 3 * (1 - t) * (1 - t) * .4 + 6 * (1 - t) * t * (.2 - .4) + 3 * t * t * (1 - .2); t -= (x - u) / Math.max(1e-4, d)}
+  t = Math.max(0, Math.min(1, t)); return 3 * (1 - t) * t * t + t * t * t;
+};
+function showTap() {
+  if (!studio.pieces || studio.knight) return;
+  show.on = !show.on; show.i = 0; show.at = 0; sDirty = 4;
+  if (show.on) return;
+  for (const e of sP) if (e.set) {   // back: whatever is not standing on its own square goes up and away, and comes down on it
+    if (e.p.kick) {e.p.kick = null; e.y = 2.2; e.v = 0}
+    if (e.out || e.mv || e.c !== e.c0 || e.r !== e.r0) e.back = true; e.mv = null;
+  }
 }
 // ---- eva05's Film look (Marcos, 26 Dec: "puzzle has to run on full 3d ... Let's try to rebuild (with not that much glare)
 // the intro video level of quality but for our board"; 27 Dec: "start what you call film in main of eva05 in puzzle
 // position. Go a bit away from film, closer with in game (but don't go all the way). Do it with all the tools we have").
 // The board where a puzzle shows it, through a real lens, in a room at dusk: half the loading film's set (blender/film.py),
 // half the game's day. One picture, board, pieces and table drawn together in light's own numbers, then:
-//   the window's light as a bar across the squares, with the board's real shadows; a warm lamp low at the near right;
-//   the day's room still in the gloss, at half; a table that takes the light, where the game has its page;
+//   the window's light, the day's own and a touch warmer, as a bar across the squares, with the board's real shadows;
+//   the film's orange lamp at the near right; the day's room still in the gloss; a dark table, where the game has its page;
 //   the air: the bar seen in it, cut by the pieces' shadows, and a little of the room's haze (marched through the beam's
 //   own shadow map); shade where things meet, read from the picture's depth, where the game paints a smudge;
 //   the lens: what is off the plane of focus goes soft, by its depth; a turn of the board smears by how far each point
@@ -2658,7 +2680,7 @@ function filmRig() {
   // the window: a lamp far off behind on the left, as the film's, raised toward the game's sun so shadows fall shorter;
   // the slit in front of it as its picture: where each ray lands on the board says how much of it passes. The bar runs
   // the way the light does, full over the sixteen squares, fading over the frame's far corner and the king's ledge
-  const beam = new THREE.SpotLight(lin(.86, .92, 1), 0, 0, q('fba', 7.5) * Math.PI / 180, .5, 0);
+  const beam = new THREE.SpotLight(new THREE.Color(0xfff1e0).multiply(lin(1, q('fwg', .95), q('fwb', .85))), 0, 0, q('fba', 7.5) * Math.PI / 180, .5, 0);
   beam.position.set(-44, q('fby', 43.5), -20); beam.target.position.set(0, 0, 0);
   beam.shadow.mapSize.set(2048, 2048); Object.assign(beam.shadow.camera, {near: 45, far: 90}); beam.shadow.bias = -.0002; beam.shadow.normalBias = .012; beam.shadow.radius = 2.2; beam.shadow.autoUpdate = false;
   {
@@ -2676,11 +2698,11 @@ function filmRig() {
   }
   // the lamp. It casts no shadow of its own: a phone's shader may read sixteen pictures, the day's reads fifteen, and the
   // beam's shadow and its slit take the two the day's sun and hand give up
-  const lamp = new THREE.SpotLight(lin(1, .42, .16), 0, 0, 1.0, 1, 2);
-  lamp.position.set(7.5, 1.5, 5.2); lamp.target.position.set(1.2, -.2, 2.6);
+  const lamp = new THREE.SpotLight(lin(1, .33, .11), 0, 0, 1.0, 1, 2);
+  lamp.position.set(7.5, q('fly', 3.2), 5.2); lamp.target.position.set(1.2, -.2, 2.6);
   scene.add(beam, beam.target, lamp, lamp.target); for (const l of [beam, lamp]) l.layers.enable(29); beam.shadow.camera.layers.enable(30);
   beam.visible = lamp.visible = false;
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(110, 110).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({color: lin(q('ftr', .13), q('ftg', .088), q('ftb', .055)), roughness: .68, metalness: 0, transparent: true}));
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(110, 110).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({color: lin(q('ftr', .05), q('ftg', .029), q('ftb', .017)), roughness: .6, metalness: 0, transparent: true}));
   {const N = 128, px = new Uint8Array(N * N * 4); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {const d = Math.hypot(i - N / 2 + .5, j - N / 2 + .5) / (N / 2), v = Math.round(255 * Math.max(0, 1 - d * d) ** 2); px.set([v, v, v, 255], (j * N + i) * 4)}
     const tx = new THREE.DataTexture(px, N, N); tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.colorSpace = THREE.LinearSRGBColorSpace; tx.needsUpdate = true; table.material.alphaMap = tx}   // it runs out into the dark long before its edge
   table.position.y = -T - .004; table.receiveShadow = true; table.visible = false; scene.add(table);
@@ -2692,7 +2714,7 @@ function filmRig() {
   const vs = 'varying vec2 vUv; void main(){vUv = uv; gl_Position = vec4(position.xy, 0., 1.);}', P = {depthTest: false, depthWrite: false, vertexShader: vs};
   // the air and the shade, at half the picture's size
   const airM = new THREE.ShaderMaterial({...P, uniforms: {tD: {value: null}, tS: {value: null}, tK: {value: null}, invP: {value: new THREE.Matrix4()}, camW: {value: new THREE.Matrix4()}, mS: {value: new THREE.Matrix4()},
-    camPos: {value: new THREE.Vector3()}, beamC: {value: new THREE.Color()}, hazeC: {value: lin(.5, .56, .62, q('fhz', .06))}, px: {value: new THREE.Vector2()}, ps: {value: new THREE.Vector2()}, seed: {value: 0},
+    camPos: {value: new THREE.Vector3()}, beamC: {value: new THREE.Color()}, hazeC: {value: lin(.6, .5, .4, q('fhz', 0))}, px: {value: new THREE.Vector2()}, ps: {value: new THREE.Vector2()}, seed: {value: 0},
     sig: {value: q('ffog', .0004)}, ext: {value: q('fext', .006)}, top: {value: q('ftop', 5)}, aoR: {value: q('faor', .42)}, aoK: {value: q('fao', 1.1)}},
     fragmentShader: `uniform sampler2D tD, tK; uniform sampler2DShadow tS; uniform mat4 invP, camW, mS; uniform vec3 camPos, beamC, hazeC; uniform vec2 px, ps; uniform float seed, sig, ext, top, aoR, aoK; varying vec2 vUv;
       vec3 at(vec2 uv){vec4 p = invP * vec4(uv * 2. - 1., texture2D(tD, uv).x * 2. - 1., 1.); return p.xyz / p.w;}
@@ -2750,20 +2772,20 @@ function filmRig() {
           c += mix(c / tot, texture2D(tC, uv), smoothstep(r - .5, r + .5, cs)); tot += 1.;
         }
         gl_FragColor = c / tot;}`});
-  // the print: the film's (film-grade.py): its shoulder, its lifted blacks, a third of its bloom and none of its stars,
-  // and grain. On the way in and out the day's own picture, in the game's tone, dissolves with it
+  // the print: the game's own tone and exposure, so the board's woods read as the game's (Marcos, 27 Dec: "Why does it
+  // look washed?", "Don't change the wood we have for the board, only the rendering approach": the film's shoulder and
+  // lifted blacks, made for a dark frame, faded a lit one), a third of the film's bloom, none of its stars, and grain.
+  // On the way in and out the day's own picture dissolves with it
   const out = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, tDay: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}, day: {value: 1}, ex: {value: 1}, lod: {value: new THREE.Vector2(3, 5)}, seed: {value: 0}, bloom: {value: q('fbl', .035)}, grain: {value: q('fgr', .02)}},
     fragmentShader: `uniform sampler2D tC, tDay; uniform vec2 px, lod; uniform float k, day, ex, seed, bloom, grain; varying vec2 vUv;
       vec3 neutral(vec3 c){float x = min(c.r, min(c.g, c.b)), o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < .76) return c;
         float n = 1. - .0576 / (p + .24 - .76); c *= n / p; return mix(c, vec3(n), 1. - 1. / (.15 * (p - n) + 1.));}
       vec3 srgb(vec3 c){return mix(c * 12.92, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c));}
       vec3 soft(float l){float s = exp2(l); vec2 d = px * s * .75; return (textureLod(tC, vUv + d, l).rgb + textureLod(tC, vUv - d, l).rgb + textureLod(tC, vUv + vec2(d.x, -d.y), l).rgb + textureLod(tC, vUv + vec2(-d.x, d.y), l).rgb) * .25;}
-      vec3 print(vec3 n){float g = dot(n, vec3(.2126, .7152, .0722)); n = g + (n - g) * 1.08; n = pow(max(n, 0.), vec3(1.12)) * 1.1; n = 1. - exp(-n * 1.15); n = srgb(n);
-        n = .03 * vec3(1., 1.08, .95) + n * vec3(.97, .962, .955); return n + .07 * (n - .5) * (1. - abs(2. * n - 1.));}
       float hash(vec2 p){p = fract(p * vec2(.1031, .1030) + seed); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x);}
       void main(){
         vec3 c = texture2D(tC, vUv).rgb, n = c + (min(soft(lod.x), 3.) + min(soft(lod.y), 3.)) * bloom;
-        float g = dot(c, vec3(.2126, .7152, .0722)) * ex; n = print(n * ex) + (hash(gl_FragCoord.xy) - .5) * grain * (1.2 - .7 * min(g, 1.));
+        float g = dot(c, vec3(.2126, .7152, .0722)) * ex; n = srgb(neutral(n * ex)) + (hash(gl_FragCoord.xy) - .5) * grain * (1.2 - .7 * min(g, 1.));
         vec4 o = vec4(n, 1.);
         if (k < 1.) {vec4 d = texture2D(tDay, vUv); float a = clamp(d.a, 0., 1.); o = mix(vec4(srgb(neutral(d.rgb / max(d.a, 1e-4) * day)) * a, a), o, k);}
         gl_FragColor = o + vec4(vec3(hash(gl_FragCoord.yx + 7.) - .5) / 255., 0.);}`});
@@ -2777,14 +2799,14 @@ function filmRig() {
 function filmSet(on) {
   const R = film.rig, b = R.base;
   sun.position.copy(windowAt(weights(tilt.x, tilt.y))); sun.updateMatrixWorld(); leanFade(); roomSeen(1, 1);
-  sun.intensity = on ? b.sun * q('fsun', .06) : b.sun; sun.castShadow = !on; fill.intensity = b.fill * (on ? q('ffill', .35) : 1); rim.intensity = b.rim * (on ? q('frim', .4) : 1); sky.intensity = b.sky * (on ? q('fsky', .5) : 1);
-  R.beam.visible = R.lamp.visible = R.beam.castShadow = R.table.visible = on; R.beam.intensity = on ? q('fbi', 7) : 0; R.lamp.intensity = on ? q('fli', 9) : 0;
+  sun.intensity = on ? b.sun * q('fsun', 0) : b.sun; sun.castShadow = !on; fill.intensity = b.fill * (on ? q('ffill', .15) : 1); rim.intensity = b.rim * (on ? q('frim', .3) : 1); sky.intensity = b.sky * (on ? q('fsky', .3) : 1);
+  R.beam.visible = R.lamp.visible = R.beam.castShadow = R.table.visible = on; R.beam.intensity = on ? b.sun * q('fbi', 1.3) : 0; R.lamp.intensity = on ? q('fli', 16.7) : 0;
   handSun.visible = on ? false : b.hand;   // nothing is held here, and its shadow's picture is one the beam needs
   // the page's own shadows of the board go with the day, planes and all: they and the pad under the board are the page's, drawn
   // where the game has no ground, and left in they hid the table behind them (a black band round the board)
   if (!R.shades) {R.shades = []; tray.traverse(o => {if (o.material?.isShadowMaterial || o.userData.w === 'pad') R.shades.push([o, o.visible])})}
   for (const [o, was] of R.shades) o.visible = on ? false : was; blob.opacity = on ? 0 : b.blob;
-  scene.environmentIntensity = b.envI * (on ? q('fenv', .5) : 1); if (on) BU.roomK.value *= q('froom', .5);
+  scene.environmentIntensity = b.envI * (on ? q('fenv', .4) : 1); if (on) BU.roomK.value *= q('froom', .85);
   for (const l of [sun, R.beam, R.lamp]) {l.updateMatrixWorld(); l.target.updateMatrixWorld()}
 }
 // the picture, from the frame in light's numbers to the screen
@@ -2800,12 +2822,12 @@ function filmPrint(turning) {
   const u = R.dof.uniforms; u.tC.value = from.texture; u.tD.value = R.rt.depthTexture; u.px.value.set(1 / W, 1 / H); u.nf.value.set(sCam.near, sCam.far);
   u.focus.value = sCam.position.distanceTo(look); u.ap.value = q('fap', .03) * H; u.maxR.value = Math.max(1, q('fmr', .004) * H); u.taps.value = n ? 40 : 14;   // a moving picture hides the coarser lens
   R.pass(R.dof, R.lens);
-  const o = R.out.uniforms, k = film.k; o.tC.value = R.lens.texture; o.tDay.value = R.day.texture; o.px.value.set(1 / W, 1 / H); o.k.value = k * k * (3 - 2 * k); o.day.value = rUnder.toneMappingExposure; o.ex.value = q('fex', 1.25);
+  const o = R.out.uniforms, k = film.k; o.tC.value = R.lens.texture; o.tDay.value = R.day.texture; o.px.value.set(1 / W, 1 / H); o.k.value = k * k * (3 - 2 * k); o.day.value = rUnder.toneMappingExposure; o.ex.value = rUnder.toneMappingExposure * q('fex', 1);
   o.lod.value.set(Math.log2(Math.max(1, 7 * H / 1280)) + .5, Math.log2(Math.max(1, 38 * H / 1280)) + .5); o.seed.value = film.seed;
   rUnder.setClearColor(0, 0); R.pass(R.out, null);
 }
 function studioBoot() {
-  sP.push(...SET.map(([k, c, r], i) => studioPiece(k, c, r, i, () => studio.pieces && !studio.knight)));
+  sP.push(...SET.map(([k, c, r], i) => Object.assign(studioPiece(k, c, r, i, () => studio.pieces && !studio.knight), {set: true})));
   sP.push(studioPiece('red-k', ...RED, 0, () => studio.red && !studio.knight), studioPiece('red-q', ...LIT, 0, () => studio.lit && !studio.knight));
   sP.push(...KN.map(([c, r, k], i) => studioPiece(k, c, r, i, () => studio.knight)));
   const names = []; for (let i = 0; i < 20; i++) names.push(i < 16 ? 'abcd'[i % 4] + (5 - Math.floor(i / 4)) : '');
@@ -2815,22 +2837,24 @@ function studioBoot() {
     get: () => ({...studio}), film: () => {const gl = rUnder.getContext(); let most = 0;   // the most pictures any one shader reads: a phone allows sixteen
       for (const p of rUnder.info.programs || []) {let n = 0; for (let i = 0, c = gl.getProgramParameter(p.program, gl.ACTIVE_UNIFORMS); i < c; i++) {const u = gl.getActiveUniform(p.program, i); if (u && u.type >= 0x8B5E && u.type !== 0x8B5F || u && u.type === 0x8B5E) n += u.size} most = Math.max(most, n)}
       return {k: film.k, n: film.n, N: film.N, cam: sCam.position.toArray().map(v => +v.toFixed(2)), samplers: most}},
+    tap: showTap, show: () => ({on: show.on, i: show.i, at: sP.filter(e => e.set).map(e => e.out ? '-' : 'abcd'[e.c] + (5 - e.r)).join(' ')}),
     view(az, el, d) {orb.az = orb.taz = az; orb.el = orb.tel = el; orb.d = orb.td = d; sDirty = 4},   // for the bench
     set(k, on) {studio[k] = on ?? !studio[k]; const t = performance.now();
       if (k === 'knight') {const w = under.offsetWidth || 1, h = under.offsetHeight || 1; orb.td = studio.knight ? 6.5 : fitD(w / h); orb.tel = studio.knight ? .32 : E} if (k === 'lit' && studio.lit) litOn = t; for (const e of sP) e.t0 = t + (k === 'pieces' ? e.i * 28 : 0); sDirty = 4; return studio[k]},
   };
   const c = under; c.style.touchAction = 'none'; c.style.pointerEvents = 'auto';
-  const ps = new Map(); let pinch = 0;
-  c.addEventListener('pointerdown', e => {c.setPointerCapture(e.pointerId); ps.set(e.pointerId, [e.clientX, e.clientY])});
+  const ps = new Map(); let pinch = 0, tap = null;   // a touch that turned the board is no tap
+  c.addEventListener('pointerdown', e => {c.setPointerCapture(e.pointerId); tap = ps.size ? null : {x: e.clientX, y: e.clientY, far: 0}; ps.set(e.pointerId, [e.clientX, e.clientY])});
   c.addEventListener('pointermove', e => {
     const was = ps.get(e.pointerId); if (!was) return;
-    const now2 = [e.clientX, e.clientY];
+    const now2 = [e.clientX, e.clientY]; if (tap) tap.far = Math.max(tap.far, Math.hypot(now2[0] - tap.x, now2[1] - tap.y));
     if (ps.size === 1) {orb.taz -= (now2[0] - was[0]) * .007; orb.tel = Math.max(.2, Math.min(1.45, orb.tel + (now2[1] - was[1]) * .005))}
     ps.set(e.pointerId, now2);
     if (ps.size === 2) {const [a, b] = [...ps.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) orb.td = Math.max(5, Math.min(40, orb.td * pinch / d)); pinch = d}
   });
   const up = e => {ps.delete(e.pointerId); if (ps.size < 2) pinch = 0};
-  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', e => {tap = null; up(e)});
+  c.addEventListener('click', () => {if (tap && tap.far < 8) showTap(); tap = null});
   c.addEventListener('wheel', e => {e.preventDefault(); orb.td = Math.max(5, Math.min(40, orb.td * Math.exp(e.deltaY * .0012)))}, {passive: false});
   sensing = true;   // the pointer turns the board here, not the light
   document.dispatchEvent(new CustomEvent('rq-studio'));
@@ -2856,17 +2880,56 @@ function studioTick(now, dt) {
   sCam.position.x += look.x; sCam.position.z += look.z - .2;
   sCam.lookAt(look.x, look.y, look.z); sCam.updateProjectionMatrix(); sCam.updateMatrixWorld();
   const wt2 = weights(tilt.x, tilt.y); sun.position.copy(windowAt(wt2)); leanFade(); roomSeen(1, 1);
+  // the show's next move, once the set stands: the one on the square goes, the one where it lands is thrown
+  const tS = performance.now() / 1000, flying = []; goersWere = goers.splice(0); standers.length = 0;
+  if (show.on && (!studio.pieces || studio.knight)) showTap();
+  if (show.on && show.i < SHOW.length && now >= show.at && !sP.some(e => e.set && !e.out && (e.back || e.y > .01 || now < e.t0))) {
+    const [c0, r0, c1, r1] = SHOW[show.i++], on = (c, r) => sP.find(e => e.set && !e.out && e.c === c && e.r === r), m = on(c0, r0), v = on(c1, r1), [x1, z1] = sq(c1, r1);
+    if (v) {
+      const dx = x1 - m.cx, dz = z1 - m.cz, D = Math.hypot(dx, dz) || 1, jit = (Math.random() * 2 - 1) * .15; v.out = true; v.p.wob = null;
+      v.p.kick = {t0: null, at: tS, wait: tS + .5, x0: v.cx, z0: v.cz, jit, d: turnBy([dx / D, dz / D], jit), V: FIELD * .9 / KICK.T, s: 0, u: 0, spin: (200 + Math.random() * 80) * Math.PI / 180};
+    }
+    m.mv = {x0: m.cx, z0: m.cz, x1, z1, t0: now, lift: !m.p.key.startsWith('black')}; m.c = c1; m.r = r1; show.at = now + q('showgap', 640);
+  }
+  if (show.on && show.i < SHOW.length) moving = true;
   // each piece on a spring: down onto its square with a small settle, or up and away, fading
   for (const e of sP) {
     if (now < e.t0) {moving = true; continue}
-    const to = e.show() ? 0 : 2.2, kk = 220, c2 = 2 * Math.sqrt(kk) * .62;
+    if (e.p.kick) {flying.push(e); moving = true; continue}
+    const yaw = e.p.k === 'n' ? (e.x < 0 ? -.5 : .5) + (e.p.key.startsWith('black') ? Math.PI : 0) : 0;
+    const to = e.show() && !e.out && !e.back ? 0 : 2.2, kk = 220, c2 = 2 * Math.sqrt(kk) * .62;
     for (let n = 0; n < 4; n++) {const hh = dt / 4; e.v += (kk * (to - e.y) - c2 * e.v) * hh; e.y += e.v * hh}
     if (to === 0 && e.y < 0) {e.y = 0; e.v = -e.v * .25}   // it lands on the wood, never through it
     if (Math.abs(e.y - to) > 1e-3 || Math.abs(e.v) > 1e-3) moving = true; else {e.y = to; e.v = 0}
+    // gone up after the show, it is back over its own square, and comes down in its turn
+    if (e.back && e.y > 2.1) {e.back = e.out = false; e.c = e.c0; e.r = e.r0; e.cx = e.x; e.cz = e.z; e.h = 0; e.p.goAt = e.p.wob = null; e.t0 = now + e.i * 28; moving = true}
+    if (e.mv) {
+      // a knight goes over what stands between, never through it: a hop, up and down on the way, a little longer
+      const hop = e.p.k === 'n', u = Math.min(1, (now - e.mv.t0) / (hop ? 400 : 300)), k = hop ? u * u * (3 - 2 * u) : slideK(u);
+      e.cx = e.mv.x0 + (e.mv.x1 - e.mv.x0) * k; e.cz = e.mv.z0 + (e.mv.z1 - e.mv.z0) * k; moving = true;
+      if (hop) e.h = 1.05 * 4 * u * (1 - u); else e.h += ((e.mv.lift && u < .8 ? .32 : 0) - e.h) * (1 - Math.exp(-dt / .07));
+      if (u >= 1) e.mv = null;
+    } else if (e.h) {e.h += (0 - e.h) * (1 - Math.exp(-dt / .07)); if (e.h < .002) e.h = 0; moving = true}
     const op = Math.max(0, Math.min(1, 1 - e.y / 1.6));
-    e.p.obj.position.set(e.x, e.y, e.z); e.p.obj.rotation.set(0, e.p.k === 'n' ? (e.x < 0 ? -.5 : .5) + (e.p.key.startsWith('black') ? Math.PI : 0) : 0, 0);
+    e.p.obj.position.set(e.cx, e.y + e.h, e.cz); e.p.obj.rotation.set(0, yaw, 0); e.p.obj.scale.setScalar(1);
+    if (e.set) {
+      // moving, it may be the taker, and how fast it goes is what the one it takes is carried at; standing, it rocks
+      // if the one thrown brushes it
+      const g = e.p.goAt, gd = g ? tS - g[2] : 0, vv = gd > 0 ? [(e.cx - g[0]) / gd, (e.cz - g[1]) / gd] : [0, 0]; e.p.goAt = [e.cx, e.cz, tS]; e.p.hand = !!e.mv?.lift;
+      if (to === 0 && e.y < .01) {
+        if (e.mv || Math.hypot(vv[0], vv[1]) > .02) {goers.push({p: e.p, x: e.cx, z: e.cz, h: e.h, v: vv, t: tS}); e.p.wob = null}
+        else if (!e.h) {standers.push({p: e.p, x: e.cx, z: e.cz}); if (e.p.wob) {rocked(e.p, 1, dt); moving = true}}
+      }
+    }
     fade(e.p, op); e.p.obj.visible = op > .02;
-    e.p.shadow.visible = op > .02; e.p.shadow.position.set(e.x, .003, e.z); e.p.shadow.scale.setScalar(Math.max(0, 1 - e.y / .3) * .7);
+    e.p.shadow.visible = op > .02; e.p.shadow.position.set(e.cx, .003, e.cz); e.p.shadow.scale.setScalar(Math.max(0, 1 - (e.y + e.h) / .3) * .7);
+  }
+  // the taken, once every other piece has its place this frame
+  for (const e of flying) {
+    const p = e.p, k = p.kick; if (k.t0 == null && at0(k)) {k.t0 = tS; k.u = k.V * 1.3}
+    const kt = thrown(p, p.k === 'n' ? (e.x < 0 ? -.5 : .5) + (p.key.startsWith('black') ? Math.PI : 0) : 0), op = kt < KICK.T * .3 ? 1 : Math.max(0, 1 - (kt - KICK.T * .3) / (KICK.T * .7));
+    fade(p, op); p.obj.visible = p.shadow.visible = op > .02; const o = p.obj.position; p.shadow.position.set(o.x, .003, o.z); p.shadow.scale.setScalar(Math.max(0, 1 - Math.max(0, o.y) / .3) * .7);
+    if (kt >= KICK.T) {p.kick = null; e.y = 2.2; e.v = 0; p.obj.visible = p.shadow.visible = false}
   }
   // the marks, from the same shader as the game's: the red square under the king, beating; the lit square under the queen
   redA += ((studio.red ? 1 : 0) - redA) * (1 - Math.exp(-dt / .12)); if (Math.abs(redA - (studio.red ? 1 : 0)) < .004) redA = studio.red ? 1 : 0; litA += ((studio.lit ? 1 : 0) - litA) * (1 - Math.exp(-dt / .12));
