@@ -50,9 +50,10 @@ for (const f of fs.readdirSync(path.join(out, "tex"))) if (/^(cherry_veneer|rose
 // eva04 (25 Dec) is the board as it stands, to turn round too, without eva05's loading screen. Before, it opened on one
 // puzzle's diagram (RQ_COVER), and before that it tried the frame in maple (RQ_FRAME='light')
 if (kind === "eva04" || kind === "eva05") for (const f of fs.readdirSync(`scripts/red-queen/${kind}`)) fs.cpSync(path.join(`scripts/red-queen/${kind}`, f), path.join(out, f), { recursive: true });
-// eva05 opens on the song player (Marcos, 25 Dec: "Let's make a simple player on eva05"). Its board page, index.html here, stays as it
-// is: magi0s serves it, unlisted, at /kit/eva05
-if (kind === "eva05") fs.copyFileSync("scripts/red-queen/eva05/player.html", path.join(out, "index.html"));
+// eva05 opens on the board to turn round (Marcos, 26 Dec: "Eva05 so I can play with it"): eva04's page, the same bench, without
+// the loading screen. The song player it opened on (25 Dec) is still in it, at player.html. Its own board page, eva05/index.html, stays
+// as it is: magi0s serves it, unlisted, at /kit/eva05
+if (kind === "eva05") fs.writeFileSync(path.join(out, "index.html"), fs.readFileSync("scripts/red-queen/eva04/index.html", "utf8").replaceAll("Red Queen · eva04", "Red Queen · eva05"));
 // eva02 (19 Dec) is not the game but its puzzle maker on the tall tray: the game's files under it, its own page, script,
 // tray and the sprites the game does not have yet over them (scripts/red-queen/eva02; prep.py cuts the renders)
 if (kind === "eva02") {
