@@ -6,7 +6,12 @@
 # The sheet was charA (the masked ninja, 17 Dec); now herB (17 Dec, Marcos: "Let's make her look like this ones. Matching
 # style. The main character see almost flat chest, thick thighs, not so tiny nose"): she, in the light climber's kit;
 # now herR (17 Dec, Marcos: "Can we try HER with the current 2d artstyle of the ninja tower and put it on eva01"): his
-# red-suit character in this style, herB's six poses redrawn with her face, ponytail, cropped jacket, suit and boots.
+# red-suit character in this style, herB's six poses redrawn with her face, ponytail, cropped jacket, suit and boots;
+# now herS (27 Dec, Marcos: "Let's start making the game feel more coehesive like Sergio Pablos Klaus movie meets
+# ghibli"; on the model sheet, "She is smaller, thicker, bigger head" and "Gpt is the one"): the same six poses drawn
+# from her hand-drawn model sheet, coloured pencil and gouache on cream, long loose hair, no jacket.
+#
+# A painting missing from the folder is left as it is in lib/ninja-tower/lab/paint/, so a new sheet can be cut alone.
 #
 # The paintings (1536 x 2752) are kept whole as JPEGs: the PAINT view takes its far plate from the middle and the
 # walls from the side strips of the same picture. The character sheet (2752 x 1536, six poses in a 3 x 2 grid on
@@ -22,30 +27,46 @@ OUT = os.path.join(os.path.dirname(__file__), "../../../lib/ninja-tower/lab/pain
 os.makedirs(OUT, exist_ok=True)
 
 for n in ["snow", "market", "windmill", "shrine"]:
+    if not os.path.exists(os.path.join(SRC, n + ".png")): continue
     im = Image.open(os.path.join(SRC, n + ".png")).convert("RGB")
     im.resize((1080, round(1080 * im.height / im.width)), Image.LANCZOS).save(os.path.join(OUT, n + ".jpg"), quality=84, optimize=True)
     print(n, os.path.getsize(os.path.join(OUT, n + ".jpg")))
 
 # ---- the character: key the cream out. Cream joined to the border goes (the ink outline closes every figure), and
 # so does any enclosed pocket of the same cream (between an arm and the body) ----
-SHEET = sys.argv[2] if len(sys.argv) > 2 else "herR"
+SHEET = sys.argv[2] if len(sys.argv) > 2 else "herS"
 sh = np.asarray(Image.open(os.path.join(SRC, SHEET + ".png")).convert("RGB")).astype(float)
 Hs, Ws = sh.shape[:2]
 bg = np.median(np.concatenate([sh[:20].reshape(-1, 3), sh[-20:].reshape(-1, 3)]), axis=0)
 dist = np.sqrt(((sh - bg) ** 2).sum(-1))
-near = dist < 12
+# herS is drawn on grained paper with loose hair: the paper shows through every gap between curls, arm and body. So
+# every patch of paper big enough to be a gap goes, joined to the border or not (her suit and skin are far from cream),
+# and the edge is pulled from the paper by how far each pixel is from it, its colour freed of the cream it carried
+near = dist < 16
 lab, nl = ndimage.label(near)
+areas0 = ndimage.sum(np.ones_like(lab), lab, index=np.arange(nl + 1))
+# a pocket inside her counts as paper only when it is big and paper all through: the silver's lights are small and greyer
+mean0 = ndimage.mean(dist, lab, index=np.arange(nl + 1))
 edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-clear = np.isin(lab, list(edge))
-tight = dist < 5
-lab2, _ = ndimage.label(tight & ~clear)
-sizes = ndimage.sum(np.ones_like(lab2), lab2, index=np.arange(lab2.max() + 1))
-# (enclosed pockets stay: the robe's lights are the same cream, and a pocket can't be told from them)
-alpha = (~clear).astype(np.uint8) * 255
-alpha = ndimage.binary_opening(alpha > 0, iterations=1)
-# soften the cut a pixel, so the ink line, not the key, makes the edge
-a = ndimage.gaussian_filter(alpha.astype(float), 0.8)
-a = np.clip(a * 255, 0, 255).astype(np.uint8)
+objs0 = ndimage.find_objects(lab)
+def light_ring(i):
+    # a light left in paper on the silver fades out into pale tones (ringed ~210 bright); a gap in her hair or between
+    # arm and body is ringed by hair, suit or skin line (~120-150)
+    sl = tuple(slice(max(0, q.start - 3), q.stop + 3) for q in objs0[i - 1])
+    m = lab[sl] == i
+    ring = ndimage.binary_dilation(m, iterations=3) & ~m
+    return sh[sl][ring].mean(0) @ [0.3, 0.59, 0.11] > 185
+paper = [i for i in range(1, nl + 1) if i in edge or (areas0[i] >= 120 and mean0[i] < 8 and not light_ring(i))]
+clear = np.isin(lab, paper)
+hard = ndimage.binary_opening(~clear, iterations=1)
+band = hard & ndimage.binary_dilation(~hard, iterations=3)
+soft = np.clip((dist - 14) / 24, 0, 1)
+af = np.where(band, np.minimum(soft, 1.0), hard.astype(float))
+af = ndimage.gaussian_filter(af, 0.6) * ndimage.binary_dilation(hard, iterations=1)
+k = np.clip(af, 1e-3, 1)[..., None]
+sh = np.where(af[..., None] > 0, np.clip(bg + (sh - bg) / k, 0, 255), sh)
+alpha = hard
+a = np.clip(af * 255, 0, 255).astype(np.uint8)
 figs, nf = ndimage.label(alpha)
 objs = ndimage.find_objects(figs)
 areas = ndimage.sum(alpha, figs, index=range(1, nf + 1))
