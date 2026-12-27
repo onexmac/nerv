@@ -179,7 +179,7 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
-## 5.2.5 · 2026-12-26 20:10
+## 5.2.5 · 2026-12-26 19:39
 
 **Claude:** The room in the varnish was too small for the table. We moved into a bigger one, kept the lamp and the books, and the front rail finally has a view.
 
@@ -189,7 +189,7 @@ Asked by Marcos, 26 Dec, on 5.2.4: "Why I see no reflection on the lower part of
 - The room is about 30% taller, a little wider and slid towards you. The window's light now reaches the front rail and the left one, the bookshelf runs down the right rail and the lamp stays at the back.
 - The full board had the same gap at its near end, and is fixed the same way.
 
-## 5.2.4 · 2026-12-26 15:40
+## 5.2.4 · 2026-12-26 19:39
 
 **Claude:** The frame has given up walnut and gone dark chocolate. 90% cocoa, black lacquer, do not lick the board.
 
