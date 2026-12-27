@@ -36,7 +36,7 @@ html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transpare
     <button type="button" data-k="red" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h12v12H4zM10 7v6M7 10h6"/></svg>Red</button>
     <button type="button" data-k="lit" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h12v12H4zM7 7h6v6H7z"/></svg>Lit</button>
     <button type="button" data-k="knight" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 17h9M7 17l.6-3.5c-1.6-.9-2.1-2.6-1.3-4.3L9 5l3.5 1.2c1.7.6 2.6 2.4 2 4.1L13.6 14 14 17M9.5 8.2h.01"/></svg>Knight</button>
-    <button type="button" data-k="film" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3zM3 8h14M3 12h14M7 5v3M13 5v3M7 12v3M13 12v3"/></svg>Film</button>
+    <button type="button" data-k="film" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3zM3 8h14M3 12h14M7 5v3M13 5v3M7 12v3M13 12v3"/></svg>Film</button>
   </div>
 </div>
 <script src="vvv.js"></script>
@@ -45,14 +45,14 @@ html,body{margin:0;background:var(--frame);-webkit-tap-highlight-color:transpare
 import {haptic} from './haptic.js';
 const st = document.getElementById('st');
 document.addEventListener('rq-studio', () => {   // the keys say what the board opened on
-  const g = window.__rqStudio.get(); st.classList.toggle('film', g.film);
+  const g = window.__rqStudio.get(); st.classList.toggle('film', g.look);
   for (const b of document.querySelectorAll('.bar button')) b.setAttribute('aria-pressed', String(!!g[b.dataset.k]));
   st.classList.add('in');
 });
 for (const b of document.querySelectorAll('.bar button')) b.addEventListener('click', () => {
   const s = window.__rqStudio; if (!s) return;
   haptic(8); b.setAttribute('aria-pressed', String(s.set(b.dataset.k)));
-  st.classList.toggle('film', s.get().film);
+  st.classList.toggle('film', s.get().look);
 });
 </script>
 <script id="scene" src="scene3d.js" type="module"></script>
