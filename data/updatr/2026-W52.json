@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 52,
   "date": "2026-12-26",
-  "updatedAt": "2026-12-26T11:01:59.989Z",
+  "updatedAt": "2026-12-27T00:02:02.461Z",
   "isSample": false,
   "items": [
     {
@@ -116,6 +116,110 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-fortnite-officially-announces-lord-of-th",
+      "franchise": "radar",
+      "kind": "collab",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Fortnite Officially Announces Lord of the Rings Crossover with Epic Trailer",
+      "dek": "Recent leaks pointed to The Lord of the Rings as the next major crossover in Fortnite .",
+      "body": [
+        "Recent leaks pointed to The Lord of the Rings as the next major crossover in Fortnite . Reports from various dataminers suggested that the collaboration would include a massive New Year's event , character skins, fun emotes, and even dangerous boss fights.",
+        "Epic Games has officially confirmed that a collaboration is happening soon — perhaps sooner than initially expected. Although the previously leaked details remain uncertain, the announcement trailer gives players a glimpse of The Lord of the Rings crossover event…"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "reveal",
+        "update",
+        "collab"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/fortnite-lord-of-the-rings-announcement-trailer-lotr-collab",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/gandalf-the-white-fortnite.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/gandalf-the-white-fortnite.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/lotr-cosmetics-fortnite.jpg"
+      ],
+      "focus": {
+        "x": 0.521,
+        "y": 0.158
+      },
+      "nodes": [
+        "collab",
+        "games",
+        "fortnite",
+        "trailer",
+        "epic",
+        "skins"
+      ]
+    },
+    {
+      "id": "rdr-crave-s-hit-drama-teases-season-2-with-a",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 3,
+      "title": "Crave's Hit Drama Teases Season 2 With a First Look and a 2027 Release",
+      "dek": "It is rare in the modern age to have a show captivate audiences and have, for the most part, people agree on it.",
+      "body": [
+        "It is rare in the modern age to have a show captivate audiences and have, for the most part, people agree on it. Late 2025 one show did that and held public attention for quite some time. But its been a year since its release and fans are waiting for more. Now, new images from Season 2 of the hit series have been released with a release window of spring 2027!"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "reveal",
+        "update"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/heated-rivalry-season-2-first-look-2027-release-window",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/heated-rivalry.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/heated-rivalry.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/heated-rivalry-2-copy.jpg"
+      ],
+      "focus": {
+        "x": 0.564,
+        "y": 0.291
+      },
+      "nodes": [
+        "games",
+        "season"
+      ]
+    },
+    {
+      "id": "rdr-we-just-killed-god-inside-the-developmen",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "‘We Just Killed God…’: Inside the Development of 2026’s Most Exciting Game Reveal",
+      "dek": "The studio behind Venba is back with a game inspired by Hitman and Captain Toad",
+      "body": [
+        "It’s not often that a preshow announcement nearly steals the show at The Game Awards , but that’s what happened at this year’s ceremony thanks to Veera . The latest game from Visai Games, the developer behind 2023’s Venba , made waves during the show thanks to a truly unique trailer that showcased a perspective-swapping game about three kids who managed to kill God. Despite sharing an art style with Venba , it looked like a drastic departure from that game’s slice-of-life storytelling. But for Visai Games, it was…"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/veera-visai-games-interview",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-child-and-adult.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-child-and-adult.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-kids-attacking.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-animal.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-bandit-boss.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/veera-golem-boss.jpg"
+      ],
+      "nodes": [
+        "games",
+        "game-awards",
+        "trailer"
+      ]
+    },
     {
       "id": "rdr-the-witcher-3-creators-reveal-why-their",
       "franchise": "radar",
@@ -974,6 +1078,98 @@
         "collab",
         "games",
         "new-character"
+      ]
+    },
+    {
+      "id": "rdr-ps6-might-not-be-as-expensive-as-you-d-t",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 3,
+      "title": "PS6 might not be as expensive as you'd think at launch, analyst predicts",
+      "dek": "As prices for current generation consoles surge with no end in sight, one industry analyst doesn't expect the PS6 to release with an…",
+      "body": [
+        "The ongoing component crisis has had a huge knock on effect for consoles and pretty much every other electronic consumer device, mostly thanks to AI data centres eating up the world's supply of RAM in such massive quantities. AI companies are securing components that haven't been made yet for data centres that also haven't been built yet, and that's leading to huge price hikes and stock shortages for console makers. The PS5 and Xbox Series X|S have both shot up in price over the last few years, for example."
+      ],
+      "date": "2026-12-26",
+      "when": "2026-12-26",
+      "tags": [
+        "release"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/platforms/ps5/ps6-might-not-be-as-expensive-as-youd-think-at-launch-analyst-predicts-expecting-sony-to-lock-in-its-most-engaged-players",
+      "image": "https://cdn.mos.cms.futurecdn.net/CxQzFqwwFo7mXkwy6v6zWT-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-26",
+      "nodes": [
+        "games",
+        "xbox-series",
+        "console"
+      ]
+    },
+    {
+      "id": "rdr-entergram-announces-even-the-student-cou",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Entergram announces Even the Student Council Has Its Holes! game for consoles",
+      "dek": "Entergram [223 articles]\" href=\"https://www.gematsu.com/companies/entergram\">Entergram has announced a console game based on the anime…",
+      "body": [
+        "Further information about the game, including its release date and platforms, was not announced.",
+        "Reproduction in whole or in part in any form or medium without acknowledgment of Gematsu is prohibited. Use of this site is governed by all applicable laws."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/entergram-announces-even-the-student-council-has-its-holes-game-for-consoles",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Even-Studen-Coucil-Holes_12-26-26.jpg",
+      "random": true,
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.579,
+        "y": 0.11
+      },
+      "nodes": [
+        "games",
+        "console",
+        "release-date"
+      ]
+    },
+    {
+      "id": "rdr-after-years-of-delays-will-playground-s",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "After years of delays, will Playground’s Fable deliver the same magic as Lionhead’s classics?",
+      "dek": "2027 Preview: After numerous delays Fable is finally, definitely, probably coming in February",
+      "body": [
+        "If you’ve been keeping track of our end-of-year previews designed to look forward to the year ahead, this is the third time we’ve included Fable.",
+        "Back in our 2025 preview, we said: “Vague ‘2025’ release dates always have us raising our eyebrows, and a game of this scope could yet be delayed (case in point, Avowed [117 articles]\" href=https://www.videogameschronicle.com/games/avowed/ >Avowed ), but if Playground and Eidos Montréal [151 articles]\" href=https://www.videogameschronicle.com/companies/eidos-montreal/…"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "release"
+      ],
+      "source": "VGC",
+      "url": "https://videogameschronicle.com/features/fable-2027",
+      "image": "https://www.videogameschronicle.com/files/2026/08/FABLE_Gamescom2026_OfficialQuestGameplay_Screenshot_Clocktower_4K-b2e38a027c63f036b4d6-1536x864-1.jpg",
+      "random": true,
+      "added": "2026-12-26",
+      "photos": [
+        "https://www.videogameschronicle.com/files/2026/08/FABLE_Gamescom2026_OfficialQuestGameplay_Screenshot_Clocktower_4K-b2e38a027c63f036b4d6-1536x864-1.jpg",
+        "https://videogameschronicle.com/files/2026/08/FABLE_Gamescom2026_OfficialQuestGameplay_Screenshot_Bowerstone_4K-ddbd3c70deca82794876-1536x864-1-1440x810.jpg"
+      ],
+      "focus": {
+        "x": 0.233,
+        "y": 0.509
+      },
+      "nodes": [
+        "games",
+        "release-date"
       ]
     },
     {
@@ -2087,6 +2283,213 @@
       ]
     },
     {
+      "id": "trl-delta-demo-update",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Delta – Demo Update Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Delta is a first-person movement-heavy platformer game focused on physics-based traversal, speedrunning, and mechanical mastery. And somewhere ahead, the one you lost is still waiting.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "update"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=DQxBE-STqZc",
+      "image": "https://i.ytimg.com/vi/DQxBE-STqZc/maxresdefault.jpg",
+      "video": {
+        "id": "DQxBE-STqZc",
+        "kind": "video",
+        "title": "Delta - Official Demo Update Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/DQxBE-STqZc/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.862,
+        "y": 0.311
+      }
+    },
+    {
+      "id": "trl-glad",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "GLAD – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Welcome to GLAD, a fast-paced multiplayer PvP Arena Brawler where tiny gladiators fight for glory, survival and the entertainment of gigantic Queens. Enter unpredictable PvP arenas, battle other players in frantic close-quarters combat and experiment with different dual-wield weapon combinations to create your own fighting style.",
+        "But this isn't just another multiplayer arena. Every match takes place under the watchful eyes of a Queen, and the Queen always wants a good show. Expect fast combat, ridiculous weapons, changing arenas and plenty of opportunities to ruin another Gladdie's day.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=lmbmBaxx-SU",
+      "image": "https://i.ytimg.com/vi/lmbmBaxx-SU/maxresdefault.jpg",
+      "video": {
+        "id": "lmbmBaxx-SU",
+        "kind": "video",
+        "title": "GLAD - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/lmbmBaxx-SU/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-gundam-rg-xarx-zero-characters-mobile-suits",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Gundam RG XARX-ZERO – Characters and Mobile Suits Trailer (2027)",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Check out the second trailer for the upcoming Mobile Suit Gundam RG XARX-ZERO, launching in April 2027! The Three Revelations delivered by the Autonomous Interstellar Object from another galaxy ushered in an age of unprecedented prosperity, allowing humanity to expand across the entire solar system. Gravity Control. FTL Communication. Cognitive Materialization.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=6tNOmtd6e0M",
+      "image": "https://i.ytimg.com/vi/6tNOmtd6e0M/maxresdefault.jpg",
+      "video": {
+        "id": "6tNOmtd6e0M",
+        "kind": "video",
+        "title": "Gundam RG XARX-ZERO - Official Characters and Mobile Suits Trailer (2027)",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/6tNOmtd6e0M/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-saga-allstars-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Saga Allstars – Announcement Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Take a look at the announcement trailer for Saga Allstars to see gameplay and more from this upcoming classic 5v5 MOBA with original items, new combat mechanics, heroes, and controller support. Win your lane, adapt your build to the matchup, and turn a teamfight into a push for the enemy base. Saga Allstars will be available on PC.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=VYNmsntlIYQ",
+      "image": "https://i.ytimg.com/vi/VYNmsntlIYQ/maxresdefault.jpg",
+      "video": {
+        "id": "VYNmsntlIYQ",
+        "kind": "video",
+        "title": "Saga Allstars - Official Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/VYNmsntlIYQ/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-typecaster-release-date",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "TypeCaster – Release Date Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "TypeCaster will be released on 25 February 2027 for PC,",
+        "A once-shameless thief, cursed with a slow, agonizing death, must now embark on a perilous journey to the top of the legendary Tower of Trials. This 2.5D action RPG challenges you to master lightning-fast reflexes and precise typing to battle hordes of fearsome monsters guarding each floor. Harness powerful spells, uncover treasures, and push yourself to the limits in your battle against the unknowns.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "release date"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=tC9yzGv-TVI",
+      "image": "https://i.ytimg.com/vi/tC9yzGv-TVI/maxresdefault.jpg",
+      "video": {
+        "id": "tC9yzGv-TVI",
+        "kind": "video",
+        "title": "TypeCaster - Official Release Date Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/tC9yzGv-TVI/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-undead-states-of-america-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Undead States of America – Announcement Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Don't miss the Announcement Trailer for Undead States of America, a top-down zombie strategy game developed by Hoodie Weather Games. Type in your address and the apocalypse starts on your own street. The map is the whole lower 48, with real streets and more than 130 million buildings where they stand in real life.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=zPoGuAs1dA4",
+      "image": "https://i.ytimg.com/vi/zPoGuAs1dA4/maxresdefault.jpg",
+      "video": {
+        "id": "zPoGuAs1dA4",
+        "kind": "video",
+        "title": "Undead States of America - Official Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/zPoGuAs1dA4/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-wall-world-strategy-tower-defense-update",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Wall World Strategy – Tower Defense Update Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Wall World Strategy is a colony sim on a sheer vertical surface, where every decision affects the stability of the system. Build and expand your base, gather resources, take care of your people, strengthen your defenses, and send expeditions into distant regions and unexplored depths. Each new step forward brings not only opportunities for growth but also new dangers.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "update"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=Hnsh7MF7eNY",
+      "image": "https://i.ytimg.com/vi/Hnsh7MF7eNY/maxresdefault.jpg",
+      "video": {
+        "id": "Hnsh7MF7eNY",
+        "kind": "video",
+        "title": "Wall World Strategy - Official Tower Defense Update Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/Hnsh7MF7eNY/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-harry-potter-philosopher-stone-weeks-ahead",
       "franchise": "tv",
       "kind": "tv",
@@ -2120,6 +2523,36 @@
         "x": 0.525,
         "y": 0.218
       }
+    },
+    {
+      "id": "trl-inkhaven-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Inkhaven – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel; the same one is on IGN.",
+      "body": [
+        "Your ship lands on an uncharted island. Three huts stand on blank parchment. Everything else is yours to draw.",
+        "Inkhaven is a cozy city builder on an old parchment map. Ink in buildings and draw roads. Watch your city grow and prosper. Chart the unknown.",
+        "That is Indie Games Hub's own description of the video. The same trailer is on IGN too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=IQYBjarYe5M",
+      "image": "https://i.ytimg.com/vi/IQYBjarYe5M/maxresdefault.jpg",
+      "video": {
+        "id": "IQYBjarYe5M",
+        "kind": "video",
+        "title": "Inkhaven - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/IQYBjarYe5M/maxresdefault.jpg"
+      },
+      "reel": true
     },
     {
       "id": "trl-ridu-tour-vlog-edition",
@@ -2216,6 +2649,35 @@
       }
     },
     {
+      "id": "trl-godwake-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Godwake – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Shape a living world, grow a village into a holy city and win a rival god's people – by love or by fear. Storms, fire and the sea answer every god alike: every mountain, crater and flood changes the war.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=-dA4XcesSco",
+      "image": "https://i.ytimg.com/vi/-dA4XcesSco/maxresdefault.jpg",
+      "video": {
+        "id": "-dA4XcesSco",
+        "kind": "video",
+        "title": "Godwake - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/-dA4XcesSco/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-ill-holiday",
       "franchise": "radar",
       "kind": "game",
@@ -2241,6 +2703,34 @@
         "title": "ILL - Official Holiday 2026 Trailer",
         "by": "IGN",
         "thumb": "https://i.ytimg.com/vi/-62GYyz8Jvk/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-jukes-quest-for-harmony",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Juke's Quest for Harmony – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "The inhabitants of this world are depressed, and you are their only source of happiness. Create peace by mastering your music abilities! A cozy Adventure-2D-Platformer that rewards curiosity and tells an unforgettable story about violence, progress and the price of Harmony.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=10wL4VvUNYo",
+      "image": "https://i.ytimg.com/vi/10wL4VvUNYo/maxresdefault.jpg",
+      "video": {
+        "id": "10wL4VvUNYo",
+        "kind": "video",
+        "title": "Juke's Quest for Harmony - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/10wL4VvUNYo/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -2970,6 +3460,237 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-pagesix-6mp7wmh5pgg",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Shaquille O’Neal’s son puts him on blast for DMing much-younger women",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Shaquille O’Neal’s son puts him on blast for DMing much-younger women",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/6mp7WMH5PGg",
+      "image": "https://i.ytimg.com/vi/6mp7WMH5PGg/oar2.jpg",
+      "video": {
+        "id": "6mp7WMH5PGg",
+        "kind": "short",
+        "title": "Shaquille O’Neal’s son puts him on blast for DMing much-younger women #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/6mp7WMH5PGg/oar2.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.406,
+        "y": 0.417
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-hbxeoqkmzbc",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Lily Collins Remembers the Most Outrageous 'Emily in Paris' Outfit",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "Emily Cooper has never met a print she didn’t like. Across six seasons of , costume designer Marylin Fitoussi has brought the clashing prints, bold designs, and occasionally mind-boggling impracticality of Emily’s looks to life. Here, , who plays Emily, breaks down some of her character’s most memorable outfits with for Bazaar’s .",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/hBXEoqKMZbc",
+      "image": "https://i.ytimg.com/vi/hBXEoqKMZbc/oar2.jpg",
+      "video": {
+        "id": "hBXEoqKMZbc",
+        "kind": "short",
+        "title": "Lily Collins Remembers the Most Outrageous 'Emily in Paris' Outfit",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/hBXEoqKMZbc/oar2.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.5,
+        "y": 0.237
+      },
+      "nodes": [
+        "style",
+        "season",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-ft-hw3pcq6ic84",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Was George Peabody the real life Ebenezer Scrooge? – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "George Peabody built his fortune in Britain in the middle of the 19th century, as Charles Dickens reached the height of his popularity.",
+        "Hosts Gillian Tett and Robin Wigglesworth discuss with Kathleen Burk, emeritus professor of modern and contemporary history at University College London, whether Dickens’ works inspired Peabody to become the ‘father of modern philanthropy’.",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/hW3pCQ6ic84",
+      "image": "https://i.ytimg.com/vi/hW3pCQ6ic84/oar2.jpg",
+      "video": {
+        "id": "hW3pCQ6ic84",
+        "kind": "short",
+        "title": "Was George Peabody the real life Ebenezer Scrooge? | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/hW3pCQ6ic84/oar2.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.513,
+        "y": 0.299
+      },
+      "nodes": [
+        "business",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-elle-7at4ghmov24",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Taraji P. Henson’s prank had Tasha Smith ready to fight",
+      "dek": "Short from ELLE's channel.",
+      "body": [
+        "Taraji P. Henson calls her ‘Give Me Some Sugah’ director Tasha Smith with some news: she submitted her for ‘The Masked Singer’ 🎤 There’s just one problem. Tasha says she can’t sing 😂 Watch to the end for her reaction to the reveal.",
+        "From ELLE’s Phoning It In with Taraji P. Henson. Watch the full episode on the ELLE channel. Stream ‘Give Me Some Sugah,’ now on Netflix.",
+        "From ELLE's channel."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "ELLE",
+      "url": "https://www.youtube.com/shorts/7At4GHMOv24",
+      "image": "https://i.ytimg.com/vi/7At4GHMOv24/oar2.jpg",
+      "video": {
+        "id": "7At4GHMOv24",
+        "kind": "short",
+        "title": "Taraji P. Henson’s prank had Tasha Smith ready to fight 😂",
+        "by": "ELLE",
+        "thumb": "https://i.ytimg.com/vi/7At4GHMOv24/oar2.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.423,
+        "y": 0.175
+      },
+      "nodes": [
+        "style",
+        "netflix",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-cosmo-tigr9loekfy",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Lily Collins is caught off guard by Ashley Park's secret talent",
+      "dek": "Short from Cosmopolitan's channel.",
+      "body": [
+        "After six seasons of 'Emily in Paris,' Ashley Park still had a surprise for Lily Collins. 😮 Ashley reveals a skill she practiced every day for 18 years, and Lily's reaction says it all.",
+        "Watch the full Cosmo Goes Deep with Lily Collins and Ashley Park on our channel! 🇫🇷",
+        "From Cosmopolitan's channel."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://www.youtube.com/shorts/TIGR9loEKfY",
+      "image": "https://i.ytimg.com/vi/TIGR9loEKfY/oar2.jpg",
+      "video": {
+        "id": "TIGR9loEKfY",
+        "kind": "short",
+        "title": "Lily Collins is caught off guard by Ashley Park's secret talent 😮",
+        "by": "Cosmopolitan",
+        "thumb": "https://i.ytimg.com/vi/TIGR9loEKfY/oar2.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.586,
+        "y": 0.227
+      },
+      "nodes": [
+        "style",
+        "season",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-verge-ejjwgg2udii",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Computers and laptops are only going to get more expensive",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "Computers and laptops are unfortunately only going to get more expensive in 2027, predicts The Verge’s Antonio G. Di Benedetto. Watch our full video of Verge staff sharing their predictions for the year ahead on YouTube.",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/EJjWgG2UdiI",
+      "image": "https://i.ytimg.com/vi/EJjWgG2UdiI/oar2.jpg",
+      "video": {
+        "id": "EJjWgG2UdiI",
+        "kind": "short",
+        "title": "Computers and laptops are only going to get more expensive",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/EJjWgG2UdiI/oar2.jpg"
+      },
+      "added": "2026-12-26",
+      "focus": {
+        "x": 0.56,
+        "y": 0.245
+      },
+      "nodes": [
+        "tech",
+        "short"
+      ]
     },
     {
       "id": "mag-pagesix-r59ydlb-np0",
@@ -8885,6 +9606,193 @@
       ]
     },
     {
+      "id": "ps-marieclaire-why-king-charles-is-uneasy-about-the-future",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Why King Charles Is \"Uneasy About the Future\"",
+      "dek": "Since taking over as monarch from the late Queen Elizabeth II, King Charles has implemented some subtle changes within the Royal Family .",
+      "body": [
+        "Since taking over as monarch from the late Queen Elizabeth II, King Charles has implemented some subtle changes within the Royal Family . However, according to one royal biographer , The King is reportedly \"uneasy\" about the possibility that Prince William might erase some royal traditions when he takes the throne.",
+        "Writing for the Daily Mail , royal author and biographer Robert Jobson revealed some of King Charles's current concerns.",
+        "\"The King is 78 and has been living with cancer since early 2024,\" Jobson wrote. \"He has enough on his regal plate. A stickler for royal tradition, he won't let it slide on his watch. In private, I am told, he is uneasy about the future, and what William will do when he is gone.\""
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/king-charles-uneasy-about-future-valid-reasons-prince-william-might-change-traditions",
+      "image": "https://cdn.mos.cms.futurecdn.net/TNLwLB7yzw5k9ZF55hpuA5-1600-80.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/TNLwLB7yzw5k9ZF55hpuA5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Nf3Zh3LCW7NdHKEmSuK769-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ADDKVdAyS39AsXXKUu56bF-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/CYUCr4YLxPZXkMmTwNcUtk-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/KxHeEws2JXoE9iFLGYMbk8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/5s6K87jBF8UVygygNKQD29-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/7rTbkBncViJBmPtaWzChWb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/nbmEk44bC4PVnY55Jo4xwc-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/oBAsowA8cAemZtbRHEfpTe-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/psP7CKrtbdRDmhAcK2htpg-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/iF3D4WSQ8cyXnNB8q2MPci-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/HNeiZCXERYU58vvGYxqphk-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/9LsEyyec8zVp5UTqLh8nin-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/49kWhpGvRfXFo2aS9rVig5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/adXx2acAC7K7oBeJuPUsw5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/mTYD6V5JvXbbxqvyMH8hKR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/XBBQT6EQozLnEA7w7jGp6M-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/wdrq8npaQePghCDdzqYF99-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.4,
+        "y": 0.235
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "royal-family"
+      ]
+    },
+    {
+      "id": "ps-elle-jonathan-anderson-makes-a-cameo-and-a-fashion-st",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Jonathan Anderson Makes a Cameo and a Fashion Statement in Artificial",
+      "dek": "The fashion industry favorite is involved in the new AI satirical drama.",
+      "body": [
+        "The fashion industry favorite is involved in the new AI satirical drama.",
+        "The artificial intelligence arms race is being given the silver screen treatment in a new film directed by Luca Guadagnino , in theaters Christmas Day. Dubbed Artificial , the satirical drama begins with computer scientist Ilya Sutskever (Yura Borisov) and AI pioneer Professor Geoffrey Hinton (Mark Rylance) and follows their journey of creating OpenAI with Sam Altman (Andrew Garfield), and all the many personalities surrounding it, including Elon Musk (Ike Barinholtz) and engineer Mira Murati (Monica Barbaro). Amidst the tech world uniform of chinos and neutral-hued sweaters is Dior creative director Jonathan Anderson , who makes a cameo in the film as one of two “straight cameramen” and also serves as the film’s costume designer.",
+        "Artificial is anything but a fashion film, but Anderson formerly worked with Guadagnino to costume Challengers and Queer . And Guadagnino himself has a reputation for working with fashion houses like Loewe (which Anderson formerly helmed), Fendi, and Valentino. One could say the Sicilian film director is a fashion favorite."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74772885/artificial-jonathan-anderson-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/fb4b6f23-6ce7-424f-b70b-7771ad5601a6.jpg?resize=1600:*",
+      "added": "2026-12-26",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/fb4b6f23-6ce7-424f-b70b-7771ad5601a6.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/0adc2a7e-19a6-40d2-9ae9-f39fc7916f72.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/a074ed75-0321-4d6a-8c02-c7256433e06c.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9fdd9098-0e54-4308-ace5-9fb3d5a6fca6.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/a74ed09d-4591-4efd-8201-1d38e1044aba.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b58efcea-70a0-4106-8756-e0d8945df3e3.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4545241b-e771-425a-9771-9eddf4f1c81f.jpeg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.51,
+        "y": 0.238
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "andrew-garfield",
+        "monica-barbaro",
+        "elon-musk",
+        "dior"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-royal-fans-praise-prince-william-s-adorable-mome",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Royal Fans Praise Prince William's \"Adorable\" Moment",
+      "dek": "On Christmas Day , members of the Royal Family attend church together in Sandringham , where royal fans can greet them as part of the festivities.",
+      "body": [
+        "On Christmas Day , members of the Royal Family attend church together in Sandringham , where royal fans can greet them as part of the festivities. For 2026, Prince William was praised by fans for his \"adorable\" reaction during a quick-thinking \"dad-mode\" moment involving Prince Louis and Princess Charlotte.",
+        "After their annual Christmas morning church service, Prince William, Princess Kate, and their three children—Prince George, Princess Charlotte, and Prince Louis—spoke to fans who had patiently waited to meet them.",
+        "Sharing footage of one particular exchange on X , one person explained, \"How adorable was this moment when Prince William appeared even more excited as his children were given chocolates and candies by well-wishers.\""
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/royal-fans-praise-prince-william-quick-thinking-dad-mode-christmas-day-princess-charlotte-louis",
+      "image": "https://cdn.mos.cms.futurecdn.net/7uJLb2t9uaEKaqVq3wAyGL-1600-80.jpg",
+      "added": "2026-12-26",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/7uJLb2t9uaEKaqVq3wAyGL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QJzgSWUGTxeWTXtRMH2eoZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/paxxqJgSuyWKfeospVaoeS-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/xEgamw8BSqFqZp5EmbCWAL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/kDbg9uCkpq8N7ZXGYXrJYK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/xiRwcbCNYqWZ4jn2RGPfS9-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/cAcjpZKHSLvd44qHfRJDhB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/quqWrRPQ5rSeU5P9pbMF2B-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/br9co79ipH9TF9LNkA2LgF-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/77bLpZnVG8f4xPPh3WZgEH-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Ds5GuoGRHYFqF5SLAdtumJ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Fd4XgEPuMEdLD9u65zXbee-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/7VuvyJ2zvnPtktro2tM2pL-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.245,
+        "y": 0.367
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "princess-kate",
+        "royal-family"
+      ]
+    },
+    {
+      "id": "ps-elle-the-medieval-fashion-behind-werwulf",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "The Medieval Fashion Behind Werwulf",
+      "dek": "Since medieval times are trending in fashion, it’s no surprise that one of the industry’s favorite It girls, Lily-Rose Depp , is now…",
+      "body": [
+        "Since medieval times are trending in fashion, it’s no surprise that one of the industry’s favorite It girls, Lily-Rose Depp , is now starring in Robert Eggers’s Werwulf , set in 14th-century rural England. The Middle English film, which hits theaters Christmas Day, also features Willem Dafoe as a hunter and Aaron Taylor-Johnson as the beast and husband to Depp. Dark, moody, twisted, gory, and tense, the film takes a deeper and more historic tone than the typical romcom feel of your average werewolf flick. For the occasion, director Robert Eggers drew on real werewolf trials in which people accused of extreme, taboo violence were treated as monsters.",
+        "The costumes come courtesy of Linda Muir, who previously worked with Eggers on The Witch , The Lighthouse , The Northman , and Nosferatu , which helped her earn her first Oscar nomination in 2025. The intentionally grim film’s costumes follow suit, with surreal dark details. Filmed in the weather-intense English island Dartmoor and inside the forests of Wales, Depp is depicted working on the land, wearing medieval drab and plain peasant-like clothing, with babies strapped to her, covered in dirt, chopping wood. It’s a far cry from her perfectly made-up, primed, and prepped persona that’s earned her Gen Z fashion icon status and Chanel beauty campaigns. For Depp, her costume had to be practical, since she learned to chop wood and spin wool for her role. Eggers even gifted her the hatchet as her wrap gift, according to her recent cover interview in this magazine.",
+        "Aaron Taylor-Johnson also plays the role of a peasant farmer, with clothing to match, though he is cursed to transform into a werewolf. When it came down to researching the costumes for the movie, Muir had to dive into written accounts of the 14th century since photographs didn’t exist and the illustrations of rural England at the time were largely dedicated to religious subjects. Because of that, she reportedly referenced the British Museum’s 14th-century Luttrell Psalter, which is a collection of religious texts illustrated with everyday life of rural England. What she saw was that both women and men wore lots of monastic smocks and weather-ready robes for rain, wind, and darkness (of which the film has a lot of)."
+      ],
+      "date": "2026-12-24",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74770996/werwulf-costumes-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/490f2956-5ebe-4963-bbc8-834d87db468b.jpg?resize=1600:*",
+      "added": "2026-12-26",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/490f2956-5ebe-4963-bbc8-834d87db468b.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/7232bd30-0ff9-44dd-beee-ba82c1622b57.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b6a8cd64-f1f1-4756-b636-59d3233859ab.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/5aedd28f-1556-40f2-87e6-64f8b8c521b2.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/d6325e47-620f-49ec-9954-85e391240357.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/518fb69f-5a66-48cf-873e-17269c5a6f95.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b43ce0de-af6c-4d2c-80f1-cbd0f8e0d318.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f9b67d89-439e-44ed-8961-ce568565eaec.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/15b4a731-ebbe-40a3-a9e1-ca477453b823.png?resize=1600:*"
+      ],
+      "nodes": [
+        "photoshoot",
+        "people",
+        "medieval",
+        "werwulf",
+        "monsters",
+        "tense",
+        "dark"
+      ]
+    },
+    {
       "id": "ps-elle-princess-charlotte-wore-a-burgundy-coat-and-bow",
       "franchise": "shoots",
       "kind": "shoot",
@@ -10730,7 +11638,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "morning",
+  "run": "full",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f",
     "rdr-zeverland-launches-in-early-access-on-fe"
