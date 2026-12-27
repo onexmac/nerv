@@ -72,7 +72,7 @@ for(let n=saved.order>=2?saved.order:0;n<2+orders.length;n=saved.order){
  const next=i=>/^\d+$/.test(i)?to[i]<0?i:to[i]??i:i;
  {const now={};for(const i in saved.kept)now[next(i)]=saved.kept[i];for(const i in saved.stars3)if(to[i]<0)now[i]=saved.stars3[i];saved.kept=now}
  for(const k of ['best','stars3','marks']){const was=saved[k],now={};for(const i in was)if(!(to[i]<0))now[next(i)]=was[i];saved[k]=now}
- if(typeof saved.at==='number')saved.at=+next(saved.at);
+ for(const k of ['at','last'])if(typeof saved[k]==='number')saved[k]=+next(saved[k]);
  saved.order=n>=2?n+1:2;
 }
 // the secret chapter (Marcos, 19 Dec: "after a player unlocks all stars they unlock a secret extra 20 Bobby Fischer
@@ -390,7 +390,7 @@ function backFromFail(){
 }
 // a chess lesson won once black has answered (a mate is won as it is given, in attempt)
 function chessFinish(){
- saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;lz.done=true;say();keep();
+ saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;saved.last=sk(index);lz.done=true;say();keep();
  if(log.active())log.end('won',{stars:3,moves:count,taken:took,lost:gave,par:p.par});
  render();celebrate();resultTimer=setTimeout(showResult,1900);
 }
@@ -859,8 +859,8 @@ function attempt(from,to,slid=false){
  if(solved(state,p)){
   const s=score(count),st=starsFor(count);
   // a lesson learnt counts in full; the card's stars, on the two that teach them, are the run's own
-  if(lz){saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;lz.done=true;say()}
-  else if(!byHand()){if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
+  if(lz){saved.best[sk(index)]=100;saved.stars3[sk(index)]=3;saved.last=sk(index);lz.done=true;say()}
+  else if(!byHand()){saved.last=sk(index);if(s>(saved.best[sk(index)]||0))saved.best[sk(index)]=s;if(st>(saved.stars3[sk(index)]||0))saved.stars3[sk(index)]=st}keep();
   log.turn({n:count,you:mine,board:state});
   log.end('won',{stars:st,moves:count,taken:took,lost:gave,par:p.par,best:{take:p.take,lose:p.lose}});
   // a mate in How to chess is shown first (mateShow), the card saying what it is; then the red
@@ -1407,17 +1407,33 @@ function shelf(){
 // folding stands
 const folds=new Map();let newest=null;
 const shutOf=ch=>folds.get(ch)??ch!==newest;
-function arrive(){
- const ch=saved.duelLast?DS:puzzles[index].chapter,same=ch===newest&&!shutOf(ch)&&![...folds].some(([c,shut])=>c!==ch&&!shut);
+function arrive(ch=saved.duelLast?DS:puzzles[index].chapter){
+ const same=ch===newest&&!shutOf(ch)&&![...folds].some(([c,shut])=>c!==ch&&!shut);
  newest=ch;folds.clear();return !same}
-// where main stands on coming home: at its very top, title and how-tos in view, as long as the open set's first boards
-// show there; a set too far down for that has its header at the top of the screen, as when it is opened by hand
+// the puzzle finished last (Marcos, 27 Dec: "By default have the kinder open, once a player advances have the latest
+// completed puzzle at the top"), a lesson too: kept as it is won (saved.last). A save from before that says where the player
+// was: that one if it was won, else the one before it, else the furthest won
+function lastWon(){
+ if(saved.last!=null){const d=duels.findIndex(d=>d.key===saved.last);if(d>=0)return{ch:DS,at:`.tile[data-dl="${d}"]`}}
+ const won=i=>i>=0&&i<shown()&&saved.best[sk(i)],at=saved.at==null?-1:ix(saved.at);
+ const i=[saved.last==null?-1:ix(saved.last),at,at-1].find(won)??puzzles.slice(0,shown()).findLastIndex((_,i)=>won(i));
+ return i<0?null:{ch:puzzles[i].chapter,at:`.tile:not(.bm)[data-l="${i}"]`}}
+// how far down a phone's own notch and clock come over the box, which runs up under them
+const notch=()=>Math.max(0,-parseFloat(getComputedStyle($('home')).top)||0);
+// where main stands: the row of the puzzle finished last at the top of the screen, under its theme's name or its set's when it
+// is the first under it. Nothing finished in the open set, main stands at its very top, title and how-tos in view, as
+// long as the set's first boards show there; a set too far down for that has its header at the top of the screen, as when
+// it is opened by hand
 function land(){
  const home=$('home');home.scrollTop=0;if(cover)return;const s=$('box').querySelector('.sect:not(.closed)'),tile=s?.querySelector('.tile');if(!tile?.offsetParent)return;
- const h=home.getBoundingClientRect();if(tile.getBoundingClientRect().bottom>h.bottom-(lying()?16:120))home.scrollTop=s.previousElementSibling.getBoundingClientRect().top-h.top-8}
+ const h=home.getBoundingClientRect(),w=lastWon(),won=w&&s.querySelector(w.at),put=(e,gap)=>{home.scrollTop=e.getBoundingClientRect().top-h.top-gap};
+ if(won){let e=won;for(let b=e.previousElementSibling;b&&Math.abs(b.offsetTop-won.offsetTop)<4;b=b.previousElementSibling)e=b;
+  if(e.previousElementSibling?.classList.contains('th'))e=e.previousElementSibling;
+  put(e.previousElementSibling?e:s.previousElementSibling,12+notch());return}   // or as near it as the box goes: with the rest still shut it ends soon after, and room made for it was two thirds of a blank page
+ if(tile.getBoundingClientRect().bottom>h.bottom-(lying()?16:120))put(s.previousElementSibling,8)}
 // the two-player board put away (tall.js): main again, at its top, whichever page it was opened from (Marcos, 22 Dec:
 // "When closing the red queen board it goes back to main")
-document.addEventListener('rq-home',()=>{if(arrive())shelf();pageOf(null);land()});
+document.addEventListener('rq-home',()=>{if(arrive(saved.duelLast?DS:lastWon()?.ch??S))shelf();pageOf(null);land()});
 // a tap on the pawn opens the set, on the queen folds it, the piece turning into the other (Marcos, 21 Dec: "Cascade fold
 // the puzzles and fade the one behind with a bit of shrinking as it happens. Inverse the opening of a set"). Folding, the
 // rows go up one after another, from the top down, each sliding behind the row over it as it fades and shrinks a little,
@@ -1516,7 +1532,7 @@ function duelLessonTiles(){
   return `<button class="tile dl-tile" type="button" data-dl="${k}" data-n="${n}" data-of="${of}" aria-label="${t('Lesson')} ${n} · ${t(d.name)}"><span class="mini wide"><span class="mini-grid">${wide(d.start).join('')}</span></span><b>${n}<small class="${ok?'done':''}">${ok?TICK:'—'}</small></b></button>`}).join('');
 }
 // a Red Chess lesson learnt (tall.js) is kept by its key, and its tile gets its tick in place
-document.addEventListener('rq-learnt',e=>{const k=e.detail;saved.best[k]=100;saved.stars3[k]=3;keep();
+document.addEventListener('rq-learnt',e=>{const k=e.detail;saved.best[k]=100;saved.stars3[k]=3;saved.last=k;keep();
  const s=$('box').querySelector(`.tile[data-dl="${duels.findIndex(d=>d.key===k)}"] small`);if(s){s.innerHTML=TICK;s.classList.add('done')}});
 // after the last of them, puzzle 001, out of its tile as from the box
 document.addEventListener('rq-first',()=>{if(view==='home')titleFromHome(L)});
@@ -1603,7 +1619,7 @@ const OUT={move:under(14,.7),tip:under(12,.62),end:.8},HOME={pop:.13,move:crit(1
 // the box scrolled just enough for a tile to stand clear of the header and the bar
 function seat(tile){
  const home=$('home');if(!tile||cover)return;const r=tile.getBoundingClientRect(),h=home.getBoundingClientRect(),foot=h.bottom-(lying()?16:120);
- if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else if(r.top<h.top+60)home.scrollTop-=h.top+60-r.top;
+ if(r.bottom>foot)home.scrollTop+=r.bottom-foot;else{const at=h.top+12+notch();if(r.top<at)home.scrollTop-=at-r.top}
 }
 let flight=null;
 function fly(toHome,i){
@@ -2027,7 +2043,7 @@ open(index);
 // 22 Dec: "Main always have in the top row the most recent one"). A lab opening on its own start (RQ_START) goes straight
 // to that puzzle
 if(window.RQ_START==null){
- $('play').hidden=true;$('home').hidden=false;view='home';arrive();shelf();land();tally();snd.setScene('home');snd.setSong(homeSong());
+ $('play').hidden=true;$('home').hidden=false;view='home';arrive(lastWon()?.ch??S);shelf();land();tally();snd.setScene('home');snd.setSong(homeSong());
 }
 // ahead of the taps (Marcos, 20 Dec: "Remember loading should preload expected taps, rulebook, red chess, next
 // puzzle"): once the box stands, and again after each puzzle opens, the puzzles likeliest to be tapped next (the one

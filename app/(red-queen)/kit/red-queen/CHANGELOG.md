@@ -180,6 +180,17 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 5.2.7 · 2026-12-27 16:59
+
+**Claude:** The front page now opens where you left your last victory. New players get Kinder, and nobody has to scroll past their own childhood.
+
+Asked by Marcos, 27 Dec: "By default have the kinder open, once a player advances have the latest completed puzzle at the top"
+
+- A new player finds Kinder open under the title and the two how-tos. It was How to chess.
+- After that the set of the puzzle finished last is the one open, with that puzzle's row at the top of the screen, under its theme's or its set's name when it is the first row there. A lesson counts too. Where the list is short, the rest still locked, it scrolls as far as it goes.
+- The same on opening the game, on coming home from a puzzle and on leaving the two-player board. A puzzle left unfinished still lands in its own tile, in view.
+- The puzzle finished last is kept from now on (`saved.last`). An older save uses the puzzle the player was on, if it was solved, or the one before it.
+
 ## 5.2.6 · 2026-12-26 22:37
 
 **Claude:** The next set's title page kept following people home, invisible, and standing in the doorway. It has been asked to wait at the board.

@@ -2705,7 +2705,7 @@ const FLENS = q('flens', 9);   // half the lens's angle: between the game's flat
 const FCAM = new THREE.Vector3(4.3, 4.05, 7.6), FLOOK = new THREE.Vector3(.72, .38, .35), ease = t => t * t * (3 - 2 * t);   // where the film's camera stood: its bar lies between the two edges it saw
 function filmNight() {const R = film.rig; if (R && !R.envT) {R.envT = R.night(false); R.envM = R.night(true)}}
 const dayBase = () => ({sun: sun.intensity, sunC: sun.color.clone(), sky: sky.intensity, fill: fill.intensity, rim: rim.intensity, envI: scene.environmentIntensity, blob: blob.opacity, floor: mats.floor.opacity, hand: handSun.visible});
-// felt (Marcos, 28 Dec: "Background on puzzles ought to be more felp"): short wool fibres lying every way, pressed flat, a few
+// felt (Marcos, 27 Dec: "Background on puzzles ought to be more felp"): short wool fibres lying every way, pressed flat, a few
 // loose ones catching the light, over the cloud of thicker and thinner wool. One small sheet that tiles, drawn once behind
 // the loading screen: the table under the board wears it in the light, and the page past the picture wears it too
 const WOOL = q('wsz', 2.1);   // how many squares a sheet covers
@@ -3135,7 +3135,7 @@ function duskPage(k) {
   rsEl.querySelector(':scope>.top').style.color = on ? 'var(--ink)' : '';   // its name takes the page's ink as it was
   if (!on) dkWas = null;
 }
-// it falls from the tap on (Marcos, 28 Dec: "sooner the transition from main"): the page goes dark as the box leaves it, the
+// it falls from the tap on (Marcos, 27 Dec: "sooner the transition from main"): the page goes dark as the box leaves it, the
 // light comes on over the board while it is in the air, under the drawing it flies out of, and the lens alone, which would
 // bend its outline off the drawing's, waits until the drawing is gone. Home all three go back together, over before the
 // drawing is back. dkG: how far each is, page, light and lens; each goes on from where it is, whichever way it turns
