@@ -1468,6 +1468,8 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
 /* the board's dusk (scene3d.src.js, DUSK; eva01 alone for now): the page's ground behind the board once it stands, the look's
    own far dark with the lamp's warmth at the lower right. The scene lays it and says how far it has fallen */
 .rs:has(>#dusk){isolation:isolate}
-#dusk{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(70% 34% at 112% 86%,#4a2208 0%,#2a1408 45%,transparent 100%),#0c0704}
+#dusk{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(70% 34% at 112% 86%,#4a2208 0%,#2a1408 45%,transparent 100%),#1e110a}
+/* and in felt, the table's own sheet at the size it lies there, seen from the same height */
+#dusk::after{content:"";position:absolute;inset:0;background:var(--wool);background-size:var(--wool-w,200px) calc(var(--wool-w,200px)*.79);mix-blend-mode:overlay}
 /* on a wide page the board's light has room round it: its canvas is wider, and fades out before its sides */
 @media(orientation:landscape),(min-width:1025px) and (hover:hover) and (pointer:fine){.rs:has(>#dusk) .board-shell>.gl{left:-52%;width:204%}}
