@@ -13,6 +13,7 @@
   --ink-soft: #aaaaaa;
   --thumb: #848484;
   --gutter: 16px;
+  --folder: 24px;        /* a folder: 8 px around the cards it holds, 16 + 8 */
   --card: 16px;          /* a set's corners */
   --in: 8px;             /* what it holds: harmonics(16, 12) = 8 */
 }
@@ -47,9 +48,16 @@ svg { display: block; flex: none; }
 
 /* ---------- the sets: the only thing that scrolls ---------- */
 /* it fades into the ground at its foot, as Quiver's does */
-.qv-scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 var(--gutter) 96px; scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; -webkit-mask-image: linear-gradient(to top, transparent 8px, var(--void) 120px); mask-image: linear-gradient(to top, transparent 8px, var(--void) 120px); }
+.qv-scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 var(--gutter) 96px; scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; -webkit-mask-image: linear-gradient(to top, transparent 8px, var(--void) 120px); mask-image: linear-gradient(to top, transparent 8px, var(--void) 120px); }
 .qv-cut { flex: none; height: 1px; margin-bottom: -1px; background: var(--rule); opacity: 0; position: relative; z-index: 1; }
-.qv-day { padding: 13px 0 12px; color: var(--ink-soft); }
+/* a folder stands 8 px out of the column all round, so the sets in it keep the column of the loose ones below */
+.qv-folder { margin: 4px -8px 8px; border-radius: var(--folder); box-shadow: inset 0 0 0 0.5px var(--line-key); }
+.qv-folder > header { display: flex; align-items: center; height: 44px; padding: 0 6px 0 21px; color: var(--ink-soft); }
+.qv-folder > header h2 { flex: 1; }
+.qv-people, .qv-min { width: 40px; height: 44px; display: grid; place-items: center; }
+.qv-min > span { display: block; }
+.qv-held { overflow: hidden; border-radius: 0 0 var(--folder) var(--folder); }
+.qv-held > .qv-grid { padding: 0 8px 8px; }
 .qv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .qv-set { box-shadow: inset 0 0 0 0.5px var(--line); border-radius: var(--card); padding: 11px 12px 10px; }
 .qv-set h2 { display: flex; align-items: center; gap: 9px; padding-left: 1px; }
