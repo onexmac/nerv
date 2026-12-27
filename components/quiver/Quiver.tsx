@@ -5,7 +5,7 @@
 // stay put and only the sets scroll, as there. A tap on an icon that Quiver animated plays its animation; the other
 // controls answer the press and lead nowhere yet.
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { animate, motion } from "motion/react";
 import { useVvvCorner, Vvt } from "@/components/vvv/Vvv";
 import { haptic } from "@/lib/histok/haptic";
 import { springs } from "@/lib/histok/springs";
@@ -19,9 +19,9 @@ function Icon({ children, size = 16 }: { children: ReactNode; size?: number }) {
   );
 }
 
-function Key({ className, label, children, style }: { className: string; label?: string; children: ReactNode; style?: CSSProperties }) {
+function Key({ className, label, children, style, onClick }: { className: string; label?: string; children: ReactNode; style?: CSSProperties; onClick?: () => void }) {
   return (
-    <motion.button type="button" className={className} aria-label={label} style={style} whileTap={{ scale: 0.94 }} transition={springs.snappy}>
+    <motion.button type="button" className={className} aria-label={label} style={style} onClick={onClick} whileTap={{ scale: 0.94 }} transition={springs.snappy}>
       {children}
     </motion.button>
   );
@@ -62,36 +62,63 @@ function Set({ set }: { set: IconSet }) {
   );
 }
 
-// the sets the folder holds; the others follow it, loose
-const HELD = 2;
+type FolderOf = { name: string; sets: IconSet[]; made?: boolean };
+
+const FOLDERS: FolderOf[] = [
+  { name: "Today", sets: library.slice(0, 2) },
+  { name: "Solid", sets: library.slice(2, 6) },
+  { name: "Gloss", sets: library.slice(6) },
+];
 
 // A folder: its name, who it is shared with, and the key that folds it down to that one line. The sets inside never
-// change size: the folder closes over them, and what is below comes up with its edge. Both icons were drawn in Quiver.
-function Folder({ name, sets }: { name: string; sets: IconSet[] }) {
+// change size: the folder closes over them, and what is below comes up with its edge. Its icons were drawn in Quiver.
+function Folder({ name, sets, made }: FolderOf) {
   const [open, setOpen] = useState(true);
+  const held = useRef<HTMLDivElement>(null);
+  // From pixels to pixels, never to "auto": motion measures that by collapsing the folder for an instant, and at the
+  // foot of the list the scroll loses its place in it.
+  const fold = () => {
+    const el = held.current;
+    if (!el) return;
+    haptic.select();
+    setOpen(!open);
+    animate(el, { height: [el.offsetHeight, open ? 0 : el.scrollHeight] }, open ? springs.shrinking : { ...springs.expanding, onComplete: () => { el.style.height = ""; } });
+  };
   return (
-    <section className="qv-folder">
-      <header>
-        <h2>{name}</h2>
-        <Key className="qv-people" label="People">
-          <Icon><path d="M8.65 5.4a2.65 2.65 0 1 0-5.3 0 2.65 2.65 0 1 0 5.3 0Z M1.6 13.1v-.35A2.75 2.75 0 0 1 4.35 10h3.3a2.75 2.75 0 0 1 2.75 2.75v.35 M10.5 3.85a2.35 2.35 0 0 1 0 4.7 M11.85 10.5h.05A2.5 2.5 0 0 1 14.4 13v.1" /></Icon>
-        </Key>
-        <motion.button type="button" className="qv-min" aria-label={open ? `Minimize ${name}` : `Open ${name}`} aria-expanded={open} whileTap={{ scale: 0.94 }} transition={springs.snappy} onClick={() => { haptic.select(); setOpen(!open); }}>
-          <motion.span initial={false} animate={{ rotate: open ? 0 : 180 }} transition={open ? springs.expanding : springs.shrinking}>
-            <Icon size={14}><path d="M2.5 10.6 8 5.4 13.5 10.6" /></Icon>
-          </motion.span>
-        </motion.button>
-      </header>
-      <motion.div className="qv-held" initial={false} animate={{ height: open ? "auto" : 0 }} transition={open ? springs.expanding : springs.shrinking} inert={!open}>
-        <div className="qv-grid">{sets.map((set) => <Set key={set.name} set={set} />)}</div>
-      </motion.div>
-    </section>
+    // one just made grows in under the key that made it, pushing the others down
+    <motion.div className="qv-slot" initial={made ? { height: 0 } : false} animate={{ height: "auto" }} transition={springs.expanding}>
+      <section className="qv-folder">
+        <header>
+          <h2>{name}</h2>
+          <Key className="qv-people" label="People">
+            <Icon><path d="M8.65 5.4a2.65 2.65 0 1 0-5.3 0 2.65 2.65 0 1 0 5.3 0Z M1.6 13.1v-.35A2.75 2.75 0 0 1 4.35 10h3.3a2.75 2.75 0 0 1 2.75 2.75v.35 M10.5 3.85a2.35 2.35 0 0 1 0 4.7 M11.85 10.5h.05A2.5 2.5 0 0 1 14.4 13v.1" /></Icon>
+          </Key>
+          <motion.button type="button" className="qv-min" aria-label={open ? `Minimize ${name}` : `Open ${name}`} aria-expanded={open} whileTap={{ scale: 0.94 }} transition={springs.snappy} onClick={fold}>
+            <motion.span initial={false} animate={{ rotate: open ? 0 : 180 }} transition={open ? springs.expanding : springs.shrinking}>
+              <Icon size={14}><path d="M2.5 10.6 8 5.4 13.5 10.6" /></Icon>
+            </motion.span>
+          </motion.button>
+        </header>
+        <div ref={held} className="qv-held" inert={!open}>
+          {sets.length ? <div className="qv-grid">{sets.map((set) => <Set key={set.name} set={set} />)}</div> : <p className="qv-empty">Empty</p>}
+        </div>
+      </section>
+    </motion.div>
   );
 }
 
 export function Quiver() {
   // once the sets have scrolled, a line under the second bar marks where they are cut; at rest there is none, as there
   const cut = useRef<HTMLDivElement>(null);
+  const [folders, setFolders] = useState(FOLDERS);
+  // kept only while the page is open
+  const create = () => {
+    haptic.select();
+    setFolders((all) => {
+      const n = all.length - FOLDERS.length + 1;
+      return [{ name: n > 1 ? `New folder ${n}` : "New folder", sets: [], made: true }, ...all];
+    });
+  };
   return (
     <Vvt className="qv-frame">
       <div className="qv">
@@ -124,10 +151,11 @@ export function Quiver() {
 
         <div ref={cut} className="qv-cut" />
         <main className="qv-scroll" onScroll={(e) => { if (cut.current) cut.current.style.opacity = String(Math.min(1, Math.max(0, e.currentTarget.scrollTop / 13))); }}>
-          <Folder name="Today" sets={library.slice(0, HELD)} />
-          <div className="qv-grid">
-            {library.slice(HELD).map((set) => <Set key={set.name} set={set} />)}
-          </div>
+          <Key className="qv-new" onClick={create}>
+            <Icon><path d="M1.9 3.8 3.2 2.5H6.6L8.4 4.3H13.1L14.1 5.3V12.6L13.2 13.5H2.8L1.9 12.6Z M6.3 8.9H9.7 M8 7.2V10.6" /></Icon>
+            Create new folder
+          </Key>
+          {folders.map((folder) => <Folder key={folder.name} {...folder} />)}
         </main>
         <Feedback />
       </div>
