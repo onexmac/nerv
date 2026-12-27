@@ -2706,8 +2706,8 @@ function filmRig() {
   // the window: a lamp far off behind on the left, as the film's, raised a little toward the game's sun so shadows fall shorter;
   // the slit in front of it as its picture: where each ray lands on the board says how much of it passes. The bar runs
   // the way the light does, full over the sixteen squares, fading over the frame's far corner and the king's ledge
-  const beam = new THREE.SpotLight(new THREE.Color(0xfff1e0).multiply(lin(1, q('fwg', .95), q('fwb', .85))), 0, 0, q('fba', 7.5) * Math.PI / 180, .5, 0);
-  beam.position.set(-44, q('fby', 33), -20); beam.target.position.set(0, 0, 0);
+  const beam = new THREE.SpotLight(new THREE.Color(0xfff1e0).multiply(lin(1, q('fwg', .95), q('fwb', .9))), 0, 0, q('fba', 7.5) * Math.PI / 180, .5, 0);
+  beam.position.set(-44, q('fby', 30), -20); beam.target.position.set(0, 0, 0);
   beam.shadow.mapSize.set(2048, 2048); Object.assign(beam.shadow.camera, {near: 40, far: 90}); beam.shadow.bias = -.0002; beam.shadow.normalBias = .012; beam.shadow.radius = 2.2; beam.shadow.autoUpdate = false;
   const ss = (a, b, x) => {const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u)};
   const CN = 256, cookOf = (at, to, half, pass) => {   // what of the lamp passes, by where each of its rays lands on the board's ground
@@ -2787,7 +2787,7 @@ function filmRig() {
   // the air and the shade, at half the picture's size
   const airM = new THREE.ShaderMaterial({...P, uniforms: {tD: {value: null}, tS: {value: null}, tK: {value: null}, invP: {value: new THREE.Matrix4()}, camW: {value: new THREE.Matrix4()}, mS: {value: new THREE.Matrix4()},
     camPos: {value: new THREE.Vector3()}, beamC: {value: new THREE.Color()}, hazeC: {value: lin(.6, .5, .4, q('fhz', 0))}, px: {value: new THREE.Vector2()}, ps: {value: new THREE.Vector2()}, seed: {value: 0},
-    sig: {value: q('ffog', .0016)}, ext: {value: q('fext', .006)}, top: {value: q('ftop', 5)}, aoR: {value: q('faor', .42)}, aoK: {value: q('fao', 1.1)}},
+    sig: {value: q('ffog', .0004)}, ext: {value: q('fext', .006)}, top: {value: q('ftop', 5)}, aoR: {value: q('faor', .42)}, aoK: {value: q('fao', 1.1)}},
     fragmentShader: `uniform sampler2D tD, tK; uniform sampler2DShadow tS; uniform mat4 invP, camW, mS; uniform vec3 camPos, beamC, hazeC; uniform vec2 px, ps; uniform float seed, sig, ext, top, aoR, aoK; varying vec2 vUv;
       vec3 at(vec2 uv){vec4 p = invP * vec4(uv * 2. - 1., texture2D(tD, uv).x * 2. - 1., 1.); return p.xyz / p.w;}
       float ign(vec2 p){return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715))));}
@@ -2851,9 +2851,9 @@ function filmRig() {
   // lifted blacks, made for a dark frame, faded a lit one), a third of the film's bloom, none of its stars, and grain.
   // On the way in and out the day's own picture dissolves with it
   // The Film key takes it from there to the film's own print, e of the way
-  const out = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, tDay: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}, e: {value: 0}, day: {value: 1}, ex: {value: 1}, exN: {value: 1.35}, lod: {value: new THREE.Vector2(3, 5)}, seed: {value: 0}, shine: {value: q('fshine', .8)},
+  const out = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, tDay: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}, e: {value: 0}, day: {value: 1}, ex: {value: 1}, exN: {value: 1.35}, lod: {value: new THREE.Vector2(3, 5)}, seed: {value: 0}, shine: {value: q('fshine', .8)}, deep: {value: q('fdeep', .6)},
     bloom: {value: .06}, grain: {value: .024}, cold: {value: q('fcold', .055)}, warm: {value: q('fwarm', .11)}},
-    fragmentShader: `uniform sampler2D tC, tDay; uniform vec2 px, lod; uniform float k, e, day, ex, exN, seed, bloom, grain, cold, warm, shine; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tC, tDay; uniform vec2 px, lod; uniform float k, e, day, ex, exN, seed, bloom, grain, cold, warm, shine, deep; varying vec2 vUv;
       vec3 neutral(vec3 c){float x = min(c.r, min(c.g, c.b)), o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < .76) return c;
         float n = 1. - .0576 / (p + .24 - .76); c *= n / p; return mix(c, vec3(n), 1. - 1. / (.15 * (p - n) + 1.));}
       vec3 srgb(vec3 c){return mix(c * 12.92, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c));}
@@ -2867,7 +2867,11 @@ function filmRig() {
         // the look takes a share of it (Marcos, 27 Dec: "a gradient color shine into it like the og video")
         vec2 at = vec2(vUv.x, 1. - vUv.y), ga = (at - vec2(-.15, .40)) / vec2(.75, .20), gb = (at - vec2(1.12, .86)) / vec2(.62, .30);
         vec3 air = exp(-dot(ga, ga)) * cold * vec3(.50, .68, .86) + exp(-dot(gb, gb)) * warm * vec3(1., .27, .07);
-        float g = dot(c, vec3(.2126, .7152, .0722)) * ex; vec3 p = srgb(neutral(n * ex + air * shine));
+        float g = dot(c, vec3(.2126, .7152, .0722)) * ex; // the look takes the gradient as light on things, never as a veil over them: it tints what is there and leaves
+        // black black, and the print deepens the darks and keeps each wood its colour (Marcos, 27 Dec: "I want the high
+        // contrast of film, but without the washed colors, wood be wood")
+        vec3 tint = mix(vec3(1.), vec3(.86, .97, 1.14), exp(-dot(ga, ga)) * shine) * (1. + exp(-dot(gb, gb)) * shine * vec3(1.5, .45, .05));
+        vec3 p = srgb(neutral(n * ex * tint)); float pl = max(dot(p, vec3(.2126, .7152, .0722)), 1e-3); p = mix(p, mix(p * pl * (3. - 2. * pl), p * p * (3. - 2. * p), .25), deep);   // by its light more than by channel, or the wood goes redder than it is
         if (e > 0.) p = mix(p, print(n * exN + air), e);
         p += (hash(gl_FragCoord.xy) - .5) * grain * (1.2 - .7 * min(g, 1.));
         vec4 o = vec4(p, 1.);
@@ -2886,9 +2890,9 @@ function filmSet(on) {
   sun.position.copy(windowAt(weights(tilt.x, tilt.y))); leanFade(); roomSeen(1, 1); sun.position.lerp(R.moon, e); sun.color.copy(b.sunC).lerp(R.moonC, e);   // the window gone, the film's moon comes
   sun.intensity = on ? L(b.sun * q('fsun', 0), q('fmi', .012)) : b.sun; sun.castShadow = !on;
   fill.intensity = b.fill * (on ? q('ffill', .05) * (1 - e) : 1); rim.intensity = b.rim * (on ? q('frim', .22) * (1 - e) : 1); sky.intensity = b.sky * (on ? q('fsky', .12) * (1 - e) : 1);
-  R.beam.visible = R.lamp.visible = R.beam.castShadow = R.table.visible = on; R.beam.intensity = on ? L(b.sun * q('fbi', 1.7), q('fbi2', 10.4)) : 0; R.lamp.intensity = on ? L(q('fli', 14), q('fli2', 13)) : 0;
+  R.beam.visible = R.lamp.visible = R.beam.castShadow = R.table.visible = on; R.beam.intensity = on ? L(b.sun * q('fbi', 2.1), q('fbi2', 10.4)) : 0; R.lamp.intensity = on ? L(q('fli', 14), q('fli2', 13)) : 0;
   // the film's bar: cold, from lower down (its shadows run long and keener), through its one slit
-  R.beam.color.copy(R.beamC).lerp(R.beamN, e); R.beam.position.y = L(q('fby', 33), R.beamAt.y); R.beam.target.position.set(L(0, R.aimN.x), 0, L(0, R.aimN.z));
+  R.beam.color.copy(R.beamC).lerp(R.beamN, e); R.beam.position.y = L(q('fby', 30), R.beamAt.y); R.beam.target.position.set(L(0, R.aimN.x), 0, L(0, R.aimN.z));
   if (on && film.n) {R.beam.target.position.x += (hal(film.n, 2) - .5) * q('fsj', .02); R.beam.target.position.z += (hal(film.n, 3) - .5) * q('fsj', .02)}   // at rest the shadow's own grid is moved a hair each frame, so its edge averages smooth instead of stepping
   R.beam.angle = L(q('fba', 7.5), 7) * Math.PI / 180; R.beam.shadow.radius = L(q('fsr', 1.6), 1.4); R.cook(e);
   R.lamp.position.y = L(q('fly', 3.2), 1.5); R.table.material.color.copy(R.tableC).lerp(R.tableN, e);
@@ -2897,12 +2901,12 @@ function filmSet(on) {
   // where the game has no ground, and left in they hid the table behind them (a black band round the board)
   if (!R.shades) {R.shades = []; tray.traverse(o => {if (o.material?.isShadowMaterial || o.userData.w === 'pad') R.shades.push([o, o.visible])})}
   for (const [o, was] of R.shades) o.visible = on ? false : was; blob.opacity = on ? 0 : b.blob;
-  // the room in the lacquer near the game's own strength, its window whole (Marcos, 27 Dec: "Why the inside wood has no reflection now?": at
+  // the room in the lacquer at half the game's strength, a sheen that greyed the dark wood, its window whole (Marcos, 27 Dec: "Why the inside wood has no reflection now?": at
   // four tenths the squares, which take only a breath of it, showed none), and met as the game's eye meets it. On the way
   // to the film the room goes out of the gloss and the film's night comes into it: one hands over to the other in the
   // dark between them, so nothing changes hands in sight
   const dark = on && e >= .5 && !!R.envT;
-  scene.environment = dark ? R.envT : rUnder.env; scene.environmentIntensity = !on ? b.envI : dark ? q('fei', 1) * (2 * e - 1) : b.envI * q('fenv', .8) * Math.max(0, 1 - 2 * e);
+  scene.environment = dark ? R.envT : rUnder.env; scene.environmentIntensity = !on ? b.envI : dark ? q('fei', 1) * (2 * e - 1) : b.envI * q('fenv', .5) * Math.max(0, 1 - 2 * e);
   for (const m of [mats.box, mats.ebony, mats.crimson, mats.block, mats.felt, ...fades]) if (m?.isMeshStandardMaterial) {m.userData.envI ??= m.envMapIntensity; m.envMap = dark ? R.envM : null; m.envMapIntensity = dark ? q('fem', 1) * (2 * e - 1) : m.userData.envI}
   if (on) BU.roomK.value *= q('froom', 1) * (1 - e);
   BU.roomE.value.set(sCam.position.x - look.x, sCam.position.y - look.y, sCam.position.z - look.z, 0); BU.roomE.value.multiplyScalar(1 / (Math.hypot(BU.roomE.value.x, BU.roomE.value.y, BU.roomE.value.z) || 1)); BU.roomE.value.w = on ? .5 + L(q('fdif', .1), 1) : 0;
@@ -2913,7 +2917,7 @@ function filmPrint(turning) {
   const R = film.rig, W = R.size.x, H = R.size.y, n = film.n, fov = sCam.fov * Math.PI / 360, e = ease(film.d), L = (a, z) => a + (z - a) * e;
   const hw = Math.max(1, W >> 1), hh = Math.max(1, H >> 1); if (R.air.width !== hw || R.air.height !== hh) R.air.setSize(hw, hh);
   const a = R.airM.uniforms; a.tD.value = R.rt.depthTexture; a.tS.value = R.beam.shadow.map.depthTexture; a.tK.value = R.beam.map; a.invP.value.copy(sCam.projectionMatrixInverse); a.camW.value.copy(sCam.matrixWorld);
-  a.mS.value.copy(R.beam.shadow.matrix); a.camPos.value.copy(sCam.position); a.beamC.value.copy(R.beam.color).multiplyScalar(R.beam.intensity); a.px.value.set(1 / W, 1 / H); a.ps.value.set(.5 / Math.tan(fov) / sCam.aspect, .5 / Math.tan(fov)); a.seed.value = n ? hal(n, 5) : film.seed; a.sig.value = L(q('ffog', .0016), q('ffog2', .0003));
+  a.mS.value.copy(R.beam.shadow.matrix); a.camPos.value.copy(sCam.position); a.beamC.value.copy(R.beam.color).multiplyScalar(R.beam.intensity); a.px.value.set(1 / W, 1 / H); a.ps.value.set(.5 / Math.tan(fov) / sCam.aspect, .5 / Math.tan(fov)); a.seed.value = n ? hal(n, 5) : film.seed; a.sig.value = L(q('ffog', .0004), q('ffog2', .0003));
   R.pass(R.airM, R.air);
   R.mix.uniforms.src.value = R.rt.texture; R.mix.uniforms.air.value = R.air.texture; R.mix.uniforms.apx.value.set(1 / hw, 1 / hh); R.mix.blendAlpha = 1 / (n + 1); R.pass(R.mix, R.acc, !n);   // the average is kept, never wiped, while it grows
   let from = R.acc;
