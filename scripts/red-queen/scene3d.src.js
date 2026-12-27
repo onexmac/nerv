@@ -766,8 +766,8 @@ function lacquer(m, kind, calm = 0, fade = false) {
           reflectedLight.indirectSpecular *= wallK; reflectedLight.indirectDiffuse *= wallK; clearcoatSpecularIndirect *= wallK;
         }
         // and through that lens the window lies along a whole rail at some turns of the board, and reads as a pale stripe
-        // painted on it: the frame takes half of it there
-        if (roomE.w > .5) wallK *= ${q('frfr', .5).toFixed(2)};
+        // painted on it: the frame takes a little less of it there
+        if (roomE.w > .5) wallK *= ${q('frfr', .85).toFixed(2)};
         #endif
         if (roomV.z > .002 && vLn.y > .5) {
           // (roomE: through a real lens, eva05's, the room is still met along the eye's one line, as the game's flat eye meets
@@ -2851,7 +2851,7 @@ function filmRig() {
   // lifted blacks, made for a dark frame, faded a lit one), a third of the film's bloom, none of its stars, and grain.
   // On the way in and out the day's own picture dissolves with it
   // The Film key takes it from there to the film's own print, e of the way
-  const out = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, tDay: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}, e: {value: 0}, day: {value: 1}, ex: {value: 1}, exN: {value: 1.35}, lod: {value: new THREE.Vector2(3, 5)}, seed: {value: 0}, shine: {value: q('fshine', .8)}, deep: {value: q('fdeep', .6)},
+  const out = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, tDay: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}, e: {value: 0}, day: {value: 1}, ex: {value: 1}, exN: {value: 1.35}, lod: {value: new THREE.Vector2(3, 5)}, seed: {value: 0}, shine: {value: q('fshine', .8)}, deep: {value: q('fdeep', .48)},
     bloom: {value: .06}, grain: {value: .024}, cold: {value: q('fcold', .055)}, warm: {value: q('fwarm', .11)}},
     fragmentShader: `uniform sampler2D tC, tDay; uniform vec2 px, lod; uniform float k, e, day, ex, exN, seed, bloom, grain, cold, warm, shine, deep; varying vec2 vUv;
       vec3 neutral(vec3 c){float x = min(c.r, min(c.g, c.b)), o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < .76) return c;
@@ -2901,15 +2901,15 @@ function filmSet(on) {
   // where the game has no ground, and left in they hid the table behind them (a black band round the board)
   if (!R.shades) {R.shades = []; tray.traverse(o => {if (o.material?.isShadowMaterial || o.userData.w === 'pad') R.shades.push([o, o.visible])})}
   for (const [o, was] of R.shades) o.visible = on ? false : was; blob.opacity = on ? 0 : b.blob;
-  // the room in the lacquer at half the game's strength, a sheen that greyed the dark wood, its window whole (Marcos, 27 Dec: "Why the inside wood has no reflection now?": at
+  // the room in the lacquer at six tenths of the game's strength, a sheen that greyed the dark wood, its window a third stronger (Marcos: "a bit more reflection"; Marcos, 27 Dec: "Why the inside wood has no reflection now?": at
   // four tenths the squares, which take only a breath of it, showed none), and met as the game's eye meets it. On the way
   // to the film the room goes out of the gloss and the film's night comes into it: one hands over to the other in the
   // dark between them, so nothing changes hands in sight
   const dark = on && e >= .5 && !!R.envT;
-  scene.environment = dark ? R.envT : rUnder.env; scene.environmentIntensity = !on ? b.envI : dark ? q('fei', 1) * (2 * e - 1) : b.envI * q('fenv', .5) * Math.max(0, 1 - 2 * e);
+  scene.environment = dark ? R.envT : rUnder.env; scene.environmentIntensity = !on ? b.envI : dark ? q('fei', 1) * (2 * e - 1) : b.envI * q('fenv', .58) * Math.max(0, 1 - 2 * e);
   for (const m of [mats.box, mats.ebony, mats.crimson, mats.block, mats.felt, ...fades]) if (m?.isMeshStandardMaterial) {m.userData.envI ??= m.envMapIntensity; m.envMap = dark ? R.envM : null; m.envMapIntensity = dark ? q('fem', 1) * (2 * e - 1) : m.userData.envI}
-  if (on) BU.roomK.value *= q('froom', 1) * (1 - e);
-  BU.roomE.value.set(sCam.position.x - look.x, sCam.position.y - look.y, sCam.position.z - look.z, 0); BU.roomE.value.multiplyScalar(1 / (Math.hypot(BU.roomE.value.x, BU.roomE.value.y, BU.roomE.value.z) || 1)); BU.roomE.value.w = on ? .5 + L(q('fdif', .1), 1) : 0;
+  if (on) BU.roomK.value *= q('froom', 1.3) * (1 - e);
+  BU.roomE.value.set(sCam.position.x - look.x, sCam.position.y - look.y, sCam.position.z - look.z, 0); BU.roomE.value.multiplyScalar(1 / (Math.hypot(BU.roomE.value.x, BU.roomE.value.y, BU.roomE.value.z) || 1)); BU.roomE.value.w = on ? .5 + L(q('fdif', .3), 1) : 0;
   for (const l of [sun, R.beam, R.lamp]) {l.updateMatrixWorld(); l.target.updateMatrixWorld()}
 }
 // the picture, from the frame in light's numbers to the screen
