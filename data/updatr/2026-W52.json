@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "year": 2026,
   "week": 52,
-  "date": "2026-12-26",
-  "updatedAt": "2026-12-27T00:02:02.461Z",
+  "date": "2026-12-27",
+  "updatedAt": "2026-12-27T11:01:53.882Z",
   "isSample": false,
   "items": [
     {
@@ -2186,310 +2186,6 @@
       ]
     },
     {
-      "id": "rdr-months-after-destiny-2-s-final-content-u",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "live",
-      "importance": 1,
-      "title": "Months after Destiny 2's final content update, Destiny: Rising is shutting down",
-      "dek": "Destiny Rising – the mobile game collab between Bungie and NetEase – is set to shut down in February, less than two years after it launched.",
-      "body": [
-        "This was announced via a notification within the app , which reads: \"Dear Lightbearers, Today, we regret to announce that Destiny: Rising will officially cease operations on February 21, 2027.\"",
-        "Earlier today, the game removed in-game top-ups and new user registrations, while supposedly removing the app from all platforms, though at the time of writing, it's still visible on both the iOS App Store and the Google Play Store.",
-        "Destiny: Rising launched back in August of 2025 and is a prequel to the original shooter,…"
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "update"
-      ],
-      "source": "GamesRadar+",
-      "url": "https://gamesradar.com/games/destiny/months-after-destiny-2s-final-content-update-destiny-rising-is-shutting-down-and-is-already-impossible-for-new-users-to-play",
-      "image": "https://cdn.mos.cms.futurecdn.net/KSmNuDbfp3LBbpYJy3mGaN-1920-80.jpg",
-      "random": true,
-      "added": "2026-12-22",
-      "nodes": [
-        "games",
-        "bungie",
-        "collab",
-        "mobile"
-      ]
-    },
-    {
-      "id": "rdr-white-album2-visual-enhanced-announced-f",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "upcoming",
-      "importance": 2,
-      "title": "WHITE ALBUM2 Visual Enhanced announced for Switch, PC",
-      "dek": "AQUAPLUS [229 articles]\" href=\"https://www.gematsu.com/companies/yukes/aquaplus\">AQUAPLUS has announced WHITE ALBUM2 Visual Enhanced [1…",
-      "body": [
-        "AQUAPLUS [229 articles]\" href=\"https://www.gematsu.com/companies/yukes/aquaplus\">AQUAPLUS has announced WHITE ALBUM2 Visual Enhanced [1 article]\" href=\"https://www.gematsu.com/games/white-album2-visual-enhanced\">WHITE ALBUM2 Visual Enhanced , an updated and enhanced version of its acclaimed romance visual novel, the latest issue of Weekly Famitsu reveals. It will launch for Switch [19,485 articles]\" href=\"https://www.gematsu.com/platforms/nintendo/switch\">Switch in Japan, and PC [28,359 articles]\"…"
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "reveal"
-      ],
-      "source": "Gematsu",
-      "url": "https://gematsu.com/2026/12/white-album2-visual-enhanced-announced-for-switch-pc",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_001.jpg",
-      "random": true,
-      "added": "2026-12-22",
-      "photos": [
-        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_001.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_002.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_003.jpg",
-        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced-Ann_12-22-26_004.jpg"
-      ],
-      "nodes": [
-        "games",
-        "switch",
-        "romance",
-        "japan"
-      ]
-    },
-    {
-      "id": "rdr-the-witcher-4-uses-all-the-lessons-learn",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "live",
-      "importance": 1,
-      "title": "The Witcher 4 uses \"all the lessons learned\" from Cyberpunk 2077, The Witcher 3, and their DLC",
-      "dek": "The devs at CD Projekt Red are knee-deep in The Witcher 4 right now, and the upcoming sequel will combine insight from all their major…",
-      "body": [
-        "The devs at CD Projekt Red are knee-deep in The Witcher 4 right now, and the upcoming sequel will combine insight from all their major releases to date. In particular, the new game is drawing on what was learned from Cyberpunk 2077 and The Witcher 3 's latest expansion, Songs of the Past.",
-        "Sebastian Kalemba, game director on The Witcher 4, talks about the internal influences on the blockbuster release with Game Informer. \"Modernizing The Witcher has the lessons that we took from Cyberpunk [2077],\" he explains ."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "update"
-      ],
-      "source": "GamesRadar+",
-      "url": "https://gamesradar.com/games/the-witcher/the-witcher-4-uses-all-the-lessons-learned-from-cyberpunk-2077-the-witcher-3-and-all-their-expansions-cd-projekt-red-lead-says",
-      "image": "https://cdn.mos.cms.futurecdn.net/QLRwpfkKXBcoJ55z5aEJn8-1920-80.png",
-      "random": true,
-      "added": "2026-12-22",
-      "photos": [
-        "https://cdn.mos.cms.futurecdn.net/QLRwpfkKXBcoJ55z5aEJn8-1920-80.png",
-        "https://img.youtube.com/vi/9m71sMCwWFU/maxresdefault.jpg"
-      ],
-      "focus": {
-        "x": 0.48,
-        "y": 0.162
-      },
-      "nodes": [
-        "games",
-        "cyberpunk-2077",
-        "the-witcher-4"
-      ]
-    },
-    {
-      "id": "trl-delta-demo-update",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Delta – Demo Update Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Delta is a first-person movement-heavy platformer game focused on physics-based traversal, speedrunning, and mechanical mastery. And somewhere ahead, the one you lost is still waiting.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-26",
-      "tags": [
-        "trailer",
-        "update"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=DQxBE-STqZc",
-      "image": "https://i.ytimg.com/vi/DQxBE-STqZc/maxresdefault.jpg",
-      "video": {
-        "id": "DQxBE-STqZc",
-        "kind": "video",
-        "title": "Delta - Official Demo Update Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/DQxBE-STqZc/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.862,
-        "y": 0.311
-      }
-    },
-    {
-      "id": "trl-glad",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "GLAD – Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Welcome to GLAD, a fast-paced multiplayer PvP Arena Brawler where tiny gladiators fight for glory, survival and the entertainment of gigantic Queens. Enter unpredictable PvP arenas, battle other players in frantic close-quarters combat and experiment with different dual-wield weapon combinations to create your own fighting style.",
-        "But this isn't just another multiplayer arena. Every match takes place under the watchful eyes of a Queen, and the Queen always wants a good show. Expect fast combat, ridiculous weapons, changing arenas and plenty of opportunities to ruin another Gladdie's day.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-26",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=lmbmBaxx-SU",
-      "image": "https://i.ytimg.com/vi/lmbmBaxx-SU/maxresdefault.jpg",
-      "video": {
-        "id": "lmbmBaxx-SU",
-        "kind": "video",
-        "title": "GLAD - Official Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/lmbmBaxx-SU/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-gundam-rg-xarx-zero-characters-mobile-suits",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Gundam RG XARX-ZERO – Characters and Mobile Suits Trailer (2027)",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "Check out the second trailer for the upcoming Mobile Suit Gundam RG XARX-ZERO, launching in April 2027! The Three Revelations delivered by the Autonomous Interstellar Object from another galaxy ushered in an age of unprecedented prosperity, allowing humanity to expand across the entire solar system. Gravity Control. FTL Communication. Cognitive Materialization.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-26",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=6tNOmtd6e0M",
-      "image": "https://i.ytimg.com/vi/6tNOmtd6e0M/maxresdefault.jpg",
-      "video": {
-        "id": "6tNOmtd6e0M",
-        "kind": "video",
-        "title": "Gundam RG XARX-ZERO - Official Characters and Mobile Suits Trailer (2027)",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/6tNOmtd6e0M/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-saga-allstars-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Saga Allstars – Announcement Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
-      "body": [
-        "Take a look at the announcement trailer for Saga Allstars to see gameplay and more from this upcoming classic 5v5 MOBA with original items, new combat mechanics, heroes, and controller support. Win your lane, adapt your build to the matchup, and turn a teamfight into a push for the enemy base. Saga Allstars will be available on PC.",
-        "That is GameTrailers' own description of the video."
-      ],
-      "date": "2026-12-26",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=VYNmsntlIYQ",
-      "image": "https://i.ytimg.com/vi/VYNmsntlIYQ/maxresdefault.jpg",
-      "video": {
-        "id": "VYNmsntlIYQ",
-        "kind": "video",
-        "title": "Saga Allstars - Official Announcement Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/VYNmsntlIYQ/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-typecaster-release-date",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "TypeCaster – Release Date Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "TypeCaster will be released on 25 February 2027 for PC,",
-        "A once-shameless thief, cursed with a slow, agonizing death, must now embark on a perilous journey to the top of the legendary Tower of Trials. This 2.5D action RPG challenges you to master lightning-fast reflexes and precise typing to battle hordes of fearsome monsters guarding each floor. Harness powerful spells, uncover treasures, and push yourself to the limits in your battle against the unknowns.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-26",
-      "tags": [
-        "trailer",
-        "release date"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=tC9yzGv-TVI",
-      "image": "https://i.ytimg.com/vi/tC9yzGv-TVI/maxresdefault.jpg",
-      "video": {
-        "id": "tC9yzGv-TVI",
-        "kind": "video",
-        "title": "TypeCaster - Official Release Date Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/tC9yzGv-TVI/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-undead-states-of-america-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Undead States of America – Announcement Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
-      "body": [
-        "Don't miss the Announcement Trailer for Undead States of America, a top-down zombie strategy game developed by Hoodie Weather Games. Type in your address and the apocalypse starts on your own street. The map is the whole lower 48, with real streets and more than 130 million buildings where they stand in real life.",
-        "That is GameTrailers' own description of the video."
-      ],
-      "date": "2026-12-26",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=zPoGuAs1dA4",
-      "image": "https://i.ytimg.com/vi/zPoGuAs1dA4/maxresdefault.jpg",
-      "video": {
-        "id": "zPoGuAs1dA4",
-        "kind": "video",
-        "title": "Undead States of America - Official Announcement Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/zPoGuAs1dA4/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-wall-world-strategy-tower-defense-update",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Wall World Strategy – Tower Defense Update Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Wall World Strategy is a colony sim on a sheer vertical surface, where every decision affects the stability of the system. Build and expand your base, gather resources, take care of your people, strengthen your defenses, and send expeditions into distant regions and unexplored depths. Each new step forward brings not only opportunities for growth but also new dangers.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-26",
-      "tags": [
-        "trailer",
-        "update"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=Hnsh7MF7eNY",
-      "image": "https://i.ytimg.com/vi/Hnsh7MF7eNY/maxresdefault.jpg",
-      "video": {
-        "id": "Hnsh7MF7eNY",
-        "kind": "video",
-        "title": "Wall World Strategy - Official Tower Defense Update Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/Hnsh7MF7eNY/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-harry-potter-philosopher-stone-weeks-ahead",
       "franchise": "tv",
       "kind": "tv",
@@ -2616,68 +2312,6 @@
       }
     },
     {
-      "id": "trl-deadbit-extraction-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "DeadBit: Extraction – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "DeadBit: Extraction is a co-op PvE zombie extraction shooter where you drop into an infested world, scavenge for loot, and fight your way to extraction before the horde closes in.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-24",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=8JfrYk5yV4Y",
-      "image": "https://i.ytimg.com/vi/8JfrYk5yV4Y/maxresdefault.jpg",
-      "video": {
-        "id": "8JfrYk5yV4Y",
-        "kind": "video",
-        "title": "DeadBit: Extraction - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/8JfrYk5yV4Y/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.582,
-        "y": 0.461
-      }
-    },
-    {
-      "id": "trl-godwake-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Godwake – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Shape a living world, grow a village into a holy city and win a rival god's people – by love or by fear. Storms, fire and the sea answer every god alike: every mountain, crater and flood changes the war.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-24",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=-dA4XcesSco",
-      "image": "https://i.ytimg.com/vi/-dA4XcesSco/maxresdefault.jpg",
-      "video": {
-        "id": "-dA4XcesSco",
-        "kind": "video",
-        "title": "Godwake - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/-dA4XcesSco/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-ill-holiday",
       "franchise": "radar",
       "kind": "game",
@@ -2703,34 +2337,6 @@
         "title": "ILL - Official Holiday 2026 Trailer",
         "by": "IGN",
         "thumb": "https://i.ytimg.com/vi/-62GYyz8Jvk/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-jukes-quest-for-harmony",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Juke's Quest for Harmony – Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "The inhabitants of this world are depressed, and you are their only source of happiness. Create peace by mastering your music abilities! A cozy Adventure-2D-Platformer that rewards curiosity and tells an unforgettable story about violence, progress and the price of Harmony.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-24",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=10wL4VvUNYo",
-      "image": "https://i.ytimg.com/vi/10wL4VvUNYo/maxresdefault.jpg",
-      "video": {
-        "id": "10wL4VvUNYo",
-        "kind": "video",
-        "title": "Juke's Quest for Harmony - Official Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/10wL4VvUNYo/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -3203,6 +2809,70 @@
       }
     },
     {
+      "id": "sht-for-display-only-kafka",
+      "franchise": "zzz",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "For Display Only – Kafka",
+      "dek": "Short from Zenless Zone Zero's channel.",
+      "body": [
+        "\"I wonder how this world's story will play out...\"",
+        "From Zenless Zone Zero's channel."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "short"
+      ],
+      "source": "Zenless Zone Zero",
+      "url": "https://www.youtube.com/shorts/8CXEJ4o-nhQ",
+      "image": "https://i.ytimg.com/vi/8CXEJ4o-nhQ/oar2.jpg",
+      "video": {
+        "id": "8CXEJ4o-nhQ",
+        "kind": "short",
+        "title": "For Display Only | Kafka",
+        "by": "Zenless Zone Zero",
+        "thumb": "https://i.ytimg.com/vi/8CXEJ4o-nhQ/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    {
+      "id": "sht-random-play-holographic-trial-kafka",
+      "franchise": "zzz",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Random Play – Holographic Trial – Kafka",
+      "dek": "Short from Zenless Zone Zero's channel.",
+      "body": [
+        "\"Caught in the net.\": \"...No escape for you.\"",
+        "From Zenless Zone Zero's channel."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "short"
+      ],
+      "source": "Zenless Zone Zero",
+      "url": "https://www.youtube.com/shorts/-uMR4soAsSk",
+      "image": "https://i.ytimg.com/vi/-uMR4soAsSk/oar2.jpg",
+      "video": {
+        "id": "-uMR4soAsSk",
+        "kind": "short",
+        "title": "Random Play | Holographic Trial - Kafka",
+        "by": "Zenless Zone Zero",
+        "thumb": "https://i.ytimg.com/vi/-uMR4soAsSk/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    {
       "id": "sht-holiday-return-skins-2024-2025-the-first-des",
       "franchise": "descendant",
       "kind": "game",
@@ -3460,6 +3130,741 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-pagesix-pikpc4fbuse",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "'Queen of Christmas' Mariah Carey spreads holiday cheer to fans in Aspen",
+      "dek": "From Page Six's channel.",
+      "body": [
+        "All I want for Christmas is....a photo with Mariah Carey! The \"Queen of Christmas\" was spotted in Aspen dressed in a jolly red coat and taking photos with fans.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "That is Page Six's own description of the video."
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/watch?v=PIKpC4fbUSE",
+      "image": "https://i.ytimg.com/vi/PIKpC4fbUSE/maxresdefault.jpg",
+      "video": {
+        "id": "PIKpC4fbUSE",
+        "kind": "video",
+        "title": "'Queen of Christmas' Mariah Carey spreads holiday cheer to fans in Aspen",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/PIKpC4fbUSE/maxresdefault.jpg"
+      },
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.58,
+        "y": 0.208
+      },
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-insideedition-c448l4jhxos",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Most Popular Videos of 2026",
+      "dek": "From Inside Edition's channel.",
+      "body": [
+        "These were the most popular stories of 2026. In August, Thomas Perry was free climbing Mount Yonah in Georgia and found himself stuck on a 20-inch ledge with no safety rope or safety harness. In November, a Learjet crashed in Palm Beach and killed all nine passengers on board. The final seconds of the crash were recorded. In July, actress Kaylee Hottle, who appeared in two Godzilla movies, died.",
+        "That is Inside Edition's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "culture",
+        "video"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/watch?v=C448L4jhxos",
+      "image": "https://i.ytimg.com/vi/C448L4jhxos/maxresdefault.jpg",
+      "video": {
+        "id": "C448L4jhxos",
+        "kind": "video",
+        "title": "The Most Popular Videos of 2026",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/C448L4jhxos/maxresdefault.jpg"
+      },
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.669,
+        "y": 0.148
+      },
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-verge-one-company-says-congress-just-gave-it-a-green-l",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "One company says Congress just gave it a green light for deep-sea mining",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Congress passed legislation to speed up big infrastructure projects. One company argues that will allow it to mine in international waters with Trump’s blessing, but legal experts are unconvinced.",
+        "Congress passed legislation to speed up big infrastructure projects. One company argues that will allow it to mine in international waters with Trump’s blessing, but legal experts are unconvinced.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "The Trump administration just certified one company’s plans to mine the deep sea, the latest step in a contentious saga over what rules would govern such an endeavor. Democrats and lawmakers from other countries have criticized the Trump administration for attempting to unilaterally allow mining companies to raid the seafloor while international negotiations are still underway to develop global standards.",
+        "Now, The Metals Company (TMC) — which just received the certification — argues that newly passed bipartisan infrastructure legislation will make it harder for future administrations to revoke any permits the Trump administration grants. That’s far from a foregone conclusion, legal experts say. But it places Congress’ recent overhaul of federal permitting rules at the center of a legal debate with consequences for marine life and coastal communities around the world.",
+        "The certification takes TMC one step closer to exploiting a 65,000-square-kilometer swath (25,000 square miles) of the Pacific between Hawaii and Mexico. The area is part of what’s known as the Clarion-Clipperton Zone, which is rich in both sea life and rock-like polymetallic nodules containing critical minerals used in rechargeable batteries. The proposed project still needs to undergo an environmental review before TMC can get the permit it needs to break ground. But the company is already arguing that should it get the permit, the new bipartisan permitting law could prevent a future administration or court from canceling it.",
+        "It places Congress’ recent overhaul of federal permitting rules at the center of a legal debate with consequences for marine life and coastal communities around the world"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/report/1062338/deep-sea-mining-battery-minerals-tmc-trump-baaja-permit",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/gettyimages-2288683903.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.534,
+        "y": 0.247
+      },
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-verge-europe-finally-builds-world-class-evs-but-will-a",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Europe finally builds world-class EVs — but will Americans pay the price?",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Next-gen electric SUVs from BMW, Mercedes, and Volvo finally beat Tesla on range and charging, just as tariffs and soaring demand abroad make imports a tough sell stateside.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Next-gen electric SUVs from BMW, Mercedes, and Volvo finally beat Tesla on range and charging, just as tariffs and soaring demand abroad make imports a tough sell stateside.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Driven gently, the 2027 BMW iX3 50 xDrive can range for a class-whipping 430 miles in the real world, about 130 more than a Tesla Model Y Performance — enough for useful extra hours on the road before you recharge, especially around town."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/transportation/1061145/europe-evs-bmw-ix3-mercedes-glc-us-tariffs",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/gettyimages-2228882579.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-27",
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-vogue-9-great-books-about-dysfunctional-families-to-ma",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "9 Great Books About Dysfunctional Families (to Make You Feel Better About Your Own)",
+      "dek": "All unhappy families are unhappiest in their own way at Christmas—a rich seam for writers.",
+      "body": [
+        "All unhappy families are unhappiest in their own way at Christmas—a rich seam for writers. Here, a reading list with enough baubles, bitterness, ribbons, and resentment to see you through to the 31st.",
+        "Jonathan Franzen spent four years writing The Corrections in his East Harlem studio, wearing earplugs and a blindfold to muffle the outside world (incidentally, not a bad way to get through the holidays). The resulting novel builds, circuitously, towards December 25, when Enid Lambert plans to get her three children—portfolio manager Gary, gourmet chef Denise, and failed writer Chip—home to Missouri for one last Christmas in the wake of their father’s Parkinson’s diagnosis. Complicating said mission: Gary’s obsession with getting his father onto an Orwellian drug known as Corecktall; Denise entangling herself in her boss’s “good marriage, stably founded on childrearing, eating, and sex”; and Chip running off to Lithuania with an Eastern Bloc politician after learning his screenplay is, in fact, terrible. (“Oh, Chip… your script starts off with a six-page lecture about anxieties of the phallus in Tudor drama!”)",
+        "Yes, it captures the faltering optimism of turn-of-the-millennium America presciently, but The Corrections is also just very, very funny. See Chip RSVPing to his sister’s Lambert family Christmas invite with the words, “I have very little to say to these people.”",
+        "“Smith Family Christmas” from Changing My Mind by Zadie Smith",
+        "There’s an argument to be made that Zadie Smith’s nonfiction is even better than her fiction: read her on the nature of joy (“that strange admixture of terror, pain, and delight”); read her on the cult of Jay-Z (“The House That Hova Built”); read her on having an “allergic” reaction to the island of Tonga (“its insects, its sand, its coral, its food, and—the clincher—its water”); just read her.",
+        "Published in 2009, her first essay collection, Changing My Mind, is loosely themed around the realization that “ideological inconsistency” is “practically an article of faith” for her. “Smith Family Christmas” is its most personal entry—a meditation prompted by an image of Zadie with her father in December 1980. “Family represents the reality of which Christmas is the dream,” she writes, and yet, “it is of course Family (messy, complex, miserable, happy, so many gradations of those last two words) which is the real gift, beneath the wrapping.”"
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Vogue",
+      "url": "https://vogue.com/article/books-about-dysfunctional-families-to-make-you-feel-better-about-your-own",
+      "image": "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/master/pass/MCDHOFO_EC003.jpg",
+      "added": "2026-12-27",
+      "photos": [
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/master/pass/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/master/w_640,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/master/w_768,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/master/w_960,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_640,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_768,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_960,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_1280,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_1600,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_1920,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_2240,c_limit/MCDHOFO_EC003.jpg",
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_2560%2Cc_limit/MCDHOFO_EC003.jpg"
+      ],
+      "buy": {
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_2560%2Cc_limit/MCDHOFO_EC003.jpg": "https://www.amazon.com/s?k=The+Corrections+Jonathan+Franzen&i=stripbooks"
+      },
+      "shelf": {
+        "https://assets.vogue.com/photos/6b2e0141030d5bac6100454a/1:1/w_2560%2Cc_limit/MCDHOFO_EC003.jpg": {
+          "title": "The Corrections",
+          "author": "Jonathan Franzen"
+        }
+      },
+      "focus": {
+        "x": 0.516,
+        "y": 0.355
+      },
+      "nodes": [
+        "style",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-variety-harry-potter-divides-critics-hbo-s-series-is-bot",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "‘Harry Potter’ Divides Critics: HBO’s Series Is Both a Reboot ‘Worth Embracing’ and an ‘Emotionally, Artistically Empty Void’ That ‘Never Once Justifies Its Existence’",
+      "dek": "Christmas Day brought the unveiling of the first two episodes of HBO ’s highly anticipated “ Harry Potter ” series, which, as one might…",
+      "body": [
+        "Christmas Day brought the unveiling of the first two episodes of HBO ’s highly anticipated “ Harry Potter ” series, which, as one might expect, has also drawn a mixed bag of opinions, analysis and praise from TV critics.",
+        "The show, touted as a more book-true adaptation that will dedicate each season to one of J.K. Rowling’s seven original novels, was bound to spark strong opinions: from the wizarding world’s dedicated fanbase to Rowling’s controversial views on the community, biological sex and gender identity , there’s a lot to unpack when it comes to Hogwarts. Still, reviews for the first two episodes were largely divided, with some critics hailing its allegiance to the source material while others found the retelling all too stale for the same reason. Related Stories Lionsgate Studios and France's Mediawan Are in Merger Talks AMC Global Media Will Manage Ad Sales for Lionsgate U.S. FAST Channels",
+        "Variety critic Aramide Tinubu fell into the first camp, hailing the show as “gorgeously textured and immensely detailed” and confirming that the adaptation proves “even the most well-known stories can feel fresh and original.” “Intricate and comprehensive, HBO’s ‘Harry Potter’ proves to book and film loyalists that some reboots and redos are worth embracing,” she concluded.",
+        "The Guardian’s Michael Hogan felt similarly, and gave the show’s first episodes a perfect score. (Season 1 covers the events of “Harry Potter and the Philosopher’s Stone.”) “This is truly spectacular television that casts a captivating spell. Confident, thrilling and, yes, magical. Blimey, Harry, they’ve only gone and pulled it off,” he wrote. “Any doubts, controversies or casting complaints are forgotten by the first frame.” “Precision-tooled for yuletide viewing, it is perfectly cast, visually polished and confidently paced ,” he added.",
+        "Ed Potton of The Times also awarded “Harry Potter” a strong four out of five stars, specifically noting he found Dominic McLaughlin, who stars as Harry, to be an upgrade from the films. “Sorry Daniel Radcliffe, but the new lad playing Harry Potter is a big improvement. If you need a reason to watch HBO’s TV adaptation of JK Rowling’s saga, Dominic McLaughlin’s turn as the wizard-to-be is a good one,” he wrote, also adding that he found that the world “feels more believable than the one in the films.”"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "culture",
+        "magazine"
+      ],
+      "source": "Variety",
+      "url": "https://variety.com/2026/tv/news/harry-potter-divides-critics-hbo-series-reviews-1236984662",
+      "image": "https://variety.com/wp-content/uploads/2026/12/arabella-stanton-dominic-mclaughlin-alastair-stout_21fdb8.jpg",
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.506,
+        "y": 0.182
+      },
+      "nodes": [
+        "culture",
+        "reboot",
+        "opinion",
+        "review",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-variety-j-k-rowling-praises-paapa-essiedu-for-perfectly",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "J.K. Rowling Praises Paapa Essiedu for ‘Perfectly’ Embodying Severus Snape and Defends His ‘Harry Potter’ Casting: I Only ‘Created the Character… but What Do I Know?’",
+      "dek": "HBO’s new “ Harry Potter ” series has officially debuted, and J.K.",
+      "body": [
+        "HBO’s new “ Harry Potter ” series has officially debuted, and J.K. Rowling has taken to social media to share her thoughts on the reimagining of her book series — and specifically to praise actor Paapa Essiedu , who took on the role of Severus Snape.",
+        "Rowling responded to several X posts on Friday from users skeptical of Essiedu’s ability to succeed the late Alan Rickman, who originated the role in the first eight films. “He has a baby face and isn’t menacing in the slightest, although living up to Alan Rickman is probably just impossible,” posted one user, to which Rowling wrote : “If you stick with it, you’ll see how perfectly he embodies Snape. I love his first entrance, love how he arrives late and smoulders. It’s completely true to the character.” Related Stories Lionsgate Studios and France's Mediawan Are in Merger Talks Inde Navarrette to Star in 'Pretend' Movie Adaptation for Lionsgate, Directed by Paul Feig",
+        "If you stick with it, you’ll see how perfectly he embodies Snape. I love his first entrance, love how he arrives late and smoulders. It’s completely true to the character.",
+        "Another user wrote that the role of Snape is a “tough part to cast” and “play,” noting that Essiedu “has a bit too nice a face.” “But that adds something new and interesting. Malign and handsome is always intriguing… and this Snape is truly malign,” responded Rowling. When another user claimed there were others “just as talented or even more” who could have played Snape, Rowling answered: “I stand corrected. I only gave 17 years of my life to Harry Potter and created the character of Severus Snape, but what do I know? You should definitely have final say on the people who ‘is just as talented’ as Paapa Essiedu.”",
+        "But that adds something new and interesting. Malign and handsome is always intriguing… and this Snape is truly malign.",
+        "I stand corrected. I only gave 17 years of my life to Harry Potter and created the character of Severus Snape, but what do I know? You should definitely have final say on the people who “is just as talented” as Paapa Essiedu 👍",
+        "Earlier in the day, Rowling shared her family’s reactions to the show, which she says earned perfect scores among them. “Just watched the HBO Harry Potter with the family (I’d already seen it, they hadn’t). I got 4 10/10 and one 12/10,” she wrote, also adding that she told them: “This time, we did it right,” an apparent dig at the original films.",
+        "Previously, Essiedu spoke to Variety about the differences between his Snape and the film’s characterization of the professor. (In comparison to Rickman’s Snape, Essiedu’s was pictured wearing a leather jacket in first-look images.)"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "culture",
+        "magazine"
+      ],
+      "source": "Variety",
+      "url": "https://variety.com/2026/tv/news/j-k-rowling-praises-pappa-essiedu-snape-harry-potter-1236984567",
+      "image": "https://variety.com/wp-content/uploads/2026/12/Fantastic-Beasts-The-Secrets-of-Dumbledore-World-Premiere-Arrivals-Harry-Potter-And-The-Philosophers-Stone-World-Premiere-Arrivals-1000.jpg",
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.498,
+        "y": 0.284
+      },
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-bazaar-kendall-jenner-wears-a-cobalt-blue-schiaparelli",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Kendall Jenner Wears a Cobalt-Blue Schiaparelli Jacket for Christmas Eve",
+      "dek": "This Christmas Eve, Kendall Jenner embraced the color of the season with a cobalt-blue Schiapparelli jacket that’s quickly becoming an It girl staple.",
+      "body": [
+        "This Christmas Eve, Kendall Jenner embraced the color of the season with a cobalt-blue Schiapparelli jacket that’s quickly becoming an It girl staple.",
+        "The Elsa jacket, as it’s known, was pulled from Daniel Roseberry’s Spring/Summer 2027 collection—which reimagined silhouettes and style codes from the house’s archives. The velvet piece was embroidered with black beads, sequins, rhinestones, and pompom trim, and featured an open stand collar, strong shoulders, and curved hem. Jenner paired the runway piece with its coordinating bag, sapphire drop earrings, and a slicked-back bun.",
+        "Last month, Emma Corrin turned to the same collection for an olive-green version of the Elsa jacket, identical in shape and fit. This one was inspired by a specific chartreuse jacket from 1938, and featured beaded trompe-l’oeil embroidery forming florals and the house’s signature “measuring tape” motif. Nara Smith , too, wore a Spring/Summer 2027 Elsa jacket this fall—though hers was (appropriately) embroidered with veggie appliqués.",
+        "Also known as Yves Klein blue—named for the French artist who developed the shade back in the 1950s—the color has seen a resurgence over the past several seasons, gracing Spring/Summer 2027 shows (think Givenchy, Ralph Lauren, Loewe) and Instagram feeds alike ( Dua Lipa has been a particular fan). Jenner herself stepped out in the bold hue earlier this month, wearing a 2013 Tom Ford dress draped from royal-blue silk. Sourced from archival site Resurrection Vintage , the vintage piece featured a wide neckline, dramatic fluted sleeves, and an open back—and the model matched it to a suede shoulder bag.",
+        "We may earn commission from links on this page, but we only recommend products we back."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://harpersbazaar.com/celebrity/latest/a74796160/kendall-jenner-cobalt-blue-schiaparelli-spring-2027-jacket-christmas-eve-photos",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/1781e188-865e-4a0f-ba25-a492930b65c3.jpeg",
+      "added": "2026-12-27",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/1781e188-865e-4a0f-ba25-a492930b65c3.jpeg",
+        "https://hips.hearstapps.com/hmg-prod/images/4b95fb79-a1f2-4a3e-989d-82e2f3c692b4.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c8fb7763-fe13-4982-8cd8-63afa85b187e.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/71e41e23-8d2b-4e28-9744-9547c7ac2c83.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/ff16d178-f666-42e1-b6fc-4407ec6c7576.jpeg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.507,
+        "y": 0.275
+      },
+      "nodes": [
+        "style",
+        "kendall-jenner",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-gq-14-best-pre-workout-powders-of-2026-according-to",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "14 Best Pre-Workout Powders of 2026, According to Gym Rats",
+      "dek": "Much like protein powder , the best pre-workout powders on the market today are a far cry from what they were in the early aughts.",
+      "body": [
+        "Much like protein powder , the best pre-workout powders on the market today are a far cry from what they were in the early aughts. The first time I was introduced to pre-workout was during my freshman year of college, when a fellow member of the wrestling team peer-pressured kindly encouraged me to suck down a shaker tin full of ambiguous, neon-blue liquid before a group lift. Did I feel like my face was peeling off? Yes. Did I get an Arnold-esque , skin-splitting pump that would set me on a path of meatheaddery for the rest of my life? Also yes.",
+        "Pre-workouts, for any non- gym rats out there, are supplements folks take before—you guessed it— working out . Typically, pre-workout has two main purposes: increasing energy and helping achieve bigger “pumps,” or the (temporary) swollen feeling and appearance of your muscles during or after working out, caused by blood rushing into the muscles you’re exercising.",
+        "Because there are so many potions and powders out there, we put together this list of our personal favorite pre-workout picks, which I—along with my network of personal trainers, competitive athletes, and general-purpose meatheads—have tested ad nauseam over the years. I’ve also personally ingested countless tubs of the picks below because I’m a sick, sick man to help better serve you, our dear readers, with the best anecdotal reviews and bro-scientific rundowns on the web. And, while we’re currently striving for our PHDs (Pretty Huge Delts), we’re very much not doctors, so you should always consult a healthcare professional before taking any sort of supplement. So ready your shaker cup, pop on an old Ronnie Coleman video , and let’s get down to business.",
+        "After months of rigorous testing, weeks of crippling DOMS, and hundreds of sickening pumps, we've settled on Transparent Labs BULK Black as not only our top pre-workout, but the winner of a GQ Fitness Award , too. Why? Because it's packed with a ton of high-quality, nitric-oxide-boosting pump ingredients including 8000mg of citrulline malate, 2500mg of betaine, and more. It also has 325mg of organic caffeine—a little more than two white Monster energy drinks' worth—which I think is the sweet spot between “fired up” and “staring at yourself in the locker room mirror contemplating a trip to the ER.” Plus, the combo of alpha-GPC, L-tyrosine, and L-theanine makes for (anecdotally) a non-jittery energy and focus that helps you lock in whether you're about to walk out a big squat or staring down the barrel of a particularly gnarly-looking WOD."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "GQ",
+      "url": "https://gq.com/story/best-pre-workout",
+      "image": "https://media.gq.com/photos/695eb230535418d65a134b63/master/pass/preworkout%204%20plus%201%20lede%20v2.png",
+      "added": "2026-12-27",
+      "photos": [
+        "https://media.gq.com/photos/695eb230535418d65a134b63/master/pass/preworkout%204%20plus%201%20lede%20v2.png",
+        "https://media.gq.com/photos/681e4c36f4e867cc322a0ebe/master/w_1600,c_limit/2024-GQ-Headshots-IanBurke_0379.jpg"
+      ],
+      "nodes": [
+        "style"
+      ]
+    },
+    {
+      "id": "mag-lithub-lit-hub-weekly-december-21-25-2026",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Lit Hub Weekly: December 21 – 25, 2026",
+      "dek": "Megan Marshall explores the history of women biographers (who write biographies of women).",
+      "body": [
+        "Megan Marshall explores the history of women biographers (who write biographies of women). | Lit Hub Criticism",
+        "Ed Simon in praise of writing about food and hunger . | Lit Hub Food",
+        "“Most of the notebooks come from a period in Hawthorne’s life when he thought of himself as a misfit and a failure.” What Nathaniel Hawthorne’s notebooks reveal about his creative process. | Lit Hub Biography",
+        "What’s up with all the Eve Babitz references on “The Lowdown”? Tobias Carroll investigates. | Lit Hub TV",
+        "“All my life, or as long as I was able to understand stories, I have been fascinated by endings: How do we know when they’ve come? What happens after them? I have tried to let go of this obsession in recent years.” What Sarah Chihaya learned from dying . | The New Yorker",
+        "Is all reading really close reading? | London Review of Books",
+        "“In our age of constant stress and violent displacement, yet also of cosy crime, Christie’s novels have become soaringly on-trend.” The deceptive coziness of Agatha Christie. | Times Literary Supplement",
+        "Lorrie Moore explores the violent glories of Wuthering Heights. | New York Review of Books",
+        "Adam Messinger looks at the changing landscape of queer literature and highlights great books from 2026. | Los Angeles Times",
+        "“She has learned that esteem is of equal importance in a marriage as wealth. Austen’s Mrs. Bennet, meanwhile, learns nothing by the end of the narrative.” Rafaela Bassili considers the purpose of Mrs. Bennet. | Defector",
+        "“After Gay vehemently denounced the online detectives charging the magazine with publishing A.I. writing, [Chakrabarty] published his essay on Substack claiming that a Pangram analysis of 827 articles and stories published by The Rumpus since January 2024 found 37 that were more than 25 percent A.I. written, including seven that were deemed to be 100 percent written by A.I.” The latest episode of A.I. accusations in the literary world focuses on Roxane Gay’s magazine. | New York Times",
+        "“It might be the most successful hostile takeover in history: when stealing all the Christmas stuff didn’t go as planned, the Grinch simply became the Christmas stuff instead.” Maybe the Grinch really did steal Christmas after all. | The New Yorker"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "Lit Hub",
+      "url": "https://lithub.com/lit-hub-weekly-december-21-25-2026",
+      "image": "https://s26162.pcdn.co/wp-content/uploads/2026/12/thomasgray1-768x344.jpg",
+      "added": "2026-12-27",
+      "photos": [
+        "https://s26162.pcdn.co/wp-content/uploads/2026/12/thomasgray1-768x344.jpg",
+        "https://s26162.pcdn.co/wp-content/uploads/2016/12/MTMzMDMxNzE0OTI1NTg3MDc1.jpg"
+      ],
+      "focus": {
+        "x": 0.491,
+        "y": 0.136
+      },
+      "nodes": [
+        "books"
+      ]
+    },
+    {
+      "id": "mag-vogue-atelier-versace-fall-1995-couture",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Atelier Versace Fall 1995 Couture",
+      "dek": "Editor’s note: As part of Vogue Runway’s ongoing efforts to document the history of fashion shows, we are closing out 2026 by adding 10 newly digitized pre-2000 shows to the site.",
+      "body": [
+        "Editor’s note: As part of Vogue Runway’s ongoing efforts to document the history of fashion shows, we are closing out 2026 by adding 10 newly digitized pre-2000 shows to the site. Pieter Mulier’s debut at Versace in January is already generating excitement, we’re kicking off the series with a look back at Gianni Versace’s fall 1995 sparkling couture collection. The show took place at the Hôtel Ritz in Paris on July 8, 1995.",
+        "Gianni Versace looked back to the future for his fall 1995 Atelier Versace show, which was quite Courrèges-like. The mini-length that kicked off the Youthquake was in play, as was André Courrèges’s preferred silver and white palette. To this, Versace added sleek plastic, and, of course, sizzle. (Herb Ritts photographed Nadja Auermann in a twisted icy blue satin dress with a major slit for the May 1995 issue of Vogue which was dedicated to the body.) The New York Times reported that there were no buttons; instead they were replaced by zippers placed suggestively, as if to tease a lover. A handful of looks with varsity numbers and one soccer-ball shaped bag added an odd sporty touch. Kate Moss’s appearance as the bride in a diamanté mini dress, white go-go boots, and veil was not the finale. Rather, at the end of the show, models came out in dresses the color of passion (and one third of the Italian flag)—red.",
+        "Also of note, models walked over the boarded up Hotel Ritz pool to a soundtrack made specially for the event by none other than Prince."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Vogue",
+      "url": "https://vogue.com/fashion-shows/fall-1995-couture/atelier-versace",
+      "image": "https://assets.vogue.com/photos/6b2264e6a285ef28aa304580/master/pass/00052-atelier-versace-fall-1995-couture-CN10078256-kate-moss.jpg",
+      "added": "2026-12-27",
+      "photos": [
+        "https://assets.vogue.com/photos/6b2264e6a285ef28aa304580/master/pass/00052-atelier-versace-fall-1995-couture-CN10078256-kate-moss.jpg"
+      ],
+      "focus": {
+        "x": 0.529,
+        "y": 0.153
+      },
+      "nodes": [
+        "style"
+      ]
+    },
+    {
+      "id": "mag-fortune-this-27-year-old-gen-z-founder-says-ai-companies",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "This 27-year-old Gen Z founder says AI companies are paying him up to $10,000 for handmade art—and they find him on LinkedIn",
+      "dek": "Casey Rickey makes art by hand: mixed-media collage, crated, shipped, and hung on office walls.",
+      "body": [
+        "Casey Rickey makes art by hand: mixed-media collage, crated, shipped, and hung on office walls. Lately, he said, some of his clients are AI companies.",
+        "They found him on LinkedIn, he told Fortune . In July, the platform added a “seems like AI slop” button so users could flag posts that look machine-written, and Rickey uses the platform to sell custom pieces for $8,000 to $10,000 each. He didn’t name the AI companies beyond calling them “major,” but he thinks they’re looking for a way to stand out and relate to people, and “they have a lot of money right now.”",
+        "“The most relatable thing they could do is hire a human,” Rickey told Fortune .",
+        "Rickey, 27, is the kind of founder LinkedIn says is multiplying on its platform. He grew up in the Bay Area and has been selling custom things since he was a kid, he said. He started his first business at age 9, designing and selling custom stickers. That turned into custom T-shirts, and at UCLA—where he studied design—into a custom-apparel business that sold to sororities and fraternities. The business, Greekify, brought in more than $1 million in lifetime sales over six years, four in college and two after, mostly through e-commerce, he said. ( Fortune reviewed financial records of Rickey’s businesses.)",
+        "It may have been financially smarter to keep building that business, Rickey acknowledged, but he said he enjoys doing his own thing and having the ability to remain close to nature. He was an avid mountain biker as a kid and he now lives in San Diego, where he maintains a connection to the physical world, often through surfing.",
+        "New founder profiles on LinkedIn have more than doubled since 2022, up 125%, driven by a 275% surge in Gen Z founder profiles, according to a small-business report LinkedIn released Tuesday for Global Entrepreneurship Week. In a survey for the report, 67% of Gen Z respondents said they have entrepreneurial ambitions, compared with 48% of all Americans surveyed.",
+        "Rickey’s version of the founder boom runs on a paradox of sorts. He uses AI all day to bounce around creative ideas and to mock up his art inside clients’ offices, and he wants to use it more to edit his videos—all to sell work whose whole pitch is that a person made it. He’s betting that’s where the money is going. And he thinks almost anyone could follow him.",
+        "“I think we’re going to see a lot of demand both from people, but also from brands, for the hand-made,” he said."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "business",
+        "magazine"
+      ],
+      "source": "Fortune",
+      "url": "https://fortune.com/2026/12/27/gen-z-founder-casey-rickey-ai-companies-handmade-art-linkedin",
+      "image": "https://fortune.com/img-assets/wp-content/uploads/2026/11/casey-rickey.png?w=2048",
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.504,
+        "y": 0.325
+      },
+      "nodes": [
+        "business"
+      ]
+    },
+    {
+      "id": "mag-bigthink-a-2027-epicurean-resolution-3-questions-to-ask-y",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "A 2027 Epicurean resolution: 3 questions to ask yourself every morning",
+      "dek": "If I meet someone who embodies a certain virtue, I will take note, try to compliment it, and then work hard at copying everything about it.",
+      "body": [
+        "If I meet someone who embodies a certain virtue, I will take note, try to compliment it, and then work hard at copying everything about it. If you’re honest, I’ll take it to my nest. If you’re witty, I’ll mimic what you say. If you’re resilient, I’ll think about you when I find myself in a fix. Here are two examples from my life.",
+        "When you’re younger, you often favor the loud, laughy types. A good night out, a ten-drink binge, stories to retell around the hangover table. The young love a shooting star. But as I get older, I’ve come to appreciate something else: the “I’ll always be here for you” types. Ann and Roman embody constancy. Unshowy, steady, and reliable. As we’ve seen before, Epicureans value peace and security more than almost anything. And finding someone who offers both is worth more than a thousand big nights out. Yes, I love a shooting star. But there’s something greater still about the big, reassuring omnipresence of the moon. I want to be a moon — be Ann and Roman — to others.",
+        "Wally gives hustling a good name. Wally isn’t especially concerned with all the things Epicurus called “vain and empty”: money, status, power. But Wally is always thinking of new ways to improve himself. A resolution, a new idea, a five-point summer agenda. I saw Wally last week:"
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/mini-philosophy/a-2027-epicurean-resolution-3-questions-to-ask-yourself-every-morning",
+      "image": "https://bigthink.com/wp-content/uploads/2026/12/TSE-6_lead.png?quality=80&w=640",
+      "added": "2026-12-27",
+      "photos": [
+        "https://bigthink.com/wp-content/uploads/2026/12/TSE-6_lead.png?quality=80&w=640",
+        "https://bigthink.com/wp-content/uploads/2026/11/mp-gate-1.jpg",
+        "https://bigthink.com/wp-content/uploads/2026/11/Group-1000003123.jpg"
+      ],
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-newyorker-how-julianne-moore-plays-a-bad-actress",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "How Julianne Moore Plays a Bad Actress",
+      "dek": "How does someone as seemingly normal as Julianne Moore go so far, so deep, so wild and free when she’s in front of a camera?",
+      "body": [
+        "How does someone as seemingly normal as Julianne Moore go so far, so deep, so wild and free when she’s in front of a camera? Since her breakout roles, in the mid-nineties—in the indie films “Short Cuts,” “Vanya on 42nd Street,” and “ Safe ”—Moore has pushed her shy, brash, stifled, chaotic characters to the psychological precipice. No one can cry the way she does, with those open-mouthed heaves and crinkled eyes, like a scream in reverse. She’s played repressed nineteen-fifties housewives (“Far from Heaven,” “The Hours”), a porn star (“Boogie Nights”), a linguistics professor with early-onset dementia (“Still Alice”), and Sarah Palin (“Game Change”), and worked with directors as varied as Robert Altman , Louis Malle, Todd Haynes , Paul Thomas Anderson , Lisa Cholodenko, Steven Spielberg, the Coen brothers, Ridley Scott , Stephen Daldry, Alfonso Cuarón, Rebecca Miller, Tom Ford, Kimberly Peirce, David Cronenberg , Julie Taymor, and Pedro Almodóvar . Little connects these roles, or these collaborators, besides Moore’s skillful cartography of the emotional frontier.",
+        "To meet her outside of a character, however, is to encounter a mild-mannered, cheerful, self-effacing workhorse, albeit one with an immaculate wardrobe. According to Moore, she enjoys cleaning, collecting tortoise shells, and the Knicks. John Lahr, in his 2015 Profile in The New Yorker , called her “the Sphinx next door.” She talks about acting the way a locksmith might talk about making keys—except that each of her keys unlocks the emotional extremes of daily life. Acting animates her imagination, but then she’s able to return to her regular-ish life. That is not the case for Mona Friedman, her character in “ The Debut ,” Jesse Eisenberg’s new film from A24. A meek New Jersey housewife, Mona is the kind of wallflower nobody tends to notice, including her own family. Perhaps hoping to be seen, she auditions for a community-theatre production of a schmaltzy musical called “Nosy Neighbors” and—by default—lands the bit part of Miss Danielle, the brassy superintendent. The director (Paul Giamatti) gradually draws her out in rehearsal, helping Mona connect to her unexamined rage and desperation. Just as she reaches competence, the movie takes a delicious turn: Mona goes Method, morphing into an unravelling prima donna. As Eisenberg recently told Rachel Syme , his pitch to studios was, “What would happen if a woman gets a part in a dumb musical and treats it like ‘Raging Bull’?”"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/culture/the-new-yorker-interview/how-julianne-moore-plays-a-bad-actress",
+      "image": "https://media.newyorker.com/photos/6b2c08fe47b696715e9161d3/master/pass/Schulman_Moore_79710_MFA_250219_Neptune_022_14.jpg",
+      "added": "2026-12-27",
+      "photos": [
+        "https://media.newyorker.com/photos/6b2c08fe47b696715e9161d3/master/pass/Schulman_Moore_79710_MFA_250219_Neptune_022_14.jpg",
+        "https://media.newyorker.com/photos/6b2c09ac1b1a2d51c4a8fbe0/master/w_1600,c_limit/MCDDEBU_EC039.jpg"
+      ],
+      "focus": {
+        "x": 0.576,
+        "y": 0.166
+      },
+      "nodes": [
+        "ideas",
+        "julianne-moore",
+        "indie",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-vox-the-dreaded-pap-smear-is-on-the-verge-of-a-major",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The dreaded Pap smear is on the verge of a major transformation",
+      "dek": "I remember feeling completely exposed and vulnerable at the thought of trusting someone with my body.",
+      "body": [
+        "I remember feeling completely exposed and vulnerable at the thought of trusting someone with my body. Don’t expect it to be pleasant, I was told. A little discomfort is always normal. And then, for the 13th time, I wondered why women have to put themselves through this.",
+        "I’m speaking, of course, about the universal experience of your first Pap test, a screening procedure that doctors use to test for cervical cancer.",
+        "A typical Pap smear looks like this: The patient lies on their back with their knees apart and a doctor uses a tool called a speculum to push apart the vaginal walls, look at the cervix and scrape a few cervical cells with a brush to test for abnormalities.",
+        "That device is the stuff of nightmares. Many patients feel varying degrees of pain, discomfort, or awkward pressure as two duck-bill shaped arms, often cold and metallic, are inserted into the vagina and opened. Because of the position, the patient can’t see what is happening — only feel and sometimes hear the awkward clanking of the instrument. Pain and discomfort levels can change based on whether the patient has conditions like vaginismus, how sensitive their vaginal walls or cervix is and if they have a history of sexual or medical trauma. As one researcher put it, it is a test that is “not seen but is felt.”",
+        "It feels invasive to say the least — an experience of absolute vulnerability. Imagine being forced to encounter that monstrous contraption at least every three-ish years.",
+        "The speculum is a mainstay in gynecology, used extensively to examine the cervix, examine the pelvis, and screen for cervical cancers, among other things. And yet there is near-universal acknowledgement of the dread, pain and discomfort that this instrument causes.",
+        "What if the speculum wasn’t a torture device held over from the Victorian era but a soft, flexible instrument? Fear of the exam has real-world consequences because some women skip routine screenings just to avoid it. And since cervical cancer is highly treatable when caught early, a speculum designed with patients’ comfort in mind could mean more women tending to their own care and more lives saved.",
+        "It turns out, a better future for all of women’s healthcare is within reach. A small group of determined professionals in the healthtech startup space are leading the charge toward that very innovation.",
+        "James Marion Sims, a plantation doctor in Alabama, is often credited with developing a vaginal speculum in the 1840s, although versions of the instrument have existed since the ancient Greek and Roman eras. Considered the “father of modern gynecology” by some, Sims developed the speculum by surgically experimenting on at least 12 enslaved women without anesthesia."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/future-perfect/511795/rethinking-pap-smear-and-speculum",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/11/ZoeMaghamesPeters_Vox_WomensHealthCare_6e89c3.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-27",
+      "photos": [
+        "https://platform.vox.com/wp-content/uploads/sites/2/2026/11/ZoeMaghamesPeters_Vox_WomensHealthCare_6e89c3.jpg?quality=90&strip=all&crop=0,0,100,100",
+        "https://platform.vox.com/wp-content/uploads/sites/2/2026/11/speculum-B.jpg"
+      ],
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-atlantic-a-year-in-review",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "A Year in Review",
+      "dek": "Editor’s Note: Washington Week With The Atlantic is a partnership between NewsHour Productions, WETA, and The Atlantic airing every Friday on PBS stations nationwide.",
+      "body": [
+        "Editor’s Note: Washington Week With The Atlantic is a partnership between NewsHour Productions, WETA, and The Atlantic airing every Friday on PBS stations nationwide. Check your local listings , watch full episodes here , or listen to the weekly podcast here .",
+        "Last night on Washington Week With The Atlantic , panelists joined to discuss the defining themes of 2026, and what the events of the past 12 months could mean for political and national events in the year ahead.",
+        "Ashley Parker, a staff writer at The Atlantic , argued that “the theme of 2026 is rebuke.” Specifically, she added, the year was a “rebuke and a rejection of just about everything Donald Trump did or tried to do—and the midterms made that incredibly clear.”",
+        "Joining the editor in chief of The Atlantic , Jeffrey Goldberg, to discuss this and more: Leigh Ann Caldwell, a chief Washington correspondent at Puck ; Zolan Kanno-Youngs, a White House correspondent at The New York Times ; Tom Nichols, a staff writer at The Atlantic ; and Parker."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/national/2026/12/year-in-review-washington-week/689979",
+      "image": "https://cdn.theatlantic.com/thumbor/pfsiKyiBx8cLNEsHtGyQWUt7PG4=/26x0:2984x1666/media/img/mt/2026/12/Screenshot_2026_12_26_at_8.17.39AM/original.png",
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.503,
+        "y": 0.192
+      },
+      "nodes": [
+        "ideas",
+        "review"
+      ]
+    },
+    {
+      "id": "mag-bigthink-ai-is-making-everything-sound-the-same",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "AI is making everything sound the same",
+      "dek": "The independent music streaming site Deezer uses its own AI detection technology to screen every song uploaded.",
+      "body": [
+        "The independent music streaming site Deezer uses its own AI detection technology to screen every song uploaded. On a busy day in June, it reported receiving about 90,000 tracks that no human wrote, played, or sang — more than half of all music uploaded. It may be some consolation that these tunes attract only 1–3% of streams (and no royalties). But the raw numbers don’t fully capture the more insidious cultural effects.",
+        "To explain why, consider that AI is not exactly an alien invasion. An invader comes from elsewhere, establishes itself, then spreads and does harm. But chatbots, image generators, and the large language models (LLMs) that drive them are not foreign organisms. Rather, they are built from our own cultural material — books, songs, forums, and photos. In ecological terms, then, the spread of AI looks more like the start of a biological invasion. In Ecological Imperialism (1986), the historian Alfred Crosby argued that European colonialists did not conquer the temperate world alone. They arrived with a “portmanteau biota”: crops, livestock, weeds, rats, and microbes that together remade the landscapes they invaded. The chatbot on your screen is just the visible tip of AI’s portmanteau biota: data centers, chips, electrical power, and cooling water; the low-paid labor force that labels training data; the platforms that distribute data; and the venture capital that…"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/history-society/ai-is-making-everything-sound-the-same",
+      "image": "https://bigthink.com/wp-content/uploads/2026/12/ai-sound-same_compressed.jpg?quality=85&w=640",
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-newyorker-luca-guadagnino-believes-in-imperfection",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Luca Guadagnino Believes in Imperfection",
+      "dek": "The Brancusis stood shimmering and erect as the filmmaker Luca Guadagnino wandered among them.",
+      "body": [
+        "The Brancusis stood shimmering and erect as the filmmaker Luca Guadagnino wandered among them. It was a Monday afternoon at the Museum of Modern Art, where, days earlier, OpenAI had held a holiday party, drawing a protest. Guadagnino, who lives in northern Italy with his husband, was in town for his new film, “Artificial,” a cheeky yet terrifying chronicle of the rise of the tech company and its C.E.O., Sam Altman, played, with a people-pleasing purr, by Andrew Garfield. At “Brancusi: The Artist and His Studio,” Guadagnino, in a blue cable-knit sweater, approached “Princess X” (1915-16), an abstracted, phallic rendering of Marie Bonaparte. “But it’s not aggressive being phallic, don’t you think so?” he said. “All the great art tackles sexuality. This, in particular, does it very directly.”",
+        "Guadagnino should know—think of the erotic charge he gave a peach (“Call Me by Your Name”) or a churro (“Challengers”). His knack for sensuality makes the bodiless ChatGPT, and the tech nerds who created it, an unlikely subject for him. “Sometimes it’s interesting to investigate the way in which bodies are dysfunctional,” he said. He was intrigued by the disconnect between the cerebral idealism of the computer scientist Ilya Sutskever (played by Yura Borisov) and the way he “presents himself with this very bulky body.” Plus, he said, “bro fashion is very funny to me.”",
+        "Where next? “I’m always interested in what is behind the corner,” Guadagnino said, stepping into the next gallery. He gravitated toward Brancusi’s cherrywood sculpture “The Cock,” from 1924, a serrated shape evoking a rooster’s comb. (According to the wall text, Brancusi once told a friend, “ ‘Le Coq’ c’est moi! ”) Before “Artificial,” Guadagnino had followed A.I. only casually, but he knew its dangers from “Alien” and “2001: A Space Odyssey.” He recalled seeing a Stanley Kubrick exhibition years ago, where he came upon a glass case containing the Star Child from “2001.” “I saw this doll, and I was appalled!” Guadagnino said. “That’s why I am a firm believer that the process of any filmmaker should stay secret.” He was more impressed by an egglike bronze piece by Brancusi, titled “The Newborn.” “It has a sort of command and elusiveness,” he observed."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/magazine/2027/01/04/luca-guadagnino-believes-in-imperfection",
+      "image": "https://media.newyorker.com/photos/6b2aadbc49aa947b80df17e1/master/pass/r50976.png",
+      "added": "2026-12-27",
+      "photos": [
+        "https://media.newyorker.com/photos/6b2aadbc49aa947b80df17e1/master/pass/r50976.png",
+        "https://media.newyorker.com/photos/6b2aade11cd7586d7e5c4e93/master/w_1600,c_limit/r50975.jpg"
+      ],
+      "focus": {
+        "x": 0.567,
+        "y": 0.161
+      },
+      "nodes": [
+        "ideas",
+        "andrew-garfield"
+      ]
+    },
+    {
+      "id": "mag-pagesix-ietswjiaw8e",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Happy Holidays from Nicole Kidman.",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "Catch the latest news and gossip here: Follow us on:",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/iEtSWJIaw8E",
+      "image": "https://i.ytimg.com/vi/iEtSWJIaw8E/oar2.jpg",
+      "video": {
+        "id": "iEtSWJIaw8E",
+        "kind": "short",
+        "title": "Happy Holidays from Nicole Kidman. ❤️🎄 #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/iEtSWJIaw8E/oar2.jpg"
+      },
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.469,
+        "y": 0.279
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-fgecqbf6kg8",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Lily Collins and Ashley Park Went From Strangers to Sisters",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "They will always have Paris! and met on the set of , and the rest is history. .",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/FGECQBf6kg8",
+      "image": "https://i.ytimg.com/vi/FGECQBf6kg8/oar2.jpg",
+      "video": {
+        "id": "FGECQBf6kg8",
+        "kind": "short",
+        "title": "Lily Collins and Ashley Park Went From Strangers to Sisters",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/FGECQBf6kg8/oar2.jpg"
+      },
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.421,
+        "y": 0.218
+      },
+      "nodes": [
+        "style",
+        "short",
+        "trend"
+      ]
     },
     {
       "id": "mag-pagesix-6mp7wmh5pgg",
@@ -8948,315 +9353,6 @@
       ]
     },
     {
-      "id": "mag-psychologies-6-essential-books-about-adhd-to-read-or-listen-t",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "6 essential books about ADHD to read (or listen to) if you want to finally make sense of your brain",
-      "dek": "From relationships and rejection sensitivity to housework and organisation, these six ADHD books offer practical advice and reassurance from people who understand.",
-      "body": [
-        "From relationships and rejection sensitivity to housework and organisation, these six ADHD books offer practical advice and reassurance from people who understand.",
-        "The world of ‘self-help’ books is vast and varied, and it can be hard to know what’s actually worth your time — especially if you have ADHD, when trawling through a ton of information can easily become overwhelming.",
-        "You might realize you’d like some help to cope, understand, or feel better about the way your brain works, but just doing the research can give you enough dopamine to ignore the rest of the task.",
-        "To help, we’ve rounded up 6 of the best books on ADHD, as recommended by ADHDers themselves. And remember, if you struggle to get through a physical book, you can always listen to an audiobook version!",
-        "1. You’re Not in Trouble , Kristen Carder",
-        "It’s no secret that people with ADHD sometimes struggle to maintain a complex and sometimes demanding socialising schedule, and, when combined with rejection sensitivity , that can leave ADHDers feeling like everyone is mad at them.",
-        "ADHD coach Kristen Carder, host of the I have ADHD podcast , is here to help.",
-        "She describes her book as ‘An empowering self-coaching guide to help ADHDers understand, repair and build healthy relationships – with friends, romantic partners, family and at work,’ and aims to…"
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "mind",
-        "magazine"
-      ],
-      "source": "Psychologies",
-      "url": "https://psychologies.co.uk/6-essential-books-about-adhd-to-read-or-listen-to-if-you-want-to-finally-make-sense-of-your-brain",
-      "image": "https://www.psychologies.co.uk/wp-content/uploads/sites/3/2026/12/Web-images-ps-1.png",
-      "added": "2026-12-22",
-      "nodes": [
-        "mind"
-      ]
-    },
-    {
-      "id": "mag-fortune-social-security-s-22-cut-state-by-state-connecti",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Social Security’s 22% cut, state by state: Connecticut retirees would lose the most, $6,094 a year",
-      "dek": "Social Security checks could shrink by 22% in six years, and the average retiree would lose more than $5,400 a year.",
-      "body": [
-        "Social Security checks could shrink by 22% in six years, and the average retiree would lose more than $5,400 a year. The trust fund that helps pay retirement and survivor benefits is expected to be depleted in the fourth quarter of 2032, according to the 2026 Social Security Trustees Report .",
-        "Unless Congress intervenes, incoming revenue would then cover only 78% of scheduled benefits. The average loss depends on where you live: from $4,989 a year in Mississippi to $6,094 in Connecticut, based on 2025 benefit levels.",
-        "Social Security primarily relies on payroll taxes to finance current benefits. But the retirement program has been spending more than it takes in, drawing on its trust fund reserves to cover the difference.",
-        "In 2025, the retirement fund’s income covered about 86% of its costs, according to the trustees . Reserves covered the rest, a $200 billion gap.",
-        "Checks will keep going out after 2032, but they could be 22% smaller. Fortune has reported on the trustees’ latest projections and on how the automatic cut would work .",
-        "Contrary to what some people think, the money you put into Social Security doesn’t fund your retirement. It funds the retirement of people who are retired right now.",
-        "The problem has been in the making for decades. Declining birthrates and an aging population have left fewer workers supporting each beneficiary. Closing the gap through payroll taxes alone would require a roughly 40% rate increase, according to Advancing American Freedom, a conservative advocacy group.",
-        "In dollar terms, Connecticut retirees stand to lose the most. A 22% cut there would take $508 a month, reducing the average check from $2,308 to $1,801, for a yearly loss of $6,094.",
-        "Retirees in New Hampshire, New Jersey, and Delaware would also lose more than $6,000 a year. Mississippi is the only state where the average loss would be less than $5,000.",
-        "The 22% cut would be the same across the board, but it wouldn’t be felt equally. Cost of living and tax rates vary by state, which means some retirees would feel the pinch more than others.",
-        "California has the highest cost of living of any state. Its regional price parity is 111.3, meaning prices are more than 11% above the national average. Arkansas, the least expensive state, comes in at 86.1.",
-        "After a 22% reduction, the average retired worker in California would receive about $1,590 a month, compared with $1,507 in Arkansas. Californians would get just 5% more each month, despite facing prices that are 29% higher."
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "business",
-        "magazine"
-      ],
-      "source": "Fortune",
-      "url": "https://fortune.com/2026/12/22/social-security-22-percent-cut-by-state",
-      "image": "https://fortune.com/img-assets/wp-content/uploads/2026/12/GettyImages-2285184813.jpg?w=2048",
-      "added": "2026-12-22",
-      "focus": {
-        "x": 0.537,
-        "y": 0.233
-      },
-      "nodes": [
-        "business"
-      ]
-    },
-    {
-      "id": "mag-bazaar-duchess-meghan-s-best-fashion-moments-of-2026",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Duchess Meghan’s Best Fashion Moments of 2026",
-      "dek": "From a crisp white pantsuit to a jaw-dropping red-carpet gown",
-      "body": [
-        "From a crisp white pantsuit to a jaw-dropping red-carpet gown",
-        "It’s been an eventful year for Duchess Meghan and Prince Harry, with overseas trips , red-carpet appearances, and perhaps most significantly, a surprise move back to the United Kingdom. with their two children, Prince Archie and Princess Lilibet. Through it all, Meghan has continued to establish herself as a modern style icon , seamlessly fusing her quietly luxurious California roots with traditional royal glamour and polish.",
-        "Whether she was in Montecito or back on British soil, Meghan’s signature approach to dressing this year remained rooted in understated elegance, though she brought plenty of memorable fashion moments that showcased its versatility. There was the winter-white ensemble she wore for dinner in Rome, pairing a silky Reformation skirt with a luxurious Celine coat, and the custom Harbison Studio gown she chose for the Fifteen Percent Pledge Gala in Los Angeles, where she delivered a standout interpretation of the evening’s “Black Tie, Black Designer” dress code.",
-        "Even her off-duty looks this year made a lasting impression, from a heart-emblazoned “Mama” graphic tee styled with jeans and a trench to a nautical striped shirt worn with off-white denim during a visit to Bondi Beach.",
-        "While Meghan and Harry made fewer public appearances in 2026 than they did during their years as working royals, the duchess still offered plenty of style inspiration, including coordinated couple looks, personal glimpses into their family life via Instagram, and their annual family Christmas card featuring Archie and Lilibet.",
-        "Ahead, revisit Duchess Meghan’s best fashion moments of 2026, from elevated monochrome dressing and high-low pairings to a few unforgettable red-carpet appearances.",
-        "Meghan embraced effortless elegance in a layered autumnal look at the unveiling of Team U.K. for the 2027 Invictus Games . She styled a luxurious Tove coat over a Uniqlo dress, adding black leather knee-high boots by Bobbies and a relaxed, slouchy leather bag from Tusting.",
-        "In an Instagram video prepping for the holidays, the Duchess of Sussex ushered in festive dressing in an oversized shearling coat from Mackage. Underneath, she opted for winter whites, including an ivory Reformation skirt.",
-        "In one of her standout style moments of the year, Meghan championed head-to-toe British designers for her and Prince Harry’s first joint outing since moving back to the U.K. The cozy yet ultra-chic ensemble centered on a palette of rich fall hues, with a cashmere coat and turtleneck by Joseph, a pencil skirt from Fold London, and burgundy pumps by Jennifer Chamandi. She finished the look with a leather belt from Marks & Spencer."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "style",
-        "magazine"
-      ],
-      "source": "Harper's BAZAAR",
-      "url": "https://harpersbazaar.com/celebrity/red-carpet-dresses/a74678394/meghan-markle-best-fashion-moments-2026",
-      "image": "https://hips.hearstapps.com/hmg-prod/images/f0a78d47-1a49-4649-a1cf-e8c5c4536ce5.gif",
-      "added": "2026-12-22",
-      "photos": [
-        "https://hips.hearstapps.com/hmg-prod/images/f0a78d47-1a49-4649-a1cf-e8c5c4536ce5.gif",
-        "https://hips.hearstapps.com/hmg-prod/images/290550fe-cc3d-4188-bbca-fc394105b7b8.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/6ff67616-0142-442b-bbb5-5cf524efb8d4.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/5e4ab748-54d9-420c-8dd1-75b9c34cfd08.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/645daec6-275d-4d79-b731-e22ad0d8adb1.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/3da32695-325f-4464-8089-8c1e107d6c19.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/76c90622-e6a2-466c-ace6-a5cd118c1647.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/e23b6123-3d62-4145-ba76-53eac12ccb7f.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/ef06af6e-e544-4d95-ba81-6faf4dbbd853.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/cfc3e13a-23ae-4f4d-a200-b2041359c56e.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/3a2178c3-2351-4cc9-96bb-df84f3848ef8.jpeg?resize=1600:*",
-        "https://hips.hearstapps.com/hmg-prod/images/fb5d94e0-1ddc-4fc7-88b0-cebc17afea9e.jpeg?resize=1600:*"
-      ],
-      "nodes": [
-        "style",
-        "people",
-        "prince-harry"
-      ]
-    },
-    {
-      "id": "mag-atlantic-justice-kagan-was-disinvited-from-west-point",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Justice Kagan Was Disinvited From West Point",
-      "dek": "This article was featured in the One Story to Read Today newsletter.",
-      "body": [
-        "This article was featured in the One Story to Read Today newsletter. Sign up for it here.",
-        "E arly in 2025, West Point invited Supreme Court Justice Elena Kagan to deliver an annual lecture on military law. The lecture, scheduled for that fall, would cap a day of events on the military academy’s campus. Kagan, who is admired in defense circles for supporting military education, quickly accepted.",
-        "But a month before the scheduled October 24 speech, West Point officials abruptly rescinded the invitation. According to multiple sources, Brigadier General Shane Reeves, then the dean of West Point’s Academic Board, delivered the message by telephone: Sorry, we can’t have you visit now. Kagan, who was perturbed by the call, noted to Reeves that it was unusual for any institution at all to rescind an invitation to a justice of the Supreme Court. Reeves responded, according to one official, by saying that West Point had been told to focus on its “warrior mission,” but that her speech would be rescheduled. It hasn’t been.",
-        "It would have been unfathomable in the pre-Trump era for the United States Military Academy, or any other component of the Defense Department, or the entire executive branch to cancel a visit from a Supreme Court justice, one of the nine people who sit atop a putatively co-equal branch of government. Former Justices Sandra Day O’Connor, Ruth Bader Ginsburg, and Antonin…"
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "The Atlantic",
-      "url": "https://theatlantic.com/national-security/2026/12/elena-kagan-west-point-hegseth/689832",
-      "image": "https://cdn.theatlantic.com/thumbor/Pj0a-7aUobfEbPlaeunQTaQNEBk=/media/img/mt/2026/12/2026_12_21_kagan_1243793521/original.jpg",
-      "added": "2026-12-22",
-      "focus": {
-        "x": 0.488,
-        "y": 0.201
-      },
-      "nodes": [
-        "ideas"
-      ]
-    },
-    {
-      "id": "mag-wip-why-does-england-have-green-belts",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Why does England have green belts?",
-      "dek": "One of England’s strangest features is its ‘green belts’.",
-      "body": [
-        "One of England’s strangest features is its ‘green belts’. Surrounding sixteen of the country’s major cities, these are large areas in which development is banned. The green belts were mostly designated in the 1950s, and they have been zealously enforced ever since. Due to its green belt, London’s urban area still stops today roughly where it stopped in 1939.",
-        "Although other countries practice some urban containment, the green belts of England are unique in their constrictiveness. New World cities have had a completely different modern history, and most have expanded vastly over the last seventy years. Other European cities have also followed a different path. Paris, Rome, Warsaw, and Madrid are all several times larger in surface area than they were in 1945; even Cardiff, Dublin, Edinburgh and Glasgow have grown quite a lot. England’s major cities contrast even with its smaller cities and towns, which are mostly not greenbelted, and which are thus ringed by the English equivalent of American suburban subdivisions.",
-        "There has been remarkably little serious reflection on why England ended up on such a different trajectory. We are told that the English people love their countryside, which is true. But all Europeans love their national landscapes, as anyone who has traveled in Provence or Tuscany or the Allgäu knows. There is no evidence that English people care more about the countryside than other Europeans except the fact of green belting, which this putatively exceptional love is invoked to explain. We are also told that England is more densely populated than other European countries. But its population density is not significantly greater than that of the Netherlands or Belgium or (excluding the Alps) Switzerland, and those countries have merrily expanded their cities since 1945 nonetheless.",
-        "So why does England have green belts? My theory is as follows. 1 In the nineteenth century, Britain developed huge rings of railway suburbs around its major cities , giving its cities a ‘starfish’ shape as the suburbs grew out around railway stations. Trains were normally expensive in the nineteenth century, so railway suburbs were automatically exclusive. Readers who know England well will instantly recognize a certain ideal of English life from names like Sevenoaks, Tunbridge Wells, Guildford, Rickmansworth, Chorleywood, Radlett, Blundellsands, Sutton Coldfield, Alderley Edge, Bowdon and Altrincham. The whole county of Surrey became dominated by the railway belt, thronged with commuter towns set in a rural landscape."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "Works in Progress",
-      "url": "https://worksinprogress.co/issue/why-does-england-have-green-belts",
-      "image": "https://assets.worksinprogress.co/wp-content/uploads/2026/12/Green_Belts_Feature_Image_04.jpg",
-      "added": "2026-12-22",
-      "nodes": [
-        "ideas",
-        "urban"
-      ]
-    },
-    {
-      "id": "mag-bigthink-will-the-most-pristine-galaxy-finally-lead-us-to",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Will the most pristine galaxy finally lead us to the first stars?",
-      "dek": "Out there, deep in the cosmic past, neutral atoms were created for the first time.",
-      "body": [
-        "Out there, deep in the cosmic past, neutral atoms were created for the first time. Back before any stars had formed, the only nuclear interactions that took place occurred during the first few minutes after the Big Bang. That led to a Universe whose atomic contents were composed mostly of hydrogen with a substantial fraction of helium (8% by number of atoms, but 25% by mass), and less than 0.0000001% of everything else combined. That was the “pristine” material that the Universe started off with, and from that, the very first generation of stars formed. Everything we’ve ever detected in the Universe since then has been enriched by one or more generations of prior stars.",
-        "The quest to find these first stars — the so-called “ Population III ” stars of the Universe — has led to many false alarms : people getting excited about discoveries that have suggestive, but insufficient , evidence to declare a true discovery. What we’d truly want, ideally, is a sample of material that’s completely metal-free, or pristinely made of hydrogen and helium down to the same levels that post-Big Bang material should possess, and yet that still had stars. The JWST era has brought us closer than ever to such samples, but we have not yet arrived there , despite claims to the contrary.",
-        "Instead, the verifiable progress we are making is toward finding the most pristine material possible: material with the…"
-      ],
-      "date": "2026-12-22",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "Big Think",
-      "url": "https://bigthink.com/starts-with-a-bang/most-pristine-galaxy-first-stars",
-      "image": "https://bigthink.com/wp-content/uploads/2026/12/GN-z11.png?quality=80&w=640",
-      "added": "2026-12-22",
-      "nodes": [
-        "ideas"
-      ]
-    },
-    {
-      "id": "mag-newyorker-lisa-hanawalt-certified-horse-girl",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Lisa Hanawalt, Certified Horse Girl",
-      "dek": "The illustrator Lisa Hanawalt has been obsessed with horses all her life—as an awkward grade schooler in Palo Alto, California, she would…",
-      "body": [
-        "The illustrator Lisa Hanawalt has been obsessed with horses all her life—as an awkward grade schooler in Palo Alto, California, she would get holes in her pants from galloping around on her hands and knees—but she’s not sure where the fascination came from. Her parents, both microbiologists, had no equine interests. “I joke that maybe it’s a genetic defect, like my mom ate too many cashews or something when she was pregnant,” Hanawalt said the other day. “Scientists haven’t figured it out yet. They haven’t pinpointed what leads to horse-girlism.”",
-        "Hanawalt is most famously associated with an anthropomorphic cartoon horse: the self-destructive title character of the animated Netflix series “BoJack Horseman.” (She was the production designer and a producer on the show, which ran from 2014 to 2020.) Hanawalt also created her own surrealistic animated series, “Tuca & Bertie,” about two bird women, which lasted three seasons. Later, she reunited with her longtime friend Raphael Bob-Waksberg, the creator and showrunner of “BoJack,” for the human-family-centric Netflix cartoon “Long Story Short,” whose second season is in the can.",
-        "Hanawalt, who is blond and forty-three and lives in Los Angeles, recently published “I Can’t Stop Thinking About Horses and Sex,” a candid graphic memoir in which she draws herself mostly as a featherless goose woman. The book recounts her 2018 purchase of what she calls “the cutest horse in the world,” a Norwegian Fjord mare she named Juniper. “She just arrived on a truck,” Hanawalt recalled. “I didn’t need to prove that I knew what I was doing or get a license or anything. Easier than buying a car.”",
-        "The book also documents the end of her sixteen-year relationship with Adam Conover, a comedian and television host. The couple tried polyamory, which didn’t suit her. “My feelings are too big and stupid, and I can’t really control them,” Hanawalt said. “So that was an immediate fail.” After the couple broke up, she froze her eggs. “Who knows what I’ll do with them?” she said, then paused. “Cook ’em up,” she joked, pantomiming some skillet work.",
-        "Hanawalt, who wore a North Face jacket, railroad jeans, and blue eyeshadow, was visiting City Island Stables, at Pelham Bay Park, in the Bronx, to get a riding fix while on book tour. She was accompanied by her editor, Tracy Hurren, who wore a Hanawalt-designed merch hat: green, with an embroidered pink horse. In the waiting area, they leafed through The American Quarter Horse Journal , landing on an ad. “These are two stallions that you can buy semen from,” Hanawalt said.",
-        "“That explains the stallion’s name,” Hurren said, of one of the pictured studs."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "The New Yorker",
-      "url": "https://newyorker.com/magazine/2026/12/28/lisa-hanawalt-certified-horse-girl",
-      "image": "https://media.newyorker.com/photos/6b258e552f0b1ec038234ce7/master/pass/r50969.png",
-      "added": "2026-12-22",
-      "photos": [
-        "https://media.newyorker.com/photos/6b258e552f0b1ec038234ce7/master/pass/r50969.png",
-        "https://media.newyorker.com/photos/6b258e602f0b1ec038234ced/master/w_1600,c_limit/r50968.jpg"
-      ],
-      "focus": {
-        "x": 0.433,
-        "y": 0.438
-      },
-      "nodes": [
-        "ideas"
-      ]
-    },
-    {
-      "id": "mag-vox-republican-gerrymanders-were-more-successful-tha",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "Republican gerrymanders were more successful than the election results suggest",
-      "dek": "Since November’s blue tsunami, conventional wisdom has become that last year’s congressional redistricting was a flop.",
-      "body": [
-        "Since November’s blue tsunami, conventional wisdom has become that last year’s congressional redistricting was a flop.",
-        "In seven states, including Florida, North Carolina, and Texas, Republicans reworked district lines to both dilute the share of Democratic voters and make them more competitive by adding more Republican-friendly voters. But the goal of these mid-decade partisan gerrymanders, to secure a Republican House majority, failed. Democrats won in a landslide, securing 260 seats in the House, the largest majority in 30 years, and 56 seats in the Senate, flipping both existing red seats in red states and redrawn districts the GOP was targeting",
-        "But that shouldn’t suggest that redistricting didn’t end up mattering in the end, or that the threat of partisan gerrymandering has gone away. These new maps, on top of existing GOP gerrymanders, may have insulated Republicans from even worse results and stunted more Democratic gains. And these redraws are sticking around, and may end up bringing even more benefit in 2028 or 2030 when Republican turnout will likely have recovered from the abysmal results of this election, experts and observers told me.",
-        "* The last year’s round of unprecedented partisan gerrymandering, kicked off by Republicans, was not enough to secure a GOP House majority.",
-        "* But this midterm year was not normal: High Democratic turnout and vote-switching may have overcome gerrymanders this time, but that’s not to say that will happen next time.",
-        "* There’s still reason to be hopeful that never-ending mid-decade redistricting fights can be stopped, and that reform is possible in the new future.",
-        "“The way to think about it is if you build a massive wall and it holds for 99 years but breaks in a 100-year flood, that didn’t mean you built a bad wall,” Christopher Cooper, a political science professor at Western Carolina University in North Carolina, told me. “The vast majority of the time it’s going to hold, and that’s what we’re likely to see in two years.”",
-        "That reality creates a sense of urgency for reformers who quickly need to build public support and consensus around changing how congressional districts are drawn. Public awareness and knowledge of partisan redistricting and the gerrymandering wars may have reached a new peak: It dominated the news, was a campaign issue, and appeared on the ballots of a handful of Democratic states. Voters in Virginia were asked to amend their state constitution to allow the legislature to temporarily take power from a bipartisan commission, while California voters temporarily amended their constitution to approve new partisan maps. Newly chastened Republicans, meanwhile, may be more open to new ideas, as they continue to reflect on November’s wipeout."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "ideas",
-        "magazine"
-      ],
-      "source": "Vox",
-      "url": "https://vox.com/politics/515005/republican-gerrymander-redistricting-dummymander-success-2028-2030-election-reform-democratic",
-      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-2277726852.jpg?quality=90&strip=all&crop=0,0,100,100",
-      "added": "2026-12-22",
-      "focus": {
-        "x": 0.535,
-        "y": 0.367
-      },
-      "nodes": [
-        "ideas",
-        "competitive"
-      ]
-    },
-    {
-      "id": "mag-lithub-a-short-history-of-feminist-biography",
-      "franchise": "magz",
-      "kind": "article",
-      "status": "out",
-      "importance": 2,
-      "title": "A Short History of Feminist Biography",
-      "dek": "I thought I was late to the party when the biography of three reform-minded sisters I began writing in 1985, at the height of the women’s…",
-      "body": [
-        "I thought I was late to the party when the biography of three reform-minded sisters I began writing in 1985, at the height of the women’s biography boom inspired by second-wave feminism, ended up taking twenty years to finish. My publisher had offered a healthy advance at a time when biographies of Zelda Fitzgerald ( Nancy Milford ), Isak Dinesen ( Judith Thurman ), and Alice James ( Jean Strouse )—the books that inspired me to give biography a try—were selling well and opening up the field of biography to subjects like mine: accomplished women who were under-appreciated or merely famous-adjacent. Margaret Fuller—the doyenne of American Transcendentalism, with her rallying cry, “Let all arbitrary barriers be set aside!”—had become a feminist icon after two popular biographies by Bell Gale Chevigny and Paula Blanchard. I wanted to write about Fuller’s lesser-known colleagues, the Peabody sisters, two of whom happened to have married famous men of the era, Nathaniel Hawthorne and Horace Mann. My proposal even generated an auction!",
-        "As I floundered in a sea of archival sources during the early years of my project, Carolyn Heilbrun’s Writing a Woman’s Life (1988) captivated readers with its argument for “reinventing the narrative of women’s lives” by rejecting the conventional “marriage plot.” Even as I’d come to understand marriage to famous men as one means for ambitious women of earlier generations to exert power, I would certainly not frame the Peabody sisters’ lives as a rush to the altar. What they accomplished on their own and together as thinkers, writers, artists, and activists—that would be the substance of my book.",
-        "I was starting a first draft when The Challenge of Feminist Biography: Writing the Lives of Modern American Women (editors: Sara Alpern, Joyce Antler, Elisabeth Israels Perry, Ingrid Winther Scobie) appeared in 1992. In the book’s ten essays by masters of the craft, I found further instruction in what was then called “recovery work:” shining light on the lives of history’s forgotten women. The editors defined feminist biography simply as bringing “a new, female-centered perspective” to life writing, and they underscored an imperative to show “how women’s private and public lives intersect.” I was already all in.",
-        "The editors defined feminist biography simply as bringing “a new, female-centered perspective” to life writing, and they underscored an imperative to show “how women’s private and public lives intersect.” I was already all in."
-      ],
-      "date": "2026-12-21",
-      "tags": [
-        "books",
-        "magazine",
-        "games"
-      ],
-      "source": "Lit Hub",
-      "url": "https://lithub.com/a-short-history-of-feminist-biography",
-      "image": "https://s26162.pcdn.co/wp-content/uploads/2026/12/woman-writing-768x407.jpg",
-      "added": "2026-12-22",
-      "focus": {
-        "x": 0.523,
-        "y": 0.213
-      },
-      "nodes": [
-        "books",
-        "short"
-      ]
-    },
-    {
       "id": "mag-ft-svuu6gggqwc",
       "franchise": "magz",
       "kind": "article",
@@ -9603,6 +9699,156 @@
         "style",
         "short",
         "trend"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-silk-trousers-are-the-unexpected-hero-of-a-well",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Silk Trousers Are the Unexpected Hero of a Well-Dressed Winter",
+      "dek": "Silk trousers might be synonymous with eveningwear, but they're just as versatile as the other pants in your winter wardrobe .",
+      "body": [
+        "Silk trousers might be synonymous with eveningwear, but they're just as versatile as the other pants in your winter wardrobe . From days at the office to casual weekends, there are plenty of ways to style silk pants beyond special occasions. Chances are, you already own many of the pieces that make them work for colder weather, from cashmere sweaters and substantial wool coats to leather bomber jackets and suede Birkenstocks.",
+        "The chicest winter outfits with silk trousers often come down to contrasting textures. Think ivory silk pants paired with a rich brown suede trench or chocolate brown trousers layered beneath a lace-trimmed slip dress and wool coat. For a more relaxed approach, style yours with a striped sweater and flat suede mules—the kind of effortlessly polished combination that works just as well for a coffee run as it does for a casual lunch.",
+        "Of course, silk trousers remain a sophisticated foundation for holiday outfits , too. An asymmetric cape top and faux-fur coat make for an elegant all-black evening look, while a silky jacquard set accessorized with velvet heels and a sequined bag offers a playful alternative to the traditional New Year's Eve party dress."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/silk-pants-winter-outfits",
+      "image": "https://cdn.mos.cms.futurecdn.net/ZFAHnMYrtU7sD8GbANw4fU-1600-80.jpg",
+      "added": "2026-12-27",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/ZFAHnMYrtU7sD8GbANw4fU-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3snXaLvARyAYhBUmmDAeEi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/uwjWcJUsAMijcCkBiYBCeK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/jo9YqLfSXQRgMCtjZQEx8S-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3Ghrqaj5YhGdFk5KfoEbTW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/wE3fqma6m88tGkjxZdLvEb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qErf7N2PXVVV74kcAkwjQg-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/2SzjjpqnagewM5hNM6buAn-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/LcSbhoeCXRZPkgeBSx8a4C-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/pRygSdZTPdQGTwshrGybDH-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/AR26uyUP5XhJVEmpGaAj9M-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ggCPaiNUNiNX3gj6xNm5FW-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/GAJbCSyPUtkFhYtuYggPQe-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/r5hV68PC8iXbihtHMcW4Vm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/sqeZn93wTGkBqp33PvTNG5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/G6FcJp2AUcSzRLkZzzoW8E-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/rfrHMPkW6Mr8gEmzSbJEge-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/dFy24RdAxowg9z9bRi3cw3-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/p42PqVeV3Nv2DHXFeLidKA-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/NeKYSjEewakq9gsA9WrnTE-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/yuckn5pzrjxSdrkfjcWa2J-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Q9NHMXVE6R7dj3Ntj6JzTa-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/SFD7kQAHv7YvNtkSxxEhtf-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.535,
+        "y": 0.248
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-the-plus-size-jackets-i-m-reaching-for-this-wint",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "The Plus-Size Jackets I'm Reaching For This Winter—and No, They’re Not Puffers",
+      "dek": "I love layering , but once the forecasts fall below 40 degrees, outerwear really becomes the outfit.",
+      "body": [
+        "I love layering , but once the forecasts fall below 40 degrees, outerwear really becomes the outfit. It’s always good to have a basic black coat on hand, but I prefer to bring some personality to the only item most people see me style from day to day. I’ve amassed quite a collection over the years, pulling them out of storage the moment I feel a chill in the air, and I always enjoy seeing which pieces I wear most each season. This year, these three coats are the cream that rose to the top; I simply cannot stop sporting them. Keep reading to see why.",
+        "Fluffy fur trims are experiencing a major resurgence right now, and this blazer is such a chic way to work it into any wardrobe. The silhouette has the vibe of a Penny Lane jacket , but the short silhouette and on-trend color (not an overly literal ‘70s-inspired pigment or print), make it feel more wearable. This faux leather find was actually one-half of a matching set, but since the mini skort sold out, it looks just as cool on its own. I’ve worn the jacket to spice up outfit formulas as simple as jeans and a tank top , but I can’t ignore its more polished, night-out potential. So, I made the jacket the star of the show with this party-ready look.",
+        "First, I started with an all-black base: a ribbed bodysuit, tailored micro shorts, semi-sheer tights , and classic, pointed-toe pumps. Not only does this combo…"
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/plus-size-winter-jackets-2026-sarah-chiwaya",
+      "image": "https://cdn.mos.cms.futurecdn.net/qzXzgXXw7aCqhNrAL3PQ3S-1600-80.png",
+      "added": "2026-12-27",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/qzXzgXXw7aCqhNrAL3PQ3S-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/egjW9cdVCYqSdBzYacwee4-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/hbrZWmDjwCSomFtrXpNFWK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/s2Cob9knxd9FeXJm8PPUy-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/XwgWjshRmRC2gtf3vP4qrL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/WitDLjNoeuTMYWjRZe85rN-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/fxNgWuYCH57FotUqwk3bMY-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/kbHC68M9ZBUPEMieWdow9c-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/t3ivKkeUWPzxfrY7irZMQW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TvmJnHhKzJsPsfdszsTAtb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/WAkiKFTjG8j74jxmXvgANi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/HhXgpZkvdg7uXjEuZEZtq5-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/QE7FL5X8Arq5Y846fA779E-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/hRuh2houN5vNfUSJ4tC9nL-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/f36B6mU4C2Amakb6fYuSzH-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/dz2J9Hpgwm9Rdfb9U6iUaP-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/awbF88mBkaUY4a3c4t8L5U-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/HveiXM7aR3im2NQPqahyUX-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/gCEuWYaRx54akYe4BmQopZ-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/sEuZRdtyx6zaCM4RMk5RYf-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/aSfQprpSMU5CaCf8anrmqh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/GVKbfacm3aXNKppoVABSi6-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/jccVLsy7BkBGR8Kbs4eYrk-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/2cJQZchyaonsGCsueb2px9-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.504,
+        "y": 0.064
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "season"
+      ]
+    },
+    {
+      "id": "ps-elle-robert-eggers-s-tragic-werwulf-ending-reveals-su",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Robert Eggers’s Tragic Werwulf Ending Reveals Suffering as the Final Act of Love",
+      "dek": "Aaron Taylor-Johnson, Lily-Rose Depp , and Willem Dafoe are together again in Robert Eggers’s latest film, Werwulf .",
+      "body": [
+        "Aaron Taylor-Johnson, Lily-Rose Depp , and Willem Dafoe are together again in Robert Eggers’s latest film, Werwulf . Unlike 2024’s Nosferatu —which was praised for its gothic take on sexual desire and repression— Werwulf is unflinchingly grotesque, not only showing the beast’s brutal transformation but also delving into the bleak realities of medieval life, childhood abuse, and religious trauma.",
+        "The ending of the movie doesn’t offer any relief to its protagonist, either. After suffering moon after moon, the Man (as Taylor-Johnson’s character is called) falsely believes he’s earned the right to exit his pact with the Devil and quickly learns he’s destined for eternal damnation, with a surprising twist at the end. Here’s everything that happened in the final moments of Werwulf .",
+        "On the night of another full moon, the Man changes into his werewolf form once again and hunts for human blood. In the middle of the night, a woman gathers twigs so that her family, peacefully sleeping in the woods, can have firewood. While in wolf form, he kills her and wipes out her entire family."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/movies-tv/a74733913/robert-eggers-werwulf-ending",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/8e6327a8-06ec-44a0-a8b3-58bc6f7f41e3.jpg?resize=1600:*",
+      "added": "2026-12-27",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/8e6327a8-06ec-44a0-a8b3-58bc6f7f41e3.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9fecec9d-3a34-42a6-9164-08afaa6b6932.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3128f0dd-247d-45ce-9683-184d95cf1136.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/bc382d3c-9ce7-4e06-9177-738c7439766d.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c8248bdd-474d-4bab-ae10-b8d31b67ab6b.jpg?resize=1600:*"
+      ],
+      "nodes": [
+        "photoshoot",
+        "people",
+        "werwulf",
+        "medieval"
       ]
     },
     {
@@ -11638,7 +11884,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "full",
+  "run": "morning",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f",
     "rdr-zeverland-launches-in-early-access-on-fe"
