@@ -288,7 +288,9 @@ const BOARD = {light: {frame: [.149, .045, .018], frameL: [.70, .52, .30], a: [q
 // lacquered wood, dark chocolate" (26 Dec): it was still the squares' wood turned down, and its sweep still theirs, so half
 // of it went walnut at the angle the game is played at. Now a colour of its own at rest (swf), its grain read as light and
 // dark over that, and a sweep of its own up to walnut only where the light lands
-const CHOC = {light: [q('cr', .0108), q('cg', .005), q('cb', .0035)], dark: [q('cr', .0108) * .9, q('cg', .005) * .74, q('cb', .0035) * .8]};
+// (a third darker again, 26 Dec: "A tad darker the dark wood part (not the walnutsy)": the sweep climbs that much further, so the
+// walnut at its top is the one it was)
+const CHOC = {light: [q('cr', .0072), q('cg', .0033), q('cb', .0024)], dark: [q('cr', .0072) * .9, q('cg', .0033) * .74, q('cb', .0024) * .8]};
 for (const [k, b] of Object.entries(BOARD)) {b.swf = CHOC[k]; b.stain = b.sw.map((v, i) => v * [.44, .4, .39][i] * (k === 'dark' ? .7 : 1))}   // stain: how light the wood under the red marks is taken to be, or they would sink in the dark
 const LIGHT_FRAME = typeof window !== 'undefined' && window.RQ_FRAME === 'light';
 // the square's light on what stands on it and near it (Marcos, 17 Dec: "it doesn't light properly on the piece"): a light
@@ -610,7 +612,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
              // and the walnut kept to the light itself (26 Dec): dark chocolate until it is nearly on it
              stainL = lq(sampledDiffuseColor.rgb * stainK * fadeWood(vLw, g, 1., 1.9));
              diffuseColor.rgb = diffuse * mix(vec3(1.), sampledDiffuseColor.rgb / max(texture2D(map, vMapUv, 14.).rgb, vec3(1e-3)), ${q('cgr', .85).toFixed(2)})
-               * pow(vec3(${q('hr', 9.8).toFixed(2)}, ${q('hg', 7.6).toFixed(2)}, ${q('hb', 4.9).toFixed(2)}), vec3(fadeAt(vLw, g, 1., ${q('cdp', 4.6).toFixed(2)})));
+               * pow(vec3(${q('hr', 14.7).toFixed(2)}, ${q('hg', 11.5).toFixed(2)}, ${q('hb', 7.1).toFixed(2)}), vec3(fadeAt(vLw, g, 1., ${q('cdp', 4.6).toFixed(2)})));
              #endif
            }
         #endif

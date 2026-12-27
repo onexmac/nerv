@@ -187,6 +187,7 @@ Asked by Marcos, 26 Dec, on 5.2.3: "Frame looks too walnut now, the highlight ab
 
 - The cause: the frame was still the squares' walnut with the light turned down, and it took the squares' whole fade with it, so at the angle the game is played at half of it had gone walnut.
 - It has a wood of its own now: a near black chocolate under the same lacquer, its grain only just showing. The walnut comes up where the light lands, on the top right, and nowhere else. The front edge is the same dark wood, no longer reddish.
+- Then a third darker again, the walnut highlight left as strong as it was ("A tad darker the dark wood part (not the walnutsy)").
 - The squares, the blocks and the felt are as they were. The crown's red strip and the red of a win keep their strength on the darker frame.
 - The diagrams take the new frame, read off the 3D board from straight above in the light and dark modes, with the light in the same corner. The full boards' diagrams too.
 
