@@ -755,6 +755,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
         // window, further off its foot, the desk and the lamp, upside down as in any table top; seen from straight above,
         // the ceiling, which has nothing. Soft, bent a little by the wood's relief, and strongest in the frame's dark wood
         float wallK = 1.;
+        if (roomE.w > .5) reflectedLight.indirectDiffuse *= roomE.w - .5;   // eva05's look: the room's light fills the shadows less, its reflection stays (Marcos, 27 Dec: "a bit more strong shadow like the film one")
         #ifdef LQ_FRAME
         // (eva05's lens shows the frame's inner wall side on, which the game's flat eye never does: the squares stand
         // against it and the room does not reach down there, so it takes little of the room's light; the rounded edge
@@ -2702,11 +2703,11 @@ function filmNight() {const R = film.rig; if (R && !R.envT) {R.envT = R.night(fa
 function filmRig() {
   if (film.rig) return film.rig;
   const lin = (r, g, b, e = 1) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace).multiplyScalar(e);
-  // the window: a lamp far off behind on the left, as the film's, raised toward the game's sun so shadows fall shorter;
+  // the window: a lamp far off behind on the left, as the film's, raised a little toward the game's sun so shadows fall shorter;
   // the slit in front of it as its picture: where each ray lands on the board says how much of it passes. The bar runs
   // the way the light does, full over the sixteen squares, fading over the frame's far corner and the king's ledge
   const beam = new THREE.SpotLight(new THREE.Color(0xfff1e0).multiply(lin(1, q('fwg', .95), q('fwb', .85))), 0, 0, q('fba', 7.5) * Math.PI / 180, .5, 0);
-  beam.position.set(-44, q('fby', 43.5), -20); beam.target.position.set(0, 0, 0);
+  beam.position.set(-44, q('fby', 33), -20); beam.target.position.set(0, 0, 0);
   beam.shadow.mapSize.set(2048, 2048); Object.assign(beam.shadow.camera, {near: 40, far: 90}); beam.shadow.bias = -.0002; beam.shadow.normalBias = .012; beam.shadow.radius = 2.2; beam.shadow.autoUpdate = false;
   const ss = (a, b, x) => {const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u)};
   const CN = 256, cookOf = (at, to, half, pass) => {   // what of the lamp passes, by where each of its rays lands on the board's ground
@@ -2722,7 +2723,7 @@ function filmRig() {
   // each a slat's width, running the way the light does, so a piece's shadow lies along them and the air shows them
   const cookA = (() => {const g = new THREE.Vector2(-beam.position.x, -beam.position.z).normalize(), dim = q('fbd', .07);
     return cookOf(beam.position, beam.target.position, q('fba', 7.5), (x, z) => {const across = -g.y * x + g.x * z;
-      const tri = Math.abs(((across / q('fray', 1.1) + .3) % 1 + 1) % 1 - .5) * 2, slat = 1 - q('frayd', .42) * ss(.5, .82, tri);
+      const tri = Math.abs(((across / q('fray', 1.1) + .3) % 1 + 1) % 1 - .5) * 2, slat = 1 - q('frayd', .35) * ss(.5, .82, tri);
       return dim + (1 - dim) * ss(q('fb0', -4.4), q('fb1', -2.2), across) * (1 - ss(q('fb2', 1.3), q('fb3', 3.3), across)) * slat})})();
   // the film's own slit: one bar between its two edges as its camera saw them, wide and soft on the far side, closer on
   // the near one, from a lamp lower down
@@ -2850,9 +2851,9 @@ function filmRig() {
   // lifted blacks, made for a dark frame, faded a lit one), a third of the film's bloom, none of its stars, and grain.
   // On the way in and out the day's own picture dissolves with it
   // The Film key takes it from there to the film's own print, e of the way
-  const out = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, tDay: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}, e: {value: 0}, day: {value: 1}, ex: {value: 1}, exN: {value: 1.35}, lod: {value: new THREE.Vector2(3, 5)}, seed: {value: 0},
+  const out = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, tDay: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}, e: {value: 0}, day: {value: 1}, ex: {value: 1}, exN: {value: 1.35}, lod: {value: new THREE.Vector2(3, 5)}, seed: {value: 0}, shine: {value: q('fshine', .8)},
     bloom: {value: .06}, grain: {value: .024}, cold: {value: q('fcold', .055)}, warm: {value: q('fwarm', .11)}},
-    fragmentShader: `uniform sampler2D tC, tDay; uniform vec2 px, lod; uniform float k, e, day, ex, exN, seed, bloom, grain, cold, warm; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tC, tDay; uniform vec2 px, lod; uniform float k, e, day, ex, exN, seed, bloom, grain, cold, warm, shine; varying vec2 vUv;
       vec3 neutral(vec3 c){float x = min(c.r, min(c.g, c.b)), o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < .76) return c;
         float n = 1. - .0576 / (p + .24 - .76); c *= n / p; return mix(c, vec3(n), 1. - 1. / (.15 * (p - n) + 1.));}
       vec3 srgb(vec3 c){return mix(c * 12.92, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c));}
@@ -2862,13 +2863,12 @@ function filmRig() {
       float hash(vec2 p){p = fract(p * vec2(.1031, .1030) + seed); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x);}
       void main(){
         vec3 c = texture2D(tC, vUv).rgb, n = c + (min(soft(lod.x), 3.) + min(soft(lod.y), 3.)) * bloom;
-        float g = dot(c, vec3(.2126, .7152, .0722)) * ex; vec3 p = srgb(neutral(n * ex));
-        if (e > 0.) {
-          // the film's gradient, as light in the air: cold from the upper left down to the bar, orange from the lower right
-          vec2 at = vec2(vUv.x, 1. - vUv.y), ga = (at - vec2(-.15, .40)) / vec2(.75, .20), gb = (at - vec2(1.12, .86)) / vec2(.62, .30);
-          vec3 m = n * exN + exp(-dot(ga, ga)) * cold * vec3(.50, .68, .86) + exp(-dot(gb, gb)) * warm * vec3(1., .27, .07);
-          p = mix(p, print(m), e);
-        }
+        // the film's gradient, as light in the air: cold from the upper left down to the bar, orange from the lower right;
+        // the look takes a share of it (Marcos, 27 Dec: "a gradient color shine into it like the og video")
+        vec2 at = vec2(vUv.x, 1. - vUv.y), ga = (at - vec2(-.15, .40)) / vec2(.75, .20), gb = (at - vec2(1.12, .86)) / vec2(.62, .30);
+        vec3 air = exp(-dot(ga, ga)) * cold * vec3(.50, .68, .86) + exp(-dot(gb, gb)) * warm * vec3(1., .27, .07);
+        float g = dot(c, vec3(.2126, .7152, .0722)) * ex; vec3 p = srgb(neutral(n * ex + air * shine));
+        if (e > 0.) p = mix(p, print(n * exN + air), e);
         p += (hash(gl_FragCoord.xy) - .5) * grain * (1.2 - .7 * min(g, 1.));
         vec4 o = vec4(p, 1.);
         if (k < 1.) {vec4 d = texture2D(tDay, vUv); float a = clamp(d.a, 0., 1.); o = mix(vec4(srgb(neutral(d.rgb / max(d.a, 1e-4) * day)) * a, a), o, k);}
@@ -2886,24 +2886,26 @@ function filmSet(on) {
   sun.position.copy(windowAt(weights(tilt.x, tilt.y))); leanFade(); roomSeen(1, 1); sun.position.lerp(R.moon, e); sun.color.copy(b.sunC).lerp(R.moonC, e);   // the window gone, the film's moon comes
   sun.intensity = on ? L(b.sun * q('fsun', 0), q('fmi', .012)) : b.sun; sun.castShadow = !on;
   fill.intensity = b.fill * (on ? q('ffill', .05) * (1 - e) : 1); rim.intensity = b.rim * (on ? q('frim', .22) * (1 - e) : 1); sky.intensity = b.sky * (on ? q('fsky', .12) * (1 - e) : 1);
-  R.beam.visible = R.lamp.visible = R.beam.castShadow = R.table.visible = on; R.beam.intensity = on ? L(b.sun * q('fbi', 1.3), q('fbi2', 10.4)) : 0; R.lamp.intensity = on ? L(q('fli', 21), q('fli2', 13)) : 0;
+  R.beam.visible = R.lamp.visible = R.beam.castShadow = R.table.visible = on; R.beam.intensity = on ? L(b.sun * q('fbi', 1.7), q('fbi2', 10.4)) : 0; R.lamp.intensity = on ? L(q('fli', 14), q('fli2', 13)) : 0;
   // the film's bar: cold, from lower down (its shadows run long and keener), through its one slit
-  R.beam.color.copy(R.beamC).lerp(R.beamN, e); R.beam.position.y = L(q('fby', 43.5), R.beamAt.y); R.beam.target.position.set(L(0, R.aimN.x), 0, L(0, R.aimN.z)); R.beam.angle = L(q('fba', 7.5), 7) * Math.PI / 180; R.beam.shadow.radius = L(2.2, 1.4); R.cook(e);
+  R.beam.color.copy(R.beamC).lerp(R.beamN, e); R.beam.position.y = L(q('fby', 33), R.beamAt.y); R.beam.target.position.set(L(0, R.aimN.x), 0, L(0, R.aimN.z));
+  if (on && film.n) {R.beam.target.position.x += (hal(film.n, 2) - .5) * q('fsj', .02); R.beam.target.position.z += (hal(film.n, 3) - .5) * q('fsj', .02)}   // at rest the shadow's own grid is moved a hair each frame, so its edge averages smooth instead of stepping
+  R.beam.angle = L(q('fba', 7.5), 7) * Math.PI / 180; R.beam.shadow.radius = L(q('fsr', 1.6), 1.4); R.cook(e);
   R.lamp.position.y = L(q('fly', 3.2), 1.5); R.table.material.color.copy(R.tableC).lerp(R.tableN, e);
   handSun.visible = on ? false : b.hand;   // nothing is held here, and its shadow's picture is one the beam needs
   // the page's own shadows of the board go with the day, planes and all: they and the pad under the board are the page's, drawn
   // where the game has no ground, and left in they hid the table behind them (a black band round the board)
   if (!R.shades) {R.shades = []; tray.traverse(o => {if (o.material?.isShadowMaterial || o.userData.w === 'pad') R.shades.push([o, o.visible])})}
   for (const [o, was] of R.shades) o.visible = on ? false : was; blob.opacity = on ? 0 : b.blob;
-  // the room in the lacquer at the game's own strength (Marcos, 27 Dec: "Why the inside wood has no reflection now?": at
+  // the room in the lacquer near the game's own strength, its window whole (Marcos, 27 Dec: "Why the inside wood has no reflection now?": at
   // four tenths the squares, which take only a breath of it, showed none), and met as the game's eye meets it. On the way
   // to the film the room goes out of the gloss and the film's night comes into it: one hands over to the other in the
   // dark between them, so nothing changes hands in sight
   const dark = on && e >= .5 && !!R.envT;
-  scene.environment = dark ? R.envT : rUnder.env; scene.environmentIntensity = !on ? b.envI : dark ? q('fei', 1) * (2 * e - 1) : b.envI * q('fenv', 1) * Math.max(0, 1 - 2 * e);
+  scene.environment = dark ? R.envT : rUnder.env; scene.environmentIntensity = !on ? b.envI : dark ? q('fei', 1) * (2 * e - 1) : b.envI * q('fenv', .8) * Math.max(0, 1 - 2 * e);
   for (const m of [mats.box, mats.ebony, mats.crimson, mats.block, mats.felt, ...fades]) if (m?.isMeshStandardMaterial) {m.userData.envI ??= m.envMapIntensity; m.envMap = dark ? R.envM : null; m.envMapIntensity = dark ? q('fem', 1) * (2 * e - 1) : m.userData.envI}
   if (on) BU.roomK.value *= q('froom', 1) * (1 - e);
-  BU.roomE.value.set(sCam.position.x - look.x, sCam.position.y - look.y, sCam.position.z - look.z, 0); BU.roomE.value.multiplyScalar(1 / (Math.hypot(BU.roomE.value.x, BU.roomE.value.y, BU.roomE.value.z) || 1)); BU.roomE.value.w = on && q('froome', 1) ? 1 : 0;
+  BU.roomE.value.set(sCam.position.x - look.x, sCam.position.y - look.y, sCam.position.z - look.z, 0); BU.roomE.value.multiplyScalar(1 / (Math.hypot(BU.roomE.value.x, BU.roomE.value.y, BU.roomE.value.z) || 1)); BU.roomE.value.w = on ? .5 + L(q('fdif', .1), 1) : 0;
   for (const l of [sun, R.beam, R.lamp]) {l.updateMatrixWorld(); l.target.updateMatrixWorld()}
 }
 // the picture, from the frame in light's numbers to the screen
@@ -3068,6 +3070,14 @@ function studioTick(now, dt) {
   // then only the dust goes on drifting, over the picture as it stands, thirty times a second
   else if (film.k >= 1 && DUST && !CALM && q('fdt', -1) < 0 && now - (film.dustAt || 0) > 32) {film.dustAt = now; filmOut()}
 }
+// the window's bar casts from the faces it lands on. By the renderer's habit a shadow is cast from the faces turned away,
+// and where the frame's wall stands on the squares, or a base on its square, that face is no deeper than the wood under
+// it: the shadow began a hair away and the wood kept a lit sliver along the wall (Marcos, 27 Dec: "We still have that
+// weird light border at the edge of the inside board")
+function castLit(sc, light) {
+  const was = new Map(); if (q('fcs', 1)) sc.traverse(o => {if (o.isMesh && o.castShadow) for (const m of [].concat(o.material)) if (m && !was.has(m)) {was.set(m, m.shadowSide); m.shadowSide = THREE.FrontSide}});
+  cast(rUnder, sc, light); for (const [m, v] of was) m.shadowSide = v;
+}
 function studioDraw() {
   BU.field.value.set(4, 5, -FIELD / 2, -DEPTH / 2); BU.carve.value = carveP.t; BU.carveOn.value = 1; BU.wt.value = -1; BU.edge.value.set(0, 0, 0, 0);
   const F = film.k > 0 ? film.rig : null, n = film.n;
@@ -3075,7 +3085,7 @@ function studioDraw() {
   const pw = [mats.box, mats.ebony, mats.crimson, mats.block, mats.felt, ...fades];
   const shot = to => {   // one whole picture of the board, as its lights stand
     for (const e of sP) e.p.obj.traverse(o => {if (o.isMesh) o.layers.mask = 1});
-    anyLit(); if (sun.castShadow) cast(rUnder, scene, sun); if (F?.beam.castShadow) cast(rUnder, scene, F.beam);
+    anyLit(); if (sun.castShadow) cast(rUnder, scene, sun); if (F?.beam.castShadow) castLit(scene, F.beam);
     if (!n) {const tv = F?.table.visible; if (tv) F.table.visible = false; reflect(rUnder, scene, sCam, tray, sP.map(e => e.p.shadow).filter(Boolean), pw); if (tv) F.table.visible = true}
     for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
     rUnder.setRenderTarget(to); rUnder.setClearColor(0, 0); rUnder.autoClear = true; rUnder.render(scene, sCam);
