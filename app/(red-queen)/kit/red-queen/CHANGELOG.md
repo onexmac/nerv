@@ -55,6 +55,7 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **5.2.6** Going home calls off whatever a finished puzzle still has on its way (`callOff` in `game.js`). Anything new that lands later, on a timer or at an animation's end, is called off there too, or it lands on the main screen.
 - **5.2.4** The frame is its own wood, black lacquer over dark chocolate: never the squares' walnut darkened, which still fades to walnut at the playing angle. Walnut is only its highlight.
 - **5.0.7** Black's longest defence is not always its best: it takes instead of being taken for nothing. A new rule for black is measured on all 280 before it is kept (`scripts/red-queen/puzzles/redfish.mjs`, then `redfish-write.mjs --check`).
 - **4.9.5** Cozy is measured, not guessed: a new song passes `node scripts/red-queen/music/cozy.mjs` before it is recorded. Fast, busy, high and drummy read as too cheerful.
@@ -178,6 +179,17 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.2.6 · 2026-12-26 22:37
+
+**Claude:** The next set's title page kept following people home, invisible, and standing in the doorway. It has been asked to wait at the board.
+
+Asked by Marcos, 26 Dec, on 5.2.5: "Sometimes tapping on menu after we finish a puzzle the main screen gets frozen"
+
+- The cause: going home stopped nothing that was still on its way. Next after a set's last puzzle, then Menu within half a second, and the next set's title page opened over the main screen, unseen, taking every touch.
+- The stars' card did the same: Menu before it rose, and it rose on the main screen, over its foot.
+- Now every trip home first calls off what is under way: the slide to the next board, the title page, the stars, a mate being shown. A board caught sliding turns for its tile from where it was.
+- What not to do: never let a timer or an animation's end change the screen without asking whether its puzzle is still the one up.
 
 ## 5.2.5 · 2026-12-26 19:39
 

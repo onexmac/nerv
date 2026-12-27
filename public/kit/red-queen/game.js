@@ -169,6 +169,7 @@ function spinStars(){
 // a lesson learnt (all but the two of the stars, whose card is the run's own) opens the bar on Next alone, no card (Marcos, 20 Dec:
 // "once finish next button should appear at the footer")
 function showResult(){
+ if(view==='home')return;
  if(lz&&!p.stars){rs.style.setProperty('--lift','0px');$('result').style.height='0px';$('bar').classList.add('open');return}
  const st=byHand()?0:starsFor(count);
  [...$('stars').children].forEach((s,k)=>s.classList.toggle('on',k<st));$('stars').setAttribute('aria-label',tt(st+' of 3 stars',st+' de 3 estrellas'));
@@ -360,7 +361,7 @@ function miss(m,to=history.length-1,quiet=false){
 // Retry beside the back key. Back goes to just before it went wrong (failTo, an index into history), Retry sets the whole
 // puzzle up again (a lesson from its first step).
 let failTo=-1;
-function fail(to=history.length-1){failTo=Math.max(0,to);busy=ending=true;redWord('Retry');$('bar').classList.add('fail');tally()}
+function fail(to=history.length-1){if(view==='home')return;failTo=Math.max(0,to);busy=ending=true;redWord('Retry');$('bar').classList.add('fail');tally()}
 function unfail(){failTo=-1;shutIn=null;evaText='';jam=null;finale=null;$('bar').classList.remove('fail');fallen={state:null,i:-1,dir:0};for(const t of downT)clearTimeout(t);downT=[]}
 // A lesson's pawn left stuck for good while your other pieces can still move (How to Red Queen 06, the rook taking the
 // bishop; Marcos, 23 Dec: "after any attempted touch on the board or after 3 seconds (whichever happens first), have the
@@ -783,6 +784,7 @@ function promote(i){
 // and wiggles on it. The stain lives in a layer of its own under the board, so a redraw of the board leaves it be.
 const CELEBRATE=1400;
 function celebrate(mate=false){
+ if(view==='home')return;
  snd.fanfare();
  const fl=$('flood'),g=p.chess?(lastAct?lastAct[1]:0):p.king?finale?.g??state.indexOf('k'):p.goal,n=p.n,R=rows(),gr=Math.floor(g/n),gc=g%n;
  fl.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;fl.style.gridTemplateRows=`repeat(${R},minmax(0,1fr))`;
@@ -1605,6 +1607,8 @@ function seat(tile){
 }
 let flight=null;
 function fly(toHome,i){
+ // main has nothing of its own to wait for, so a puzzle tapped there always flies out
+ const from=toHome?callOff():null;if(!toHome&&view==='home')busy=false;
  snd.fly();snd.setScene(toHome?'home':'play');snd.setSong(toHome?homeSong():song(),lastOne());
  const home=$('home'),play=$('play'),shell=document.querySelector('.board-shell'),top=document.querySelector('.top');
  undock();
@@ -1632,6 +1636,7 @@ function fly(toHome,i){
  const h=window.__rqPress,p0=!toHome&&h&&performance.now()-h.t<1500?h.s:1;
  shell.style.transition='none';mini.style.transition='outline-color .15s';
  const A=shell.getBoundingClientRect(),B=mini.getBoundingClientRect(),sc=Math.min(B.width/A.width/.9953,B.height/A.height);
+ if(from)shell.animate([{transform:from},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,0,.3,1)'});   // caught sliding, it turns for its tile from where it was
  const dx=B.left+B.width/2-A.left-A.width/2;
  // the 3D board tips only once it stands in 3D; before that the flat render flies as it did
  const tips=document.documentElement.classList.contains('relit');
@@ -1727,7 +1732,7 @@ $('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||r
  // a locked one shakes no, a small wobble on a spring, and stays shut
  if(t.classList.contains('locked')&&!lab()){t.classList.remove('nope');void t.offsetWidth;t.classList.add('nope');haptic([8,60,8]);snd.key('nope');return}
  fly(false,+t.dataset.l)});
-$('homeKey').onclick=()=>{if(rs.classList.contains('flying'))return;if(titled){titleHome();return}if(view==='home')fly(false,index);else fly(true,index)};
+$('homeKey').onclick=()=>{if(rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;if(titled){titleHome();return}if(view==='home')fly(false,index);else fly(true,index)};
 // reset (Marcos, 17 Dec): always a slide to confirm ("Reset requires slide always, even when going back to the menu");
 // at the start, where there is nothing to reset, the slide goes back a puzzle (the menu from the first). A keyboard press, or Repeat on the win card, acts straight away.
 function atStart(){return !history.length&&!count&&!ending}
@@ -1885,13 +1890,23 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])nextKey.addEventLis
 // row from the top, right to left in a row (upr). One board, carried round: it leaves by one edge and comes back by the
 // other holding the next lesson. A press while it moves does nothing.
 const shell=board.parentElement;
-let leaving=false,slid=null;   // slid: the slide under way
+let leaving=false,slid=null,trip=0;   // slid: the slide under way; trip: which change of board this is, so one called off never lands
+// Going home calls off whatever was still on its way (Marcos, 26 Dec: "Sometimes tapping on menu after we finish a puzzle
+// the main screen gets frozen"): the slide to the next board, a set's title page, the stars' card, a mate being shown.
+// Left to finish, each landed on the main screen. Gives back where the board had slid to, for the flight to start from
+function callOff(){
+ trip++;clearTimeout(resultTimer);for(const t of [...warned.timers,...downT])clearTimeout(t);warned.timers=[];downT=[];
+ const at=getComputedStyle(shell).transform;if(slid){slid.onfinish=null;slid.cancel();slid=null}
+ if(leaving){leaving=false;$('lesson').classList.remove('out');const el=$('setTitle');if(!el.hidden)setTimeout(()=>{if(!titled)el.hidden=true},300)}
+ shell.classList.remove('bare','parked');for(const c of board.querySelectorAll('.pop'))c.classList.remove('pop');
+ return at==='none'?null:at;
+}
 function leave(then,next=true,dir=1,wait=140,titled=false){
- leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
+ const my=++trip;leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
  const land=()=>{leaving=false;$('lesson').classList.remove('out')};
- if(reduce.matches){setTimeout(()=>{if(titled){leaving=false;stage(then);titleIn();return}if(!next){then(land);return}land();then()},260);return}
+ if(reduce.matches){setTimeout(()=>{if(my!==trip)return;if(titled){leaving=false;stage(then);titleIn();return}if(!next){then(land);return}land();then()},260);return}
  const out=slid=shell.animate([{transform:'none'},{transform:offTo(-dir)}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
- out.onfinish=()=>{
+ out.onfinish=()=>{if(my!==trip)return;
   if(!next){then(()=>{out.cancel();land()});return}
   if(titled){stage(then);out.cancel();leaving=false;titleIn();return}
   shell.classList.add('bare');holdGather=true;then();holdGather=false;
@@ -1900,7 +1915,7 @@ function leave(then,next=true,dir=1,wait=140,titled=false){
 }
 function come(dir,land){
  slid=shell.animate([{transform:offTo(dir)},{transform:'none'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});
- setTimeout(()=>{land();pop(dir)},340);
+ const my=trip;setTimeout(()=>{if(my!==trip)return;land();pop(dir)},340);
 }
 // a set's title page (Marcos, 22 Dec: "When we finish a set before the next puzzle have like a welcome screen of the next
 // set in Title elegant text with a squiggly line and super brief explanation of what is about"): Next out of a set's last
@@ -1930,9 +1945,9 @@ function titleIn(){
 function titleOff(){titled=false;rs.classList.remove('titled');$('bar').classList.remove('open','title');setTimeout(()=>{if(!titled)nextWord('Next')},reduce.matches?0:340)}
 function begin(){
  if(!titled||leaving||rs.classList.contains('flying'))return;
- const el=$('setTitle');leaving=true;titleOff();el.classList.add('out');
+ const el=$('setTitle'),my=++trip;leaving=true;titleOff();el.classList.add('out');
  const land=()=>{leaving=false;$('lesson').classList.remove('out')};
- setTimeout(()=>{el.hidden=true;
+ setTimeout(()=>{if(my!==trip)return;el.hidden=true;
   if(reduce.matches){shell.classList.remove('parked');land();gather();return}
   come(1,land);shell.classList.remove('parked')},reduce.matches?0:300);
 }
@@ -1961,8 +1976,8 @@ function pop(dir=1){
  shell.classList.remove('bare');snd.gather();
  const cs=[...board.children].map((c,i)=>[c,i]).filter(([c])=>c.querySelector('.figure')&&!c.classList.contains('wall'))
   .sort((x,y)=>(Math.floor(x[1]/p.n)-Math.floor(y[1]/p.n)||y[1]-x[1])*dir).map(([c])=>c);
- cs.forEach((c,k)=>{c.style.setProperty('--pd',Math.min(k,6)*55+'ms');c.classList.add('pop')});
- setTimeout(()=>{for(const c of cs)c.classList.remove('pop');busy=false;tally();settled()},Math.min(cs.length,7)*55+520);
+ const my=trip;cs.forEach((c,k)=>{c.style.setProperty('--pd',Math.min(k,6)*55+'ms');c.classList.add('pop')});
+ setTimeout(()=>{for(const c of cs)c.classList.remove('pop');if(my!==trip)return;busy=false;tally();settled()},Math.min(cs.length,7)*55+520);
 }
 $('next').onclick=()=>{if(leaving)return;glare();snd.key('open');if(titled){begin();return}if(lz&&index===lastDS){leave(toDuel,false);return}const to=(index+1)%shown();leave(()=>open(to),true,1,140,newSet(to,index))};
 $('mark').onclick=()=>{const on=!saved.marks[sk(index)];setMark(index,on);haptic(on?[10,40,14]:12);snd.key(on?'on':'off')};
