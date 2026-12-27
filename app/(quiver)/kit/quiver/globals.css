@@ -1,0 +1,65 @@
+/* Quiver: quiver.ai's Library, dark, measured from Marcos's screenshot (1260 × 2736, so 3 px to a point). */
+:root {
+  --void: #000;          /* beyond the frame: vvv is always black */
+  --ground: #0a0a0a;
+  --seg: #181818;
+  --seg-on: #2a2a2a;
+  --tile: #1c1c1c;
+  --rule: #353535;       /* under the top bar */
+  --line: #2b2b2b;       /* a card, the heart's key */
+  --line-soft: #232323;  /* the "all icons" tile */
+  --line-key: #3d3d3d;   /* Feedback */
+  --ink: #fafafa;
+  --ink-soft: #aaaaaa;
+  --thumb: #848484;
+  --gutter: 16px;
+  --card: 16px;          /* a set's corners */
+  --in: 8px;             /* what it holds: harmonics(16, 12) = 8 */
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; background: var(--void); overflow: hidden; overscroll-behavior: none; }
+body { color: var(--ink); font: 500 14px/20px "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+h1, h2, p { margin: 0; font: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; user-select: none; -webkit-user-select: none; }
+svg { display: block; flex: none; }
+:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 2px; }
+
+/* the frame's own utility classes (components/vvv/Vvv.tsx): this app loads no Tailwind */
+.fixed { position: fixed; } .absolute { position: absolute; } .inset-x-0 { left: 0; right: 0; } .top-0 { top: 0; }
+.h-\[100lvh\] { height: 100lvh; } .overflow-hidden { overflow: hidden; } .mx-auto { margin-inline: auto; }
+.overflow-y-auto { overflow-y: auto; } .overscroll-contain { overscroll-behavior: contain; }
+.qv-frame { scrollbar-width: none; background: var(--ground); }
+.qv { position: relative; height: 100%; max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; }
+
+/* ---------- the two bars ---------- */
+.qv-top { flex: none; display: flex; align-items: center; height: 53px; padding: 0 var(--gutter); border-bottom: 1px solid var(--rule); }
+.qv-side { width: 44px; height: 44px; margin-left: -12px; display: grid; place-items: center; }
+.qv-top h1 { flex: 1; display: flex; align-items: center; gap: 7px; margin-left: 5px; }
+.qv-import { height: 32px; padding: 0 10px; border-radius: 6px; background: var(--ink); color: var(--ground); font-weight: 500; }
+
+.qv-tools { flex: none; display: flex; align-items: center; height: 52px; padding: 0 14px 0 var(--gutter); }
+.qv-seg { display: flex; padding: 2px; border-radius: 18px; background: var(--seg); margin-right: auto; }
+.qv-seg button { height: 32px; padding: 0 6px; border-radius: 16px; color: var(--ink-soft); }
+.qv-seg button + button { padding: 0 8px; }
+.qv-seg .on { background: var(--seg-on); color: var(--ink); }
+.qv-fav, .qv-view { height: 28px; width: 36px; display: grid; place-items: center; }
+.qv-fav { border: 1px solid var(--line); border-radius: 6px; margin-right: 6px; }
+
+/* ---------- the sets: the only thing that scrolls ---------- */
+/* it fades into the ground at its foot, as Quiver's does */
+.qv-scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 var(--gutter) 96px; scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; -webkit-mask-image: linear-gradient(to top, transparent 8px, var(--void) 120px); mask-image: linear-gradient(to top, transparent 8px, var(--void) 120px); }
+.qv-cut { flex: none; height: 1px; margin-bottom: -1px; background: var(--rule); opacity: 0; position: relative; z-index: 1; }
+.qv-day { padding: 13px 0 12px; color: var(--ink-soft); }
+.qv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.qv-set { box-shadow: inset 0 0 0 0.5px var(--line); border-radius: var(--card); padding: 11px 12px 10px; }
+.qv-set h2 { display: flex; align-items: center; gap: 9px; padding-left: 1px; }
+.qv-set h2 svg { color: var(--ink-soft); }
+.qv-set h2 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qv-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 11px; }
+.qv-tile, .qv-more { aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--in); }
+.qv-tile { background: var(--tile); overflow: hidden; }
+.qv-tile svg { width: 25.6px; height: 25.6px; overflow: visible; cursor: pointer; }
+.qv-more { box-shadow: 0 0 0 1px var(--line-soft); color: var(--ink-soft); }
+.qv-set > p { padding-left: 1px; font-size: 12px; line-height: 20px; color: var(--ink-soft); }
+
+.qv-feedback { position: absolute; right: 8px; bottom: 8px; height: 30px; padding: 0 10px; border: 1px solid var(--line-key); border-radius: 6px; background: var(--ground); color: var(--ink-soft); font-size: 13px; }
