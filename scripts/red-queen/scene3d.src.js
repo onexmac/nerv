@@ -471,7 +471,7 @@ const BU = {
   feltA: {value: new THREE.Color()}, feltB: {value: new THREE.Color()}, feltD: {value: new THREE.Color()}, wt: {value: -1}, wo: {value: 1}, goal: {value: new THREE.Vector2()}, edge: {value: new THREE.Vector4()},
   // the room in the lacquer (roomSeen below): its picture, how big it lies on the board, where it has slid to, and roomV:
   // how high a wall goes for each step off it, nothing, how much of it shows, how far the walls stand
-  roomT: {value: null}, roomS: {value: new THREE.Vector2(q('rsx', 8), q('rsy', 8))}, roomO: {value: new THREE.Vector2()}, roomV: {value: new THREE.Vector4(0, -1, 0, 0)}, roomK: {value: 1},
+  roomT: {value: null}, roomS: {value: new THREE.Vector2(q('rsx', 8), q('rsy', 8))}, roomO: {value: new THREE.Vector2()}, roomV: {value: new THREE.Vector4(0, -1, 0, 0)}, roomK: {value: 1}, roomE: {value: new THREE.Vector4(0, 1, 0, 0)},
   // the pieces' own reflections (mirrored): how much, where the light comes from, and the colours of what lies under them
   mirK: {value: new THREE.Vector3()}, mirS: {value: new THREE.Vector2(-1, 0)}, mirA: {value: new THREE.Color()}, mirB: {value: new THREE.Color()}, mirF: {value: new THREE.Color()}, mirT: {value: new THREE.Color()},
   rimY: {value: RIM}, stainK: {value: new THREE.Vector3(1, 1, 1)}, sideK: {value: SW ? new THREE.Vector3(q('skr', 1.2), q('skg', 1.3), q('skb', 1.55)) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, sideF: {value: new THREE.Vector3(q('sfr', .8), q('sfg', .95), q('sfb', 1.1))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
@@ -541,7 +541,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
     sh.fragmentShader = SQ + sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vLw, vLn; uniform vec4 field, edge; uniform vec4 mk[${MK}], mk2[${MK}]; uniform sampler2D carve;
       uniform float mkOn, carveOn, reflOn, reflK, wt, wo, rimY, inlay, gg, rPx, rSpread, rHmax; uniform vec2 goal, rHalf; uniform vec3 glowC, feltA, feltB, feltD;
-      uniform mat4 rmF, rmR; uniform sampler2D rL0, rL1, rL2, rLH, roomT; uniform vec3 sideF, stainK; uniform vec2 roomS, roomO; uniform vec4 roomV; uniform float roomK;
+      uniform mat4 rmF, rmR; uniform sampler2D rL0, rL1, rL2, rLH, roomT; uniform vec3 sideF, stainK; uniform vec2 roomS, roomO; uniform vec4 roomV, roomE; uniform float roomK;
       float lq(vec3 c){return dot(c, vec3(.2126, .7152, .0722));}
       float carved(vec2 u){return texture2D(carve, u).r;}
       ${kind !== 'frame' ? FELT : ''}
@@ -755,7 +755,9 @@ function lacquer(m, kind, calm = 0, fade = false) {
         // window, further off its foot, the desk and the lamp, upside down as in any table top; seen from straight above,
         // the ceiling, which has nothing. Soft, bent a little by the wood's relief, and strongest in the frame's dark wood
         if (roomV.z > .002 && vLn.y > .5) {
-          vec3 rv = isOrthographic ? fadeV : normalize(cameraPosition - vLw), rr = reflect(-rv, vec3(0., 1., 0.));
+          // (roomE: through a real lens, eva05's, the room is still met along the eye's one line, as the game's flat eye meets
+          // it: from a near eye the window stretched over the whole board and no square showed any of it)
+          vec3 rv = isOrthographic ? fadeV : roomE.w > .5 ? roomE.xyz : normalize(cameraPosition - vLw), rr = reflect(-rv, vec3(0., 1., 0.));
           vec2 rh = rr.xz, rg0 = vec2(rh.x < 0. ? -1. : 1., rh.y < 0. ? -1. : 1.), rt = (roomV.w - vLw.xz * rg0) / max(abs(rh), vec2(1e-4));   // the game's eye looks dead along one side: no wall is ever met on the other
           bool rz = rt.y < rt.x; float rd = rz ? rt.y : rt.x;
           vec2 rf = rz ? vec2(0., rg0.y) : vec2(rg0.x, 0.), rs = vec2(-rf.y, rf.x);
@@ -2806,7 +2808,10 @@ function filmSet(on) {
   // where the game has no ground, and left in they hid the table behind them (a black band round the board)
   if (!R.shades) {R.shades = []; tray.traverse(o => {if (o.material?.isShadowMaterial || o.userData.w === 'pad') R.shades.push([o, o.visible])})}
   for (const [o, was] of R.shades) o.visible = on ? false : was; blob.opacity = on ? 0 : b.blob;
-  scene.environmentIntensity = b.envI * (on ? q('fenv', .4) : 1); if (on) BU.roomK.value *= q('froom', .85);
+  // the room in the lacquer at the game's own strength (Marcos, 27 Dec: "Why the inside wood has no reflection now?": at
+  // four tenths the squares, which take only a breath of it, showed none), and met as the game's eye meets it
+  scene.environmentIntensity = b.envI * (on ? q('fenv', 1) : 1); if (on) BU.roomK.value *= q('froom', 1);
+  BU.roomE.value.set(sCam.position.x - look.x, sCam.position.y - look.y, sCam.position.z - look.z, 0); BU.roomE.value.multiplyScalar(1 / (Math.hypot(BU.roomE.value.x, BU.roomE.value.y, BU.roomE.value.z) || 1)); BU.roomE.value.w = on && q('froome', 1) ? 1 : 0;
   for (const l of [sun, R.beam, R.lamp]) {l.updateMatrixWorld(); l.target.updateMatrixWorld()}
 }
 // the picture, from the frame in light's numbers to the screen
