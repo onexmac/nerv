@@ -1,0 +1,132 @@
+/* Quiver: quiver.ai's Library, dark, measured from Marcos's screenshot (1260 × 2736, so 3 px to a point). */
+:root {
+  --void: #000;          /* beyond the frame: vvv is always black */
+  --ground: #0a0a0a;
+  --seg: #181818;
+  --seg-on: #2a2a2a;
+  --tile: #1c1c1c;
+  --rule: #353535;       /* under the top bar */
+  --line: #2b2b2b;       /* a card, the heart's key */
+  --line-soft: #232323;  /* the "all icons" tile */
+  --line-key: #3d3d3d;   /* Feedback */
+  --ink: #fafafa;
+  --ink-soft: #aaaaaa;
+  --thumb: #848484;
+  --glow: #fafafa8c;     /* inside Create new folder, while something is over it */
+  --shade: #000000b3;    /* under what is carried, and the question */
+  --gutter: 16px;
+  --folder: 24px;        /* a folder: 8 px around the cards it holds, 16 + 8 */
+  --card: 16px;          /* a set's corners */
+  --in: 8px;             /* what it holds: harmonics(16, 12) = 8 */
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; background: var(--void); overflow: hidden; overscroll-behavior: none; }
+body { color: var(--ink); font: 500 14px/20px "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+h1, h2, p { margin: 0; font: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; user-select: none; -webkit-user-select: none; }
+svg { display: block; flex: none; }
+:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 2px; }
+
+/* the frame's own utility classes (components/vvv/Vvv.tsx): this app loads no Tailwind */
+.fixed { position: fixed; } .absolute { position: absolute; } .inset-x-0 { left: 0; right: 0; } .top-0 { top: 0; }
+.h-\[100lvh\] { height: 100lvh; } .overflow-hidden { overflow: hidden; } .mx-auto { margin-inline: auto; }
+.overflow-y-auto { overflow-y: auto; } .overscroll-contain { overscroll-behavior: contain; }
+.qv-frame { scrollbar-width: none; background: var(--ground); }
+.qv { position: relative; height: 100%; max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; }
+
+/* ---------- the two bars ---------- */
+/* what is carried passes under the bars, never over them */
+.qv-top, .qv-tools { position: relative; z-index: 3; background: var(--ground); }
+.qv-top { flex: none; display: flex; align-items: center; height: 53px; padding: 0 var(--gutter); border-bottom: 1px solid var(--rule); }
+.qv-side { width: 44px; height: 44px; margin-left: -12px; display: grid; place-items: center; }
+.qv-top h1 { flex: 1; display: flex; align-items: center; gap: 7px; margin-left: 5px; }
+.qv-import { height: 32px; padding: 0 10px; border-radius: 6px; background: var(--ink); color: var(--ground); font-weight: 500; }
+
+.qv-tools { flex: none; display: flex; align-items: center; height: 52px; padding: 0 14px 0 var(--gutter); }
+.qv-seg { display: flex; padding: 2px; border-radius: 18px; background: var(--seg); margin-right: auto; }
+.qv-seg button { height: 32px; padding: 0 6px; border-radius: 16px; color: var(--ink-soft); }
+.qv-seg button + button { padding: 0 8px; }
+.qv-seg .on { background: var(--seg-on); color: var(--ink); }
+.qv-fav, .qv-view { height: 28px; width: 36px; display: grid; place-items: center; }
+.qv-fav { border: 1px solid var(--line); border-radius: 6px; margin-right: 6px; }
+
+/* ---------- the sets: the only thing that scrolls ---------- */
+/* it fades into the ground at its foot, as Quiver's does */
+.qv-scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 var(--gutter) 96px; scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; -webkit-mask-image: linear-gradient(to top, transparent 8px, var(--void) 120px); mask-image: linear-gradient(to top, transparent 8px, var(--void) 120px); }
+.qv-cut { flex: none; height: 1px; margin-bottom: -1px; background: var(--rule); opacity: 0; position: relative; z-index: 3; }
+/* a folder and the key that makes one stand 8 px out of the column */
+.qv-new { display: flex; align-items: center; gap: 9px; width: calc(100% + 16px); height: 40px; margin: 4px -8px 8px; padding: 0 20px; position: relative; border-radius: 20px; background: var(--tile); }
+.qv-glow { position: absolute; inset: 0; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--glow), inset 0 0 18px var(--glow); pointer-events: none; }
+.qv-slot { margin: 0 -8px; overflow: hidden; }
+.qv-empty { padding: 0 21px 14px; font-size: 12px; color: var(--ink-soft); }
+.qv-folder { margin-bottom: 8px; border-radius: var(--folder); box-shadow: inset 0 0 0 0.5px var(--line-key); }
+.qv-folder > header { display: flex; align-items: center; height: 44px; padding: 0 6px 0 21px; color: var(--ink-soft); }
+.qv-folder > header h2 { flex: 1; }
+.qv-people, .qv-min { width: 40px; height: 44px; display: grid; place-items: center; }
+.qv-min > span { display: block; }
+.qv-held { overflow: hidden; border-radius: 0 0 var(--folder) var(--folder); }
+.qv-folder.over { box-shadow: inset 0 0 0 1px var(--ink-soft); }
+.qv-grid { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 8px 8px; align-items: start; }
+.qv-grid:empty { padding: 0; }
+.qv-set { position: relative; border-radius: var(--card); padding: 11px 12px 10px; }
+.qv-set.open { grid-column: 1 / -1; z-index: 1; }
+.qv-edge { position: absolute; inset: 0; border-radius: var(--card); box-shadow: inset 0 0 0 0.5px var(--line); pointer-events: none; }
+/* a set is held by its header: the whole strip above the icons */
+.qv-set h2 { position: relative; display: flex; align-items: center; gap: 9px; margin: -11px -12px 0; padding: 11px 12px 10px 13px; cursor: grab; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.qv-set h2 svg { color: var(--ink-soft); }
+.qv-set h2 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qv-body { position: relative; }
+.qv-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.qv-set.open .qv-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* closed, a set keeps its two rows however few it holds */
+.qv-set:not(.open) .qv-tiles::before, .qv-set:not(.open) .qv-tiles::after { content: ""; grid-area: 1 / 1; aspect-ratio: 1; pointer-events: none; }
+.qv-set:not(.open) .qv-tiles::after { grid-area: 2 / 1; }
+.qv-tile, .qv-cell, .qv-more { aspect-ratio: 1; border-radius: var(--in); }
+.qv-tile, .qv-more { display: grid; place-items: center; }
+.qv-tile { background: var(--tile); overflow: hidden; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.qv-tile svg { width: 25.6px; height: 25.6px; overflow: visible; cursor: pointer; }
+.qv-tile[data-under] { pointer-events: none; }
+.qv-tile.asked { box-shadow: 0 0 0 1.5px var(--ink); overflow: visible; }
+.qv-cell { position: relative; z-index: 1; background: var(--ground); }
+.qv-more { width: 100%; box-shadow: 0 0 0 1px var(--line-soft); color: var(--ink-soft); }
+.qv-body > p { padding: 11px 1px 0; font-size: 12px; line-height: 20px; color: var(--ink-soft); }
+.qv-version { display: block; margin: 8px auto 0; padding: 12px 16px; font-size: 12px; line-height: 20px; color: var(--ink-soft); }
+
+/* ---------- carried ---------- */
+.hole { visibility: hidden; }
+.gone { position: absolute !important; visibility: hidden; pointer-events: none; }
+.qv.carrying { cursor: grabbing; }
+.qv-carry { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.qv-carry > * { width: 100%; height: 100%; }
+.qv-carry .qv-tile { background: var(--seg-on); }
+.qv-carry.icon > .qv-tile { border-radius: 14px; box-shadow: 0 0 0 1px var(--line-key), 0 8px 20px var(--shade); }
+.qv-carry.set > .qv-set { background: var(--ground); box-shadow: 0 0 0 1px var(--line-key), 0 12px 28px var(--shade); }
+.qv-carry.set .qv-tile { background: var(--tile); }
+
+/* ---------- the question ---------- */
+.qv-away { position: absolute; inset: 0; z-index: 4; }
+.qv-ask-at { position: absolute; z-index: 5; width: 272px; }
+.qv-ask { padding: 14px; border-radius: 20px; background: var(--seg); box-shadow: 0 0 0 1px var(--line-key), 0 12px 32px var(--shade); touch-action: none; }
+.qv-ask p { padding: 0 2px 12px; text-wrap: balance; }
+.qv-ask div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qv-ask button { height: 40px; border-radius: 10px; }
+.qv-no { box-shadow: inset 0 0 0 1px var(--line-key); }
+.qv-yes { background: var(--ink); color: var(--ground); }
+
+/* ---------- the changes ---------- */
+.qv-log { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--ground); }
+.qv-log-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px var(--gutter); }
+.qv-log-list > h2 { font-size: 24px; line-height: 32px; }
+.qv-log-list > p { padding-bottom: 16px; color: var(--ink-soft); font-weight: 400; }
+.qv-log ol { list-style: none; margin: 0; padding: 0; }
+.qv-log li { border-top: 1px solid var(--line); }
+.qv-log li button { display: block; width: 100%; padding: 14px 0; text-align: left; user-select: text; -webkit-user-select: text; }
+.qv-log li b { display: flex; gap: 10px; font-weight: 500; }
+.qv-log li i { font-style: normal; color: var(--ink-soft); }
+.qv-log li span { display: block; padding-top: 4px; font-weight: 400; }
+.qv-said { overflow: hidden; color: var(--ink-soft); font-weight: 400; }
+.qv-said p { padding-top: 6px; }
+.qv-log footer { flex: none; display: flex; justify-content: center; padding: 12px var(--gutter) 24px; border-top: 1px solid var(--rule); }
+.qv-log footer .qv-import { height: 44px; padding: 0 28px; border-radius: 10px; }
+
+.qv-feedback { z-index: 3; position: absolute; right: 8px; bottom: 8px; height: 30px; padding: 0 10px; border: 1px solid var(--line-key); border-radius: 6px; background: var(--ground); color: var(--ink-soft); font-size: 13px; }
