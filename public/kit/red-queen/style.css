@@ -1390,12 +1390,15 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
    upright, 1024; the turn itself is flip.js's.
    --edge-l, --edge-r: where the column starts and the board's room ends, clear of the phone's own notch; --col-end: the column's end */
 .board-shell.parked{transform:translateX(100vw)}
+/* on the felt it waits further off, and its canvases stay with the cloth (game.js, glide) */
+.rs:has(>#dusk) .board-shell.parked{transform:translateX(130vw)}.rs:has(>#dusk) .board-shell.parked>.gl{transform:translateX(-130vw)}
 .turning,.turning *,.turning *::before,.turning *::after{transition:none!important}
 .hero-t{display:contents}
 .say.tuck{opacity:0}
 @media(orientation:landscape),(min-width:1025px) and (hover:hover) and (pointer:fine){
  :root{--col:clamp(320px,34vw,380px);--edge-l:max(var(--gap),env(safe-area-inset-left,0px));--edge-r:max(var(--gap),env(safe-area-inset-right,0px));--col-end:calc(var(--edge-l) + var(--col))}
  .board-shell.parked{transform:translateY(100vh)}
+ .rs:has(>#dusk) .board-shell.parked{transform:translateY(130vh)}.rs:has(>#dusk) .board-shell.parked>.gl{transform:translateY(-130vh)}
  .rs{display:block;padding:0}
  .rs .top{position:absolute;left:calc(var(--edge-l) + 12px);width:calc(var(--col) - 24px);padding:18px 0 0}
  #eva{padding:0 7px}#eva span{display:none}

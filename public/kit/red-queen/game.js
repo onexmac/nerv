@@ -1652,7 +1652,7 @@ function fly(toHome,i){
  const h=window.__rqPress,p0=!toHome&&h&&performance.now()-h.t<1500?h.s:1;
  shell.style.transition='none';mini.style.transition='outline-color .15s';
  const A=shell.getBoundingClientRect(),B=mini.getBoundingClientRect(),sc=Math.min(B.width/A.width/.9953,B.height/A.height);
- if(from)shell.animate([{transform:from},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,0,.3,1)'});   // caught sliding, it turns for its tile from where it was
+ if(from)glide([{transform:from},{transform:'none'}],{duration:300,easing:'cubic-bezier(.3,0,.3,1)'});   // caught sliding, it turns for its tile from where it was
  const dx=B.left+B.width/2-A.left-A.width/2;
  // the 3D board tips only once it stands in 3D; before that the flat render flies as it did
  const tips=document.documentElement.classList.contains('relit');
@@ -1906,13 +1906,24 @@ for(const ev of ['pointerup','pointercancel','pointerleave'])nextKey.addEventLis
 // row from the top, right to left in a row (upr). One board, carried round: it leaves by one edge and comes back by the
 // other holding the next lesson. A press while it moves does nothing.
 const shell=board.parentElement;
+// On eva01's felt the board alone slides (Marcos, 27 Dec: "Between puzzles the felp bg stays what changes is the puzzle"):
+// the canvases it is drawn on are held where they are by the same slide the other way, off the same clock, and the scene
+// moves the board over the cloth. It goes a little further off there, its far side being narrower through the lens. stop()
+// is how such a slide is called off, both halves at once
+const felt=()=>!!document.getElementById('dusk'),gone=d=>offTo(felt()?d*1.3:d);
+const counter=t=>t==='none'?t:new DOMMatrix(t).inverse().toString();
+function glide(frames,how){
+ const a=shell.animate(frames,how),held=felt()?[...shell.querySelectorAll(':scope>.gl')].map(c=>c.animate(frames.map(f=>({...f,transform:counter(f.transform)})),how)):[];
+ if(held.length)for(const x of [a,...held])x.startTime=document.timeline.currentTime;
+ a.stop=()=>{for(const x of held)x.cancel();a.cancel()};return a;
+}
 let leaving=false,slid=null,trip=0;   // slid: the slide under way; trip: which change of board this is, so one called off never lands
 // Going home calls off whatever was still on its way (Marcos, 26 Dec: "Sometimes tapping on menu after we finish a puzzle
 // the main screen gets frozen"): the slide to the next board, a set's title page, the stars' card, a mate being shown.
 // Left to finish, each landed on the main screen. Gives back where the board had slid to, for the flight to start from
 function callOff(){
  trip++;clearTimeout(resultTimer);for(const t of [...warned.timers,...downT])clearTimeout(t);warned.timers=[];downT=[];
- const at=getComputedStyle(shell).transform;if(slid){slid.onfinish=null;slid.cancel();slid=null}
+ const at=getComputedStyle(shell).transform;if(slid){slid.onfinish=null;slid.stop();slid=null}
  if(leaving){leaving=false;$('lesson').classList.remove('out');const el=$('setTitle');if(!el.hidden)setTimeout(()=>{if(!titled)el.hidden=true},300)}
  shell.classList.remove('bare','parked');for(const c of board.querySelectorAll('.pop'))c.classList.remove('pop');
  return at==='none'?null:at;
@@ -1921,16 +1932,16 @@ function leave(then,next=true,dir=1,wait=140,titled=false){
  const my=++trip;leaving=true;busy=true;selected=-1;render();$('lesson').classList.add('out');
  const land=()=>{leaving=false;$('lesson').classList.remove('out')};
  if(reduce.matches){setTimeout(()=>{if(my!==trip)return;if(titled){leaving=false;stage(then);titleIn();return}if(!next){then(land);return}land();then()},260);return}
- const out=slid=shell.animate([{transform:'none'},{transform:offTo(-dir)}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
+ const out=slid=glide([{transform:'none'},{transform:gone(-dir)}],{duration:330,delay:wait,easing:'cubic-bezier(.5,0,.85,.3)',fill:'forwards'});
  out.onfinish=()=>{if(my!==trip)return;
-  if(!next){then(()=>{out.cancel();land()});return}
-  if(titled){stage(then);out.cancel();leaving=false;titleIn();return}
+  if(!next){then(()=>{out.stop();land()});return}
+  if(titled){stage(then);out.stop();leaving=false;titleIn();return}
   shell.classList.add('bare');holdGather=true;then();holdGather=false;
-  come(dir,land);out.cancel();
+  come(dir,land);out.stop();
  };
 }
 function come(dir,land){
- slid=shell.animate([{transform:offTo(dir)},{transform:'none'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});
+ slid=glide([{transform:gone(dir)},{transform:'none'}],{duration:640,easing:'cubic-bezier(.22,1.12,.4,1)'});
  const my=trip;setTimeout(()=>{if(my!==trip)return;land();pop(dir)},340);
 }
 // a set's title page (Marcos, 22 Dec: "When we finish a set before the next puzzle have like a welcome screen of the next
