@@ -4,7 +4,7 @@
 #
 #   python3 scripts/ninja-tower/paint/plates.py <dir with bg.png, walls.png, trap.png> <zone>
 #
-# Writes lib/ninja-tower/lab/paint/<zone>.jpg (the far plate) and <zone>_walls.jpg (the walls, at the painting size the
+# Writes lib/ninja-tower/lab/paint/<zone>.jpg (the far plate, at its own size) and <zone>_walls.jpg (the walls, at the painting size the
 # other zones use, so paint.js stacks every zone's strips alike: only the side strips are read, the middle is left flat
 # to cost nothing), and trap.png (the trap, cropped to itself). The walls must cover paint.js's EDGE share of the width
 # on each side: the script checks.
@@ -17,8 +17,11 @@ OUT = os.path.join(os.path.dirname(__file__), "../../../lib/ninja-tower/lab/pain
 PW, PH = 1080, 1935          # the paintings' size in the lab (1536 x 2752 at 1080 wide)
 EDGE = 0.175                 # paint.js: where each wall strip is cut, as a share of the width
 
-bg = Image.open(os.path.join(SRC, "bg.png")).convert("RGB").resize((PW, PH), Image.LANCZOS)
-bg.save(os.path.join(OUT, ZONE + ".jpg"), quality=84, optimize=True)
+# the far plate keeps its own pixels (up to 1620 wide): it is the picture with the most to show, and paint.js scales
+# it by its own size (27 Dec, Marcos: "Bg looks lame, none of the oil color hyper detail of klaus or ghibli")
+bg = Image.open(os.path.join(SRC, "bg.png")).convert("RGB")
+if bg.width > 1620: bg = bg.resize((1620, round(1620 * bg.height / bg.width)), Image.LANCZOS)
+bg.save(os.path.join(OUT, ZONE + ".jpg"), quality=86, optimize=True)
 
 w = Image.open(os.path.join(SRC, "walls.png")).convert("RGBA").resize((PW, PH), Image.LANCZOS)
 a = np.asarray(w)[..., 3]

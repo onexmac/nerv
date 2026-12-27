@@ -1,7 +1,7 @@
 # Cuts Weave's painted pass (17 Dec, Marcos: "rework the character, and add a tad more color to those 4 backgrounds.
 # Let's go away from pixel art") into eva01's PAINT view. No palette, no pixel grid: the art keeps its own resolution.
 #
-#   python3 scripts/ninja-tower/paint/cut.py <dir with snow, market, windmill, shrine .png and the sheet> [sheet name]
+#   python3 scripts/ninja-tower/paint/cut.py <dir with snow, market, windmill, shrine .png and the sheet> [sheet name] [leap frames dir]
 #
 # The sheet was charA (the masked ninja, 17 Dec); now herB (17 Dec, Marcos: "Let's make her look like this ones. Matching
 # style. The main character see almost flat chest, thick thighs, not so tiny nose"): she, in the light climber's kit;
@@ -104,12 +104,40 @@ FR = {
 # one atlas, each distinct image once, shrunk to a working size: the cling about 300 px tall (about 8x its height on
 # the 270-wide grid, so a phone's device pixels never run out)
 K = 300 / CLING.height
+# the leap's frames (27 Dec, Marcos: "your gameplay framerate looks awful… I like how in the video she spins and hangs
+# into the wall"; "Stutter is because of lack of tweening frames"): her cut out of the Seedance leap, every frame of the
+# spin, the stretch, the landing and the hang, as v<n> (as drawn: flying left to right, landing on the right wall) and
+# vm<n> (mirrored: on the left wall). Each is cleaned to her own body (the cut-out leaves a faint trail under her feet
+# on some frames) and kept near its own size: the video draws her about as tall as the sheet's cling is cut
+VID = sys.argv[3] if len(sys.argv) > 3 else None
+VK = {}                                   # each video frame's own scale into the atlas (the sheet's frames take K)
+V_FLY = list(range(12, 57, 3))                       # the spin, then the stretch to the wall
+V_WALL = [57, 60, 63, 69, 84, 90, 96, 102]            # the landing, the settle, the hang (her idle)
+if VID:
+    def vframe(i):
+        im = Image.open(os.path.join(VID, "f%03d.png" % (i + 1))).convert("RGBA")
+        arr = np.asarray(im).copy()
+        al = arr[..., 3] > 40
+        lab3, n3 = ndimage.label(ndimage.binary_dilation(al, iterations=3))
+        if n3:
+            big = 1 + int(np.argmax(ndimage.sum(al, lab3, index=range(1, n3 + 1))))
+            arr[..., 3] = np.where(lab3 == big, arr[..., 3], 0)
+        arr[..., 3] = np.where(arr[..., 3] > 24, arr[..., 3], 0)
+        im = Image.fromarray(arr, "RGBA")
+        x0, y0, x1, y1 = im.getbbox()
+        return im.crop((max(0, x0 - 4), max(0, y0 - 4), x1 + 4, y1 + 4))
+    for i in sorted(set(V_FLY + V_WALL)):
+        im = vframe(i)
+        FR["v%d" % i] = im; VK[id(im)] = 1.1
+        if i in V_WALL:
+            m = flip(im); FR["vm%d" % i] = m; VK[id(m)] = 1.1
+    FR["hands"] = FR["v57"]                # the cross's path ends a landing frame's half-width from the far wall
 uniq, names = [], {}
 for n, im in FR.items():
     idx = next((i for i, u in enumerate(uniq) if u is im), None)
     if idx is None: uniq.append(im); idx = len(uniq) - 1
     names[n] = idx
-small = [u.resize((max(1, round(u.width * K)), max(1, round(u.height * K))), Image.LANCZOS) for u in uniq]
+small = [u.resize((max(1, round(u.width * VK.get(id(u), K))), max(1, round(u.height * VK.get(id(u), K)))), Image.LANCZOS) for u in uniq]
 AW = 2048; x = y = rowh = 0; rects = []
 for s in small:
     if x + s.width > AW: x = 0; y += rowh + 2; rowh = 0
