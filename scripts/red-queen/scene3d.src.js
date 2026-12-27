@@ -471,7 +471,7 @@ const BU = {
   feltA: {value: new THREE.Color()}, feltB: {value: new THREE.Color()}, feltD: {value: new THREE.Color()}, wt: {value: -1}, wo: {value: 1}, goal: {value: new THREE.Vector2()}, edge: {value: new THREE.Vector4()},
   // the room in the lacquer (roomSeen below): its picture, how big it lies on the board, where it has slid to, and roomV:
   // how high a wall goes for each step off it, nothing, how much of it shows, how far the walls stand
-  roomT: {value: null}, roomS: {value: new THREE.Vector2(q('rsx', 7), q('rsy', 6.2))}, roomO: {value: new THREE.Vector2()}, roomV: {value: new THREE.Vector4(0, -1, 0, 0)}, roomK: {value: 1},
+  roomT: {value: null}, roomS: {value: new THREE.Vector2(q('rsx', 8), q('rsy', 8))}, roomO: {value: new THREE.Vector2()}, roomV: {value: new THREE.Vector4(0, -1, 0, 0)}, roomK: {value: 1},
   // the pieces' own reflections (mirrored): how much, where the light comes from, and the colours of what lies under them
   mirK: {value: new THREE.Vector3()}, mirS: {value: new THREE.Vector2(-1, 0)}, mirA: {value: new THREE.Color()}, mirB: {value: new THREE.Color()}, mirF: {value: new THREE.Color()}, mirT: {value: new THREE.Color()},
   rimY: {value: RIM}, stainK: {value: new THREE.Vector3(1, 1, 1)}, sideK: {value: SW ? new THREE.Vector3(q('skr', 1.2), q('skg', 1.3), q('skb', 1.55)) : new THREE.Vector3(q('skr', 1.15), q('skg', 1.5), q('skb', 1.8))}, sideF: {value: new THREE.Vector3(q('sfr', .8), q('sfg', .95), q('sfb', 1.1))}, inlay: {value: 1}, gg: glowU.gg, glowC: {value: new THREE.Color(1, .55, .36)},
@@ -759,7 +759,7 @@ function lacquer(m, kind, calm = 0, fade = false) {
           vec2 rh = rr.xz, rg0 = vec2(rh.x < 0. ? -1. : 1., rh.y < 0. ? -1. : 1.), rt = (roomV.w - vLw.xz * rg0) / max(abs(rh), vec2(1e-4));   // the game's eye looks dead along one side: no wall is ever met on the other
           bool rz = rt.y < rt.x; float rd = rz ? rt.y : rt.x;
           vec2 rf = rz ? vec2(0., rg0.y) : vec2(rg0.x, 0.), rs = vec2(-rf.y, rf.x);
-          vec2 ru = vec2(.5 + dot(vLw.xz + rh * rd, rs) / roomS.x + dot(roomO, rs), ${q('rcy', .55).toFixed(3)} + (rr.y * rd - roomV.w * roomV.x) / (roomS.y * roomV.x) + dot(roomO, rf));
+          vec2 ru = vec2(${q('rcx', .545).toFixed(3)} + dot(vLw.xz + rh * rd, rs) / roomS.x + dot(roomO, rs), ${q('rcy', .47).toFixed(3)} + (rr.y * rd - roomV.w * roomV.x) / (roomS.y * roomV.x) + dot(roomO, rf));
           ru += (normal.xy - nonPerturbedNormal.xy) * ${q('rnb', .05).toFixed(3)};
           vec2 rg = smoothstep(vec2(0.), vec2(.14, .12), ru) * smoothstep(vec2(0.), vec2(.16, .2), 1. - ru);
           vec3 rc = texture2D(roomT, clamp(ru, 0., 1.)).rgb; rc = mix(vec3(lq(rc)), rc, .72); rc *= .12 + ${q('rhi', 2).toFixed(2)} * lq(rc);   // its lights brighter than a picture can hold, its lamp's yellow calmed: on dark wood it read as brass
@@ -799,11 +799,15 @@ function lacquer(m, kind, calm = 0, fade = false) {
   return m;
 }
 // the window wall in the lacquer: how much of it, how tall it lies; and it
+// is big enough that its picture never runs out on the board (Marcos, 26 Dec: "I see no reflection on the lower part of the board, I
+// think the room reflection you have it too high", then "make it bigger so it covers more"): the near rail mirrored its last 5%,
+// faded out. Now the board, short or tall, lies between a tenth and 85% of its height, the lamp still at
+// the far rail and the shelf of books on the right one (rcx). It
 // slides under the hand as a reflection does, twice as far as the board turns (Marcos, 25 Dec: "Accelerometer sensitive")
 function roomSeen(much, tall, wall = 3.7) {   // wall: how far each stands, just past the tray, so the windows meet at the corners as the eye goes round
   if (!BU.roomT.value) {const t = tex('room-window', true); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; BU.roomT.value = t}
   // how high a wall is lit: as high as the playing eye sees it over the board (sinE / cosE up for each step off)
-  BU.roomV.value.set(sinE / cosE, 0, much, wall); BU.roomS.value.y = q('rsy', 6.2) * tall;
+  BU.roomV.value.set(sinE / cosE, 0, much, wall); BU.roomS.value.y = q('rsy', 8) * tall;
   BU.roomO.value.set(-tilt.x * q('rtx', .32), -tilt.y * q('rty', .3)); BU.roomK.value = q('rk', dark.matches ? 3.6 : 4.2);
   // the same room and the board in the pieces (mirrored): x the room, y the board, z how much of the studio's floor the board takes the place of
   const dk = dark.matches; BU.mirK.value.set(MIRROR * q('mrk', dk ? 2.4 : 4), MIRROR * q('mrb', dk ? 1.2 : 1.5), MIRROR * q('mrz', .7)); {const w = windowAt(weights(tilt.x, tilt.y)), l = Math.hypot(w.x, w.z) || 1; BU.mirS.value.set(w.x / l, w.z / l)}
