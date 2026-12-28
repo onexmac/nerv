@@ -753,6 +753,9 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 .bar-s { font: 500 10px/1.5 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bm-fill { fill: var(--accent); stroke: var(--accent); transition: clip-path .45s cubic-bezier(.22, 1, .36, 1); clip-path: inset(0 0 100% 0); }
 .key.marked .bm-fill, .hb-sel .marked .bm-fill { clip-path: inset(0 0 0 0); }
+/* eva02's ink icons: a solid ribbon that turns to the accent once the page is kept */
+.hb.qvset .key.marked svg.qv, .hb.qvset .hb-sel .marked svg.qv { color: var(--accent); }
+.hb.qvset svg.qv { overflow: visible; }
 
 /* panes */
 .pn { padding: 26px 20px 14px; }

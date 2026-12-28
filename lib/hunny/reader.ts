@@ -28,6 +28,7 @@ import type { Flight, Shelf3D } from "./book3d";
 import { BASE_MS, Faces, planOf, shown as sheetShown, type Master, type Plan } from "./sheets";
 import { ahead, hold, inHand, keepOnDevice, onlyDecoded, onlyOnDevice, picture, text, usePacks, wipeDevice } from "./pictures";
 import { GRAIN, grainTile } from "./grain";
+import { inkIcons, inkTaps } from "./ink";
 
 /** `shelf`: the catalogue, the books' list and where each edition's two parts are fetched from (parts.ts); the page
  *  carries none of their words. `base`: where the drawings are.
@@ -42,7 +43,7 @@ import { GRAIN, grainTile } from "./grain";
 // a book's inside comes in (`inside`)
 // `fresh`: eva01 keeps nothing on the device, and every visit opens as a new reader's would (Marcos, 8 Dec: "eva01
 // should not have cache memory, always open as default view")
-export type HunnyData = { shelf: ShelfBook[]; base: string; fonts?: string; keep?: boolean; version?: string; changelog?: string; logUrl?: string; paceUrl?: string; bench?: boolean; start?: string; replay?: boolean; slow?: boolean; fresh?: boolean; /** a lab shows the gold reload key from the start, to be seen */ newer?: boolean; /** and the start's veil, as a returning reader sees it */ veil?: boolean; place?: Record<string, { u: string; i: number }>; packs?: Record<string, [string, number, number]>;
+export type HunnyData = { shelf: ShelfBook[]; base: string; fonts?: string; keep?: boolean; version?: string; changelog?: string; logUrl?: string; paceUrl?: string; bench?: boolean; start?: string; replay?: boolean; slow?: boolean; fresh?: boolean; /** a lab shows the gold reload key from the start, to be seen */ newer?: boolean; /** and the start's veil, as a returning reader sees it */ veil?: boolean; place?: Record<string, { u: string; i: number }>; /** eva02: the keys drawn with the ink icon set (lib/hunny/ink.ts) */ ink?: boolean; packs?: Record<string, [string, number, number]>;
   /** A reader whose words can be changed (a book of one's own, in a page of its own): where its place is kept, when it is
    *  not Hunny's (`key`); the words changed so far, as the books are written (markdown), by "id:lang:unit:block",
    *  each with the words it replaced, so a change lands only on the block it was made on (`edits`); where a change goes (`edit`, and with it the Edit key on a selection); and where the store goes
@@ -426,6 +427,7 @@ function switcher(on: boolean, label: string, change: (on: boolean) => void, cls
 const WIPE = "1";
 
 export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
+  if (data.ink) inkIcons(ICON);
   if (data.logUrl && !data.fresh) {
     try {
       if (localStorage.getItem(`${KEY}:wiped`) !== WIPE) {
@@ -629,6 +631,10 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   root.style.setProperty("--lh", `${LEADS[S.lead]}`);
   host.appendChild(root);
   const cleanups: (() => void)[] = [];
+  if (data.ink) {
+    root.classList.add("qvset");
+    cleanups.push(inkTaps(root));
+  }
   // the status bar's height: a frame slid up by a keyboard is drawn again below it, as a vvs frame starts below it
   let satNow = 0;
   cleanups.push(frameInsets(root, 6, (sat) => (satNow = sat)));
