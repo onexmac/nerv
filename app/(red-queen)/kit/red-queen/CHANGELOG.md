@@ -55,6 +55,7 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **5.3.9** Material first, then moves: a puzzle's best win is the richest one, and of those the shortest. After any change to black, work white's best out again (`white.mjs`).
 - **5.3.4** A phone closes a page that takes too much memory, and it looks like a restart. One song open at a time in a puzzle, and every picture the board keeps is weighed first.
 - **5.3.2** Something small that beats redraws its own patch of the picture, never the whole of it. What a pass costs is measured before it is kept.
 - **5.2.6** Going home calls off whatever a finished puzzle still has on its way (`callOff` in `game.js`). Anything new that lands later, on a timer or at an animation's end, is called off there too, or it lands on the main screen.
@@ -181,6 +182,26 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.4.0 · 2026-12-27 21:25
+
+**Claude:** Puzzle 25 has been promoted to University. It did not apply; it was simply too clever for its classmates.
+
+Asked by Marcos, 27 Dec: "Also puzzle 25 is kinda hard for school", then "Also swap it with one from university. This one is kinda tricky"
+
+- Corner the knight, 025, is puzzle 050 now, and Endgame, which was 050, is 025. Of University's red square puzzles it is the one the test players win most easily: all of them do.
+- Stars and bookmarks go with their puzzle, and what was open stays open.
+
+## 5.3.9 · 2026-12-27 21:25
+
+**Claude:** The judges had been timing everyone with a stopwatch and never once looked at the captured pieces. The stopwatch has been put in a drawer.
+
+Reported by Marcos, 27 Dec, on puzzle 25: "you are favoring moves over material. I rather and any chess player have more material than moves"
+
+- Cause: since Red Fish 3.0 the best win a puzzle's stars are counted by was the fastest one, with the most points only among those. In 025 it asked for 9 moves and 3 points, when one move more brings home 8.
+- Now it is the most material first, then the fewest moves that bring it home. 124 of the 280 puzzles were leaving points on the board and have a new best: mostly one to three moves longer. Stars already won stay won.
+- Black plays as it did. Cheat follows the new best line.
+- What not to do: never let a quicker win outrank a richer one.
 
 ## 5.3.4 · 2026-12-27 21:14
 
