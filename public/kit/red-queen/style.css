@@ -457,6 +457,10 @@ html:not([data-bench]) :is(#eva,#auto),.rs.lesson #eva{display:none}
 .tile.mark-tick .mini{animation:mark-tick .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mark-tick{0%{scale:.92}100%{scale:1}}
 .tile.nope .mini{animation:nope .42s cubic-bezier(.3,0,.3,1)}
+/* reload with nothing to reload: each piece rocks on its foot and settles (game.js wiggle) */
+.cell.jig .figure{animation:jig .85s var(--jd,0ms) ease-out}
+@keyframes jig{0%,100%{rotate:0deg}14%{rotate:calc(var(--ja,1)*-10deg)}32%{rotate:calc(var(--ja,1)*8deg)}50%{rotate:calc(var(--ja,1)*-5deg)}68%{rotate:calc(var(--ja,1)*2.5deg)}84%{rotate:calc(var(--ja,1)*-1deg)}}
+@media(prefers-reduced-motion:reduce){.cell.jig .figure{animation-duration:.5s;--ja:.3!important}}
 @keyframes nope{0%,100%{translate:0}20%{translate:-5px}40%{translate:4px}60%{translate:-2.5px}80%{translate:1px}}
 
 /* the bar: Hunny's, floating at the frame's foot. harmonics: the frame's 28 drawn in by the 8 gap is 20 */

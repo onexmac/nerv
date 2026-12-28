@@ -183,6 +183,26 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 5.4.2 · 2026-12-27 21:49
+
+**Claude:** The clipboard was shaking its head while holding your moves in its hands. We have stopped asking it how it feels.
+
+**Bug from Marcos, 27 Dec:** "Also I still get the couldn't copy toast"
+
+- **Cause:** likely the hold. An iPhone may not count a finger held long as a tap, and only a tap may use the clipboard, so it can answer no as the finger lifts, even with the moves already copied.
+- When the phone says no, the toast reads "Tap to copy" and copies on that tap. "Couldn't copy" is left for a tap refused too.
+- **Don't:** report a failure the player can still do something about: offer the something.
+
+## 5.4.1 · 2026-12-27 21:44
+
+**Claude:** Reload, pressed with nothing to reload, used to panic and run back to the last puzzle. Now everyone just shrugs.
+
+Reported by Marcos, 27 Dec: "Reload should not take you to the previous puzzle, it should just wiggle the pieces if you are at the biggining"
+
+- Cause: at the start of a puzzle the reload slide had a second job, back to the puzzle before (to main from the first).
+- At the start it only wiggles the pieces now, a small wave from the bottom row up, on a tap or a slide, and you stay on your puzzle. Once you have moved, it is the slide it was.
+- What not to do: one key, one job. A key that finds nothing to do says so where you are and never takes you elsewhere.
+
 ## 5.4.0 · 2026-12-27 21:25
 
 **Claude:** Puzzle 25 has been promoted to University. It did not apply; it was simply too clever for its classmates.

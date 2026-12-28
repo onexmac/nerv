@@ -466,19 +466,21 @@ function goTo(k){
 // nomenclature"): the puzzle's name, then its moves as a chess book prints them, the dimmed ones past where you are too.
 // The toast over the footer says so (update.js; Marcos, 25 Dec)
 const movesText=list=>`Red Queen · ${title(index)}\n`+list.map((h,k)=>`${k+1}. ${h.mv}${h.rep?' '+h.rep:''}`).join(' ');
-const copied=ok=>{if(ok)snd.tcha();dispatchEvent(new CustomEvent('rq-note',{detail:ok?'Moves copied':"Couldn't copy"}))};
+// A finger held long is no tap to an iPhone, and it may refuse the clipboard to it, or say it did: the toast then asks for the
+// tap itself, "Tap to copy", and copies on it (Marcos, 27 Dec: "I still get the couldn't copy toast"). Only a tap refused too is a no
+const copied=(ok,s,tapped)=>{if(ok)snd.tcha();dispatchEvent(new CustomEvent('rq-note',{detail:ok?'Moves copied':tapped?"Couldn't copy":{text:'Tap to copy',act:()=>copyMoves(s)}}))};
 // Copied the old way first, at once, while the finger's own event is still running, and it is the copy itself that says it was
 // made (its event, where the text is handed over), not the answer execCommand gives: on the phone that said no with the
 // moves already on the clipboard (Marcos, 25 Dec: "Why it says it couldn't copy the movelist?"). The newer way answers
 // later and is refused inside another page's frame, so it is the second try
-function copyMoves(){
- const s=movesText(trail?trail.list:history),a=document.createElement('textarea');let ok=false;
+function copyMoves(again){
+ const s=again??movesText(trail?trail.list:history),tapped=again!=null,a=document.createElement('textarea');let ok=false;
  const hand=e=>{e.clipboardData?.setData('text/plain',s);e.preventDefault();e.stopImmediatePropagation();ok=!!e.clipboardData};
  a.value=s;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(a);
  a.focus({preventScroll:true});a.select();a.setSelectionRange(0,s.length);document.addEventListener('copy',hand,true);
  try{ok=document.execCommand('copy')||ok}catch{}document.removeEventListener('copy',hand,true);a.remove();
  if(ok){copied(true);return}
- try{navigator.clipboard.writeText(s).then(()=>copied(true),()=>copied(false))}catch{copied(false)}
+ try{navigator.clipboard.writeText(s).then(()=>copied(true),()=>copied(false,s,tapped))}catch{copied(false,s,tapped)}
 }
 // The row itself: one x, held by the finger, pulled past its ends against friction, and on a spring for the rest: let go it
 // lands with a move at its edge, and a new move, or one gone back to, brings itself into view
@@ -548,8 +550,8 @@ function tally(){
   $('big').textContent=p.chess&&out?t('Missed'):gone?t((taken[0]==='@'?'Queen':'Pawn')+(taken[1]==='k'?' kicked out':' taken')):out?t(shutIn===state?'Blocked':'No moves'):tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas');const hero=Math.max(state.indexOf('*'),state.indexOf('@')),seen=!out&&!busy&&hero>=0&&attacked(state,p,hero);
   $('small').textContent=blackTurn&&!evaText&&!out?t('Black to move'):evaText&&ending?evaText:failTo>=0?tt(count===1?'1 move':count+' moves',count===1?'1 jugada':count+' jugadas'):evaText&&!out?evaText:out?t('Setting up again'):seen?t((state[hero]==='@'?'Queen':p.hero==='N'?'Knight':'Pawn')+' under attack'):stakes()?tt(`Taken ${took} · lost ${gave}`,`Comidas ${took} · bajas ${gave}`):t('Fewest')+' '+p.par;
  }
- $('reset').disabled=view==='home';window.resetGlyph?.();
- $('reset').setAttribute('aria-label',t(atStart()?(index?'Back to the previous puzzle':'Back to the menu'):'Reset (slide left)'));
+ $('reset').disabled=view==='home';
+ $('reset').setAttribute('aria-label',t('Reset (slide left)'));
  $('undo').disabled=view==='home'||!history.length||(busy||ending)&&failTo<0||done;
  $('eva').disabled=view==='home'||done||!!lz||failTo>=0;$('auto').disabled=view==='home'||!!lz;
  $('next').hidden=view==='home';$('mark').setAttribute('aria-pressed',!!saved.marks[sk(index)]);
@@ -1750,13 +1752,18 @@ $('box').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||r
  fly(false,+t.dataset.l)});
 $('homeKey').onclick=()=>{if(rs.classList.contains('flying')||rs.classList.contains('duel-on'))return;if(titled){titleHome();return}if(view==='home')fly(false,index);else fly(true,index)};
 // reset (Marcos, 17 Dec): always a slide to confirm ("Reset requires slide always, even when going back to the menu");
-// at the start, where there is nothing to reset, the slide goes back a puzzle (the menu from the first). A keyboard press, or Repeat on the win card, acts straight away.
+// at the start, where there is nothing to reset, the pieces only wiggle, on a tap or a slide, and you stay where you are (Marcos,
+// 28 Dec: "Reload should not take you to the previous puzzle, it should just wiggle the pieces"). A keyboard press, or Repeat on the win card, acts straight away.
 function atStart(){return !history.length&&!count&&!ending}
-// back to the previous puzzle is Next turned round (Marcos, 20 Dec: "slide to reset into the previous puzzle it should do the
-// same thing but inverted"): the board is pushed off to the right, the one before comes in from the left, and its pieces
-// pop up from the bottom row, left to right
-function back(){if(index>0){if(!leaving){const to=index-1;leave(()=>open(to),true,-1,0)}}else fly(true,index)}
-$('reset').onclick=e=>{if(view==='play'&&failTo>=0){snd.key('close');reload();return}if(view!=='play'||ending)return;if($('bar').classList.contains('open')){snd.key('close');return reload()}if(e.detail===0)atStart()?back():reload()};
+// each piece rocks on its foot, a wave from the bottom row up (style.css jig): the 3D board reads the lean off the page
+let jigT=0;
+function wiggle(){
+ if(busy||leaving||gest)return;clearTimeout(jigT);const n=rows(),men=[...board.children].filter(c=>c.dataset.i!=null&&!c.classList.contains('wall')&&c.querySelector('.figure'));
+ for(const c of men){c.classList.remove('jig')}void board.offsetWidth;
+ men.forEach((c,k)=>{const i=+c.dataset.i;c.style.setProperty('--jd',(n-1-Math.floor(i/p.n))*45+i%p.n*20+'ms');c.style.setProperty('--ja',(k%2?-1:1)*(.85+Math.random()*.3));c.classList.add('jig')});
+ haptic([6,50,6]);snd.brush();jigT=setTimeout(()=>men.forEach(c=>c.classList.remove('jig')),1300);
+}
+$('reset').onclick=e=>{if(view==='play'&&failTo>=0){snd.key('close');reload();return}if(view!=='play'||ending)return;if($('bar').classList.contains('open')){snd.key('close');return reload()}if(e.detail===0)atStart()?wiggle():reload()};
 {
  // Adelante's SolicitarSlider, in plain DOM: the key stretches (width = 48 + pull) and never past the well: pulled on,
  // it squishes; ticks at each quarter; red from half way, where letting go resets (Marcos: "around half way is enough")
@@ -1815,19 +1822,19 @@ $('reset').onclick=e=>{if(view==='play'&&failTo>=0){snd.key('close');reload();re
   if(red()||pr.on||$('bar').classList.contains('open')||view!=='play'||ending||key.disabled||!e.isPrimary||slide.classList.contains('done'))return;
   box=WELL;side=1;
   e.preventDefault();
-  measure();slide.querySelector('.track span').textContent=t(atStart()?(index?'‹ Previous':'‹ Menu'):'‹ Reset');
+  measure();slide.querySelector('.track span').textContent=t('‹ Reset');
   key.setPointerCapture(e.pointerId);Object.assign(g,{on:true,id:e.pointerId,x:e.clientX,s:0,tick:0});arm();knob(0,'drag');haptic(4);snd.key('tap');
  });
  key.addEventListener('pointermove',e=>{if(!g.on||e.pointerId!==g.id)return;g.s=Math.max(0,g.x-e.clientX);knob(g.s,'drag');
   const t=Math.floor(Math.min(1,g.s/reach())*4);if(t!==g.tick&&t>0){haptic(t===4?10:3);if(t>g.tick)snd.notch(t);g.tick=t}});
  const up=e=>{
   if(!g.on||e.pointerId!==g.id)return;g.on=false;
-  if(g.s<TAP){knob(NUDGE,'pop');setTimeout(()=>{if(!g.on)knob(0,'back')},180);foldT=setTimeout(disarm,TAPPED)}   // a tap arms it, with the hint
-  else if(g.s>=reach()*.5){g.armed=false;knob(reach(),'slam');slide.classList.add('ready','done');haptic(12);snd.slam();const home=atStart();setTimeout(()=>{home?back():reload();fold(420)},480)}
+  if(g.s<TAP&&atStart()){wiggle();disarm()}   // nothing to confirm: a tap is enough
+  else if(g.s<TAP){knob(NUDGE,'pop');setTimeout(()=>{if(!g.on)knob(0,'back')},180);foldT=setTimeout(disarm,TAPPED)}   // a tap arms it, with the hint
+  else if(g.s>=reach()*.5){g.armed=false;knob(reach(),'slam');slide.classList.add('ready','done');haptic(12);snd.slam();setTimeout(()=>{atStart()?wiggle():reload();fold(420)},480)}
   else{knob(0,'back');slide.classList.remove('ready');foldT=setTimeout(disarm,ARMED)}
  };
  key.addEventListener('pointerup',up);key.addEventListener('pointercancel',up);
- window.resetGlyph=()=>slide.classList.toggle('start',atStart()&&view==='play');
 }
 // Cheat, eva01's own key (Marcos, 22 Dec: "this button only exists on eva01. Lets change its name to cheat"; it was Eva
 // until then; 17 Dec: "shows me the next step in the puzzle from the current one"): the first move of your best line
