@@ -55,6 +55,7 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **5.5.0** Black counts as white does: material first, then time. One side playing for another prize makes moves that look odd.
 - **5.3.9** Material first, then moves: a puzzle's best win is the richest one, and of those the shortest. After any change to black, work white's best out again (`white.mjs`).
 - **5.3.4** A phone closes a page that takes too much memory, and it looks like a restart. One song open at a time in a puzzle, and every picture the board keeps is weighed first.
 - **5.3.2** Something small that beats redraws its own patch of the picture, never the whole of it. What a pass costs is measured before it is kept.
@@ -182,6 +183,17 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.5.0 · 2026-12-27 22:04
+
+**Claude:** Red Fish 4.0. The black rook found the best chair in the house and has been told, at last, that it may stay in it.
+
+Reported by Marcos, 27 Dec, on puzzle 025: "why would it move away from the c1 here?", then "There's no better move for black in that puzzle than to stay at c1, that forces a white piece to sacrifice itself to lure him out. Black assured a material gain."
+
+- Cause: once lost, black held out the longest, whatever it cost. Off c1 lasted as long as on it, so it stepped off and let white home with everything.
+- He was right: with the rook on c1 there is no way in for white without giving something up. Black plays for material first now, then for time, then for the red square, standing on it before covering it from afar. In 025 the rook takes c1 on its fourth move and leaves it only to take a rook.
+- All 280 solved again: 183 have a new best win, 154 of them with less material for white and 126 of them shorter. Every best win was played back against the new black.
+- What not to do: never judge black by how long it lasts. Both sides count the same thing, material and then moves.
 
 ## 5.4.2 · 2026-12-27 21:49
 
