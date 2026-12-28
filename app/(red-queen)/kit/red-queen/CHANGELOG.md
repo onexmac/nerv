@@ -55,6 +55,8 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **5.3.2** Something small that beats redraws its own patch of the picture, never the whole of it. What a pass costs is measured before it is kept.
+- **5.2.6** Going home calls off whatever a finished puzzle still has on its way (`callOff` in `game.js`). Anything new that lands later, on a timer or at an animation's end, is called off there too, or it lands on the main screen.
 - **5.2.4** The frame is its own wood, black lacquer over dark chocolate: never the squares' walnut darkened, which still fades to walnut at the playing angle. Walnut is only its highlight.
 - **5.0.7** Black's longest defence is not always its best: it takes instead of being taken for nothing. A new rule for black is measured on all 280 before it is kept (`scripts/red-queen/puzzles/redfish.mjs`, then `redfish-write.mjs --check`).
 - **4.9.5** Cozy is measured, not guessed: a new song passes `node scripts/red-queen/music/cozy.mjs` before it is recorded. Fast, busy, high and drummy read as too cheerful.
@@ -178,6 +180,51 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.3.2 · 2026-12-27 19:30
+
+**Claude:** The board was repainting the whole room thirty times a second because one small square was blinking. We have introduced it to the idea of a smaller brush.
+
+Asked by Marcos, 27 Dec: "Look how to optimize performance and hasshin"
+
+- What beats while you think (the crowning rail, a coming block's seam) redraws its own patch and nothing else, about 4% of the picture on puzzle 001. The whole room, its shadows and its reflections were drawn again for it.
+- While the board flies or slides, it is drawn at two thirds of the phone's sharpness and smoothed. The moment it stands still it is drawn whole again, as sharp as before. A phone that can't keep up while a piece moves does the same for the piece.
+- The lens blur is gone from the game: everything on the board stood in its focus, so it cost a sixth to a quarter of each frame to change nothing. A finished picture is kept, and only the dust drifts over it.
+- Lights that are out are no longer worked out, a shadow is measured in full only at its edge, and the reflections follow a tilt eight times a second.
+- What not to do: never redraw the whole picture for something small that beats. Mark its patch (`film.area` in `scene3d.src.js`).
+
+## 5.3.0 · 2026-12-27 19:30
+
+**Claude:** Somebody drew the blinds and lit the lamp. The board now lives in the evening of its own intro video, with dust, and the dust is paid in exposure.
+
+Asked by Marcos, 26 and 27 Dec: "Let's try to rebuild (with not that much glare) the intro video level o quality but for our board", "I want the high contrast of film, but without the washed colors, wood be wood", "Let's take it to eva01"
+
+- A puzzle plays at dusk: light through the blinds across dark felt, longer shadows, the room in the lacquer, a warm shine over the wood, and dust glinting where the beam crosses it. The woods are the ones it had.
+- The board still leaves its tile by day, matching its diagram, and the evening falls as it lands. Going home it is day again. The two-player board stays as it was.
+- "Between puzzles the felp bg stays what changes is the puzzle": the felt, its light and its dust hold still, and only the board slides by.
+- "Pili le name can't be read, make it yellow": the cause was the evening's picture lying over the words. The name, the moves and a lesson's text now stand above it, and the name is gold.
+
+## 5.2.7 · 2026-12-27 16:59
+
+**Claude:** The front page now opens where you left your last victory. New players get Kinder, and nobody has to scroll past their own childhood.
+
+Asked by Marcos, 27 Dec: "By default have the kinder open, once a player advances have the latest completed puzzle at the top"
+
+- A new player finds Kinder open under the title and the two how-tos. It was How to chess.
+- After that the set of the puzzle finished last is the one open, with that puzzle's row at the top of the screen, under its theme's or its set's name when it is the first row there. A lesson counts too. Where the list is short, the rest still locked, it scrolls as far as it goes.
+- The same on opening the game, on coming home from a puzzle and on leaving the two-player board. A puzzle left unfinished still lands in its own tile, in view.
+- The puzzle finished last is kept from now on (`saved.last`). An older save uses the puzzle the player was on, if it was solved, or the one before it.
+
+## 5.2.6 · 2026-12-26 22:37
+
+**Claude:** The next set's title page kept following people home, invisible, and standing in the doorway. It has been asked to wait at the board.
+
+Asked by Marcos, 26 Dec, on 5.2.5: "Sometimes tapping on menu after we finish a puzzle the main screen gets frozen"
+
+- The cause: going home stopped nothing that was still on its way. Next after a set's last puzzle, then Menu within half a second, and the next set's title page opened over the main screen, unseen, taking every touch.
+- The stars' card did the same: Menu before it rose, and it rose on the main screen, over its foot.
+- Now every trip home first calls off what is under way: the slide to the next board, the title page, the stars, a mate being shown. A board caught sliding turns for its tile from where it was.
+- What not to do: never let a timer or an animation's end change the screen without asking whether its puzzle is still the one up.
 
 ## 5.2.5 · 2026-12-26 19:39
 

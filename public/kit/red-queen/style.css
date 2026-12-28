@@ -1390,12 +1390,15 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
    upright, 1024; the turn itself is flip.js's.
    --edge-l, --edge-r: where the column starts and the board's room ends, clear of the phone's own notch; --col-end: the column's end */
 .board-shell.parked{transform:translateX(100vw)}
+/* on the felt it waits further off, and its canvases stay with the cloth (game.js, glide) */
+.rs:has(>#dusk) .board-shell.parked{transform:translateX(130vw)}.rs:has(>#dusk) .board-shell.parked>.gl{transform:translateX(-130vw)}
 .turning,.turning *,.turning *::before,.turning *::after{transition:none!important}
 .hero-t{display:contents}
 .say.tuck{opacity:0}
 @media(orientation:landscape),(min-width:1025px) and (hover:hover) and (pointer:fine){
  :root{--col:clamp(320px,34vw,380px);--edge-l:max(var(--gap),env(safe-area-inset-left,0px));--edge-r:max(var(--gap),env(safe-area-inset-right,0px));--col-end:calc(var(--edge-l) + var(--col))}
  .board-shell.parked{transform:translateY(100vh)}
+ .rs:has(>#dusk) .board-shell.parked{transform:translateY(130vh)}.rs:has(>#dusk) .board-shell.parked>.gl{transform:translateY(-130vh)}
  .rs{display:block;padding:0}
  .rs .top{position:absolute;left:calc(var(--edge-l) + 12px);width:calc(var(--col) - 24px);padding:18px 0 0}
  #eva{padding:0 7px}#eva span{display:none}
@@ -1465,3 +1468,15 @@ html .duel,html .rb{top:calc(-1*env(safe-area-inset-top,0px))}
  .duel:has(.d-bar.sum.end) .d-head{opacity:0;pointer-events:none}
  .d-bar.sum .d-end>small{display:none}.d-bar.sum .d-end{padding-top:2px}.d-bar.sum .d-end>.d-keys{margin-top:2px}
 }
+/* the board's dusk (scene3d.src.js, DUSK; eva01 alone for now): the page's ground behind the board once it stands, the look's
+   own far dark with the lamp's warmth at the lower right. The scene lays it and says how far it has fallen */
+.rs:has(>#dusk){isolation:isolate}
+/* the page's words stand over the look's picture, whose top edge reaches up over them on a phone, and the puzzle's name is
+   in gold (Marcos, 27 Dec: "le name can't be read, make it yellow") */
+.rs:has(>#dusk) #play>:is(.label,.say){position:relative;z-index:1}
+.rs:has(>#dusk) #play>.label{color:var(--gold)}
+#dusk{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(70% 34% at 112% 86%,#4a2208 0%,#2a1408 45%,transparent 100%),#1e110a}
+/* and in felt, the table's own sheet at the size it lies there, seen from the same height */
+#dusk::after{content:"";position:absolute;inset:0;background:var(--wool);background-size:var(--wool-w,200px) calc(var(--wool-w,200px)*.79);mix-blend-mode:overlay}
+/* on a wide page the board's light has room round it: its canvas is wider, and fades out before its sides */
+@media(orientation:landscape),(min-width:1025px) and (hover:hover) and (pointer:fine){.rs:has(>#dusk) .board-shell>.gl{left:-52%;width:204%}}
