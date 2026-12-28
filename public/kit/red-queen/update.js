@@ -14,12 +14,13 @@ import * as snd from './sound.js';
 import {t, flap} from './lang.js';
 
 const WAIT = 4000, rs = document.getElementById('rs'), key = document.getElementById('newer'), load = window.__rqLoad;
-let timer = 0, up = false, tries = 0, noted = false, noteT = 0;
+let timer = 0, up = false, tries = 0, noted = false, noteT = 0, act = null;
 const show = on => {if (on && !noted) key.style.removeProperty('--up'); up = on; key.style.removeProperty('--dx'); key.style.removeProperty('--dy'); rs.classList.toggle('newer', on); if (on) rs.classList.add('newer-room'); key.inert = !on && !noted};
 // The same toast says a word of the game's own for a moment (Marcos, 25 Dec: "When I copy the move list have a toast in
 // place where the update goes, same design"): it comes up with it and goes, or, with Update already up, its words flap
 // over and back. Over a finished board's card it stands on the card. A tap or a pull puts it away
-const word = key.firstElementChild, HOLD = 2200;
+// A note may bring something to do with it ({text, act}): it waits longer, and a tap does it
+const word = key.firstElementChild, HOLD = 2200, ASK = 6000;
 const seen = () => up && !rs.matches('.won,.duel-on,.book-on');
 const put = (k, live) => {
   const was = word._to ?? word.textContent, now = t(k); word.dataset.t = k; if (was === now && !word.hasAttribute('data-flap')) return;
@@ -31,14 +32,14 @@ const put = (k, live) => {
   flap(word, was, now);
 };
 function unnote() {
-  if (!noted) return; clearTimeout(noteT); const live = seen(); noted = false; key.inert = !up; key.style.removeProperty('--dx'); key.style.removeProperty('--dy');
+  if (!noted) return; clearTimeout(noteT); const live = seen(); noted = false; act = null; key.inert = !up; key.style.removeProperty('--dx'); key.style.removeProperty('--dy');
   if (live) {put('Update', true); rs.classList.remove('noted'); return}
   rs.classList.remove('noted'); noteT = setTimeout(() => put('Update', false), 360);   // under the footer before its words are changed
 }
 addEventListener('rq-note', e => {
   const live = noted || seen(); clearTimeout(noteT);
   if (!live) {key.style.setProperty('--up', document.getElementById('bar').offsetHeight + 'px'); void key.offsetWidth}
-  noted = true; put(e.detail, live); key.inert = false; rs.classList.add('noted'); noteT = setTimeout(unnote, HOLD);
+  noted = true; act = e.detail.act || null; put(e.detail.text || e.detail, live); key.inert = false; rs.classList.add('noted'); noteT = setTimeout(unnote, act ? ASK : HOLD);
 });
 async function look() {
   if (up || document.hidden) return;
@@ -70,6 +71,7 @@ key.addEventListener('pointerup', drop); key.addEventListener('pointercancel', d
 
 key.addEventListener('click', () => {
   if (dragged || !up && !noted) {dragged = false; return}
+  if (noted && act) {const f = act; act = null; haptic(12); f(); return}
   if (noted) {haptic(6); unnote(); return}
   haptic(12); snd.key('open'); show(false);
   load.cover(() => {if (window.RQ_NEWER) load.again(); else window.__rqFresh()});
