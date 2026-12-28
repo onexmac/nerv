@@ -3,7 +3,7 @@
 Marcos, 25 Dec: "Let's version red fish. What are we now? Red Fish x.x". The first number goes up when it thinks another
 way, the second when it learns or fixes something within the same way. It is Red Fish's own number, not the app's.
 
-- **4.0** · 27 Dec 2026, eva01's next build. Lost, black plays for material before time, white playing for the same: the most
+- **4.0** · 27 Dec 2026, live in 5.5.0. Lost, black plays for material before time, white playing for the same: the most
   it can keep and take, then the longest defence, then the red square (standing on it first), then the fewest winning moves
   left to white (puzzle 025, its rook on c1; Marcos: "Black assured a material gain"). All 280 solved again: 183 new best wins.
 - **3.3** · 27 Dec 2026, Red Queen 5.3.9. White's best win is the richest one, then the shortest (Marcos: "you are favoring
