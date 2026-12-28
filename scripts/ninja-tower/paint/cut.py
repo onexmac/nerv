@@ -1,7 +1,7 @@
 # Cuts Weave's painted pass (17 Dec, Marcos: "rework the character, and add a tad more color to those 4 backgrounds.
 # Let's go away from pixel art") into eva01's PAINT view. No palette, no pixel grid: the art keeps its own resolution.
 #
-#   python3 scripts/ninja-tower/paint/cut.py <dir with snow, market, windmill, shrine .png and the sheet> [sheet name] [leap frames dir]
+#   python3 scripts/ninja-tower/paint/cut.py <dir with snow, market, windmill, shrine .png and the sheet> [sheet name] [cross frames dir] [hop frames dir]
 #
 # The sheet was charA (the masked ninja, 17 Dec); now herB (17 Dec, Marcos: "Let's make her look like this ones. Matching
 # style. The main character see almost flat chest, thick thighs, not so tiny nose"): she, in the light climber's kit;
@@ -104,34 +104,87 @@ FR = {
 # one atlas, each distinct image once, shrunk to a working size: the cling about 300 px tall (about 8x its height on
 # the 270-wide grid, so a phone's device pixels never run out)
 K = 300 / CLING.height
-# the leap's frames (27 Dec, Marcos: "your gameplay framerate looks awful… I like how in the video she spins and hangs
-# into the wall"; "Stutter is because of lack of tweening frames"): her cut out of the Seedance leap, every frame of the
-# spin, the stretch, the landing and the hang, as v<n> (as drawn: flying left to right, landing on the right wall) and
-# vm<n> (mirrored: on the left wall). Each is cleaned to her own body (the cut-out leaves a faint trail under her feet
-# on some frames) and kept near its own size: the video draws her about as tall as the sheet's cling is cut
-VID = sys.argv[3] if len(sys.argv) > 3 else None
-VK = {}                                   # each video frame's own scale into the atlas (the sheet's frames take K)
-V_FLY = list(range(12, 57, 3))                       # the spin, then the stretch to the wall
-V_WALL = [57, 60, 63, 69, 84, 90, 96, 102]            # the landing, the settle, the hang (her idle)
-if VID:
-    def vframe(i):
-        im = Image.open(os.path.join(VID, "f%03d.png" % (i + 1))).convert("RGBA")
-        arr = np.asarray(im).copy()
+# her moves from two Seedance clips (28 Dec, Marcos: "animation in game look clumsy, too few frames on the character
+# or two fast, you cannot tell. Also she is in the edge of the wall not where the spikes are"; then "seedance the
+# animations for jumping from one side to the other (jump spin roll land hang), and hanging on the wall and jumping up
+# ... cat like no spin there"). Each clip was shot on a green screen with the camera locked, from her hang on the left
+# wall to the hang it ends in: the cross on the right wall, the hop higher on the same wall. Their frames come keyed
+# (an/key.py); here each is cleaned to her own body and cropped, and the move is read off the clip itself: where the
+# action starts and ends, how far along each frame is (u: across for the cross, up for the hop), which frames touch a
+# wall. Every frame of the action goes in, so the in-betweens are the clip's own; ninja.js plays them by these u's.
+#   ... [cross frames dir] [hop frames dir]
+CROSS = sys.argv[3] if len(sys.argv) > 3 else None
+HOP = sys.argv[4] if len(sys.argv) > 4 else None
+VK = {}                                   # each clip frame's own scale into the atlas (the sheet's frames take K)
+CLIPS = {}
+HANG_PX = 300                             # her hang, in atlas pixels: the sheet's cling is cut 300 tall
+# each clip's parts, in its frames (24 a second), read off the clips themselves: the hang it starts from, the wind-up,
+# the flight, the frame she first touches the wall, the settle, and the hang it ends in. The hop is drawn on twos (each
+# drawing held two frames), so only its new drawings go in; the cross's glide holds still for a moment, and those
+# frames go too. AIR is how long the flight lasts in the game (the clip takes 2.5 s to cross, the hop 0.17 s to spring)
+PARTS = {
+    "c": {"hang": 10, "wind": range(11, 24), "air": range(24, 84), "land": 84, "settle": range(86, 106, 2), "end": 106, "AIR": 800},
+    "h": {"hang": 9, "wind": list(range(11, 27, 2)) + [43], "air": [45, 47], "land": 49, "settle": range(51, 77, 2), "end": 91, "AIR": 90},
+}
+def clipframes(d):
+    out = []
+    for f in sorted(os.listdir(d)):
+        if not f.endswith(".png"): continue
+        arr = np.asarray(Image.open(os.path.join(d, f)).convert("RGBA")).copy()
         al = arr[..., 3] > 40
         lab3, n3 = ndimage.label(ndimage.binary_dilation(al, iterations=3))
-        if n3:
-            big = 1 + int(np.argmax(ndimage.sum(al, lab3, index=range(1, n3 + 1))))
-            arr[..., 3] = np.where(lab3 == big, arr[..., 3], 0)
-        arr[..., 3] = np.where(arr[..., 3] > 24, arr[..., 3], 0)
+        big = 1 + int(np.argmax(ndimage.sum(al, lab3, index=range(1, n3 + 1))))
+        arr[..., 3] = np.where(lab3 == big, arr[..., 3], 0)
         im = Image.fromarray(arr, "RGBA")
         x0, y0, x1, y1 = im.getbbox()
-        return im.crop((max(0, x0 - 4), max(0, y0 - 4), x1 + 4, y1 + 4))
-    for i in sorted(set(V_FLY + V_WALL)):
-        im = vframe(i)
-        FR["v%d" % i] = im; VK[id(im)] = 1.1
-        if i in V_WALL:
-            m = flip(im); FR["vm%d" % i] = m; VK[id(m)] = 1.1
-    FR["hands"] = FR["v57"]                # the cross's path ends a landing frame's half-width from the far wall
+        box = (max(0, x0 - 4), max(0, y0 - 4), x1 + 4, y1 + 4)
+        out.append({"im": im.crop(box), "box": box, "px": arr[..., :3].astype(float) * (arr[..., 3:] / 255.0)})
+    return out
+def readmove(name, d, end_wall):
+    fr, P = clipframes(d), PARTS[name]
+    hang = fr[P["hang"]]
+    k = HANG_PX / (hang["box"][3] - hang["box"][1])
+    seq, last = [], None
+    def add(n, e, **kw):
+        nonlocal last
+        f = fr[n]
+        # a frame that barely moved from the last one kept adds nothing but time
+        if last is not None and kw.get("keep") is None and np.abs(f["px"] - fr[last]["px"]).mean() < 1.0: return
+        kw.pop("keep", None)
+        key = "%s%d" % (name, n)
+        FR[key] = f["im"]; VK[id(f["im"])] = k
+        # where the frame sits in the clip, from the move's first frame, in atlas pixels; ninja.js keeps the clip's own
+        # motion, eased onto the game's walls and climb by e (0 on the first wall, 1 on the last)
+        seq.append({"s": key, "X": round((f["box"][0] - hang["box"][0]) * k, 1), "Y": round((f["box"][1] - hang["box"][1]) * k, 1), "u": round(e, 3), **kw})
+        last = n
+    add(P["hang"], 0, w="L", ms=16, keep=True)
+    for n in P["wind"]: add(n, 0, w="L", ms=16)
+    seq[-1]["fx"] = "lift"
+    air = list(P["air"])
+    a0 = len(seq)
+    for j, n in enumerate(air):
+        t = (j + 1) / (len(air) + 1)
+        add(n, t * t * (3 - 2 * t))                  # smoothstep: the clip's gap and climb become the game's, mid-flight
+    na = len(seq) - a0
+    for e in seq[a0:]: e["ms"] = round(P["AIR"] / max(1, na))
+    add(P["land"], 1, w=end_wall, ms=34, land=True, fx="land", keep=True)
+    for n in P["settle"]: add(n, 1, w=end_wall, ms=34, tail="skip")
+    add(P["end"], 1, w=end_wall, ms=60, tail="skip", keep=True)
+    CLIPS[name] = seq
+    return fr, k
+if CROSS:
+    # the sheet's hurt pose is her without the jacket: with the clips she has none, and a hit is shown by her blinking
+    FR.pop("hurt", None)
+    readmove("c", CROSS, "R")
+    CLIPS["cross"] = CLIPS.pop("c")
+if HOP:
+    hf, hk = readmove("h", HOP, "L")
+    CLIPS["hop"] = CLIPS.pop("h")
+    # at rest she hangs as the hop ends, breathing: four frames from its last second
+    idle = []
+    for n in [96, 104, 112, 120]:
+        key = "i%d" % n; FR[key] = hf[n]["im"]; VK[id(hf[n]["im"])] = hk; idle.append({"s": key, "ms": 320})
+    CLIPS["idle"] = idle
 uniq, names = [], {}
 for n, im in FR.items():
     idx = next((i for i, u in enumerate(uniq) if u is im), None)
@@ -144,9 +197,11 @@ for s in small:
     rects.append((x, y, s.width, s.height)); x += s.width + 2; rowh = max(rowh, s.height)
 atlas = Image.new("RGBA", (AW, y + rowh))
 for s, r in zip(small, rects): atlas.paste(s, (r[0], r[1]))
-atlas.save(os.path.join(OUT, "hero.png"), optimize=True)
+# WebP keeps her alpha at a fraction of a PNG's size: the clips put dozens of painted frames in this atlas
+atlas.save(os.path.join(OUT, "hero.webp"), quality=90, method=6)
+if os.path.exists(os.path.join(OUT, "hero.png")): os.remove(os.path.join(OUT, "hero.png"))
 # in art units: the cling stands 38 tall on the grid (the pixel ninja's 35, a touch more for the robe)
 U = 38 / small[names["cling"]].height
-meta = {"u": U, "f": {n: {"r": list(rects[i])} for n, i in names.items()}}
+meta = {"u": U, "f": {n: {"r": list(rects[i])} for n, i in names.items()}, "clips": CLIPS}
 json.dump(meta, open(os.path.join(OUT, "hero.json"), "w"))
-print("atlas", atlas.size, os.path.getsize(os.path.join(OUT, "hero.png")))
+print("atlas", atlas.size, os.path.getsize(os.path.join(OUT, "hero.webp")))
