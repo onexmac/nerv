@@ -4,14 +4,14 @@
 // defends as a grandmaster does (Marcos, 25 Dec: "How a grandmaster would play?", then "Review all the puzzles under this
 // new rule"; until then it counted its pieces first, and in 021 stood still with the bishop while you walked home):
 //   1. where white can't force the win, it keeps it so
-//   2. lost, it holds out the longest, which mostly means guarding the red square
-//   2b. but it never lets a piece go for nothing where it could take one instead, even if standing still held longer
-//      (Marcos, 26 Dec, 022: "It gains material, is the sensible move"; its bishop stood on a5 to be taken, blocking the pawn)
-//   3. of the answers that hold as long, one that guards the red square (Marcos, 25 Dec: "He ought to try to win, and taking
-//      care of the red square is the best tactic it has"; 029 had her leave it to stand next to his queen and be taken)
-//   4. then the one that ends with the least material lost
-//   5. then the one that leaves white the fewest moves that still win, so a sacrifice is fine when it earns that ("the
-//      sacrifice is ok if it makes sense for black"); with that even too, the one that leaves the least to be taken on the spot
+//   2. lost, it plays for material: the most it can keep of its own and take of white's, white playing for the same
+//      (Marcos, 27 Dec, 025, its rook on the red square: "There's no better move for black in that puzzle than to stay at
+//      c1, that forces a white piece to sacrifice itself to lure him out. Black assured a material gain"). It held out the
+//      longest before, whatever that cost: there it stepped off c1 and let white home with everything
+//   3. of the answers that keep as much, the ones that hold out the longest
+//   4. then one that guards the red square ("He ought to try to win, and taking care of the red square is the best tactic it
+//      has"), standing on it before covering it from afar
+//   5. then the one that leaves white the fewest moves that still win, then the least to be taken on the spot
 // The stars are counted against that defence, and white's best is a chess player's: the most material, then the fewest moves
 // (Marcos, 27 Dec, 025: "you are favoring moves over material. I rather and any chess player have more material than moves";
 // from 3.0 to 3.2 it was the fastest win first, and 124 puzzles left points on the board). white.mjs works out only this part.
@@ -60,38 +60,27 @@ export function solve(p, MAX = 5e6) {
     return val;
   };
   const cost = back(x => x), fast = back(() => 1);
-  // what white ends the fastest win with, black holding out the longest: the points it lost and the ones black keeps, white
-  // after the least of them and black after the most. Worked out from the shortest wins up, each on the ones before it
-  const keep = new Int32Array(N).fill(-1), byFast = []; for (let j = 0; j < N; j++) if (fast[j] < BIG) (byFast[fast[j]] ||= []).push(j);
-  for (const js of byFast) if (js) for (const j of js) {let v = BIG;
-    for (let m = nodeAt[j]; m < nodeAt[j + 1]; m++) {if (win[m]) {if (fast[j] === 1) v = Math.min(v, Math.floor(win[m] / 1000)); continue}
-      let top = 0, held = -1, ok = moveAt[m] < moveAt[m + 1]; for (let q = moveAt[m]; q < moveAt[m + 1] && ok; q++) {const k = kid[q]; if (k < 0 || fast[k] >= BIG) {ok = false; break} if (fast[k] > top) {top = fast[k]; held = keep[k]} else if (fast[k] === top) held = Math.max(held, keep[k])}
-      if (ok && top + 1 === fast[j]) v = Math.min(v, held)}
-    keep[j] = v}
   // how many of white's moves there still force the win
   const kept = new Int16Array(N).fill(-1);
   const keeps = j => {if (kept[j] >= 0) return kept[j]; let n = 0; for (let m = nodeAt[j]; m < nodeAt[j + 1]; m++) {let ok = true; if (!win[m]) for (let q = moveAt[m]; q < moveAt[m + 1] && ok; q++) ok = kid[q] >= 0 && fast[kid[q]] < BIG; if (ok) n++} return kept[j] = n};
   // the most black loses at once there: its dearest piece one of white's winning moves takes
   const hung = new Int16Array(N).fill(-1);
   const hangs = j => {if (hung[j] >= 0) return hung[j]; const b = boards[j]; let v = 0, m = nodeAt[j]; for (const [, to] of whiteMoves(b, p)) {const u = b[to], k = m++; if (!isSentry(u) || !V[u] || V[u] <= v) continue; let ok = true; if (!win[k]) for (let q = moveAt[k]; q < moveAt[k + 1] && ok; q++) ok = kid[q] >= 0 && fast[kid[q]] < BIG; if (ok) v = V[u]} return hung[j] = v};
-  return {N, last, lvl, maps, cost, fast, keep, keeps, hangs, find: (b, c) => maps[lvl(c)].get(b)};
+  return {N, last, lvl, maps, cost, fast, keeps, hangs, find: (b, c) => maps[lvl(c)].get(b)};
 }
 // black's answer to a position, as its place in blackAnswers' own order
 export function best(S, p, a, c) {const m = (S.memo ??= new Map()), k = a + S.lvl(c), h = m.get(k); if (h !== undefined) return h; const i = choose(S, p, a, c); m.set(k, i); return i}
 function choose(S, p, a, c) {
   const ans = blackAnswers(a, p); if (!ans.length) return -1; if (ans.length === 1) return 0;
   const t = ans.findIndex(lost); if (t >= 0) return t;
-  const js = ans.map(r => S.find(r, c)), top = Math.max(...js.map(j => S.fast[j])), tied = ans.map((r, i) => i).filter(i => S.fast[js[i]] === top);
+  // cost: what white pays at best from there, points first and then moves (solve)
+  const js = ans.map(r => S.find(r, c)), top = Math.max(...js.map(j => S.cost[j])), tied = ans.map((r, i) => i).filter(i => S.cost[js[i]] === top);
   if (top >= BIG) {   // white can't force it: of the answers that keep it so, the one a chess player likes most
     const sc = new Map(think(a, p).scores); return tied.reduce((x, y) => (sc.get(ans[y]) ?? -BIG) > (sc.get(ans[x]) ?? -BIG) ? y : x);
   }
-  const guard = i => !p.king && (attacked(ans[i], p, p.goal) || isSentry(ans[i][p.goal])) ? 0 : 1;
-  const rank = tied.length === 1 ? [[0, 0, 0, 0, tied[0]]] : tied.map(i => [guard(i), -S.keep[js[i]], S.keeps(js[i]), S.hangs(js[i]), i]).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3] || x[4] - y[4]); const L = rank[0][4];
-  // it never lets a piece go for nothing where it could take one instead (Marcos, 26 Dec, 022: "Black bishop should've take
-  // here. It gains material, is the sensible move"): what an answer takes, less the dearest piece white can take straight back
-  const W = pts(a, true), net = i => W - pts(ans[i], true) - S.hangs(js[i]), n0 = net(L); if (n0 >= 0) return L;
-  const takes = ans.map((r, i) => i).filter(i => pts(ans[i], true) < W && net(i) > n0); if (!takes.length) return L;
-  return takes.sort((x, y) => net(y) - net(x) || S.fast[js[y]] - S.fast[js[x]] || guard(x) - guard(y) || x - y)[0];
+  if (tied.length === 1) return tied[0];
+  const guard = i => p.king ? 0 : isSentry(ans[i][p.goal]) ? 0 : attacked(ans[i], p, p.goal) ? 1 : 2;
+  return tied.map(i => [guard(i), S.keeps(js[i]), S.hangs(js[i]), i]).sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3])[0][3];
 }
 // white's best against that answer to everything: what each position it can lead to costs (points lost or left, then moves)
 export function plan(S, p) {
