@@ -30,8 +30,6 @@ if (kind !== "app") {
   if (kind === "eva01") html = html.replace("<head>", `<head><script>window.RQ_OPEN='Grandmaster'</script>`);
   // its Cheat and Auto keys, which magi0s never shows (style.css)
   if (kind === "eva01") html = html.replace('<html lang="en"', '<html lang="en" data-bench');
-  // the board in eva05's look (Marcos, 27 Dec: "Let's take it to eva01"), which the app does not have yet (scene3d.src.js, DUSK)
-  if (kind === "eva01") html = html.replace("<head>", "<head><script>window.RQ_LOOK=1</script>");
   // and its toast for a new version, which an artifact has no way to find (update.js)
   if (kind === "eva01") html = html.replace("<head>", `<head><script>window.RQ_NEWER='bench'</script>`);
 }

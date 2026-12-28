@@ -55,6 +55,7 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **5.3.2** Something small that beats redraws its own patch of the picture, never the whole of it. What a pass costs is measured before it is kept.
 - **5.2.6** Going home calls off whatever a finished puzzle still has on its way (`callOff` in `game.js`). Anything new that lands later, on a timer or at an animation's end, is called off there too, or it lands on the main screen.
 - **5.2.4** The frame is its own wood, black lacquer over dark chocolate: never the squares' walnut darkened, which still fades to walnut at the playing angle. Walnut is only its highlight.
 - **5.0.7** Black's longest defence is not always its best: it takes instead of being taken for nothing. A new rule for black is measured on all 280 before it is kept (`scripts/red-queen/puzzles/redfish.mjs`, then `redfish-write.mjs --check`).
@@ -179,6 +180,29 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.3.2 · 2026-12-27 19:30
+
+**Claude:** The board was repainting the whole room thirty times a second because one small square was blinking. We have introduced it to the idea of a smaller brush.
+
+Asked by Marcos, 27 Dec: "Look how to optimize performance and hasshin"
+
+- What beats while you think (the crowning rail, a coming block's seam) redraws its own patch and nothing else, about 4% of the picture on puzzle 001. The whole room, its shadows and its reflections were drawn again for it.
+- While the board flies or slides, it is drawn at two thirds of the phone's sharpness and smoothed. The moment it stands still it is drawn whole again, as sharp as before. A phone that can't keep up while a piece moves does the same for the piece.
+- The lens blur is gone from the game: everything on the board stood in its focus, so it cost a sixth to a quarter of each frame to change nothing. A finished picture is kept, and only the dust drifts over it.
+- Lights that are out are no longer worked out, a shadow is measured in full only at its edge, and the reflections follow a tilt eight times a second.
+- What not to do: never redraw the whole picture for something small that beats. Mark its patch (`film.area` in `scene3d.src.js`).
+
+## 5.3.0 · 2026-12-27 19:30
+
+**Claude:** Somebody drew the blinds and lit the lamp. The board now lives in the evening of its own intro video, with dust, and the dust is paid in exposure.
+
+Asked by Marcos, 26 and 27 Dec: "Let's try to rebuild (with not that much glare) the intro video level o quality but for our board", "I want the high contrast of film, but without the washed colors, wood be wood", "Let's take it to eva01"
+
+- A puzzle plays at dusk: light through the blinds across dark felt, longer shadows, the room in the lacquer, a warm shine over the wood, and dust glinting where the beam crosses it. The woods are the ones it had.
+- The board still leaves its tile by day, matching its diagram, and the evening falls as it lands. Going home it is day again. The two-player board stays as it was.
+- "Between puzzles the felp bg stays what changes is the puzzle": the felt, its light and its dust hold still, and only the board slides by.
+- "Pili le name can't be read, make it yellow": the cause was the evening's picture lying over the words. The name, the moves and a lesson's text now stand above it, and the name is gold.
 
 ## 5.2.7 · 2026-12-27 16:59
 

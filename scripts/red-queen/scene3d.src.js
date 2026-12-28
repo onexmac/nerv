@@ -44,8 +44,16 @@ const STUDIO = !!window.RQ_STUDIO;
 // a shadow's edge smooth, not grainy: three softens it with five looks turned at random in each pixel, and at a phone's own
 // sharpness that is a stipple down every edge (Marcos, 25 Dec: "game gotta look as sharp. Shadows and reflections"); here
 // sixteen looks, the same ones in every pixel
+// a light that is out, or a point in its shadow, is not worked out: the won square's panel, the day's sun under the dusk and
+// the window's bar behind a piece were each reckoned in full for every point of the wood, to add nothing
+{const k = 'lights_fragment_begin'; let n = 0; THREE.ShaderChunk[k] = THREE.ShaderChunk[k]
+  .replace(/^([ \t]*)(RE_Direct\( directLight,.*\);)/gm, (_, a, b) => {n++; return `${a}if ( directLight.color.r + directLight.color.g + directLight.color.b > 0. ) { ${b} }`})
+  .replace(/^([ \t]*)(RE_Direct_RectArea\( rectAreaLight,.*\);)/gm, (_, a, b) => {n++; return `${a}if ( rectAreaLight.color.r > 0. ) { ${b} }`});
+  if (n < 4) console.warn('lights: three changed its chunk')}
 {const k = 'shadowmap_pars_fragment', was = THREE.ShaderChunk[k], re = /float phi = interleavedGradientNoise\( gl_FragCoord\.xy \) \* PI2;\s*shadow = \([\s\S]*?\) \* 0\.2;/;
-  if (re.test(was)) THREE.ShaderChunk[k] = was.replace(re, 'shadow = 0.; for (int i = 0; i < 16; i ++) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 16, .6 ) * radius, shadowCoord.z ) ); shadow *= .0625;'); else console.warn('shadow edges: three has changed')}
+  if (re.test(was)) THREE.ShaderChunk[k] = was.replace(re, 'shadow = texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 16, .6 ) * radius, shadowCoord.z ) ); for (int i = 12; i < 16; i ++) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 16, .6 ) * radius, shadowCoord.z ) );'
+    + ' if (shadow > .001 && shadow < 4.999) {for (int i = 1; i < 12; i ++) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 16, .6 ) * radius, shadowCoord.z ) ); shadow *= .0625;} else shadow *= .2;'   // its middle and its rim first: all in the light or all in the dark, the eleven between them can only agree
+    ); else console.warn('shadow edges: three has changed')}
 const scene = new THREE.Scene();
 const sun = new THREE.DirectionalLight(0xfff1e0, 2.6);
 sun.position.set(-6.4, 9, -2.2); sun.castShadow = true;
@@ -2004,7 +2012,11 @@ function step(now) {
   const all = dirty > 0 || !lastSig, d = {}; let some = all;
   for (const k in now9) if (all || now9[k] !== was9[k]) d[k] = some = true;
   if (d.view || d.glow || d.men || d.hand) stillFor = 0; else if (read) stillFor++;
-  if (!some && !peek) {if (film.k > 0) duskRest(now); return}
+  // (the look at whether the canvas still shows what is drawn on it, every four seconds, takes the finished picture as it is:
+  // it had the whole of it gathered again each time)
+  const points = [[-.5, -.5], [.5, .5], [-1.5, .5]], standing = () => [...live.values()].filter(p => !p.faded);
+  if (!some && film.k > 0) {if (peek && film.k >= 1 && film.n >= film.N && film.r >= PATCH) {peek = false; filmOut(true); lookOver(sCam, points, standing())} else duskRest(now); return}
+  if (!some && !peek) return;
   // a phone is never still: the light following the hand, or a mark beating, with nothing else moving, redraws at most 30
   // times a second, so the hand's tremor never keeps the whole scene drawing every frame (Marcos, 17 Dec: "Some animations
   // are stuttering")
@@ -2012,8 +2024,9 @@ function step(now) {
   if (light && !all && !peek && !(easing && !d.tilt) && now - lastDraw < 30) return;
   Object.assign(was9, now9); lastSig = 'drawn'; lastDraw = now; dirty = Math.max(0, dirty - 1);
   const pic = d.view || d.tilt || d.glow || d.men || d.hand, looking = peek; peek = false;
-  drawn = true; if (film.k > 0) duskDraw(light && !all && !looking, some); else draw(all ? ALL : {sunU: d.tilt || d.men, sunO: d.tilt || d.men || d.hand, color: pic || d.marks, height: d.view || d.men || d.hand, over: pic || looking}); stumbles = 0;
-  if (all || looking) lookOver(film.k > 0 ? sCam : camera, [[-.5, -.5], [.5, .5], [-1.5, .5]], [...live.values()].filter(p => !p.faded));
+  film.why = all ? `all ${dirty}` : Object.keys(d).join() || 'look';
+  drawn = true; if (film.k > 0) duskDraw(light && !all, some, d); else draw(all ? ALL : {sunU: d.tilt || d.men, sunO: d.tilt || d.men || d.hand, color: pic || d.marks, height: d.view || d.men || d.hand, over: pic || looking}); stumbles = 0;
+  if (all || looking) lookOver(film.k > 0 ? sCam : camera, points, standing());
 }
 // each part of a frame, written out as it stands; was9: as it was last drawn
 const now9 = {view: '', tilt: '', glow: '', marks: '', men: '', hand: ''}, was9 = {...now9};
@@ -2815,6 +2828,13 @@ function filmRig() {
   // memory is short. The depth is read back for the lens and the air
   const smooth = sharp >= 3 ? 0 : 4, rt = mk({depthBuffer: true, samples: smooth}); rt.depthTexture = new THREE.DepthTexture(1, 1);
   const day = mk({depthBuffer: true, samples: smooth}), acc = mk(), blur = mk(), air = mk(), lens = mk({generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter});
+  // the game's own economies (Marcos, 27 Dec: "Look how to optimize performance"). While the board or a piece is moving it is
+  // drawn at two points to the phone's three, its edges smoothed as it is drawn, and stretched over; the moment it is still it
+  // is drawn whole again, and sharpens. The bloom reads a picture a quarter the size, and the finished picture is kept for
+  // the dust to drift over
+  const glow = DUSK ? mk({generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter}) : lens, done = DUSK ? mk({type: THREE.UnsignedByteType}) : null;
+  const whole = {rt, acc, air, z: 1}; let quick = null;
+  if (DUSK) {const rt2 = mk({depthBuffer: true, samples: 4}); rt2.depthTexture = new THREE.DepthTexture(1, 1); quick = {rt: rt2, acc: mk(), air: mk(), z: sharp >= 3 ? 2 / 3 : .75}}
   const vs = 'varying vec2 vUv; void main(){vUv = uv; gl_Position = vec4(position.xy, 0., 1.);}', P = {depthTest: false, depthWrite: false, vertexShader: vs};
   // the air and the shade, at half the picture's size
   const airM = new THREE.ShaderMaterial({...P, uniforms: {tD: {value: null}, tS: {value: null}, tK: {value: null}, invP: {value: new THREE.Matrix4()}, camW: {value: new THREE.Matrix4()}, mS: {value: new THREE.Matrix4()},
@@ -2878,18 +2898,21 @@ function filmRig() {
           c += mix(c / tot, texture2D(tC, uv), smoothstep(r - .5, r + .5, cs)); tot += 1.;
         }
         gl_FragColor = c / tot;}`});
+  const shrink = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, px: {value: new THREE.Vector2()}}, fragmentShader: `uniform sampler2D tC; uniform vec2 px; varying vec2 vUv; void main(){
+    gl_FragColor = vec4((texture2D(tC, vUv + px).rgb + texture2D(tC, vUv - px).rgb + texture2D(tC, vUv + px * vec2(1., -1.)).rgb + texture2D(tC, vUv + px * vec2(-1., 1.)).rgb) * .25, 1.);}`});
+  const lay = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}}, fragmentShader: 'uniform sampler2D tC; varying vec2 vUv; void main(){gl_FragColor = texture2D(tC, vUv);}'});
   // the print: the game's own tone and exposure, so the board's woods read as the game's (Marcos, 27 Dec: "Why does it
   // look washed?", "Don't change the wood we have for the board, only the rendering approach": the film's shoulder and
   // lifted blacks, made for a dark frame, faded a lit one), a third of the film's bloom, none of its stars, and grain.
   // On the way in and out the day's own picture dissolves with it
   // The Film key takes it from there to the film's own print, e of the way
-  const out = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, tDay: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}, e: {value: 0}, mask: {value: new THREE.Vector4()}, day: {value: 1}, ex: {value: 1}, exN: {value: 1.35}, lod: {value: new THREE.Vector2(3, 5)}, seed: {value: 0}, shine: {value: q('fshine', .8)}, deep: {value: q('fdeep', .48)},
+  const out = new THREE.ShaderMaterial({...P, uniforms: {tC: {value: null}, tG: {value: null}, gs: {value: 0}, tDay: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}, e: {value: 0}, mask: {value: new THREE.Vector4()}, day: {value: 1}, ex: {value: 1}, exN: {value: 1.35}, lod: {value: new THREE.Vector2(3, 5)}, seed: {value: 0}, shine: {value: q('fshine', .8)}, deep: {value: q('fdeep', .48)},
     bloom: {value: .06}, grain: {value: .024}, cold: {value: q('fcold', .055)}, warm: {value: q('fwarm', .11)}},
-    fragmentShader: `uniform sampler2D tC, tDay; uniform vec4 mask; uniform vec2 px, lod; uniform float k, e, day, ex, exN, seed, bloom, grain, cold, warm, shine, deep; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tC, tG, tDay; uniform float gs; uniform vec4 mask; uniform vec2 px, lod; uniform float k, e, day, ex, exN, seed, bloom, grain, cold, warm, shine, deep; varying vec2 vUv;
       vec3 neutral(vec3 c){float x = min(c.r, min(c.g, c.b)), o = x < .08 ? x - 6.25 * x * x : .04; c -= o; float p = max(c.r, max(c.g, c.b)); if (p < .76) return c;
         float n = 1. - .0576 / (p + .24 - .76); c *= n / p; return mix(c, vec3(n), 1. - 1. / (.15 * (p - n) + 1.));}
       vec3 srgb(vec3 c){return mix(c * 12.92, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c));}
-      vec3 soft(float l){float s = exp2(l); vec2 d = px * s * .75; return (textureLod(tC, vUv + d, l).rgb + textureLod(tC, vUv - d, l).rgb + textureLod(tC, vUv + vec2(d.x, -d.y), l).rgb + textureLod(tC, vUv + vec2(-d.x, d.y), l).rgb) * .25;}
+      vec3 soft(float l){float s = exp2(l); vec2 d = px * s * .75; return (textureLod(tG, vUv + d, l - gs).rgb + textureLod(tG, vUv - d, l - gs).rgb + textureLod(tG, vUv + vec2(d.x, -d.y), l - gs).rgb + textureLod(tG, vUv + vec2(-d.x, d.y), l - gs).rgb) * .25;}
       vec3 print(vec3 n){float g = dot(n, vec3(.2126, .7152, .0722)); n = g + (n - g) * 1.12; n = pow(max(n, 0.), vec3(1.2)) * 1.14; n = 1. - exp(-n * 1.15); n = srgb(n);
         n = .035 * vec3(1., 1.15, .95) + n * vec3(.965, .955, .95); return n + .1 * (n - .5) * (1. - abs(2. * n - 1.));}
       float hash(vec2 p){p = fract(p * vec2(.1031, .1030) + seed); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x);}
@@ -2914,7 +2937,7 @@ function filmRig() {
   const qs = new THREE.Scene(), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); qs.add(quad);
   const pass = (m, to, clear = true) => {quad.material = m; rUnder.setRenderTarget(to); rUnder.autoClear = clear; rUnder.render(qs, qc); rUnder.autoClear = true};
   const base = dayBase();
-  return film.rig = {dust, dustS, beam, lamp, table, rt, day, acc, blur, air, lens, airM, mix, smear, dof, out, pass, base, size: new THREE.Vector2(), cook, night, envT: null, envM: null, 
+  return film.rig = {dust, dustS, beam, lamp, table, rt, day, acc, blur, air, lens, glow, done, whole, quick, shrink, lay, airM, mix, smear, dof, out, pass, base, size: new THREE.Vector2(), cook, night, envT: null, envM: null, 
     beamC: beam.color.clone(), beamN: lin(.68, .85, 1), beamAt: beamN, aimN, moon: new THREE.Vector3(-3.5, 5, -8), moonC: lin(.55, .78, 1), tableC: table.material.color.clone(), tableN: lin(.032, .036, .037)};
 }
 // the lights as the dusk has them, or as the day does; with the Film key, e of the way on to the film's night
@@ -2926,9 +2949,9 @@ function filmSet(on) {
   R.beam.visible = R.lamp.visible = R.beam.castShadow = R.table.visible = on; R.beam.intensity = on ? L(b.sun * q('fbi', 2.1), q('fbi2', 10.4)) : 0; R.lamp.intensity = on ? L(q('fli', 14), q('fli2', 13)) : 0;
   // the film's bar: cold, from lower down (its shadows run long and keener), through its one slit
   R.beam.color.copy(R.beamC).lerp(R.beamN, e); R.beam.position.set(-44, L(q('fby', 30), R.beamAt.y), -20);
-  if (!STUDIO) {R.beam.position.x += tilt.x * q('ftx', 9); R.beam.position.z += tilt.y * q('fty', 9)}   // in the game the light follows the hand, as the day's does
+  if (!STUDIO) {const [x, y] = film.lean || [tilt.x, tilt.y]; R.beam.position.x += x * q('ftx', 9); R.beam.position.z += y * q('fty', 9)}   // in the game the light follows the hand, as the day's does
   R.beam.target.position.set(L(0, R.aimN.x), 0, L(0, R.aimN.z));
-  if (on && film.n) {const j = film.j || film.n; R.beam.target.position.x += (hal(j, 2) - .5) * q('fsj', .02); R.beam.target.position.z += (hal(j, 3) - .5) * q('fsj', .02)}   // at rest the shadow's own grid is moved a hair each frame, so its edge averages smooth instead of stepping
+  if (on && (STUDIO ? film.n : film.bj)) {const j = film.bj || film.n; R.beam.target.position.x += (hal(j, 2) - .5) * q('fsj', .02); R.beam.target.position.z += (hal(j, 3) - .5) * q('fsj', .02)}   // at rest the shadow's own grid is moved a hair each frame, so its edge averages smooth instead of stepping
   R.beam.angle = L(q('fba', 7.5), 7) * Math.PI / 180; R.beam.shadow.radius = L(q('fsr', 1.6), 1.4); R.cook(e);
   if (!STUDIO) {for (const o of [R.beam.position, R.beam.target.position]) {o.x += stay.x; o.z += stay.y}
     R.lamp.position.x = 7.5 + stay.x; R.lamp.position.z = 5.2 + stay.y; R.lamp.target.position.x = 1.2 + stay.x; R.lamp.target.position.z = 2.6 + stay.y;
@@ -2952,26 +2975,37 @@ function filmSet(on) {
   for (const l of [sun, R.beam, R.lamp]) {l.updateMatrixWorld(); l.target.updateMatrixWorld()}
 }
 // the picture, from the frame in light's numbers to the screen
-function filmPrint(turning) {
+function filmPrint(turning, patch = null) {
   const R = film.rig, W = R.size.x, H = R.size.y, n = film.n, e = ease(film.d), L = (a, z) => a + (z - a) * e;
   const hw = Math.max(1, W >> 1), hh = Math.max(1, H >> 1); if (R.air.width !== hw || R.air.height !== hh) R.air.setSize(hw, hh);
   const a = R.airM.uniforms; a.tD.value = R.rt.depthTexture; a.tS.value = R.beam.shadow.map.depthTexture; a.tK.value = R.beam.map; a.invP.value.copy(sCam.projectionMatrixInverse); a.camW.value.copy(sCam.matrixWorld);
   a.mS.value.copy(R.beam.shadow.matrix); a.camPos.value.copy(sCam.position); a.beamC.value.copy(R.beam.color).multiplyScalar(R.beam.intensity); a.px.value.set(1 / W, 1 / H); a.ps.value.set(.5 * sCam.projectionMatrix.elements[0], .5 * sCam.projectionMatrix.elements[5]); a.seed.value = n ? hal(film.j || n, 5) : film.seed; a.sig.value = L(q('ffog', .0004), q('ffog2', .0003));
+  if (patch) within(R.air, patch, .02);
   R.pass(R.airM, R.air);
-  R.mix.uniforms.src.value = R.rt.texture; R.mix.uniforms.air.value = R.air.texture; R.mix.uniforms.apx.value.set(1 / hw, 1 / hh); R.mix.blendAlpha = 1 / (n + 1); R.pass(R.mix, R.acc, !n);   // the average is kept, never wiped, while it grows
-  let from = R.acc;
+  R.mix.uniforms.src.value = R.rt.texture; R.mix.uniforms.air.value = R.air.texture; R.mix.uniforms.apx.value.set(1 / hw, 1 / hh); R.mix.blendAlpha = 1 / (n + 1); if (!patch) R.pass(R.mix, R.acc, !n);
+  if (DUSK && n && film.area && film.r < PATCH) {within(R.acc, film.area); R.mix.blendAlpha = film.r < 0 ? .2 : 1 / (film.r + 1); R.pass(R.mix, R.acc, false); within(R.acc, null)}
+    // the average is kept, never wiped, while it grows
+  if (!patch) film.kept = false; let from = R.acc;
+  if (DUSK) {   // no lens blur: all but the cloth at the far edge, where the picture has faded out, stands in its focus
+    const gw = Math.max(1, rUnder.domElement.width >> 2), gh = Math.max(1, rUnder.domElement.height >> 2); if (R.glow.width !== gw || R.glow.height !== gh) R.glow.setSize(gw, gh);
+    R.shrink.uniforms.tC.value = R.acc.texture; R.shrink.uniforms.px.value.set(.25 / gw, .25 / gh); R.pass(R.shrink, R.glow);
+    R.out.uniforms.gs.value = Math.log2(W / gw); from = R.glow;
+  } else {
   if (turning && !n) {const s = R.smear.uniforms; s.tC.value = R.acc.texture; s.tD.value = R.rt.depthTexture; s.inv.value.copy(film.inv); s.prev.value.copy(film.pvp); R.pass(R.smear, R.blur); from = R.blur}
   const u = R.dof.uniforms; u.tC.value = from.texture; u.tD.value = R.rt.depthTexture; u.px.value.set(1 / W, 1 / H); u.nf.value.set(sCam.near, sCam.far);
   u.focus.value = sCam.position.distanceTo(look); u.ap.value = q('fap', .03) * H; u.maxR.value = Math.max(1, q('fmr', .004) * H); u.taps.value = n ? 40 : 14;   // a moving picture hides the coarser lens
-  R.pass(R.dof, R.lens);
-  const o = R.out.uniforms, k = film.k; o.tC.value = R.lens.texture; o.e.value = e; o.exN.value = q('fex2', 1.35); o.bloom.value = L(q('fbl', .06), q('fbl2', .105)); o.grain.value = L(q('fgr', .024), q('fgr2', .028)); o.tDay.value = R.day.texture; o.px.value.set(1 / W, 1 / H); o.k.value = k * k * (3 - 2 * k); o.day.value = rUnder.toneMappingExposure; o.ex.value = rUnder.toneMappingExposure * q('fex', .94);
+  R.pass(R.dof, R.lens); from = R.lens}
+  const o = R.out.uniforms, k = film.k; o.tC.value = DUSK ? R.acc.texture : R.lens.texture; o.tG.value = from.texture; o.e.value = e; o.exN.value = q('fex2', 1.35); o.bloom.value = L(q('fbl', .06), q('fbl2', .105)); o.grain.value = L(q('fgr', .024), q('fgr2', .028)); o.tDay.value = R.day.texture; o.px.value.set(1 / W, 1 / H); o.k.value = k * k * (3 - 2 * k); o.day.value = rUnder.toneMappingExposure; o.ex.value = rUnder.toneMappingExposure * q('fex', .94);
   o.lod.value.set(Math.log2(Math.max(1, 7 * H / 1280)) + .5, Math.log2(Math.max(1, 38 * H / 1280)) + .5); o.seed.value = film.seed;
-  filmOut();
+  if (patch && film.kept) {within(R.done, patch, .05); R.pass(R.out, R.done); within(R.done, null)}
+  filmOut(!!patch);
 }
 // the finished picture to the screen, and the dust over it: all that is drawn again while the board stands still
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, DUST = q('fdust', 1) > 0;
-function filmOut() {
-  const R = film.rig; rUnder.setClearColor(0, 0); R.pass(R.out, null);
+function filmOut(still = false) {   // still: the picture is finished, and kept: only the dust over it changes
+  const R = film.rig; rUnder.setClearColor(0, 0);
+  if (still && !film.kept) {const {width: w, height: h} = rUnder.domElement; if (R.done.width !== w || R.done.height !== h) R.done.setSize(w, h); R.pass(R.out, R.done); film.kept = true}
+  if (still) {R.lay.uniforms.tC.value = R.done.texture; R.pass(R.lay, null)} else R.pass(R.out, null);
   if (!DUST) return;
   const u = R.dust.material.uniforms; u.t.value = CALM || q('fdt', -1) >= 0 ? Math.max(0, q('fdt', -1)) : performance.now() / 1000 % 3600; u.mS.value.copy(R.beam.shadow.matrix);
   u.tS.value = R.beam.shadow.map.depthTexture; u.tK.value = R.beam.map; u.tD.value = R.rt.depthTexture; u.size.value.copy(R.size); u.pr.value = rUnder.getPixelRatio();
@@ -3113,7 +3147,7 @@ function studioTick(now, dt) {
   // then only the dust goes on drifting, over the picture as it stands, thirty times a second
   else if (film.k >= 1 && DUST && !CALM && q('fdt', -1) < 0 && now - (film.dustAt || 0) > 32) {film.dustAt = now; filmOut()}
 }
-// ---- the look in the game (Marcos, 27 Dec: "Let's take it to eva01"; only where the build asks for it, RQ_LOOK). The board
+// ---- the look in the game (Marcos, 27 Dec: "Let's take it to eva01"; in the app from 5.3.0; window.RQ_LOOK = 0 turns it off). The board
 // flies out of its tile as it always has, by the day, seen by the flat eye, so it is its diagram to the last line; once
 // it stands, dusk falls: the page goes dark, the light through the shades comes on and the eye's lens opens, film.k of
 // the way, the day's picture dissolving into the look's. Going home it is day again before the board has left its place.
@@ -3125,7 +3159,7 @@ function studioTick(now, dt) {
 // (game.js, glide), and since the board is always the middle of this world, it is the eye, the lights, the felt, the dust
 // and the room in the lacquer that are set off from it by as much (stay, in squares)
 const stay = new THREE.Vector2(), feltPic = new THREE.Vector2(1, 1);   // feltPic: the picture's own size in points
-const DUSK = !STUDIO && !!window.RQ_LOOK && LIVE && q('dusk', 1) > 0;
+const DUSK = !STUDIO && window.RQ_LOOK !== 0 && LIVE && q('dusk', 1) > 0;
 const DUSKR = q('dkr', 4.935), dkV = new THREE.Vector3(), dkB = new THREE.Vector3();   // half the height the lab's eye saw at the board
 function duskAim(jx = 0, jy = 0) {   // the game's eye, tip and all, with a lens: the same picture at the board's middle, the axis through it, a hair further off so its near corners keep clear of the screen's edge
   const lens = Math.max(.2, FLENS * film.o), D = DUSKR / tanD(lens);
@@ -3171,52 +3205,99 @@ function duskGo(dt) {
   if (film.k === 1) film.rig.day.setSize(1, 1);   // the day's picture is needed on the way alone, and it is large
   duskPage(dkS(dkG.p)); dirty = Math.max(dirty, 1);
 }
-function duskOff() {film.k = film.o = dkP = dkG.p = dkG.k = dkG.o = 0; filmSet(false); duskPage(0); dirty = Math.max(dirty, 2); lastSig = ''}
-function duskShot(to, men, first, marks) {
+function duskOff() {film.over = true; film.k = film.o = dkP = dkG.p = dkG.k = dkG.o = 0; filmSet(false); duskPage(0); dirty = Math.max(dirty, 2); lastSig = ''}
+// which pictures are drawn into, and their size: the quick ones in motion, the whole ones at rest
+function duskSet(quick) {
+  const F = film.rig, was = film.quick; film.quick = quick; Object.assign(F, quick ? F.quick : F.whole);
+  rUnder.getDrawingBufferSize(F.size); F.size.multiplyScalar(F.z).round(); feltPic.copy(F.size);
+  for (const t of [F.rt, F.acc]) if (t.width !== F.size.x || t.height !== F.size.y) t.setSize(F.size.x, F.size.y);
+  return !!was !== quick;
+}
+// a phone that can't draw a moving piece whole at its own pace draws it quick from then on. It is timed by the frames
+// themselves: a second of movement at under fifty of them
+const pace = {slow: q('slow', 0) > 0, n: 0, t: 0, last: 0};
+function paced(now) {
+  const gap = now - pace.last; pace.last = now; if (pace.slow || gap > 200) return;
+  pace.n++; pace.t += gap; if (pace.t > 1000) {pace.slow = pace.n < 50; pace.n = pace.t = 0}
+}
+// what beats while a player thinks (the crowning rail, a coming block's seam, the red square) changes one patch of the picture,
+// and the whole room was drawn again for it thirty times a second for as long as he thought. Once the picture is finished
+// only that patch is drawn, over it; when the beat stops the patch gathers its own frames, as the picture did.
+// film.area: the patch, in shares of the picture; film.r: how far it has gathered, -1 while it beats, PATCH done
+const PATCH = 16, mkShown = mkNow.map(v => v.slice()), edShown = [0, 0, 0], pv = new THREE.Vector3(), ALLOF = [0, 0, 1, 1];
+film.r = PATCH;
+function marked() {   // the patch the marks have changed since the last picture; other than a beat, the whole of it
+  let a = null, whole = false; const add = (x0, x1, z0, z1, y0, y1) => {a ??= [1, 1, 0, 0]; for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [y0, y1]) {pv.set(x, y, z).project(sCam); const u = pv.x * .5 + .5, v = pv.y * .5 + .5; a[0] = Math.min(a[0], u); a[1] = Math.min(a[1], v); a[2] = Math.max(a[2], u); a[3] = Math.max(a[3], v)}};
+  mkNow.forEach((v, i) => {const w = mkShown[i]; let on = false; for (let j = 0; j < 8; j++) if (Math.abs(v[j] - w[j]) > 1e-4) {on = true; if (j !== 5 && j !== 7) whole = true; w[j] = v[j]}
+    if (on) {const x = (i % 4 - 1.5) * S, z = (Math.floor(i / 4) - 2) * S, m = .7 * S; add(x - m, x + m, z - m, z + m, -.1, .4)}});
+  const e = BU.edge.value; if (Math.abs(e.x - edShown[0]) + Math.abs(e.y - edShown[1]) + Math.abs(e.z - edShown[2]) > 1e-4) {[edShown[0], edShown[1], edShown[2]] = [e.x, e.y, e.z]; const x = (e.x - 1.5) * S; add(x - .75 * S, x + .75 * S, -DEPTH / 2 - .9, -DEPTH / 2 + .4, -.1, RIM + .15)}
+  return whole ? ALLOF : a && a.map((v, i) => Math.max(0, Math.min(1, v)));
+}
+const joined = (a, b) => a && b ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : a || b;
+function within(t, a, grow = 0) {   // a target drawn in one patch alone, a little over its edge; null, all of it again
+  t.scissorTest = !!a; if (!a) {t.scissor.set(0, 0, t.width, t.height); return}
+  const x0 = Math.floor(Math.max(0, a[0] - grow) * t.width), y0 = Math.floor(Math.max(0, a[1] - grow) * t.height); t.scissor.set(x0, y0, Math.ceil(Math.min(1, a[2] + grow) * t.width) - x0, Math.ceil(Math.min(1, a[3] + grow) * t.height) - y0);
+}
+function duskShot(to, men, first, marks, shade = true) {
   const F = film.rig, pw = [mats.box, mats.ebony, mats.crimson, mats.garnet, mats.block, mats.felt, ...fades].filter(Boolean);
-  if (sun.castShadow) cast(rUnder, scene, sun); if (F.beam.castShadow) castLit(scene, F.beam);
+  if (sun.castShadow) cast(rUnder, scene, sun); if (F.beam.castShadow && shade) castLit(scene, F.beam);
   if (first || marks) {const tv = F.table.visible; F.table.visible = false; reflect(rUnder, scene, sCam, tray, men.map(p => p.shadow), pw, first ? ALL : {color: true, height: false}); F.table.visible = tv}
   for (const m of pw) {m.colorWrite = true; m.depthWrite = true}
   rUnder.setRenderTarget(to); rUnder.setClearColor(0, 0); rUnder.autoClear = true; rUnder.render(scene, sCam);
 }
 // soft: nothing but a light has changed (a mark beating, the hand's lean): the picture is not started over but runs on
 // into the new one over a few frames, so its grain and its shadows' edges stay as still as they were
-function duskDraw(soft, fresh = true) {
+function duskDraw(soft, fresh = true, d = {}) {
   const F = film.rig, men = [...live.values()]; drawing = 'under';
-  if (!soft) {film.n = 0; film.seed = (film.seed + .618) % 1} else if (fresh) film.n = Math.min(film.n + 1, 5);
-  film.soft = soft; film.j = (film.j || 0) % 512 + 1;
+  // quick: in the air, sliding by, the lens still opening, or a piece moving where the phone can't keep up
+  const busy = !soft && !!(d.view || d.men || d.hand || d.glow), now = performance.now(); if (busy) paced(now);
+  const other = duskSet(!soft && (!!window.__rqTip || film.k < 1 || film.o < 1 || stay.x !== 0 || stay.y !== 0 || busy && pace.slow));
+  const beat = soft && fresh && !d.tilt && film.n > 0 && !other;   // marks alone, over a picture under way
+  let part = !!d.part;
+  if (!soft) {film.n = 0; film.seed = (film.seed + .618) % 1}
+  else if (beat) {if (film.soft) film.n = 1; part = film.n >= film.N; film.n = Math.min(film.n + 1, film.N)}
+  else if (fresh) film.n = Math.min(film.n + 1, 5);
+  if (other) film.n = 0;
+  // for a hand's tremor the mirror follows eight times a second, and for a beat neither it nor a shadow is drawn again
+  const mirrored = soft && fresh && !!d.tilt && now - (film.mirrorAt || 0) > 120, shade = !(beat && part); if (!film.n || mirrored) film.mirrorAt = now;
+  film.soft = soft && fresh && !beat; film.j = (film.j || 0) % 512 + 1; if (shade) {film.bj = film.n ? film.j : 0; film.lean = [tilt.x, tilt.y]}
   scene.environment = rUnder.env; clearNone(rUnder); anyLit(); if (carveP.sig) rUnder.initTexture(carveP.t);
   for (const p of men) if (p.hand) p.obj.traverse(o => o.layers.mask = 1);
   BU.field.value.set(4, 5, -FIELD / 2, -DEPTH / 2); BU.carve.value = carveP.t; BU.carveOn.value = carveP.sig ? 1 : 0;
   const fly = !!window.__rqTip, up = fly ? Math.min(1, Math.max(0, tip)) : 0;
-  rUnder.getDrawingBufferSize(F.size); feltPic.copy(F.size); for (const t of [F.rt, F.acc, F.lens]) if (t.width !== F.size.x || t.height !== F.size.y) t.setSize(F.size.x, F.size.y);
-  if (film.k < 1) {const z = fly ? .5 : 1, w = Math.ceil(F.size.x * z), h = Math.ceil(F.size.y * z); if (F.day.width !== w || F.day.height !== h) F.day.setSize(w, h)}   // in the air it is small on the screen and gone in a moment: half its size does
+  if (film.k < 1) {const z = fly ? .5 : 1, w = Math.ceil(rUnder.domElement.width * z), h = Math.ceil(rUnder.domElement.height * z); if (F.day.width !== w || F.day.height !== h) F.day.setSize(w, h)}   // in the air it is small on the screen and gone in a moment: half its size does
   if (film.n) duskAim((hal(film.j, 11) - .5) / F.size.x, (hal(film.j, 13) - .5) / F.size.y); else duskAim();
-  filmSet(true); duskShot(F.rt, men, !film.n, soft && fresh);
+  sCam.updateMatrixWorld();
+  if (fresh) {const a = marked(); if (!beat) {film.area = null; film.r = PATCH} else if (a) {film.area = joined(film.r < PATCH ? film.area : null, a); film.r = -1}}
+  if (part && !film.area) part = false;
+  const patch = part ? film.area : null; within(F.rt, patch, .02); within(F.air, patch, .02);
+  filmSet(true); duskShot(F.rt, men, !film.n, mirrored, shade);
   if (film.k < 1) {filmSet(false); duskShot(F.day, men, !fly); filmSet(true)}   // in the air both share the mirror's picture
   F.out.uniforms.mask.value.set(under.offsetWidth > shell.offsetWidth * 1.6 ? .24 : .06 + .05 * up, q('dkt', .16) + .14 * up, q('dkb', .07) + .13 * up, 1);   // side to side it runs off a phone; on a wide page it fades out well before its edges
-  filmPrint(false);
-  rOver.setRenderTarget(null); rOver.autoClear = true; rOver.clear(); if (glowU.gg.value > .002) {drawing = 'over'; glare(rOver, sCam)}
+  filmPrint(false, patch); within(F.rt, null); within(F.air, null);
+  // the upper canvas holds the won square's glare alone: empty already, it is let be
+  const lit = glowU.gg.value > .002; if (lit || film.over !== false) {rOver.setRenderTarget(null); rOver.autoClear = true; rOver.clear()} film.over = lit; if (lit) {drawing = 'over'; glare(rOver, sCam)}
 }
 // a board at rest: the picture goes on averaging, then stands, and only the dust drifts over it
 function duskRest(now) {
   if (film.k < 1) return;
   if (film.soft) {film.soft = false; film.n = Math.min(film.n, 1)}
-  if (film.n < film.N) {film.n++; const n = film.n; duskDraw(true, false); film.n = n; film.soft = false}
-  else if (DUST && !CALM && q('fdt', -1) < 0 && now - (film.dustAt || 0) > 32) {film.dustAt = now; filmOut()}
+  if (film.n < film.N) {film.n = film.quick ? 0 : film.n + 1; if (film.r < PATCH) film.r++; const n = film.n; duskDraw(true, false); film.n = n}
+  else if (film.r < PATCH) {film.r++; duskDraw(true, false, {part: true})}
+  else if (DUST && !CALM && q('fdt', -1) < 0 && now - (film.dustAt || 0) > 32) {film.dustAt = now; filmOut(true)}
 }
 // its programs, made with the others behind the loading screen: every wood in the look's light, whole and see-through, and the passes
 function duskWarm() {
   if (dkP > 0) duskOff();   // a canvas made again while the dusk stood: the day's own lights are read first, or the window comes back dark
   duskPage(0); filmRig(); film.rig.base = dayBase(); const k = film.k, sz = film.rig.size; film.k = film.o = .5;
   try {
-    rUnder.setRenderTarget(null); duskAim(); rUnder.getDrawingBufferSize(sz); const F = film.rig;
-    for (const t of [F.rt, F.acc, F.lens, F.day]) t.setSize(sz.x, sz.y);
+    rUnder.setRenderTarget(null); duskAim(); const F = film.rig; duskSet(true); duskSet(false); F.day.setSize(sz.x, sz.y);
     filmSet(false); rUnder.setRenderTarget(F.day); rUnder.compile(scene, sCam); filmSet(true); rUnder.setRenderTarget(F.rt); rUnder.compile(scene, sCam);
-    duskShot(F.rt, [], true); filmPrint(false);
+    duskShot(F.rt, [], true); filmPrint(false); filmOut(true);
+    duskSet(true); duskShot(F.rt, [], false); filmPrint(false); duskSet(false);   // the quick pictures made here too, not on the first tap
   } finally {film.k = k; film.o = k; rUnder.setRenderTarget(null); if (!k) filmSet(false); film.rig.day.setSize(1, 1)}
 }
-window.__rqLook = () => DUSK ? {p: +dkP.toFixed(2), N: film.N, k: +film.k.toFixed(2), n: film.n, soft: !!film.soft, sharp} : null;   // for the bench
+window.__rqLook = () => DUSK ? {p: +dkP.toFixed(2), N: film.N, k: +film.k.toFixed(2), n: film.n, soft: !!film.soft, sharp, quick: !!film.quick, slow: pace.slow, why: film.why, r: film.r, area: film.area?.map(v => +v.toFixed(2)).join()} : null;   // for the bench
 // the window's bar casts from the faces it lands on. By the renderer's habit a shadow is cast from the faces turned away,
 // and where the frame's wall stands on the squares, or a base on its square, that face is no deeper than the wood under
 // it: the shadow began a hair away and the wood kept a lit sliver along the wall (Marcos, 27 Dec: "We still have that
