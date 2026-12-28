@@ -61,56 +61,86 @@ export async function mountToastd(host: HTMLElement, art: Art) {
   const once = (k: string, text: string, d?: number) => { if (told.has(k)) return; told.add(k); say(text, d); };
   let started = false, clock = 0, falls = 0, stage = -1, freeze = 0, air = 0, closing = false;
 
-  // ---- fingers: the first one is the sling, any other is the trigger
-  let push = false, finger = -1, from = { x: 0, y: 0 }, at = { x: 0, y: 0 }, showAim = 0;
-  const place = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  const aim = () => {
-    const dx = (from.x - at.x) * (push ? -1 : 1), dy = (at.y - from.y) * (push ? -1 : 1), l = Math.hypot(dx, dy);
-    const was = sim.aim.on;
-    sim.setAim(l ? dx / l : 0, l ? dy / l : 1, (l / unit) * 1);
-    if (!was && sim.aim.on) haptic.select();
-  };
+  // ---- fingers: the first one is the sling, any other is the trigger, wherever it lands. A phone's fingers come as
+  // touches, a mouse as a pointer. An iPhone numbers its fingers below zero (Marcos: "The tap other finger to fire
+  // doesn't work"), so nobody holding is null, never a number.
+  let push = false, finger: number | null = null, from = { x: 0, y: 0 }, at = { x: 0, y: 0 }, showAim = 0, early = -1e9, most = 0;
+  const touches = "ontouchstart" in window;
+  const place = (e: { clientX: number; clientY: number }) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const fire = () => {
-    if (!sim.aim.on) return;
+    // a tap a moment before the pull takes hold still counts
+    if (!sim.aim.on) { early = performance.now(); return; }
+    early = -1e9;
     const n = sim.dog.shells;
     sim.shoot();
     if (n > sim.dog.shells) haptic.complete();
   };
-  const down = (e: PointerEvent) => {
-    sfx.wake();
-    if (open.to) { bench(false); return; }
-    if (sim.won || e.target !== canvas) return;
-    if (finger >= 0) { if (e.pointerId !== finger || e.button > 0) fire(); return; }
-    if (e.button > 0) return;
-    finger = e.pointerId; from = at = place(e);
-    try { canvas.setPointerCapture(finger); } catch { /* a pointer the page made up */ }
+  const aim = () => {
+    const dx = (from.x - at.x) * (push ? -1 : 1), dy = (at.y - from.y) * (push ? -1 : 1), l = Math.hypot(dx, dy);
+    const was = sim.aim.on;
+    sim.setAim(l ? dx / l : 0, l ? dy / l : 1, l / unit);
+    if (!was && sim.aim.on) { haptic.select(); if (performance.now() - early < 300) fire(); }
   };
-  const move = (e: PointerEvent) => { if (e.pointerId !== finger) return; if (e.buttons & 2 && !(e.buttons & 1)) return; at = place(e); aim(); };
-  const up = (e: PointerEvent) => {
-    if (e.pointerId !== finger || (e.pointerType === "mouse" && e.button > 0)) return;
-    finger = -1;
+  /** A press on the stage: true if it begins a sling. */
+  const press = (id: number, e: { clientX: number; clientY: number }) => {
+    if (open.to) { bench(false); return false; }
+    if (sim.won) return false;
+    finger = id; from = at = place(e); early = -1e9;
+    return true;
+  };
+  const let_fly = () => {
+    finger = null;
     if (sim.aim.on) { haptic.drag(); if (!started) { started = true; title.dataset.off = "1"; hush(); } }
     sim.release();
   };
-  const lost = (e: PointerEvent) => { if (e.pointerId === finger) { finger = -1; sim.drop(); } };
+  const lose = () => { finger = null; sim.drop(); };
+
+  const touchDown = (e: TouchEvent) => {
+    sfx.wake();
+    const now = Array.from(e.touches), fresh = Array.from(e.changedTouches);
+    if (now.length > most) { most = now.length; ver.textContent = `eva01, fingers seen at once: ${most}`; }
+    // a finger whose end never came isn't holding anything
+    if (finger !== null && !now.some((t) => t.identifier === finger)) lose();
+    for (const t of fresh) {
+      if (finger !== null) { if (t.identifier !== finger) { if (e.cancelable) e.preventDefault(); fire(); } }
+      else if (t.target === canvas) press(t.identifier, t);
+    }
+  };
+  const touchMove = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) if (t.identifier === finger) { at = place(t); aim(); } };
+  // iOS lets a page make sound only once a finger has lifted
+  const touchUp = (e: TouchEvent) => { sfx.wake(); for (const t of Array.from(e.changedTouches)) if (t.identifier === finger) let_fly(); };
+  const touchLost = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) if (t.identifier === finger) lose(); };
+
+  const other = (e: PointerEvent) => touches && e.pointerType !== "mouse";
+  const down = (e: PointerEvent) => {
+    if (other(e)) return;
+    sfx.wake();
+    if (finger !== null) { if (e.pointerId !== finger || e.button > 0) fire(); return; }
+    if (e.button > 0 || e.target !== canvas) return;
+    if (press(e.pointerId, e)) try { canvas.setPointerCapture(e.pointerId); } catch { /* a pointer the page made up */ }
+  };
+  const move = (e: PointerEvent) => { if (other(e) || e.pointerId !== finger) return; at = place(e); aim(); };
+  const up = (e: PointerEvent) => { if (other(e) || e.pointerId !== finger || (e.pointerType === "mouse" && e.button > 0)) return; let_fly(); };
+  const lost = (e: PointerEvent) => { if (!other(e) && e.pointerId === finger) lose(); };
   // a mouse has one pointer, so its other button (or the space bar) is the second finger
-  const second = (e: MouseEvent) => { if (e.button > 0 && finger >= 0) fire(); };
-  const key = (e: KeyboardEvent) => { if (e.key === "Escape" && open.to) bench(false); if ((e.key === " " || e.key === "f") && finger >= 0 && !e.repeat) { e.preventDefault(); fire(); } };
+  const second = (e: MouseEvent) => { if (e.button > 0 && finger !== null) fire(); };
+  const key = (e: KeyboardEvent) => { if (e.key === "Escape" && open.to) bench(false); if ((e.key === " " || e.key === "f") && finger !== null && !e.repeat) { e.preventDefault(); fire(); } };
   const no = (e: Event) => e.preventDefault();
+  frame.addEventListener("touchstart", touchDown, { passive: false }); frame.addEventListener("touchmove", touchMove, { passive: true }); frame.addEventListener("touchend", touchUp); frame.addEventListener("touchcancel", touchLost);
   frame.addEventListener("pointerdown", down); frame.addEventListener("pointermove", move); frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", lost);
   canvas.addEventListener("mousedown", second); window.addEventListener("keydown", key);
   canvas.addEventListener("contextmenu", no); canvas.addEventListener("touchstart", no, { passive: false }); canvas.addEventListener("touchmove", no, { passive: false });
   frame.addEventListener("gesturestart", no);
 
   // ---- the bench: one key that slides out, then pops up (2xpop)
-  const box = el("div", "td-bench"), inside = el("div", "td-in"), knob = el("button", "td-key") as HTMLButtonElement;
+  const ver = el("span", "td-ver", "eva01"), box = el("div", "td-bench"), inside = el("div", "td-in"), knob = el("button", "td-key") as HTMLButtonElement;
   knob.type = "button"; knob.innerHTML = svg(ICON.bench) + svg(ICON.close); knob.setAttribute("aria-label", "Bench");
   box.append(inside, knob); frame.append(box);
   const corner = harmonics(RADIUS, EDGE, 16), wide = new Sprung(KEY, { stiffness: 280, damping: 30 }), tall = new Sprung(KEY, { stiffness: 340, damping: 26 });
   const open = { to: false, t: 0, pull: 0, full: [0, 0] as [number, number] };
   box.style.setProperty("--r", `${corner}px`);
   box.style.setProperty("--in", `${harmonics(corner, 8, 8)}px`);
-  const bench = (on: boolean) => { if (open.to === on) return; open.to = on; open.t = 0; open.full = [inside.offsetWidth, inside.offsetHeight]; knob.setAttribute("aria-expanded", String(on)); if (on) { finger = -1; sim.drop(); hush(); } inside.inert = !on; haptic.select(); };
+  const bench = (on: boolean) => { if (open.to === on) return; open.to = on; open.t = 0; open.full = [inside.offsetWidth, inside.offsetHeight]; knob.setAttribute("aria-expanded", String(on)); if (on) { lose(); hush(); } inside.inert = !on; haptic.select(); };
   inside.inert = true;
   const row = (label: string, names: string[], on: () => number, pick: (i: number) => void) => {
     const r = el("div", "td-row"), set = el("div", "td-set"), keys = names.map((n, i) => { const b = el("button", "td-opt", n) as HTMLButtonElement; b.type = "button"; b.onclick = () => { if (open.t < 0.32) return; pick(i); show(); haptic.select(); }; set.append(b); return b; });
@@ -124,7 +154,7 @@ export async function mountToastd(host: HTMLElement, art: Art) {
   const go = (hatch: number) => { sim.jump(hatch); started = true; title.dataset.off = "1"; delete done.dataset.on; clock = 0; falls = 0; stage = -1; view.settle(sim); bench(false); };
   const where = row("Stage", ["1", "2", "3"], () => Math.max(0, stage), (i) => go([-1, 1, 3][i]));
   row("Sound", ["On", "Off"], () => +!sfx.on, (i) => { sfx.on = !i; if (sfx.on) sfx.wake(); });
-  inside.append(el("span", "td-ver", "eva01"));
+  inside.append(ver);
   knob.onclick = () => bench(!open.to);
   // pull it down, or push it right, and it folds
   let grab: { id: number; x: number; y: number } | null = null;
@@ -151,9 +181,9 @@ export async function mountToastd(host: HTMLElement, art: Art) {
     else if (t === "boom") { sfx.play("boom"); freeze = 0.07; }
     else if (t === "foe") { sfx.play("boom", 0.6); freeze = 0.06; }
     else if (t === "turret") { sfx.play(e.dead ? "boom" : "crate"); freeze = 0.05; }
-    else if (t === "hurt" || t === "dead") { sfx.play("hurt"); freeze = 0.08; haptic.error(); if (t === "dead") { falls++; finger = -1; sim.drop(); } }
+    else if (t === "hurt" || t === "dead") { sfx.play("hurt"); freeze = 0.08; haptic.error(); if (t === "dead") { falls++; lose(); } }
     else if (t === "hatch") { sfx.play("hatch"); haptic.complete(); }
-    else if (t === "won") { sfx.play("won"); const s = Math.round(clock); sum.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}, ${falls === 0 ? "without a fall" : falls === 1 ? "one fall" : `${falls} falls`}`; done.dataset.on = "1"; finger = -1; sim.drop(); }
+    else if (t === "won") { sfx.play("won"); const s = Math.round(clock); sum.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}, ${falls === 0 ? "without a fall" : falls === 1 ? "one fall" : `${falls} falls`}`; done.dataset.on = "1"; lose(); }
     else if (t === "dry" || t === "reload" || t === "bone" || t === "toast" || t === "charge" || t === "bolt") sfx.play(t);
   };
 
@@ -203,7 +233,7 @@ export async function mountToastd(host: HTMLElement, art: Art) {
   };
   const render = () => {
     const a = sim.aim, u = (p: { x: number; y: number }) => ({ x: p.x / unit, y: view.cam + view.h - p.y / unit }), A = u(from), B = u(at);
-    view.draw(sim, dog, finger >= 0 ? { x: A.x, y: A.y, px: B.x, py: B.y } : null, a.on && !sim.dog.down ? sim.path(a.dx, a.dy, a.power) : null, showAim);
+    view.draw(sim, dog, finger !== null ? { x: A.x, y: A.y, px: B.x, py: B.y } : null, a.on && !sim.dog.down ? sim.path(a.dx, a.dy, a.power) : null, showAim);
   };
   const seen = () => { paused = document.hidden; last = 0; if (paused) sfx.sleep(); else if (started) sfx.wake(); };
   document.addEventListener("visibilitychange", seen);

@@ -264,6 +264,12 @@ matched; when they differ, Updatr is the newer and better-tested one.
 
 ## iOS Safari traps (each cost a round)
 
+- **A finger's number can be negative.** An iPhone's `pointerId` and
+  `Touch.identifier` are often huge and below zero. "No finger" is `null`,
+  never `-1`, and never test `id >= 0`: the first finger works and every
+  second one is taken for the first (TOASTD, 28 Dec: "The tap other finger to
+  fire doesn't work"). Chromium's emulation counts from 0, so it never shows:
+  test with negative ids (`scripts/toastd/fingers.mjs`).
 - **`preventDefault` must come early.** Call it on the first `touchmove`, with
   a non-passive listener, or iOS commits to its own scroll. If an event isn't
   cancelable, iOS already owns the scroll: give the gesture back.
