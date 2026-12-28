@@ -64,6 +64,11 @@ export class View {
       const n: [number, number] = e.from === "floor" ? [0, 1] : e.from === "ceil" ? [0, -1] : e.from === "left" ? [1, 0] : [-1, 0];
       this.add(["x.puff0", "x.puff0", "x.puff1"], d.x - n[0] * R, d.y - n[1] * R, 0.32, { s0: 0.45, s1: 1, vx: -d.vx * 0.06, vy: -d.vy * 0.06, look: { tint: dust, a: 0.8 }, rot: rnd(d.x) * 6 });
       this.shake = Math.max(this.shake, 1.5 * e.power);
+    } else if (e.t === "roll" || e.t === "skid") {
+      // the ground answers twice: where he throws himself, and where he brakes
+      const w = d.way, on = !!d.on, go = e.t === "roll";
+      if (on) this.add(["x.puff0", "x.puff0", "x.puff1"], d.x + (go ? -w * 14 : w * 24), d.y - R + 6, 0.34, { s0: 0.26, s1: go ? 0.72 : 0.6, vx: go ? -w * 46 : w * 70, vy: 14, drag: 4, look: { tint: dust, a: 0.8 }, rot: rnd(d.x) * 6 });
+      else this.add(["x.puff0", "x.puff1"], d.x - w * 18, d.y, 0.26, { s0: 0.3, s1: 0.75, vx: -w * 60, drag: 4, look: { tint: dust, a: 0.6 }, rot: rnd(d.x) * 6 });
     } else if (e.t === "land") {
       const hard = Math.min(1, e.speed / 950), r = e.on === "floor" ? 0 : e.on === "ceil" ? Math.PI : e.on === "left" ? -Math.PI / 2 : Math.PI / 2;
       const n: [number, number] = e.on === "floor" ? [0, -1] : e.on === "ceil" ? [0, 1] : e.on === "left" ? [-1, 0] : [1, 0];
@@ -252,7 +257,7 @@ export class View {
     // the dog
     for (const g of dog.ghosts) p.put(g.p.f, g.x, g.y, { rot: g.p.rot, sx: g.p.sx, sy: g.p.sy, flip: g.p.flip, mid: g.p.mid, mix: air.mist, k: 0.9, a: 0.4 * (1 - g.t / 0.2) });
     if (!(d.safe > 0 && d.hearts < HEARTS && !d.down && d.stun <= 0 && Math.floor(t * 16) % 2)) {
-      const q = dog.pose(sim), dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R : q.on === "ceil" ? R : 0;
+      const q = dog.pose(sim), dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R + (q.up ?? 0) : q.on === "ceil" ? R : 0;
       p.put(q.f, d.x + dx, d.y + dy, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, mid: q.mid, rim: 0.9 });
     }
     for (const b of sim.bolts) {

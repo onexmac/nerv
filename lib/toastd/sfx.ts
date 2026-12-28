@@ -35,6 +35,7 @@ export class Sfx {
   play(what: string, k = 1) {
     if (what === "sling") { this.tone(170 + 90 * k, 520 + 260 * k, 0.1, 0.22, "triangle"); this.hiss(500, 2600, 0.2, 0.25 * (0.4 + 0.6 * k)); }
     else if (what === "land") { this.tone(150, 48, 0.13, 0.3 + 0.35 * k); this.hiss(900, 200, 0.12, 0.12 + 0.2 * k, 0.6, "lowpass"); }
+    else if (what === "roll") { this.hiss(420, 1500, 0.24, 0.26, 0.7); this.tone(130, 70, 0.08, 0.2); this.tone(105, 58, 0.09, 0.16, "sine", 0.13); }
     else if (what === "bump") { this.tone(320, 120, 0.09, 0.22, "square"); this.hiss(2400, 900, 0.06, 0.2, 3); }
     else if (what === "shot") { this.hiss(5200, 260, 0.34, 1, 0.5, "lowpass"); this.tone(170, 34, 0.3, 0.9); this.hiss(1400, 400, 0.6, 0.12, 0.7, "bandpass", 0.05); }
     else if (what === "dry") this.hiss(3200, 2400, 0.03, 0.35, 6);

@@ -223,7 +223,7 @@ SHEETS = [
 HOLD = dict(ceil0="ceil", ceil45="ceil", ceil90="ceil", ceilkick="ceil", hang0="ceil", hang1="ceil", hang2="ceil", slamC="ceil", windC="ceil",
             slamW="left", pancake="flat", splat="flat", kick="flat", win="flat")
 # Weave drew him larger on the wall and smaller under the ceiling: every head the same size again
-EVEN = dict(ceil0=1.2, ceil45=1.2, ceil90=1.2, ceilkick=1.2, hang0=1.1, hang1=1.1, hang2=1.1, windC=1.1, up=1.22, dive=1.08)
+EVEN = dict(ceil0=1.2, ceil45=1.2, ceil90=1.2, ceilkick=1.2, hang0=1.1, hang1=1.1, hang2=1.1, windC=1.1, up=1.22, dive=1.08, rise=0.91, skid=1.05)
 WALLS = 1 / 1.2
 dog = Atlas("dog", 2048)
 k = PX / DOG
@@ -245,6 +245,18 @@ for i, (key, p) in enumerate(zip("wall0 wall1 - wallkick wall90 wall45 wall00 wa
     # held at one height in every drawing: between his hand and his feet
     e = k * WALLS
     dog.add("d." + key, shrink(im, e), dict(ax=round((BAR[i % 4] - x0) * e, 1), ay=round(((560 if i < 4 else 1655) - y0) * e, 1), s=PX))
+ROLL = 0.77  # he stands 914 px tall on these
+# the roll: two clean sheets, him at one size in both. On the ground he's held by the lowest thing he rests on, in the air
+# (and as a ball, which turns) by his middle
+for sheet, names in (("roll_cut", "roll0 roll1 roll2! roll3! roll4! roll5 - rise"), ("roll2_cut", "skid - spring - tuck! quarter! - open!")):
+    im0 = load(sheet)
+    for key, p in zip(names.split(), cells(unpaper(im0, PAPER), 4, 2)):
+        if key == "-": continue
+        im, _, _ = trim(p)
+        mass = key.endswith("!"); key = key.rstrip("!")
+        ax, ay = hold(im, "mass" if mass else "flat")
+        e = k * ROLL * EVEN.get(key, 1)
+        dog.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
 textures.append(dict(name="dog", size=dog.pack(frames, len(textures), 90)))
 
 bits = Atlas("bits", 2048)

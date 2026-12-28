@@ -1,13 +1,22 @@
 // How he moves. The drawings are few and each is held exactly as long as it needs: two or three on the snap, a held hit,
 // more on what comes after it, and a rest that never freezes. Between drawings a spring squashes and stretches him, so
 // nothing he does ends on a dead stop.
-import { type Ev, type Fly, type Grip, type Sim } from "./sim";
+import { ROLL, SKID, type Ev, type Fly, type Grip, type Sim } from "./sim";
 
-export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null };
+export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null; /** how far over his point: a ball turns about its middle */ up?: number };
 type Beat = { f: string; d: number; base?: number };
 const DEG = Math.PI / 180;
 // how far from level each drawing in the air points
 const LEAN: Record<string, number> = { burst: 38, leapW: 40, leapC: -48, smear: 27, fly0: 17, fly1: 12, fly2: 4, up: 84, dive: -90, brake: 14, blown: 18, air0: 0, air45: -45, air90: -90 };
+
+// A roll, by how much of it is gone: the drawing, and how far a ball turns while it's held (each is a quarter turn on
+// from the last, so the turning never stops). On the ground he throws himself over a shoulder; in the air he tucks and
+// bursts out like a star.
+type Turn = [until: number, f: string, from?: number, to?: number];
+const GROUND: Turn[] = [[0.1, "roll0"], [0.2, "roll1"], [0.31, "roll2", 40, -40], [0.45, "roll3", 60, -120], [0.56, "roll4", 40, -30], [1 - SKID, "roll5"], [1, "skid"]];
+const AIR: Turn[] = [[0.13, "tuck"], [0.26, "quarter", 30, -40], [0.38, "roll2", 40, -40], [0.56, "roll3", 60, -160], [0.7, "roll4", 40, -40], [1, "open"]];
+/** Half a ball's height, in units. */
+const BALL = 30;
 
 export class Actor {
   private q: Beat[] = [];
@@ -20,6 +29,9 @@ export class Actor {
   private bored = 4;
   ghosts: { p: Pose; x: number; y: number; t: number }[] = [];
   private ghost = 0;
+  /** Is this roll on the ground? */
+  private low = false;
+  private rolled = 0;
 
   private play(...b: Beat[]) { this.q = b; this.t = 0; }
   hear(e: Ev, sim: Sim) {
@@ -27,7 +39,10 @@ export class Actor {
     if (e.t === "sling") {
       this.play(beat(e.from === "floor" ? "burst" : e.from === "ceil" ? "leapC" : "leapW", 0.07), beat("smear", 0.06));
       this.s = 0.34; this.v = 2; this.spin = 0; this.ghost = 0.16;
-    } else if (e.t === "land") {
+    } else if (e.t === "roll") { this.play(); this.s = 0.2; this.v = 1; this.bored = 4; this.ghost = 0.2; this.low = !e.air; }
+    else if (e.t === "skid") this.s = -0.16;
+    else if (e.t === "land" && sim.dog.roll > 0) { this.s = -0.2; this.low = true; }
+    else if (e.t === "land") {
       const hard = Math.min(1, e.speed / 950);
       this.s = -0.12 - 0.3 * hard; this.v = 0; this.bored = 3.4;
       if (e.on === "floor") this.play(...(hard > 0.6 ? [beat("pancake", 0.045), beat("splat", 0.08), beat("pancake", 0.035), beat("rebound", 0.08), beat("settle", 0.16)] : [beat("pancake", 0.05), beat("rebound", 0.06), beat("settle", 0.12)]));
@@ -48,6 +63,9 @@ export class Actor {
   step(dt: number, sim: Sim) {
     const d = sim.dog, a = sim.aim;
     this.life += dt; this.t += dt;
+    // what a roll leaves behind: everything loose overtakes him, then he springs up out of it
+    if (this.rolled > 0 && d.roll <= 0 && d.on === "floor" && !this.q.length) { this.s = -0.2; this.v = 0; this.play({ f: "crush", d: 0.06 }, { f: "spring", d: 0.07 }, { f: "rise", d: 0.17 }); }
+    this.rolled = d.roll;
     while (this.q.length && this.t > this.q[0].d) { this.t -= this.q[0].d; this.q.shift(); }
     // aiming he coils: the harder the pull, the lower he sits
     const to = a.on && d.on ? -0.05 - 0.13 * a.power : 0;
@@ -60,10 +78,15 @@ export class Actor {
     if ((this.ghost -= dt) > 0 && (!this.ghosts.length || this.ghosts[this.ghosts.length - 1].t > 0.035)) this.ghosts.push({ p: this.pose(sim), x: d.x, y: d.y, t: 0 });
   }
 
-  private pick(sim: Sim): { f: string; ang: number | null; mid?: boolean } {
+  private pick(sim: Sim): { f: string; ang: number | null; mid?: boolean; turn?: number; up?: number } {
     const d = sim.dog, a = sim.aim, fl = (n: number, s: number) => Math.floor(this.life / s) % n;
     if (d.down) return { f: d.down < 0.3 ? "hurt" : fl(2, 0.1) ? "panic0" : "panic1", ang: null };
-    if (this.q.length && !(a.on && d.on && ["rebound", "settle", "reload"].includes(this.q[0].f))) {
+    if (d.roll > 0) {
+      const p = 1 - d.roll / ROLL.time, set = this.low ? GROUND : AIR, i = Math.max(0, set.findIndex((z) => p < z[0])), [to, f, a0, a1] = set[i], from = i ? set[i - 1][0] : 0;
+      const ball = a0 !== undefined && a1 !== undefined;
+      return { f, ang: null, mid: ball, turn: ball ? (a0 + (a1 - a0) * ((p - from) / (to - from))) * DEG : 0, up: ball && d.on ? BALL : 0 };
+    }
+    if (this.q.length && !(a.on && d.on && ["rebound", "settle", "reload", "crush", "spring", "rise"].includes(this.q[0].f))) {
       const f = this.q[0].f;
       return { f, ang: !d.on && f in LEAN && f !== "blown" ? Math.atan2(d.vy, Math.abs(d.vx)) : null };
     }
@@ -98,13 +121,13 @@ export class Actor {
 
   pose(sim: Sim): Pose {
     const d = sim.dog, a = sim.aim, k = this.pick(sim), f = k.f;
-    const face = d.on === "left" ? 1 : d.on === "right" ? -1 : !d.on && a.on ? Math.sign(a.dx) || d.face : d.face;
-    const rot = k.ang === null ? 0 : k.ang - (LEAN[f] ?? 0) * DEG;
+    const face = d.roll > 0 ? d.way : d.on === "left" ? 1 : d.on === "right" ? -1 : !d.on && a.on ? Math.sign(a.dx) || d.face : d.face;
+    const rot = k.turn ?? (k.ang === null ? 0 : k.ang - (LEAN[f] ?? 0) * DEG);
     // a held rest still breathes
     const calm = d.on && !a.on && !this.q.length ? Math.sin(this.life * 4.4) * 0.014 : 0;
     const s = Math.max(-0.5, Math.min(0.5, this.s)) + calm, side = d.on === "left" || d.on === "right", long = !d.on;
     const out = 1 + s, across = 1 - s * 0.62;
-    return { f: "d." + f, rot: rot * face, sx: side || long ? out : across, sy: side || long ? across : out, flip: face < 0, mid: !!k.mid, on: d.on };
+    return { f: "d." + f, rot: rot * face, sx: side || long ? out : across, sy: side || long ? across : out, flip: face < 0, mid: !!k.mid, on: d.on, up: k.up };
   }
 }
 
