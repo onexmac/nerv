@@ -1,0 +1,39 @@
+// TOASTD's eva01 as one artifact, built from the repo's own code.
+//
+//   npm i --no-save esbuild@0.24.2
+//   node scripts/toastd/artifact/build.mjs <outDir> <artDir>     → <outDir>/toastd.html
+//
+// <artDir> is what scripts/toastd/pack.py packed (atlas.json and its .webp files). The art isn't in this repo.
+import fs from "node:fs";
+import path from "node:path";
+import * as esbuild from "esbuild";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
+const OUT = path.resolve(process.argv[2] ?? "toastd-labs"), ART = path.resolve(process.argv[3] ?? "toastd-art");
+fs.mkdirSync(OUT, { recursive: true });
+const js = await esbuild.build({
+  entryPoints: [path.join(ROOT, "scripts/toastd/artifact/entry.ts")],
+  bundle: true, minify: true, write: false, format: "iife", target: "es2020", resolveExtensions: [".ts", ".js"], nodePaths: [path.join(ROOT, "node_modules")],
+});
+const b64 = (f) => fs.readFileSync(f).toString("base64");
+const css = [500, 600, 700].map((w) => `@font-face{font-family:"Chakra Petch";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${b64(path.join(ROOT, `node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-${w}-normal.woff2`))}) format("woff2")}`).join("") + fs.readFileSync(path.join(ROOT, "lib/toastd/toastd.css"), "utf8");
+const atlas = JSON.parse(fs.readFileSync(path.join(ART, "atlas.json"), "utf8"));
+const img = Object.fromEntries(atlas.textures.map((t) => [t.name, `data:image/webp;base64,${b64(path.join(ART, t.name + ".webp"))}`]));
+const page = `<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>TOASTD</title>
+<meta name="claude:search" content="A vertical action platformer drawn like a hand-painted film: a border collie in a long tech-punk coat is slung from wall to wall up a ship, a station and a fortress. Pull back anywhere to aim, let go to fly, tap with another finger to fire the shotgun.">
+<style>html,body{margin:0;background:#000}${css}</style>
+<body>
+<script>window.TD_ART=${JSON.stringify({ atlas, img }).replace(/</g, "\\u003c")};</script>
+<script type="text/plain" id="tdGame">${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
+<script>requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement("script");s.textContent=document.getElementById("tdGame").textContent;document.body.appendChild(s);},0);});});</script>
+</body>
+</html>
+`;
+const file = path.join(OUT, "toastd.html");
+fs.writeFileSync(file, page);
+console.log(file, Math.round(page.length / 1024) + " KB");

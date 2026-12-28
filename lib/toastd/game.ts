@@ -1,0 +1,224 @@
+// TOASTD: Turing Orbital Ace Space Trooper Dog. The game itself: fingers in, the sim's steps, the view, the sounds, and
+// the little there is over them (the title, a hint, the bench). Plain DOM and WebGL, so the lab's artifact and the
+// app's page run the same code.
+import { mountVvv } from "../../components/vvv/plain";
+import { harmonics } from "../harmonics";
+import { haptic } from "../histok/haptic";
+import { Actor } from "./anim";
+import { Paint } from "./gl";
+import { buildLevel, W, type Atlas } from "./level";
+import { Sfx } from "./sfx";
+import { PULL, Sim, type Ev } from "./sim";
+import { View } from "./view";
+
+export type Art = { atlas: Atlas; url: (name: string) => string };
+const RADIUS = 28, KEY = 46, EDGE = 10;
+const NAMES = { O: "The ship", B: "The station", R: "The fortress" };
+
+/** One number on a spring, stepped by the game's own clock. */
+class Sprung {
+  v = 0; to: number;
+  constructor(public x: number, private k: { stiffness: number; damping: number }) { this.to = x; }
+  step(dt: number) { for (let i = 0; i < 4; i++) { const h = dt / 4; this.v += ((this.to - this.x) * this.k.stiffness - this.v * this.k.damping) * h; this.x += this.v * h; } }
+  get still() { return Math.abs(this.v) < 1 && Math.abs(this.to - this.x) < 0.3; }
+}
+const el = (tag: string, cls: string, text = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+const svg = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON = { bench: "M4 7h9M17 7h3M13 4.5v5M17 4.5v5M4 17h3M11 17h9M7 14.5v5M11 14.5v5", close: "M6 6l12 12M18 6L6 18" };
+
+export async function mountToastd(host: HTMLElement, art: Art) {
+  const { frame, stop: unmount } = mountVvv(host, { fit: "tall", radius: RADIUS, className: "td" });
+  const canvas = document.createElement("canvas");
+  canvas.className = "td-stage";
+  const title = el("div", "td-title"), hint = el("p", "td-hint"), done = el("div", "td-done");
+  title.append(el("h1", "", "TOASTD"), el("p", "", "Turing Orbital Ace Space Trooper Dog"));
+  hint.setAttribute("role", "status");
+  frame.append(canvas, title, hint, done);
+
+  const L = buildLevel(art.atlas), sim = new Sim(L), dog = new Actor(), sfx = new Sfx();
+  const images = await Promise.all(art.atlas.textures.map(async (t) => { const i = new Image(); i.src = art.url(t.name); await i.decode(); return i; }));
+  const paint = new Paint(canvas, art.atlas, images), view = new View(paint, L);
+
+  // ---- the size of things
+  let unit = 1, sharp = Math.min(3, window.devicePixelRatio || 1);
+  const size = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
+    unit = w / W; view.h = h / unit;
+    // before he moves, the words hang in the first room: the title over its ledge, the first hint under it
+    frame.style.setProperty("--title", `${(474 + 96) * unit}px`); frame.style.setProperty("--first", `${(258 + 96) * unit}px`);
+  };
+  const watch = new ResizeObserver(size);
+  watch.observe(canvas); size(); view.settle(sim);
+
+  // ---- the words
+  let hintFor = 0;
+  const say = (text: string, d = 4) => { hint.textContent = text; hint.dataset.on = "1"; hintFor = d; };
+  const hush = () => { delete hint.dataset.on; hintFor = 0; };
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const told = new Set<string>();
+  const once = (k: string, text: string, d?: number) => { if (told.has(k)) return; told.add(k); say(text, d); };
+  let started = false, clock = 0, falls = 0, stage = -1, freeze = 0, air = 0, closing = false;
+
+  // ---- fingers: the first one is the sling, any other is the trigger
+  let push = false, finger = -1, from = { x: 0, y: 0 }, at = { x: 0, y: 0 }, showAim = 0;
+  const place = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const aim = () => {
+    const dx = (from.x - at.x) * (push ? -1 : 1), dy = (at.y - from.y) * (push ? -1 : 1), l = Math.hypot(dx, dy);
+    const was = sim.aim.on;
+    sim.setAim(l ? dx / l : 0, l ? dy / l : 1, (l / unit) * 1);
+    if (!was && sim.aim.on) haptic.select();
+  };
+  const fire = () => {
+    if (!sim.aim.on) return;
+    const n = sim.dog.shells;
+    sim.shoot();
+    if (n > sim.dog.shells) haptic.complete();
+  };
+  const down = (e: PointerEvent) => {
+    sfx.wake();
+    if (open.to) { bench(false); return; }
+    if (sim.won || e.target !== canvas) return;
+    if (finger >= 0) { if (e.pointerId !== finger || e.button > 0) fire(); return; }
+    if (e.button > 0) return;
+    finger = e.pointerId; from = at = place(e);
+    try { canvas.setPointerCapture(finger); } catch { /* a pointer the page made up */ }
+  };
+  const move = (e: PointerEvent) => { if (e.pointerId !== finger) return; if (e.buttons & 2 && !(e.buttons & 1)) return; at = place(e); aim(); };
+  const up = (e: PointerEvent) => {
+    if (e.pointerId !== finger || (e.pointerType === "mouse" && e.button > 0)) return;
+    finger = -1;
+    if (sim.aim.on) { haptic.drag(); if (!started) { started = true; title.dataset.off = "1"; hush(); } }
+    sim.release();
+  };
+  const lost = (e: PointerEvent) => { if (e.pointerId === finger) { finger = -1; sim.drop(); } };
+  // a mouse has one pointer, so its other button (or the space bar) is the second finger
+  const second = (e: MouseEvent) => { if (e.button > 0 && finger >= 0) fire(); };
+  const key = (e: KeyboardEvent) => { if (e.key === "Escape" && open.to) bench(false); if ((e.key === " " || e.key === "f") && finger >= 0 && !e.repeat) { e.preventDefault(); fire(); } };
+  const no = (e: Event) => e.preventDefault();
+  frame.addEventListener("pointerdown", down); frame.addEventListener("pointermove", move); frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", lost);
+  canvas.addEventListener("mousedown", second); window.addEventListener("keydown", key);
+  canvas.addEventListener("contextmenu", no); canvas.addEventListener("touchstart", no, { passive: false }); canvas.addEventListener("touchmove", no, { passive: false });
+  frame.addEventListener("gesturestart", no);
+
+  // ---- the bench: one key that slides out, then pops up (2xpop)
+  const box = el("div", "td-bench"), inside = el("div", "td-in"), knob = el("button", "td-key") as HTMLButtonElement;
+  knob.type = "button"; knob.innerHTML = svg(ICON.bench) + svg(ICON.close); knob.setAttribute("aria-label", "Bench");
+  box.append(inside, knob); frame.append(box);
+  const corner = harmonics(RADIUS, EDGE, 16), wide = new Sprung(KEY, { stiffness: 280, damping: 30 }), tall = new Sprung(KEY, { stiffness: 340, damping: 26 });
+  const open = { to: false, t: 0, pull: 0, full: [0, 0] as [number, number] };
+  box.style.setProperty("--r", `${corner}px`);
+  box.style.setProperty("--in", `${harmonics(corner, 8, 8)}px`);
+  const bench = (on: boolean) => { if (open.to === on) return; open.to = on; open.t = 0; open.full = [inside.offsetWidth, inside.offsetHeight]; knob.setAttribute("aria-expanded", String(on)); if (on) { finger = -1; sim.drop(); hush(); } inside.inert = !on; haptic.select(); };
+  inside.inert = true;
+  const row = (label: string, names: string[], on: () => number, pick: (i: number) => void) => {
+    const r = el("div", "td-row"), set = el("div", "td-set"), keys = names.map((n, i) => { const b = el("button", "td-opt", n) as HTMLButtonElement; b.type = "button"; b.onclick = () => { if (open.t < 0.32) return; pick(i); show(); haptic.select(); }; set.append(b); return b; });
+    const show = () => keys.forEach((b, i) => b.setAttribute("aria-pressed", String(i === on())));
+    r.append(el("span", "td-label", label), set); inside.append(r); show();
+    return show;
+  };
+  row("Sling", ["Pull", "Push"], () => +push, (i) => { push = !!i; });
+  row("Flight", ["Arc", "Straight"], () => (sim.flight === "dart" ? 1 : 0), (i) => { sim.flight = i ? "dart" : "arc"; });
+  row("Grip", ["Carpet", "Anywhere"], () => +sim.bare, (i) => { sim.bare = !!i; });
+  const go = (hatch: number) => { sim.jump(hatch); started = true; title.dataset.off = "1"; delete done.dataset.on; clock = 0; falls = 0; stage = -1; view.settle(sim); bench(false); };
+  const where = row("Stage", ["1", "2", "3"], () => Math.max(0, stage), (i) => go([-1, 1, 3][i]));
+  row("Sound", ["On", "Off"], () => +!sfx.on, (i) => { sfx.on = !i; if (sfx.on) sfx.wake(); });
+  inside.append(el("span", "td-ver", "eva01"));
+  knob.onclick = () => bench(!open.to);
+  // pull it down, or push it right, and it folds
+  let grab: { id: number; x: number; y: number } | null = null;
+  box.addEventListener("pointerdown", (e) => { e.stopPropagation(); sfx.wake(); if (open.to) grab = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+  const drag = (e: PointerEvent) => { if (grab?.id === e.pointerId) open.pull = Math.max(0, e.clientY - grab.y, e.clientX - grab.x); };
+  const let_go = (e: PointerEvent) => { if (grab?.id !== e.pointerId) return; grab = null; if (open.pull > 70) bench(false); open.pull = 0; };
+  window.addEventListener("pointermove", drag); window.addEventListener("pointerup", let_go); window.addEventListener("pointercancel", let_go);
+
+  const again = el("button", "td-again", "Climb again") as HTMLButtonElement;
+  again.type = "button"; again.onclick = () => go(-1);
+  const sum = el("p", "td-sum");
+  done.append(el("h2", "", "Top of the tower"), sum, again);
+  done.addEventListener("pointerdown", (e) => e.stopPropagation());
+
+  // ---- what happens
+  const hear = (e: Ev) => {
+    dog.hear(e, sim); view.hear(e, sim);
+    const t = e.t;
+    if (t === "sling") sfx.play("sling", e.power);
+    else if (t === "land") sfx.play("land", Math.min(1, e.speed / 950));
+    else if (t === "bump") { sfx.play("bump"); once("bump", sim.at < 1 ? "He only holds on to moss" : "He only holds on to the pale carpet", 3.2); }
+    else if (t === "shot") { sfx.play("shot"); freeze = 0.035; told.add("gun"); if (hint.dataset.k === "gun") hush(); }
+    else if (t === "crate") { sfx.play("crate"); freeze = 0.05; }
+    else if (t === "boom") { sfx.play("boom"); freeze = 0.07; }
+    else if (t === "foe") { sfx.play("boom", 0.6); freeze = 0.06; }
+    else if (t === "turret") { sfx.play(e.dead ? "boom" : "crate"); freeze = 0.05; }
+    else if (t === "hurt" || t === "dead") { sfx.play("hurt"); freeze = 0.08; haptic.error(); if (t === "dead") { falls++; finger = -1; sim.drop(); } }
+    else if (t === "hatch") { sfx.play("hatch"); haptic.complete(); }
+    else if (t === "won") { sfx.play("won"); const s = Math.round(clock); sum.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}, ${falls === 0 ? "without a fall" : falls === 1 ? "one fall" : `${falls} falls`}`; done.dataset.on = "1"; finger = -1; sim.drop(); }
+    else if (t === "dry" || t === "reload" || t === "bone" || t === "toast" || t === "charge" || t === "bolt") sfx.play(t);
+  };
+
+  let raf = 0, last = 0, left = 0, slow = 0, frames = 0, paused = false;
+  const tick = (now: number) => {
+    raf = requestAnimationFrame(tick);
+    const real = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    last = now;
+    if (paused) return;
+    // a phone that can't keep up gets fewer pixels, not fewer frames
+    if (real > 0.0215) slow++;
+    if (++frames === 90) { if (slow > 45 && sharp > 1.3) { sharp *= 0.8; size(); } frames = slow = 0; }
+    step(real);
+    render();
+  };
+  const step = (real: number) => {
+    open.t += real;
+    if (!open.to) {
+      // time thickens while he aims: a lot in the air, but only for so long
+      const d = sim.dog;
+      air = d.on ? 0 : sim.aim.on ? air + real : air;
+      let rate = sim.aim.on ? (d.on ? 0.6 : air < 1.3 ? 0.26 : Math.min(1, 0.26 + (air - 1.3) * 1.5)) : 1;
+      if (freeze > 0) { freeze -= real; rate = 0.02; }
+      const dt = real * rate;
+      left += dt;
+      while (left >= 1 / 120) { left -= 1 / 120; sim.step(1 / 120); }
+      const ev = sim.ev; sim.ev = []; ev.forEach(hear);
+      dog.step(freeze > 0 ? dt : Math.max(dt, real * 0.5), sim);
+      if (started && !sim.won) clock += real;
+      if (d.down > 0.95) { sim.revive(); view.settle(sim); }
+      const st = L.stages.findIndex((q) => d.y < q.to - 60);
+      if (st !== stage && d.on && st >= 0) { stage = st; where(); if (started && st > 0) say(NAMES[L.stages[st].world], 1.8); }
+      if (started && !told.has("gun") && d.on && d.y > 930) { hint.dataset.k = "gun"; once("gun", touch ? "While you hold the sling, tap with another finger: shotgun" : "While you hold the sling, right click or press space: shotgun", 9); }
+      showAim += ((sim.aim.on ? 1 : 0) - showAim) * (1 - Math.exp(-24 * real));
+      view.hud += ((started ? 1 : 0) - view.hud) * (1 - Math.exp(-7 * real));
+      view.step(freeze > 0 ? dt : Math.max(dt, real * 0.35), sim);
+    }
+    if (hintFor > 0 && (hintFor -= real) <= 0) hush();
+    // the bench, on its two springs
+    const [fw, fh] = open.full;
+    wide.to = open.to ? fw : open.t > 0.12 || tall.x < KEY + 30 ? KEY : wide.to; tall.to = open.to && open.t > 0.18 ? fh - open.pull * 0.6 : KEY;
+    if (!wide.still || !tall.still || closing !== open.to) {
+      wide.step(real); tall.step(real); closing = open.to;
+      box.style.width = `${wide.x}px`; box.style.height = `${tall.x}px`;
+      box.style.setProperty("--k", String(Math.max(0, Math.min(1, (tall.x - KEY) / Math.max(1, fh - KEY)))));
+    }
+  };
+  const render = () => {
+    const a = sim.aim, u = (p: { x: number; y: number }) => ({ x: p.x / unit, y: view.cam + view.h - p.y / unit }), A = u(from), B = u(at);
+    view.draw(sim, dog, finger >= 0 ? { x: A.x, y: A.y, px: B.x, py: B.y } : null, a.on && !sim.dog.down ? sim.path(a.dx, a.dy, a.power) : null, showAim);
+  };
+  const seen = () => { paused = document.hidden; last = 0; if (paused) sfx.sleep(); else if (started) sfx.wake(); };
+  document.addEventListener("visibilitychange", seen);
+  raf = requestAnimationFrame(tick);
+  say(touch ? "Pull back anywhere, let go to fly" : "Drag back anywhere, let go to fly", 1e9);
+
+  return {
+    sim, view, dog, paint, go, bench, PULL,
+    /** For the tests: the clock by hand. */
+    hold(on: boolean) { paused = on; last = 0; }, step, render,
+    stop() {
+      cancelAnimationFrame(raf); watch.disconnect(); sfx.sleep(); paint.stop();
+      document.removeEventListener("visibilitychange", seen); window.removeEventListener("keydown", key);
+      window.removeEventListener("pointermove", drag); window.removeEventListener("pointerup", let_go); window.removeEventListener("pointercancel", let_go);
+      unmount();
+    },
+  };
+}

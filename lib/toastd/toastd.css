@@ -1,0 +1,45 @@
+/* TOASTD: only what lies over the painting. Its own colours are in lib/toastd/palette.ts. */
+.td {
+  --td-ink: #1a1312;
+  --td-ink-soft: rgb(26 19 18 / 0.88);
+  --td-paper: #fff6e3;
+  --td-paper-soft: rgb(255 246 227 / 0.62);
+  --td-paper-line: rgb(255 246 227 / 0.16);
+  --td-orange: #f07a1c;
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  color: var(--td-paper);
+  background: var(--td-ink);
+  max-width: 62vh;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.td-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; touch-action: none; outline: none; }
+.td-title { position: absolute; left: 0; right: 0; top: calc(100% - var(--title)); text-align: center; color: var(--td-ink); pointer-events: none; transition: opacity 0.22s linear; }
+.td-title h1 { margin: 0; font-size: min(21vw, 13vh); font-weight: 700; line-height: 0.9; letter-spacing: -0.035em; }
+.td-title p { margin: 10px 0 0; font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
+.td-title[data-off] { opacity: 0; }
+.td-hint { position: absolute; left: 50%; top: calc(100% - var(--first)); translate: -50% 0; margin: 0; box-sizing: border-box; width: max-content; max-width: min(300px, calc(100% - 48px)); padding: 9px 16px; border-radius: 20px; background: var(--td-ink-soft); font-size: 15px; font-weight: 500; line-height: 1.3; text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; transition: opacity 0.18s linear; }
+.td-hint[data-on] { opacity: 1; }
+.td-title[data-off] ~ .td-hint { top: calc(env(safe-area-inset-top) + 56px); }
+
+.td-bench { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; overflow: hidden; border-radius: var(--r); background: var(--td-ink-soft); touch-action: none; }
+.td-in { position: absolute; right: 0; bottom: 0; box-sizing: border-box; width: 304px; padding: 8px; display: grid; gap: 6px; opacity: calc(var(--k, 0) * 3 - 0.6); }
+.td-row { display: grid; grid-template-columns: 62px 1fr; align-items: center; }
+.td-label { padding-left: 8px; font-size: 14px; font-weight: 500; color: var(--td-paper-soft); }
+.td-set { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.td-opt { appearance: none; border: 0; margin: 0; height: 44px; border-radius: var(--in); background: var(--td-paper-line); color: var(--td-paper); font: 600 15px/1 "Chakra Petch", system-ui, sans-serif; cursor: pointer; }
+.td-opt[aria-pressed="true"] { background: var(--td-paper); color: var(--td-ink); }
+.td-ver { height: 34px; display: flex; align-items: center; padding-left: 8px; font-size: 13px; font-weight: 500; color: var(--td-paper-soft); }
+.td-key { position: absolute; right: 0; bottom: 0; width: 46px; height: 46px; display: grid; place-items: center; appearance: none; border: 0; padding: 0; background: none; color: inherit; cursor: pointer; }
+.td-key svg { grid-area: 1 / 1; }
+.td-key svg:first-child { opacity: calc(1 - var(--k, 0) * 2); }
+.td-key svg:last-child { opacity: calc(var(--k, 0) * 2 - 1); }
+.td button:focus-visible { outline: 2px solid var(--td-orange); outline-offset: -2px; }
+
+.td-done { position: absolute; left: 24px; right: 24px; top: calc(env(safe-area-inset-top) + 64px); padding: 22px 20px 20px; border-radius: 24px; background: var(--td-ink-soft); text-align: center; opacity: 0; visibility: hidden; transition: opacity 0.25s linear 0.5s; }
+.td-done[data-on] { opacity: 1; visibility: visible; }
+.td-done h2 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+.td-sum { margin: 6px 0 16px; font-size: 16px; font-weight: 500; color: var(--td-paper-soft); font-variant-numeric: tabular-nums; }
+.td-again { appearance: none; border: 0; width: 100%; height: 48px; border-radius: 12px; background: var(--td-orange); color: var(--td-ink); font: 700 16px/1 "Chakra Petch", system-ui, sans-serif; cursor: pointer; }

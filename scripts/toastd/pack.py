@@ -1,0 +1,283 @@
+# TOASTD's art, from Weave's sheets to the game's atlases. It finds each drawing by its transparency, measures it, scales
+# it and packs it: nothing here draws or retouches a picture. Three kinds of sheet come in:
+#   - drawn on grey and cut by Weave (Bria): the clean ones. What the paper left in the half-seen hairs is taken out.
+#   - drawn on a transparent background: a soft edge and a film of dirt come with it, so the edge is tightened. Never
+#     ask for these again.
+#   - light on black (the effects): how bright it is, is how much of it there is.
+#
+#   python3 -I scripts/toastd/pack.py <sheets dir> <out dir>
+#     → <out>/*.webp and <out>/atlas.json: per frame its texture, box, anchor and pixels per world unit, and the boxes
+#       the kit's pieces collide with, measured from their own outline
+import json, os, sys
+from collections import deque
+import numpy as np
+from PIL import Image
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+os.makedirs(OUT, exist_ok=True)
+PX = 3.25           # atlas pixels per world unit (a phone shows about 3.27)
+KIT = 8.34          # sheet pixels per world unit: the kit's long block is 200 units
+PAD = 5             # the rim light looks a few pixels past a drawing, never into its neighbour
+
+def tighten(im):
+    a = np.asarray(im.convert("RGBA")).copy()
+    a[..., 3] = (np.clip((a[..., 3].astype(np.float32) - 70) / 110, 0, 1) * 255).astype(np.uint8)
+    return Image.fromarray(a, "RGBA")
+
+def unpaper(im, paper):
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    k = a[..., 3:] / 255
+    half = (k > 0.03) & (k < 0.985)
+    rgb = np.where(half, (a[..., :3] - (1 - k) * np.array(paper, np.float32)) / np.maximum(k, 0.12), a[..., :3])
+    return Image.fromarray(np.concatenate([np.clip(rgb, 0, 255), a[..., 3:]], 2).astype(np.uint8), "RGBA")
+
+def load(name):
+    # the sheets as they came, or as the backup keeps them
+    p = f"{SRC}/{name}.png"
+    return Image.open(p if os.path.exists(p) else p[:-3] + "webp")
+
+def light(im, full=245):
+    # `full` is how bright it has to be to hide what's behind: low for a thing with a body, high for smoke and fire
+    a = np.asarray(im.convert("RGB")).astype(np.float32)
+    k = np.clip((a.max(2, keepdims=True) - 9) / (full - 9), 0, 1)
+    return Image.fromarray(np.concatenate([np.clip(a / np.maximum(k, 0.04), 0, 255), k * 255], 2).astype(np.uint8), "RGBA")
+
+def comps(alpha, step=4, thr=36, least=500):
+    s = alpha[::step, ::step] > thr
+    H, W = s.shape
+    seen = np.zeros_like(s)
+    out = []
+    for y, x in zip(*np.where(s)):
+        if seen[y, x]: continue
+        q = deque([(y, x)]); seen[y, x] = True
+        y0 = y1 = y; x0 = x1 = x; n = 0; sx = sy = 0
+        while q:
+            j, i = q.popleft(); n += 1; sx += i; sy += j
+            y0 = min(y0, j); y1 = max(y1, j); x0 = min(x0, i); x1 = max(x1, i)
+            for v in (j - 1, j, j + 1):
+                for u in (i - 1, i, i + 1):
+                    if 0 <= v < H and 0 <= u < W and s[v, u] and not seen[v, u]:
+                        seen[v, u] = True; q.append((v, u))
+        if n * step * step >= least:
+            out.append(dict(x0=int(x0 * step), y0=int(y0 * step), x1=int((x1 + 1) * step), y1=int((y1 + 1) * step), n=int(n * step * step), cx=sx / n * step, cy=sy / n * step))
+    return out
+
+def tight(im, box, m=4):
+    x0, y0, x1, y1 = box
+    x0 = max(0, x0 - 8); y0 = max(0, y0 - 8); x1 = min(im.width, x1 + 8); y1 = min(im.height, y1 + 8)
+    c = im.crop((x0, y0, x1, y1))
+    a = np.asarray(c.getchannel("A")) > 24
+    ys = np.where(a.any(1))[0]; xs = np.where(a.any(0))[0]
+    return c.crop((max(0, xs[0] - m), max(0, ys[0] - m), min(c.width, xs[-1] + 1 + m), min(c.height, ys[-1] + 1 + m)))
+
+class Atlas:
+    """Shelves, tallest first."""
+    def __init__(self, name, width): self.name, self.w, self.items = name, width, []
+    def add(self, key, im, meta): self.items.append((key, im, meta))
+    def pack(self, frames, tex, q=88):
+        self.items.sort(key=lambda t: -t[1].height)
+        x = y = PAD; shelf = 0; place = []
+        for key, im, meta in self.items:
+            if x + im.width + PAD > self.w: x = PAD; y += shelf + PAD * 2; shelf = 0
+            place.append((x, y)); shelf = max(shelf, im.height); x += im.width + PAD * 2
+        H = y + shelf + PAD
+        sheet = Image.new("RGBA", (self.w, H), (0, 0, 0, 0))
+        for (key, im, meta), (px, py) in zip(self.items, place):
+            sheet.paste(im, (px, py))
+            frames[key] = dict(t=tex, x=px, y=py, w=im.width, h=im.height, **meta)
+        sheet.save(os.path.join(OUT, self.name + ".webp"), quality=q, alpha_quality=92, method=6)
+        print(self.name, sheet.size, os.path.getsize(os.path.join(OUT, self.name + ".webp")) // 1024, "KB")
+        return [self.w, H]
+
+def shrink(im, k):
+    # by premultiplied colour, so an edge never picks up what lies under the empty paper
+    return im.convert("RGBa").resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS).convert("RGBA")
+
+def cells(im, cols, rows, cut=None, least=260):
+    """Each cell's drawing: every piece of ink whose middle is in the cell, and nothing of its neighbours."""
+    a = np.asarray(im.getchannel("A")).copy()
+    if cut: a[cut - 1:cut + 1] = 0
+    st = 4
+    s = a[::st, ::st] > 60
+    H, W = s.shape
+    lab = np.zeros((H, W), np.int32); n = 0; info = [None]
+    for y, x in zip(*np.where(s)):
+        if lab[y, x]: continue
+        n += 1; lab[y, x] = n; q = deque([(y, x)]); c = 0; sx = sy = 0
+        while q:
+            j, i = q.popleft(); c += 1; sx += i; sy += j
+            for v in (j - 1, j, j + 1):
+                for u in (i - 1, i, i + 1):
+                    if 0 <= v < H and 0 <= u < W and s[v, u] and not lab[v, u]: lab[v, u] = n; q.append((v, u))
+        info.append((c * st * st, int(sx / c * st / (im.width / cols)), int(sy / c * st / (im.height / rows))))
+    rgb = np.asarray(im)
+    out = []
+    for ry in range(rows):
+        for rx in range(cols):
+            mine = [k for k in range(1, n + 1) if info[k][1] == rx and info[k][2] == ry]
+            if not mine: out.append(None); continue
+            big = max(info[k][0] for k in mine)
+            keep = []
+            for k in mine:
+                if info[k][0] < least: continue
+                if info[k][0] < big * 0.02:
+                    # a torn bit of scarf stays; a grey crumb goes
+                    m = lab == k; col = rgb[::st, ::st, :3][m].astype(int).mean(0)
+                    if col[0] - col[2] < 70: continue
+                keep.append(k)
+            m = np.isin(lab, keep)
+            for _ in range(2):
+                d = m.copy(); d[1:] |= m[:-1]; d[:-1] |= m[1:]; d[:, 1:] |= m[:, :-1]; d[:, :-1] |= m[:, 1:]; m = d
+            ys = np.where(m.any(1))[0]; xs = np.where(m.any(0))[0]
+            y0, y1, x0, x1 = ys[0] * st, min(im.height, (ys[-1] + 1) * st), xs[0] * st, min(im.width, (xs[-1] + 1) * st)
+            big_m = np.repeat(np.repeat(m[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1], st, 0), st, 1)[:y1 - y0, :x1 - x0]
+            c = rgb[y0:y1, x0:x1].copy()
+            if cut and y0 < cut < y1: c[:cut - y0, :, 3] = 0
+            c[..., 3] = np.where(big_m, c[..., 3], 0)
+            out.append((Image.fromarray(c, "RGBA"), int(x0), int(y0)))
+    return out
+
+def trim(p):
+    im, x0, y0 = p
+    a = np.asarray(im.getchannel("A")) > 20
+    ys = np.where(a.any(1))[0]; xs = np.where(a.any(0))[0]
+    l, t = max(0, xs[0] - 3), max(0, ys[0] - 3)
+    return im.crop((l, t, min(im.width, xs[-1] + 4), min(im.height, ys[-1] + 4))), x0 + int(l), y0 + int(t)
+
+def hold(im, how):
+    """Where a drawing is held, in its own pixels: by its feet, by the paws on the wall or the ceiling, or by its weight."""
+    a = np.asarray(im.getchannel("A")) > 110
+    ys = np.where(a.any(1))[0]; xs = np.where(a.any(0))[0]; n = a.sum()
+    cx, cy = (a.sum(0) * np.arange(a.shape[1])).sum() / n, (a.sum(1) * np.arange(a.shape[0])).sum() / n
+    if how == "feet":
+        f = np.where(a[ys[-1] - max(4, int(a.shape[0] * 0.05)):].any(0))[0]
+        return (f[0] + f[-1]) / 2, ys[-1] - 1
+    if how == "flat": return cx, ys[-1] - 1
+    if how == "ceil":
+        f = np.where(a[ys[0]:ys[0] + max(4, int(a.shape[0] * 0.04))].any(0))[0]
+        return (f[0] + f[-1]) / 2, ys[0] + 1
+    if how == "left": return xs[0] + 1, cy
+    return cx, cy
+
+def outline(im, slices):
+    """The boxes a piece collides with, in units from its top left: per slice of its width, from its top to its foot."""
+    a = np.asarray(im.getchannel("A")) > 128
+    boxes = []
+    ys = np.where(a.any(1))[0]; xs = np.where(a.any(0))[0]
+    top = np.median([np.where(a[:, c])[0][0] for c in range(xs[0] + 6, xs[-1] - 6, 4) if a[:, c].any()])
+    for f0, f1 in slices:
+        c0, c1 = int(xs[0] + (xs[-1] - xs[0]) * f0), int(xs[0] + (xs[-1] - xs[0]) * f1)
+        feet = [np.where(a[:, c])[0][-1] for c in range(c0 + 2, c1 - 2, 3) if a[:, c].any()]
+        boxes.append([round(c0 / PX, 1), round(float(top) / PX, 1), round((c1 - c0) / PX, 1), round((float(np.median(feet)) - float(top)) / PX, 1)])
+    return boxes
+
+ROWS = {
+    "O": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "saw", "mine", "hatch"]],
+    "B": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "coil", "mine", "hatch"]],
+    "R": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "saw", "turret", "hatch"]],
+}
+frames, solid, textures = {}, {}, []
+for w in "OBR":
+    im = tighten(load(f"kit{w}"))
+    cs = [c for c in comps(np.asarray(im.getchannel("A"))) if c["n"] > 20000]
+    assert len(cs) == 13, (w, len(cs))
+    cs.sort(key=lambda c: (c["y0"] + c["y1"]) / 2)
+    at = Atlas("kit" + w, 1300)
+    k = PX / KIT
+    i = 0
+    for row in ROWS[w]:
+        part = sorted(cs[i:i + len(row)], key=lambda c: c["x0"]); i += len(row)
+        for name, c in zip(row, part):
+            p = shrink(tight(im, (c["x0"], c["y0"], c["x1"], c["y1"])), k)
+            at.add(f"{w}.{name}", p, dict(ax=round(p.width / 2, 1), ay=round(p.height / 2, 1), s=PX))
+            if name in ("long", "mid", "small", "col", "crate"): solid[f"{w}.{name}"] = outline(p, [(0, 1)])
+            if name in ("ledge", "short"): solid[f"{w}.{name}"] = outline(p, [(0.42, 1), (0, 0.42)])
+    walls = tighten(load(f"walls{w}"))
+    wa = np.asarray(walls.getchannel("A"))
+    strips = sorted([c for c in comps(wa) if c["n"] > 200000], key=lambda c: c["x0"])
+    assert len(strips) == 2, (w, len(strips))
+    for n, c in enumerate(strips):
+        full = walls.crop((c["x0"], 0, min(walls.width, c["x1"] + 6), walls.height))
+        # the wall's edge: where its lit side usually stands, in units from the strip's left
+        a = np.asarray(full.getchannel("A")) > 128
+        edge = float(np.median([np.where(r)[0][-1] for r in a[::8] if r.any()]))
+        p = shrink(full, k)
+        at.add(f"{w}.wall{n}", p, dict(ax=round(edge * k, 1), ay=0, s=PX))
+    size = at.pack(frames, len(textures))
+    textures.append(dict(name="kit" + w, size=size))
+for w in "OBR":
+    im = load(f"far{w}").convert("RGB").resize((1080, 1920), Image.LANCZOS)
+    im.save(f"{OUT}/far{w}.webp", quality=80, method=6)
+    frames[f"{w}.far"] = dict(t=len(textures), x=0, y=0, w=1080, h=1920, ax=540, ay=960, s=PX)
+    textures.append(dict(name="far" + w, size=[1080, 1920]))
+    print("far" + w, os.path.getsize(f"{OUT}/far{w}.webp") // 1024, "KB")
+
+# the dog: 86 units from his soles to the tip of his ear, big enough for his face to be read
+DOG = 8.1
+SHEETS = [
+    ("q1", 5, 3, None, "idle0 idle1 - idle2 look dip crush pancake burst! smear! - rebound settle blow win", "feet"),
+    ("q2", 5, 3, None, "fly0 fly1 fly2 brake blown ball0 ball1 ball2 ball3 panic0 panic1 hurt air0 air45 air90", "mass"),
+    ("q3", 5, 3, 1437, "aim90 aim60 aim30 aim0 kick - - - - - ceil0 ceil45 ceil90 ceilkick reload", "feet"),
+    ("q4", 5, 3, None, "slamW - - - - leapW! slamC hang0 hang1 hang2 windC leapC! up! dive! splat", "feet"),
+]
+HOLD = dict(ceil0="ceil", ceil45="ceil", ceil90="ceil", ceilkick="ceil", hang0="ceil", hang1="ceil", hang2="ceil", slamC="ceil", windC="ceil",
+            slamW="left", pancake="flat", splat="flat", kick="flat", win="flat")
+# Weave drew him larger on the wall and smaller under the ceiling: every head the same size again
+EVEN = dict(ceil0=1.2, ceil45=1.2, ceil90=1.2, ceilkick=1.2, hang0=1.1, hang1=1.1, hang2=1.1, windC=1.1, up=1.22, dive=1.08)
+WALLS = 1 / 1.2
+dog = Atlas("dog", 2048)
+k = PX / DOG
+for name, cols, rows, cut, names, how in SHEETS:
+    for key, p in zip(names.split(), cells(tighten(load(f"{name}")), cols, rows, cut)):
+        if key == "-": continue
+        mass = key.endswith("!"); key = key.rstrip("!")
+        im, _, _ = trim(p)
+        ax, ay = hold(im, "mass" if mass else HOLD.get(key, how))
+        e = k * EVEN.get(key, 1)
+        dog.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
+# the wall's own sheet: he holds a blue bar there, and its right edge is the wall
+PAPER = (171, 160, 154)
+BAR = [198, 1162, 2049, 2959]
+wall = cells(unpaper(load(f"wall_cut"), PAPER), 4, 2)
+for i, (key, p) in enumerate(zip("wall0 wall1 - wallkick wall90 wall45 wall00 wall-45".split(), wall)):
+    if key == "-": continue
+    im, x0, y0 = trim(p)
+    # held at one height in every drawing: between his hand and his feet
+    e = k * WALLS
+    dog.add("d." + key, shrink(im, e), dict(ax=round((BAR[i % 4] - x0) * e, 1), ay=round(((560 if i < 4 else 1655) - y0) * e, 1), s=PX))
+textures.append(dict(name="dog", size=dog.pack(frames, len(textures), 90)))
+
+bits = Atlas("bits", 2048)
+# px per unit on the sheet, so each stands as tall as it should beside him
+foes = cells(unpaper(load(f"foes_cut"), PAPER), 4, 3)
+for key, p, u, how in zip("drone0 drone1 drone2 drone3 toaster0 toaster1 toaster2 toaster3 toast bone shell plasma".split(), foes, [12.6] * 4 + [11.6] * 4 + [15, 15, 15, 15], ["mass"] * 4 + ["feet"] * 4 + ["mass"] * 4):
+    im, _, _ = trim(p)
+    ax, ay = hold(im, how)
+    q = PX / u
+    bits.add("f." + key, shrink(im, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
+fx = load(f"fxk")
+top = light(fx.crop((0, 0, 3840, 1500)))
+for key, p in zip("blast0 blast1 blast2 puff0 puff1 boom0 boom1 boom2 boom3 dust".split(), cells(top, 5, 2, None, 60)):
+    im, _, _ = trim(p)
+    ax, ay = hold(im, "flat" if key == "dust" else "mass")
+    # a blast starts at the barrels
+    if key.startswith("blast"):
+        a = np.asarray(im.getchannel("A")) > 150; ax = np.where(a.sum(0) > 12)[0][0]; ay = float(np.median(np.where(a[:, int(ax):int(ax) + 14].any(1))[0]))
+    q = PX / dict(blast=6.6, puff=11, boom=5.6, dust=7.4)[key.rstrip("0123456789")]
+    bits.add("x." + key, shrink(im, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
+# the carpet: one long strip a world, light on black. `ay` is where the slab's edge runs under it, `foot` where its body
+# ends and only the fringe hangs
+rug = load(f"carpet")
+for w, (y0, y1) in dict(O=(160, 600), B=(890, 1340), R=(1540, 1980)).items():
+    im, _, _ = trim((light(rug.crop((0, y0, 3840, y1)), 88), 0, 0))
+    a = np.asarray(im.getchannel("A")) > 128
+    cols = [np.where(a[:, c])[0] for c in range(200, im.width - 200, 6)]
+    t, b = float(np.median([c[0] for c in cols])), float(np.percentile([c[-1] for c in cols], 25))
+    q = PX / 13.2
+    bits.add("c." + w, shrink(im, q), dict(ax=0, ay=round((t + (b - t) * 0.42) * q, 1), foot=round(b * q, 1), s=PX))
+im, _, _ = trim((light(fx.crop((0, 1500, 3840, 1960))), 0, 0))
+im = shrink(im, 0.42)
+bits.add("x.mist", im, dict(ax=im.width / 2, ay=im.height / 2, s=PX))
+textures.append(dict(name="bits", size=bits.pack(frames, len(textures), 88)))
+json.dump(dict(textures=textures, frames=frames, solid=solid), open(f"{OUT}/atlas.json", "w"), separators=(",", ":"))
+for k2, v in solid.items(): print(k2, v)

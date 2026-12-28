@@ -1,0 +1,297 @@
+// What the player sees, back to front: the far painting, the mist before it, the walls, what stands on them,
+// the carpet, what hurts, the dog, the smoke, and a breath of mist in front of everything.
+import { W, WALL, type Carpet, type Level, type WorldKey } from "./level";
+import { R, SHELLS, HEARTS, type Ev, type Sim } from "./sim";
+import type { Actor } from "./anim";
+import type { Paint, Look } from "./gl";
+import { AIR, ARC, FIRE, HOT, INK, PAPER, WARN, mix3, type RGB } from "./palette";
+
+type Fx = { x: number; y: number; vx: number; vy: number; rot: number; vr: number; g: number; t: number; life: number; s0: number; s1: number; keys: string[]; look: Look; fade: boolean; drag: number };
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const smooth = (k: number) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+/** How far over a stage's end the clouds hang. */
+const CLOUD = 190;
+export type Drag = { x: number; y: number; px: number; py: number } | null;
+
+export class View {
+  h = 740;
+  cam = -90;
+  shake = 0;
+  flash = 0;
+  /** Dark over everything: a fall, a start again. */
+  dark = 0;
+  hud = 0;
+  private fx: Fx[] = [];
+  private lead = 0;
+  private t = 0;
+  private hearts: number[] = Array(HEARTS).fill(1);
+  private shells: number[] = Array(SHELLS).fill(1);
+
+  constructor(readonly p: Paint, readonly L: Level) {}
+
+  worldAt(y: number): { a: WorldKey; b: WorldKey; k: number } {
+    const st = this.L.stages;
+    for (let i = 0; i < st.length - 1; i++) if (y < st[i].to + CLOUD + 90) return y < st[i].to + CLOUD - 90 ? { a: st[i].world, b: st[i].world, k: 0 } : { a: st[i].world, b: st[i + 1].world, k: smooth((y - st[i].to - CLOUD + 90) / 180) };
+    const z = st[st.length - 1].world;
+    return { a: z, b: z, k: 0 };
+  }
+  private airAt(y: number) { const w = this.worldAt(y), a = AIR[w.a], b = AIR[w.b]; return { haze: mix3(a.haze, b.haze, w.k), rim: mix3(a.rim, b.rim, w.k), mist: mix3(a.mist, b.mist, w.k), deep: mix3(a.deep, b.deep, w.k) }; }
+
+  // ---- the smoke, the sparks and the bits
+  private add(keys: string[], x: number, y: number, life: number, o: Partial<Fx> = {}) { this.fx.push({ x, y, vx: 0, vy: 0, rot: 0, vr: 0, g: 0, t: 0, life, s0: 1, s1: 1, look: {}, fade: true, drag: 0, keys, ...o }); }
+  private bits(key: string, x: number, y: number, dx: number, dy: number, scale: number, nx: number, ny: number, power = 260) {
+    // the drawing itself, in pieces: moved, never redrawn
+    const f = this.p.atlas.frames[key], w = (f.w / f.s) * scale, h = (f.h / f.s) * scale;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const n = i * 7 + j * 3 + x + y, u = (i + 0.5) / nx - 0.5, v = 0.5 - (j + 0.5) / ny;
+      this.add([key], x + u * w, y + v * h, 0.75 + rnd(n) * 0.35, {
+        vx: dx * power * (0.5 + rnd(n + 1)) + u * 330, vy: dy * power * (0.5 + rnd(n + 2)) + v * 300 + 90, g: 900, vr: (rnd(n + 4) - 0.5) * 16, s0: scale, s1: scale * 0.8,
+        look: { part: [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny], mid: true },
+      });
+    }
+  }
+  private boom(x: number, y: number, s = 1, warm: RGB = FIRE) {
+    this.add(["x.boom0"], x, y, 0.07, { s0: 0.7 * s, s1: 1.05 * s, look: { mix: PAPER, k: 0.5 }, fade: false, rot: rnd(x) * 6 });
+    this.add(["x.boom1", "x.boom1", "x.boom2", "x.boom3"], x, y, 0.5, { s0: 0.62 * s, s1: 1.12 * s, look: { tint: mix3(PAPER, warm, 0.55) }, rot: rnd(y) * 6 });
+    this.add(["glow"], x, y, 0.34, { s0: 120 * s, s1: 60 * s, look: { tint: warm, add: 1, a: 0.9 } });
+  }
+
+  hear(e: Ev, sim: Sim) {
+    const d = sim.dog, air = this.airAt(d.y), dust: RGB = mix3(PAPER, air.mist, 0.5);
+    if (e.t === "sling") {
+      const n: [number, number] = e.from === "floor" ? [0, 1] : e.from === "ceil" ? [0, -1] : e.from === "left" ? [1, 0] : [-1, 0];
+      this.add(["x.puff0", "x.puff0", "x.puff1"], d.x - n[0] * R, d.y - n[1] * R, 0.32, { s0: 0.45, s1: 1, vx: -d.vx * 0.06, vy: -d.vy * 0.06, look: { tint: dust, a: 0.8 }, rot: rnd(d.x) * 6 });
+      this.shake = Math.max(this.shake, 1.5 * e.power);
+    } else if (e.t === "land") {
+      const hard = Math.min(1, e.speed / 950), r = e.on === "floor" ? 0 : e.on === "ceil" ? Math.PI : e.on === "left" ? -Math.PI / 2 : Math.PI / 2;
+      const n: [number, number] = e.on === "floor" ? [0, -1] : e.on === "ceil" ? [0, 1] : e.on === "left" ? [-1, 0] : [1, 0];
+      this.add(["x.dust"], d.x + n[0] * R, d.y + n[1] * R, 0.34, { s0: 0.42 + 0.2 * hard, s1: 0.75 + 0.35 * hard, rot: r, look: { tint: dust, a: 0.5 + 0.45 * hard } });
+      this.shake = Math.max(this.shake, 5 * hard * hard);
+    } else if (e.t === "bump") {
+      this.add(["x.puff0", "x.puff1"], d.x + (e.on === "right" ? R : e.on === "left" ? -R : 0), d.y + (e.on === "ceil" ? R : 0), 0.24, { s0: 0.3, s1: 0.6, look: { tint: dust, a: 0.75 } });
+      this.shake = Math.max(this.shake, 2);
+    } else if (e.t === "shot") {
+      const r = Math.atan2(e.dy, e.dx), warm = mix3(PAPER, FIRE, 0.35), mx = d.x + e.dx * 34, my = d.y + 8 + e.dy * 34;
+      this.add(["x.blast0", "x.blast1", "x.blast1", "x.blast2"], mx, my, 0.17, { s0: 0.95, s1: 1.25, rot: r, look: { tint: warm }, fade: false });
+      this.add(["glow"], mx + e.dx * 30, my + e.dy * 30, 0.16, { s0: 150, s1: 90, look: { tint: FIRE, add: 1, a: 0.85 } });
+      this.add(["x.puff0", "x.puff0", "x.puff1"], mx + e.dx * 22, my + e.dy * 22, 0.6, { s0: 0.5, s1: 1.15, vx: e.dx * 90, vy: e.dy * 90 + 16, drag: 4, look: { tint: dust, a: 0.75 }, rot: rnd(d.y) * 6 });
+      // the pellets, as far as the nearest thing they meet
+      for (let i = -3; i <= 3; i++) { const q = r + i * 0.085, v = 1150 + rnd(i + d.x) * 300; this.add(["bar"], mx, my, Math.min(0.17, e.reach / v), { vx: Math.cos(q) * v, vy: Math.sin(q) * v, rot: q, s0: 26, s1: 12, look: { mix: PAPER, a: 0.95 }, fade: false }); }
+      this.add(["f.shell"], d.x, d.y + 14, 0.9, { vx: -e.dx * 120 - d.face * 60, vy: 230, g: 800, vr: 13, s0: 0.62, s1: 0.62, look: { mid: true } });
+      this.shake = Math.max(this.shake, 6.5); this.flash = 0.13;
+    } else if (e.t === "crate") {
+      const c = this.L.crates[e.i];
+      this.bits(c.key, c.x, c.y, e.dx, e.dy, c.scale, 3, 3, 300);
+      this.add(["x.puff0", "x.puff0", "x.puff1"], c.x, c.y, 0.45, { s0: 0.7, s1: 1.5, look: { tint: dust, a: 0.85 }, vx: e.dx * 60, vy: e.dy * 60 });
+      this.shake = Math.max(this.shake, 5);
+    } else if (e.t === "boom") { this.boom(e.x, e.y, 1.15); this.shake = 11; this.flash = 0.22; }
+    else if (e.t === "turret") { const u = this.L.turrets[e.i]; if (e.dead) { this.boom(u.x, u.y, 0.8, HOT); this.bits("R.turret", u.x, u.y, u.dir, 0.3, 1, 3, 2, 200); this.shake = 8; } else this.add(["x.puff0", "x.puff1"], u.x + u.dir * 16, u.y, 0.2, { s0: 0.4, s1: 0.8 }); }
+    else if (e.t === "foe") {
+      const f = sim.foes[e.i], y = sim.middle(e.i), key = this.L.foes[e.i].kind === "drone" ? "f.drone3" : "f.toaster3";
+      this.add([key], f.x, y, 1.1, { vx: e.dx * 330, vy: e.dy * 260 + 210, g: 950, vr: -(Math.sign(e.dx) || 1) * 11, look: { mid: true, rim: 0.9, flip: f.dir < 0 }, fade: false });
+      this.boom(f.x, y, 0.55, HOT); this.shake = Math.max(this.shake, 7);
+    } else if (e.t === "bolt") { const u = this.L.turrets[e.i]; this.add(["x.puff0", "x.puff1"], u.x + u.dir * 32, u.y, 0.22, { s0: 0.3, s1: 0.7, look: { tint: mix3(PAPER, HOT, 0.4) } }); }
+    else if (e.t === "toast") { const f = sim.foes[e.i]; this.add(["x.puff0", "x.puff1"], f.x, f.y + 48, 0.4, { s0: 0.3, s1: 0.8, vy: 40, look: { tint: dust, a: 0.85 } }); }
+    else if (e.t === "fizz") this.add(["x.boom0"], e.x, e.y, 0.1, { s0: 0.16, s1: 0.3, look: { tint: mix3(PAPER, FIRE, 0.5) } });
+    else if (e.t === "bone") { const b = this.L.bones[e.i]; for (let i = 0; i < 6; i++) this.add(["dot"], b.x, b.y, 0.5, { vx: Math.cos(i * 1.05) * 130, vy: Math.sin(i * 1.05) * 130, drag: 5, s0: 3.4, s1: 0.4, look: { mix: PAPER } }); }
+    else if (e.t === "hurt" || e.t === "dead") { this.add(["x.boom0"], d.x, d.y, 0.09, { s0: 0.4, s1: 0.75, look: { mix: PAPER, k: 0.6 }, fade: false }); this.shake = 9; this.flash = 0.2; }
+    else if (e.t === "hatch") { const h = this.L.hatches[e.i]; this.add(["glow"], h.x, h.y, 0.7, { s0: 40, s1: 190, look: { tint: air.rim, add: 1, a: 0.8 } }); }
+    else if (e.t === "back") { this.fx = []; this.dark = 1; }
+  }
+
+  step(dt: number, sim: Sim) {
+    const d = sim.dog, a = sim.aim;
+    this.t += dt;
+    this.shake *= Math.exp(-11 * dt); this.flash = Math.max(0, this.flash - dt * 1.6); this.dark = Math.max(0, this.dark - dt * 3.2);
+    for (const f of this.fx) { f.t += dt; f.vy -= f.g * dt; if (f.drag) { const k = Math.exp(-f.drag * dt); f.vx *= k; f.vy *= k; } f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
+    this.fx = this.fx.filter((f) => f.t < f.life);
+    // the camera looks where he is about to go, and falls faster than it climbs
+    const want = a.on ? a.dy * 74 : d.on ? 0 : clamp(d.vy * 0.1, -120, 60);
+    this.lead += (want - this.lead) * (1 - Math.exp(-(d.on ? 3.4 : 5) * dt));
+    const to = Math.max(-96, d.y - this.h * 0.36 + this.lead);
+    if (!d.down) this.cam += (to - this.cam) * (1 - Math.exp(-(d.vy < -500 ? 9 : 5.2) * dt));
+    const ease = 1 - Math.exp(-16 * dt);
+    this.hearts = this.hearts.map((v, i) => v + ((i < d.hearts ? 1 : 0) - v) * ease);
+    this.shells = this.shells.map((v, i) => v + ((i < d.shells ? 1 : 0) - v) * ease);
+  }
+  /** Straight to where he is: a start, a jump to another stage. */
+  settle(sim: Sim) { this.cam = Math.max(-96, sim.dog.y - this.h * 0.36); this.lead = 0; this.fx = []; }
+
+  // ---- the drawing
+  private far(w: WorldKey, lo = this.cam - 14, hi = this.cam + this.h + 14, down?: [number, number]) {
+    lo = Math.max(lo, this.cam - 14); hi = Math.min(hi, this.cam + this.h + 14);
+    if (hi <= lo) return;
+    const st = this.L.stages.find((s) => s.world === w)!, f = this.p.atlas.frames[w + ".far"], fw = f.w / f.s, fh = f.h / f.s;
+    const s = Math.max((this.h * 1.18) / fh, (W * 1.06) / fw), room = fh * s - this.h, from = Math.max(0, st.from), k = clamp((this.cam + this.h * 0.3 - from) / (Math.min(st.to, this.L.top) - from), 0, 1);
+    const y = this.cam + (fh * s) / 2 - room * k, head = y + (fh * s) / 2, v = (q: number) => clamp((head - q) / (fh * s), 0, 1);
+    this.p.put(w + ".far", W / 2, y, { sx: s, sy: s, part: [0, v(hi), 1, v(lo)], down });
+  }
+  private rug(c: Carpet) {
+    const p = this.p, key = "c." + c.world, f = p.atlas.frames[key] as { w: number; h: number; s: number; ay: number; foot?: number }, long = f.w / f.s;
+    const over = 7, len = Math.min(c.len + over, long - 8), n = c.x * 0.37 + c.y * 0.11, flip = rnd(n) > 0.5;
+    // both its real ends, joined somewhere in the middle where one lies over the other
+    const cut = len * (0.36 + rnd(n + 2) * 0.28), soft = 7, u = (v: number) => v / long;
+    const [ax, ay, rot] = c.on === "floor" ? [c.x + c.len / 2, c.y, 0] : c.on === "ceil" ? [c.x + c.len / 2, c.y, 0] : c.on === "left" ? [c.x, c.y + c.len / 2, -Math.PI / 2] : [c.x, c.y + c.len / 2, Math.PI / 2];
+    // under a ceiling it hangs: its body against the slab, its fringe down
+    const lift = c.on === "ceil" ? ((f.foot ?? f.ay) - f.ay) / f.s + 1 : 0, cs = Math.cos(rot), sn = Math.sin(rot);
+    const piece = (a: number, b: number, at: number, fade?: [number, number]) => {
+      // put() holds a strip by its left end, so each part is set back by what is cut before it
+      const x = (flip ? 1 : -1) * (len / 2 + a - at), y = lift;
+      p.put(key, ax + x * cs - y * sn, ay + x * sn + y * cs, { rot, flip, part: [u(a), 0, u(b), 1], fade });
+    };
+    // one is whole until the other is, then its fringe goes
+    const back = long - len;
+    piece(0, cut, 0);
+    piece(cut, cut + soft, cut, [1, 0]);
+    piece(back + cut - soft, back + cut, cut - soft, [0, 1]);
+    piece(back + cut, long, cut);
+  }
+
+  draw(sim: Sim, dog: Actor, drag: Drag, path: ReturnType<Sim["path"]>, showAim: number) {
+    const p = this.p, L = this.L, d = sim.dog, h = this.h, y0 = this.cam, mid = y0 + h * 0.45, air = this.airAt(mid), t = this.t;
+    const seen = (y: number, r: number) => y + r > this.cam - 12 && y - r < this.cam + h + 12;
+    const s = this.shake;
+    p.begin(h, y0, Math.sin(t * 91) * s * 0.7, Math.cos(t * 77) * s);
+    p.setLight(this.airAt(d.y).rim);
+
+    // one world ends where the next begins, behind a bright bank of cloud: their colours never mix
+    L.stages.forEach((st, i) => {
+      const from = i ? st.from + CLOUD : -1e4, to = L.stages[i + 1] ? st.to + CLOUD : 1e5;
+      if (from < y0 + h + 20 && to > y0 - 20) this.far(st.world, from, to);
+    });
+    // banks of mist, at half his pace: the depth between the painting and the shaft
+    for (let i = 0; i < 3; i++) {
+      const every = h * 1.1, y = ((((i * every) / 3 - this.cam * 0.42) % every) + every) % every - 60 + this.cam;
+      p.put("x.mist", 180 + Math.sin(t * 0.05 + i * 2.1) * 90, y, { mix: air.mist, k: 0.82, a: 0.34, sx: 1.25, sy: 1.1, flip: i % 2 > 0 });
+    }
+    p.air(this.cam - 10, this.cam + h * 0.55, air.haze, 0.3, 0);
+    for (const st of L.stages.slice(1)) {
+      const y = st.from + CLOUD;
+      if (!seen(y, 260)) continue;
+      p.air(y - 230, y, PAPER, 0, 1); p.air(y, y + 230, PAPER, 1, 0);
+      for (let i = 0; i < 4; i++) p.put("x.mist", 180 + Math.sin(t * 0.06 + i * 1.9) * 80, y + [-120, -40, 50, 130][i], { mix: PAPER, k: 0.94, a: 0.8, sx: 1.2, sy: 1.15, flip: i % 2 > 0 });
+    }
+
+    // the hatches stand behind him
+    L.hatches.forEach((q, i) => {
+      if (!seen(q.y, 60)) return;
+      const lit = i <= sim.at;
+      if (lit) p.round(q.x, q.y, 62 + Math.sin(t * 2) * 3, { tint: air.rim, add: 1, a: 0.5 }, true);
+      p.put(q.key, q.x, q.y, lit ? {} : { mix: air.deep, k: 0.25 });
+      if (lit) p.round(q.x, q.y, 34, { tint: air.rim, add: 1, a: 0.55 }, true);
+    });
+
+    // the walls
+    for (const st of L.stages) for (let n = 0, y = Math.max(-460, st.from); y < Math.min(st.to, L.top + 1100); y += 230, n++) {
+      if (!seen(y + 115, 130)) continue;
+      const top = Math.min(230, st.to - y) / 230, key = `${st.world}.wall${Math.floor(n / 2) % 2}`, half = n % 2 ? 0 : 0.5;
+      const f = p.atlas.frames[key], fh = f.h / f.s, k = 460 / fh;
+      for (const right of [false, true]) p.put(key, right ? W - WALL : WALL, y + 230 * (n % 2 ? 0 : 1) + 230, { flip: right, sy: k, part: [0, half + 0.5 * (1 - top), 1, half + 0.5] });
+    }
+    for (const st of L.stages) for (let y = Math.max(-460, st.from); y <= st.to; y += 460) if (seen(y, 60) && y > -300) for (const right of [false, true]) p.put(`${st.world}.collar`, right ? W - 14 : 14, y, { flip: right });
+
+    for (const q of L.pieces) if (seen(q.y, 80)) p.put(q.key, q.x, q.y, { flip: q.flip, rot: (-q.rot * Math.PI) / 2, sx: q.scale, sy: q.scale, ...(q.back ? { mix: air.deep, k: 0.5 } : null) });
+    L.crates.forEach((c, i) => { if (sim.crates[i] && seen(c.y, 40)) p.put(c.key, c.x, c.y, { sx: c.scale, sy: c.scale }); });
+    for (const c of L.carpets) if ((c.crate < 0 || sim.crates[c.crate]) && seen(c.on === "left" || c.on === "right" ? c.y + c.len / 2 : c.y, 30 + (c.on === "left" || c.on === "right" ? c.len / 2 : 0))) this.rug(c);
+
+    L.saws.forEach((q, i) => {
+      if (!seen(q.y, 40 + Math.abs(q.ty - q.y)) && !seen(q.ty, 40)) return;
+      p.bar(q.x, q.y, q.tx, q.ty, 2.4, { mix: INK, a: 0.55 });
+      const [x, y] = sim.sawAt(i);
+      p.put(q.key, x, y, { rot: -t * 9, sx: 0.8, sy: 0.8 });
+    });
+    L.mines.forEach((m, i) => {
+      if (!sim.mines[i] || !seen(m.y, 50)) return;
+      const y = m.y + Math.sin(t * 2.2 + i) * 2.4, near = smooth(1 - Math.hypot(m.x - d.x, m.y - d.y) / 170);
+      p.put(m.key, m.x, y, { sx: 0.7, sy: 0.7, rot: Math.sin(t * 1.3 + i) * 0.1 });
+      p.round(m.x, y, 26, { tint: WARN, add: 1, a: 0.25 + near * 0.7 * (0.5 + 0.5 * Math.sin(t * (6 + near * 16))) }, true);
+    });
+    L.coils.forEach((c, i) => {
+      if (!seen(c.y, 70)) return;
+      const on = sim.coilAt(i), z = on * (0.75 + 0.25 * Math.sin(t * 63 + i));
+      if (on) p.round(c.x, c.y, 74, { tint: ARC, add: 1, a: 0.75 * z }, true);
+      p.put("B.coil", c.x, c.y, on ? { mix: ARC, k: 0.42 * z } : {});
+      if (on === 1) for (let j = 0; j < 3; j++) { const q = Math.floor(t * 24) + j * 7 + i, yy = c.y + (rnd(q) - 0.5) * c.h, x1 = c.x + (rnd(q + 1) > 0.5 ? 1 : -1) * (c.w * 0.75 + rnd(q + 2) * 12), ym = yy + (rnd(q + 3) - 0.5) * 22; p.bar(c.x, yy, (c.x + x1) / 2, ym, 2, { mix: PAPER }); p.bar((c.x + x1) / 2, ym, x1, yy + (rnd(q + 4) - 0.5) * 30, 1.5, { mix: ARC }); }
+    });
+    L.turrets.forEach((u, i) => {
+      const q = sim.turrets[i];
+      if (q.hp <= 0 || !seen(u.y, 50)) return;
+      const load = clamp(1 - q.wait / 0.5, 0, 1);
+      p.put("R.turret", u.x - u.dir * load * 4, u.y, { flip: u.dir < 0, mix: PAPER, k: q.hit > 0 ? 0.8 : 0, rim: 0.4 });
+      if (load > 0) p.round(u.x + u.dir * 28, u.y + 2, 30 * load, { tint: HOT, add: 1, a: 0.9 }, true);
+    });
+    L.bones.forEach((b, i) => { if (sim.bones[i] && seen(b.y, 40)) { p.round(b.x, b.y, 30, { tint: FIRE, add: 1, a: 0.4 }, true); p.put("f.bone", b.x, b.y + Math.sin(t * 3 + i) * 3, { rot: Math.sin(t * 1.7) * 0.12, rim: 0.6 }); } });
+    L.foes.forEach((o, i) => {
+      const f = sim.foes[i];
+      if (f.dead || !seen(f.y, 60)) return;
+      const beat = Math.floor(t / 0.16 + i), flip = f.dir < 0, base: Look = { flip, rim: 0.75 };
+      if (o.kind === "drone") {
+        const jit = f.mood === "ready" ? Math.sin(t * 90) * 1.6 : 0;
+        p.put(f.mood === "round" ? `f.drone${beat % 6 < 3 ? 0 : 1}` : f.mood === "rest" ? "f.drone1" : "f.drone2", f.x + jit, f.y, { ...base, rot: f.mood === "go" ? -0.25 * f.dir : 0, sx: f.mood === "go" ? 1.12 : 1, sy: f.mood === "go" ? 0.92 : 1 });
+        if (f.mood === "ready") p.round(f.x + f.dir * 6, f.y, 26, { tint: HOT, add: 1, a: 0.6 * Math.min(1, f.t * 3) }, true);
+      } else if (f.mood === "ready") { const k = Math.min(1, f.t / 0.4); p.put("f.toaster2", f.x + Math.sin(t * 70) * k, f.y + 1, { ...base, sy: 1 - 0.12 * k, sx: 1 + 0.08 * k }); }
+      else if (f.mood === "rest" && f.t < 0.3) p.put("f.toaster3", f.x, f.y + 1, { ...base, sy: 1 + 0.16 * Math.exp(-f.t * 12) });
+      else p.put(`f.toaster${beat % 2}`, f.x, f.y + 1 + (beat % 2) * 1.2, base);
+    });
+
+    // what the sling promises
+    if (path && showAim > 0) {
+      const n = path.pts.length - 1, bad = path.hurts, c = bad ? WARN : PAPER;
+      path.pts.forEach(([x, y], i) => { if (i < 1 || i === n) return; const k = 1 - (i / Math.max(8, n)) * 0.55; p.round(x, y, 1.7 + 3.1 * k, { mix: INK, a: 0.75 * showAim }); p.round(x, y, 0.5 + 2.9 * k, { mix: c, a: showAim }); });
+      const [ex, ey] = path.pts[n], hold = path.on && path.soft;
+      if (hold) {
+        const [nx, ny] = path.on === "floor" ? [0, -1] : path.on === "ceil" ? [0, 1] : path.on === "left" ? [-1, 0] : [1, 0], px = ex + nx * R, py = ey + ny * R, l = 15;
+        p.bar(px - ny * (l + 1.6), py - nx * (l + 1.6), px + ny * (l + 1.6), py + nx * (l + 1.6), 7, { mix: INK, a: 0.75 * showAim }); p.bar(px - ny * l, py - nx * l, px + ny * l, py + nx * l, 3.6, { mix: PAPER, a: showAim });
+        p.round(px, py, 24, { tint: PAPER, add: 1, a: 0.5 * showAim }, true);
+      } else for (const q of [1, -1]) { p.bar(ex - 6.4, ey - 6.4 * q, ex + 6.4, ey + 6.4 * q, 5.6, { mix: INK, a: 0.75 * showAim }); }
+      if (!hold) for (const q of [1, -1]) { p.bar(ex - 5, ey - 5 * q, ex + 5, ey + 5 * q, 2.6, { mix: bad ? WARN : air.rim, a: showAim }); }
+    }
+
+    // the dog
+    for (const g of dog.ghosts) p.put(g.p.f, g.x, g.y, { rot: g.p.rot, sx: g.p.sx, sy: g.p.sy, flip: g.p.flip, mid: g.p.mid, mix: air.mist, k: 0.9, a: 0.4 * (1 - g.t / 0.2) });
+    if (!(d.safe > 0 && d.hearts < HEARTS && !d.down && d.stun <= 0 && Math.floor(t * 16) % 2)) {
+      const q = dog.pose(sim), dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R : q.on === "ceil" ? R : 0;
+      p.put(q.f, d.x + dx, d.y + dy, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, mid: q.mid, rim: 0.9 });
+    }
+    for (const b of sim.bolts) {
+      p.round(b.x, b.y, b.kind === "toast" ? 26 : 34, { tint: HOT, add: 1, a: 0.7 }, true);
+      p.put(b.kind === "toast" ? "f.toast" : "f.plasma", b.x, b.y, { rot: b.kind === "toast" ? t * 7 : t * 11, sx: b.kind === "toast" ? 1 : 0.85, sy: b.kind === "toast" ? 1 : 0.85 });
+    }
+
+    for (const f of this.fx) {
+      const k = f.t / f.life, sc = f.s0 + (f.s1 - f.s0) * (1 - (1 - k) ** 3), a = (f.look.a ?? 1) * (f.fade ? 1 - smooth((k - 0.45) / 0.55) : 1), key = f.keys[Math.min(f.keys.length - 1, Math.floor(k * f.keys.length))];
+      if (key === "glow") p.round(f.x, f.y, sc, { ...f.look, a: (f.look.a ?? 1) * (1 - k) }, true);
+      else if (key === "dot") p.round(f.x, f.y, sc, { ...f.look, a });
+      else if (key === "bar") p.bar(f.x, f.y, f.x - Math.cos(f.rot) * sc, f.y - Math.sin(f.rot) * sc, 2.4, { ...f.look, a });
+      else p.put(key, f.x, f.y, { ...f.look, rot: f.rot, sx: sc, sy: sc, a });
+    }
+
+    // a breath of mist in front, and sparks in the light
+    for (let i = 0; i < 14; i++) {
+      const y = ((((i * 97 + t * (9 + (i % 4) * 5) - this.cam * 1.12) % (h + 40)) + h + 40) % (h + 40)) - 20 + this.cam, x = ((i * 83.7 + Math.sin(t * 0.5 + i) * 18) % W + W) % W;
+      p.round(x, y, 1 + (i % 3) * 0.6, { mix: air.rim, a: 0.55 * (0.5 + 0.5 * Math.sin(t * 1.4 + i * 1.9)) });
+    }
+    p.air(this.cam - 12, this.cam + 118, air.deep, 0.74, 0);
+    p.air(this.cam + h - 70, this.cam + h + 12, air.deep, 0, 0.3);
+    if (this.flash > 0) p.air(this.cam - 12, this.cam + h + 12, FIRE, this.flash, this.flash, 1);
+
+    // the foot of the screen: three biscuits, two shells
+    if (this.hud > 0.01) {
+      const y = this.cam + 27 - (1 - this.hud) * 60;
+      this.hearts.forEach((v, i) => { p.put("f.bone", 31 + i * 29, y, { rot: 0.5, sx: 0.8, sy: 0.8, mix: air.deep, k: 0.8 * (1 - v), a: 0.45 + 0.55 * v }); });
+      this.shells.forEach((v, i) => { p.put("f.shell", 126 + i * 15, y + (1 - v) * -3, { sx: 0.95, sy: 0.95, mix: air.deep, k: 0.85 * (1 - v), a: 0.4 + 0.6 * v }); });
+    }
+    if (drag && showAim > 0) {
+      // the sling itself, under the finger: where it began is the vertex
+      const k = Math.hypot(drag.x - drag.px, drag.y - drag.py);
+      p.bar(drag.x, drag.y, drag.px, drag.py, Math.max(1.6, 5 - k * 0.026), { mix: PAPER, a: 0.75 * showAim });
+      p.round(drag.x, drag.y, 7.5, { mix: PAPER, a: 0.95 * showAim }); p.round(drag.x, drag.y, 4.4, { mix: air.deep, a: showAim });
+      p.round(drag.px, drag.py, 11, { mix: PAPER, a: 0.4 * showAim });
+    }
+    const dark = Math.max(this.dark, d.down ? smooth((d.down - 0.45) / 0.35) : 0);
+    if (dark > 0) p.air(this.cam - 12, this.cam + h + 12, INK, dark, dark);
+    p.end();
+  }
+}

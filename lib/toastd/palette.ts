@@ -1,0 +1,17 @@
+// Every colour TOASTD's code uses. The paintings bring their own; these are the light and the air between them, sampled
+// from each world's far painting, and the few marks the game draws over them.
+import type { WorldKey } from "./level";
+export type RGB = readonly [number, number, number];
+type Air = { /** the far painting's own air: what distance fades to */ haze: RGB; /** the light behind everything, on every edge */ rim: RGB; mist: RGB; /** the dark at the foot of the screen */ deep: RGB };
+export const AIR: Record<WorldKey, Air> = {
+  O: { haze: [0.95, 0.6, 0.25], rim: [1, 0.86, 0.52], mist: [1, 0.76, 0.42], deep: [0.2, 0.08, 0.04] },
+  B: { haze: [0.38, 0.77, 0.94], rim: [0.8, 0.96, 1], mist: [0.72, 0.92, 1], deep: [0.03, 0.12, 0.2] },
+  R: { haze: [0.9, 0.18, 0.18], rim: [1, 0.64, 0.5], mist: [1, 0.42, 0.34], deep: [0.18, 0.02, 0.04] },
+};
+export const INK: RGB = [0.1, 0.075, 0.07];
+export const PAPER: RGB = [1, 0.965, 0.89];
+export const FIRE: RGB = [1, 0.72, 0.3];
+export const HOT: RGB = [1, 0.42, 0.14];
+export const ARC: RGB = [0.7, 0.93, 1];
+export const WARN: RGB = [1, 0.27, 0.2];
+export const mix3 = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
