@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 52,
   "date": "2026-12-27",
-  "updatedAt": "2026-12-27T11:01:53.882Z",
+  "updatedAt": "2026-12-28T00:02:17.068Z",
   "isSample": false,
   "items": [
     {
@@ -116,6 +116,42 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-fortnite-s-final-fantasy-7-remake-collab",
+      "franchise": "radar",
+      "kind": "collab",
+      "status": "live",
+      "importance": 2,
+      "title": "Fortnite's Final Fantasy 7 Remake Collab Is Packed with Skins, Insider Says",
+      "dek": "The year is starting on the right foot for Final Fantasy fans, as the franchise expands its collaborations and crosses a new frontier.",
+      "body": [
+        "The year is starting on the right foot for Final Fantasy fans, as the franchise expands its collaborations and crosses a new frontier. This January, Final Fantasy 7 Remake makes its way to the popular battle royale, Fortnite .",
+        "The collaboration was announced at The Game Awards earlier this month with an exciting trailer. It showed Sephiroth crossing a portal to Fortnite Infinite , a mighty Buster Sword landing on the grass, and Fishstick, an original Fortnite character, riding a Chocobo. The 20-second teaser…"
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "update",
+        "collab"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/fortnite-final-fantasy-7-ff7-remake-collab-january-2027",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/sephiroth-fortnite.jpg",
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.52,
+        "y": 0.245
+      },
+      "nodes": [
+        "collab",
+        "games",
+        "fortnite",
+        "fantasy",
+        "remake",
+        "skins",
+        "game-awards",
+        "trailer"
+      ]
+    },
     {
       "id": "rdr-fortnite-officially-announces-lord-of-th",
       "franchise": "radar",
@@ -1078,6 +1114,183 @@
         "collab",
         "games",
         "new-character"
+      ]
+    },
+    {
+      "id": "rdr-devil-may-cry-and-dragon-s-dogma-directo",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Devil May Cry and Dragon's Dogma director Hideaki Itsuno hopes to announce his new game in 2027",
+      "dek": "After putting out countless hits at Capcom over the course of three decades, Hideaki Itsuno is hoping to announce a new game in 2027.",
+      "body": [
+        "The celebrated developer was in the director's chair for almost every Devil May Cry game and both Dragon's Dogma RPGs during his 30-year tenure at Capcom, but he eventually waved goodbye to the company in 2024 to make games in a \"new environment.\" Soon after, he announced the formation of LightSpeed Japan Studio together with tech conglomerate Tencent.",
+        "Not much is currently known about Itsuno's next project, but speaking to Famitsu in quotes translated by Gematsu , he says his ambitions for the new year include a…"
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "action rpg",
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/devil-may-cry/after-leaving-capcom-devil-may-cry-and-dragons-dogma-director-hideaki-itsuno-hopes-to-announce-his-all-new-action-game-in-2027",
+      "image": "https://cdn.mos.cms.futurecdn.net/nz6Hc7fHYZm4A4hpLvVQqT-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.498,
+        "y": 0.329
+      },
+      "nodes": [
+        "games",
+        "capcom",
+        "japan"
+      ]
+    },
+    {
+      "id": "rdr-dark-fairy-tale-adventure-game-ever-fabl",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Dark fairy-tale adventure game Ever Fables announced for PS5, Xbox Series, Switch 2, and PC",
+      "dek": "NorthStar Games\" href=\"https://www.gematsu.com/companies/northstar-games\">NorthStar Games , an independent studio based in Ho Chi Minh…",
+      "body": [
+        "NorthStar Games\" href=\"https://www.gematsu.com/companies/northstar-games\">NorthStar Games , an independent studio based in Ho Chi Minh City, Vietnam, has announced dark fairy-tale adventure game Ever Fables\" href=\"https://www.gematsu.com/games/ever-fables\">Ever Fables . It will be available for PS5 [13,769 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 , Xbox Series [10,486 articles]\" href=\"https://www.gematsu.com/platforms/xbox/xbox-series\">Xbox Series , Switch 2 [2,363…"
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/dark-fairy-tale-adventure-game-ever-fables-announced-for-ps5-xbox-series-switch-2-and-pc",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Ever-Fables-Ann_12-27-26.jpg",
+      "random": true,
+      "added": "2026-12-27",
+      "nodes": [
+        "games",
+        "xbox-series",
+        "adventure",
+        "switch-2",
+        "switch",
+        "dark"
+      ]
+    },
+    {
+      "id": "rdr-silent-hill-townfall-was-robbed-of-its-r",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Silent Hill: Townfall was robbed of its rightful place in the limelight this awards season—I blame myself",
+      "dek": "I failed you Silent Hill: Townfall .",
+      "body": [
+        "I failed you Silent Hill: Townfall . After having an absurdly good time wandering through your foggy and confusing streets, I failed to convey my love of this Scottish horror outside of my Silent Hill: Townfall review . I should have pestered my colleagues more. I should have gone to bat for you during the awards season. I should have done right by what is frankly the best horror game to release this year.",
+        "But amid the end-of-year fatigue and a little game called Grand Theft Auto 6 , I was distracted and failed to…"
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "update"
+      ],
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/horror/silent-hill-townfall-was-robbed-of-its-rightful-place-in-the-limelight-this-awards-season-i-blame-myself",
+      "image": "https://cdn.mos.cms.futurecdn.net/dntyB9wTmKY7ttJdnmfura-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-27",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/dntyB9wTmKY7ttJdnmfura-1920-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/n5q6JacT26p3TVdFvXoiba-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/7vKW6WWkk7EDebQSwyZuYa-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qFKezc8WLTJqvSLgpJGrea-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/xAHWbQw9QENUeheyHrUsUa-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.481,
+        "y": 0.084
+      },
+      "nodes": [
+        "games",
+        "season",
+        "horror",
+        "review"
+      ]
+    },
+    {
+      "id": "rdr-exploring-all-avenues-metroidvanias-thri",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Exploring all Avenues: Metroidvanias thrive on mystery and discovery, but what does the genre have left to reveal?",
+      "dek": "When Thomas Happ began making Axiom Verge in 2010, the term ‘Metroidvania’ had been coined, but it was hardly a movement or a genre.",
+      "body": [
+        "When Thomas Happ began making Axiom Verge in 2010, the term ‘Metroidvania’ had been coined, but it was hardly a movement or a genre. We understood what it meant for a game to be like Metroid and Castlevania: Symphony Of The Night, but the parameters were less formalised, and we weren’t exactly drowning in examples beyond the two series whose names had been forced together to form the portmanteau. It’s amusing to think, in fact, that when Shadow Complex launched in 2009, it was a novelty to play something that…"
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "reveal"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/exploring-all-avenues-metroidvanias-thrive-on-mystery-and-discovery-but-what-does-the-genre-have-left-to-reveal",
+      "image": "https://cdn.mos.cms.futurecdn.net/YfuZSPN4gmBPzgLWZNiCCo-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-27",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/YfuZSPN4gmBPzgLWZNiCCo-1920-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/5EVEpTxLqUzGj2hjS7SREf-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/k9kzM3kWWevwkuEmwgyugE-1600-80.jpg"
+      ],
+      "nodes": [
+        "games",
+        "metroidvania",
+        "mystery"
+      ]
+    },
+    {
+      "id": "rdr-white-album2-visual-enhanced-first-detai",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "WHITE ALBUM2 Visual Enhanced first details, trailer, and screenshots",
+      "dek": "AQUAPLUS [230 articles]\" href=\"https://www.gematsu.com/companies/yukes/aquaplus\">AQUAPLUS has released the first trailer, information,…",
+      "body": [
+        "Relive that fateful winter more vividly than ever with new visuals.",
+        "The game features newly drawn illustrations, as well as visuals for scenes requested by fans, and illustrations of various merchandise.",
+        "New visuals add more color and life to this unforgettable story.",
+        "Includes all content released to date: two additional stories, five audio dramas, and nine novels. Enjoy all of the stories branching off from the main plot in one place."
+      ],
+      "date": "2026-12-23",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/white-album2-visual-enhanced-first-details-trailer-and-screenshots",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/White-Album-2-VE_12-23-26.jpg",
+      "random": true,
+      "added": "2026-12-27",
+      "photos": [
+        "https://www.gematsu.com/wp-content/uploads/2026/12/White-Album-2-VE_12-23-26.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_001.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_002.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_003.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_004.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_005.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_006.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_007.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_008.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_009.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_010.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/WHITE-ALBUM2-Visual-Enhanced_2026_12-23-26_011.jpg"
+      ],
+      "focus": {
+        "x": 0.567,
+        "y": 0.461
+      },
+      "nodes": [
+        "games",
+        "trailer"
       ]
     },
     {
@@ -2186,6 +2399,243 @@
       ]
     },
     {
+      "id": "trl-liminaut",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Liminaut – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Liminaut is a pixel-art post-apocalyptic survival and base-building game for solo or co-op play with up to 8 players. In a rain-soaked, spore-ridden world, scavenge supplies, fight zombies, hold off the damp and cold, build a home, recruit survivors and grow a safe, warm, thriving refuge together.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=K3wkrHCIekM",
+      "image": "https://i.ytimg.com/vi/K3wkrHCIekM/maxresdefault.jpg",
+      "video": {
+        "id": "K3wkrHCIekM",
+        "kind": "video",
+        "title": "Liminaut - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/K3wkrHCIekM/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-spiritless-teaser",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "SPIRITLESS – Teaser Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Spiritless is a dark 2.5D souls-like platformer. You are an old warrior, woken beneath a great willow with a blade in your hand and a voice in your dreams. Read each strike, parry it, and free the lost spirits to bring the world back to life.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "trailer",
+        "teaser"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=Zs8hqg9ljj8",
+      "image": "https://i.ytimg.com/vi/Zs8hqg9ljj8/maxresdefault.jpg",
+      "video": {
+        "id": "Zs8hqg9ljj8",
+        "kind": "video",
+        "title": "SPIRITLESS - Official Teaser Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/Zs8hqg9ljj8/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-armatus-launch",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Armatus – Launch Trailer",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Watch gameplay and check out the dangerous world of Armatus in this launch trailer for the upcoming third-person roguelite shooter set in the demon-infested ruins of Paris. As the last supernatural warrior of an ancient order, armed with powerful firearms and incredible celestial powers, scour the city in search of a lost gateway to heaven - the Sunless Gate.",
+        "Armatus will be available on Xbox Series X/S, PlayStation 5 (PS5), Nintendo Switch 2, and PC on January 7, 2027.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "launch"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=OyBBiAV-t_I",
+      "image": "https://i.ytimg.com/vi/OyBBiAV-t_I/maxresdefault.jpg",
+      "video": {
+        "id": "OyBBiAV-t_I",
+        "kind": "video",
+        "title": "Armatus - Official Launch Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/OyBBiAV-t_I/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-bobo-chest-of-nightmares-launch",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Bobo and the Chest of Nightmares – Launch Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Check out the launch trailer for Bobo and the Chest of Nightmares, a character-driven 3D platformer game developed by Polycast Labs. Jump, glide, and outsmart traps in this spooky 3D platformer. Smash obstacles, solve puzzles, and fend off evil spirits to defeat The Dream Master. Collect hidden treasures and restore joy to a world shrouded in darkness! Bobo and the Chest of Nightmares is available now on PC (Steam).",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "launch"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=o6NryKya708",
+      "image": "https://i.ytimg.com/vi/o6NryKya708/maxresdefault.jpg",
+      "video": {
+        "id": "o6NryKya708",
+        "kind": "video",
+        "title": "Bobo and the Chest of Nightmares - Official Launch Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/o6NryKya708/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.748,
+        "y": 0.363
+      }
+    },
+    {
+      "id": "trl-mirthwood-seafarers-dlc-release-date-announc",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Mirthwood – Seafarers DLC Release Date Announcement Trailer",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Take a look at the Seafarers DLC Release Date Announcement Trailer for Mirthwood, an open-world survival crafting game developed by Bad Ridge Games. Players will sail beyond Mirthwood to explore new locations, attain upgrades along the way, and search for their family. The Seafarers DLC for Mirthwood is launching on January 26 for PC (Steam).",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=kfEbeoaOJ3U",
+      "image": "https://i.ytimg.com/vi/kfEbeoaOJ3U/maxresdefault.jpg",
+      "video": {
+        "id": "kfEbeoaOJ3U",
+        "kind": "video",
+        "title": "Mirthwood - Official Seafarers DLC Release Date Announcement Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/kfEbeoaOJ3U/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-shadow-of-oryda-demo-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Shadow of Oryda – Demo Announcement Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Check out the Demo announcement trailer for Shadow of Oryda, a 2D metroidvania developed by insideside. Oryda has ships of its own. They used to carry passengers and mail, but their engines cut out just above the clouds. You’ll have to fix your own rocket to get home. You will meet people who have no idea a disaster is coming. Your choices determine whether you make it home and what happens to their planet.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=NwUOkREXydQ",
+      "image": "https://i.ytimg.com/vi/NwUOkREXydQ/maxresdefault.jpg",
+      "video": {
+        "id": "NwUOkREXydQ",
+        "kind": "video",
+        "title": "Shadow of Oryda - Official Demo Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/NwUOkREXydQ/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-toxic-frontier-demo",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Toxic Frontier – Demo Trailer",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Learn about the story and take a look at gameplay from Toxic Frontier in this trailer for the upcoming card-based survival roguelike strategy game. Toxic Frontier will be available on PC. A demo is out now on Steam.",
+        "The world ended a long time ago. Unlock powerful cards and build a safe haven for your people within its ruins. In this roguelike city-builder, deploy cards across a hex grid to expand your colony and purify the land, buying another day of survival in the noxious wastes.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=9b6wK_OU_D4",
+      "image": "https://i.ytimg.com/vi/9b6wK_OU_D4/maxresdefault.jpg",
+      "video": {
+        "id": "9b6wK_OU_D4",
+        "kind": "video",
+        "title": "Toxic Frontier - Official Demo Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/9b6wK_OU_D4/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-young-people-teaser-heather-graham-johnny-kn",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "The Young People – Teaser Trailer (2027) Heather Graham, Johnny Knoxville, Nicole Kidman",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Check out the teaser trailer for The Young People, an upcoming movie from writer and director Osgood Perkins (director of Longlegs). The Young People stars Lola Tung, Nico Parker, Lily Collias, Heather Graham, Johnny Knoxville, Tatiana Maslany, Lexi Minetree, Cush Jumbo, and Nicole Kidman.",
+        "The Young People opens in theaters on August 20, 2027.",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "trailer",
+        "teaser"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=WwBNnw9VaeA",
+      "image": "https://i.ytimg.com/vi/WwBNnw9VaeA/maxresdefault.jpg",
+      "video": {
+        "id": "WwBNnw9VaeA",
+        "kind": "video",
+        "title": "The Young People - Official Teaser Trailer (2027) Heather Graham, Johnny Knoxville, Nicole Kidman",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/WwBNnw9VaeA/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-harry-potter-philosopher-stone-weeks-ahead",
       "franchise": "tv",
       "kind": "tv",
@@ -3130,6 +3580,199 @@
         "x": 0.759,
         "y": 0.773
       }
+    },
+    {
+      "id": "mag-pagesix-ihrwiioyiii",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "AnnaSophia Robb revealed she contracted Cyclospora after attending a friend's wedding",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "AnnaSophia Robb revealed on Amanda Hirsch's \"Not Skinny But Not Fat\" podcast that she contracted Cyclospora after attending a friend's wedding three years ago.",
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/IHrWiIoYiII",
+      "image": "https://i.ytimg.com/vi/IHrWiIoYiII/oar2.jpg",
+      "video": {
+        "id": "IHrWiIoYiII",
+        "kind": "short",
+        "title": "AnnaSophia Robb revealed she contracted Cyclospora after attending a friend's wedding #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/IHrWiIoYiII/oar2.jpg"
+      },
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.332,
+        "y": 0.37
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-insideedition-rwsr6wtrqyi",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Rabbit Collides With Skier On Slope",
+      "dek": "Short from Inside Edition's channel.",
+      "body": [
+        "A collision between a skier and rabbit in Turkey took the term 'bunny slope' quite literally.",
+        "A skier in Turkey had a surprise encounter when a rabbit hopped onto the slopes during a run. See the moment they crossed paths.",
+        "From Inside Edition's channel."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/shorts/Rwsr6wTrqYI",
+      "image": "https://i.ytimg.com/vi/Rwsr6wTrqYI/oar2.jpg",
+      "video": {
+        "id": "Rwsr6wTrqYI",
+        "kind": "short",
+        "title": "Rabbit Collides With Skier On Slope #shorts",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/Rwsr6wTrqYI/oar2.jpg"
+      },
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-y8oruvdwazm",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Ashley Park Wants Mindy’s 'Emily in Paris' Spinoff to Go to Hawaii",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "Is an spinoff possible? If there were one, and would want it to be about two of the show’s most iconic characters. What do you think? .",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-26",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/y8ORuVdwazM",
+      "image": "https://i.ytimg.com/vi/y8ORuVdwazM/oar2.jpg",
+      "video": {
+        "id": "y8ORuVdwazM",
+        "kind": "short",
+        "title": "Ashley Park Wants Mindy’s 'Emily in Paris' Spinoff to Go to Hawaii",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/y8ORuVdwazM/oar2.jpg"
+      },
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.573,
+        "y": 0.487
+      },
+      "nodes": [
+        "style",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-cosmo-fexnlccm87q",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Lily Collins & Ashley Park disagree on Emily's Biggest Blind Spots",
+      "dek": "Short from Cosmopolitan's channel.",
+      "body": [
+        "What's Emily Cooper's biggest blind spot when it comes to love? 💔 Lily Collins gives a thoughtful answer about trusting she's the priority for the men in her life. Ashley Park has a very different take: Emily is blind to how everyone falls in love with her.",
+        "Watch the full Cosmo Goes Deep with Lily Collins and Ashley Park on our channel! 🇫🇷",
+        "From Cosmopolitan's channel."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://www.youtube.com/shorts/FEXNlccm87Q",
+      "image": "https://i.ytimg.com/vi/FEXNlccm87Q/oar2.jpg",
+      "video": {
+        "id": "FEXNlccm87Q",
+        "kind": "short",
+        "title": "Lily Collins & Ashley Park disagree on Emily's Biggest Blind Spots #EmilyinParis",
+        "by": "Cosmopolitan",
+        "thumb": "https://i.ytimg.com/vi/FEXNlccm87Q/oar2.jpg"
+      },
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.485,
+        "y": 0.203
+      },
+      "nodes": [
+        "style",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-elle-7ftafofil9u",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "'Emily in Paris’ Lucas Bravo’s apartment got raided over a dead body?!",
+      "dek": "Short from ELLE's channel.",
+      "body": [
+        "Emily in Paris star Lucas Bravo claims he played dead all night while a bear ate his food in Alaska 🐻, had his apartment raided after his Japanese tutor reported a dead body inside 😳, and survived a first solo skydive where neither parachute opened 🪂 Ashley Park and Lucien Laviscount have to find the lie. Can you? Watch to the end 👇",
+        "From ELLE’s Where Is the Lie? with the cast of Emily in Paris. Watch the full episode on the ELLE channel. Emily in Paris season 6 premieres December 24 on Netflix.",
+        "From ELLE's channel."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "ELLE",
+      "url": "https://www.youtube.com/shorts/7FTaFoFiL9U",
+      "image": "https://i.ytimg.com/vi/7FTaFoFiL9U/oar2.jpg",
+      "video": {
+        "id": "7FTaFoFiL9U",
+        "kind": "short",
+        "title": "'Emily in Paris’ Lucas Bravo’s apartment got raided over a dead body?! 😳",
+        "by": "ELLE",
+        "thumb": "https://i.ytimg.com/vi/7FTaFoFiL9U/oar2.jpg"
+      },
+      "added": "2026-12-27",
+      "focus": {
+        "x": 0.634,
+        "y": 0.197
+      },
+      "nodes": [
+        "style",
+        "netflix",
+        "season",
+        "short"
+      ]
     },
     {
       "id": "mag-pagesix-pikpc4fbuse",
@@ -9702,6 +10345,195 @@
       ]
     },
     {
+      "id": "ps-marieclaire-angel-reese-s-bag-is-adorned-with-vintage-swarov",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Angel Reese's Bag Is Adorned With Vintage Swarovski Crystals",
+      "dek": "Angel Reese has really been having a moment in 2026.",
+      "body": [
+        "Angel Reese has really been having a moment in 2026. The Atlanta Dream player's tunnel looks have become pure inspiration while her rare Hermès Birkins and zebra-print matching sets have helped to kick-start new trends. Now, Reese is showing support for her boyfriend without sacrificing her flawless style.",
+        "Reese has reportedly been dating Orlando Magic's Wendell Carter Jr. since 2025. For her boyfriend's game against the Toronto Raptors in Orlando, Florida, on December 26, she enlisted the help of a very special designer to create a one-of-a-kind bag.",
+        "Reese's incredible bag, which is shaped like a basketball, was custom-made by creative stylist and designer Lori Moran of Bling It to the Game ."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/celebrity-style/angel-reese-cobalt-blue-fur-coat-custom-vintage-swarovski-basketball-bag",
+      "image": "https://cdn.mos.cms.futurecdn.net/z4LB8vxZa4RHaPvqAW545c-1600-80.jpg",
+      "added": "2026-12-27",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/z4LB8vxZa4RHaPvqAW545c-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/PnxaRbnxuGnzCAWcgFs2Nb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/hM6XtkxSdtR9kfbr9K39ib-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Ta5gBL35qVYkoiGVSQsKri-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/X3PyTsCToriWx7JmK399uF-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/n9cbwD842KbnGRUcFQ2Pba-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/PTCLXJkqv4kzcKqDHon33M-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/oTXj4dLXrgHq7cTa9yhbaM-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/eWmdJbPwTyw7TmZY4QzBeV-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/QwvjVaYx4dSrZ9KHqhHRKQ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/N8cyLpDUbFt6QrRi4avcze-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.694,
+        "y": 0.174
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "angel-reese",
+        "hermes",
+        "trend"
+      ]
+    },
+    {
+      "id": "ps-elle-why-xo-kitty-won-t-get-a-season-4",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Why XO, Kitty Won’t Get a Season 4",
+      "dek": "XO, Kitty season 3 saw the titular Kitty (Anna Cathcart) trying to make the most of her senior year at KISS with her “Senior Sunset…",
+      "body": [
+        "XO, Kitty season 3 saw the titular Kitty (Anna Cathcart) trying to make the most of her senior year at KISS with her “Senior Sunset List,” a guide that will, in part, help her figure out where she wants to go for college, and define her relationship with Min Ho.",
+        "Though there’s still much to wrap up, season 3 could very well mark the end of Kitty’s time at KISS. Will there be another chapter for the fan-favorite series, or is this where XO, Kitty ’s story comes to a close?",
+        "Unfortunately for fans, XO, Kitty will not return for a fourth season. Netflix has canceled the teen romance series after three seasons, according to Deadline ."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/movies-tv/a70907704/xo-kitty-season-4-netflix-news",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/xo-kitty-n-s3-e2-00-20-00-03r-698cd02d6c03b.jpg?resize=1600:*",
+      "added": "2026-12-27",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/xo-kitty-n-s3-e2-00-20-00-03r-698cd02d6c03b.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/xo-202-unit-01290rc-678c4871ac866.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/tatb-noahcentineo-lanacondor-006-jpg-6982a89dca13b.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/041f2d49-644a-406a-a967-563faa185fd6.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/723a4047-7084-4493-8a31-2e52c77d10ab.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/15b4a731-ebbe-40a3-a9e1-ca477453b823.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3b450514-f9a9-4109-8550-a1a4ef01d8fd.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vidthumb/images/2018-elle-fan-theories-lana-ja-v2-1542311354.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/855c2560-082f-457d-a062-6a9f0b3824d4.png?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.522,
+        "y": 0.344
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "season",
+        "netflix",
+        "romance"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-prince-william-remained-protective-of-prince-geo",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Prince William Remained \"Protective\" of Prince George",
+      "dek": "Members of the Royal Family gathered for their annual Christmas Day church service in Sandringham on December 25, where they greeted royal fans outside.",
+      "body": [
+        "Members of the Royal Family gathered for their annual Christmas Day church service in Sandringham on December 25, where they greeted royal fans outside.",
+        "Since then, many eagle-eyed fans have highlighted some unexpected moments that took place, including Princess Kate allegedly instructing a new young royal , and Prince William springing into his quick-thinking \"dad mode\" to protect George, Louis, and Charlotte .",
+        "Footage of the royals walking to church quickly went viral, particularly as it was noted that the Princess of Wales appeared to issue an instruction to Harriet Sperling 's 14-year-old daughter, Georgina. Sperling, of course, married Princess Anne's son , Peter Phillips, earlier this year in a low-key royal wedding . 2026 marked Harriet and Georgina's first time joining the royals at Sandringham."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/princess-kate-told-young-royal-go-back-prince-william-protective-george",
+      "image": "https://cdn.mos.cms.futurecdn.net/jnddndGUbRJq2ArFqrrDah-1600-80.jpg",
+      "added": "2026-12-27",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/jnddndGUbRJq2ArFqrrDah-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/rrpRXtmBs5pSmSVfetaEZh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/uRhnZ4pqEdNFm8dPGgsiZh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QJzgSWUGTxeWTXtRMH2eoZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/8CnmyWmEwwQ2uhGxK2vzJg-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/LdWeD9kZsMPdUnvXqnuPVh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/q4oo4TCr2pxyo5ikh5nNwX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/fp7PGBnGWL8MCzSKTTnQcZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qFTk2fY8FcWERbHifMD2za-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TqwVLS9gQp6cDt9DCiQJAd-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/GkuTP2qrdSc6YfkfCneEkf-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/C5Ci9T7ZhU6KhDtuqJvRXh-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.469,
+        "y": 0.227
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "princess-kate",
+        "royal-family"
+      ]
+    },
+    {
+      "id": "ps-elle-everything-to-know-about-wellness-melts-the-pill",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Everything to Know About Wellness Melts, the Pill-Free Supplement Trend",
+      "dek": "From sleep to focus to skin support, dissolvable strips are reshaping how people take supplements.",
+      "body": [
+        "From sleep to focus to skin support, dissolvable strips are reshaping how people take supplements.",
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "Half the battle of taking daily supplements is the sensorial experience of swallowing them. No one wants to take horse pills every day. As supplementation expands well beyond a daily multivitamin into hyper-focused areas of wellness, including stress relief, mental focus, skin care from the inside out, and even sexual health, brands have leaned into newer formats like melts that may actually encourage consistency. Dr. Joseph Hkeik, an aesthetic physician and founder of All Saints Clinic in Sydney, Australia, and Nicole O’Neil, founder and CEO of BonWellness , explain how and why the melts trend is taking over the wellness space."
+      ],
+      "date": "2026-12-27",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/beauty/a74781452/melts-wellness-trend-explained-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/73bde023-14ff-4cdd-b4b9-3361f6b0cf25.jpg?resize=1600:*",
+      "added": "2026-12-27",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/73bde023-14ff-4cdd-b4b9-3361f6b0cf25.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/aeeaa6c4-5467-4c01-97c6-77974c66f5d9/0641b49e-ee69-4523-8c8f-88653cafe4af.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/10f79dca-9406-4946-b512-b82d9cc97c2e/0b27e505-16f6-4c51-b606-8776a3568690.png?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/aea8d51c-5290-418d-8669-f22d1330a714/37283ced-a5a5-45b0-836a-926ca8d8c1d0.png?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/2d5cf0e0-7c36-4e2b-b84f-238b7346da45/6189d4bc-9e8a-49a6-83ac-8445d7940afd.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/1c83e96b-2c3a-47ac-bd8c-0eca8d5994ef/435d59d7-e89d-4719-839b-da87f8cfa06f.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/c877e61f-6f63-4f8c-9044-b9751496ee3a/67c4faf0-3e2c-4edd-b764-41045c0094b5.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/5f5440e8-aa62-4a30-a23a-4259457feff6/41db2067-f755-49fb-bc17-efe6f6d1fd19.png?resize=1600:*",
+        "https://vader-prod.s3.amazonaws.com/product-images/aeeaa6c4-5467-4c01-97c6-77974c66f5d9/0641b49e-ee69-4523-8c8f-88653cafe4af.jpeg",
+        "https://vader-prod.s3.amazonaws.com/product-images/10f79dca-9406-4946-b512-b82d9cc97c2e/0b27e505-16f6-4c51-b606-8776a3568690.png",
+        "https://vader-prod.s3.amazonaws.com/product-images/aea8d51c-5290-418d-8669-f22d1330a714/37283ced-a5a5-45b0-836a-926ca8d8c1d0.png",
+        "https://vader-prod.s3.amazonaws.com/product-images/2d5cf0e0-7c36-4e2b-b84f-238b7346da45/6189d4bc-9e8a-49a6-83ac-8445d7940afd.jpeg",
+        "https://vader-prod.s3.amazonaws.com/product-images/1c83e96b-2c3a-47ac-bd8c-0eca8d5994ef/435d59d7-e89d-4719-839b-da87f8cfa06f.jpeg",
+        "https://vader-prod.s3.amazonaws.com/product-images/c877e61f-6f63-4f8c-9044-b9751496ee3a/67c4faf0-3e2c-4edd-b764-41045c0094b5.jpeg",
+        "https://vader-prod.s3.amazonaws.com/product-images/5f5440e8-aa62-4a30-a23a-4259457feff6/41db2067-f755-49fb-bc17-efe6f6d1fd19.png"
+      ],
+      "focus": {
+        "x": 0.506,
+        "y": 0.115
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "trend",
+        "brand"
+      ]
+    },
+    {
       "id": "ps-marieclaire-silk-trousers-are-the-unexpected-hero-of-a-well",
       "franchise": "shoots",
       "kind": "shoot",
@@ -11884,7 +12716,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "morning",
+  "run": "full",
   "led": [
     "rdr-monsterest-launches-in-early-access-on-f",
     "rdr-zeverland-launches-in-early-access-on-fe"
