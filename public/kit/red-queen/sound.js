@@ -129,8 +129,13 @@ let song = null, songId = null, wanted = -1, pending = null, scene = 'home', sho
 // what plays: V the vamp, S the tune, W the ending (home plays a song whole), since t0 and until next
 let cur = null, bars = 0, lead = '', full = 0, duet = false, epic = false, blue = false, spun = false, last = 0, past = [];
 const owed = {low: 0, drums: []}, files = S => [S.f + '.mp3', S.f + '-l.mp3', S.y + '.mp3'], main = [], hits = [], sung = [], on = new Map(), ready = new Map();
+// a phone has room for one song at a time beside the board: the one before is let go of first, and the next one's three files are
+// opened one after another (it held both at the end of every puzzle, up to 230 MB, and iOS began the page again: 27 Dec, "App restarts suddenly after a
+// puzzle is complete"). gone: when the last one has died away
+let gone = null;
+const letGo = () => {ready.delete(song.k); song = null; past = []; gone = new Promise(ok => setTimeout(ok, 220))};
 const fetchSong = k => {
-  if (!ready.has(k)) {const S = SONGS[k], p = Promise.all(files(S).map(open)).then(([a, l, y]) => {const org = {...S, bat: a.at + .5, sat: l.at + .5, yat: y.at + .5}; return {...org, org, half: 0, k, band: a.b, solo: l.b, brink: y.b}}); p.catch(() => ready.delete(k)); ready.set(k, p)}
+  if (!ready.has(k)) {const S = SONGS[k], p = (async () => {await gone; const o = []; for (const f of files(S)) o.push(await open(f)); return o})().then(([a, l, y]) => {const org = {...S, bat: a.at + .5, sat: l.at + .5, yat: y.at + .5}; return {...org, org, half: 0, k, band: a.b, solo: l.b, brink: y.b}}); p.catch(() => ready.delete(k)); ready.set(k, p)}
   for (const q of ready.keys()) if (q !== k && q !== wanted) ready.delete(q);   // the one asked for, no more: each is 50 to 115 MB open
   return ready.get(k);
 };
@@ -138,6 +143,7 @@ const want = (k, then, v) => {wanted = k; if (song?.k === k) {pending = null; th
 export function setSong(i) {
   if (i === songId) return; songId = i; const had = song; tour = i < 0; part(); let {k, ...v} = plan(i);
   if (i < 0) {const s = -1 - i, l = way(s).own; homeAt = s === homeSet ? (homeAt + 1) % l.length : 0; homeSet = s; k = l[homeAt]}   // home: on to the set's next song each time back
+  if (song && song.k !== k) letGo();
   want(k, S => {if (S === had && ctx) from(ctx.currentTime + .3)}, v); blue = false;
   const n = plan(i + 1).k; if (i >= 0 && n !== wanted) later(() => {if (songId === i) {const l = files(SONGS[n]); for (const k of shelf.keys()) if (!l.includes(k)) shelf.delete(k); for (const k of l) if (!shelf.has(k)) {const p = get(k); p.catch(() => shelf.delete(k)); shelf.set(k, p)}}});   // the next one is on the phone before it is asked for
 }

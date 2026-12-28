@@ -80,6 +80,13 @@ handSun.shadow.camera.layers.set(31); scene.add(handSun, handSun.target);
 // noShadow: a map of one point, clear, for a lamp that is off
 const noShadow = new THREE.WebGLRenderTarget(1, 1); noShadow.depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
 Object.assign(noShadow.depthTexture, {format: THREE.DepthFormat, compareFunction: THREE.LessEqualCompare, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter});
+// a light's own map, made here: three gives each a full picture in colour beside its depth, which nothing ever reads (16 MB
+// at 2048 a side, on each canvas). One small number a point instead
+function mapFor(light) {
+  const {x, y} = light.shadow.mapSize, m = new THREE.WebGLRenderTarget(x, y, {format: THREE.RedFormat, generateMipmaps: false}), d = m.depthTexture = new THREE.DepthTexture(x, y, THREE.UnsignedIntType);
+  Object.assign(d, {format: THREE.DepthFormat, compareFunction: THREE.LessEqualCompare, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter}); light.shadow.map = m; light.shadow.camera.updateProjectionMatrix();
+}
+mapFor(sun);
 let cleared = new WeakSet();   // the canvases it has been cleared on (tidy starts it over: a context handed back has it empty)
 sun.shadow.camera.layers.enable(30); sun.shadow.autoUpdate = handSun.shadow.autoUpdate = false; handSun.shadow.map = noShadow; let handMap = null;
 const castCam = new THREE.Camera(), castTo = new THREE.WebGLRenderTarget(1, 1), castSeen = new WeakSet(); castCam.layers.set(29);   // an eye that sees the lights and nothing they light
@@ -1153,7 +1160,8 @@ const GAP = 24;
 // the view moves (Marcos, 21 Dec: "there's a flicker on the reflection"); half-float where the GPU can draw into it
 const RT_T = rUnder.extensions.has('EXT_color_buffer_float') || rUnder.extensions.has('EXT_color_buffer_half_float') ? THREE.HalfFloatType : THREE.UnsignedByteType;
 const mkRT = (depth, samples = 0) => new THREE.WebGLRenderTarget(1, 1, {type: RT_T, depthBuffer: depth, samples, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter});
-const rC0 = mkRT(true, 4), rH0 = mkRT(true, 4), rC1 = mkRT(false), rC2 = mkRT(false), rH2 = mkRT(false), rT1 = mkRT(false), rT2 = mkRT(false);
+// the heights are a blur's weight, only ever read blurred wide: neither smoothed first nor in half floats (58 MB on a phone)
+const rC0 = mkRT(true, 4), rH0 = new THREE.WebGLRenderTarget(1, 1, {depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter}), rC1 = mkRT(false), rC2 = mkRT(false), rH2 = mkRT(false), rT1 = mkRT(false), rT2 = mkRT(false);
 const rBlur = new THREE.ShaderMaterial({uniforms: {src: {value: null}, dir: {value: new THREE.Vector2()}}, depthTest: false, depthWrite: false,
   vertexShader: 'varying vec2 vUv; void main(){vUv = uv; gl_Position = vec4(position.xy, 0., 1.);}',
   fragmentShader: `uniform sampler2D src; uniform vec2 dir; varying vec2 vUv;
@@ -2073,7 +2081,7 @@ const glare = (() => {
   const qScene = new THREE.Scene(), qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); qScene.add(quad);
   const size = new THREE.Vector2(), clear = new THREE.Color();
   return (r, cam = camera) => {
-    r.getDrawingBufferSize(size); const w = Math.max(1, size.x >> 1), h = Math.max(1, size.y >> 1);
+    r.getSize(size).multiplyScalar(sharp); const w = Math.max(1, size.x >> 1), h = Math.max(1, size.y >> 1);   // by the board's sharpness: its canvas may be a coarse one (duskOver)
     if (src.width !== w || src.height !== h) {src.setSize(w, h); lv.forEach((p, i) => p.forEach(t => t.setSize(Math.max(1, w >> i), Math.max(1, h >> i))))}
     emit.position.copy(glowU.gc.value).setY(.013);
     emit.material.color.copy(glowC.value).lerp(new THREE.Color(1, .8, .62), .2).multiplyScalar(q('glare', .8) * glowU.gg.value);
@@ -2202,7 +2210,7 @@ const dScene = new THREE.Scene(), dCam = new THREE.OrthographicCamera(-1, 1, 1, 
 dCam.up.set(0, 0, -1);   // the tray's far end, black's, is always up the screen: the view turns over it, never round it
 const dSun = new THREE.DirectionalLight(0xfff1e0, 2.6); dSun.castShadow = true; dSun.shadow.autoUpdate = false; dSun.shadow.camera.layers.enable(30);
 Object.assign(dSun.shadow.camera, {left: -6.2, right: 6.2, top: 6.2, bottom: -6.2, near: 1, far: 40});
-dSun.shadow.mapSize.set(2048, 2048); dSun.shadow.radius = 4; dSun.shadow.blurSamples = 16; dSun.shadow.bias = -.0004; dSun.shadow.normalBias = .015;
+dSun.shadow.mapSize.set(2048, 2048); dSun.shadow.radius = 4; dSun.shadow.blurSamples = 16; dSun.shadow.bias = -.0004; dSun.shadow.normalBias = .015; mapFor(dSun);
 const dSky = new THREE.HemisphereLight(0xfff4e6, 0x3a2a1c, .05), dFill = new THREE.DirectionalLight(0xe8efff, .45), dRim = new THREE.DirectionalLight(0xfff4e6, .7);
 dFill.position.copy(fill.position); dRim.position.copy(rim.position);
 dScene.add(dSun, dSun.target, dSky, dFill, dRim);
@@ -2745,7 +2753,7 @@ function filmRig() {
   // the way the light does, full over the sixteen squares, fading over the frame's far corner and the king's ledge
   const beam = new THREE.SpotLight(new THREE.Color(0xfff1e0).multiply(lin(1, q('fwg', .95), q('fwb', .9))), 0, 0, q('fba', 7.5) * Math.PI / 180, .5, 0);
   beam.position.set(-44, q('fby', 30), -20); beam.target.position.set(0, 0, 0);
-  beam.shadow.mapSize.set(2048, 2048); Object.assign(beam.shadow.camera, {near: 40, far: 90}); beam.shadow.bias = -.0002; beam.shadow.normalBias = .012; beam.shadow.radius = 2.2; beam.shadow.autoUpdate = false;
+  beam.shadow.mapSize.set(2048, 2048); Object.assign(beam.shadow.camera, {near: 40, far: 90}); beam.shadow.bias = -.0002; beam.shadow.normalBias = .012; beam.shadow.radius = 2.2; beam.shadow.autoUpdate = false; mapFor(beam);
   const ss = (a, b, x) => {const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u)};
   const CN = 256, cookOf = (at, to, half, pass) => {   // what of the lamp passes, by where each of its rays lands on the board's ground
     const eye = new THREE.PerspectiveCamera(2 * half, 1, 1, 100), v = new THREE.Vector3(), o = new Uint8Array(CN * CN);
@@ -2827,7 +2835,8 @@ function filmRig() {
   // smooth edges while it moves where the screen is coarse; a phone's three pixels to a point are smooth enough, and its
   // memory is short. The depth is read back for the lens and the air
   const smooth = sharp >= 3 ? 0 : 4, rt = mk({depthBuffer: true, samples: smooth}); rt.depthTexture = new THREE.DepthTexture(1, 1);
-  const day = mk({depthBuffer: true, samples: smooth}), acc = mk(), blur = mk(), air = mk(), lens = mk({generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter});
+  // the day's picture is wanted only on the way in and out, and the whole one only once the board stands: in the game they share a room
+  const day = DUSK ? rt : mk({depthBuffer: true, samples: smooth}), acc = mk(), blur = mk(), air = mk(), lens = mk({generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter});
   // the game's own economies (Marcos, 27 Dec: "Look how to optimize performance"). While the board or a piece is moving it is
   // drawn at two points to the phone's three, its edges smoothed as it is drawn, and stretched over; the moment it is still it
   // is drawn whole again, and sharpens. The bloom reads a picture a quarter the size, and the finished picture is kept for
@@ -3202,10 +3211,13 @@ function duskGo(dt) {
   else if (T == null) dkRun(dt, to); else {dkG.p = dkG.k = dkG.o = to ? 0 : 1; for (let t = 0; t < T; t += .01) dkRun(.01, to); if (T === 0) dkRun(0, to)}
   if (dkP === 0) {duskOff(); return}
   film.k = Math.max(1e-3, dkG.k); film.o = dkS(dkG.o);
-  if (film.k === 1) film.rig.day.setSize(1, 1);   // the day's picture is needed on the way alone, and it is large
   duskPage(dkS(dkG.p)); dirty = Math.max(dirty, 1);
 }
-function duskOff() {film.over = true; film.k = film.o = dkP = dkG.p = dkG.k = dkG.o = 0; filmSet(false); duskPage(0); dirty = Math.max(dirty, 2); lastSig = ''}
+function duskOff() {duskOver(false); film.over = true; film.k = film.o = dkP = dkG.p = dkG.k = dkG.o = 0; filmSet(false); duskPage(0); dirty = Math.max(dirty, 2); lastSig = ''}
+// the canvas over the page shows nothing in the dusk but the won square's glare, all blur: it is kept at one point to a
+// point meanwhile, a ninth of the memory it takes at the phone's own (App restarts suddenly after a puzzle is complete,
+// 27 Dec: with the look, the board and two songs open, the phone ran out and began the page again)
+function duskOver(low) {const to = low ? 1 : sharp; if (rOver.getPixelRatio() !== to) {rOver.setPixelRatio(to); film.over = true}}
 // which pictures are drawn into, and their size: the quick ones in motion, the whole ones at rest
 function duskSet(quick) {
   const F = film.rig, was = film.quick; film.quick = quick; Object.assign(F, quick ? F.quick : F.whole);
@@ -3251,7 +3263,7 @@ function duskDraw(soft, fresh = true, d = {}) {
   const F = film.rig, men = [...live.values()]; drawing = 'under';
   // quick: in the air, sliding by, the lens still opening, or a piece moving where the phone can't keep up
   const busy = !soft && !!(d.view || d.men || d.hand || d.glow), now = performance.now(); if (busy) paced(now);
-  const other = duskSet(!soft && (!!window.__rqTip || film.k < 1 || film.o < 1 || stay.x !== 0 || stay.y !== 0 || busy && pace.slow));
+  const other = duskSet(film.k < 1 || !soft && (!!window.__rqTip || film.o < 1 || stay.x !== 0 || stay.y !== 0 || busy && pace.slow));
   const beat = soft && fresh && !d.tilt && film.n > 0 && !other;   // marks alone, over a picture under way
   let part = !!d.part;
   if (!soft) {film.n = 0; film.seed = (film.seed + .618) % 1}
@@ -3276,7 +3288,7 @@ function duskDraw(soft, fresh = true, d = {}) {
   F.out.uniforms.mask.value.set(under.offsetWidth > shell.offsetWidth * 1.6 ? .24 : .06 + .05 * up, q('dkt', .16) + .14 * up, q('dkb', .07) + .13 * up, 1);   // side to side it runs off a phone; on a wide page it fades out well before its edges
   filmPrint(false, patch); within(F.rt, null); within(F.air, null);
   // the upper canvas holds the won square's glare alone: empty already, it is let be
-  const lit = glowU.gg.value > .002; if (lit || film.over !== false) {rOver.setRenderTarget(null); rOver.autoClear = true; rOver.clear()} film.over = lit; if (lit) {drawing = 'over'; glare(rOver, sCam)}
+  if (film.k === 1) duskOver(true); const lit = glowU.gg.value > .002; if (lit || film.over !== false) {rOver.setRenderTarget(null); rOver.autoClear = true; rOver.clear()} film.over = lit; if (lit) {drawing = 'over'; glare(rOver, sCam)}
 }
 // a board at rest: the picture goes on averaging, then stands, and only the dust drifts over it
 function duskRest(now) {

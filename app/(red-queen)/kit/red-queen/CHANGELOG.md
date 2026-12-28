@@ -55,6 +55,7 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
+- **5.3.4** A phone closes a page that takes too much memory, and it looks like a restart. One song open at a time in a puzzle, and every picture the board keeps is weighed first.
 - **5.3.2** Something small that beats redraws its own patch of the picture, never the whole of it. What a pass costs is measured before it is kept.
 - **5.2.6** Going home calls off whatever a finished puzzle still has on its way (`callOff` in `game.js`). Anything new that lands later, on a timer or at an animation's end, is called off there too, or it lands on the main screen.
 - **5.2.4** The frame is its own wood, black lacquer over dark chocolate: never the squares' walnut darkened, which still fades to walnut at the playing angle. Walnut is only its highlight.
@@ -180,6 +181,17 @@ Open:
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.3.4 · 2026-12-27 21:14
+
+**Claude:** The game was carrying two orchestras and a spare window out of every won puzzle. It has put one orchestra down.
+
+Asked by Marcos, 27 Dec, on 5.3.2: "App restarts suddenly after a puzzle is complete"
+
+- The likely cause: memory. Nothing in the game restarts it by itself; an iPhone short of memory closes a page and begins it again. A won puzzle was its heaviest moment: the evening look's pictures, and the next song opened while the last one was still held.
+- One song at a time: the old one is let go of before the next is opened, and its three files are opened one after another.
+- The pictures kept for the board take about 165 MB less on a phone, at a win: the canvas over the page is coarse while it shows only a glow, the day's picture and the evening's share a room, the shadows carry no colour, and the reflections' heights are not smoothed twice. The board looks the same.
+- What not to do: never hold two songs open in a puzzle, and count what a new picture weighs on a phone before it is kept.
 
 ## 5.3.2 · 2026-12-27 19:30
 
