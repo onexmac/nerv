@@ -184,6 +184,14 @@ Open:
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
 
+## 5.5.1 · 2026-12-27 22:39
+
+**Claude:** Puzzle 29 has a new name. The knight had been taking credit for the bishop's sacrifice.
+
+Asked by Marcos, 27 Dec: "029 should be named hand her a bishop."
+
+- Puzzle 029 is called Hand her a bishop ("Un alfil para la dama" in Spanish). It was Hand her a knight, but the best win gives the queen a bishop.
+
 ## 5.5.0 · 2026-12-27 22:04
 
 **Claude:** Red Fish 4.0. The black rook found the best chair in the house and has been told, at last, that it may stay in it.

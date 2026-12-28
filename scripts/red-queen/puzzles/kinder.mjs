@@ -23,7 +23,7 @@ const TWENTY = [
   'R.#...n.B......#*_._',   // Clear the lane, 014 until 22 Dec
   '..b..R#N........*_._',   // Poisoned rook, 015 until 22 Dec
   '..N#....B.b.....*_._',   // Bishop's diagonal, 016 until 22 Dec
-  ['..../*.B./..#./.N.q/._._',18,'02','Hand her a knight','Un caballo para la dama'],
+  ['..../*.B./..#./.N.q/._._',18,'02','Hand her a bishop','Un alfil para la dama'],
   ['..../...n/*..N/..../..__',16,'10','First things first','Primero lo primero'],
   ['...q/*..N/...B/..../._._',18,'02','The long look','La mirada larga'],
   ['..R./...N/*.../.r../._._',18,'02','Shut the row','Cerrá la fila'],
