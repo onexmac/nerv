@@ -3,6 +3,8 @@
 Marcos, 25 Dec: "Let's version red fish. What are we now? Red Fish x.x". The first number goes up when it thinks another
 way, the second when it learns or fixes something within the same way. It is Red Fish's own number, not the app's.
 
+- **3.3** · 27 Dec 2026, Red Queen 5.3.9. White's best win is the richest one, then the shortest (Marcos: "you are favoring
+  moves over material"). From 3.0 to 3.2 it was the fastest first. 124 of the 280 have a new best line; black's answers are the same.
 - **3.2** · 26 Dec 2026, eva01's next build. Never lets a piece go for nothing where it could take one instead: what an
   answer takes, less the dearest piece white takes straight back, and a taking answer that comes out ahead of the longest
   defence is played (puzzle 022, where its bishop stood still to be taken because that held three moves longer; Marcos: "It
