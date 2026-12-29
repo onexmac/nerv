@@ -103,6 +103,12 @@
           "name": "Olde",
           "description": "Las casas de siempre bajo un mismo techo, para mi esposa y para mí: piezas de hombre y de mujer para guardar y comprar en la casa de cada una",
           "code": "app/(olde)/kit/olde"
+        },
+        {
+          "slug": "quiver",
+          "name": "Quiver",
+          "description": "La biblioteca de quiver.ai redibujada, con mis sets de íconos en carpetas: se abren, se arrastran y se reordenan con el dedo",
+          "code": "app/(quiver)/kit/quiver"
         }
       ]
     },

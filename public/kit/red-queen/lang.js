@@ -14,17 +14,17 @@ const device = () => {
 };
 export let LANG = (() => {try {const v = localStorage.getItem(KEY); return v === 'es' || v === 'en' ? v : device()} catch {return device()}})();
 const ES = {
-  'Puzzle': 'Problema', 'Puzzle Box': 'Caja de problemas', 'Puzzles': 'Problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Missed': 'Fallado',
+  'Puzzle': 'Problema', 'Puzzle Box': 'Caja de problemas', 'Puzzles': 'Problemas', 'Solved': 'Resuelto', 'No moves': 'Sin jugadas', 'Blocked': 'Bloqueo', 'Missed': 'Fallado',
   'Setting up again': 'Armando de nuevo', 'Fewest': 'Mínimo', 'Material': 'Material', 'Moves': 'Jugadas',
-  'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Siguiente', 'Retry': 'Reintentar', 'Try again': 'Otra vez', 'Moves': 'Jugadas', '‹ Reset': '‹ Reiniciar', '‹ Previous': '‹ Anterior',
-  '‹ Menu': '‹ Menú', 'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema', 'Begin': 'Empezar', 'Set': 'Serie', 'Lessons': 'Lecciones', 'Bookmark': 'Marcador', 'Bookmarks': 'Marcadores',
-  'Cheat: play the next step': 'Trampa: hacer el siguiente paso', 'Cheat': 'Trampa', 'Back to the previous puzzle': 'Volver al problema anterior',
-  'Back to the menu': 'Volver al menú', 'Reset (slide left)': 'Reiniciar (deslizá a la izquierda)',
+  'Efficiency': 'Eficiencia', 'Repeat': 'Repetir', 'Next': 'Next', 'Retry': 'Otra vez', 'Try again': 'Otra vez', 'Moves': 'Jugadas', '‹ Reset': '‹ Reiniciar',
+  'Home': 'Inicio', 'Back one move': 'Atrás una jugada', 'Next puzzle': 'Siguiente problema', 'Begin': 'Empezar', 'Set': 'Serie', 'Lessons': 'Lecciones', 'Bookmark': 'Marcador', 'Bookmarks': 'Marcadores',
+  'Cheat: play the next step': 'Trampa: hacer el siguiente paso', 'Cheat': 'Trampa',
+  'Reset (slide left)': 'Reiniciar (deslizá a la izquierda)',
   'Queen taken': 'Reina capturada', 'Pawn taken': 'Peón capturado', 'Queen kicked out': 'Reina expulsada',
   'Pawn kicked out': 'Peón expulsado', 'Queen under attack': 'Reina amenazada', 'Pawn under attack': 'Peón amenazado',
   'Auto: black answers by itself': 'Auto: las negras responden solas', 'Black to move': 'Juegan las negras',
   'You moved black · no stars': 'Moviste las negras · sin estrellas',
-  'Moves copied': 'Jugadas copiadas', 'Couldn\'t copy': 'No se pudo copiar',
+  'Moves copied': 'Jugadas copiadas', 'Tap to copy': 'Tocá para copiar', 'Couldn\'t copy': 'No se pudo copiar',
   'Looking…': 'Buscando…', 'Cheat · no way through · undo': 'Trampa · sin salida · deshacé',
   'Settings': 'Ajustes', 'Red Queen, two players': 'Red Queen, de a dos', 'Rulebook': 'Libro de reglas', 'Sound': 'Sonido', 'Tilt': 'Inclinación',
   'The light follows the phone': 'La luz sigue al teléfono', 'The board plays along': 'El tablero toca con vos', 'Music': 'Música', 'Flute and piano, in time with you': 'Flauta y piano, a tu ritmo',
@@ -38,6 +38,9 @@ const ES = {
   'Clock: tap when your move is done': 'Reloj: tocalo al terminar tu jugada',
   'White wins': 'Ganan las blancas', 'Black wins': 'Ganan las negras', 'Draw': 'Tablas', 'Draw?': '¿Tablas?', 'Play on': 'Seguir jugando', 'By agreement': 'De común acuerdo', 'Waiting for the other player': 'Esperando al otro jugador', 'Four moves each, no capture, no pawn move': 'Cuatro jugadas cada uno, sin capturas ni peones', 'Two against one': 'Dos contra uno',
   'On time': 'Por tiempo', 'The same position three times': 'La misma posición tres veces', 'Fifty moves without a capture or a pawn move': 'Cincuenta jugadas sin captura ni peón',
+  // the review of a game (tall.js, review.js)
+  'Review': 'Repaso', 'Reading the game': 'Leyendo la partida', 'Accuracy': 'Precisión', 'Brilliant': 'Brillante', 'Great': 'Genial', 'Book': 'Libro', 'Miss': 'Ocasión perdida', 'Next highlight': 'Próximo momento clave', 'The tally': 'El resumen', 'Best': 'La mejor', 'Good': 'Buena', 'Inaccuracy': 'Imprecisión', 'Mistake': 'Error', 'Blunder': 'Error grave',
+  'Better': 'Mejor', 'The start': 'La salida', 'Next move': 'Jugada siguiente', 'Previous move': 'Jugada anterior', 'It could not be read here': 'No se pudo leer aquí', 'White has the edge': 'Ventaja de las blancas', 'Black has the edge': 'Ventaja de las negras', 'Level': 'Parejo',
   'No legal move': 'Sin jugadas legales', 'Pick a piece': 'Elegí una pieza', 'pawn': 'peón', 'rook': 'torre', 'knight': 'caballo', 'bishop': 'alfil', 'red queen': 'reina roja', 'king': 'rey',
 };
 // more words, from the puzzles' own list (game.js): the chapters' and themes' names

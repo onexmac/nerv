@@ -20,8 +20,18 @@
 //     the secret ones after them among themselves (they open one after another, so the chain runs easiest first too).
 //   --head A,B: with --sets, these sets go first in the order named, the rest after them by median (Marcos, 21 Dec:
 //     "After school move university, then Pairs"; Pairs plays easier than the University cut but comes after it).
-// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--pool A,B] [--sets] [--head A,B]   (no --out: in place)
+//   Whatever the pool, Kinder takes no puzzle with a crimson king nor one whose best win is over 12 moves, and School no
+//     king (Marcos, 24 Dec: "Yes reorder", to moving long ones like puzzle 14 out of Kinder): the next easiest go instead.
+//   --open: with --sets, only the open sets are moved; the secret ones keep Marcos's order (20 Dec: "Capablanca,
+//     Kasparov, Magnus, Bobby. In this order, Bobby is last").
+//   --within: no pool at all (Marcos, 26 Dec, after Red Fish 3.2 shortened 129 puzzles: "Yes re-rank"): every set keeps its
+//     puzzles and only their order inside it changes. A plain set goes easiest first, a themed one theme by theme; Kinder's
+//     first four stay where he put them (the first, "perfect"; 003 and 004, which he swapped).
+//   In place (no --out), Red Fish's answers (fish/<set>.js) follow their puzzles, and moved.js says where each puzzle went,
+//   so a player's stars and bookmarks go with it (game.js).
+// node scripts/red-queen/puzzles/arrange.mjs <levels.js> <rank.json> [--out levels.js] [--group] [--pool A,B] [--sets] [--head A,B] [--open] [--within]   (no --out: in place)
 import {readFileSync, writeFileSync} from 'node:fs';
+import {dirname} from 'node:path';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {THEMES} from './themes.mjs';
@@ -31,7 +41,7 @@ const POOL = process.argv.includes('--pool') ? process.argv[process.argv.indexOf
 const HEADN = process.argv.includes('--head') ? process.argv[process.argv.indexOf('--head') + 1].split(',').map(x => x.trim()) : [];
 const OUT = process.argv.includes('--out') ? resolve(process.argv[process.argv.indexOf('--out') + 1]) : LEVELS;
 if (!LEVELS || !RANK) {console.error('usage: arrange.mjs <levels.js> <rank.json> [--out levels.js]'); process.exit(1)}
-const SETS = process.argv.includes('--sets'), GROUP = process.argv.includes('--group'), PLAIN = ['Kinder', 'School', 'University'], FIRST = ['first-steps', 'first-block', 'first-enemy'], FOOD = new Set(THEMES.filter(t => t.food).map(t => t.id));
+const WITHIN = process.argv.includes('--within'), SETS = process.argv.includes('--sets'), GROUP = process.argv.includes('--group'), PLAIN = ['Kinder', 'School', 'University'], FIRST = ['first-steps', 'first-block', 'first-enemy'], FOOD = new Set(THEMES.filter(t => t.food).map(t => t.id));
 
 // the file as lines: everything up to the puzzles' opening, one puzzle a line, the close
 const text = readFileSync(LEVELS, 'utf8'), lines = text.split('\n');
@@ -41,7 +51,7 @@ const {chapters, puzzles} = await import(pathToFileURL(LEVELS).href + '?' + Date
 // the sets by name, not number: --sets moves them (the plain three were 0, 1, 2 until 21 Dec)
 const chNum = n => {const c = chapters.findIndex(x => x.name === n); if (c < 0) throw new Error(`no set named ${n}`); return c};
 const HEAD = HEADN.map(chNum);
-const EARLY = PLAIN.filter(n => !POOL.includes(n)).map(chNum), POOLED = POOL.map(chNum);
+const EARLY = WITHIN ? [] : PLAIN.filter(n => !POOL.includes(n)).map(chNum), POOLED = POOL.map(chNum);
 if (items.length !== puzzles.length) throw new Error(`read ${items.length} puzzle lines, the module has ${puzzles.length}`);
 if (items.some(x => x.p.lesson != null || x.p.chapter == null)) throw new Error('a lesson or a puzzle without a chapter: arrange does not place those');
 
@@ -60,7 +70,7 @@ const before = new Map(chOrder.map(c => [c, of(c)]));
 const after = new Map(), chapterOf = new Map();
 
 // Kinder, School, University: one pool
-{
+if (!WITHIN) {
   const early = EARLY.filter(c => before.has(c)), sizes = early.map(c => before.get(c).length);
   const kinder = before.get(0) || [];
   const pinned = FIRST.flatMap(t => kinder.filter(x => x.p.theme === t)).slice(0, 3).sort((a, b) => FIRST.indexOf(a.p.theme) - FIRST.indexOf(b.p.theme) || a.k - b.k);
@@ -78,9 +88,9 @@ const after = new Map(), chapterOf = new Map();
 // --pool: those sets as one pool, easiest first, cut in the order named
 if (POOLED.length) {
   const sizes = POOLED.map(c => before.get(c).length), pool = POOLED.flatMap(c => before.get(c)).sort(easy);
-  let at = 0;
+  const fits = {Kinder: x => !x.p.king && x.p.par <= 12, School: x => !x.p.king};
   POOLED.forEach((c, j) => {
-    const cut = pool.slice(at, at + sizes[j]); at += sizes[j];
+    const ok = fits[chapters[c].name] || (() => true), cut = pool.filter(ok).slice(0, sizes[j]); for (const x of cut) pool.splice(pool.indexOf(x), 1);
     const out = PLAIN.includes(chapters[c].name) ? (GROUP ? byTheme(cut) : cut) : byTheme(cut);
     after.set(c, out); for (const x of out) chapterOf.set(x, c);
   });
@@ -88,7 +98,9 @@ if (POOLED.length) {
 // the themed sets: within, theme by theme
 for (const c of chOrder) {
   if (EARLY.includes(c) || POOLED.includes(c)) continue;
-  const out = byTheme(before.get(c));
+  // --within: a plain set easiest first; Kinder keeps its first four where Marcos put them
+  const g = before.get(c), keep = WITHIN && chapters[c].name === 'Kinder' ? g.slice(0, 4) : [];
+  const out = WITHIN && PLAIN.includes(chapters[c].name) ? [...keep, ...g.filter(x => !keep.includes(x)).sort(easy)] : byTheme(g);
   after.set(c, out); for (const x of out) chapterOf.set(x, c);
 }
 function byTheme(g) {
@@ -103,19 +115,28 @@ function byTheme(g) {
 // only its number changes (renum: old chapter number → new)
 const med = g => {const v = g.map(x => x.score).sort((a, b) => a - b); return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2};
 const setOrder = !SETS ? chOrder : [...chOrder.filter(c => !chapters[c]?.secret), ...chOrder.filter(c => chapters[c]?.secret)]
-  .map((c, k) => ({c, k, m: med(after.get(c)), secret: !!chapters[c]?.secret})).sort((a, b) => a.secret - b.secret || a.m - b.m || a.k - b.k).map(o => o.c)
+  .map((c, k) => ({c, k, m: med(after.get(c)), secret: !!chapters[c]?.secret})).sort((a, b) => a.secret - b.secret || (a.secret && process.argv.includes('--open') ? 0 : a.m - b.m) || a.k - b.k).map(o => o.c)
   .sort((a, b) => (HEAD.includes(a) ? HEAD.indexOf(a) : HEAD.length) - (HEAD.includes(b) ? HEAD.indexOf(b) : HEAD.length));   // --head first, as named; the sort is stable
 const renum = new Map(setOrder.map((c, k) => [c, k]));
 // write: a puzzle whose chapter stays keeps its line as it was
 const newItems = setOrder.flatMap(c => after.get(c));
 if (newItems.length !== items.length || new Set(newItems).size !== items.length) throw new Error('lost or doubled a puzzle');
 const newCh = x => renum.get(chapterOf.get(x));
-const lineOf = x => newCh(x) === x.p.chapter ? x.line : JSON.stringify({...x.p, chapter: newCh(x)});
+const lineOf = x => newCh(x) === x.p.chapter ? x.line : ' ' + JSON.stringify({...x.p, chapter: newCh(x)});
 const chLine = lines.findIndex(l => l.startsWith('export const chapters='));
 if (SETS && chLine < 0) throw new Error('no chapters line to reorder');
 const head = lines.slice(0, open + 1).map((l, k) => SETS && k === chLine ? 'export const chapters=' + JSON.stringify(setOrder.map(c => chapters[c])) + ';' : l);
 const outText = [...head, newItems.map(x => lineOf(x)).join(',\n'), ...lines.slice(close)].join('\n');
 writeFileSync(OUT, outText);
+if (OUT === LEVELS) {
+  const dir = dirname(LEVELS), all = {}; for (const c of chOrder) Object.assign(all, (await import(pathToFileURL(`${dir}/fish/${c}.js`).href)).default);
+  for (const c of setOrder) {const o = {}; for (const x of after.get(c)) {if (!all[x.p.start]) throw new Error('no answers for ' + x.p.start); o[x.p.start] = all[x.p.start]}
+    writeFileSync(`${dir}/fish/${renum.get(c)}.js`, `// Red Fish's answers, written by scripts/red-queen/puzzles/redfish-write.mjs (redfish.js reads them): do not edit by hand\nexport default ${JSON.stringify(o)};\n`)}
+  // each re-order is a step of its own, added after the ones before it, so a save from any of them walks the rest (game.js);
+  // moved and since are the first one's two starts (24 Dec) and stay
+  const to = []; newItems.forEach((x, k) => {to[x.k] = k}); const {moved, since, orders = []} = await import(pathToFileURL(`${dir}/moved.js`).href);
+  writeFileSync(`${dir}/moved.js`, `// where each puzzle went each time the sets were put in order (arrange.mjs), counting from 0: a player's stars follow. moved: from the order\n// players had on 24 Dec; since: from the one before that in the lab; orders: every order after it, one step each; -1, the puzzle left\nexport const moved=${JSON.stringify(moved)};\nexport const since=${JSON.stringify(since)};\nexport const orders=${JSON.stringify([...orders, to])};\n`);
+}
 
 // ---- the summary ----
 const avgRanks = v => {const o = v.map((x, k) => [x, k]).sort((a, b) => a[0] - b[0]), r = []; for (let a = 0; a < o.length;) {let z = a; while (z + 1 < o.length && o[z + 1][0] === o[a][0]) z++; for (let j = a; j <= z; j++) r[o[j][1]] = (a + z) / 2; a = z + 1} return r};

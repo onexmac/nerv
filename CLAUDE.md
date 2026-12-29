@@ -32,8 +32,10 @@
   - Links at the end: what Marcos gets closes the message, with nothing after
     it; the active Evas' one-liners go just above. An artifact is given as its
     card (the Artifact publish call, last in the turn), never as a typed link.
-    A turn that pushed to magi0s always gives the portal link, just above
-    the cards (Marcos, 20 Dec, dogma: "Link always link when you push").
+    A turn that pushed to magi0s always gives the portal link, **below the
+    cards, as the turn's last line**, with nothing after it (Marcos, 20 Dec,
+    dogma: "Link always link when you push"; 25 Dec: "Liiiink damn it", when
+    it sat above the cards and another line closed the turn).
     The full rule is in `onexmac/seele`'s `CLAUDE.md` ("Links al final").
   - Changelog (an Eva rule): every app keeps a `CHANGELOG.md` in its folder
     (The Cubes: `app/(axis-cube)/kit/axis-cube/CHANGELOG.md`). Its first push

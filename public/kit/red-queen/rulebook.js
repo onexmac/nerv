@@ -13,6 +13,7 @@ import {paintLeaf, ready} from './leafpaint.js';
 import {haptic} from './haptic.js';
 import * as snd from './sound.js';
 import {tt, LANG} from './lang.js';
+import {wide as lying, onFlip} from './flip.js';
 
 const $ = id => document.getElementById(id);
 const rs = $('rs'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -381,6 +382,15 @@ function endFlip(commit, velocity = 0) {
 }
 function finishFlip() {const f = flip; if (!f) return; flipS.stop(); landFlip(f)}
 function turned() {queueSnap()}
+// the screen turned (flip.js): a sheet on its way lands, a book on its way goes on to the new screen's size, and every
+// leaf's picture, made at the old size, is made again
+onFlip(() => finishFlip(), () => {
+  const r = book.getBoundingClientRect(), k = `${r.width}x${r.height}`; if (k === laidAt) return; laidAt = k;
+  if (op) {op.W = r.width; op.H = r.height}
+  for (let j = 0; j < ver.length; j++) ver[j]++;
+  queueSnap();
+});
+let laidAt = '';
 /** The fold's lean for a finger at x of the page's width: the whole foot lifts, the corner on the finger's side first. */
 const tiltAt = x => {const k = clamp(x * 2 - 1, -1, 1); return (k < 0 ? -1 : 1) * (.02 + .09 * Math.abs(k))};
 function turnBy(dir, x = .78) {
@@ -663,8 +673,8 @@ async function shut() {
   stage.style.translate = '';
   finishFlip();
   // its page (the settings, the book lying on top; Marcos, 22 Dec) brought to the book's place first, behind the page (reader.ts `closeCover`)
-  const card = cardOf(tile), home = card?.closest('.view');
-  if (home) {const hr = home.getBoundingClientRect(), cr = card.getBoundingClientRect(); if (cr.top < hr.top + 12) home.scrollTop += cr.top - hr.top - 12; else if (cr.bottom > hr.bottom - 120) home.scrollTop += cr.bottom - (hr.bottom - 120)}
+  const card = cardOf(tile), home = card?.closest('.view'), foot = lying() ? 16 : 120;
+  if (home) {const hr = home.getBoundingClientRect(), cr = card.getBoundingClientRect(); if (cr.top < hr.top + 12) home.scrollTop += cr.top - hr.top - 12; else if (cr.bottom > hr.bottom - foot) home.scrollTop += cr.bottom - (hr.bottom - foot)}
   let back = null;
   try {back = takeUp(card)} catch (err) {console.warn('book in depth: take up', err); back = null}
   if (back) {

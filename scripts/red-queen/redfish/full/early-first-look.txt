@@ -1,0 +1,16 @@
+== 3
+without           : won 244 drawn 314 lost 142, 57.3%
+with the long look: won 269 drawn 290 lost 141, 59.1%
+worth +1.9 +-1.9 (30000 for its first 3 moves after the loose ones, else 1000)
+== 8
+without           : won 244 drawn 314 lost 142, 57.3%
+with the long look: won 265 drawn 292 lost 143, 58.7%
+worth +1.4 +-2.0 (30000 for its first 8 moves after the loose ones, else 1000)
+== 15
+without           : won 244 drawn 314 lost 142, 57.3%
+with the long look: won 382 drawn 223 lost 95, 70.5%
+worth +13.2 +-2.0 (30000 for its first 15 moves after the loose ones, else 1000)
+== 200
+without           : won 244 drawn 314 lost 142, 57.3%
+with the long look: won 517 drawn 142 lost 41, 84.0%
+worth +26.7 +-1.9 (30000 for its first 200 moves after the loose ones, else 1000)

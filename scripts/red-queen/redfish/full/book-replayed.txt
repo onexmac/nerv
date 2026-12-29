@@ -1,0 +1,75 @@
+the end of each line, white's score (two networks), and how many rows further up white's pawns stand
+The Seabiscuit / Twin Rims Variation                 49.8  (51.2, 48.2)  +0
+The Seabiscuit / Wedge Defense                       44.8  (40.8, 48.8)  -2
+The Seabiscuit / Dancing Queen                       55.0  (53.5, 56.5)  +2
+Fischer's Gate / Spassky's Mirror                    48.1  (45.5, 50.8)  +0
+Fischer's Gate / Tbilisi Shield                      49.8  (48.5, 51.0)  +0
+Fischer's Gate / Karpov's Corner Defense             45.5  (45.0, 46.0)  +2
+Linares Window / Karpov's Corner Defense             48.0  (45.5, 50.5)  +0
+Linares Window / Counter-Gate Defense                47.5  (50.2, 44.8)  +2
+Linares Window / Rook's Step Variation               48.6  (40.2, 57.0)  -2
+Wall Street Ram / Karpov's Corner Defense            48.8  (45.2, 52.2)  +2
+Wall Street Ram / Dancing Queen                      66.8  (65.0, 68.5)  +4
+Wall Street Ram / Bear Defense                       35.6  (35.2, 36.0)  -4
+Havana Wicket / Counter-Gate Defense                 49.9  (50.0, 49.8)  -1
+Havana Wicket / Rook's Step Variation                42.0  (42.2, 41.8)  +0
+Havana Wicket / Wedge Defense                        49.5  (47.5, 51.5)  +0
+Tal's Lance / Quiet Wedge Variation                  40.5  (38.8, 42.2)  -3
+Tal's Lance / Wedge Defense                          55.9  (55.5, 56.2)  +3
+Tal's Lance / Low Shield Variation                   52.4  (50.0, 54.8)  -2
+Botvinnik's Sentry / Closed Gate Variation           48.5  (50.2, 46.8)  -2
+Botvinnik's Sentry / Quiet Wedge Variation           56.2  (48.0, 64.5)  -1
+Botvinnik's Sentry / Karpov's Corner Defense         55.8  (53.5, 58.0)  +2
+Petrosian's Patience / Wedge Defense                 48.1  (46.5, 49.8)  -1
+Petrosian's Patience / Quiet Wedge Variation         68.9  (63.5, 74.2)  +0
+Petrosian's Patience / Dancing Queen                 61.1  (57.0, 65.2)  +4
+Polgar Wedge / Rook's Step Variation                 53.8  (55.2, 52.2)  +0
+Polgar Wedge / Rook's Ram Variation                  47.4  (47.2, 47.5)  -2
+Polgar Wedge / Dancing Queen                         54.0  (53.5, 54.5)  +0
+Oslo Window / Dancing Queen                          49.0  (48.0, 50.0)  +2
+Oslo Window / Low Shield Variation                   52.1  (52.8, 51.5)  +4
+Oslo Window / Counter-Gate Defense                   55.9  (56.8, 55.0)  +6
+Quiet Wedge / against Fischer's Gate                 53.9  (53.5, 54.2)  +3
+Rook's Step / against the Seabiscuit                 48.8  (46.0, 51.5)  -6
+Rook's Ram / against the Seabiscuit                  57.1  (65.0, 49.2)  -2
+Rook's Ram / against the Linares Window              38.5  (40.5, 36.5)  -6
+Low Shield / against the Linares Window              45.6  (46.5, 44.8)  -2
+Half Gate / against Havana Wicket                    50.8  (55.2, 46.2)  +2
+Half Gate / against Petrosian's Patience             56.9  (57.8, 56.0)  +1
+Sentry Knight / against Botvinnik's Sentry           53.1  (53.5, 52.8)  +1
+
+the finds again: what the duo had, and now (two networks), for the side that moves
+The Seabiscuit / Wedge Defense                       2... Nc7   46.9 c6    55.8 | now 52.1 53.5 = +1.4 (-0.8, +3.5)
+Fischer's Gate / Spassky's Mirror                    2. d3    48.5 b4    53.8 | now 54.6 47.5 = -7.1 (-12.8, -1.5)
+Fischer's Gate / Spassky's Mirror                    3... Ba6   45.6 Qc7   53.1 | now 45.6 54.5 = +8.9 (+11.2, +6.5)
+Fischer's Gate / Tbilisi Shield                      2... Qb8   56.9 c7    62.9 | now 49.0 50.4 = +1.4 (-1.5, +4.2)
+Linares Window / Karpov's Corner Defense             2. Qa3   45.2 d4    56.0 | now 47.4 49.4 = +2.0 (+0.2, +3.8)
+Linares Window / Rook's Step Variation               2. Nc3   40.6 a4    53.5 | now 47.1 47.4 = +0.2 (+0.5, +0.0)
+Wall Street Ram / Dancing Queen                      2. d4    50.8 d3    57.3 | now 50.0 53.0 = +3.0 (+3.0, +3.0)
+Wall Street Ram / Dancing Queen                      2... Qa7   45.0 c6    51.2 | now 46.2 45.6 = -0.6 (-0.8, -0.5)
+Wall Street Ram / Bear Defense                       2. d3    43.8 a5    54.4 | now 46.1 57.1 = +11.0 (+13.8, +8.2)
+Havana Wicket / Counter-Gate Defense                 3... Bc8   53.3 a6    63.8 | now 47.9 53.9 = +6.0 (+2.5, +9.5)
+Havana Wicket / Rook's Step Variation                2. Ba4   46.9 b4    54.0 | now 48.9 48.6 = -0.2 (-2.8, +2.2)
+Tal's Lance / Low Shield Variation                   2. Qa3   52.7 c4    64.8 | now 47.0 54.4 = +7.4 (+6.2, +8.5)
+Botvinnik's Sentry / Closed Gate Variation           2... c5    42.3 b6    60.0 | now 31.9 52.0 = +20.1 (+13.2, +27.0)
+Botvinnik's Sentry / Quiet Wedge Variation           2. Nb5   51.0 a4    58.5 | now 45.2 52.0 = +6.8 (+10.5, +3.0)
+Botvinnik's Sentry / Karpov's Corner Defense         2. Na4   49.4 d4    56.2 | now 49.1 48.4 = -0.8 (-4.5, +3.0)
+Botvinnik's Sentry / Karpov's Corner Defense         3. Rb1   48.1 c3    53.3 | now 50.4 48.6 = -1.8 (+1.0, -4.5)
+Botvinnik's Sentry / Karpov's Corner Defense         2... Nc6   44.0 d6    51.9 | now 45.6 49.8 = +4.1 (+4.5, +3.8)
+Petrosian's Patience / Wedge Defense                 3. Qd2   47.7 d5    60.6 | now 51.1 52.0 = +0.9 (+1.0, +0.8)
+Petrosian's Patience / Wedge Defense                 2... b6    38.5 d5    62.5 | now 51.5 53.0 = +1.5 (-2.2, +5.2)
+Petrosian's Patience / Quiet Wedge Variation         3. a4    48.5 Qd2   54.6 | now 52.8 52.9 = +0.1 (+1.5, -1.2)
+Petrosian's Patience / Dancing Queen                 4. b4    57.9 a4    63.1 | now 57.1 52.6 = -4.5 (+3.0, -12.0)
+Petrosian's Patience / Dancing Queen                 3. d5    49.0 a4    58.1 | now 50.1 53.1 = +3.0 (+0.0, +6.0)
+Polgar Wedge / Rook's Step Variation                 2... d7    46.5 c6    54.4 | now 53.1 52.6 = -0.5 (-4.0, +3.0)
+Polgar Wedge / Rook's Step Variation                 2. a3    48.5 d5    56.5 | now 47.4 54.1 = +6.8 (+10.8, +2.8)
+Oslo Window / Dancing Queen                          2... Nc7   36.7 a6    57.3 | now 49.0 51.0 = +2.0 (+4.0, +0.0)
+Oslo Window / Low Shield Variation                   2... Qb8   46.7 c6    55.2 | now 50.0 47.9 = -2.1 (-4.8, +0.5)
+Oslo Window / Counter-Gate Defense                   3. b4    47.9 a4    58.1 | now 52.0 50.8 = -1.2 (+1.8, -4.2)
+Oslo Window / Counter-Gate Defense                   2... Bb7   46.9 a6    52.3 | now 51.6 50.8 = -0.9 (+3.0, -4.8)
+Quiet Wedge / against Fischer's Gate                 2. d4    48.1 b4    59.6 | now 51.2 49.4 = -1.9 (-4.2, +0.5)
+Quiet Wedge / against Fischer's Gate                 2... Nd8   44.2 a6    53.5 | now 46.8 43.9 = -2.9 (-2.0, -3.8)
+Rook's Step / against the Seabiscuit                 2. b4    47.1 c4    56.2 | now 47.9 51.9 = +4.0 (+5.5, +2.5)
+Rook's Ram / against the Linares Window              2. Na3   40.2 b4    51.5 | now 44.9 48.8 = +3.9 (+2.0, +5.8)
+Low Shield / against the Linares Window              2... c7    37.3 a6    58.5 | now 48.1 50.8 = +2.6 (+2.5, +2.8)
+Low Shield / against the Linares Window              2. c4    43.1 a4    57.7 | now 51.0 53.4 = +2.4 (-1.8, +6.5)

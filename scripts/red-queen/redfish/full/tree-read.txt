@@ -1,0 +1,291 @@
+70198 positions, 16579 opened; the start is worth +27 to white (51.7%)
+
+FIRST MOVES (white's value after best play on both sides, as far as the tree goes)
+  a4     +27 (51.7%)  looked at  4380 times | 1. a4 d6 2. b4 Qd8 3. d3 c7 4. a5 a6 5. c4
+  d4      +0 (50.0%)  looked at  1684 times | 1. d4 a6 2. c4 d6 3. b4 a5 4. b5 c6 5. Qd2 cxb5 6. cxb5
+  c4      +0 (50.0%)  looked at  1656 times | 1. c4 a6 2. Nc3 c6 3. d4 Qc7 4. Qd2 d6 5. Rc1
+  b4      +0 (50.0%)  looked at  1359 times | 1. b4 a6 2. a4 a5 3. b5 c6 4. c4 b6 5. c5 cxb5 6. axb5
+  a3     -13 (49.2%)  looked at  1329 times | 1. a3 a6 2. c4 d6 3. b4 c6 4. d4 b6 5. Nd2
+  d3     -26 (48.4%)  looked at   599 times | 1. d3 a6 2. c4 b6 3. Nc3 Qb8 4. d4
+  Na3    -28 (48.3%)  looked at   419 times | 1. Na3 a6 2. c4 a5 3. d4 b6 4. c5 Qb8 5. Qd2
+  c3     -28 (48.3%)  looked at   559 times | 1. c3 a6 2. b4 b6 3. a4 a5 4. d4 c6 5. Na3
+  b3     -30 (48.1%)  looked at   389 times | 1. b3 a6 2. c4 c6 3. Qb2 d7
+  Nc3    -32 (48.0%)  looked at   364 times | 1. Nc3 b6 2. b4 a6 3. Na4 Qa7
+
+BLACK'S ANSWERS to the best three
+  after 1. a4:
+     d6     +27 (51.7%)    943 | 1. a4 d6 2. b4 Qd8 3. d3 c7 4. a5 a6 5. c4
+     a6     +39 (52.4%)    450 | 1. a4 a6 2. a5 Na7 3. d4 c7 4. c4 b6 5. Qc3
+     b6     +39 (52.4%)    568 | 1. a4 b6 2. c4 a6 3. a5 b5 4. b4 Qa7 5. Bb3
+     c7     +42 (52.6%)    395 | 1. a4 c7 2. a5 a6 3. c4 b6 4. Qc3 Qb8 5. d4 d6
+     a7     +44 (52.7%)    560 | 1. a4 a7 2. d4 c6 3. c4 Nc7 4. b4 b6 5. Qc3 Bb7
+     c6     +45 (52.8%)    511 | 1. a4 c6 2. b4 a7 3. c4 b6 4. Nc3 d6 5. a5 Qb8
+  after 1. d4:
+     a6      +0 (50.0%)    414 | 1. d4 a6 2. c4 d6 3. b4 a5 4. b5 c6 5. Qd2 cxb5 6. cxb5
+     d6     +11 (50.7%)    355 | 1. d4 d6 2. a4 c6 3. a5 Bb7 4. c3 Qd8 5. Qc2
+     c6     +12 (50.7%)    308 | 1. d4 c6 2. c4 d6 3. b4 b6 4. a4 Nc7 5. Qd2
+     b6     +37 (52.3%)    143 | 1. d4 b6 2. a4 c6 3. a5 b5 4. c4 Nc7 5. b4 d6
+     c7     +39 (52.4%)     91 | 1. d4 c7 2. a4 a6 3. a5 Na7 4. c4 b6 5. Qc3
+     d7     +40 (52.5%)     90 | 1. d4 d7 2. c4 c6 3. a4 Nc7 4. Na3 Rb9
+  after 1. c4:
+     a6      +0 (50.0%)    530 | 1. c4 a6 2. Nc3 c6 3. d4 Qc7 4. Qd2 d6 5. Rc1
+     d6      +5 (50.3%)    461 | 1. c4 d6 2. b4 a6 3. Qb2 b6 4. d4 Qa7 5. Bb3
+     b6     +39 (52.4%)    122 | 1. c4 b6 2. a4 a6 3. a5 b5 4. b4 Qa7 5. Bb3
+     c6     +41 (52.6%)    116 | 1. c4 c6 2. a4 Bb7 3. Nc3 d6 4. b4
+     c7     +42 (52.6%)     88 | 1. c4 c7 2. a4 a6 3. a5 b6 4. Qc3 Qb8 5. d4 d6
+     a7     +45 (52.8%)    104 | 1. c4 a7 2. a4 c6 3. b4 b6 4. Nc3 d6 5. a5 Qb8
+
+THE BOOK'S LINES: where each stands at its end, and every move that gave up 25 or more (what the tree would play instead)
+  Wall Street Ram / Dancing Queen                  +134 (58.3%)    replayed 66.8 | goes on: Nd2 Qxb6 Nc4 Qd8 Ra5
+        3. c3 gives up 25 (better d5)
+        5... a6 gives up 90 (better c7)
+  Petrosian's Patience / Quiet Wedge Variation      +91 (55.7%)    replayed 68.9 | goes on: b4 d6 axb6 Nc8 bxc5 dxc5
+        1. a3 gives up 40 (better a4)
+        1... d7 gives up 37 (better a6)
+        2... Na7 gives up 36 (better a6)
+        3... Qb9 gives up 35 (better c6)
+        4... b6 gives up 39 (better c6)
+        5. Qd2 gives up 43 (better a5)
+  Petrosian's Patience / Dancing Queen              +88 (55.5%)    replayed 61.1 | goes on: Qd2 Qa6 a4 Qb7 Na3 a6
+        1. a3 gives up 40 (better a4)
+        2... Qa7 gives up 36 (better Qb8)
+        3... Qa6 gives up 34 (better Qd7)
+        4. b4 gives up 58 (better a4)
+        4... c6 gives up 98 (better Qc4)
+        5. c4 gives up 95 (better dxc6)
+        6... Qd3 gives up 73 (better Qb7)
+  Oslo Window / Counter-Gate Defense                +83 (55.2%)    replayed 55.9 | goes on: Rb1 Bb7 b5 Nc8 bxc6
+        1. d3 gives up 53 (better a4)
+        1... c6 gives up 26 (better a6)
+        2. d4 gives up 31 (better a4)
+        2... Bb7 gives up 52 (better a6)
+        4... Ba6 gives up 48 (better Qd7)
+  Tal's Lance / Wedge Defense                       +76 (54.7%)    replayed 55.9 | goes on: Bb3 dxc4 dxc4 c5 b5 Bc8
+        1. b4 gives up 27 (better a4)
+        1... d6 gives up 27 (better a6)
+        4... Nd8 gives up 46 (better Nc7)
+        5... Ba6 gives up 28 (better c5)
+  Quiet Wedge / against Fischer's Gate              +64 (54.0%)    replayed 53.9 | goes on: a5 a6 Nd2 Rc9 Bc2
+        1. c4 gives up 27 (better a4)
+        1... d7 gives up 54 (better a6)
+        4. b3 gives up 51 (better a4)
+        4... d6 gives up 41 (better a6)
+  Half Gate / against Petrosian's Patience          +57 (53.6%)    replayed 56.9 | goes on: d4 d6 Na2 Rb7
+        1. a3 gives up 40 (better a4)
+        2... Na7 gives up 29 (better a6)
+        3... d7 gives up 28 (better d6)
+  Low Shield / against the Linares Window           +56 (53.5%)    replayed 45.6 | goes on: a4 a6 a5 bxa5 Rxa5 Nd8
+        1. b3 gives up 57 (better a4)
+        1... b7 gives up 67 (better a6)
+        2. c4 gives up 49 (better a4)
+        2... c7 gives up 59 (better a6)
+        3. Qc2 gives up 38 (better b4)
+        4. Nc3 gives up 54 (better a4)
+        4... a7 gives up 43 (better a6)
+        6. Qd3 gives up 28 (better a3)
+        6... d6 gives up 39 (better a6)
+  Sentry Knight / against Botvinnik's Sentry        +54 (53.4%)    replayed 53.1 | goes on: d4 d5 cxd5 Na7 Bb3 Nb5
+        1. Nc3 gives up 59 (better a4)
+        1... Nc7 gives up 59 (better b6)
+        3... Nb5 gives up 52 (better a6)
+  The Seabiscuit / Dancing Queen                    +49 (53.1%)    replayed 55.0 | goes on: c5 Rc9 Bb3 Qc7
+        1. Na3 gives up 55 (better a4)
+        1... b6 gives up 25 (better a6)
+        2. b4 gives up 26 (better c4)
+        2... Qa7 gives up 44 (better a6)
+        3. d4 gives up 30 (better Nb1)
+        4... c6 gives up 45 (better a6)
+  Botvinnik's Sentry / Karpov's Corner Defense      +47 (52.9%)    replayed 55.8 | goes on: b6 Qd7 Qc3 Nc6 Bb3 Qd4
+        1. Nc3 gives up 59 (better a4)
+        1... Na7 gives up 50 (better b6)
+        2. Na4 gives up 30 (better b4)
+        3. Rb1 gives up 31 (better c4)
+        3... Qb9 gives up 40 (better c7)
+        6... Na5 gives up 69 (better axb5)
+  Oslo Window / Low Shield Variation                +37 (52.3%)    replayed 52.1 | goes on: Nd2 d6 Qb2 Qb8
+        1. d3 gives up 53 (better a4)
+        1... b7 gives up 61 (better a6)
+        2. c3 gives up 47 (better a4)
+        2... Qb8 gives up 31 (better a6)
+        4. a3 gives up 43 (better a4)
+        4... Qa7 gives up 54 (better d6)
+  Half Gate / against Havana Wicket                 +37 (52.3%)    replayed 50.8 | goes on: a4 Qb8 Qc3 d6
+        1. c3 gives up 55 (better a4)
+        1... c7 gives up 55 (better a6)
+        2. a3 gives up 36 (better a4)
+        2... d7 gives up 28 (better a6)
+        3. Ra2 gives up 25 (better d4)
+  Linares Window / Counter-Gate Defense             +34 (52.1%)    replayed 47.5 | goes on: dxc5 Qxc5 a3 Qb6 Qd2 d6
+        1. b3 gives up 57 (better a4)
+        1... c6 gives up 27 (better a6)
+        2. Qa3 gives up 53 (better a4)
+        2... Qc7 gives up 26 (better a6)
+        3. Qb4 gives up 39 (better Qb2)
+        3... Ba6 gives up 53 (better a6)
+        6... Rc9 gives up 84 (better b6)
+  Havana Wicket / Counter-Gate Defense              +27 (51.7%)    replayed 49.9 | goes on: a5 b5 Nd2 Qc7 Nb3
+        1. c3 gives up 55 (better a4)
+        1... c6 gives up 30 (better a6)
+        2. d3 gives up 43 (better a4)
+        3. a3 gives up 33 (better a4)
+        3... Bc8 gives up 35 (better a6)
+        4... Bd7 gives up 31 (better a6)
+        5... c5 gives up 26 (better a6)
+  Wall Street Ram / Karpov's Corner Defense         +24 (51.5%)    replayed 48.8 | goes on: Qb2 Qc7 Ra3 Rb8
+        1... Na7 gives up 27 (better d6)
+        4. d3 gives up 47 (better b4)
+        4... Rb9 gives up 52 (better c5)
+        6. b5 gives up 49 (better d4)
+        6... Qb8 gives up 25 (better d5)
+  Oslo Window / Dancing Queen                       +14 (50.9%)    replayed 49.0 | goes on: Ra1 Bb7 c3 d6
+        1. d3 gives up 53 (better a4)
+        1... b6 gives up 26 (better a6)
+        2. d4 gives up 28 (better a4)
+        2... Nc7 gives up 63 (better a6)
+        3... Rb9 gives up 27 (better Na6)
+        4. Ra2 gives up 63 (better Qd2)
+        4... Qa7 gives up 48 (better Na6)
+        6. Qb2 gives up 27 (better Rb2)
+  Botvinnik's Sentry / Quiet Wedge Variation         +7 (50.4%)    replayed 56.2 | goes on: a5 c5 axb6 d6 dxc5 dxc5
+        1. Nc3 gives up 59 (better a4)
+        1... d7 gives up 42 (better b6)
+        2. Nb5 gives up 70 (better a4)
+        2... Nd8 gives up 32 (better c6)
+        6. c4 gives up 27 (better b4)
+        6... a6 gives up 40 (better d6)
+  Linares Window / Karpov's Corner Defense           +0 (50.0%)    replayed 48.0 | goes on: c4 Qd7 Qd3 c5 b5 Qd6
+        1. b3 gives up 57 (better a4)
+        1... Na7 gives up 56 (better a6)
+        2. Qa3 gives up 33 (better a4)
+        3. Qa5 gives up 26 (better Qb2)
+        3... Rb9 gives up 38 (better Nc8)
+  Polgar Wedge / Dancing Queen                       +0 (50.0%)    replayed 54.0 | goes on: Qxc4 Rb9 Na3 Qxb4 Qxb4 Rxb4
+        1. d4 gives up 27 (better a4)
+        1... b6 gives up 37 (better a6)
+        2. b4 gives up 40 (better a4)
+        2... b5 gives up 71 (better a6)
+        3. c3 gives up 56 (better a4)
+        3... Na7 gives up 104 (better c6)
+        4. Qc2 gives up 42 (better d5)
+        5... Qb8 gives up 39 (better Rb9)
+        6. c4 gives up 113 (better d5)
+  Rook's Ram / against the Seabiscuit                +0 (50.0%)    replayed 57.1 | goes on: a5 b5 Nb6 Nc8 Nxc8 Bxc8
+        1. Na3 gives up 55 (better a4)
+        3... c6 gives up 62 (better c7)
+        4. Qd2 gives up 40 (better a4)
+  Fischer's Gate / Karpov's Corner Defense           -1 (49.9%)    replayed 45.5 | goes on: Bb3 Nb9 a4 a6 Rc1
+        1. c4 gives up 27 (better a4)
+        1... Na7 gives up 52 (better a6)
+        2. Ba4 gives up 45 (better d4)
+        2... b7 gives up 28 (better d6)
+        5. b5 gives up 30 (better Rb1)
+  Polgar Wedge / Rook's Ram Variation                -1 (49.9%)    replayed 47.4 | goes on: a4 c5 Bb3 b6 Qa3 Rd8
+        1. d4 gives up 27 (better a4)
+        2. c3 gives up 30 (better c4)
+        2... Ra8 gives up 42 (better c6)
+        3. Ba4 gives up 38 (better a4)
+        4... b7 gives up 33 (better d6)
+  The Seabiscuit / Twin Rims Variation               -6 (49.6%)    replayed 49.8 | goes on: Rb1 c5 Qd1 Rb8
+        1. Na3 gives up 55 (better a4)
+        1... Na7 gives up 54 (better a6)
+        2. c3 gives up 25 (better d4)
+        4. b4 gives up 30 (better c4)
+        4... Rb9 gives up 40 (better d5)
+        5. Ba4 gives up 37 (better Nc4)
+  Polgar Wedge / Rook's Step Variation               -6 (49.6%)    replayed 53.8 | goes on: d5 a6 Bc2 Ra7
+        1. d4 gives up 27 (better a4)
+        1... a7 gives up 44 (better a6)
+        2. a3 gives up 37 (better a4)
+        6. Qa4 gives up 64 (better d5)
+  Havana Wicket / Wedge Defense                      -8 (49.5%)    replayed 49.5 | goes on: Bc2 Bc8 b4 Rc9
+        1. c3 gives up 55 (better a4)
+        1... d6 gives up 40 (better a6)
+        2. Bb3 gives up 35 (better a4)
+        2... Na7 gives up 32 (better c6)
+        3. c4 gives up 33 (better a4)
+        4... Ba6 gives up 26 (better c5)
+        5... c5 gives up 55 (better b6)
+        6. d5 gives up 59 (better dxc5)
+  Petrosian's Patience / Wedge Defense              -16 (49.0%)    replayed 48.1 | goes on: Bb3 Qc7 Qd1 Bd9 Qd3
+        1. a3 gives up 40 (better a4)
+        3... Qa7 gives up 31 (better a6)
+        5. Nc3 gives up 27 (better a4)
+        6. d5 gives up 25 (better Ba4)
+  Fischer's Gate / Spassky's Mirror                 -17 (48.9%)    replayed 48.1 | goes on: Qd2 Qc7 Rd1 d6
+        1. c4 gives up 27 (better a4)
+        1... c6 gives up 41 (better a6)
+        2. d3 gives up 64 (better a4)
+        3... Ba6 gives up 46 (better a6)
+        4. Ba4 gives up 35 (better b4)
+  Tal's Lance / Low Shield Variation                -19 (48.8%)    replayed 52.4 | goes on: Na3 Na7 b5 Bb7 Nc4 Qc7
+        1. b4 gives up 27 (better a4)
+        1... b7 gives up 56 (better a6)
+        2. Qa3 gives up 58 (better a4)
+        4... Qb8 gives up 44 (better a5)
+        5. c3 gives up 34 (better a5)
+        6. Bb3 gives up 38 (better a5)
+  Tal's Lance / Quiet Wedge Variation               -24 (48.5%)    replayed 40.5 | goes on: a4 Nc7 Nb1 Rb9 c4 c5
+        1. b4 gives up 27 (better a4)
+        1... d7 gives up 54 (better a6)
+        2. Nc3 gives up 70 (better c4)
+        2... b6 gives up 38 (better a6)
+        3. Nd5 gives up 46 (better a4)
+        4. d4 gives up 67 (better c4)
+        5... Qb8 gives up 55 (better a6)
+        6. Qb2 gives up 30 (better Na4)
+        6... a6 gives up 25 (better Nc7)
+  Linares Window / Rook's Step Variation            -25 (48.4%)    replayed 48.6 | goes on: a5 b5 Na2 Nc7 Rb2
+        1. b3 gives up 57 (better a4)
+        1... a7 gives up 43 (better a6)
+        2. Nc3 gives up 47 (better a4)
+        4... Qb8 gives up 25 (better c6)
+        6... c6 gives up 25 (better a5)
+  Havana Wicket / Rook's Step Variation             -38 (47.6%)    replayed 42.0 | goes on: Qd2 d6 Bb3 a5 b5
+        1. c3 gives up 55 (better a4)
+        1... a7 gives up 41 (better a6)
+        2. Ba4 gives up 39 (better a4)
+        6. Na3 gives up 25 (better Qc3)
+  Botvinnik's Sentry / Closed Gate Variation        -43 (47.3%)    replayed 48.5 | goes on: Rb1 Na8 b3 Qc7 Bc2
+        1. Nc3 gives up 59 (better a4)
+        2... c5 gives up 91 (better a6)
+        3. d5 gives up 141 (better dxc5)
+        3... d6 gives up 38 (better b6)
+        4. Nb5 gives up 77 (better Na4)
+        4... Qd8 gives up 41 (better a6)
+  Fischer's Gate / Tbilisi Shield                   -50 (46.9%)    replayed 49.8 | goes on: d5 c7 Qc4 b5 Qc2
+        1. c4 gives up 27 (better a4)
+        1... b6 gives up 39 (better a6)
+        2. Bb3 gives up 63 (better a4)
+        3. Qc2 gives up 52 (better a4)
+        3... Na7 gives up 54 (better a6)
+        4. c5 gives up 51 (better d4)
+        4... Qc7 gives up 70 (better Nb5)
+        6. cxd6 gives up 92 (better Na3)
+  Rook's Step / against the Seabiscuit              -64 (46.0%)    replayed 48.8 | goes on: d3 Rb8 Na4 d4
+        1. Na3 gives up 55 (better a4)
+        1... a7 gives up 33 (better a6)
+        5... c6 gives up 61 (better d5)
+        6. Nc3 gives up 105 (better Nxd6)
+  The Seabiscuit / Wedge Defense                    -66 (45.9%)    replayed 44.8 | goes on: Nc2 Na7 Bb3 a5 Qb2
+        1. Na3 gives up 55 (better a4)
+        1... d6 gives up 28 (better a6)
+        2. c3 gives up 45 (better c4)
+        2... Nc7 gives up 48 (better b6)
+        3. Qb1 gives up 29 (better b4)
+        4. d3 gives up 37 (better b4)
+        6. Ba4 gives up 29 (better Nc2)
+  Wall Street Ram / Bear Defense                    -96 (44.0%)    replayed 35.6 | goes on: Qxb4 Nd8 Na3 Bc8
+        2. d3 gives up 65 (better a5)
+        2... b6 gives up 26 (better a5)
+        3. Qd2 gives up 44 (better a5)
+        5. b4 gives up 65 (better Na3)
+        5... d6 gives up 92 (better axb4)
+        6. Qb2 gives up 86 (better b5)
+  Rook's Ram / against the Linares Window          -130 (41.9%)    replayed 38.5 | goes on: Qa4 a5 d4 d5
+        1. b3 gives up 57 (better a4)
+        2. Na3 gives up 28 (better c4)
+        3. Qb2 gives up 39 (better c4)
+        4. Qc3 gives up 45 (better c4)
+        4... Qa7 gives up 35 (better a5)
+        5. Qc6 gives up 41 (better b4)
+        6. Qd7 gives up 27 (better Qc3)

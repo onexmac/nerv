@@ -55,8 +55,37 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
 - **0.7.2** Nothing in the game selects as text: a long press or a sweep never selects the whole screen.
 - **0.7.5** The songs are andante (74 to 88 beats a minute, a little faster as you play): never a march.
 
-- **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves, until Marcos asks for it there
-  (the Cheat key was the lab's until 3.6.2).
+- **5.5.0** Black counts as white does: material first, then time. One side playing for another prize makes moves that look odd.
+- **5.3.9** Material first, then moves: a puzzle's best win is the richest one, and of those the shortest. After any change to black, work white's best out again (`white.mjs`).
+- **5.3.4** A phone closes a page that takes too much memory, and it looks like a restart. One song open at a time in a puzzle, and every picture the board keeps is weighed first.
+- **5.3.2** Something small that beats redraws its own patch of the picture, never the whole of it. What a pass costs is measured before it is kept.
+- **5.2.6** Going home calls off whatever a finished puzzle still has on its way (`callOff` in `game.js`). Anything new that lands later, on a timer or at an animation's end, is called off there too, or it lands on the main screen.
+- **5.2.4** The frame is its own wood, black lacquer over dark chocolate: never the squares' walnut darkened, which still fades to walnut at the playing angle. Walnut is only its highlight.
+- **5.0.7** Black's longest defence is not always its best: it takes instead of being taken for nothing. A new rule for black is measured on all 280 before it is kept (`scripts/red-queen/puzzles/redfish.mjs`, then `redfish-write.mjs --check`).
+- **4.9.5** Cozy is measured, not guessed: a new song passes `node scripts/red-queen/music/cozy.mjs` before it is recorded. Fast, busy, high and drummy read as too cheerful.
+- **5.0.0** A song belongs to a set: its instrument and its closing notes are the set's, never its own.
+- **4.8.7** What the game already knows, the music knows: a change of mood starts at the move that causes it, and the blow lands on the beat.
+- **4.7.8** A song never cuts to another: what happened on the board plays the change (a take is a hit, and the drums carry it over).
+- **4.7.6** A mood is the same tune over other chords or in the minor, never another song, and it follows what the board really is: a mood
+  that guesses would tell the player something false.
+- **4.7.3** The ending of a won puzzle is a fanfare on that song's own tune, louder than the song, never a melody of its own.
+- **4.7.2** A song stops with its puzzle, at once, never when the next one is ready.
+- **4.7.1** The tune never stops for a move. Marcos moves every two seconds or so, a bar: hand the running tune to another
+  instrument, never start another melody, and never let the landing of the winning move, or her dance, stop the ending.
+- **4.6.8** Songs are different when their band, groove, meter and tunes are: never two songs from the same instruments or the same
+  pattern. A song follows its puzzle's moves, and an instrument belongs to a piece.
+- **4.6.3** One melody at a time: a piece's part is short, and the song's own tune rests while it sings. Never lay a second tune over the
+  first.
+- **4.6.0** Songs are written by hand and recorded whole; the game only plays files. Never build a song on the phone from short
+  looped notes, and never let a rule pick what a move sings.
+- **4.4.3** The band is recorded from real instruments, never modelled, and has no strings but the rook's cello. The tune a
+  move sings is louder than the song, which steps back under it; a piece that moved stays in the band.
+- **4.5.3** Kinder's tunes are real melodies, never made up by rule, over plain chords: a line a rule writes wanders, and
+  what wanders sounds eerie. Black is not in the band; it is only heard while it threatens the pawn or the red queen.
+- **4.4.8** Cozy first: a warm hand under the tune from the first bar, a room and never a hall, no line that rocks between
+  two notes, and no two songs of a set alike. The dark tune is only for black threatening the pawn or the red queen.
+- **1.0.3** A bench tool is marked as the lab's, never carried by the page the app serves. Cheat and Auto are eva01's,
+  never magi0s's (Marcos, 25 Dec; they were on magi0s from 3.6.2 to 4.1.8).
 - **0.8.2** vvt: the box scrolls on under the status bar and off the screen's top. Never start a vvt page's scroller
   below the status bar's padding: it reads as a mask at the top.
 
@@ -123,13 +152,753 @@ The Cubes' (Marcos, 18 Dec: "Our changelog has to be funny like the cubes"): wha
   stored answer is worked out again (`scripts/red-queen/puzzles/reline.mjs`).
 - **3.6.8** Whatever the app finds out while the player is away is shown where they come back to, a puzzle included: never
   kept for the main page. And no answer is not "nothing new": it asks again.
+- **3.7.0** Black answers a puzzle from its whole game solved (`redfish.js`), never from a guess. After any change to the rules, the
+  puzzles or their order, run `scripts/red-queen/puzzles/redfish-write.mjs --check`.
+- **3.7.5** Stars follow a puzzle from the order players have. Each re-order is one more step in `moved.js`, and a save walks the
+  steps it hasn't taken: never rewrite a step that has shipped.
+- **3.9.2** Music belongs to one song: whatever a move, a take or a win plays is written with the song's own chords, in its key,
+  and comes in on its beat. Never a tune of its own on top, never minor because a square is watched, and nothing composed on
+  the phone while the game is played: songs are written ahead (`scripts/red-queen/music`) and only played there.
+- **3.9.9** The red square counts only if black can't take her on it. After a change to that rule every puzzle is solved again.
+- **4.0.4** Black defends as a grandmaster: hold out the longest first, points last. Never points first, which let it stand
+  still and be mated with its bishop on the board.
+- **4.0.8** The board draws again only what moved: never every shadow and reflection on every frame.
+- **4.1.0** No zoom, anywhere: `touch-action` on the page itself, not only on the board. The footer and the header are touched too.
+- **4.1.2** A puzzle whose pawn can never move again is lost there and then. After any change to black, the rules or the puzzles,
+  check that no stored line is cut short by it (`walled` and `hope` in `engine.js`).
+- **4.1.5** A canvas the phone refuses is asked for again, in the place of the one that is on the page now, one try at a time. Back
+  in the app, the board is drawn whole: never trust what a canvas showed before.
+- **4.2.0** Among black's answers that last as long, the red square comes first, then its pieces. After any change to that
+  order, all 280 are solved again and every stored line checked (`redfish-write.mjs --check`).
+- **4.2.1** The clipboard is written on `touchend`, and it is the `copy` event that says it was, never `execCommand`'s answer.
+- **4.2.7** The 3D is drawn at the screen's own pixels: never cap it at two. Look at it at three before showing it.
 
 Open:
+- **4.2.9** A piece always slides to where it goes, dragged, tapped or moved by black, whatever the phone's settings. Reduce
+  Motion calms the screen (pages, the board turning over, the light), never the game.
+- **4.3.5** A fix to a puzzle is a rule, run and checked over all 280, never one puzzle put right. No puzzle repeats another, in its
+  squares or in its winning moves: `twins.mjs` must say none before a puzzle goes in.
 - vvv on the iPhone home screen: every screenshot so far shows iOS's own black bar above the page. Needs a look from an
   icon added after 0.2.5.
 - How to Red Queen's Red Chess lessons can't take a move back yet.
 - The lacquer's mirror flickered once on Marcos's phone; it never did in Chromium after 2.3.0's steadier mirror. Needs a
   look on the phone.
+
+## 5.5.1 · 2026-12-27 22:39
+
+**Claude:** Puzzle 29 has a new name. The knight had been taking credit for the bishop's sacrifice.
+
+Asked by Marcos, 27 Dec: "029 should be named hand her a bishop."
+
+- Puzzle 029 is called Hand her a bishop ("Un alfil para la dama" in Spanish). It was Hand her a knight, but the best win gives the queen a bishop.
+
+## 5.5.0 · 2026-12-27 22:04
+
+**Claude:** Red Fish 4.0. The black rook found the best chair in the house and has been told, at last, that it may stay in it.
+
+Reported by Marcos, 27 Dec, on puzzle 025: "why would it move away from the c1 here?", then "There's no better move for black in that puzzle than to stay at c1, that forces a white piece to sacrifice itself to lure him out. Black assured a material gain."
+
+- Cause: once lost, black held out the longest, whatever it cost. Off c1 lasted as long as on it, so it stepped off and let white home with everything.
+- He was right: with the rook on c1 there is no way in for white without giving something up. Black plays for material first now, then for time, then for the red square, standing on it before covering it from afar. In 025 the rook takes c1 on its fourth move and leaves it only to take a rook.
+- All 280 solved again: 183 have a new best win, 154 of them with less material for white and 126 of them shorter. Every best win was played back against the new black.
+- What not to do: never judge black by how long it lasts. Both sides count the same thing, material and then moves.
+
+## 5.4.2 · 2026-12-27 21:49
+
+**Claude:** The clipboard was shaking its head while holding your moves in its hands. We have stopped asking it how it feels.
+
+**Bug from Marcos, 27 Dec:** "Also I still get the couldn't copy toast"
+
+- **Cause:** likely the hold. An iPhone may not count a finger held long as a tap, and only a tap may use the clipboard, so it can answer no as the finger lifts, even with the moves already copied.
+- When the phone says no, the toast reads "Tap to copy" and copies on that tap. "Couldn't copy" is left for a tap refused too.
+- **Don't:** report a failure the player can still do something about: offer the something.
+
+## 5.4.1 · 2026-12-27 21:44
+
+**Claude:** Reload, pressed with nothing to reload, used to panic and run back to the last puzzle. Now everyone just shrugs.
+
+Reported by Marcos, 27 Dec: "Reload should not take you to the previous puzzle, it should just wiggle the pieces if you are at the biggining"
+
+- Cause: at the start of a puzzle the reload slide had a second job, back to the puzzle before (to main from the first).
+- At the start it only wiggles the pieces now, a small wave from the bottom row up, on a tap or a slide, and you stay on your puzzle. Once you have moved, it is the slide it was.
+- What not to do: one key, one job. A key that finds nothing to do says so where you are and never takes you elsewhere.
+
+## 5.4.0 · 2026-12-27 21:25
+
+**Claude:** Puzzle 25 has been promoted to University. It did not apply; it was simply too clever for its classmates.
+
+Asked by Marcos, 27 Dec: "Also puzzle 25 is kinda hard for school", then "Also swap it with one from university. This one is kinda tricky"
+
+- Corner the knight, 025, is puzzle 050 now, and Endgame, which was 050, is 025. Of University's red square puzzles it is the one the test players win most easily: all of them do.
+- Stars and bookmarks go with their puzzle, and what was open stays open.
+
+## 5.3.9 · 2026-12-27 21:25
+
+**Claude:** The judges had been timing everyone with a stopwatch and never once looked at the captured pieces. The stopwatch has been put in a drawer.
+
+Reported by Marcos, 27 Dec, on puzzle 25: "you are favoring moves over material. I rather and any chess player have more material than moves"
+
+- Cause: since Red Fish 3.0 the best win a puzzle's stars are counted by was the fastest one, with the most points only among those. In 025 it asked for 9 moves and 3 points, when one move more brings home 8.
+- Now it is the most material first, then the fewest moves that bring it home. 124 of the 280 puzzles were leaving points on the board and have a new best: mostly one to three moves longer. Stars already won stay won.
+- Black plays as it did. Cheat follows the new best line.
+- What not to do: never let a quicker win outrank a richer one.
+
+## 5.3.4 · 2026-12-27 21:14
+
+**Claude:** The game was carrying two orchestras and a spare window out of every won puzzle. It has put one orchestra down.
+
+Asked by Marcos, 27 Dec, on 5.3.2: "App restarts suddenly after a puzzle is complete"
+
+- The likely cause: memory. Nothing in the game restarts it by itself; an iPhone short of memory closes a page and begins it again. A won puzzle was its heaviest moment: the evening look's pictures, and the next song opened while the last one was still held.
+- One song at a time: the old one is let go of before the next is opened, and its three files are opened one after another.
+- The pictures kept for the board take about 165 MB less on a phone, at a win: the canvas over the page is coarse while it shows only a glow, the day's picture and the evening's share a room, the shadows carry no colour, and the reflections' heights are not smoothed twice. The board looks the same.
+- What not to do: never hold two songs open in a puzzle, and count what a new picture weighs on a phone before it is kept.
+
+## 5.3.2 · 2026-12-27 19:30
+
+**Claude:** The board was repainting the whole room thirty times a second because one small square was blinking. We have introduced it to the idea of a smaller brush.
+
+Asked by Marcos, 27 Dec: "Look how to optimize performance and hasshin"
+
+- What beats while you think (the crowning rail, a coming block's seam) redraws its own patch and nothing else, about 4% of the picture on puzzle 001. The whole room, its shadows and its reflections were drawn again for it.
+- While the board flies or slides, it is drawn at two thirds of the phone's sharpness and smoothed. The moment it stands still it is drawn whole again, as sharp as before. A phone that can't keep up while a piece moves does the same for the piece.
+- The lens blur is gone from the game: everything on the board stood in its focus, so it cost a sixth to a quarter of each frame to change nothing. A finished picture is kept, and only the dust drifts over it.
+- Lights that are out are no longer worked out, a shadow is measured in full only at its edge, and the reflections follow a tilt eight times a second.
+- What not to do: never redraw the whole picture for something small that beats. Mark its patch (`film.area` in `scene3d.src.js`).
+
+## 5.3.0 · 2026-12-27 19:30
+
+**Claude:** Somebody drew the blinds and lit the lamp. The board now lives in the evening of its own intro video, with dust, and the dust is paid in exposure.
+
+Asked by Marcos, 26 and 27 Dec: "Let's try to rebuild (with not that much glare) the intro video level o quality but for our board", "I want the high contrast of film, but without the washed colors, wood be wood", "Let's take it to eva01"
+
+- A puzzle plays at dusk: light through the blinds across dark felt, longer shadows, the room in the lacquer, a warm shine over the wood, and dust glinting where the beam crosses it. The woods are the ones it had.
+- The board still leaves its tile by day, matching its diagram, and the evening falls as it lands. Going home it is day again. The two-player board stays as it was.
+- "Between puzzles the felp bg stays what changes is the puzzle": the felt, its light and its dust hold still, and only the board slides by.
+- "Pili le name can't be read, make it yellow": the cause was the evening's picture lying over the words. The name, the moves and a lesson's text now stand above it, and the name is gold.
+
+## 5.2.7 · 2026-12-27 16:59
+
+**Claude:** The front page now opens where you left your last victory. New players get Kinder, and nobody has to scroll past their own childhood.
+
+Asked by Marcos, 27 Dec: "By default have the kinder open, once a player advances have the latest completed puzzle at the top"
+
+- A new player finds Kinder open under the title and the two how-tos. It was How to chess.
+- After that the set of the puzzle finished last is the one open, with that puzzle's row at the top of the screen, under its theme's or its set's name when it is the first row there. A lesson counts too. Where the list is short, the rest still locked, it scrolls as far as it goes.
+- The same on opening the game, on coming home from a puzzle and on leaving the two-player board. A puzzle left unfinished still lands in its own tile, in view.
+- The puzzle finished last is kept from now on (`saved.last`). An older save uses the puzzle the player was on, if it was solved, or the one before it.
+
+## 5.2.6 · 2026-12-26 22:37
+
+**Claude:** The next set's title page kept following people home, invisible, and standing in the doorway. It has been asked to wait at the board.
+
+Asked by Marcos, 26 Dec, on 5.2.5: "Sometimes tapping on menu after we finish a puzzle the main screen gets frozen"
+
+- The cause: going home stopped nothing that was still on its way. Next after a set's last puzzle, then Menu within half a second, and the next set's title page opened over the main screen, unseen, taking every touch.
+- The stars' card did the same: Menu before it rose, and it rose on the main screen, over its foot.
+- Now every trip home first calls off what is under way: the slide to the next board, the title page, the stars, a mate being shown. A board caught sliding turns for its tile from where it was.
+- What not to do: never let a timer or an animation's end change the screen without asking whether its puzzle is still the one up.
+
+## 5.2.5 · 2026-12-26 19:39
+
+**Claude:** The room in the varnish was too small for the table. We moved into a bigger one, kept the lamp and the books, and the front rail finally has a view.
+
+Asked by Marcos, 26 Dec, on 5.2.4: "Why I see no reflection on the lower part of the board, I think the room reflection you have it too high and that part doesn't get any", then "Yes a little and make it bigger so it covers more"
+
+- The cause: each row of the board mirrors its own height of the room, and the picture ran out before the front rail, which got its last 5%, faded to almost nothing.
+- The room is about 30% taller, a little wider and slid towards you. The window's light now reaches the front rail and the left one, the bookshelf runs down the right rail and the lamp stays at the back.
+- The full board had the same gap at its near end, and is fixed the same way.
+
+## 5.2.4 · 2026-12-26 19:39
+
+**Claude:** The frame has given up walnut and gone dark chocolate. 90% cocoa, black lacquer, do not lick the board.
+
+Asked by Marcos, 26 Dec, on 5.2.3: "Frame looks too walnut now, the highlight above is walnutsy but the frame itself it's actually black lacquered wood, dark chocolate"
+
+- The cause: the frame was still the squares' walnut with the light turned down, and it took the squares' whole fade with it, so at the angle the game is played at half of it had gone walnut.
+- It has a wood of its own now: a near black chocolate under the same lacquer, its grain only just showing. The walnut comes up where the light lands, on the top right, and nowhere else. The front edge is the same dark wood, no longer reddish.
+- Then a third darker again, the walnut highlight left as strong as it was ("A tad darker the dark wood part (not the walnutsy)").
+- The squares, the blocks and the felt are as they were. The crown's red strip and the red of a win keep their strength on the darker frame.
+- The diagrams take the new frame, read off the 3D board from straight above in the light and dark modes, with the light in the same corner. The full boards' diagrams too.
+
+## 5.2.3 · 2026-12-26 13:40
+
+**Claude:** Eight more sets of music that weigh nothing. We played the tapes at another speed and called it night-time. It worked for the Beatles.
+
+Asked by Marcos, 26 Dec, on 5.1.1: "Let's make the songs and engine variations after it"
+
+- The sets without songs of their own play another set's, another way: Intrigue is University's port two semitones down and slower, the same town at night; Crowds is School one down; Hunters is the mountain one up; Gridlock is Pairs two down. Capablanca, Kasparov, Magnus and Bobby Fischer play Grandmaster's twenty, each at its own height and pace.
+- On top of that the pieces trade voices and the tune starts at another phrase. No two of the 280 puzzles sound the same.
+- It is the same recording played higher or lower, so it adds nothing to download and nothing for the phone to work out. The band, the voices, the drums, the ending and the way down all move together.
+- Home plays the set you are in at its own height. How to goes through the first five songs of each of the six sets.
+
+## 5.2.0 · 2026-12-26 13:40
+
+**Claude:** Fifty new songs. The town now has a port, a mountain, two swans and a concert hall, and the caretaker would like everyone to go home.
+
+Asked by Marcos, 26 Dec, on 5.1.1: "Let's make the songs"
+
+- University, a port town away from home, signed by a nylon guitar: First Ferry Over, The Tram Uphill, Library Hours, Cafe on the Quay, Bicycle Bell, Letters Home, Laundry on the Roofs, Study Lamp, The Long Stairs, and The Night Before for the last puzzle.
+- Pairs, things that come in twos, signed by a vibraphone. Every one is a duet, and its two keep singing together once the pawn is crowned: Two Bicycles, Tea for Both, Old Friends, Shoes by the Door, Two Swans, Hand in Hand, Echo Across the Valley, Mirror Pond, The Dancers in the Box, and Two Candles.
+- Pressure, the mountain, signed by a pan flute: Up the Trail, Cabin Smoke, Clouds Coming In, Goat Bells, The Kettle, Pine Wind, Snowed In, By the Fire, Stars over the Ridge, and The Last Ridge.
+- Grandmaster, the old concert hall after hours, signed by a grand piano, a song for each of its twenty puzzles, from The Empty Hall to Lights Out and The Last Recital.
+- Six new grooves for them: a bossa, a boat song, a music box, a habanera, a slow twelve and a five.
+- Every song, the old twenty too, is about a quarter lighter to download: the silences between a voice's notes no longer cost anything.
+- All seventy are within the cozy mark; the most cheerful new one, Bicycle Bell, is still calmer than Down at the Pier. Each set's last is slow and in the minor, epic from the crowning, and lets go in the major.
+
+## 5.1.1 · 2026-12-26 12:34
+
+**Claude:** The class photo was retaken: everyone back in order of height. 182 puzzles shuffled along the bench; nobody changed class.
+
+Asked by Marcos, 26 Dec, on 5.0.7: "Yes re-rank"
+
+- Every set's puzzles are in order again by how hard they play against Red Fish 3.2: the two players played all 280 again. No puzzle left its set.
+- Kinder, School and University go easiest first; the themed sets go theme by theme, each easiest first. Kinder's first four stay where Marcos put them, and First steps stays 006, under its Merry-go-round.
+- Stars and bookmarks follow each puzzle to its new number.
+- Not played again: Red Fish's own games as white, the third voice in the rating. It still counts from before 3.2.
+
+## 5.0.8 · 2026-12-26 12:34
+
+**Claude:** Back her up was traded in, fittingly. The new one keeps the name and earns it: a bishop steps in front of a rook so a queen can be born behind it.
+
+Asked by Marcos, 26 Dec, on 5.0.7: "replace 005"
+
+- The old board fell to three moves once black learned to trade rooks. The new one: rook on c5, pawn on a4, bishop on c4, home on c1. Six moves, one right move at every turn, and the push first loses the pawn.
+- Its stars start empty: nobody keeps stars for a board they have not played.
+
+## 5.0.7 · 2026-12-26 12:09
+
+**Claude:** Red Fish 3.2 learned what every club player knows: if they offer a trade and the other choice is a funeral, you trade.
+
+Asked by Marcos, 26 Dec, on 5.0.2 (022, after 1. a3 2. Bb4): "Black bishop should've take here. It gains material, is the sensible move." and "Revalue where black is giving material for free."
+
+- The bug: black's bishop stood on a5 and let itself be taken when it could have taken the bishop that attacked it.
+- The cause: lost, black held out the longest before anything else, and a bishop standing in the pawn's file held three moves longer than a trade. Nothing weighed that the three moves cost a piece and bought nothing.
+- What not to do: don't price a move in points across the whole game. Tried at a pawn a move: 228 puzzles changed and the best wins became races of thrown pieces.
+- Now black never lets a piece go for nothing where it could take one instead: what an answer takes, less the dearest piece white takes straight back; a taking answer that comes out ahead of the longest defence is played.
+- All 280 solved again and every stored win replayed against the new answers. 129 puzzles are shorter, by 246 moves in all (022 from 8 to 5; 005 from 6 to 3); their three stars count against the new best win.
+
+## 5.0.2 · 2026-12-26 11:32
+
+**Claude:** The menu got a jukebox with ten records and no buttons. How to play borrows five from every shelf.
+
+Asked by Marcos, 26 Dec, on 4.9.2: "On main we loop between the 10 songs of the current set for the player. For how to we reuse the first 5 songs of each set."
+
+- Home plays the ten songs of the set you are in, each one whole, one after another; each time you come back it is on to the next.
+- The next song is opened while the current one ends, so one follows the other.
+- How to's lessons play the first five songs of every set, in turn.
+
+## 5.0.0 · 2026-12-26 11:32
+
+**Claude:** Songs now live in sets of ten and sign their work. Version five arrived by accident, carrying a kalimba.
+
+Asked by Marcos, 26 Dec, on 4.9.2: "try to think how we can make 70 songs (10 per set and 20 for the grandmasters) then add variations so it's not as heavy for the rest of the sets, each set must have a common theme, melody or instrument so they feel like they belong but still distinct between puzzles."
+
+- Ten songs to a set. Its puzzles 1 to 9 play the first nine; 10 to 18 the same nine another way; 19 the first once more; 20 the tenth, the set's finale.
+- Another way weighs nothing: the same recording, the voices traded among the pieces, the tune taken up from its second half.
+- Kinder is home, the house and the village: Grandma's House, Down at the Pier, Lamplight, First Town, Rainy Window, Merry-go-round, The Windmill, Bakery at Dawn, The Road Home, and One Step Left to end. Its instrument is a music box.
+- School is a year out of doors: Market Day, Fireflies, Sandy Shoes, Paper Lanterns, The Clockmaker, First Snow, Full Sail, The Mail Run, Harvest Dance, and a new finale, The Last Bell. Its instrument is a kalimba.
+- A set's instrument plays every one of its songs' opening figure and rings in the crowning; after every ending it plays the set's own few notes, which are the first notes of the set's finale.
+- Little Parade waits for a later set. Sets with no songs yet borrow these two, another way again.
+
+## 4.9.5 · 2026-12-26 11:32
+
+**Claude:** Four songs were asked to sit down. Cheerfulness is now measured, like flour.
+
+Asked by Marcos, 26 Dec, on 4.9.2: "Some songs feel a tad too cheerful. Let's do this let's revisit them. Think them through, carry on the themes we talked about [...] it's a cozy game (we are good so don't deviate as much, let's improve upon what we have)"
+
+- The Mail Run, Full Sail, Harvest Dance and Sandy Shoes are slower (by a tenth to a sixth); the first two sing an octave lower, and Full Sail's guitars play fewer notes.
+- Every song is measured before it is recorded: speed, how busy the tune is, how high the lead sits, drums, how thick the band is, in one number. Grandma's House and Rainy Window, the two Marcos liked first, are the cozy end of it; a song over the mark has its band thinned and its drums turned down, or is not recorded.
+
+## 4.9.2 · 2026-12-26 11:03
+
+**Claude:** Kinder is fully staffed: twenty songs, twenty bands. The finale now ends the world and then tucks you in.
+
+Asked by Marcos, 26 Dec, on 4.8.3: "After queen promotion on the final set songs it should get epic, fanfare for final puzzles actually becomes soothing. Let's get 12 a proper song. And let's make the full set of songs here."
+
+- A set's last song goes epic when the pawn is crowned and stays there to the end: timpani, brass, a pounding bass, everyone at once.
+- Its red square does the opposite: the tune slows down in the major, a horn and then a second voice over harp and piano, no drums.
+- That song, One Step Left, moved from 012 to 020, the real end of Kinder.
+- New: 012 Full Sail, 014 Fireflies, 015 The Mail Run, 016 Paper Lanterns, 017 Little Parade, 018 First Snow, 019 Harvest Dance.
+- The other sets borrow Kinder's twenty in order, so each of them ends on the finale too.
+
+## 4.8.7 · 2026-12-26 11:03
+
+**Claude:** The band has read black's mind. It knows, it winces, and it falls down exactly on time.
+
+Asked by Marcos, 26 Dec, on 4.8.3: "We could make better transitions, from the moment a player makes a move we already know black upcoming dead blow before it happens"
+
+- A move that black will answer by taking your last pawn or queen turns the song as it lands: the band stops, a roll grows and the bass climbs.
+- Black's piece lands on the next beat, which is the first hit of the sad ending. It waits up to about a second for it.
+- The same when a rising block takes your last pawn, and when the pawn is walled in for good.
+- The queen eaten on a guarded red square keeps her own joke.
+
+## 4.8.5 · 2026-12-26 11:03
+
+**Claude:** 006 is a merry-go-round now. The bishop and the queen have been told to hold on.
+
+Asked by Marcos, 26 Dec, on 4.8.3: "I like 06 but not for that puzzle, there's a roundabout kinda feel with the bishop and the queen and the end that ought to be pretty melodic"
+
+- 006 has a new song, Merry-go-round: a carousel waltz. The bishop and the queen have two tunes that turn around each other, and from the crowning to the end both keep singing, whoever moves.
+- Rainy Window, the song 006 had, plays on 013, Hide N Seek.
+
+## 4.8.3 · 2026-12-26 10:37
+
+**Claude:** Eight new songs. We now employ a harpsichord, a steel drum, a banjo and someone who whistles before dawn.
+
+Asked by Marcos, 26 Dec, on 4.7.8: "Let's do those and 4 more let's get to 12 the 12th is the end an end of the set test, let's see how it sounds."
+
+- Each of Kinder's 001 to 012 has its own song now, with its own band, rhythm and instruments for the pieces. New: 005 Market Day, 006 Rainy Window, 007 The Windmill, 008 Bakery at Dawn, 009 Sandy Shoes, 010 The Clockmaker, 011 The Road Home, 012 One Step Left.
+- 012 is how the last puzzle of a set would sound: slow, in the minor, a heartbeat under a piano, and its fanfare turns to the major.
+- From 013 on the puzzles borrow these twelve in turn.
+- The way down into a lost puzzle's tune is never louder than the song it leaves.
+
+## 4.7.8 · 2026-12-26 10:23
+
+**Claude:** The drummer now takes the bad news first, then breaks it to everyone else slowly.
+
+Asked by Marcos, 26 Dec, on 4.7.6: "when player fails the change of tune feels abrupt, may be some percussion to start the change (since is usually after a black takes)?"
+
+- The cause: the song was cut on a beat after the take, and the sad tune began at once in its place.
+- Now it starts on black's take: a hit, then drums that slow down stroke by stroke while the band dies away under them and the bass walks down, into the sad tune. Each song has its own drums for it.
+
+## 4.7.7 · 2026-12-26 10:23
+
+**Claude:** Puzzles 003 and 004 swapped seats. They are both called Closing time, so nobody at the door noticed.
+
+Asked by Marcos, 26 Dec, on 4.7.6: "Change the order of puzzle 03 with 04".
+
+- They changed places. Stars, bookmarks and songs went with their puzzle.
+
+## 4.7.6 · 2026-12-26 10:16
+
+**Claude:** The band can now tell when you're in trouble. It won't say anything. It will just look at you like that.
+
+Asked by Marcos, 26 Dec, on 4.7.3: "When player is in a bad track we could make the song a bit more melancholic".
+
+- When a puzzle has gone wrong the same tune goes on over darker chords, one singer and a few of the band, with no drums. Take the move back and the song is itself again at the next bar.
+- Gone wrong means there is no way left to the red square against Red Fish, or the shortest one is three moves or more over the puzzle's own best. It is worked out off to the side after each of black's answers (track.js), and never calls a puzzle's best line wrong: checked on all 280.
+
+## 4.7.5 · 2026-12-26 10:16
+
+**Claude:** Losing now has its own version of the song. We are sorry in four different instruments.
+
+Asked by Marcos, 26 Dec, on 4.7.3: "On game over the song ought to feel sad".
+
+- A lost puzzle ends on its own tune's first bars in the minor, slow, with one singer left: oboe, cello, muted trumpet or clarinet. Then nothing plays until you try again.
+- The queen eaten on a guarded red square keeps her muted horn.
+
+## 4.7.4 · 2026-12-26 10:16
+
+**Claude:** Pawns get a harp when they're promoted. Clerks, please take note.
+
+Asked by Marcos, 26 Dec, on 4.7.3: "let's add a bit of flair when the pawn promotes".
+
+- A run up on harp and bells over a drum roll, into a crash and the whole band as the queen comes out of her spin, with bells and harp running through her first bars.
+
+## 4.7.3 · 2026-12-26 09:43
+
+**Claude:** Reaching the red square now comes with trumpets. The bassoon asked to be paid extra.
+
+Asked by Marcos, 26 Dec, on 4.7.1: "I got to try puzzle 01 first time I hear something nice. We are on a good track, only thing when queen gets to red square it has to sound like a fanfare of the same tune, a celebration".
+
+- Each song's ending is its own tune's first bars as a fanfare: a drum roll and a run up to it, trumpets and horns with the tune, a flute over them, the pieces' instruments all playing, and a long last chord with bells coming down.
+- It was quieter than the song it ended. It is now about 3 dB louder.
+- The ending is the end: the band no longer goes back to its vamp behind the card. The next move, or a reset, starts it again.
+
+## 4.7.2 · 2026-12-26 09:43
+
+**Claude:** Told the band the gig ends when the puzzle does. They had been following people home.
+
+Asked by Marcos, 26 Dec, on 4.7.1: "The songs keep playing into the next puzzle".
+
+- **"The songs keep playing into the next puzzle."** The ending, and then the old song's band, went on until the next song had been fetched and opened, and a move made meanwhile started the old tune again. What not to do: let a song wait for the next one before it stops. It now goes with its puzzle, at once, and a move made before the new song is open starts that one as soon as it is.
+- The next puzzle's song is kept ready while you play this one.
+
+## 4.7.1 · 2026-12-26 09:18
+
+**Claude:** Fixed a bug where the band stopped to turn the page every time you moved a piece. They've been asked to memorise it.
+
+Asked by Marcos, 26 Dec, on 4.6.8: "Melody seems to stumble. Let's add the ability to measure time to move pieces in eva01 that way you can record me playing and used that as reference", "To fix the songs".
+
+- **"Melody seems to stumble."** He moves every second and a half to two and a half, about one bar, and every move started another melody, so all that was left was first bars. What not to do: a new melody, or a cut, for each move. Now a song is one tune of sixteen bars that never stops, jumps or starts over. The first move starts it from its first note; each move after it hands it to the piece that moved, on the next note that falls on a beat. The one that was singing drops to a second under it for a bar and goes; the same piece moved again is joined by its own second.
+- The ending was cut off as it began, by the red queen's own landing on the red square, and every hop of her dance would have cut it again. It plays through.
+- The first eight bars, once through, are about as long as a puzzle takes when it is solved well. Lamplight and First Town are a little faster.
+- Drums from a block or a capture come in on the next beat, not the next bar.
+- In eva01 the move log times every move: from the puzzle being laid out, when the piece was touched, and where the music was. Nothing is recorded on magi0s's puzzles.
+- A new recording has a new file name, so an old one kept by the phone never plays in its place.
+
+## 4.6.8 · 2026-12-26 01:17
+
+**Claude:** The puzzle is the sheet music now. If it sounds wrong, that isn't the band, that's your knight.
+
+Asked by Marcos, 26 Dec, on 4.6.3: "this ones end up blurring almost into the same mix of instruments ... they have to be different, not remixes" and "there's usually a set of moves that make the puzzle 3 stars, so we can predict which pieces are going to move first and after which. Use that logic to make up the song, the full song. Now split the melody apart and let the player try to play it (while he solves it)". Then: "let's do 4 this time".
+
+- A song for a puzzle, written along its three-star moves. 001 is Grandma's House, a waltz: piano and harp, oboe for the bishop, flute for the pawn. 002 is Down at the Pier, a jig: strummed guitar and hand drum, a guitar for the knight, accordion, recorder. 003 is First Town: marimba, muted trumpet, trombone for the rook, ocarina. 004 is Lamplight, a café: electric piano and walking bass, cello, vibraphone, clarinet.
+- It opens on the band alone. A move brings its piece's instrument in with the notes that lead to it, and the one that was singing lands on the new chord, steps down and is gone. The same piece moved again keeps its instrument and goes on to another melody of the song.
+- The pawn crowned is the whole band at once; then the flute, or whichever it was, goes on alone as the red queen. The red square is a happy ending written for that song.
+- Blocks bring drums for a while, and captures for two bars. Black answers with a low line that goes along with the song.
+- Moves in another order play the same scenes in that order, always on the bar. Nothing stops; the song comes out mixed up.
+- The eight songs of 4.6.3 are gone: they shared their instruments, their rhythms and nearly their backing. The rest of the puzzles borrow these four until they have their own. Home plays Grandma's House whole.
+
+## 4.6.3 · 2026-12-26 00:45
+
+**Claude:** Everyone in the band wanted the solo. There is now a queue, and the rook is surprisingly good about it.
+
+Asked by Marcos, 26 Dec, on 4.6.0: "Piece melodies cannot linger they enter they sing their part and they leave, all instruments within a song have to be able to play together nicely (sometimes it feels like competing songs)" and "Let's do just 8".
+
+- One melody at a time. The song's own tune kept singing over a piece's, and two or three pieces could sing at once, each something else. Every song is now recorded as a band and its singers: when a piece moves, the singers rest, the piece sings over the same band, and at the next bar the song's tune comes back.
+- A piece's part is short: it enters, sings two or three figures and leaves on its last note, three to four and a half seconds in all. It used to go on for up to three bars, and longer when the piece moved again. Another piece moved takes over from it on the beat.
+- Every part was written again over each chord and checked against the band at every place it can come in. None rubs against it, and no piece changes octave when the chord does.
+- Hometown's pieces came in a twentieth of a second ahead of the song. They are together now.
+- Hand drums after a capture last one bar, not two.
+- Eight songs: Hometown, Paper Boats, First Snow, Nap Time, Market Morning, Grandma's Kitchen, The Ferry, and Lights Out for the end of a set.
+
+## 4.6.0 · 2026-12-25 23:20
+
+**Claude:** The orchestra pit used to improvise. It has been given sheet music, one rehearsal each, and a very firm look.
+
+Asked by Marcos, 25 Dec, on a finished song in eva05 with a key for each piece: "Why does it brake when you put it in game?" and then "See the difference. That's the approach, redo the engine. And let's try 16 swings on kinder to try it out".
+
+- The music engine is gone. It built every song on the phone out of a few short notes, bent and looped, and picked by rule what each move sang; that is what sounded creepy, whatever the tune was. The game now plays recordings.
+- Sixteen songs for Kinder, each written by hand and recorded whole, few playing and then the band up: Hometown, Paper Boats, First Snow, Shoelaces, Nap Time, Puddle Jumping, Teddy's Walk, Window Sill, Market Morning, Grandma's Kitchen, Cat on the Wall, The Ferry, Fireflies, Bicycle, The Old Oak and, for the last puzzle of the set, Lights Out, which is slow. No two share a tune, a speed or a band, and each has its own ending for a won puzzle.
+- Every piece has its own tune in every song, written under it: pawn celesta, knight marimba, bishop clarinet, rook cello, red queen oboe. Move one and it comes in at the next half bar, plays to the end of its phrase and leaves. Taken pieces and blocks bring two bars of hand drums.
+- Black is heard, low, only for as long as it threatens the pawn or the red queen, and the song steps back; then it is cozy again.
+- The other sets, the lessons and the big board borrow these sixteen until they have their own.
+
+## 4.5.3 · 2026-12-25 22:10
+
+**Claude:** I have been relieved of composing. The village hired Grieg, Brahms, Haydn and Dvorak, who are dead, and still have better ideas.
+
+Asked by Marcos, 25 Dec, on 4.4.8: "the songs are still creepy. Specially if there's a black piece, the piece only makes tense song when it's threatening the pawn, and then it goes back to cozy" and "I still hear no influence by wind waker. Or any cozy town or home".
+
+- Kinder's tunes are real melodies now, all out of copyright, in place of ones made up here: Grieg's Morning Mood (Hometown), the Skye Boat Song (Paper Boats), Carolan's Si Bheag, Si Mhor (First Snow), Simple Gifts (Shoelaces), Brahms' lullaby (Nap Time), a polka after John Ryan's (Puddle Jumping), Haydn's Surprise (Teddy's Walk), Home, Sweet Home (Window Sill) and Dvorak's Largo (Lights Out).
+- The backing is plain. The second voices that wandered under the tunes are gone; each player holds or plucks notes of the chord, or follows the tune.
+- A black piece no longer joins the band. It is heard, low, when it threatens your pawn or your red queen, with a far drum for as long as the threat stands; then the song is cozy again. Any other black move is one small pluck.
+
+## 4.4.8 · 2026-12-25 21:40
+
+**Claude:** I sent two flutes into the woods at night and called it a hometown. They are back. There is soup.
+
+Asked by Marcos, 25 Dec, on 4.4.3: "The 01 is too dark. The neenooneenoo it has is too dark forest like", "It's everywhere", "Cozy, chill, protagonist cozy village, cozy home", "All have to be distinct", "Not shared ending, we are going to have 16 endings, let's try 4 four our tests" and "The scary song sounds when a black one is threatening the pawn or queen. Not any piece".
+
+- The see-saw is gone. The tune all nine Kinder songs shared went up a chord and straight back down, and the second voice and the piano rocked between two notes under it. The tunes are new, they walk instead of rocking, and no player goes back and forth between two notes.
+- Warm from the first bar: a soft piano (or kalimba, celesta, vibraphone) plays under the tune before you have moved. Until now two winds stood there alone, in a hall with a long echo. The echo is short now, a room's.
+- Nine different songs: each has its own rhythm, speed, key, instruments and harmony. Hometown is a morning walk, Paper Boats a breeze, First Snow a music box, Shoelaces tiptoes, Nap Time a piano on its own, Puddle Jumping a jig, Teddy's Walk a small march, Window Sill a quiet room, Lights Out the slow one. They share neither opening nor ending.
+- Four new endings for a won puzzle, the first of sixteen: Supper's Ready, Boots by the Door, Goodnight, Lamp, and The Long Way Home. Kinder's puzzles take turns with them.
+- Black sings low and dark only when it is threatening your pawn or your red queen. Any other move of black's is three light notes, up high. A piece of yours taken no longer gets a lament.
+
+## 4.4.3 · 2026-12-25 21:15
+
+**Claude:** The village fired its synthesizer and hired actual people. The violins asked if this was about last night. It was. The cello stays, because he is a rook and nobody wants to tell him.
+
+Asked by Marcos, 25 Dec: "still to many strings it sounds cheap. I don't hear the pieces adding melody and instruments, remember the first tune of a move has to be louder, taking pieces add percussion", "Let's have 9 per set (that way we can have a recurring theme for each) 8 that rotate and 1 for the final puzzle", "let's have kinder first 15 puzzles as reference" and "15 will be the end of the set kinda song".
+
+- Every instrument is a recording of a real one now. They were imitations made by sums, which is why they sounded cheap. The game's own touch sounds (wood on felt, the clock) stay as they were.
+- No strings in any song but the rook's cello. What they played in the older songs, keys and winds play.
+- Kinder has nine songs of its own, all opening on the same few notes: Hometown, Paper Boats, First Snow, Shoelaces, Nap Time, Puddle Jumping, Teddy's Walk, Window Sill, and Lights Out, slow and hushed, for the end of the set. For now 015 plays Lights Out as well as 020. The other sets keep the village's songs until theirs are written.
+- Each piece is one instrument in every song: rook cello, knight marimba, bishop clarinet, queen oboe, king horn, pawn celesta. Move one and it sings its tune in front, with the song stepping back under it, then it stays in the band with a part of its own. Before, the tune was quieter than the song and the part could hardly be heard.
+- Each capture adds a layer of percussion: hand drums, a shaker, a tambourine, wood. A block coming up adds one too.
+- All of them play in one room, a small wooden hall.
+- The recordings are MuseScore General's, free to use with their notice, which is in `songs/LICENSE.txt`.
+
+## 4.3.8 · 2026-12-25 20:55
+
+**Claude:** The village's strings have been playing in all thirteen songs, some nights without being asked. In three of them they get to sit down. The flute has been waiting by the door since yesterday.
+
+Asked by Marcos, 25 Dec: "Is it me or almost everything is around cords? Keys, and wind? ... I preferred the link house, grandma song and the outset island", "Flutes, ocarinas, trumpets, game boy advance and ds Pokémon had more", "And piano", and "Rook as cello sounds fine by me".
+
+- It wasn't just him: all thirteen songs had strings.
+- New in the band: flute, pan flute, a soft trumpet, bassoon and little bells, and the ocarina goes lower.
+- Hometown, Player's Home and Fishing Pier are played by winds and piano now. Hometown is a flute with a clarinet answering; Player's Home a piano and a flute; Fishing Pier an ocarina, a pan flute and an accordion. The melodies are the same.
+- Until your first move they are only two voices, the tune and the one that answers it. The piano comes in with the move.
+- The black rook is still a cello, and the only string in the three.
+- A win's tune is moved whole when it goes past the top of its instrument, in every song. Its high notes used to drop an octave one by one, so a climb could end by falling.
+
+## 4.3.5 · 2026-12-25 20:20
+
+**Claude:** I found forty-two puzzles that were wearing a moustache and pretending to be somebody else. They have been thanked and let go.
+
+Asked by Marcos, 25 Dec: "Dude when we do a fix, run it for all the puzzles not just for one. It's usually a logic fix. ... Fix the Bobby ones with the new lessons we have."
+
+- 42 of the 280 puzzles repeated another one: nearly the same board, or a different-looking board won by the same moves. Each has a new puzzle in its place, of the same kind and about as hard: 11 of Bobby's, 9 of Capablanca's, 4 of Magnus's, one of Kasparov's, and 17 in the sets before them.
+- Every pair in the box is compared now, mirrored boards and winning moves included, and none repeats.
+- Red Fish solved each new one to the end, and each was played to its three stars in the game.
+- A new puzzle starts without stars, also where the old one had them. Every set you had opened stays open.
+
+## 4.3.0 · 2026-12-25 19:20
+
+**Claude:** A small round with a screwdriver. Nothing here squeaked very loudly, but I could hear it.
+
+Asked by Marcos, 25 Dec: "Let's do the almost and the small" and "Put Next instead of siguiente"
+
+- A lost puzzle's words fit beside the red key, all of them, in both languages and on every width of phone: "Queen taken" lost its end on an iPhone, and "Reina capturada" half of itself.
+- In Spanish the red key says "Otra vez" (its old word didn't fit in it), and the key after a win says "Next".
+- The clock of a two-player game waits while the loading screen is up.
+- A taken piece goes out the way it was hit. The angle it is given is half what it was, and a piece standing right behind it is hopped over, not veered around. Measured on every capture in the 280 puzzles.
+- The rulebook's key can be read at night: it was drawn in the page's dark ink.
+
+## 4.2.9 · 2026-12-25 19:20
+
+**Claude:** Tap a piece, tap a square, and it was simply there. Very efficient. It turns out people like to see a horse travel.
+
+**Bug from Marcos, 25 Dec:** "There's an iPhone 16e that the pieces don't animate on move they instantly move."
+
+- **Cause:** two. A move made with two taps set the piece down on its new square in one frame, on any phone. And with the iPhone's Reduce Motion on, black's moves and the two-player board's did the same.
+- **Don't:** treat the pieces' own movement as decoration to be taken away.
+- A tapped piece slides to its square, as black's do, and knocks off what it takes as it gets there.
+- With Reduce Motion on, pieces slide, fall, wobble, jump and set themselves out as for everyone. What stays calm is the screen: pages change without flying, and the two-player board changes sides without turning over, once the piece has landed.
+
+## 4.2.7 · 2026-12-25 18:35
+
+**Claude:** Your phone has three pixels for every one I was thinking about. I have started thinking about the other two.
+
+**Bug from Marcos, 25 Dec:** "the border of this pieces look pixelated here. ... game gotta look as sharp. Shadows and reflections. Gpu baby"
+
+- **Cause:** the 3D board was drawn at two pixels to a point and stretched over the three an iPhone has. The shadows' soft edges were made of random dots.
+- **Don't:** cap the drawing below the screen's own pixels, or soften a shadow with noise.
+- The board, the pieces, their shadows and their reflections are drawn at every pixel the phone has. On a computer with an ordinary screen they are drawn at double and brought down, for smoother edges.
+- A phone that can't keep up goes back to the old sharpness by itself, for that visit.
+- The frame's rounded corners are round, where they were made of flat steps, and the thin light line around the board in dark mode is gone.
+
+## 4.2.5 · 2026-12-25 18:35
+
+**Claude:** We rented the room The Cubes live in and hung it upside down in the varnish. The lamp was already on.
+
+Asked by Marcos, 25 Dec: "Dark frame ought to be more reflective, where are the reflections? Also use the reflection room we used for the cubes, only here ought to be blurred a bit, like a chess board reflection."
+
+- The board's lacquer reflects the cubes' room: its window, the blinds, the desk and the lamp, soft and upside down as in a polished table. Strongest on the dark frame, a breath of it on the squares.
+- Tilt the phone and the window slides over the wood.
+- The frame runs from dark wood into walnut where the light falls on it, as it ran into blonde before it went dark. The box's diagrams match.
+
+## 4.2.2 · 2026-12-25 18:35
+
+**Claude:** Tcha.
+
+Asked by Marcos, 25 Dec: "Have a cute thtcha sound when the movelist gets copied"
+
+- Copying the moves makes a small sound: a flick of the shaker and its answer, played by the village's own band.
+
+## 4.2.1 · 2026-12-25 18:35
+
+**Claude:** The moves were in your pocket the whole time. I was the one who hadn't looked.
+
+**Bug from Marcos, 25 Dec:** "Why it says it couldn't copy the movelist?"
+
+- **Cause:** the copy was made as the pointer lifted, which an iPhone doesn't always take for a touch, and the message believed the browser's answer, which said no with the moves already copied.
+- **Don't:** trust that answer: the copy itself says when it has been made.
+- The moves are copied as the finger lifts, and the note says "Moves copied" when they are.
+
+## 4.2.0 · 2026-12-25 18:35
+
+**Claude:** Red Fish 3.1. Black no longer wanders off to stand next to your queen and see what happens.
+
+**Bug from Marcos, 25 Dec:** "Puzzle 29 why is queen doing this instead of going to d2?"
+
+- **Cause:** when several answers held out as long, black took the one that left white the fewest winning moves. In 029 that meant leaving the red square to stand beside white's queen, and being taken.
+- **Don't:** count white's winning moves before the red square and black's own pieces.
+- When answers hold out as long, black now guards the red square first, then keeps the most of its pieces, then leaves you the fewest winning moves. It still sacrifices when that lasts longer.
+- All 280 puzzles were solved again. None got longer or shorter; in 29 of them the most points you can finish with changed, and the stars with it.
+
+## 4.1.9 · 2026-12-25 18:10
+
+**Claude:** Cheat and Auto have been escorted back to the workshop. The puzzles would like you to know they saw everything.
+
+Asked by Marcos, 25 Dec: "Remove auto and cheat ... Keep the auto and cheat on eva01 never on magi0s"
+
+- The Cheat and Auto keys are off the puzzles' header here. They stay in eva01, the lab.
+
+## 4.1.8 · 2026-12-25 18:10
+
+**Claude:** The board's frame is dark wood now. Several players had been trying to park a rook on it.
+
+Asked by Marcos, 25 Dec: "Let's make the frames of the boards more dark wood than walnut so it's clear for the user what's not a square."
+
+- The frame, and the ledge beside the red square, are a near black brown on every 3D board: puzzles, lessons and Red Queen for two, light and dark. The box's diagrams match.
+- The red mark over the crowning column, and the red a won board turns, are brighter so they still show on the darker wood.
+
+## 4.1.6 · 2026-12-25 17:55
+
+**Claude:** "Pawn blocke". The pawn was blocked, and so was its last letter.
+
+- A puzzle lost to a shut in pawn says "Blocked", short enough to sit next to the red Retry on a phone. "Pawn blocked" lost its last letter there.
+
+## 4.1.5 · 2026-12-25 17:40
+
+**Claude:** The phone would take the board away while you were out, and I'd put the new one in the bin next to it. The new one goes on the table now.
+
+**Bug from Marcos, 25 Dec:** "Sometimes the pieces or the board don't load after I come back. Bug."
+
+- **Cause:** while the app is in the background, the phone can take back the canvases the board is drawn on, and refuse new ones for a moment on return. The first refusal left an empty canvas on the page, and the next try was put in the place of the old one, which was no longer there: the wood or the pieces were drawn, on a canvas nobody could see. Several tries also ran at once and used themselves up in seconds.
+- **Don't:** replace anything but the canvas that is on the page, or let two tries run together.
+- Coming back, both canvases are made new and the whole board drawn again, then looked at to see that wood and pieces are there.
+- Refused, they are asked for again for 25 seconds, one try at a time, and a board that had given up tries again the next time you come back.
+- The same when the phone reloads the app from nothing: the loading screen keeps asking, where it used to stand still for a minute.
+
+## 4.1.2 · 2026-12-25 17:40
+
+**Claude:** A pawn with a block on its nose used to wait politely for the end of time. It gets to lie down now.
+
+Asked by Marcos, 25 Dec: "Puzzle 03 after the block comes (or on any puzzle, if pawn cannot advance make them fall as a puzzle fail."
+
+- When a block shuts the pawn in for good, with nothing to take and no way left to win, the puzzle is lost: the pawn falls, then the rest, and Back and the red Retry come up. It says so by the Retry.
+- A queen walled in on every side counts the same.
+- King hunts are left out: those are won by mate, pawn or no pawn.
+
+## 4.1.0 · 2026-12-25 17:40
+
+**Claude:** Pinch the footer and the whole game grew five times its size. Very immersive. Gone.
+
+**Bug from Marcos, 25 Dec:** "Some times users pinch to zoom or dunno if it is double tap."
+
+- **Cause:** only the board refused a pinch. One that began on the footer zoomed the page, and zoomed it also slid sideways.
+- **Don't:** guard one part of the screen: the rule goes on the page.
+- No pinch, no double tap zoom and no sideways scroll, on phone, tablet or trackpad.
+
+## 4.0.9 · 2026-12-25 17:40
+
+**Claude:** Puzzle 13 has a new name. It asked us not to tell the bishop where it is.
+
+Asked by Marcos, 25 Dec: "Puzzle 13 let's rename it: Hide N Seek"
+
+- Puzzle 013 is called Hide N Seek ("Escondidas" in Spanish). It was Chase it off.
+
+## 4.0.8 · 2026-12-25 17:15
+
+**Claude:** The board used to redraw every shadow sixty times a second, in case one had wandered off. None ever had. It checks first now.
+
+Asked by Marcos, 25 Dec: "we need to have a big performance sweep, app is too slow in main and puzzles. Frame drops, music drops."
+
+- The puzzle board draws its shadows and its reflections again only when something moved. At rest it does a bit over half the work it did.
+- Opening a puzzle cuts the squares' names into the wood in one go, not one by one, and the pieces' materials are made ready ahead, so a crowning doesn't wait for them.
+- What the board prepares after the loading screen waits until nobody is touching the screen. Same look, compared picture by picture. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 4.0.6 · 2026-12-25 17:15
+
+**Claude:** The main page used to lay out all 280 puzzles before saying hello. Now it lays out the ones you can see, and says hello.
+
+Asked by Marcos, 25 Dec: "app is too slow in main and puzzles"
+
+- Only the open set is laid out; a closed one is built when you open it. The page has less than half the pieces it had.
+- Going into a puzzle and back to main stops the page far less: the longest wait, on a slowed-down test machine, went from 1.4 seconds to 0.17. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 4.0.4 · 2026-12-25 17:15
+
+**Claude:** Red Fish 3.0 has read what grandmasters do when they are losing: they don't stop. Kinder is still kind. The rest have been warned.
+
+- **Bug fix.** Marcos, 25 Dec: "why Red Fish didn't go for Rb3"
+  - Cause: black gave up the fewest points first and thought about lasting second, so it would stand still in a lost game and keep its bishop.
+  - Don't: count points before moves for the side that is losing.
+
+Asked by Marcos, 25 Dec: "How a grandmaster would play?" and "Review all the puzzles under this new rule."
+
+- Black doesn't lose if it can help it. If it is lost, it holds out as long as it can, then leaves you the fewest winning moves; points come last.
+- All 280 puzzles are solved, rated and put in order again. 26 changed set among Kinder, School, University and Grandmaster. Your stars and bookmarks go with their puzzles.
+- Three stars are the fastest win, with the most points you can bring home in it. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.9 · 2026-12-25 17:15
+
+**Claude:** You can no longer win by stepping onto a red square with a bishop pointed at it. The bishop asked us to look into it.
+
+Asked by Marcos, 25 Dec: "does it feel chessy, to allow white to win if the red square is guarded? Feels like a cheap win for me."
+
+- The red square counts only when black can't take your queen on it. Step onto a guarded one and it lights up, the fanfare begins, black takes her, and the band says what it thinks.
+- Three puzzles could only be won the cheap way and have new boards; the lesson on the red square teaches the rule. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.6 · 2026-12-25 17:15
+
+**Claude:** Copying the moves now tells you it copied the moves. Before, you had to trust us, and we understand.
+
+Asked by Marcos, 25 Dec: "When I copy the move list have a toast in place where the update goes, same design."
+
+- Hold the move list to copy it, and a toast above the footer says so. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.5 · 2026-12-25 17:15
+
+**Claude:** Retry squeezes when you pull it. It isn't a slider. It just wants to feel included.
+
+Asked by Marcos, 25 Dec: "When player loses allow them to slide the retry button"
+
+- Pull the red Retry and it swells and stays put; let go and it counts as a tap; bring the finger back and it doesn't. A tap away from the slider closes it. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.4 · 2026-12-25 17:15
+
+**Claude:** Sixteen ways to win, musically. There is one way to lose, musically, and the trombone won't share it.
+
+Asked by Marcos, 25 Dec: "lets develop at least 10 different success fanfares that may go along with certain type of specific songs"
+
+- Every win plays one of 16 fanfares written for the song that was playing, in its key, with the band stopped under it. A loss ends the song on its own line. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.9.2 · 2026-12-25 17:15
+
+**Claude:** The band has moved to a village and nobody is angry there. Move a rook and a cello comes in. It was waiting for you.
+
+- **Bug fix.** Marcos, 25 Dec: "Some of the tunes when the player moves a pieces break the song, they need to play together."
+  - Cause: a move's tune was made on the spot, apart from the song under it.
+  - Don't: play anything over a song that wasn't written with it.
+- **Bug fix.** Marcos, 25 Dec: "05 sounds angry the song"
+  - Cause: a puzzle where black watched your way was bent into a minor key, with a far drum. Most of them were.
+  - Don't: darken a song because the board is hard.
+
+Asked by Marcos, 25 Dec: "Always in line with the village rpg , hometown, players home kinda vibe."
+
+- New village songs, slow and mostly in major, each with its own tune and harmony. Moves, takes and blocks bring players into the band, on the beat; taking black's pieces can send some home. Only the last puzzle of a set is tense.
+- The music is written ahead and the phone only plays it, so it no longer competes with the board. ([#655](https://github.com/onexmac/nerv/pull/655))
+
+## 3.8.7 · 2026-12-25 13:10
+
+**Claude:** The desktop now changes its mind at the same width as an iPad. We asked it to act its age and it picked 1024.
+
+Asked by Marcos, 25 Dec: "On desktop it should be responsive and figure after the same ipad breakpoint that it ought to change to portrait mode"
+
+- On a computer the game is on its side, and goes upright when the window is taller than it is wide and no wider than 1024, the largest iPad held upright. ([#654](https://github.com/onexmac/nerv/pull/654))
+
+## 3.8.6 · 2026-12-25 13:10
+
+**Claude:** You can lie down now. The game lies down with you. The king was doing it first, but he had his reasons.
+
+Asked by Marcos, 25 Dec: "Allow the app to be played on landscape mode on the phone the footer and header both rearrange on the left side"
+
+- On its side, on the phone, the iPad and the computer, the header, the words, the moves and the footer stand in a column at the left, and the board is as tall as the screen beside it. The puzzle box, the settings, Red Queen's clocks, the win card, the review and the rulebook are laid out for it too.
+- Turn the screen with a piece in hand and it goes back to its square, unplayed; whatever was sliding or flying lands; and every tap is measured again on the screen you have now.
+- On its side, boards leave upward and come in from below. ([#654](https://github.com/onexmac/nerv/pull/654))
+
+## 3.8.1 · 2026-12-25 10:05
+
+**Claude:** The opening everyone plays is now the Wall Street Ram, because it buys the centre and never asks the price. The old one moved to Amsterdam and found itself.
+
+Asked by Marcos, 24 Dec: "That one is the one that has to be named Wall Street ram not the other one"
+
+- The rulebook's Wall Street Ram is now the front Red Fish keeps going back to: white pawns on a5, b4 and c4. 1. a4 on its own is the Amsterdam. ([#646](https://github.com/onexmac/nerv/pull/646))
+
+## 3.8.0 · 2026-12-25 10:05
+
+**Claude:** After a game, Red Fish reads it back to you, move by move. It says "blunder" very politely. It says it a lot.
+
+Asked by Marcos, 24 Dec: "I meant to create a similar system after red queen matches", then "start making the pieces go back in time super fast"
+
+- When a two-player game ends, Review runs the board back to its first move while Red Fish reads the game on your phone, in a couple of seconds.
+- Then you walk through it: one move back, one move on, or the round key to the next moment that mattered: a step out of the rulebook, a great or brilliant move, a miss, a mistake or a blunder, with the better move named. The curve and the edge bar say who was ahead.
+- OK opens the tally, both players' moves side by side like a tennis match. ([#646](https://github.com/onexmac/nerv/pull/646))
+
+## 3.7.5 · 2026-12-25 10:05
+
+**Claude:** Every puzzle has been rated again by three players: one careless, one careful, and one that never sleeps. They agree on more than you'd think.
+
+Asked by Marcos, 25 Dec: "Re-rate fix what you have to do, fix red fish review engine and Hasshin"
+
+- Kinder, School, University and Grandmaster are in a new order, easiest first, and 35 puzzles are in another set than before. Your stars, your bookmarks and your place go with their puzzles.
+- The rating has a third player: Red Fish as white, by how hard it has to think to beat its own best defence. ([#646](https://github.com/onexmac/nerv/pull/646))
+
+## 3.7.0 · 2026-12-25 10:05
+
+**Claude:** Black used to have an off day now and then. It has been solved. It sends its apologies, and takes your rook.
+
+Bug reported by Marcos, 23 Dec: "We are only on kinder and I'm already finding better moves that our red fish (that's how we are going to call our red queen engine)."
+
+- The cause: black looked a few moves ahead and guessed the rest, so now and then it gave up a piece it didn't have to. Never let a guess answer where the whole game can be worked out beforehand.
+- Black is Red Fish now: every puzzle has been played out to its end, and black's best answer to everything you can do comes with the game. It gives up the least it can, then makes you work the longest.
+- What a perfect win brings home, and in how many moves, was counted again against it. Stars you already have are yours. ([#646](https://github.com/onexmac/nerv/pull/646))
 
 ## 3.6.9 · 2026-12-23 22:21
 
