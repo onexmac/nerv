@@ -754,12 +754,13 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 .bm-fill { fill: var(--accent); stroke: var(--accent); transition: clip-path .45s cubic-bezier(.22, 1, .36, 1); clip-path: inset(0 0 100% 0); }
 .key.marked .bm-fill, .hb-sel .marked .bm-fill { clip-path: inset(0 0 0 0); }
 /* eva02's ink icons: a solid ribbon that turns to the accent once the page is kept */
-.hb.qvset svg.qv { overflow: visible; --qv-door: #e9584f; --qv-light: #fff; --qv-dark: #000;
+.hb.qvset svg.qv { overflow: visible; --qv-door: transparent; --qv-light: #fff; --qv-dark: #000;
   /* the dark ink set reads the page: its face is the ink, its bevel the ink a shade deeper, its lines the ink half
      into the ground, so it sits dark on paper and light on the shelf or a night page (Marcos, 29 Dec: the dark set) */
   --qv-face: var(--ink); --qv-bevel: color-mix(in srgb, var(--ink) 72%, #000); --qv-line: color-mix(in srgb, var(--ink) 70%, var(--bg)); }
-/* home is honey, its door the honey a shade from dark */
-.hb.qvset svg.qv[data-ink="home"] { --qv-face: var(--honey); --qv-bevel: color-mix(in srgb, var(--honey) 72%, #000); --qv-door: color-mix(in srgb, var(--honey) 42%, #000); }
+/* home is honey and its door a hollow, the ground showing through (Marcos, 29 Dec: "Home ought to be hunny
+   orange", then "Not red door, hollow"): never the set's coral */
+.hb.qvset svg.qv[data-ink="home"] { --qv-face: var(--honey); --qv-bevel: color-mix(in srgb, var(--honey) 72%, #000); --qv-door: transparent; }
 .hb.qvset .key.marked svg.qv, .hb.qvset .hb-sel .marked svg.qv { --qv-face: var(--accent); --qv-bevel: color-mix(in srgb, var(--accent) 72%, #000); }
 .hb.qvset .lib-view svg.qv { position: absolute; inset: 0; margin: auto; }
 
