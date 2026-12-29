@@ -14,13 +14,23 @@ export const SHELLS = 2, HEARTS = 3;
 export const ROLL = { time: 0.46, ground: 92, air: 72 };
 /** The last part of it, on his feet again. */
 export const SKID = 0.3;
+/** Up a ledge: how high his paws reach, how far onto it he stands, how long it takes, and when his belly is over it. */
+export const HAUL = 0.86, OVER = 0.65;
+const REACH = 44, STEP = 14;
+/** On the very edge: how near it is, how long he fights for his balance, and the end of it, when he has it back. */
+export const TEETER = 2, RELIEF = 0.42;
+const BRINK = 10;
 const SHOT = { reach: 235, spread: 0.3, kick: 560 };
 
 export type Grip = "floor" | "ceil" | "left" | "right";
 export type Fly = { x: number; y: number; vx: number; vy: number; dart: number };
 export type Flight = "arc" | "dart";
+/** A ledge's corner: its top, and the way he climbs. */
+export type Lip = { x: number; y: number; way: number };
+type Hit = { on: Grip; i: number; soft: boolean; lip: Lip | null };
 export type Ev =
   | { t: "sling"; from: Grip; power: number } | { t: "land"; on: Grip; speed: number } | { t: "shot"; x: number; y: number; dx: number; dy: number; reach: number }
+  | { t: "catch"; lip: Lip; quick: boolean } | { t: "up" } | { t: "teeter" }
   | { t: "roll"; dir: number; air: boolean } | { t: "skid" } | { t: "bump"; on: Grip; speed: number } | { t: "dry" } | { t: "reload" } | { t: "crate"; i: number; dx: number; dy: number } | { t: "boom"; x: number; y: number } | { t: "hurt" } | { t: "dead" }
   | { t: "back" } | { t: "hatch"; i: number } | { t: "bolt"; i: number } | { t: "fizz"; x: number; y: number } | { t: "turret"; i: number; dead: boolean }
   | { t: "foe"; i: number; dx: number; dy: number } | { t: "charge"; i: number } | { t: "toast"; i: number } | { t: "bone"; i: number } | { t: "won" };
@@ -33,7 +43,11 @@ export class Sim {
   t = 0;
   dog = { x: 180, y: R, vx: 0, vy: 0, dart: 0, on: "floor" as Grip | null, hold: 0, face: 1, hearts: HEARTS, shells: SHELLS, safe: 0, stun: 0, down: 0, air: 0, sinceShot: 9,
     /** What's left of a roll, which way, the flight under it, and whether this flight has had its one. */
-    roll: 0, way: 1, under: 0, rolled: false };
+    roll: 0, way: 1, under: 0, rolled: false,
+    /** What's left of a climb onto a ledge, its corner, and where he caught it. */
+    haul: 0, lip: null as Lip | null, fy: 0,
+    /** What's left of a fight for his balance, the side of the drop, and the edge itself. */
+    teeter: 0, tilt: 1, brink: null as number | null };
   aim: { on: boolean; dx: number; dy: number; power: number } = { on: false, dx: 0, dy: 1, power: 0 };
   flight: Flight = "arc";
   /** Only the carpet holds him; the bench can let him hold on anywhere. */
@@ -82,8 +96,19 @@ export class Sim {
     for (const c of this.L.carpets) if (c.on === on && c.solids.includes(i)) { const from = on === "ceil" ? c.x : c.y; if (p > from - 9 && p < from + c.len + 9) return true; }
     return false;
   }
+  /** Is there floor under this point, that high? */
+  private stands(x: number, foot: number) {
+    return this.around(this.dog.y).some((i) => { const s = this.L.solids[i]; return this.live(i) && x > s.x - 3 && x < s.x + s.w + 3 && Math.abs(s.y + s.h - foot) < 1.5; });
+  }
+  /** He met its side: is its top within reach of his paws, with room to stand up there? */
+  private ledge(on: Grip, i: number, y: number): Lip | null {
+    const s = this.L.solids[i], top = s.y + s.h, foot = top + R + 0.01, way = on === "right" ? 1 : -1, x = way > 0 ? s.x : s.x + s.w, to = x + way * STEP;
+    if (on === "floor" || on === "ceil" || top - y > REACH || top - y < -R) return null;
+    if (to < WALL + 4 || to > W - WALL - 4 || this.touch(to, foot) >= 0 || this.touch(x - way * (R + 0.5), foot) >= 0 || this.still(to, foot)) return null;
+    return { x, y: top, way };
+  }
   /** One moment of flight. What it meets, if it meets something, and whether that holds him; bare metal throws him off. */
-  fly(f: Fly, dt: number): { on: Grip; i: number; soft: boolean } | null {
+  fly(f: Fly, dt: number): Hit | null {
     if (f.dart > 0) f.dart -= Math.hypot(f.vx, f.vy) * dt;
     else f.vy = Math.max(FALL, f.vy - G * dt);
     let on: Grip | null = null, hit = -1;
@@ -108,18 +133,23 @@ export class Sim {
       else if (r >= 0 && this.soft("right", r, f.x, f.y)) { f.x = this.L.solids[r].x - R - 0.01; on = "right"; hit = r; }
     }
     if (!on) return null;
-    const soft = this.soft(on, hit, f.x, f.y);
+    const lip = this.ledge(on, hit, f.y), soft = !!lip || this.soft(on, hit, f.x, f.y);
     if (!soft) {
       f.dart = 0;
       if (on === "ceil") f.vy = -f.vy * 0.18;
       else { f.vx = -f.vx * 0.22; f.vy *= 0.86; }
     }
-    return { on, i: hit, soft };
+    return { on, i: hit, soft, lip };
   }
 
+  /** Where a sling starts: halfway up a ledge, one that goes over it starts from its top. */
+  private stance(dx: number): { x: number; y: number; on: Grip | null } {
+    const d = this.dog, l = d.lip;
+    return d.haul > 0 && l && dx * l.way > 0.1 ? { x: l.x + l.way * STEP, y: l.y + R + 0.01, on: "floor" } : d;
+  }
   /** The way he would go from here; it always leaves the surface he holds, never into it. */
   leave(dx: number, dy: number): [number, number] | null {
-    const g = this.dog.on;
+    const g = this.stance(dx).on;
     if (!g) return [dx, dy];
     const [nx, ny] = NORMAL[g], n = dx * nx + dy * ny;
     if (n < -0.45) return null;
@@ -128,12 +158,12 @@ export class Sim {
     return [(tx / l) * k + nx * 0.09, (ty / l) * k + ny * 0.09];
   }
   start(dx: number, dy: number, power: number): Fly {
-    const dart = this.flight === "dart";
+    const dart = this.flight === "dart", at = this.stance(dx);
     const v = dart ? DART.speed : SPEED.min + (SPEED.max - SPEED.min) * power;
-    return { x: this.dog.x, y: this.dog.y, vx: dx * v, vy: dy * v, dart: dart ? DART.reach * (0.35 + 0.65 * power) : 0 };
+    return { x: at.x, y: at.y, vx: dx * v, vy: dy * v, dart: dart ? DART.reach * (0.35 + 0.65 * power) : 0 };
   }
   /** What the sling promises: points along the way, where it ends, and whether something hurts on it. */
-  path(dx: number, dy: number, power: number): { pts: [number, number][]; on: Grip | null; hurts: boolean; soft: boolean } | null {
+  path(dx: number, dy: number, power: number): { pts: [number, number][]; on: Grip | null; hurts: boolean; soft: boolean; lip?: Lip | null } | null {
     const d = this.leave(dx, dy);
     if (!d) return null;
     const f = this.start(d[0], d[1], power), pts: [number, number][] = [];
@@ -143,7 +173,7 @@ export class Sim {
       if (this.still(f.x, f.y)) return { pts: [...pts, [f.x, f.y]], on: null, hurts: true, soft: false };
       run += Math.hypot(f.x - px, f.y - py);
       if (run > 15) { run -= 15; pts.push([f.x, f.y]); }
-      if (hit) return { pts: [...pts, [f.x, f.y]], on: hit.on, hurts: false, soft: hit.soft };
+      if (hit) return { pts: [...pts, [f.x, f.y]], on: hit.on, hurts: false, soft: hit.soft, lip: hit.lip };
     }
     return { pts, on: null, hurts: false, soft: false };
   }
@@ -192,16 +222,48 @@ export class Sim {
       d.vy = Math.max(d.vy, -260);
       d.dart = 0;
     }
-    Object.assign(d, { roll: ROLL.time, way, face: way });
+    Object.assign(d, { roll: ROLL.time, way, face: way, teeter: 0, brink: null });
     this.aim.on = false;
     this.queued = null;
     this.ev.push({ t: "roll", dir: way, air: !d.on });
     return true;
   }
-  /** Is there floor under his middle, there? */
-  private stands(x: number) {
-    const foot = this.dog.y - R;
-    return this.around(this.dog.y).some((i) => { const s = this.L.solids[i]; return this.live(i) && x > s.x - 3 && x < s.x + s.w + 3 && Math.abs(s.y + s.h - foot) < 1.5; });
+  /** On the very edge of a floor? Then it's his arms that keep him up there. */
+  private balance(way: number): boolean {
+    const d = this.dog, foot = d.y - R;
+    for (const w of [way, -way]) {
+      if (this.stands(d.x + w * (BRINK + 3), foot) || this.touch(d.x + w * 12, d.y) >= 0) continue;
+      let edge = -1e9;
+      for (const i of this.around(d.y)) { const s = this.L.solids[i]; if (this.live(i) && Math.abs(s.y + s.h - foot) < 1.5 && s.x < d.x + R && s.x + s.w > d.x - R) edge = Math.max(edge, w > 0 ? s.x + s.w : -s.x); }
+      if (edge < -1e8) return false;
+      Object.assign(d, { teeter: TEETER, tilt: w, brink: edge * w, face: w });
+      this.ev.push({ t: "teeter" });
+      return true;
+    }
+    return false;
+  }
+  /** His feet find the edge, and once he has his balance back, the safe side of it. */
+  private steady(dt: number) {
+    const d = this.dog, to = d.brink! - d.tilt * (d.teeter > RELIEF * 0.8 ? 3 : 13), x = d.x + (to - d.x) * (1 - Math.exp(-(d.teeter > RELIEF ? 24 : 9) * dt));
+    d.teeter = this.aim.on ? 0 : Math.max(0, d.teeter - dt);
+    if (this.touch(x, d.y) < 0) d.x = x;
+    if (!d.teeter && Math.abs(to - d.x) < 0.5) d.brink = null;
+  }
+  /** One moment of climbing onto a ledge: his weight drops onto his paws, then he goes up and over. */
+  private climb(dt: number) {
+    const d = this.dog, l = d.lip!, ease = (a: number, b: number, p: number) => { const k = clamp((p - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+    d.haul = Math.max(0, d.haul - dt);
+    const p = 1 - d.haul / HAUL, hang = Math.min(d.fy, l.y - 24), side = l.x - l.way * (R + 0.01), up = ease(0.51, 0.88, p);
+    d.x = side + (l.x + l.way * STEP - side) * ease(OVER, 0.96, p);
+    d.y = (d.fy + (hang - d.fy) * ease(0, 0.2, p)) * (1 - up) + (l.y + R + 0.01) * up;
+    if (!d.haul) this.top();
+  }
+  /** Up there, on his feet. */
+  private top() {
+    const d = this.dog, l = d.lip!;
+    Object.assign(d, { x: l.x + l.way * STEP, y: l.y + R + 0.01, on: "floor", haul: 0, face: l.way });
+    d.hold = this.under();
+    this.ev.push({ t: "up" });
   }
   /** One moment of a roll: quick at first, then it runs out. On the ground a wall or an edge ends it. */
   private rolling(dt: number) {
@@ -209,7 +271,9 @@ export class Sim {
     d.roll = Math.max(0, d.roll - dt);
     if (!d.on) { d.vx = clamp(d.under + d.way * ((ROLL.air * 2) / ROLL.time) * k, -SPEED.max, SPEED.max); return; }
     const x = d.x + d.way * ((ROLL.ground * 2) / ROLL.time) * k * dt;
-    if (this.touch(x, d.y) >= 0 || !this.stands(x)) d.roll = Math.min(d.roll, ROLL.time * SKID);
+    // an edge stops him short, arms out
+    if (this.touch(x, d.y) < 0 && !this.stands(x, d.y - R)) { d.roll = 0; this.balance(d.way); return; }
+    if (this.touch(x, d.y) >= 0) d.roll = Math.min(d.roll, ROLL.time * SKID);
     else { d.x = x; d.hold = this.under(); }
     if (was > ROLL.time * SKID && d.roll <= ROLL.time * SKID) this.ev.push({ t: "skid" });
   }
@@ -219,7 +283,7 @@ export class Sim {
     const f = this.start(go[0], go[1], power);
     this.ev.push({ t: "sling", from: d.on, power });
     this.calm = false;
-    Object.assign(d, f, { on: null, hold: -1, air: 0, roll: 0, rolled: false });
+    Object.assign(d, f, { on: null, hold: -1, air: 0, roll: 0, rolled: false, haul: 0, teeter: 0, brink: null });
     if (Math.abs(d.vx) > 20) d.face = d.vx > 0 ? 1 : -1;
   }
 
@@ -243,6 +307,7 @@ export class Sim {
     const d = this.dog, a = this.aim;
     if (!a.on || d.down || d.stun > 0) return;
     if (!d.shells) { this.ev.push({ t: "dry" }); return; }
+    if (d.haul > 0) this.top();
     d.shells--;
     d.sinceShot = 0;
     this.calm = false;
@@ -297,15 +362,17 @@ export class Sim {
     d.hearts--;
     d.safe = 1.3;
     d.stun = 0.3;
+    // halfway over a ledge he's knocked back off its side, never through it
+    if (d.haul > 0 && d.lip && this.touch(d.x, d.y) >= 0) { d.x = d.lip.x - d.lip.way * (R + 0.01); if (nx) nx = -d.lip.way * Math.abs(nx); else fx = d.lip.x + d.lip.way * R; }
     if (!nx && !ny) { const l = Math.hypot(d.x - fx, d.y - fy) || 1; nx = (d.x - fx) / l; ny = (d.y - fy) / l; }
-    Object.assign(d, { on: null, hold: -1, dart: 0, vx: nx * 360, vy: ny * 260 + 260, air: 0, roll: 0 });
+    Object.assign(d, { on: null, hold: -1, dart: 0, vx: nx * 360, vy: ny * 260 + 260, air: 0, roll: 0, haul: 0, teeter: 0, brink: null });
     this.queued = null;
     if (d.hearts <= 0) { d.down = 0.0001; this.ev.push({ t: "dead" }); } else this.ev.push({ t: "hurt" });
   }
   /** Back at the last hatch, with everything above it as it was. */
   revive() {
     const h = this.at < 0 ? null : this.L.hatches[this.at], y = h ? h.foot : 0;
-    Object.assign(this.dog, { x: h ? h.x : 180, y: y + R + 0.01, vx: 0, vy: 0, dart: 0, on: "floor", hearts: HEARTS, shells: SHELLS, safe: 0.8, stun: 0, down: 0, air: 0, roll: 0, rolled: false });
+    Object.assign(this.dog, { x: h ? h.x : 180, y: y + R + 0.01, vx: 0, vy: 0, dart: 0, on: "floor", hearts: HEARTS, shells: SHELLS, safe: 0.8, stun: 0, down: 0, air: 0, roll: 0, rolled: false, haul: 0, teeter: 0, brink: null });
     this.nearY = 1e9;
     this.L.crates.forEach((c, i) => { if (c.y > y) this.crates[i] = true; });
     this.L.mines.forEach((m, i) => { if (m.y > y) this.mines[i] = true; });
@@ -332,9 +399,11 @@ export class Sim {
     if (d.down) { d.down += dt; d.vy -= G * dt; d.x += d.vx * dt; d.y += d.vy * dt; return; }
 
     if (d.roll > 0) this.rolling(dt);
+    if (d.haul > 0) this.climb(dt);
+    if (d.brink !== null && d.on === "floor") this.steady(dt);
     if (d.on) {
       d.air = 0; d.rolled = false;
-      if (d.hold < 0 || !this.live(d.hold)) { d.hold = this.under(); if (d.hold < 0) { d.on = null; d.vx = d.vy = 0; } }
+      if (d.hold < 0 || !this.live(d.hold)) { d.hold = this.under(); if (d.hold < 0) { d.on = null; d.vx = d.vy = 0; d.haul = d.teeter = 0; d.brink = null; } }
       if (d.shells < SHELLS && d.sinceShot > 0.42) { d.shells = SHELLS; this.ev.push({ t: "reload" }); }
     } else {
       d.air += dt;
@@ -343,9 +412,18 @@ export class Sim {
       if (hit && hit.on !== "floor") d.roll = 0;
       if (hit && !hit.soft) { if (speed > 160) this.ev.push({ t: "bump", on: hit.on, speed }); }
       else if (hit && !(d.stun > 0.12)) {
+        const way = Math.sign(d.vx) || d.face;
         d.on = hit.on; d.hold = hit.i; d.vx = d.vy = d.dart = 0;
         if (hit.on === "left") d.face = 1; else if (hit.on === "right") d.face = -1;
-        this.ev.push({ t: "land", on: hit.on, speed });
+        if (hit.lip) {
+          // his chest already over it: straight onto his belly, and up
+          const quick = hit.lip.y - d.y < 10;
+          Object.assign(d, { lip: hit.lip, haul: HAUL * (quick ? 1 - OVER : 1), fy: d.y, face: hit.lip.way });
+          this.ev.push({ t: "catch", lip: hit.lip, quick });
+        } else {
+          this.ev.push({ t: "land", on: hit.on, speed });
+          if (hit.on === "floor" && !d.roll) this.balance(way);
+        }
         if (this.queued) { const q = this.queued; this.queued = null; this.sling(q.dx, q.dy, q.power); }
       } else if (hit) { if (hit.on === "left" || hit.on === "right") d.vx = 0; else d.vy = 0; }
     }

@@ -31,6 +31,40 @@ def unpaper(im, paper):
     rgb = np.where(half, (a[..., :3] - (1 - k) * np.array(paper, np.float32)) / np.maximum(k, 0.12), a[..., :3])
     return Image.fromarray(np.concatenate([np.clip(rgb, 0, 255), a[..., 3:]], 2).astype(np.uint8), "RGBA")
 
+def blocks(a):
+    """The flat blue blocks a sheet stands him on, as Weave's cutter leaves them: left, top, right and foot of each."""
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    m = (b - r > 45) & (g - r > 25) & (a[..., 3] > 200)
+    out = []
+    for c in comps((m * 255).astype(np.uint8), least=48000):
+        x0, y0, x1, y1 = max(0, c["x0"] - 4), max(0, c["y0"] - 4), c["x1"] + 4, c["y1"] + 4
+        q = m[y0:y1, x0:x1]; low = [np.where(v)[0] for v in q[q.shape[0] // 2::5] if v.any()]
+        top = np.median([np.where(q[:, i])[0][0] for i in range(0, q.shape[1], 5) if q[:, i].any()])
+        out.append((x0 + int(np.median([v[0] for v in low])), y0 + int(top), x0 + int(np.median([v[-1] for v in low])) + 1, y1))
+    return sorted(out, key=lambda b: (b[1] // (a.shape[0] // 2), b[0]))
+
+def unblock(im):
+    """The block out by its colour, which he has nowhere; his own outline stays as it was cut. Also, where the blocks stood."""
+    a = np.asarray(im.convert("RGBA")).astype(np.float32).copy()
+    found = blocks(a)
+    for l, t, r, b in found:
+        m = 14; y0, y1, x0, x1 = max(0, t - m), min(a.shape[0], b + m), max(0, l - m), min(a.shape[1], r + m)
+        c = a[y0:y1, x0:x1]
+        blue = np.median(a[t + 40:t + 100, (l + r) // 2 - 20:(l + r) // 2 + 20, :3].reshape(-1, 3), 0)
+        k = np.clip((c[..., 2] - c[..., 0] - 4) / ((blue[2] - blue[0] - 4) * 0.93), 0, 1)[..., None]
+        own = np.where(k < 0.97, (c[..., :3] - k * blue) / np.maximum(1 - k, 0.03), c[..., :3])
+        c[..., :3] = np.clip(np.where(k > 0.08, np.minimum(own, c[..., :3]), c[..., :3]), 0, 255)
+        al = c[..., 3] * (1 - k[..., 0]); H, W = al.shape; h = 5
+        # the hairline around it goes too, but for what he covers
+        yy, xx = np.arange(y0, y1), np.arange(x0, x1)
+        al[np.ix_(np.abs(yy - t) <= h, ~((a[max(0, t - 12), x0:x1, 3] > 120) | (al[min(H - 1, t + 12 - y0)] > 120)))] = 0
+        for x in (l, r):
+            keep = (al[:, np.clip(x - 12 - x0, 0, W - 1)] > 120) | (al[:, np.clip(x + 12 - x0, 0, W - 1)] > 120) | (yy < t - h)
+            al[np.ix_(~keep, np.abs(xx - x) <= h)] = 0
+        al[np.ix_(np.abs(yy - b) <= h + 8, (xx >= l - h) & (xx <= r + h))] = 0
+        c[..., 3] = al
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), found
+
 def load(name):
     # the sheets as they came, or as the backup keeps them
     p = f"{SRC}/{name}.png"
@@ -257,6 +291,20 @@ for sheet, names in (("roll_cut", "roll0 roll1 roll2! roll3! roll4! roll5 - rise
         ax, ay = hold(im, "mass" if mass else "flat")
         e = k * ROLL * EVEN.get(key, 1)
         dog.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
+# on a ledge: he's pinned to its corner, so nothing slides while the drawings change. The climb by the corner itself, what
+# stands up there as far from it as the game stands him (`STEP` and the rest in lib/toastd/sim.ts)
+for sheet, size, side, names in (
+        ("climb_cut", 0.95, 0, "catch - - - - knee tent done:14"),
+        ("climb2_cut", 0.95, 0, "hang kickA kickB pull belly - - -"),
+        ("edge_cut", 0.88, 2, "back:-3 back2:-3 - skate:-3 fore:-3 whirl:-3 low:-3 frozen:-3"),
+        ("flail_cut", 0.84, 2, "- - - - - - - phew:-8")):
+    im0, found = unblock(unpaper(load(sheet), (179, 171, 169)))
+    for key, p, b in zip(names.split(), cells(im0, 4, 2), found):
+        if key == "-": continue
+        key, _, off = key.partition(":")
+        im, x0, y0 = trim(p)
+        e = k * size * EVEN.get(key, 1)
+        dog.add("d." + key, shrink(im, e), dict(ax=round((b[side] - x0) * e + float(off or 0) * PX, 1), ay=round((b[1] - y0) * e, 1), s=PX))
 textures.append(dict(name="dog", size=dog.pack(frames, len(textures), 90)))
 
 bits = Atlas("bits", 2048)

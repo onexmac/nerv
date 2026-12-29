@@ -74,6 +74,12 @@ export class View {
       const n: [number, number] = e.on === "floor" ? [0, -1] : e.on === "ceil" ? [0, 1] : e.on === "left" ? [-1, 0] : [1, 0];
       this.add(["x.dust"], d.x + n[0] * R, d.y + n[1] * R, 0.34, { s0: 0.42 + 0.2 * hard, s1: 0.75 + 0.35 * hard, rot: r, look: { tint: dust, a: 0.5 + 0.45 * hard } });
       this.shake = Math.max(this.shake, 5 * hard * hard);
+    } else if (e.t === "catch" || e.t === "up" || e.t === "teeter") {
+      // dust off the corner when he catches on, on the ledge's side and never over his face; when he's up or lands on the brink a few grains fall too
+      const l = d.lip, x = e.t === "teeter" ? d.brink ?? d.x : l ? l.x : d.x, y = e.t === "teeter" ? d.y - R : l ? l.y : d.y, out = e.t === "teeter" ? d.tilt : l ? -l.way : 1, big = e.t === "catch";
+      this.add(["x.puff0", "x.puff0", "x.puff1"], x + (big ? -out * 26 : out * 3), y + 3, 0.3, { s0: 0.2, s1: big ? 0.46 : 0.5, vx: big ? -out * 60 : out * 40, vy: 8, drag: 4, look: { tint: dust, a: 0.8 }, rot: rnd(x + y) * 6 });
+      if (!big) for (let i = 0; i < 3; i++) this.add(["dot"], x + out * 2, y - 2, 0.6 + rnd(x + i) * 0.2, { vx: out * (20 + rnd(y + i) * 60), vy: 30 + rnd(i * 3 + x) * 70, g: 700, s0: 1.7 + rnd(i + y) * 1.2, s1: 0.8, look: { tint: dust } });
+      if (big) this.shake = Math.max(this.shake, 2.5);
     } else if (e.t === "bump") {
       this.add(["x.puff0", "x.puff1"], d.x + (e.on === "right" ? R : e.on === "left" ? -R : 0), d.y + (e.on === "ceil" ? R : 0), 0.24, { s0: 0.3, s1: 0.6, look: { tint: dust, a: 0.75 } });
       this.shake = Math.max(this.shake, 2);
@@ -245,9 +251,10 @@ export class View {
     if (path && showAim > 0) {
       const n = path.pts.length - 1, bad = path.hurts, c = bad ? WARN : PAPER;
       path.pts.forEach(([x, y], i) => { if (i < 1 || i === n) return; const k = 1 - (i / Math.max(8, n)) * 0.55; p.round(x, y, 1.7 + 3.1 * k, { mix: INK, a: 0.75 * showAim }); p.round(x, y, 0.5 + 2.9 * k, { mix: c, a: showAim }); });
-      const [ex, ey] = path.pts[n], hold = path.on && path.soft;
+      // a ledge he'll climb is marked on its top, where he ends up
+      const lip = path.lip, on = lip ? "floor" : path.on, [ex, ey] = lip ? [lip.x + lip.way * 15, lip.y + R] : path.pts[n], hold = path.on && path.soft;
       if (hold) {
-        const [nx, ny] = path.on === "floor" ? [0, -1] : path.on === "ceil" ? [0, 1] : path.on === "left" ? [-1, 0] : [1, 0], px = ex + nx * R, py = ey + ny * R, l = 15;
+        const [nx, ny] = on === "floor" ? [0, -1] : on === "ceil" ? [0, 1] : on === "left" ? [-1, 0] : [1, 0], px = ex + nx * R, py = ey + ny * R, l = 15;
         p.bar(px - ny * (l + 1.6), py - nx * (l + 1.6), px + ny * (l + 1.6), py + nx * (l + 1.6), 7, { mix: INK, a: 0.75 * showAim }); p.bar(px - ny * l, py - nx * l, px + ny * l, py + nx * l, 3.6, { mix: PAPER, a: showAim });
         p.round(px, py, 24, { tint: PAPER, add: 1, a: 0.5 * showAim }, true);
       } else for (const q of [1, -1]) { p.bar(ex - 6.4, ey - 6.4 * q, ex + 6.4, ey + 6.4 * q, 5.6, { mix: INK, a: 0.75 * showAim }); }
@@ -258,7 +265,7 @@ export class View {
     for (const g of dog.ghosts) p.put(g.p.f, g.x, g.y, { rot: g.p.rot, sx: g.p.sx, sy: g.p.sy, flip: g.p.flip, mid: g.p.mid, mix: air.mist, k: 0.9, a: 0.4 * (1 - g.t / 0.2) });
     if (!(d.safe > 0 && d.hearts < HEARTS && !d.down && d.stun <= 0 && Math.floor(t * 16) % 2)) {
       const q = dog.pose(sim), dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R + (q.up ?? 0) : q.on === "ceil" ? R : 0;
-      p.put(q.f, d.x + dx, d.y + dy, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, mid: q.mid, rim: 0.9 });
+      p.put(q.f, q.at ? q.at[0] : d.x + dx, q.at ? q.at[1] : d.y + dy, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, mid: q.mid, rim: 0.9 });
     }
     for (const b of sim.bolts) {
       p.round(b.x, b.y, b.kind === "toast" ? 26 : 34, { tint: HOT, add: 1, a: 0.7 }, true);

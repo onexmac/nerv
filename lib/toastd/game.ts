@@ -188,6 +188,8 @@ export async function mountToastd(host: HTMLElement, art: Art) {
     if (t === "sling") sfx.play("sling", e.power);
     else if (t === "roll") { sfx.play("roll"); told.add("roll"); if (hint.dataset.k === "roll") hush(); }
     else if (t === "land") sfx.play("land", Math.min(1, e.speed / 950));
+    else if (t === "catch") { sfx.play("catch"); haptic.select(); }
+    else if (t === "up" || t === "teeter") sfx.play(t);
     else if (t === "bump") { sfx.play("bump"); once("bump", sim.at < 1 ? "He only holds on to moss" : "He only holds on to the pale carpet", 3.2); }
     else if (t === "shot") { sfx.play("shot"); freeze = 0.035; told.add("gun"); if (hint.dataset.k === "gun") hush(); }
     else if (t === "crate") { sfx.play("crate"); freeze = 0.05; }
