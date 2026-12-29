@@ -1717,8 +1717,8 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       cleanups.push(inkFollow(kToc, "on"));
     }
   }
-  // eva02: home lives in the dock beside the burger, in honey (Marcos, 29 Dec: "Home ought to be hunny orange. And
-  // let's have it next to the burger menu at the bottom"); on the shelf it folds away with the burger
+  // eva02: home lives in the dock, in honey, at its far left (Marcos, 29 Dec: "Home ought to be hunny orange", then
+  // "Home button on the far left of the footer"); on the shelf it folds away with the burger
   const kHome = data.ink ? h("button", "key home", ICON.home) : null;
   if (kHome) {
     kHome.type = "button";
@@ -1728,7 +1728,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   // the title at the left, then the three keys together (Marcos, 3 Dec: "Mueve el título del footer hacia la
   // izquierda y la Aa next to the bookmark"): Aa, the bookmark, the burger
   const MARKS = data.bookmarks !== false;
-  bar.append(...(MARKS ? [mid, kAa, kMark] : [mid, kAa]), ...(kHome ? [kHome] : []), kToc);
+  bar.append(...(kHome ? [kHome] : []), ...(MARKS ? [mid, kAa, kMark, kToc] : [mid, kAa, kToc]));
   dock.append(panel, cut, bar);
   const sel = h("div", "hb-sel");
   // how far through the chapter, as a short upright line at the page's lower right (Marcos, 3 Dec: "put it vertically
