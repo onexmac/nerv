@@ -305,6 +305,15 @@ for sheet, size, side, names in (
         im, x0, y0 = trim(p)
         e = k * size * EVEN.get(key, 1)
         dog.add("d." + key, shrink(im, e), dict(ax=round((b[side] - x0) * e + float(off or 0) * PX, 1), ay=round((b[1] - y0) * e, 1), s=PX))
+# what a shot in the air does to him: held by his weight, since he turns with the shot and then right over
+RECOIL = 0.86
+for sheet, names in (("recoil_cut", "kick0 - - - - - star snap"), ("recoil2_cut", "thrown1 thrown0 over0 over1 over2 - over3 -")):
+    for key, p in zip(names.split(), cells(unpaper(load(sheet), (179, 170, 165)), 4, 2)):
+        if key == "-": continue
+        im, _, _ = trim(p)
+        ax, ay = hold(im, "mass")
+        e = k * RECOIL * EVEN.get(key, 1)
+        dog.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
 textures.append(dict(name="dog", size=dog.pack(frames, len(textures), 90)))
 
 bits = Atlas("bits", 2048)

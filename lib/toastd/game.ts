@@ -226,7 +226,8 @@ export async function mountToastd(host: HTMLElement, art: Art) {
       left += dt;
       while (left >= 1 / 120) { left -= 1 / 120; sim.step(1 / 120); }
       const ev = sim.ev; sim.ev = []; ev.forEach(hear);
-      dog.step(freeze > 0 ? dt : Math.max(dt, real * 0.5), sim);
+      // a shot's kick is quick, however thick the time around it
+      dog.step(freeze > 0 ? dt : Math.max(dt, real * (dog.reels ? 1 : 0.5)), sim);
       if (started && !sim.won) clock += real;
       if (d.down > 0.95) { sim.revive(); view.settle(sim); }
       const st = L.stages.findIndex((q) => d.y < q.to - 60);

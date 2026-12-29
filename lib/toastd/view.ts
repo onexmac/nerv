@@ -84,13 +84,14 @@ export class View {
       this.add(["x.puff0", "x.puff1"], d.x + (e.on === "right" ? R : e.on === "left" ? -R : 0), d.y + (e.on === "ceil" ? R : 0), 0.24, { s0: 0.3, s1: 0.6, look: { tint: dust, a: 0.75 } });
       this.shake = Math.max(this.shake, 2);
     } else if (e.t === "shot") {
-      const r = Math.atan2(e.dy, e.dx), warm = mix3(PAPER, FIRE, 0.35), mx = d.x + e.dx * 34, my = d.y + 8 + e.dy * 34;
+      const r = Math.atan2(e.dy, e.dx), warm = mix3(PAPER, FIRE, 0.35), air = !d.on, far = air ? 50 : 34, mx = d.x + e.dx * far, my = d.y + (air ? 0 : 8) + e.dy * far;
       this.add(["x.blast0", "x.blast1", "x.blast1", "x.blast2"], mx, my, 0.17, { s0: 0.95, s1: 1.25, rot: r, look: { tint: warm }, fade: false });
       this.add(["glow"], mx + e.dx * 30, my + e.dy * 30, 0.16, { s0: 150, s1: 90, look: { tint: FIRE, add: 1, a: 0.85 } });
       this.add(["x.puff0", "x.puff0", "x.puff1"], mx + e.dx * 22, my + e.dy * 22, 0.6, { s0: 0.5, s1: 1.15, vx: e.dx * 90, vy: e.dy * 90 + 16, drag: 4, look: { tint: dust, a: 0.75 }, rot: rnd(d.y) * 6 });
       // the pellets, as far as the nearest thing they meet
       for (let i = -3; i <= 3; i++) { const q = r + i * 0.085, v = 1150 + rnd(i + d.x) * 300; this.add(["bar"], mx, my, Math.min(0.17, e.reach / v), { vx: Math.cos(q) * v, vy: Math.sin(q) * v, rot: q, s0: 26, s1: 12, look: { mix: PAPER, a: 0.95 }, fade: false }); }
-      this.add(["f.shell"], d.x, d.y + 14, 0.9, { vx: -e.dx * 120 - d.face * 60, vy: 230, g: 800, vr: 13, s0: 0.62, s1: 0.62, look: { mid: true } });
+      // it leaves the gun, never across his face
+      this.add(["f.shell"], air ? d.x + e.dx * 30 : d.x, air ? d.y + e.dy * 30 + 6 : d.y + 14, 0.9, { vx: -e.dx * 120 - d.face * 60, vy: 230, g: 800, vr: 13, s0: 0.62, s1: 0.62, look: { mid: true } });
       this.shake = Math.max(this.shake, 6.5); this.flash = 0.13;
     } else if (e.t === "crate") {
       const c = this.L.crates[e.i];

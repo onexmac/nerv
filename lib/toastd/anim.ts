@@ -4,10 +4,10 @@
 import { HAUL, RELIEF, ROLL, SKID, TEETER, type Ev, type Fly, type Grip, type Sim } from "./sim";
 
 export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null; /** how far over his point: a ball turns about its middle */ up?: number; /** held here instead: a ledge's corner */ at?: [number, number] };
-type Beat = { f: string; d: number; base?: number };
+type Beat = { f: string; d: number; /** turned from here to there while it's held, in degrees */ from?: number; to?: number };
 const DEG = Math.PI / 180;
 // how far from level each drawing in the air points
-const LEAN: Record<string, number> = { burst: 38, leapW: 40, leapC: -48, smear: 27, fly0: 17, fly1: 12, fly2: 4, up: 84, dive: -90, brake: 14, blown: 18, air0: 0, air45: -45, air90: -90 };
+const LEAN: Record<string, number> = { burst: 38, leapW: 40, leapC: -48, smear: 27, fly0: 17, fly1: 12, fly2: 4, up: 84, dive: -90, brake: 14, air0: 0, air45: -45, air90: -90 };
 
 // A roll, by how much of it is gone: the drawing, and how far a ball turns while it's held (each is a quarter turn on
 // from the last, so the turning never stops). On the ground he throws himself over a shoulder; in the air he tucks and
@@ -21,6 +21,12 @@ const CLIMB: Turn[] = [[0.09, "catch"], [0.29, "hang"], [0.345, "kickA"], [0.4, 
 // On the brink, by the second: one foot on the corner, the other leg out, and his arms go round. Back, forward, back
 // again, dead still, and out of it.
 const FLAIL: [f: string, d: number][] = [["back", 0.2], ["back2", 0.13], ["whirl", 0.06], ["fore", 0.12], ["skate", 0.2], ["whirl", 0.06], ["low", 0.1], ["back", 0.18], ["whirl", 0.06], ["fore", 0.1], ["low", 0.09], ["frozen", TEETER - RELIEF - 1.3], ["phew", RELIEF]];
+// A shot in the air is too much gun for so small a dog. Drawn for a shot straight ahead and turned with it: the barrels
+// jump off the shot's line, he's thrown back folded in half, over backwards, arms and legs out to brake, and the gun
+// snapped shut. How much of the shot's own angle is left at the end of each (the somersault itself brings him upright),
+// and how far his barrels still are from where they're drawn, in degrees: at first they lie along the shot.
+const RECOIL: [f: string, d: number, left: number, jump: number][] = [["kick0", 0.05, 1, -22], ["thrown0", 0.07, 1, 0], ["thrown1", 0.1, 0.95, 0], ["over0", 0.075, 0.75, 0], ["over1", 0.07, 0.5, 0], ["over2", 0.075, 0.25, 0], ["over3", 0.075, 0.08, 0], ["star", 0.14, 0, 0], ["snap", 0.16, 0, 0]];
+const LEVEL = -46;
 /** Half a ball's height, in units. */
 const BALL = 30;
 
@@ -38,9 +44,13 @@ export class Actor {
   /** Is this roll on the ground? */
   private low = false;
   private rolled = 0;
+  /** The shot he's still reeling from: its angle, and the side he faced. */
+  private shot = { dx: 1, dy: 0, face: 1 };
   /** From where he flew in to where the ledge's corner holds him: he's there in a few frames, never in one. */
   private slip: [number, number] = [0, 0];
 
+  /** Is a shot in the air still throwing him about? */
+  get reels() { return this.q.length > 0 && this.q[0].from !== undefined; }
   private play(...b: Beat[]) { this.q = b; this.t = 0; }
   hear(e: Ev, sim: Sim) {
     const beat = (f: string, d: number): Beat => ({ f, d });
@@ -65,9 +75,16 @@ export class Actor {
     else if (e.t === "teeter") { this.play(); this.s = -0.14; this.v = 0; this.bored = 4; }
     else if (e.t === "bump") { this.s = -0.22; this.play(beat("hurt", 0.13), beat("panic0", 0.1)); }
     else if (e.t === "shot") {
-      this.s = -0.2; this.v = -1;
       const on = sim.dog.on;
-      this.play(beat(!on ? "blown" : on === "floor" ? "kick" : on === "ceil" ? "ceilkick" : "wallkick", on ? 0.13 : 0.15));
+      this.s = on ? -0.2 : -0.3; this.v = on ? -1 : 9;
+      if (!on) {
+        // straight up or down he keeps the side he had
+        const face = Math.abs(e.dx) > 0.12 ? Math.sign(e.dx) : sim.dog.face, turn = Math.atan2(e.dy, e.dx * face) / DEG;
+        this.shot = { dx: e.dx, dy: e.dy, face }; sim.dog.face = face; this.ghost = 0.24;
+        // coming upright from a shot below him goes with the somersault; from one above it goes against it, so each drawing holds still
+        let was = turn, off = LEVEL;
+        this.play(...RECOIL.map(([f, d, left, jump]) => { const to = turn * left, b: Beat = { f, d, from: (turn > 0 ? to : was) + off, to: to + jump }; was = to; off = jump; return b; }));
+      } else this.play(beat(on === "floor" ? "kick" : on === "ceil" ? "ceilkick" : "wallkick", 0.13));
     } else if (e.t === "reload" && sim.dog.on === "floor" && !sim.aim.on && !sim.dog.teeter) this.play(beat("reload", 0.3));
     else if (e.t === "foe" && sim.dog.on === "floor") this.bored = 0.9;
     else if (e.t === "hurt" || e.t === "dead") { this.s = 0.4; this.play(beat("hurt", 0.32)); }
@@ -82,6 +99,8 @@ export class Actor {
     // what a roll leaves behind: everything loose overtakes him, then he springs up out of it
     if (this.rolled > 0 && d.roll <= 0 && d.on === "floor" && !d.teeter && !this.q.length) { this.s = -0.2; this.v = 0; this.play({ f: "crush", d: 0.06 }, { f: "spring", d: 0.07 }, { f: "rise", d: 0.17 }); }
     this.rolled = d.roll;
+    // a new aim while he reels: he comes out of the somersault straight onto the gun, never cut in the middle of it
+    if (this.reels && ["star", "snap"].includes(this.q[0].f) && a.on && a.dx * this.shot.dx + a.dy * this.shot.dy < 0.94) this.play();
     while (this.q.length && this.t > this.q[0].d) { this.t -= this.q[0].d; this.q.shift(); }
     // aiming he coils: the harder the pull, the lower he sits
     const to = a.on && d.on ? -0.05 - 0.13 * a.power : 0;
@@ -111,8 +130,9 @@ export class Actor {
       return { f, ang: null, turn: f === "phew" ? 0 : Math.sin(this.life * (f === "frozen" ? 46 : 17)) * (f === "frozen" ? 0.7 : 4) * DEG };
     }
     if (this.q.length && !(a.on && d.on && ["rebound", "settle", "reload", "crush", "spring", "rise", "done"].includes(this.q[0].f))) {
-      const f = this.q[0].f;
-      return { f, ang: !d.on && f in LEAN && f !== "blown" ? Math.atan2(d.vy, Math.abs(d.vx)) : null };
+      const { f, d: long, from, to } = this.q[0];
+      if (from !== undefined && to !== undefined) return { f, ang: null, turn: (from + (to - from) * Math.min(1, this.t / long)) * DEG };
+      return { f, ang: !d.on && f in LEAN ? Math.atan2(d.vy, Math.abs(d.vx)) : null };
     }
     if (sim.won && d.on === "floor") return { f: "win", ang: null };
     const up = Math.atan2(a.dy, Math.abs(a.dx)) / DEG;
@@ -146,7 +166,7 @@ export class Actor {
   pose(sim: Sim): Pose {
     const d = sim.dog, a = sim.aim, k = this.pick(sim), f = k.f;
     const lip = d.haul > 0 ? d.lip : null;
-    const face = d.roll > 0 ? d.way : lip ? lip.way : d.on === "left" ? 1 : d.on === "right" ? -1 : !d.on && a.on ? Math.sign(a.dx) || d.face : d.face;
+    const face = d.roll > 0 ? d.way : lip ? lip.way : this.reels && !d.down ? this.shot.face : d.on === "left" ? 1 : d.on === "right" ? -1 : !d.on && a.on ? Math.sign(a.dx) || d.face : d.face;
     const rot = k.turn ?? (k.ang === null ? 0 : k.ang - (LEAN[f] ?? 0) * DEG);
     // a held rest still breathes
     const calm = d.on && !a.on && !this.q.length ? Math.sin(this.life * 4.4) * 0.014 : 0;
