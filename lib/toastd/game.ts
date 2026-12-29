@@ -118,7 +118,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const touchDown = (e: TouchEvent) => {
     sfx.wake();
     const now = Array.from(e.touches), fresh = Array.from(e.changedTouches);
-    if (now.length > most) { most = now.length; ver.textContent = `eva01, fingers seen at once: ${most}`; }
+    if (now.length > most) { most = now.length; ver.textContent = `eva01, fingers at once: ${most}`; }
     // a finger whose end never came isn't holding anything
     if (finger !== null && !now.some((t) => t.identifier === finger)) lose();
     for (const t of fresh) {
