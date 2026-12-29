@@ -10,6 +10,7 @@
 #       the kit's pieces collide with, measured from their own outline
 import json, os, sys
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 
@@ -167,6 +168,9 @@ def tight(im, box, m=4):
     ys = np.where(a.any(1))[0]; xs = np.where(a.any(0))[0]
     return c.crop((max(0, xs[0] - m), max(0, ys[0] - m), min(c.width, xs[-1] + 1 + m), min(c.height, ys[-1] + 1 + m)))
 
+# a page is squeezed on the side while the next one is measured
+PRESS, pages = ThreadPoolExecutor(2), []
+
 class Atlas:
     """Shelves, tallest first."""
     def __init__(self, name, width): self.name, self.w, self.items = name, width, []
@@ -182,13 +186,38 @@ class Atlas:
         for (key, im, meta), (px, py) in zip(self.items, place):
             sheet.paste(im, (px, py))
             frames[key] = dict(t=tex, x=px, y=py, w=im.width, h=im.height, **meta)
-        sheet.save(os.path.join(OUT, self.name + ".webp"), quality=q, alpha_quality=92, method=6)
-        print(self.name, sheet.size, os.path.getsize(os.path.join(OUT, self.name + ".webp")) // 1024, "KB")
+        to = os.path.join(OUT, self.name + ".webp")
+        def save():
+            sheet.save(to, quality=q, alpha_quality=92, method=6)
+            print(os.path.basename(to), sheet.size, os.path.getsize(to) // 1024, "KB")
+        pages.append(PRESS.submit(save))
         return [self.w, H]
 
 def shrink(im, k):
     # by premultiplied colour, so an edge never picks up what lies under the empty paper
     return im.convert("RGBa").resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS).convert("RGBA")
+
+def label(s):
+    """The pieces of a mask, corners touching, numbered from 1: run by run, each joined to the ones over it."""
+    H, W = s.shape
+    d = np.diff(np.pad(s, ((0, 0), (1, 1))).astype(np.int8), axis=1)
+    (r, a), b = np.nonzero(d == 1), np.nonzero(d == -1)[1]
+    up = list(range(len(r)))
+    def root(i):
+        while up[i] != i: up[i] = up[up[i]]; i = up[i]
+        return i
+    first = np.searchsorted(r, np.arange(H + 1))
+    for y in range(1, H):
+        i, end, j, stop = first[y - 1], first[y], first[y], first[y + 1]
+        while i < end and j < stop:
+            if a[j] <= b[i] and a[i] <= b[j]: up[root(j)] = root(i)
+            if b[i] < b[j]: i += 1
+            else: j += 1
+    who = np.array([root(i) for i in range(len(r))], int)
+    ids, num = np.unique(who, return_inverse=True)
+    lab = np.zeros((H, W + 1), np.int64)
+    np.add.at(lab, (r, a), num + 1); np.add.at(lab, (r, b), -(num + 1))
+    return np.cumsum(lab, axis=1)[:, :W], len(ids)
 
 def cells(im, cols, rows, cut=None, least=260, crumb=0.02):
     """Each cell's drawing: every piece of ink whose middle is in the cell, and nothing of its neighbours."""
@@ -196,17 +225,10 @@ def cells(im, cols, rows, cut=None, least=260, crumb=0.02):
     if cut: a[cut - 1:cut + 1] = 0
     st = 4
     s = a[::st, ::st] > 60
-    H, W = s.shape
-    lab = np.zeros((H, W), np.int32); n = 0; info = [None]
-    for y, x in zip(*np.where(s)):
-        if lab[y, x]: continue
-        n += 1; lab[y, x] = n; q = deque([(y, x)]); c = 0; sx = sy = 0
-        while q:
-            j, i = q.popleft(); c += 1; sx += i; sy += j
-            for v in (j - 1, j, j + 1):
-                for u in (i - 1, i, i + 1):
-                    if 0 <= v < H and 0 <= u < W and s[v, u] and not lab[v, u]: lab[v, u] = n; q.append((v, u))
-        info.append((c * st * st, int(sx / c * st / (im.width / cols)), int(sy / c * st / (im.height / rows))))
+    lab, n = label(s)
+    ys, xs = np.nonzero(lab); on = lab[ys, xs]; c = np.maximum(1, np.bincount(on, minlength=n + 1))
+    sx, sy = np.bincount(on, xs, n + 1) / c, np.bincount(on, ys, n + 1) / c
+    info = [None] + [(int(c[i]) * st * st, int(sx[i] * st / (im.width / cols)), int(sy[i] * st / (im.height / rows))) for i in range(1, n + 1)]
     rgb = np.asarray(im)
     out = []
     for ry in range(rows):
@@ -250,6 +272,10 @@ def hold(im, how):
         f = np.where(a[ys[-1] - max(4, int(a.shape[0] * 0.05)):].any(0))[0]
         return (f[0] + f[-1]) / 2, ys[-1] - 1
     if how == "flat": return cx, ys[-1] - 1
+    if how == "core":
+        # what's left of him when everything thin is worn away: his body, never the crescents he throws or his scarf
+        b = np.asarray(im.getchannel("A").resize((im.width // 4, im.height // 4)).point(lambda v: 255 * (v > 110)).filter(ImageFilter.MinFilter(23))) > 0
+        if b.any(): y, x = np.where(b); return x.mean() * 4 + 2, y.mean() * 4 + 2
     if how == "ceil":
         f = np.where(a[ys[0]:ys[0] + max(4, int(a.shape[0] * 0.04))].any(0))[0]
         return (f[0] + f[-1]) / 2, ys[0] + 1
@@ -317,7 +343,7 @@ SHEETS = [
     ("q1", 5, 3, None, "idle0 idle1 - idle2 look dip crush pancake burst! smear! - rebound settle blow win", "feet"),
     ("q2", 5, 3, None, "fly0 fly1 fly2 brake blown ball0 ball1 ball2 ball3 panic0 panic1 hurt air0 air45 air90", "mass"),
     ("q3", 5, 3, 1437, "aim90 aim60 aim30 aim0 kick - - - - - ceil0 ceil45 ceil90 ceilkick reload", "feet"),
-    ("q4", 5, 3, None, "slamW - - - - leapW! slamC hang0 hang1 hang2 windC leapC! up! dive! splat", "feet"),
+    ("q4", 5, 3, None, "slamW slung0 slung1 slung2 - leapW! slamC hang0 hang1 hang2 windC leapC! up! dive! splat", "feet"),
 ]
 HOLD = dict(ceil0="ceil", ceil45="ceil", ceil90="ceil", ceilkick="ceil", hang0="ceil", hang1="ceil", hang2="ceil", slamC="ceil", windC="ceil",
             slamW="left", pancake="flat", splat="flat", kick="flat", win="flat")
@@ -399,18 +425,26 @@ for i, (key, p) in enumerate(zip("swing0 swing1 swing2 swing3 bounce0 bounce1 la
     dog.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
 textures.append(dict(name="dog", size=dog.pack(frames, len(textures), 90)))
 # his sword: him in one drawing, the blade in others held by the same point.
-# The keys are held by his weight; the smears between them by the place that keeps his body where the keys have it
+# He's held by his own weight in all of them, the crescents of a smear left out, so his body stays where it is while they fly
 SWORD = 0.86
 sword = Atlas("sword", 2048)
-SMEARS = [None] * 8
-for sheet, names, at in (("sword_cut", "sword0 sword1 sword2 sword3 sword4 sword5 sword6 sword7", [None] * 8), ("smear_cut", "slash0 slash1 slash2 slash3 slash4 slash5 slash6 -", SMEARS)):
-    for i, (key, p) in enumerate(zip(names.split(), cells(grade(unpaper(load(sheet), (184, 175, 170))), 4, 2, crumb=0.02 if at[0] is None else 0))):
+# Weave drew his head smaller on two of the new pages: each page by its own size, so his head never is
+GREY, WARM = (184, 175, 170), (178, 170, 165)
+BLADES = (("sword_cut", GREY, 1, "sword0 - sword2 sword3 - - sword6 sword7"), ("smear_cut", GREY, 1, "slash0 - slash2 slash3 slash4 slash5 slash6 -"),
+          ("wheel_cut", WARM, 1.08, "wheel0 wheel1 wheel2 wheel3 wheel4 wheel5 wheel6 wheel7"), ("show_cut", WARM, 0.98, "show0 show1 show2 show3 show4 show5 show6 show7"),
+          ("wild_cut", WARM, 1.1, "wild0 wild1 wild2 wild3 wild4 wild5 wild6 wild7"))
+for sheet, paper, size, names in BLADES:
+    # a smear is loose crescents: every one of them stays
+    for i, (key, p) in enumerate(zip(names.split(), cells(grade(unpaper(load(sheet), paper)), 4, 2, crumb=0.02 if sheet == "sword_cut" else 0))):
         if key == "-": continue
         im, x0, y0 = trim(p)
         im, blade = unblade(im)
-        e = k * SWORD * EVEN.get(key, 1)
-        ax, ay = hold(im, "mass") if at[i] is None else (at[i][0] - x0, at[i][1] - y0)
-        print(key, "held at", round(x0 + ax), round(y0 + ay))
+        if key == "wheel5":
+            # the crouch came with a line of shadow under it, and he does it in the air: whatever is faint and lies away from him goes
+            a = np.asarray(im).copy(); firm = np.asarray(im.getchannel("A").point(lambda v: 255 * (v > 225)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(21))) > 0
+            a[..., 3][~firm & (a[..., 3] < 235)] = 0; im = Image.fromarray(a, "RGBA")
+        e = k * SWORD * size * EVEN.get(key, 1)
+        ax, ay = hold(im, "mass" if paper is GREY else "core")
         sword.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
         if blade.getbbox() is None: continue
         # its edge, its white-hot middle, and the light around it: three strengths of the same shape
@@ -421,6 +455,15 @@ for sheet, names, at in (("sword_cut", "sword0 sword1 sword2 sword3 sword4 sword
             box = q.point(lambda v: 255 * (v > 5)).getbbox()
             if not box: continue
             sword.add(kind + key, shrink(w.crop(box), e * z), dict(ax=round((ax - bx + 90 - box[0]) * e * z, 1), ay=round((ay - by + 90 - box[1]) * e * z, 1), s=PX * z))
+# the shotgun goes round his paw, up in the air, and home on his back: on his feet, and as tall as he stands at rest
+TWIRL = 0.75
+for sheet, names in (("spin_cut", "twirl0 twirl1 twirl3 twirl2 twirl4 - toss -"), ("twirl_cut", "- - - - caught over home dust")):
+    for key, p in zip(names.split(), cells(grade(unpaper(load(sheet), WARM)), 4, 2)):
+        if key == "-": continue
+        im, _, _ = trim(p)
+        ax, ay = hold(im, "feet")
+        e = k * TWIRL * EVEN.get(key, 1)
+        sword.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
 textures.append(dict(name="sword", size=sword.pack(frames, len(textures), 90)))
 
 bits = Atlas("bits", 2048)

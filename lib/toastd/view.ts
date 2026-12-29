@@ -16,9 +16,24 @@ const CLOUD = 190;
 /** A hydrant lighting up: until when each of its drawings shows, in seconds. It gutters like an old neon sign, catches with its
  *  lid in the air, blinks once and stays lit. */
 const LIGHTS: [till: number, n: number][] = [[0.06, 1], [0.1, 0], [0.22, 1], [0.44, 2], [0.5, 3], [0.55, 1], [99, 3]], CATCH = 0.22;
-/** Where the blade's tip goes in each swing, facing right: from behind his hip up over his head, down past his feet, and, once
- *  he has been all the way round, down in front of him and behind. */
-const REACH = 58, SWEEP = [{ from: -2.45, to: 2.05, late: 0 }, { from: 2.1, to: -1.55, late: 0 }, { from: 0.7, to: -2.5, late: 0.052 }];
+/** Where the blade's tip goes in each swing of each of his ways, facing right, in radians round his middle: `flat` for one that
+ *  goes round him like a ring (only the half in front of him is ever drawn), tipped by `tilt`, its centre `up` from his. */
+type Sweep = { from: number; to: number; late?: number; flat?: number; tilt?: number; up?: number };
+const REACH = 58, SWEEP: Sweep[][] = [
+  // from behind his hip up over his head, down past his feet, and, once he has been all the way round, down in front and behind
+  [{ from: -2.45, to: 2.05 }, { from: 2.1, to: -1.55 }, { from: 0.7, to: -2.5, late: 0.052 }],
+  // a whole wheel, over and down, and a ring thrown up off his hip
+  [{ from: 2.5, to: -3.4 }, { from: 2.6, to: -1.3 }, { from: -3, to: 0.3, flat: 0.36, tilt: 0.36, up: -4 }],
+  // up in front of his nose, round behind his back and under him, and level round his hips
+  [{ from: -1.5, to: 1.5 }, { from: -3.4, to: -0.2 }, { from: -3.05, to: 0.1, flat: 0.24, tilt: 0.05, up: -8 }],
+  // level at his chest, back under his paws, and over it all down to the ground
+  [{ from: -3, to: 0.2, flat: 0.36, tilt: 0.24, up: -2 }, { from: -0.1, to: -3.1, flat: 0.62, up: -10 }, { from: 2.4, to: -1.6, late: 0.02 }],
+];
+/** That tip, from his middle: `r` out along it, at `q` of the way round. */
+const rim = (w: Sweep, q: number, r: number): [number, number] => {
+  const x = Math.cos(q) * r, y = Math.sin(q) * r * (w.flat ?? 1), c = Math.cos(w.tilt ?? 0), n = Math.sin(w.tilt ?? 0);
+  return [x * c - y * n, x * n + y * c + (w.up ?? 0)];
+};
 /** A blade's three strengths, back to front. */
 const LIT: [kind: string, look: Look][] = [["g", { mix: BLADE, a: 0.75 }], ["b", { mix: BLADE }], ["h", { mix: PAPER }]];
 export type Drag = { x: number; y: number; px: number; py: number } | null;
@@ -44,7 +59,7 @@ export class View {
   /** The bands still ringing: which, where he hit it, how hard, and since when. */
   /** The last frame of smear he was in: what the blade leaves in the air as he goes on. */
   /** The swings still in the air: each goes round with him, and stays where it was if he puts the sword away. */
-  private swings: { n: number; t: number; x: number; y: number; face: number }[] = [];
+  private swings: { w: Sweep; t: number; x: number; y: number; face: number }[] = [];
   /** The hydrant that is lighting up, and for how long. */
   private lamp = { i: -1, t: 9 };
   private ring = new Map<number, { y: number; k: number; t: number }>();
@@ -92,9 +107,12 @@ export class View {
       this.add(["x.dust"], d.x, d.y - R, 0.28, { s0: 0.36, s1: 0.62, look: { tint: dust, a: 0.5 } });
     } else if (e.t === "cut") {
       // the blade goes round him, and sparks come off its tip the way it goes
-      const { from, to } = SWEEP[e.n - 1], way = Math.sign(to - from), mid = d.y + sim.stood();
-      this.swings.push({ n: e.n, t: 0, x: d.x, y: mid, face: d.face });
-      for (let i = 0; i < 4 + e.n * 2; i++) { const q = from + (to - from) * (0.35 + 0.6 * rnd(d.x + i * 3 + e.n)), v = way * (240 + rnd(d.y + i) * 260); this.add(["dot"], d.x + d.face * Math.cos(q) * REACH, mid + Math.sin(q) * REACH, 0.2 + rnd(i + e.n) * 0.16, { vx: d.face * -Math.sin(q) * v + d.vx * 0.4, vy: Math.cos(q) * v + d.vy * 0.4, drag: 6, s0: 2.4, s1: 0.5, look: { mix: i % 2 ? BLADE : PAPER }, fade: false }); }
+      const w = SWEEP[Math.max(0, d.style)][e.n - 1], way = Math.sign(w.to - w.from), mid = d.y + sim.stood();
+      this.swings.push({ w, t: 0, x: d.x, y: mid, face: d.face });
+      for (let i = 0; i < 4 + e.n * 2; i++) {
+        const q = w.from + (w.to - w.from) * (0.35 + 0.6 * rnd(d.x + i * 3 + e.n)), v = way * (240 + rnd(d.y + i) * 260), [x, y] = rim(w, q, REACH), [ax, ay] = rim({ ...w, up: 0 }, q + Math.PI / 2, v);
+        this.add(["dot"], d.x + d.face * x, mid + y, 0.2 + rnd(i + e.n) * 0.16, { vx: d.face * ax + d.vx * 0.4, vy: ay + d.vy * 0.4, drag: 6, s0: 2.4, s1: 0.5, look: { mix: i % 2 ? BLADE : PAPER }, fade: false });
+      }
       if (e.n === 3) this.shake = Math.max(this.shake, 2.5);
     } else if (e.t === "strike") {
       // what it went through: one white line across it, the way the swing goes and never along his arm, and a flash
@@ -184,7 +202,7 @@ export class View {
     for (const f of this.fx) { f.t += dt; f.vy -= f.g * dt; if (f.drag) { const k = Math.exp(-f.drag * dt); f.vx *= k; f.vy *= k; } f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
     this.fx = this.fx.filter((f) => f.t < f.life);
     for (const w of this.swings) { w.t += dt; if (d.sword >= 0) Object.assign(w, { x: d.x, y: d.y + sim.stood(), face: d.face }); }
-    this.swings = this.swings.filter((w) => w.t < SWEEP[w.n - 1].late + 0.2);
+    this.swings = this.swings.filter((w) => w.t < (w.w.late ?? 0) + 0.2);
     this.swapped += dt; for (const s of this.struck) for (let k = 0; k < 3; k++) s[k] += dt;
     this.ring.forEach((q, i) => { if ((q.t += dt) > 0.7) this.ring.delete(i); });
     const was = this.lamp.t; this.lamp.t += dt;
@@ -251,14 +269,14 @@ export class View {
   }
 
   /** One swing: a crescent round him, its head at the blade's tip and its tail catching up until there's nothing left. */
-  private sweep(w: { n: number; t: number; x: number; y: number; face: number }) {
-    const { from, to, late } = SWEEP[w.n - 1], k = (t: number, d: number) => 1 - (1 - clamp(t / d, 0, 1)) ** 2, head = k(w.t - late, 0.065), tail = k(w.t - late - 0.045, 0.15);
+  private sweep(s: { w: Sweep; t: number; x: number; y: number; face: number }) {
+    const { from, to, late = 0 } = s.w, k = (t: number, d: number) => 1 - (1 - clamp(t / d, 0, 1)) ** 2, head = k(s.t - late, 0.065), tail = k(s.t - late - 0.045, 0.15);
     if (head <= tail) return;
     const n = Math.ceil((Math.abs(to - from) * (head - tail)) / 0.08) + 4;
     // thin where it began, a belly near its head, and all of it inside the blade's reach
     const at = (u: number, thin: number) => {
-      const q = from + (to - from) * (tail + (head - tail) * u), b = 15 * Math.min(1, (head - tail) * 2.2) * u ** 0.8 * Math.min(1, (1 - u) * 4) ** 0.6, r = REACH - b / 2, h = Math.max(0, b - thin) / 2, x = w.face * Math.cos(q), y = Math.sin(q);
-      return [w.x + x * (r + h), w.y + y * (r + h), w.x + x * (r - h), w.y + y * (r - h)];
+      const q = from + (to - from) * (tail + (head - tail) * u), b = 15 * Math.min(1, (head - tail) * 2.2) * u ** 0.8 * Math.min(1, (1 - u) * 4) ** 0.6, r = REACH - b / 2, h = Math.max(0, b - thin) / 2, [x0, y0] = rim(s.w, q, r + h), [x1, y1] = rim(s.w, q, r - h);
+      return [s.x + s.face * x0, s.y + y0, s.x + s.face * x1, s.y + y1];
     };
     for (const [thin, look] of [[0, LIT[1][1]], [4.4, LIT[2][1]]] as const) for (let i = 0, a = at(0, thin); i < n; i++) {
       const b = at((i + 1) / n, thin);

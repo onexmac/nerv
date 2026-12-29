@@ -31,6 +31,9 @@ const SHOT = { reach: 235, spread: 0.3, kick: 560 };
 /** The sword, in the air: when each of its three cuts begins and when the last one is over (seconds), and how far past his
  *  middle it cuts. It never touches his flight: what the sling promised still holds. */
 export const SWORD = { cuts: [0.035, 0.155, 0.28], end: 0.42, reach: 62 };
+/** The ways he has of doing it: another drawing and another arc for each cut (anim.ts, view.ts), the same three moments and the same
+ *  reach, so which one comes up never decides anything. */
+export const STYLES = 4;
 /** A swing on the ground lifts him this fast, and he comes down as the last cut ends. His point is at his feet there and his
  *  middle this far above it; on the way up he tucks his legs, by this share of the way. */
 const HOP = { up: 346, mid: 27, tuck: 0.4 };
@@ -63,7 +66,7 @@ export type Ev =
   | { t: "back" } | { t: "hatch"; i: number } | { t: "bolt"; i: number } | { t: "fizz"; x: number; y: number } | { t: "turret"; i: number; dead: boolean }
   | { t: "foe"; i: number; dx: number; dy: number } | { t: "charge"; i: number } | { t: "toast"; i: number } | { t: "bone"; i: number } | { t: "won" }
   | { t: "grab"; i: number } | { t: "swap" } | { t: "zap"; i: number } | { t: "hiss" | "spines" | "clang"; i: number } | { t: "step"; i: number }
-  | { t: "slash"; /** from the ground */ hop: boolean } | { t: "alight" } | { t: "cut"; n: number } | { t: "strike"; x: number; y: number; /** a guard's oven only rings */ dull: boolean }
+  | { t: "slash"; /** from the ground */ hop: boolean; /** which of his ways, of `STYLES` */ style: number } | { t: "alight" } | { t: "cut"; n: number } | { t: "strike"; x: number; y: number; /** a guard's oven only rings */ dull: boolean }
   | { t: "door"; i: number; k: number; what: "hit" | "laugh" | "open"; dx: number; dy: number };
 
 const over = (s: Solid, x: number, y: number) => x + R > s.x && x - R < s.x + s.w && y + R > s.y && y - R < s.y + s.h;
@@ -80,7 +83,7 @@ export class Sim {
     /** What's left of a roll, which way, the flight under it, and whether this flight has had its one. */
     roll: 0, way: 1, under: 0, rolled: false,
     /** How long the sword has been out (-1 is away), the cut it's on, and whether this flight has had it. */
-    sword: -1, cut: 0, drawn: false,
+    sword: -1, cut: 0, style: -1, drawn: false,
     /** Drawn on the ground? How high the swing has lifted him off it (`y` has it in), and how fast. He still belongs to the ground. */
     hop: false, lift: 0, rise: 0,
     /** What's left of a climb onto a ledge, its corner, and where he caught it. */
@@ -116,6 +119,8 @@ export class Sim {
   private nearY = 1e9;
   /** A tap in the middle of a roll: the sword comes out of the end of it. */
   private wants = false;
+  /** The ways of swinging still to come before they're shuffled again, the next one last. */
+  deck: number[] = [];
   private queued: { dx: number; dy: number; power: number; for: number } | null = null;
 
   constructor(readonly L: Level) {
@@ -561,7 +566,15 @@ export class Sim {
     Object.assign(d, { sword: 0, cut: 0, hop: !!d.on, drawn: !d.on });
     if (d.hop) d.rise = HOP.up;
     this.wants = this.calm = false;
-    this.ev.push({ t: "slash", hop: d.hop });
+    if (!this.deck.length) {
+      // all four in some order, then all four in another, and never the same one twice in a row
+      const last = d.style;
+      this.deck = Array.from({ length: STYLES }, (_, i) => i);
+      for (let i = STYLES - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]]; }
+      if (this.deck[STYLES - 1] === last) this.deck.unshift(this.deck.pop()!);
+    }
+    d.style = this.deck.pop()!;
+    this.ev.push({ t: "slash", hop: d.hop, style: d.style });
     return true;
   }
   /** How far his middle is above his point: with the sword out on the ground he stands on it, and tucks his legs as he goes up. */

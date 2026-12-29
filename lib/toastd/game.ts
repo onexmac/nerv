@@ -39,7 +39,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   hint.setAttribute("role", "status");
   frame.append(canvas, title, hint, done);
 
-  const L = buildLevel(art.atlas), sim = new Sim(L), dog = new Actor(), sfx = new Sfx();
+  const L = buildLevel(art.atlas), sim = new Sim(L), dog = new Actor(art.atlas.frames), sfx = new Sfx();
   const images = await Promise.all(art.atlas.textures.map(async (t) => { const i = new Image(); i.src = art.url(t.name); await i.decode(); return i; }));
   const paint = new Paint(canvas, art.atlas, images), view = new View(paint, L);
 
@@ -265,6 +265,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
       const ev = sim.ev; sim.ev = []; ev.forEach(hear);
       // a shot's kick is quick, however thick the time around it
       dog.step(freeze > 0 ? dt : Math.max(dt, real * (dog.reels ? 1 : 0.5)), sim);
+      if (dog.cue) { sfx.play(dog.cue); dog.cue = ""; }
       if (started && !sim.won) clock += real;
       if (d.down > 0.95) { sim.revive(); view.settle(sim); }
       const st = L.stages.findIndex((q) => d.y < q.to - 60);

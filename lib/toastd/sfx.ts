@@ -56,6 +56,11 @@ export class Sfx {
     // out of his coat with a ring and a hum; three cuts, each higher; what it goes through; and away
     else if (what === "slash") { this.hiss(2600, 7200, 0.1, 0.34, 2.4); this.tone(1900, 2900, 0.2, 0.1, "triangle"); this.tone(96, 132, 0.42, 0.13, "sawtooth"); }
     else if (what === "cut") { this.hiss(900 + 260 * k, 4200 + 700 * k, 0.09, 0.62, 1.1); this.tone(190 + 70 * k, 620 + 160 * k, 0.07, 0.17, "sawtooth"); if (k > 2) this.hiss(500, 2600, 0.2, 0.3, 0.8); }
+    // the shotgun round his paw, up in the air, back in it, and into its straps
+    else if (what === "spin") this.hiss(700, 1900, 0.055, 0.2, 1.4);
+    else if (what === "toss") { this.hiss(900, 2600, 0.12, 0.16, 1); this.tone(420, 760, 0.14, 0.05, "triangle"); }
+    else if (what === "caught") { this.hiss(1900, 700, 0.045, 0.4, 1.2); this.tone(230, 120, 0.06, 0.2); }
+    else if (what === "home") { this.hiss(2300, 1500, 0.03, 0.34, 5); this.tone(150, 92, 0.06, 0.16); this.hiss(3000, 2100, 0.025, 0.26, 6, "bandpass", 0.07); }
     else if (what === "strike") { this.tone(2300, 520, 0.09, 0.26, "square"); this.hiss(6200, 1500, 0.09, 0.5, 1); }
     else if (what === "dry") this.hiss(3200, 2400, 0.03, 0.35, 6);
     else if (what === "reload") { this.hiss(2600, 1900, 0.03, 0.3, 5); this.hiss(1700, 2500, 0.04, 0.36, 5, "bandpass", 0.1); }
