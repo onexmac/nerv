@@ -24,16 +24,18 @@ svg.i{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-
 #eye b{position:absolute;left:0;right:0;bottom:0;padding:5px 0 6px;font-weight:500;font-size:13px;text-align:center;background:var(--veil)}
 #row{position:absolute;left:0;right:0;bottom:calc(var(--low) + 70px);height:44px}
 #row>*{position:absolute;inset:0;visibility:hidden}
-#poses{display:flex;gap:8px;overflow-x:auto;padding:0 var(--gut);scrollbar-width:none;touch-action:pan-x}
-#poses::-webkit-scrollbar{display:none}
-#poses :first-child{margin-left:auto}#poses :last-child{margin-right:auto}
-#poses button{flex:none;height:44px;padding:0 18px;border-radius:22px;background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:0 var(--gut);scrollbar-width:none;touch-action:pan-x}
+.strip::-webkit-scrollbar{display:none}
+.strip :first-child{margin-left:auto}.strip :last-child{margin-right:auto}
+.strip button{flex:none;height:44px;padding:0 18px;border-radius:22px;background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .panel{left:50%!important;right:auto!important;width:min(calc(100% - 28px),520px);margin-left:calc(min(100% - 28px,520px)/-2);display:flex;align-items:center;gap:12px;padding:0 18px;border-radius:22px;background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .panel output{flex:none}.panel .hint{flex:1;text-align:right;font-size:14px;opacity:.85}
 .panel label{flex:1;display:flex;align-items:center;gap:10px;font-size:14px}
-#pin{flex:none;height:32px;padding:0 12px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--track);position:relative}
-#pin::after{content:"";position:absolute;inset:-6px 0}
+.tag{flex:none;height:32px;padding:0 12px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--track);position:relative}
+.tag::after{content:"";position:absolute;inset:-6px 0}
 #pin[aria-pressed=true]{background:var(--sun);color:var(--shade);box-shadow:none}
+.strip .sun{background:var(--sun);color:var(--shade)}#faces [aria-pressed=true]{background:var(--ink);color:var(--shade)}
+[hidden]{display:none!important}
 input[type=range]{flex:1;width:60px;appearance:none;-webkit-appearance:none;height:44px;margin:0;background:none;cursor:pointer}
 input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--track)}
 input::-moz-range-track{height:4px;border-radius:2px;background:var(--track)}
@@ -54,8 +56,10 @@ body:not([data-ready]) :is(#eye,#row,.bar){visibility:hidden}
 <div id="wait" aria-hidden="true"><i></i></div>
 <button id="eye"><canvas></canvas><b>Camera</b></button>
 <div id="row">
-<div id="poses" role="group" aria-label="Start from a pose"></div>
-<div id="part" class="panel"><output id="who"></output><button id="pin" aria-pressed="false">Pin</button><label id="fist">Open<input id="curl" type="range" min="0" max="100" aria-label="How closed the hand is">Fist</label><span class="hint" id="hint"></span></div>
+<div id="poses" class="strip" role="group" aria-label="Start from a pose"></div>
+<div id="part" class="panel"><output id="who"></output><button id="pin" class="tag" aria-pressed="false">Pin</button><span class="hint" id="hint"></span><button id="close" class="tag"></button></div>
+<div id="fingers" class="panel"><label>Open<input id="curl" type="range" min="0" max="130" aria-label="How closed the hand is">Fist</label><button id="done2" class="tag">Done</button></div>
+<div id="faces" class="strip" role="group" aria-label="Her face"><button id="done" class="sun">Done</button></div>
 <div id="glass" class="panel"><label>Wide<input id="lens" type="range" min="0" max="100" aria-label="Lens">Long</label></div>
 </div>
 <div class="bar">

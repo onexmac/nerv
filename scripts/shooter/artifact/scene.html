@@ -9,7 +9,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--black);color:var
 main{position:fixed;inset:0;overflow:hidden;background:var(--sky);border-radius:0 0 28px 28px}
 #stage{display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #stage:active{cursor:grabbing}
-.bar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(calc(100% - 28px),520px);height:60px;display:flex;align-items:center;gap:12px;padding:0 22px 0 8px;border-radius:30px;background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(calc(100% - 28px),520px);height:60px;display:flex;align-items:center;gap:12px;padding:0 8px;border-radius:30px;background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #key{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:22px;background:var(--sun);color:var(--shade);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #key svg{display:none;width:20px;height:20px;fill:currentColor}
 #key[data-is=play] .p,#key[data-is=hold] .h,#key[data-is=again] .a{display:block}
@@ -18,6 +18,13 @@ main{position:fixed;inset:0;overflow:hidden;background:var(--sky);border-radius:
 #line::-moz-range-track{height:4px;border-radius:2px;background:var(--track)}
 #line::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:10px;background:var(--ink)}
 #line::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:10px;background:var(--ink)}
+#film{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:22px;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#film svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5}
+#film[aria-pressed=true]{background:var(--ink);color:var(--shade)}
+#shown{position:absolute;left:14px;top:max(14px,calc(env(safe-area-inset-top) + 6px));width:132px;height:176px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--shade);outline:2px solid var(--ink);color:var(--ink);font:inherit;font-size:13px;line-height:1.2;visibility:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#shown i{position:absolute;inset:0}
+#shown b{position:absolute;left:0;right:0;bottom:0;padding:5px 0 6px;font-weight:500;text-align:center;background:var(--veil)}
+@media(min-width:700px){#shown{width:198px;height:264px}}
 :focus-visible{outline:3px solid var(--sun);outline-offset:3px}#stage:focus-visible{outline:none}
 #wait{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .35s}
 #wait i{display:block;width:min(46vw,220px);height:4px;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--got,0%) 100% no-repeat,var(--track)}
@@ -25,5 +32,6 @@ body[data-ready] #wait{opacity:0}
 </style></head><body><main>
 <canvas id="stage" aria-label="She comes in low to a wall, then slides into a ledge. Drag to look around, tap to hold."></canvas>
 <div id="wait" aria-hidden="true"><i></i></div>
-<div class="bar"><button id="key" data-is="hold" aria-label="Hold"><svg class="p" viewBox="0 0 20 20"><path d="M6 3.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 6 3.2z"/></svg><svg class="h" viewBox="0 0 20 20"><rect x="4" y="3" width="4.4" height="14" rx="1.2"/><rect x="11.6" y="3" width="4.4" height="14" rx="1.2"/></svg><svg class="a" viewBox="0 0 20 20"><path d="M10 3a7 7 0 1 1-6.7 5h2.3A4.8 4.8 0 1 0 10 5.2v2.6L5.2 4.1 10 .4z"/></svg></button><input id="line" type="range" min="0" max="1000" value="0" aria-label="Moment in the scene"></div>
+<div class="bar"><button id="key" data-is="hold" aria-label="Hold"><svg class="p" viewBox="0 0 20 20"><path d="M6 3.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 6 3.2z"/></svg><svg class="h" viewBox="0 0 20 20"><rect x="4" y="3" width="4.4" height="14" rx="1.2"/><rect x="11.6" y="3" width="4.4" height="14" rx="1.2"/></svg><svg class="a" viewBox="0 0 20 20"><path d="M10 3a7 7 0 1 1-6.7 5h2.3A4.8 4.8 0 1 0 10 5.2v2.6L5.2 4.1 10 .4z"/></svg></button><input id="line" type="range" min="0" max="1000" value="0" aria-label="Moment in the scene"><button id="film" aria-pressed="false" aria-label="Show the film beside her"><svg viewBox="0 0 22 22"><path d="M3 4.500h16v13H3zM7 4.500v13M15 4.500v13M3 8.800h4M3 13.200h4M15 8.800h4M15 13.200h4"/></svg></button></div>
+<button id="shown" aria-label="Put the film away" tabindex="-1"><i></i><b>Film</b></button>
 </main><script src="scene.js"></script></body></html>
