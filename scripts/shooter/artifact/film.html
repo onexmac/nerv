@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Shooter art</title>
+<meta name="claude:search" content="A ten second film of a climber in a red helmet coming in low to a stone wall and slipping into cover at a ledge, and the head, hair and outfit views her 3D models will be sculpted from.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--black:#000;--shade:#33406f;--ink:#fff3e0;--sun:#ffdc9c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--black);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,system-ui,sans-serif}
+main{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--shade);border-radius:0 0 28px 28px;scrollbar-width:none}
+#play{display:block;width:100%;padding:0;border:0;background:var(--black);cursor:pointer;-webkit-tap-highlight-color:transparent}
+video{display:block;width:100%;aspect-ratio:9/16;max-height:100vh;object-fit:contain}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 auto;padding:20px 16px 0;max-width:760px}
+h1,h2,p{margin:0}h1{font-size:28px;line-height:1.1}h2{font-size:24px;line-height:1.15}
+#sound{flex:none;font:inherit;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:22px;min-height:44px;padding:0 20px}
+#sound[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--shade)}
+section{padding-top:36px}section h2,section p{margin-inline:auto;padding:0 16px;max-width:760px}section p{padding-top:6px}
+.s{overflow-x:auto;scrollbar-width:none;margin-top:16px;padding:0 16px;display:flex;overscroll-behavior-x:contain}
+.s img{height:min(46vh,420px);width:auto;flex:none;border-radius:14px;margin-inline:auto}
+:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+footer{height:48px}
+</style></head><body><main>
+<button id="play" aria-label="Pause or play the film"><video id="film" src="film.mp4" poster="film.jpg" autoplay muted loop playsinline></video></button>
+<div class="bar"><h1>Wall, then ledge</h1><button id="sound" aria-pressed="false">Sound</button></div>
+<section><h2>Her head</h2><p>What Weave sculpts next. The helmet and the hair go on top.</p>
+<div class="s" tabindex="0" aria-label="Her head from four sides"><img src="head.jpg" alt="Her head from the front, left, back and right"></div></section>
+<section><h2>Her hair</h2><p>One full mass, smooth, with one wave at the ends.</p>
+<div class="s" tabindex="0" aria-label="Her hair from four sides"><img src="hair.jpg" alt="Her hair from the front, left, back and right"></div></section>
+<section><h2>What she wears</h2><p>Each piece is its own model, so outfits can change.</p>
+<div class="s" tabindex="0" aria-label="The separate pieces"><img src="parts.jpg" alt="Helmet, glass, hair, jacket, belt, knee pad and boots, each alone"></div></section>
+<footer></footer></main><script>
+const v = document.getElementById("film"), s = document.getElementById("sound");
+document.getElementById("play").onclick = () => (v.paused ? v.play() : v.pause());
+s.onclick = () => { v.muted = !v.muted; s.setAttribute("aria-pressed", String(!v.muted)); if (v.paused) v.play(); };
+</script></body></html>
