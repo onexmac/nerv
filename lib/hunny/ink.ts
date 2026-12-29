@@ -4,7 +4,7 @@
 import { INK } from "./ink-icons";
 
 // the size each key had as a hairline (the solid glyph reads a touch smaller, so it keeps the height)
-const SIZE: Record<string, number> = { toc: 22, aa: 22, mark: 22, ribbon: 20, hi: 16, qt: 16, cp: 16, bin: 16, home: 22, reload: 18, undo: 22, tick: 22, lead0: 18, lead1: 18, lead2: 18 };
+const SIZE: Record<string, number> = { toc: 22, aa: 22, mark: 22, ribbon: 20, hi: 16, qt: 16, cp: 16, bin: 16, home: 22, reload: 18, undo: 22, tick: 22, lead0: 18, lead1: 18, lead2: 18, view: 20, menu: 22 };
 
 let seq = 0;
 // every copy gets its own ids, so a gradient, a filter or a chained begin never answers to another copy
@@ -57,4 +57,41 @@ export function inkTaps(host: HTMLElement): () => void {
   };
   host.addEventListener("click", on, true);
   return () => host.removeEventListener("click", on, true);
+}
+
+/** An ink icon by name, for a key that is not in the icon table (the shelf's view key). */
+export function inkSvg(k: string): string | null {
+  return INK[k] ? own(INK[k], SIZE[k] ?? 20) : null;
+}
+
+/** A two-state ink icon (view-toggle, menu-close): `on` runs its to-a morph and holds there, off its to-b.
+ *  Without `move` it lands at once (a key drawn in a state it is already in). */
+export function inkState(svg: SVGSVGElement, on: boolean, move = true) {
+  const go = svg.querySelectorAll<SVGAnimationElement>(on ? ".to-a" : ".to-b");
+  const stop = svg.querySelectorAll<SVGAnimationElement>(on ? ".to-b" : ".to-a");
+  if (!go.length) return;
+  stop.forEach((a) => {
+    try {
+      a.endElement();
+    } catch {}
+  });
+  go.forEach((a) => {
+    try {
+      a.beginElementAt(move ? 0 : -30);
+    } catch {}
+  });
+}
+
+/** Holds a key's two-state icon to one of its classes: the morph runs each time the class comes or goes. */
+export function inkFollow(key: HTMLElement, cls: string): () => void {
+  const svg = key.querySelector<SVGSVGElement>("svg.qv");
+  if (!svg) return () => {};
+  let was = key.classList.contains(cls);
+  inkState(svg, was, false);
+  const mo = new MutationObserver(() => {
+    const now = key.classList.contains(cls);
+    if (now !== was) inkState(svg, (was = now));
+  });
+  mo.observe(key, { attributes: true, attributeFilter: ["class"] });
+  return () => mo.disconnect();
 }

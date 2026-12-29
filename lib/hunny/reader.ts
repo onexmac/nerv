@@ -28,7 +28,7 @@ import type { Flight, Shelf3D } from "./book3d";
 import { BASE_MS, Faces, planOf, shown as sheetShown, type Master, type Plan } from "./sheets";
 import { ahead, hold, inHand, keepOnDevice, onlyDecoded, onlyOnDevice, picture, text, usePacks, wipeDevice } from "./pictures";
 import { GRAIN, grainTile } from "./grain";
-import { inkIcons, inkTaps } from "./ink";
+import { inkFollow, inkIcons, inkState, inkSvg, inkTaps } from "./ink";
 
 /** `shelf`: the catalogue, the books' list and where each edition's two parts are fetched from (parts.ts); the page
  *  carries none of their words. `base`: where the drawings are.
@@ -1472,13 +1472,18 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     });
   }
   function viewKey() {
-    const k = h("button", "lib-view", "<i></i><i></i><i></i><i></i>");
+    // eva02: the view key is the ink set's bars, flowing into the grid and back (lib/hunny/ink.ts)
+    const inkView = data.ink ? inkSvg("view") : null;
+    const k = h("button", "lib-view", inkView ?? "<i></i><i></i><i></i><i></i>");
     k.type = "button";
+    const sv = k.querySelector<SVGSVGElement>("svg.qv");
+    if (sv) inkState(sv, listView(), false);
     const say = () => k.setAttribute("aria-label", listView() ? t().toGrid : t().toList);
     say();
     k.onclick = () => {
       haptic.select();
       setView(listView() ? "grid" : "list");
+      if (sv) inkState(sv, listView());
       say();
     };
     return k;
@@ -1699,6 +1704,14 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   const kAa = h("button", "key", ICON.aa);
   const kMark = h("button", "key", ICON.mark);
   [kToc, kAa, kMark].forEach((k) => (k.type = "button"));
+  // eva02: Contents is the ink set's bars, swinging into an X while the contents are open (lib/hunny/ink.ts)
+  if (data.ink) {
+    const menu = inkSvg("menu");
+    if (menu) {
+      kToc.innerHTML = menu;
+      cleanups.push(inkFollow(kToc, "on"));
+    }
+  }
   // the title at the left, then the three keys together (Marcos, 3 Dec: "Mueve el título del footer hacia la
   // izquierda y la Aa next to the bookmark"): Aa, the bookmark, the burger
   const MARKS = data.bookmarks !== false;

@@ -756,6 +756,7 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 /* eva02's ink icons: a solid ribbon that turns to the accent once the page is kept */
 .hb.qvset .key.marked svg.qv, .hb.qvset .hb-sel .marked svg.qv { color: var(--accent); }
 .hb.qvset svg.qv { overflow: visible; }
+.hb.qvset .lib-view svg.qv { position: absolute; inset: 0; margin: auto; }
 
 /* panes */
 .pn { padding: 26px 20px 14px; }
