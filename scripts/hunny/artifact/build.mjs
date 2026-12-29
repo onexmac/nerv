@@ -1,18 +1,21 @@
-// Hunny as a Claude artifact, built from the app's own code: the reader bundled with esbuild, its stylesheet, the
-// shelf read as the site reads it (lib/hunny/load.ts), the drawings as files beside the page. The books are files
-// beside it too, in two parts an edition as on the site (lib/hunny/parts.ts): the page carries only their list and
-// fetches them from books/.
+// Bookshelf (once Hunny) as a Claude artifact, built from the app's own code: the reader bundled with esbuild, its
+// stylesheet, the shelf read as the site reads it (lib/hunny/load.ts), the drawings as files beside the page. The books
+// are files beside it too, in two parts an edition as on the site (lib/hunny/parts.ts): the page carries only their
+// list and fetches them from books/.
 //
-//   node scripts/hunny/artifact/build.mjs <outDir> [hunnyDir] [bookish|eva02]
+//   node scripts/hunny/artifact/build.mjs <outDir> [hunnyDir] [eva00|eva01|bookish|app]
 //
-// Without a lab named it is eva01, the workshop, with its bench tools on (the turntable).
-// eva01 and eva02 start with The Book of Hunny open halfway, at Chapter Nine, where it has no place yet, so its first
-// opening passes its pages (reader.ts, `place`).
+// The labs moved up when Hunny went on as Bookshelf (Marcos, 29 Dec: "Eva01 will be 00; Eva02 will be Eva01"):
+// eva00 (once eva01, and the default): the workshop, with its bench tools on (the turntable), the slow network, the
+// veil and the gold reload key, and the hairline keys.
+// eva01 (once eva02): the next release, played as the app plays it (no bench tools), with the dark ink icons and its
+// own start: a tap on the shelf away from any book lets the books on screen arrive again (reader.ts, "a book arrives
+// whole").
+// Both start with The Book of Hunny open halfway, at Chapter Nine, where it has no place yet, so its first opening
+// passes its pages (reader.ts, `place`).
 // bookish: Bookish, a lab page of its own for the books in depth: the same build, titled Bookish, opening with The
 // Book of Hunny up on the turntable (a tap on a shelf book lifts it there instead of opening it).
-// eva02: the next release, played as the app plays it (no bench tools), with its own start: a tap on the shelf away
-// from any book lets the books on screen arrive again (reader.ts, "a book arrives whole"). eva01 has it too, on its
-// bench as a slow network, so an arrival is seen held while the book's inside comes in (reader.ts, `slow`).
+// app: Bookshelf as the site has it, for the app's own artifact: no lab, no bench, no start of its own.
 //
 // What is published: hunny.html (as index.html), book3d.js, and everything in img/ (the covers, and each book's
 // pictures packed), books/ and fonts/.
@@ -28,7 +31,7 @@ import { VEIL0 } from "../../../lib/hunny/veil0.ts";
 const root = process.cwd();
 const out = process.argv[2] || "out-hunny";
 const hunnyDir = process.argv[3];
-const lab = process.argv[4] === "bookish" || process.argv[4] === "eva02" ? process.argv[4] : "eva01";
+const lab = ["bookish", "eva01", "app"].includes(process.argv[4]) ? process.argv[4] : "eva00";
 const bookish = lab === "bookish";
 const books = loadShelf(
   undefined,
@@ -121,15 +124,16 @@ fs.mkdirSync(path.join(out, "books"), { recursive: true });
 for (const f of files) fs.writeFileSync(path.join(out, "books", f.name), f.body);
 
 // the app's changelog rides in the page, so its version opens the same list as on the site
-const changelog = fs.readFileSync("app/(hunny)/kit/hunny/CHANGELOG.md", "utf8");
+const changelog = fs.readFileSync("app/(bookshelf)/kit/bookshelf/CHANGELOG.md", "utf8");
 const version = /^## (\d+\.\d+\.\d+) ·/m.exec(changelog)?.[1] ?? "";
 // the lab says it is the lab, beside the version, so it is never taken for the site
 // and its bench tools are on (the turntable: book3d.ts)
-const labName = { eva01: "eva01", bookish: "Bookish", eva02: "eva02" }[lab];
-const payload = JSON.stringify({ shelf, base: "img/", packs, fonts: "fonts/", version: version && `${version} · ${labName}`, changelog, bench: lab !== "eva02", ...(bookish ? { start: "hunny" } : {}), ...(lab === "eva02" ? { replay: true, ink: true } : lab === "eva01" ? { replay: true, slow: true, fresh: true, newer: true, veil: true } : {}), ...(bookish ? {} : { place: { hunny: { u: "c9", i: 3 } } }) }).replace(/</g, "\\u003c");
+const labName = { eva00: "eva00", bookish: "Bookish", eva01: "eva01", app: "" }[lab];
+const app = lab === "app";
+const payload = JSON.stringify({ shelf, base: "img/", packs, fonts: "fonts/", name: "Bookshelf", version: version && (labName ? `${version} · ${labName}` : version), changelog, bench: lab === "eva00" || bookish, ...(bookish ? { start: "hunny" } : {}), ...(app ? { ink: true } : lab === "eva01" ? { replay: true, ink: true } : lab === "eva00" ? { replay: true, slow: true, fresh: true, newer: true, veil: true } : {}), ...(bookish || app ? {} : { place: { hunny: { u: "c9", i: 3 } } }) }).replace(/</g, "\\u003c");
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000"><title>${bookish ? "Bookish" : lab === "eva02" ? "Hunny eva02" : "Hunny"}</title>
+<meta name="theme-color" content="#000000"><title>${bookish ? "Bookish" : app ? "Bookshelf" : `Bookshelf ${lab}`}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${fonts}">
 <style>${css}</style></head><body><script>${VEIL0}</script><div id="hunny"></div>

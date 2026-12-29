@@ -68,10 +68,17 @@
           "code": "app/(eukaryote)/kit/eukaryote"
         },
         {
+          "slug": "bookshelf",
+          "name": "Bookshelf",
+          "description": "Un lector para los libros de mi estante, en inglés y en español: The Book of Hunny, Winnie-the-Pooh, Hobbitaciones y los clásicos, con sus dibujos",
+          "code": "app/(bookshelf)/kit/bookshelf"
+        },
+        {
           "slug": "hunny",
           "name": "Hunny",
           "description": "Un lector para The Book of Hunny y Winnie-the-Pooh, en inglés y en español, con los dibujos de Shepard",
-          "code": "app/(hunny)/kit/hunny"
+          "code": "app/(hunny)/kit/hunny",
+          "unlisted": true
         },
         {
           "slug": "latam2031",

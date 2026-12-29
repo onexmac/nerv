@@ -1411,7 +1411,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   function reloadKey() {
     const k = h("button", "lib-reload", ICON.reload);
     k.type = "button";
-    k.setAttribute("aria-label", t().update);
+    k.setAttribute("aria-label", t().update.replace("Hunny", data.name ?? "Hunny"));
     k.onclick = () => {
       if (k.classList.contains("roll")) return;
       haptic.select();
@@ -6469,7 +6469,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   function fillLog() {
     logClose.textContent = t().close;
     logList.innerHTML = "";
-    logList.appendChild(h("div", "lg-h", `<span class="pn-t">${t().changes}</span><span class="lg-v">${data.solo ? shelfWord() : "Hunny"} ${data.version ?? ""}</span>`));
+    logList.appendChild(h("div", "lg-h", `<span class="pn-t">${t().changes}</span><span class="lg-v">${data.solo ? shelfWord() : (data.name ?? "Hunny")} ${data.version ?? ""}</span>`));
     const items = parseLog(logText ?? "");
     items.forEach((e, n) => {
       const it = h("div", "lg-it");
