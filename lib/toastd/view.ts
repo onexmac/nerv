@@ -2,7 +2,7 @@
 // the carpet, what hurts, the dog, the smoke, and a breath of mist in front of everything.
 import { W, WALL, type Carpet, type Level, type Spring, type Stage, type WorldKey } from "./level";
 import { COOK, GUARD, R, SHELLS, HEARTS, type Ev, type Sim } from "./sim";
-import type { Actor } from "./anim";
+import { muzzle, type Actor } from "./anim";
 import type { Paint, Look } from "./gl";
 import { PROUD, beckon, chain, cushion, door, fire, paws, rnd, swap, zap } from "./props";
 import { AIR, ARC, BLADE, FIRE, HOT, INK, LAMP, PAPER, SPRING, WARN, mix3, type RGB } from "./palette";
@@ -152,7 +152,7 @@ export class View {
       this.add(["x.puff0", "x.puff1"], d.x + (e.on === "right" ? R : e.on === "left" ? -R : 0), d.y + (e.on === "ceil" ? R : 0), 0.24, { s0: 0.3, s1: 0.6, look: { tint: dust, a: 0.75 } });
       this.shake = Math.max(this.shake, 2);
     } else if (e.t === "shot") {
-      const r = Math.atan2(e.dy, e.dx), warm = mix3(PAPER, FIRE, 0.35), air = !d.on, far = air ? 50 : 34, mx = d.x + e.dx * far, my = d.y + (air ? 0 : 8) + e.dy * far;
+      const r = Math.atan2(e.dy, e.dx), warm = mix3(PAPER, FIRE, 0.35), air = !d.on, far = air ? 50 : 34, low = d.on === "floor" && e.dy < -0.14, tip = muzzle(Math.atan2(e.dy, Math.abs(e.dx)) * 180 / Math.PI, d.brink !== null && d.tilt === d.face), mx = low ? d.x + d.face * tip[0] : d.x + e.dx * far, my = low ? d.y - R + tip[1] : d.y + (air ? 0 : 8) + e.dy * far;
       this.add(["x.blast0", "x.blast1", "x.blast1", "x.blast2"], mx, my, 0.17, { s0: 0.95, s1: 1.25, rot: r, look: { tint: warm }, fade: false });
       this.add(["glow"], mx + e.dx * 30, my + e.dy * 30, 0.16, { s0: 150, s1: 90, look: { tint: FIRE, add: 1, a: 0.85 } });
       this.add(["x.puff0", "x.puff0", "x.puff1"], mx + e.dx * 22, my + e.dy * 22, 0.6, { s0: 0.5, s1: 1.15, vx: e.dx * 90, vy: e.dy * 90 + 16, drag: 4, look: { tint: dust, a: 0.75 }, rot: rnd(d.y) * 6 });

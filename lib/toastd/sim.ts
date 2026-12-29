@@ -22,6 +22,9 @@ const REACH = { bare: 70, rug: 44, by: 20, under: 14 };
 /** On the very edge: how near it is, how long he fights for his balance, and the end of it, when he has it back. */
 export const TEETER = 2, RELIEF = 0.42;
 const BRINK = 10;
+/** Aiming down beside an edge he steps up to it and goes off it: from how far away, how far inside the corner he stands, and how
+ *  far past it he starts: clear of its side, or he'd take hold of it at once. */
+const SILL = { near: 40, toes: 3, clear: R + 8 };
 /** Off a spring wall he flies dead straight, this far, for his first few cushions; after them he still bounces, but he drops. */
 export const CUSHIONS = 3;
 const BANK = 460;
@@ -264,14 +267,36 @@ export class Sim {
     return { on, i: hit, soft, lip };
   }
 
-  /** Where a sling starts: halfway up a ledge, one that goes over it starts from its top. */
-  private stance(dx: number): { x: number; y: number; on: Grip | null } {
+  /** The edge he can aim down past: on that side of him, near enough, with room for him beside it. Straight down, either will do. */
+  private sill(dx: number, dy: number): { way: number; edge: number; x: number } | null {
+    const d = this.dog, foot = d.y - d.lift - R;
+    if (d.on !== "floor" || d.hold < 0 || d.haul > 0 || d.roll > 0 || dy > -0.2) return null;
+    const one = dx < 0 ? -1 : 1;
+    for (const w of Math.abs(dx) < 0.35 ? [one, -one] : [one]) {
+      let x = d.x, slack = R, edge: number | null = null;
+      for (let k = 0; k < 6; k++) {
+        const i = this.around(d.y).find((q) => { const s = this.L.solids[q]; return (q === d.hold || this.live(q)) && Math.abs(s.y + s.h - foot) < 1.5 && x > s.x - slack && x < s.x + s.w + slack; });
+        if (i === undefined) break;
+        const s = this.L.solids[i]; edge = w > 0 ? s.x + s.w : s.x; x = edge + w * 3; slack = 0;
+      }
+      if (edge === null || (edge - d.x) * w > SILL.near) continue;
+      for (const far of [SILL.clear, R + 0.5]) { const to = edge + w * far; if (this.touch(to, foot + R) < 0 && this.touch(to, foot - R) < 0) return { way: w, edge, x: to }; }
+    }
+    return null;
+  }
+  /** Where a sling starts: halfway up a ledge, one that goes over it starts from its top; aimed down off an edge, beside it. */
+  private stance(dx: number, dy: number): { x: number; y: number; on: Grip | null } {
     const d = this.dog, l = d.lip;
-    return d.haul > 0 && l && dx * l.way > 0.1 ? { x: l.x + l.way * STEP, y: l.y + R + 0.01, on: "floor" } : d;
+    if (d.haul > 0 && l && dx * l.way > 0.1) return { x: l.x + l.way * STEP, y: l.y + R + 0.01, on: "floor" };
+    const s = this.sill(dx, dy);
+    return s ? { x: s.x, y: d.y, on: null } : d;
   }
   /** The way he would go from here; it always leaves the surface he holds, never into it. */
   leave(dx: number, dy: number): [number, number] | null {
-    const g = this.stance(dx).on;
+    const s = this.sill(dx, dy);
+    // steep enough, and a little the wrong way: straight down along the side
+    if (s) return dx * s.way >= 0.02 ? [dx, dy] : [s.way * 0.02, -Math.sqrt(1 - 0.0004)];
+    const g = this.stance(dx, dy).on;
     if (!g || g === "chain") return [dx, dy];
     const [nx, ny] = NORMAL[g], n = dx * nx + dy * ny;
     if (n < -0.45) return null;
@@ -281,7 +306,7 @@ export class Sim {
   }
   start(dx: number, dy: number, power: number): Fly {
     // off a chain he takes the swing along
-    const dart = this.flight === "dart", at = this.stance(dx), c = at.on === "chain" ? SWING.gives : 0, d = this.dog;
+    const dart = this.flight === "dart", at = this.stance(dx, dy), c = at.on === "chain" ? SWING.gives : 0, d = this.dog;
     const v = dart ? DART.speed : SPEED.min + (SPEED.max - SPEED.min) * power;
     return { x: at.x, y: at.y, vx: dx * v + d.vx * c, vy: dy * v + d.vy * c, air: 0, banks: 0, off: d.on === "chain" ? d.chain : -1, dart: dart ? DART.reach * (0.35 + 0.65 * power) : 0 };
   }
@@ -365,7 +390,7 @@ export class Sim {
   setAim(dx: number, dy: number, len: number) {
     const a = this.aim;
     a.power = clamp((len - PULL.min) / (PULL.full - PULL.min), 0, 1);
-    if (len >= PULL.min) { a.on = true; a.dx = dx; a.dy = dy; this.dog.sword = -1; this.wants = false; if (!this.dog.roll && Math.abs(dx) > 0.05 && !(this.dog.on === "left" || this.dog.on === "right")) this.dog.face = dx > 0 ? 1 : -1; }
+    if (len >= PULL.min) { a.on = true; a.dx = dx; a.dy = dy; this.dog.sword = -1; this.wants = false; if (!this.dog.roll && Math.abs(dx) > 0.05 && !(this.dog.on === "left" || this.dog.on === "right")) this.dog.face = dx > 0 ? 1 : -1; const s = this.sill(dx, dy); if (s) this.dog.face = s.way; }
     else a.on = false;
   }
   release() {
@@ -412,10 +437,13 @@ export class Sim {
   }
   /** His feet find the edge, and once he has his balance back, the safe side of it. */
   private steady(dt: number) {
-    const d = this.dog, to = d.brink! - d.tilt * (d.teeter > RELIEF * 0.8 ? 3 : 13), x = d.x + (to - d.x) * (1 - Math.exp(-(d.teeter > RELIEF ? 24 : 9) * dt));
+    const d = this.dog, peeks = this.aim.on && !!this.sill(this.aim.dx, this.aim.dy);
+    // he only took a step towards it: he stays where that got him
+    if (!peeks && !d.teeter && (d.brink! - d.x) * d.tilt > 13) { d.brink = null; return; }
+    const to = d.brink! - d.tilt * (peeks || d.teeter > RELIEF * 0.8 ? SILL.toes : 13), x = d.x + (to - d.x) * (1 - Math.exp(-(d.teeter > RELIEF ? 24 : peeks ? 18 : 9) * dt));
     d.teeter = this.aim.on ? 0 : Math.max(0, d.teeter - dt);
-    if (this.touch(x, d.y) < 0) d.x = x;
-    if (!d.teeter && Math.abs(to - d.x) < 0.5) d.brink = null;
+    if (this.touch(x, d.y) < 0) { d.x = x; const i = this.under(); if (i >= 0) d.hold = i; }
+    if (!peeks && !d.teeter && Math.abs(to - d.x) < 0.5) d.brink = null;
   }
   /** One moment of climbing onto a ledge: his weight drops onto his paws, then he goes up and over. */
   private climb(dt: number) {
@@ -479,12 +507,15 @@ export class Sim {
     return best;
   }
   private sling(dx: number, dy: number, power: number) {
-    const d = this.dog, go = this.leave(dx, dy);
-    if (!go || !d.on || d.stun > 0) return;
+    // the blocks have their turn first, as in what the aim showed him
+    const d = this.dog, { phase, inside } = this, stays = () => { this.phase = phase; this.inside = inside; };
+    this.turn();
+    const go = this.leave(dx, dy);
+    if (!go || !d.on || d.stun > 0) return stays();
     const f = this.start(go[0], go[1], power);
     this.ev.push({ t: "sling", from: d.on, power, x: f.x, y: f.y, dx, dy, hang: d.haul > 0 });
     this.calm = false;
-    if (this.L.swaps.length) { this.turn(); this.ev.push({ t: "swap" }); }
+    if (this.L.swaps.length) this.ev.push({ t: "swap" });
     Object.assign(d, f, { on: null, hold: -1, chain: -1, ride: -1, air: 0, roll: 0, rolled: false, sword: -1, drawn: false, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null });
     if (Math.abs(d.vx) > 20) d.face = d.vx > 0 ? 1 : -1;
   }
@@ -516,14 +547,14 @@ export class Sim {
     d.sinceShot = 0;
     d.sword = -1;
     this.calm = false;
-    const { dx, dy } = a, x = d.x + dx * 20, y = d.y + dy * 20;
-    const shot = { t: "shot" as const, x, y, dx, dy, reach: this.ray(d.x, d.y, dx, dy, SHOT.reach), air: !d.on, hits: 0 };
+    const { dx, dy } = a, sill = this.sill(dx, dy), ox = sill ? sill.edge + sill.way * 4 : d.x, oy = d.y, x = ox + dx * 20, y = oy + dy * 20;
+    const shot = { t: "shot" as const, x, y, dx, dy, reach: this.ray(ox, oy, dx, dy, SHOT.reach), air: !d.on, hits: 0 };
     this.ev.push(shot);
     const sees = (tx: number, ty: number, r: number, but = -1) => {
-      const ex = tx - d.x, ey = ty - d.y, l = Math.hypot(ex, ey);
+      const ex = tx - ox, ey = ty - oy, l = Math.hypot(ex, ey);
       if (l > SHOT.reach + r) return false;
       if (l > r + 14 && Math.acos(clamp((ex * dx + ey * dy) / l, -1, 1)) > SHOT.spread + Math.atan2(r, l) * 0.8) return false;
-      return this.ray(d.x, d.y, ex / l, ey / l, l, but) >= l - r - 6;
+      return this.ray(ox, oy, ex / l, ey / l, l, but) >= l - r - 6;
     };
     // boxes first by distance: what stands behind one opens with the next shell
     const hit = this.L.crates.map((c, i) => i).filter((i) => this.crates[i] && sees(this.L.crates[i].x, this.L.crates[i].y, 24, i));
@@ -707,6 +738,8 @@ export class Sim {
     d.y -= d.lift;
     if (d.roll > 0) this.rolling(dt);
     if (d.haul > 0) this.climb(dt);
+    const sill = this.aim.on ? this.sill(this.aim.dx, this.aim.dy) : null;
+    if (sill) { d.brink = sill.edge; d.tilt = sill.way; }
     if (d.brink !== null && d.on === "floor") this.steady(dt);
     if (d.on) {
       d.air = 0; d.rolled = d.drawn = false;

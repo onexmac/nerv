@@ -133,6 +133,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     if (way) { log.note("noroll", { way }); since = -1e9; aim(); }
     else if (!sim.aim.on && !fired && far < PULL.min && now - since < 280) cut();
     if (sim.aim.on && alive(now) < 1) { log.note("stay", { ms: Math.round(now - shot) }); sim.drop(); return; }
+    if (sim.aim.on && sim.dog.on && !sim.leave(sim.aim.dx, sim.aim.dy)) log.note("noway", { a: Math.round(Math.atan2(sim.aim.dy, sim.aim.dx) * 180 / Math.PI), on: sim.dog.on });
     if (sim.aim.on) { log.pull = { far: Math.round(far), shot: shot > 0 ? Math.round(now - shot) : -1 }; haptic.drag(); if (!started) { started = true; title.dataset.off = "1"; hush(); } }
     sim.release();
   };
