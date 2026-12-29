@@ -1,6 +1,6 @@
 // Proves TOASTD's four ways of swinging and the twirl of the shotgun, with the game's own physics and drawings: every drawing is
 // there, each cut starts on a drawing, all four come up as often and never the same twice in a row, his paws never go into the
-// ground or stay over it, and the twirl comes after every shot, only when he has nothing else to do, and gives way at once.
+// ground or stay over it, and the twirl comes after every shot, only when he has nothing else to do, and gives way at once. And his ways from a wall and a ceiling, where his paw never lets go, and how he treads the air while he aims.
 //   node scripts/toastd/ways.mjs <atlas.json>
 import fs from "node:fs";
 import esbuild from "esbuild";
@@ -15,7 +15,7 @@ const pair = () => { const s = new T.Sim(L), a = new T.Actor(F), all = new Set()
 const names = T.FENCE.flat().map(([f]) => f).concat(T.TWIRL.map(([f]) => f)), gone = [...new Set(names)].filter((f) => !F["d." + f]);
 ok("every drawing is there", !gone.length, gone.join(" ") || `${new Set(names).size} of them`);
 const late = T.FENCE.map((w) => { let t = 0; const at = w.map(([, d]) => { const v = t; t += d; return v; }); return { t, far: Math.max(...T.SWORD.cuts.map((c) => Math.min(...at.map((v) => Math.abs(v - c))))) }; });
-ok("each cut starts on a drawing", late.length === T.STYLES && late.every((q) => q.far < 0.009 && q.t > T.SWORD.end), late.map((q) => `${q.t.toFixed(2)} s`).join(", "));
+ok("each cut starts on a drawing", late.length === T.STYLES + 2 && late.every((q) => q.far < 0.009 && q.t > T.SWORD.end), late.map((q) => `${q.t.toFixed(2)} s`).join(", "));
 
 { const { s } = pair(), n = [0, 0, 0, 0], seq = []; for (let i = 0; i < 4000; i++) { s.dog.sword = -1; s.dog.lift = s.dog.rise = 0; s.slash(); n[s.dog.style]++; seq.push(s.dog.style); } s.ev = [];
   ok("four ways, as often, never the same twice in a row", n.every((q) => q === 1000) && seq.every((q, i) => !i || q !== seq[i - 1]), n.join(" ")); }
@@ -26,6 +26,22 @@ for (let way = 0; way < T.STYLES; way++) {
   p.go(75, (q, ev, i) => { if (!/^d\.(sword|slash|wheel|show|wild)/.test(q.f)) return; const f = F[q.f], foot = p.s.dog.y + q.up - ((f.h - f.ay) / f.s) * q.sy - y; if (foot < sunk) { sunk = foot; where[0] = `${q.f} ${i}`; } if (!p.s.dog.lift && !p.s.dog.rise && ++rest > 14) over = Math.max(over, Math.abs(foot)); });
   ok(`way ${way}: his paws on the ground, never in it`, sunk > -7 && over < 3.5, `${sunk.toFixed(1)} at ${where[0] ?? "-"}, ${over.toFixed(1)} off it at rest`);
 }
+
+/** What hangs him where: the first good carpet of that kind. */
+const hung = (on) => { const p = pair(), c = L.carpets.find((q) => q.on === on && q.len > 60 && q.swap === undefined && (q.crate ?? -1) < 0), d = p.s.dog; Object.assign(d, on === "ceil" ? { x: c.x + c.len / 2, y: c.y - T.R - 0.01 } : { x: c.x + (on === "left" ? T.R + 0.01 : -T.R - 0.01), y: c.y + c.len / 2 }, { on, vx: 0, vy: 0 }); d.hold = p.s.under(); return p.go(40); };
+for (const on of ["left", "right", "ceil"]) {
+  const p = hung(on), seen = []; let off = 0, held = true; p.s.slash();
+  p.go(50, (q) => { if (!/^d\.(cling|fan)/.test(q.f)) return; if (seen.at(-1) !== q.f) seen.push(q.f); held &&= q.on === on && !q.up; off = Math.max(off, on === "ceil" ? 0 : Math.abs(q.rot)); });
+  const after = p.a.pose(p.s).f;
+  ok(`hanging, ${on}: his own way, his paw never leaves it, and back to rest`, held && !off && seen.length >= 7 && /^d\.(wall|hang)/.test(p.go(20).a.pose(p.s).f), `${seen.join(" ")} then ${after}`);
+  const q = hung(on); q.s.slash(); q.go(8); q.s.setAim(on === "right" ? -0.9 : 0.9, -0.3, 80); q.go(1); ok(`hanging, ${on}: a sling puts it away at once`, /^d\.(wall|ceil)/.test(q.a.pose(q.s).f), q.a.pose(q.s).f);
+}
+// aiming in the middle of a jump: he treads the air, at every angle, always one of the drawings made for it, never a jump of more than a drawing's reach
+{ const bad = [], n = new Set();
+  for (let deg = -88; deg <= 88; deg += 11) { const p = pair(); Object.assign(p.s.dog, { x: 180, y: 1200, on: null, hold: -1, vx: 0, vy: 100, air: 0.2 }); p.s.touch = () => -1; let legs = new Set(), last = "";
+    for (let i = 0; i < 110; i++) { p.s.dog.y = 1200; p.s.dog.on = null; p.s.setAim(Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180), 80); p.a.hung = i / 60; p.a.step(1 / 120, p.s); const q = p.a.pose(p.s), f = q.f.slice(2); n.add(f); if (!F[q.f]) bad.push(f); if (!/^(lev|asc|des)\d$|^(oh|gulp)$/.test(f)) bad.push(`${deg}: ${f}`); if (i < 55) legs.add(f); last = f; }
+    if (legs.size < 3) bad.push(`${deg}: ${[...legs]}`); if (deg > 16 && last !== "gulp") bad.push(`${deg} ends on ${last}`); if (deg < -22 && !last.startsWith("des")) bad.push(`${deg} ends on ${last}`); }
+  ok("aiming in the air: he treads it at every angle, and sees there's no floor", !bad.length && n.size === 14, `${n.size} drawings ${bad.slice(0, 5).join("; ")}`); }
 
 const fired = (n = 80) => { const p = pair(); p.go(n); p.s.setAim(0.95, 0.3, 80); p.go(6); p.s.shoot(); p.go(2); p.s.aim.on = false; return p; };
 const isTwirl = (f) => T.TWIRL.some(([q]) => "d." + q === f);

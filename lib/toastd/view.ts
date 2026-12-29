@@ -17,8 +17,8 @@ const CLOUD = 190;
  *  lid in the air, blinks once and stays lit. */
 const LIGHTS: [till: number, n: number][] = [[0.06, 1], [0.1, 0], [0.22, 1], [0.44, 2], [0.5, 3], [0.55, 1], [99, 3]], CATCH = 0.22;
 /** Where the blade's tip goes in each swing of each of his ways, facing right, in radians round his middle: `flat` for one that
- *  goes round him like a ring (only the half in front of him is ever drawn), tipped by `tilt`, its centre `up` from his. */
-type Sweep = { from: number; to: number; late?: number; flat?: number; tilt?: number; up?: number };
+ *  goes round him like a ring (only the half in front of him is ever drawn), tipped by `tilt`, its centre `up` from his and `out` in front of him. */
+type Sweep = { from: number; to: number; late?: number; flat?: number; tilt?: number; up?: number; out?: number };
 const REACH = 58, SWEEP: Sweep[][] = [
   // from behind his hip up over his head, down past his feet, and, once he has been all the way round, down in front and behind
   [{ from: -2.45, to: 2.05 }, { from: 2.1, to: -1.55 }, { from: 0.7, to: -2.5, late: 0.052 }],
@@ -28,15 +28,19 @@ const REACH = 58, SWEEP: Sweep[][] = [
   [{ from: -1.5, to: 1.5 }, { from: -3.4, to: -0.2 }, { from: -3.05, to: 0.1, flat: 0.24, tilt: 0.05, up: -8 }],
   // level at his chest, back under his paws, and over it all down to the ground
   [{ from: -3, to: 0.2, flat: 0.36, tilt: 0.24, up: -2 }, { from: -0.1, to: -3.1, flat: 0.62, up: -10 }, { from: 2.4, to: -1.6, late: 0.02 }],
+  // off a wall: up in front of him, down again, and nearly all the way round, open where the wall is
+  [{ from: -1.5, to: 1.4, out: 20, up: 28 }, { from: 1.6, to: -1.7, out: 4 }, { from: -2.2, to: 2.4, out: 14, up: 10 }],
+  // under a ceiling: three rings round the arm he hangs from, one each way and the last one level
+  [{ from: -3, to: 0.2, flat: 0.32, tilt: 0.3 }, { from: -0.05, to: -3.2, flat: 0.32, tilt: -0.26, up: -4 }, { from: -3.1, to: 0.15, flat: 0.26, up: -8 }],
 ];
 /** That tip, from his middle: `r` out along it, at `q` of the way round. */
 const rim = (w: Sweep, q: number, r: number): [number, number] => {
   const x = Math.cos(q) * r, y = Math.sin(q) * r * (w.flat ?? 1), c = Math.cos(w.tilt ?? 0), n = Math.sin(w.tilt ?? 0);
-  return [x * c - y * n, x * n + y * c + (w.up ?? 0)];
+  return [x * c - y * n + (w.out ?? 0), x * n + y * c + (w.up ?? 0)];
 };
 /** A blade's three strengths, back to front. */
 const LIT: [kind: string, look: Look][] = [["g", { mix: BLADE, a: 0.75 }], ["b", { mix: BLADE }], ["h", { mix: PAPER }]];
-export type Drag = { x: number; y: number; px: number; py: number } | null;
+export type Drag = { x: number; y: number; px: number; py: number; /** the ring that lets go of it, how much of it shows, and whether the finger is in it */ back: number; near: number; off: boolean } | null;
 
 export class View {
   h = 740;
@@ -102,21 +106,21 @@ export class View {
       this.shake = Math.max(this.shake, 1.5 * e.power);
     } else if (e.t === "slash") {
       this.add(["glow"], d.x - d.face * 20, d.y - 4 + sim.stood(), 0.16, { s0: 30, s1: 74, look: { mix: PAPER, a: 0.8 }, back: true });
-      if (e.hop) this.add(["x.puff0", "x.puff1"], d.x, d.y - R + 4, 0.26, { s0: 0.24, s1: 0.62, vy: 10, drag: 4, look: { tint: dust, a: 0.7 }, rot: rnd(d.x) * 6, back: true });
+      if (e.on === "floor") this.add(["x.puff0", "x.puff1"], d.x, d.y - R + 4, 0.26, { s0: 0.24, s1: 0.62, vy: 10, drag: 4, look: { tint: dust, a: 0.7 }, rot: rnd(d.x) * 6, back: true });
     } else if (e.t === "alight") {
       this.add(["x.dust"], d.x, d.y - R, 0.28, { s0: 0.36, s1: 0.62, look: { tint: dust, a: 0.5 } });
     } else if (e.t === "cut") {
       // the blade goes round him, and sparks come off its tip the way it goes
-      const w = SWEEP[Math.max(0, d.style)][e.n - 1], way = Math.sign(w.to - w.from), mid = d.y + sim.stood();
-      this.swings.push({ w, t: 0, x: d.x, y: mid, face: d.face });
+      const w = SWEEP[Math.max(0, d.style)][e.n - 1], way = Math.sign(w.to - w.from), [mx, my] = sim.hub();
+      this.swings.push({ w, t: 0, x: mx, y: my, face: d.face });
       for (let i = 0; i < 4 + e.n * 2; i++) {
-        const q = w.from + (w.to - w.from) * (0.35 + 0.6 * rnd(d.x + i * 3 + e.n)), v = way * (240 + rnd(d.y + i) * 260), [x, y] = rim(w, q, REACH), [ax, ay] = rim({ ...w, up: 0 }, q + Math.PI / 2, v);
-        this.add(["dot"], d.x + d.face * x, mid + y, 0.2 + rnd(i + e.n) * 0.16, { vx: d.face * ax + d.vx * 0.4, vy: ay + d.vy * 0.4, drag: 6, s0: 2.4, s1: 0.5, look: { mix: i % 2 ? BLADE : PAPER }, fade: false });
+        const q = w.from + (w.to - w.from) * (0.35 + 0.6 * rnd(d.x + i * 3 + e.n)), v = way * (240 + rnd(d.y + i) * 260), [x, y] = rim(w, q, REACH), [ax, ay] = rim({ ...w, up: 0, out: 0 }, q + Math.PI / 2, v);
+        this.add(["dot"], mx + d.face * x, my + y, 0.2 + rnd(i + e.n) * 0.16, { vx: d.face * ax + d.vx * 0.4, vy: ay + d.vy * 0.4, drag: 6, s0: 2.4, s1: 0.5, look: { mix: i % 2 ? BLADE : PAPER }, fade: false });
       }
       if (e.n === 3) this.shake = Math.max(this.shake, 2.5);
     } else if (e.t === "strike") {
       // what it went through: one white line across it, the way the swing goes and never along his arm, and a flash
-      const r = Math.atan2(e.y - d.y - sim.stood(), e.x - d.x) + Math.PI / 2 - [0.35, -0.35, -0.55][Math.max(0, d.cut - 1)] * d.face, l = e.dull ? 34 : 104, c = Math.cos(r), n = Math.sin(r);
+      const [mx, my] = sim.hub(), r = Math.atan2(e.y - my, e.x - mx) + Math.PI / 2 - [0.35, -0.35, -0.55][Math.max(0, d.cut - 1)] * d.face, l = e.dull ? 34 : 104, c = Math.cos(r), n = Math.sin(r);
       if (!e.dull) for (const [k, look] of [[7, { mix: BLADE }], [3.2, { mix: PAPER }]] as const) this.add(["line"], e.x, e.y, 0.13, { s0: k, s1: 0.4, rot: r, look, fade: false, drag: l, back: true });
       this.add(["glow"], e.x, e.y, 0.14, { s0: e.dull ? 34 : 70, s1: 24, look: { mix: PAPER, a: 0.9 } });
       for (let i = 0; i < 6; i++) { const w = i % 2 ? 1 : -1, v = 180 + rnd(e.x + i) * 240, q = (rnd(e.y + i * 5) - 0.5) * 0.9; this.add(["dot"], e.x + c * w * 10, e.y + n * w * 10, 0.22 + rnd(i) * 0.14, { vx: (c + q * n) * w * v, vy: (n - q * c) * w * v + (e.dull ? 80 : 0), drag: 5, s0: 2.8, s1: 0.5, look: { mix: e.dull ? FIRE : PAPER }, fade: false }); }
@@ -201,7 +205,7 @@ export class View {
     this.shake *= Math.exp(-11 * dt); this.flash = Math.max(0, this.flash - dt * 1.6); this.dark = Math.max(0, this.dark - dt * 3.2);
     for (const f of this.fx) { f.t += dt; f.vy -= f.g * dt; if (f.drag) { const k = Math.exp(-f.drag * dt); f.vx *= k; f.vy *= k; } f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
     this.fx = this.fx.filter((f) => f.t < f.life);
-    for (const w of this.swings) { w.t += dt; if (d.sword >= 0) Object.assign(w, { x: d.x, y: d.y + sim.stood(), face: d.face }); }
+    for (const w of this.swings) { w.t += dt; if (d.sword >= 0) { const [x, y] = sim.hub(); Object.assign(w, { x, y, face: d.face }); } }
     this.swings = this.swings.filter((w) => w.t < (w.w.late ?? 0) + 0.2);
     this.swapped += dt; for (const s of this.struck) for (let k = 0; k < 3; k++) s[k] += dt;
     this.ring.forEach((q, i) => { if ((q.t += dt) > 0.7) this.ring.delete(i); });
@@ -453,6 +457,11 @@ export class View {
       const y = this.cam + 27 - (1 - this.hud) * 60;
       this.hearts.forEach((v, i) => { p.put("f.bone", 31 + i * 29, y, { rot: 0.5, sx: 0.8, sy: 0.8, mix: air.deep, k: 0.8 * (1 - v), a: 0.45 + 0.55 * v }); });
       this.shells.forEach((v, i) => { p.put("f.shell", 126 + i * 15, y + (1 - v) * -3, { sx: 0.95, sy: 0.95, mix: air.deep, k: 0.85 * (1 - v), a: 0.4 + 0.6 * v }); });
+    }
+    if (drag && drag.near > 0.01) {
+      // his way out of it: back inside this ring there's no sling. Dotted, like the line he aims with, and fuller once he's in
+      const n = Math.round(drag.back * 0.5), r = drag.off ? 2.3 : 1.6;
+      for (let i = 0; i < n; i++) { const q = (i / n) * Math.PI * 2, x = drag.x + Math.cos(q) * drag.back, y = drag.y + Math.sin(q) * drag.back; p.round(x, y, r + 1, { mix: INK, a: 0.55 * drag.near }); p.round(x, y, r, { mix: PAPER, a: drag.near }); }
     }
     if (drag && showAim > 0) {
       // the sling itself, under the finger: where it began is the vertex

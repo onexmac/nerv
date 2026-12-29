@@ -428,6 +428,15 @@ textures.append(dict(name="dog", size=dog.pack(frames, len(textures), 90)))
 # He's held by his own weight in all of them, the crescents of a smear left out, so his body stays where it is while they fly
 SWORD = 0.86
 sword = Atlas("sword", 2048)
+def lit(atlas, key, blade, ax, ay, e):
+    """The blade as light: its edge, its white-hot middle, and the glow around it, three strengths of the same shape, held where he's held."""
+    if blade.getbbox() is None: return
+    m, bx, by = trim((blade, 0, 0))
+    m = ImageOps.expand(m.getchannel("A"), 90)
+    for kind, q, z in (("b.", m, 1), ("h.", m.filter(ImageFilter.MinFilter(15)).filter(ImageFilter.GaussianBlur(1.5)), 1), ("g.", m.filter(ImageFilter.GaussianBlur(26)), 0.3)):
+        w = Image.new("RGBA", q.size, (255, 255, 255, 0)); w.putalpha(q)
+        box = q.point(lambda v: 255 * (v > 5)).getbbox()
+        if box: atlas.add(kind + key, shrink(w.crop(box), e * z), dict(ax=round((ax - bx + 90 - box[0]) * e * z, 1), ay=round((ay - by + 90 - box[1]) * e * z, 1), s=PX * z))
 # Weave drew his head smaller on two of the new pages: each page by its own size, so his head never is
 GREY, WARM = (184, 175, 170), (178, 170, 165)
 BLADES = (("sword_cut", GREY, 1, "sword0 - sword2 sword3 - - sword6 sword7"), ("smear_cut", GREY, 1, "slash0 - slash2 slash3 slash4 slash5 slash6 -"),
@@ -446,15 +455,7 @@ for sheet, paper, size, names in BLADES:
         e = k * SWORD * size * EVEN.get(key, 1)
         ax, ay = hold(im, "mass" if paper is GREY else "core")
         sword.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
-        if blade.getbbox() is None: continue
-        # its edge, its white-hot middle, and the light around it: three strengths of the same shape
-        m, bx, by = trim((blade, 0, 0))
-        m = ImageOps.expand(m.getchannel("A"), 90)
-        for kind, q, z in (("b.", m, 1), ("h.", m.filter(ImageFilter.MinFilter(15)).filter(ImageFilter.GaussianBlur(1.5)), 1), ("g.", m.filter(ImageFilter.GaussianBlur(26)), 0.3)):
-            w = Image.new("RGBA", q.size, (255, 255, 255, 0)); w.putalpha(q)
-            box = q.point(lambda v: 255 * (v > 5)).getbbox()
-            if not box: continue
-            sword.add(kind + key, shrink(w.crop(box), e * z), dict(ax=round((ax - bx + 90 - box[0]) * e * z, 1), ay=round((ay - by + 90 - box[1]) * e * z, 1), s=PX * z))
+        lit(sword, key, blade, ax, ay, e)
 # the shotgun goes round his paw, up in the air, and home on his back: on his feet, and as tall as he stands at rest
 TWIRL = 0.75
 for sheet, names in (("spin_cut", "twirl0 twirl1 twirl3 twirl2 twirl4 - toss -"), ("twirl_cut", "- - - - caught over home dust")):
@@ -465,6 +466,59 @@ for sheet, names in (("spin_cut", "twirl0 twirl1 twirl3 twirl2 twirl4 - toss -")
         e = k * TWIRL * EVEN.get(key, 1)
         sword.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
 textures.append(dict(name="sword", size=sword.pack(frames, len(textures), 90)))
+
+# the sword while he hangs from a wall or a ceiling, and his legs treading the air while he aims in the middle of a jump
+hang = Atlas("hang", 2048)
+def ungreen(im):
+    """The wall and the ceiling were a green bar on these pages, and it shines through his paws. Nothing of his is green."""
+    a = np.asarray(im).copy(); a[..., 1] = np.minimum(a[..., 1], np.maximum(a[..., 0], a[..., 2])); return Image.fromarray(a, "RGBA")
+def unpink(im, mouth):
+    """One drawing came with a purple chin and scarf: only their colour goes back to cream and orange. His tongue stays pink."""
+    a = np.asarray(im).astype(np.float32).copy(); r, g, b = a[..., 0], a[..., 1], a[..., 2]; L = (r + g + b) / 3
+    k = np.clip((b - g + 6) / 20, 0, 1) * (r - g > 12)
+    yy, xx = np.mgrid[:im.height, :im.width]; k *= np.clip((np.hypot((xx - mouth[0]) / 44, (yy - mouth[1]) / 40) - 0.95) / 0.1, 0, 1); deep = np.clip((r - g - 60) / 40, 0, 1) * np.clip((150 - L) / 30, 0, 1)
+    light = np.stack([L * 1.09, L * 0.99, L * 0.88], 2); dark = np.stack([np.minimum(r * 1.15, 235), r * 0.5, r * 0.16], 2)
+    to = light * (1 - deep[..., None]) + dark * deep[..., None]
+    a[..., :3] = np.clip(a[..., :3] * (1 - k[..., None]) + to * k[..., None], 0, 255)
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
+# on the wall: held by the bar's right edge, and as far under his paw as in the drawings he rests in
+CLING, BARS, PAWS = 0.92, (185, 1112, 2055, 3028), (263, 247, 277, 266, 1350, 1350, 1352, 1350)
+page = ungreen(grade(unpaper(load("cling_cut"), WARM)))
+for whole in (0, 1):
+    # a smear is loose crescents, every one of them stays; round a pose nothing loose does
+    for i, p in enumerate(cells(page, 4, 2, crumb=0 if whole else 0.02)):
+        if whole != (i in (1, 3, 5, 6)): continue
+        im, x0, y0 = trim(p)
+        im, blade = unblade(im)
+        if i == 1: im = unpink(im, (1406 - x0, 328 - y0))
+        e = k * CLING
+        ax, ay = BARS[i % 4] - x0, PAWS[i] + 262 / CLING - y0
+        hang.add(f"d.cling{i}", shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
+        lit(hang, f"cling{i}", blade, ax, ay, e)
+# under the ceiling: held by that one paw
+FAN = 0.95
+for key, p in zip("fan0 fan1 fan2 - - fan3 fan4 -".split(), cells(ungreen(grade(unpaper(load("fan_cut"), WARM))), 4, 2, crumb=0)):
+    if key == "-": continue
+    im, _, _ = trim(p)
+    ax, ay = hold(im, "ceil")
+    im, blade = unblade(im)
+    e = k * FAN
+    hang.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
+    lit(hang, key, blade, ax, ay, e)
+# in the air: each angle's drawings are laid over the first by his head, his arms and the gun, so only his legs move.
+# Sheet, drawing, name, the first drawing of that angle, how much smaller it has to be, and where that piece of him is in it
+FLOAT, HEAD = 0.80, {0: (330, 60), 2: (230, 60), 4: (400, 120)}
+air = {n: cells(grade(unpaper(load(n), WARM)), 4, 2) for n in ("float_cut", "tread_cut")}
+for sheet, i, key, base, z, x, y in (
+        ("float_cut", 0, "lev0", 0, 1, 330, 60), ("tread_cut", 0, "lev1", 0, 0.96, 320, 21), ("tread_cut", 1, "lev2", 0, 0.96, 305, 21), ("float_cut", 1, "lev3", 0, 1, 340, 60), ("float_cut", 6, "oh", 0, 1, 325, 62),
+        ("float_cut", 2, "asc0", 2, 1, 230, 60), ("tread_cut", 2, "asc1", 2, 1.04, 228, 34), ("tread_cut", 3, "asc2", 2, 1.04, 238, 36), ("float_cut", 3, "asc3", 2, 1.04, 252, 67), ("float_cut", 7, "gulp", 2, 1, 225, 82),
+        ("float_cut", 4, "des0", 4, 1, 400, 120), ("tread_cut", 4, "des1", 4, 0.96, 323, 47), ("tread_cut", 5, "des2", 4, 1, 408, 98), ("float_cut", 5, "des3", 4, 0.98, 408, 125)):
+    first, fx0, fy0 = trim(air["float_cut"][base])
+    hx, hy = hold(first, "core"); hx += fx0 - base % 4 * 960 - HEAD[base][0]; hy += fy0 - base // 4 * 1080 - HEAD[base][1]
+    im, x0, y0 = trim(air[sheet][i])
+    e = k * FLOAT * z
+    hang.add("d." + key, shrink(im, e), dict(ax=round((x + hx / z - (x0 - i % 4 * 960)) * e, 1), ay=round((y + hy / z - (y0 - i // 4 * 1080)) * e, 1), s=PX))
+textures.append(dict(name="hang", size=hang.pack(frames, len(textures), 90)))
 
 bits = Atlas("bits", 2048)
 # px per unit on the sheet, so each stands as tall as it should beside him

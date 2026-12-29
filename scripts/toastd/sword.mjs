@@ -1,6 +1,7 @@
 // Proves TOASTD's sword with the game's own physics: his flight is the same with and without it, it cuts what comes near him
 // before it can hurt, it only rings on a shut cooker and on a door's guards, and he has it once a flight, unless it hits.
-// On the ground he has it whenever he likes: he hops a little, comes down where he was, and a sling works all the while.
+// On the ground he has it whenever he likes: he hops a little, comes down where he was, and a sling works all the while. From a
+// wall or a ceiling too, holding on; never from a chain.
 //   node scripts/toastd/sword.mjs <atlas.json>
 import fs from "node:fs";
 import { T } from "./climb.mjs";
@@ -63,8 +64,22 @@ const feet = (x, y) => { const s = new T.Sim(L); run(s, 5); if (x !== undefined)
   ok("a sling at any moment of it, from where he is", all.every((q) => q.fly && q.y < 1e-9 && !q.lift && q.sword < 0 && q.vx === u.vx && q.vy === u.vy)); void s; }
 { const s = feet(); s.slash(); run(s, 14); const up = s.dog.lift; s.setAim(0, 1, 60); const y = []; for (let i = 0; i < 60; i++) { run(s, 1); y.push(s.dog.y); } ok("aiming puts it away and he comes down, no jump", up > 20 && s.dog.sword < 0 && s.dog.lift === 0 && y.every((v, i) => !i || Math.abs(v - y[i - 1]) < 5), `from ${up.toFixed(0)}`); }
 { const s = feet(); s.roll(1); run(s, 10); const a = s.slash(), out = s.dog.sword; const ev = run(s, 90); ok("a tap in a roll: the sword comes out of the end of it", a && out < 0 && s.dog.roll === 0 && ev.filter((e) => e.t === "slash").length === 1); }
-{ const s = empty(); s.roll(-1); run(s, 10); s.slash(); const ev = run(s, 60); ok("in the air too", ev.filter((e) => e.t === "slash" && !e.hop).length === 1, ev.map((e) => e.t).join(" ")); }
-{ const s = feet(); for (const on of ["left", "right", "ceil", "chain"]) { s.dog.on = on; if (s.slash()) ok(`not on ${on}`, false); } ok("never while he hangs from something", s.dog.sword < 0); }
+{ const s = empty(); s.roll(-1); run(s, 10); s.slash(); const ev = run(s, 60); ok("in the air too", ev.filter((e) => e.t === "slash" && !e.on).length === 1, ev.map((e) => e.t).join(" ")); }
+{ const s = feet(); s.dog.on = "chain"; ok("never on a chain", !s.slash() && s.dog.sword < 0); }
+// hanging from a wall or a ceiling: he doesn't move, it's there again at once, and it cuts what flies at him
+/** Every place in the tower he can hang from that way, a few along each carpet. */
+const holds = (on) => L.carpets.filter((c) => c.on === on && c.swap === undefined && (c.crate ?? -1) < 0 && c.len > 40).flatMap((c) => [0.3, 0.5, 0.7].map((k) => {
+  const s = new T.Sim(L); Object.assign(s.dog, on === "ceil" ? { x: c.x + c.len * k, y: c.y - T.R - 0.01 } : { x: c.x + (on === "left" ? T.R + 0.01 : -T.R - 0.01), y: c.y + c.len * k }, { on, vx: 0, vy: 0 }); s.dog.hold = s.under(); s.calm = false;
+  return s.dog.hold < 0 || s.touch(s.dog.x, s.dog.y) >= 0 ? null : s; })).filter(Boolean);
+for (const on of ["left", "right", "ceil"]) {
+  let n = 0, moved = 0, hurt = 0, again = 0, three = 0, cut = 0; const all = holds(on), way = on === "ceil" ? T.HUNG.ceil : T.HUNG.wall;
+  for (const s of all) { const { x, y } = s.dog, a = s.slash(); if (!a || s.dog.style !== way) { moved = 1e9; break; } const ev = run(s, 60); n++; if (ev.some((e) => e.t === "hurt" || e.t === "dead")) { hurt++; continue; } moved = Math.max(moved, Math.hypot(s.dog.x - x, s.dog.y - y)); three += ev.filter((e) => e.t === "cut").length === 3; again += s.slash(); }
+  ok(`hanging, ${on}: three cuts, he stays where he is, and again at once`, n > 0 && !moved && three === n - hurt && again === n - hurt, `${n} places, moved ${moved}, hurt ${hurt}`);
+  const s = all[0], [mx, my] = s.hub(), out = on === "left" ? [30, 0] : on === "right" ? [-30, 0] : [0, -34];
+  s.bolts.push({ kind: "plasma", x: mx + out[0], y: my + out[1], vx: 0, vy: 0, dead: false }); s.slash(); cut = run(s, 60).filter((e) => e.t === "strike").length || +s.bolts.every((b) => b.dead) || +!s.bolts.length;
+  ok(`hanging, ${on}: it cuts what flies at him`, cut > 0);
+}
+{ const s = holds("left")[0]; s.slash(); run(s, 14); s.setAim(1, 0.3, 80); s.release(); ok("and a sling still takes him off it", s.dog.sword < 0 && !s.dog.on && s.dog.vx > 100); }
 // on a box he keeps his box, and cuts the one beside it
 { const r = L.solids.filter((q) => q.crate >= 0).map((q) => { const s = feet(q.x + q.w / 2, q.y + q.h); if (s.dog.hold < 0 || s.touch(s.dog.x, s.dog.y) >= 0) return null; const k = L.solids[s.dog.hold].crate; s.slash(); run(s, 60); return { own: s.crates[k], on: s.dog.on === "floor", others: s.crates.filter((c) => !c).length }; }).filter(Boolean);
   ok("the box he stands on stays, the ones beside it don't", r.length > 0 && r.every((q) => q.own && q.on) && r.some((q) => q.others), `${r.length} boxes`); }

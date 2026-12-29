@@ -34,6 +34,10 @@ export const SWORD = { cuts: [0.035, 0.155, 0.28], end: 0.42, reach: 62 };
 /** The ways he has of doing it: another drawing and another arc for each cut (anim.ts, view.ts), the same three moments and the same
  *  reach, so which one comes up never decides anything. */
 export const STYLES = 4;
+/** And one more for each thing he hangs from: off a wall he leans out over nothing, under a ceiling he goes round his own arm. */
+export const HUNG = { wall: 4, ceil: 5 };
+/** Hanging, the blade goes round a point this far out from the wall, or down from the ceiling, for that's where he is. */
+const OUT = { wall: 16, ceil: 26 };
 /** A swing on the ground lifts him this fast, and he comes down as the last cut ends. His point is at his feet there and his
  *  middle this far above it; on the way up he tucks his legs, by this share of the way. */
 const HOP = { up: 346, mid: 27, tuck: 0.4 };
@@ -66,7 +70,7 @@ export type Ev =
   | { t: "back" } | { t: "hatch"; i: number } | { t: "bolt"; i: number } | { t: "fizz"; x: number; y: number } | { t: "turret"; i: number; dead: boolean }
   | { t: "foe"; i: number; dx: number; dy: number } | { t: "charge"; i: number } | { t: "toast"; i: number } | { t: "bone"; i: number } | { t: "won" }
   | { t: "grab"; i: number } | { t: "swap" } | { t: "zap"; i: number } | { t: "hiss" | "spines" | "clang"; i: number } | { t: "step"; i: number }
-  | { t: "slash"; /** from the ground */ hop: boolean; /** which of his ways, of `STYLES` */ style: number } | { t: "alight" } | { t: "cut"; n: number } | { t: "strike"; x: number; y: number; /** a guard's oven only rings */ dull: boolean }
+  | { t: "slash"; /** what he holds, if anything */ on: Grip | null; /** which of his ways: one of `STYLES`, or of `HUNG` */ style: number } | { t: "alight" } | { t: "cut"; n: number } | { t: "strike"; x: number; y: number; /** a guard's oven only rings */ dull: boolean }
   | { t: "door"; i: number; k: number; what: "hit" | "laugh" | "open"; dx: number; dy: number };
 
 const over = (s: Solid, x: number, y: number) => x + R > s.x && x - R < s.x + s.w && y + R > s.y && y - R < s.y + s.h;
@@ -152,7 +156,7 @@ export class Sim {
     if (s.swap !== undefined) return s.swap === this.phase && !this.inside.includes(i);
     return s.crate < 0 || this.crates[s.crate];
   }
-  private touch(x: number, y: number): number { for (const i of this.around(y)) if (this.live(i) && over(this.L.solids[i], x, y)) return i; return -1; }
+  touch(x: number, y: number): number { for (const i of this.around(y)) if (this.live(i) && over(this.L.solids[i], x, y)) return i; return -1; }
   private under() { const d = this.dog, n = d.on ? NORMAL[d.on] : [0, 1]; return this.touch(d.x - n[0], d.y - n[1]); }
 
   /** Is there carpet where he touches? A floor always holds: he stands on it. */
@@ -558,28 +562,37 @@ export class Sim {
     }
   }
   /** A tap: he draws his sword and cuts three times. In the air once a flight, and again for every flight in which it hit something;
-   *  on the ground as often as he likes, and it lifts him a little. False if nothing will come of it. */
+   *  on the ground as often as he likes, and it lifts him a little; from a wall or a ceiling too, holding on with the other paw.
+   *  A chain takes both. False if nothing will come of it. */
   slash(): boolean {
     const d = this.dog;
-    if ((d.on && d.on !== "floor") || d.haul > 0 || d.down || d.stun > 0 || this.won || d.sword >= 0 || d.drawn) return false;
+    if (d.on === "chain" || d.haul > 0 || d.down || d.stun > 0 || this.won || d.sword >= 0 || d.drawn) return false;
     if (d.roll > 0) return (this.wants = true);
     Object.assign(d, { sword: 0, cut: 0, hop: !!d.on, drawn: !d.on });
-    if (d.hop) d.rise = HOP.up;
+    if (d.on === "floor") d.rise = HOP.up;
     this.wants = this.calm = false;
-    if (!this.deck.length) {
+    const hung = !!d.on && d.on !== "floor";
+    if (!hung && !this.deck.length) {
       // all four in some order, then all four in another, and never the same one twice in a row
       const last = d.style;
       this.deck = Array.from({ length: STYLES }, (_, i) => i);
       for (let i = STYLES - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]]; }
       if (this.deck[STYLES - 1] === last) this.deck.unshift(this.deck.pop()!);
     }
-    d.style = this.deck.pop()!;
-    this.ev.push({ t: "slash", hop: d.hop, style: d.style });
+    d.style = hung ? (d.on === "ceil" ? HUNG.ceil : HUNG.wall) : this.deck.pop()!;
+    this.ev.push({ t: "slash", on: d.on, style: d.style });
     return true;
   }
   /** How far his middle is above his point: with the sword out on the ground he stands on it, and tucks his legs as he goes up. */
   over(lift: number) { return HOP.mid - HOP.tuck * lift; }
   stood() { return this.dog.on === "floor" && this.dog.sword >= 0 ? this.over(this.dog.lift) : 0; }
+  /** What the blade goes round: his middle, or, hanging, the middle of him out there, unless something stands in the way. */
+  hub(): [number, number] {
+    const d = this.dog;
+    if (!d.on || d.on === "floor" || d.on === "chain") return [d.x, d.y + this.stood()];
+    const [ex, ey, far] = d.on === "ceil" ? [0, -1, OUT.ceil] : [d.on === "left" ? 1 : -1, 0, OUT.wall], l = Math.max(0, Math.min(far, this.ray(d.x, d.y, ex, ey, far + R) - R));
+    return [d.x + ex * l, d.y + ey * l];
+  }
   /** One moment of that little hop. Under a low ceiling, or spikes, it's lower. */
   private hops(dt: number) {
     const d = this.dog, to = d.lift + d.rise * dt;
@@ -599,15 +612,15 @@ export class Sim {
   }
   /** Everything the blade can get at from here, each thing once a cut: guards, boxes, turrets, mines and what flies at him. */
   private slice() {
-    const d = this.dog, mid = d.y + this.stood(), box = d.on === "floor" && d.hold >= 0 ? this.L.solids[d.hold].crate : -1;
+    const d = this.dog, [mx, my] = this.hub(), box = d.on && d.hold >= 0 ? this.L.solids[d.hold].crate : -1;
     const meets = (key: string, x: number, y: number, r: number, but = -1): [number, number] | null => {
-      const ex = x - d.x, ey = y - mid, l = Math.hypot(ex, ey) || 1;
-      if (l > SWORD.reach + r || this.slit.has(key) || this.ray(d.x, mid, ex / l, ey / l, l, but) < l - r - 6) return null;
+      const ex = x - mx, ey = y - my, l = Math.hypot(ex, ey) || 1;
+      if (l > SWORD.reach + r || this.slit.has(key) || this.ray(mx, my, ex / l, ey / l, l, but) < l - r - 6) return null;
       this.slit.add(key);
       return [ex / l, ey / l];
     };
     const hit = (x: number, y: number) => { d.drawn = false; this.ev.push({ t: "strike", x, y, dull: false }); };
-    // never the box he stands on
+    // never the box he stands on, or hangs from
     this.L.crates.forEach((c, i) => { const w = i !== box && this.crates[i] && meets(`c${i}`, c.x, c.y, 24, i); if (w) { hit(c.x, c.y); this.breakCrate(i, ...w); } });
     // at the blade's full length a mine goes off too far away to hurt him
     this.L.mines.forEach((m, i) => { if (this.mines[i] && meets(`m${i}`, m.x, m.y, m.r)) { hit(m.x, m.y); this.boom(i); } });
