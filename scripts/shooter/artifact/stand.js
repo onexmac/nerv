@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { paint, U } from "../../../lib/shooter/paint.js";
 import { soften } from "../../../lib/shooter/soft.js";
 import { Hair } from "../../../lib/shooter/hair.js";
-import { Stance, WALL, GROUND } from "../../../lib/shooter/stance.js";
+import { Stance, WALL, GROUND, LEAN } from "../../../lib/shooter/stance.js";
 const SKY = .13, S = 1.7, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), el = document.getElementById("stage"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const r = new THREE.WebGLRenderer({ canvas: el, antialias: true, powerPreference: "high-performance" }); r.shadowMap.enabled = true;
 const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(27, 1, .1, 120), sun = new THREE.DirectionalLight(0xffffff, 3);
@@ -32,10 +32,10 @@ const blink = { value: 0 }, skinTex = tex.load("her.jpg"); skinTex.colorSpace = 
 const mat = paint({ map: skinTex, vertexColors: true, scale: 2.2, brush: .55, rim: .8, side: THREE.DoubleSide, her: blink });
 const glassMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide, vertexShader: "varying vec3 n, v, o; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); n = normalize(normalMatrix * normal); v = normalize(-p.xyz); o = normal; gl_Position = projectionMatrix * p; }",
   fragmentShader: "varying vec3 n, v, o; void main(){ float f = pow(1. - abs(dot(normalize(n), v)), 3.2); vec3 q = normalize(n); float a = q.x * .8 + q.y * .6; float s = smoothstep(.02,.0,abs(length(q.xy - vec2(.12,-.02)) - .74) - .035) * smoothstep(-.35,-.55,q.x) * smoothstep(-.35,.0,q.y); float s2 = smoothstep(.1,.07,length((q.xy - vec2(-.5,.52)) * vec2(1.,1.7))); gl_FragColor = vec4(mix(vec3(.86,.93,1.), vec3(1.), s + s2), clamp(f * .62 + .035 + s * .5 + s2 * .6, 0., .85)); \n#include <colorspace_fragment>\n}" });
-let her = null, last = 0, clock = 0, shake = 0; const headM = new THREE.Matrix4(), unit = new THREE.Matrix4(), HEAD = V(-.0073, .3863 + GROUND, -.003);
+let mid = 0, her = null, last = 0, clock = 0, shake = 0; const headM = new THREE.Matrix4(), unit = new THREE.Matrix4(), HEAD = V(-.0073, .3863 + GROUND, -.003);
 new GLTFLoader().load("her.glb", (o) => {
   const bones = [], meshes = []; o.scene.traverse((x) => { if (x.isBone) bones.push(x); if (x.isSkinnedMesh) meshes.push(x); }); group.add(o.scene); group.updateMatrixWorld(true);
-  const st = new Stance(bones), hairs = new Hair(paint({ map: skinTex, vertexColors: true, side: THREE.DoubleSide, scale: 3, brush: .6, rim: .5, her: { value: 0 } }), { S }); sc.add(hairs.mesh); let glass, cloth = [];
+  const st = new Stance(bones); st.feel(meshes.filter((m) => m.name !== "glass")); const hairs = new Hair(paint({ map: skinTex, vertexColors: true, side: THREE.DoubleSide, scale: 3, brush: .6, rim: .5, her: { value: 0 } }), { S }); sc.add(hairs.mesh); let glass, cloth = [];
   for (const m of meshes) { m.frustumCulled = false; m.castShadow = m.receiveShadow = true;
     if (m.name === "glass") { const g = m.geometry.clone(); g.translate(0, GROUND, 0); glass = new THREE.Mesh(g, glassMat); glass.matrixAutoUpdate = false; glass.renderOrder = 5; sc.add(glass); m.visible = false; continue; }
     m.material = m.name === "face" ? paint({ map: skinTex, vertexColors: true, scale: 2.2, brush: .35, rim: .22, side: THREE.DoubleSide, her: blink }) : m.name === "body" ? mat.clone() : mat; if (m.name === "body") { m.material.onBeforeCompile = mat.onBeforeCompile; m.material.customProgramCacheKey = mat.customProgramCacheKey; }
@@ -49,7 +49,7 @@ new GLTFLoader().load("her.glb", (o) => {
 const lead = (x) => V().copy(x).multiplyScalar(S);
 function matrices() { const b = her.st.b.head; headM.multiplyMatrices(b.m, b.m0); her.glass.matrix.makeScale(S, S, S).multiply(headM); // her head's place, unscaled in turn, scaled in position
   const p = HEAD.clone().applyMatrix4(headM).multiplyScalar(S); unit.compose(p, b.d, V(1, 1, 1)); }
-function live(dt, first) { const { st, hairs, cloth } = her; const n = first ? 1 : Math.max(1, Math.ceil(dt / .009)); for (let i = 0; i < n; i++) st.step(dt / n); group.updateMatrixWorld(true); matrices();
+function live(dt, first) { const { st, hairs, cloth } = her; const n = first ? 1 : Math.max(1, Math.ceil(dt / .009)); for (let i = 0; i < n; i++) st.step(dt / n); mid += (st.s.hips[2] * S - mid) * (first ? 1 : Math.min(1, dt * 3)); group.updateMatrixWorld(true); matrices();
   const B = (n) => lead(st.b[n].p), nk = B("neck"), ch = B("chest"), sp = B("spine"), aR = B("armR"), aL = B("armL"), hx = V(.034 * S, 0, 0).applyQuaternion(st.b.chest.d), back = V(0, 0, .006 * S).applyQuaternion(st.b.chest.d);
   const balls = [{ a: B("head"), b: nk, r: .030 * S }, { a: sp.clone().add(hx).add(back), b: nk.clone().add(hx).add(V(0, -.05 * S, 0)).add(back), r: .042 * S }, { a: sp.clone().sub(hx).add(back), b: nk.clone().sub(hx).add(V(0, -.05 * S, 0)).add(back), r: .042 * S }, { a: aR, b: aL, r: .036 * S }, { a: aR, b: B("foreR"), r: .031 * S }, { a: aL, b: B("foreL"), r: .031 * S }];
   hairs.step(dt, unit, balls, { n: V(0, 0, 1), d: wz + .006 }, clock, calm ? 0 : 1); if (!window.nocloth) for (const c of cloth) c.step(Math.min(dt, .033), "natural", clock, calm); }
@@ -60,11 +60,11 @@ el.addEventListener("pointermove", (e) => { if (!hold) return; const dx = e.clie
 let moved = false; for (const n of ["pointerup", "pointercancel"]) el.addEventListener(n, () => { moved = !!hold && hold.far > 8; hold = null; });
 const tap = () => { if (her) { her.st.go(her.st.lean ? 0 : 1); el.setAttribute("aria-pressed", String(!!her.st.lean)); } };
 el.addEventListener("click", () => { if (moved) { moved = false; return; } tap(); }); el.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); tap(); } });
-let mid = 0, nextBlink = 1.6, bt = 9;
+let nextBlink = 1.6, bt = 9;
 function tick(dt, first) { clock += dt; if (her) { live(dt || .016, first); if ((nextBlink -= dt) < 0) { nextBlink = 2 + rnd() * 3.4; bt = 0; } bt += dt; blink.value = bt < .07 ? bt / .07 : bt < .10 ? 1 : bt < .21 ? 1 - (bt - .10) / .11 : 0; }
   if (!hold) { look += (0 - look) * Math.min(1, dt * 1.6); tilt += (0 - tilt) * Math.min(1, dt * 1.6); }
   const w = el.clientWidth, h = el.clientHeight, d = Math.min(devicePixelRatio, 2); if (tick.w !== w || tick.h !== h) { tick.w = w; tick.h = h; r.setPixelRatio(d); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-  const hz = her ? her.st.s.hips[2] * S : 0; mid += (hz - mid) * (first ? 1 : Math.min(1, dt * 3)); const a = base + look, D = Math.max(4.35, 2.5 / cam.aspect), y = .92 + tilt * 3;
-  cam.position.set(Math.sin(a) * D, y + .12, mid + Math.cos(a) * D); cam.lookAt(.10, .89, mid); if (tick.eye) { const [q, ey, ed, ly] = tick.eye; cam.position.set(Math.sin(q) * ed, ey, mid + Math.cos(q) * ed); cam.lookAt(0, ly, mid); } U.uTime.value = clock; r.render(sc, cam); }
-let manual = false; window.film = (t) => { manual = true; const n = Math.round(t * 60); for (let i = 0; i < n; i++) { clock += 1 / 60; live(1 / 60); } tick(0); }; window.tap = tap; window.dbg = { sky, U }; window.eye = (a, y, D, ly) => { tick.eye = [a, y, D, ly]; }; window.view = (l, t = 0) => { look = l; tilt = t; hold = { far: 0, l, t, x: 0, y: 0 }; };
+  const a = base + look, D = Math.max(4.35, 2.5 / cam.aspect), y = .92 + tilt * 3;
+  const px = mid * .14; cam.position.set(px + Math.sin(a) * D, y + .12, mid + Math.cos(a) * D); cam.lookAt(px + .10, .89, mid); if (tick.eye) { const [q, ey, ed, ly] = tick.eye; cam.position.set(Math.sin(q) * ed, ey, mid + Math.cos(q) * ed); cam.lookAt(0, ly, mid); } U.uTime.value = clock; r.render(sc, cam); }
+let manual = false; window.film = (t) => { manual = true; const n = Math.round(t * 60); for (let i = 0; i < n; i++) { clock += 1 / 60; live(1 / 60); } tick(0); }; window.tap = tap; window.dbg = { sky, U, LEAN }; window.eye = (a, y, D, ly) => { tick.eye = [a, y, D, ly]; }; window.view = (l, t = 0) => { look = l; tilt = t; hold = { far: 0, l, t, x: 0, y: 0 }; };
 function loop(t) { const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (!manual && !document.hidden) tick(dt); requestAnimationFrame(loop); } requestAnimationFrame(loop);
