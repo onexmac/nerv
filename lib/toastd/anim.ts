@@ -3,7 +3,7 @@
 // nothing he does ends on a dead stop.
 import { HAUL, R, RELIEF, ROLL, SKID, TEETER, type Ev, type Fly, type Grip, type Sim } from "./sim";
 
-export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null; /** how far over his point: a ball turns about its middle */ up?: number; /** held here instead: a ledge's corner, the wall he bounces off */ at?: [number, number] };
+export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null; /** how far over his point: a ball turns about its middle, a swing on the ground about his */ up?: number; /** held here instead: a ledge's corner, the wall he bounces off */ at?: [number, number] };
 type Beat = { f: string; d: number; /** turned from here to there while it's held, in degrees */ from?: number; to?: number };
 const DEG = Math.PI / 180;
 // how far from level each drawing in the air points
@@ -38,6 +38,8 @@ const FENCE: [f: string, d: number, from: number, to: number][] = [
   ["slash4", 0.024, 0, 0], ["slash5", 0.036, 0, 0], ["slash6", 0.028, 26, -14], ["sword6", 0.1, -34, 0], ["sword6", 0.16, 0, 0], ["sword7", 0.13, 0, 0],
 ];
 const LEVEL = -46;
+/** The pose he ends in reaches this much lower than the rest: on the ground its toe stays on top. */
+const TOE = 11;
 /** Half a ball's height, in units. */
 const BALL = 30;
 
@@ -64,6 +66,8 @@ export class Actor {
 
   /** Is a shot in the air still throwing him about? */
   get reels() { return this.q.length > 0 && this.q[0].from !== undefined && !this.fences; }
+  /** How far over his point his middle is: a swing on the ground begins on his feet, and he never drops out of it in one frame. */
+  private tall = 0; private toe = 0;
   /** Is the sword out? */
   get fences() { return this.q.length > 0 && /^s(word|lash)/.test(this.q[0].f); }
   private play(...b: Beat[]) { this.q = b; this.t = 0; }
@@ -73,7 +77,8 @@ export class Actor {
       this.play(beat(e.from === "floor" ? "burst" : e.from === "ceil" ? "leapC" : "leapW", 0.07), beat("smear", 0.06));
       this.s = 0.34; this.v = 2; this.spin = 0; this.ghost = 0.16;
     } else if (e.t === "roll") { this.play(); this.s = 0.2; this.v = 1; this.bored = 4; this.ghost = 0.2; this.low = !e.air; }
-    else if (e.t === "slash") { this.play(...FENCE.map(([f, d, from, to]) => ({ f, d, from, to }))); this.s = -0.16; this.v = 3; this.spin = 0; this.ghost = 0; }
+    else if (e.t === "slash") { this.play(...FENCE.map(([f, d, from, to]) => ({ f, d, from, to }))); this.s = -0.16; this.v = 3; this.spin = 0; this.ghost = 0; this.toe = 0; this.tall = sim.stood(); this.bored = 4; }
+    else if (e.t === "alight") { if (!sim.aim.on) { this.s = -0.15; this.v = 0; } }
     // each swing throws all of him into it: up, down, round
     else if (e.t === "cut") { this.s = [0.14, -0.14, -0.1][e.n - 1]; this.v = 0; }
     else if (e.t === "skid") this.s = -0.16;
@@ -110,7 +115,7 @@ export class Actor {
         let was = turn, off = LEVEL;
         this.play(...RECOIL.map(([f, d, left, jump]) => { const to = turn * left, b: Beat = { f, d, from: (turn > 0 ? to : was) + off, to: to + jump }; was = to; off = jump; return b; }));
       } else this.play(beat(on === "floor" ? "kick" : on === "ceil" ? "ceilkick" : "wallkick", 0.13));
-    } else if (e.t === "reload" && sim.dog.on === "floor" && !sim.aim.on && !sim.dog.teeter) this.play(beat("reload", 0.3));
+    } else if (e.t === "reload" && sim.dog.on === "floor" && !sim.aim.on && !sim.dog.teeter && !this.fences) this.play(beat("reload", 0.3));
     else if (e.t === "foe" && sim.dog.on === "floor") this.bored = 0.9;
     else if (e.t === "hurt" || e.t === "dead") { this.s = 0.4; this.play(beat("hurt", 0.32)); }
     else if (e.t === "back") { this.play(beat("pancake", 0.05), beat("rebound", 0.08), beat("settle", 0.18)); this.s = -0.35; }
@@ -135,6 +140,8 @@ export class Actor {
     this.s += this.v * dt;
     if (d.on) { this.rest += dt; this.bored -= dt; if (a.on) this.bored = 4; if (this.bored < -1.15) this.bored = 4 + (this.life % 1) * 3; } else this.rest = 0;
     if (!d.on) this.spin += dt * 15;
+    this.toe += ((this.fences && this.q[0].f === "sword6" ? TOE : 0) - this.toe) * (1 - Math.exp(-26 * dt));
+    if (this.fences && d.on === "floor") this.tall = sim.over(d.lift) + this.toe; else this.tall *= Math.exp(-16 * dt);
     this.ghosts.forEach((g) => (g.t += dt));
     this.ghosts = this.ghosts.filter((g) => g.t < 0.2);
     if ((this.ghost -= dt) > 0 && (!this.ghosts.length || this.ghosts[this.ghosts.length - 1].t > 0.035)) this.ghosts.push({ p: this.pose(sim), x: d.x, y: d.y, t: 0 });
@@ -207,7 +214,9 @@ export class Actor {
     const calm = d.on && !a.on && !this.q.length ? Math.sin(this.life * 4.4) * 0.014 : 0;
     const s = Math.max(-0.5, Math.min(0.5, this.s)) + calm, side = !lip && (d.on === "left" || d.on === "right"), long = !d.on;
     const out = 1 + s, across = 1 - s * 0.62;
-    return { f: "d." + f, rot: rot * face, sx: side || long ? out : across, sy: side || long ? across : out, flip: face < 0, mid: !!k.mid, on: d.on, up: k.up, at: hung ? [hung[0] + d.sx, hung[1] + d.sy] : lip ? [lip.x + this.slip[0], lip.y + this.slip[1]] : flat ? this.flat : undefined };
+    // the sword's drawings are held by his middle, so on the ground his feet are kept where they are as he's squashed
+    const stands = this.fences && d.on === "floor", up = this.fences ? this.tall + (stands ? (this.tall + R) * ((side || long ? across : out) - 1) : 0) : k.up;
+    return { f: "d." + f, rot: rot * face, sx: side || long ? out : across, sy: side || long ? across : out, flip: face < 0, mid: !!k.mid, on: stands ? null : d.on, up, at: hung ? [hung[0] + d.sx, hung[1] + d.sy] : lip ? [lip.x + this.slip[0], lip.y + this.slip[1]] : flat ? this.flat : undefined };
   }
 }
 

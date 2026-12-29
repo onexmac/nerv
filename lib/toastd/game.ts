@@ -76,17 +76,25 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   let push = false, finger: number | null = null, from = { x: 0, y: 0 }, at = { x: 0, y: 0 }, showAim = 0, early = -1e9, most = 0, since = 0, fired = false;
   const touches = "ontouchstart" in window;
   const place = (e: { clientX: number; clientY: number }) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  const fire = () => {
+  // Marcos: "if player taps to fire and release the finger soon after cancel the fling (he was planning to just aim and shoot)".
+  // So a shot takes the sling's life away for a moment, unless he turns it somewhere else: in his own play the quick releases
+  // came within 384 ms of a shot with the aim where it was, and the flings he meant from 551 ms on. A pull that only grows
+  // longer isn't a new aim.
+  const SPENT = 450, TURNED = Math.cos(Math.PI / 12);
+  let shot = -1e9, was = { x: 0, y: 0, dx: 0, dy: 0 };
+  /** How much of the sling's life is back, 0 to 1. */
+  const alive = (now: number) => (Math.hypot(at.x - was.x, at.y - was.y) > 20 && sim.aim.dx * was.dx + sim.aim.dy * was.dy < TURNED ? 1 : Math.max(0, Math.min(1, (now - shot) / SPENT)));
+  const fire = (now: number) => {
     // a tap a moment before the pull takes hold still counts
     fired = true;
-    if (!sim.aim.on) { early = performance.now(); log.note("early"); return; }
-    early = -1e9;
+    if (!sim.aim.on) { early = now; log.note("early"); return; }
+    early = -1e9; shot = now; was = { ...at, dx: sim.aim.dx, dy: sim.aim.dy };
     const n = sim.dog.shells;
     sim.shoot();
     if (n > sim.dog.shells) haptic.complete();
   };
-  /** A tap in the air: the sword. On the ground a tap is nothing. */
-  const cut = () => { if (sim.dog.on || sim.dog.down) return; if (sim.slash()) haptic.complete(); else log.note("noslash"); };
+  /** A tap: the sword, in the air or on the ground. Hanging from something it's nothing: he needs his paws. */
+  const cut = () => { if ((sim.dog.on && sim.dog.on !== "floor") || sim.dog.down) return; if (sim.slash()) haptic.complete(); else log.note("noslash", sim.dog.on ? { floor: 1 } : {}); };
   /** A quick slide to the side is a roll that way; slower, steeper or held, it's the sling. Which side, or 0. Timed by the finger's own
    *  clock, so a dropped frame never turns a slide into a sling. */
   const slide = (now: number) => {
@@ -97,15 +105,15 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     // while it may still be a slide, the sling keeps quiet: no aim line for a blink
     if (!sim.aim.on && slide(now)) return;
     const dx = (from.x - at.x) * (push ? -1 : 1), dy = (at.y - from.y) * (push ? -1 : 1), l = Math.hypot(dx, dy);
-    const was = sim.aim.on;
+    const had = sim.aim.on;
     sim.setAim(l ? dx / l : 0, l ? dy / l : 1, l / unit);
-    if (!was && sim.aim.on) { haptic.select(); if (performance.now() - early < 300) fire(); }
+    if (!had && sim.aim.on) { haptic.select(); if (now - early < 300) fire(now); }
   };
   /** A press on the stage: true if it begins a sling. */
   const press = (id: number, e: { clientX: number; clientY: number }, now: number) => {
     if (open.to) { bench(false); return false; }
     if (sim.won) return false;
-    finger = id; from = at = place(e); early = -1e9; since = now; fired = false;
+    finger = id; from = at = place(e); early = shot = -1e9; since = now; fired = false;
     return true;
   };
   const let_fly = (now: number) => {
@@ -114,6 +122,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     if (way && sim.roll(way)) { haptic.select(); return; }
     if (way) { log.note("noroll", { way }); since = -1e9; aim(); }
     else if (!sim.aim.on && !fired && now - since < 280) cut();
+    if (sim.aim.on && alive(now) < 1) { log.note("stay", { ms: Math.round(now - shot) }); sim.drop(); return; }
     if (sim.aim.on) { haptic.drag(); if (!started) { started = true; title.dataset.off = "1"; hush(); } }
     sim.release();
   };
@@ -126,7 +135,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     // a finger whose end never came isn't holding anything
     if (finger !== null && !now.some((t) => t.identifier === finger)) lose();
     for (const t of fresh) {
-      if (finger !== null) { if (t.identifier !== finger) { if (e.cancelable) e.preventDefault(); fire(); } }
+      if (finger !== null) { if (t.identifier !== finger) { if (e.cancelable) e.preventDefault(); fire(e.timeStamp); } }
       else if (t.target === canvas) press(t.identifier, t, e.timeStamp);
     }
   };
@@ -139,7 +148,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const down = (e: PointerEvent) => {
     if (other(e)) return;
     sfx.wake();
-    if (finger !== null) { if (e.pointerId !== finger || e.button > 0) fire(); return; }
+    if (finger !== null) { if (e.pointerId !== finger || e.button > 0) fire(e.timeStamp); return; }
     if (e.button > 0 || e.target !== canvas) return;
     if (press(e.pointerId, e, e.timeStamp)) try { canvas.setPointerCapture(e.pointerId); } catch { /* a pointer the page made up */ }
   };
@@ -147,8 +156,8 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const up = (e: PointerEvent) => { if (other(e) || e.pointerId !== finger || (e.pointerType === "mouse" && e.button > 0)) return; let_fly(e.timeStamp); };
   const lost = (e: PointerEvent) => { if (!other(e) && e.pointerId === finger) lose(); };
   // a mouse has one pointer, so its other button (or the space bar) is the second finger
-  const second = (e: MouseEvent) => { if (e.button > 0 && finger !== null) fire(); };
-  const key = (e: KeyboardEvent) => { if (e.key === "Escape" && open.to) bench(false); if ((e.key === " " || e.key === "f") && !e.repeat) { e.preventDefault(); if (finger !== null) fire(); else if (!open.to) cut(); } };
+  const second = (e: MouseEvent) => { if (e.button > 0 && finger !== null) fire(e.timeStamp); };
+  const key = (e: KeyboardEvent) => { if (e.key === "Escape" && open.to) bench(false); if ((e.key === " " || e.key === "f") && !e.repeat) { e.preventDefault(); if (finger !== null) fire(e.timeStamp); else if (!open.to) cut(); } };
   const no = (e: Event) => e.preventDefault();
   frame.addEventListener("touchstart", touchDown, { passive: false }); frame.addEventListener("touchmove", touchMove, { passive: true }); frame.addEventListener("touchend", touchUp); frame.addEventListener("touchcancel", touchLost);
   frame.addEventListener("pointerdown", down); frame.addEventListener("pointermove", move); frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", lost);
@@ -207,6 +216,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     else if (t === "slash") { sfx.play("slash"); told.add("sword"); if (hint.dataset.k === "sword") hush(); }
     else if (t === "cut") sfx.play("cut", e.n);
     else if (t === "strike") { if (!e.dull) sfx.play("strike"); freeze = e.dull ? 0.03 : 0.055; haptic.select(); }
+    else if (t === "alight") sfx.play("land", 0.12);
     else if (t === "land") sfx.play("land", Math.min(1, e.speed / 950));
     else if (t === "catch") { sfx.play("catch"); haptic.select(); }
     else if (t === "up" || t === "teeter") sfx.play(t);
@@ -261,7 +271,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
       if (st !== stage && d.on && st >= 0) { stage = st; where(); if (started && st > 0) { const room = L.rooms.find((r) => r.hint && d.y > r.from && d.y < r.to); say(st === POOL ? "Bank him off the cushions: he leaves as he came in" : room?.hint ?? L.stages[st].name, st < POOL ? 1.8 : 6); if (st >= POOL) hint.dataset.k = "room"; } }
       if (started && stage < POOL && !told.has("roll") && d.on === "floor" && d.y > 260) { hint.dataset.k = "roll"; once("roll", "A quick slide to the side: he rolls", 6); }
       if (started && stage < POOL && !told.has("gun") && d.on && d.y > 930) { hint.dataset.k = "gun"; once("gun", touch ? "While you hold the sling, tap with another finger: shotgun" : "While you hold the sling, right click or press space: shotgun", 9); }
-      if (started && stage < POOL && !told.has("sword") && told.has("gun") && !hint.dataset.on && d.on && d.y > 1350) { hint.dataset.k = "sword"; once("sword", touch ? "In the air, tap: he draws his sword" : "In the air, click or press space: he draws his sword", 9); }
+      if (started && stage < POOL && !told.has("sword") && told.has("gun") && !hint.dataset.on && d.on && d.y > 1350) { hint.dataset.k = "sword"; once("sword", touch ? "Tap, in the air or on his feet: he draws his sword" : "Click or press space, in the air or on his feet: he draws his sword", 9); }
       if (finger !== null && !sim.aim.on) aim();
       showAim += ((sim.aim.on ? 1 : 0) - showAim) * (1 - Math.exp(-24 * real));
       view.hud += ((started ? 1 : 0) - view.hud) * (1 - Math.exp(-7 * real));
@@ -279,7 +289,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   };
   const render = () => {
     const a = sim.aim, u = (p: { x: number; y: number }) => ({ x: p.x / unit, y: view.cam + view.h - p.y / unit }), A = u(from), B = u(at);
-    view.draw(sim, dog, finger !== null ? { x: A.x, y: A.y, px: B.x, py: B.y } : null, a.on && !sim.dog.down ? sim.path(a.dx, a.dy, a.power) : null, showAim);
+    view.draw(sim, dog, finger !== null ? { x: A.x, y: A.y, px: B.x, py: B.y } : null, a.on && !sim.dog.down ? sim.path(a.dx, a.dy, a.power) : null, showAim, alive(performance.now()));
   };
   const seen = () => { paused = document.hidden; last = 0; if (paused) { log.flush(); sfx.sleep(); } else if (started) sfx.wake(); };
   const leaving = () => log.flush();

@@ -86,16 +86,19 @@ export class View {
       this.add(["x.puff0", "x.puff0", "x.puff1"], d.x - n[0] * R, d.y - n[1] * R, 0.32, { s0: 0.45, s1: 1, vx: -d.vx * 0.06, vy: -d.vy * 0.06, look: { tint: dust, a: 0.8 }, rot: rnd(d.x) * 6 });
       this.shake = Math.max(this.shake, 1.5 * e.power);
     } else if (e.t === "slash") {
-      this.add(["glow"], d.x - d.face * 20, d.y - 4, 0.16, { s0: 30, s1: 74, look: { mix: PAPER, a: 0.8 }, back: true });
+      this.add(["glow"], d.x - d.face * 20, d.y - 4 + sim.stood(), 0.16, { s0: 30, s1: 74, look: { mix: PAPER, a: 0.8 }, back: true });
+      if (e.hop) this.add(["x.puff0", "x.puff1"], d.x, d.y - R + 4, 0.26, { s0: 0.24, s1: 0.62, vy: 10, drag: 4, look: { tint: dust, a: 0.7 }, rot: rnd(d.x) * 6, back: true });
+    } else if (e.t === "alight") {
+      this.add(["x.dust"], d.x, d.y - R, 0.28, { s0: 0.36, s1: 0.62, look: { tint: dust, a: 0.5 } });
     } else if (e.t === "cut") {
       // the blade goes round him, and sparks come off its tip the way it goes
-      this.swings.push({ n: e.n, t: 0, x: d.x, y: d.y, face: d.face });
-      const { from, to } = SWEEP[e.n - 1], way = Math.sign(to - from);
-      for (let i = 0; i < 4 + e.n * 2; i++) { const q = from + (to - from) * (0.35 + 0.6 * rnd(d.x + i * 3 + e.n)), v = way * (240 + rnd(d.y + i) * 260); this.add(["dot"], d.x + d.face * Math.cos(q) * REACH, d.y + Math.sin(q) * REACH, 0.2 + rnd(i + e.n) * 0.16, { vx: d.face * -Math.sin(q) * v + d.vx * 0.4, vy: Math.cos(q) * v + d.vy * 0.4, drag: 6, s0: 2.4, s1: 0.5, look: { mix: i % 2 ? BLADE : PAPER }, fade: false }); }
+      const { from, to } = SWEEP[e.n - 1], way = Math.sign(to - from), mid = d.y + sim.stood();
+      this.swings.push({ n: e.n, t: 0, x: d.x, y: mid, face: d.face });
+      for (let i = 0; i < 4 + e.n * 2; i++) { const q = from + (to - from) * (0.35 + 0.6 * rnd(d.x + i * 3 + e.n)), v = way * (240 + rnd(d.y + i) * 260); this.add(["dot"], d.x + d.face * Math.cos(q) * REACH, mid + Math.sin(q) * REACH, 0.2 + rnd(i + e.n) * 0.16, { vx: d.face * -Math.sin(q) * v + d.vx * 0.4, vy: Math.cos(q) * v + d.vy * 0.4, drag: 6, s0: 2.4, s1: 0.5, look: { mix: i % 2 ? BLADE : PAPER }, fade: false }); }
       if (e.n === 3) this.shake = Math.max(this.shake, 2.5);
     } else if (e.t === "strike") {
       // what it went through: one white line across it, the way the swing goes and never along his arm, and a flash
-      const r = Math.atan2(e.y - d.y, e.x - d.x) + Math.PI / 2 - [0.35, -0.35, -0.55][Math.max(0, d.cut - 1)] * d.face, l = e.dull ? 34 : 104, c = Math.cos(r), n = Math.sin(r);
+      const r = Math.atan2(e.y - d.y - sim.stood(), e.x - d.x) + Math.PI / 2 - [0.35, -0.35, -0.55][Math.max(0, d.cut - 1)] * d.face, l = e.dull ? 34 : 104, c = Math.cos(r), n = Math.sin(r);
       if (!e.dull) for (const [k, look] of [[7, { mix: BLADE }], [3.2, { mix: PAPER }]] as const) this.add(["line"], e.x, e.y, 0.13, { s0: k, s1: 0.4, rot: r, look, fade: false, drag: l, back: true });
       this.add(["glow"], e.x, e.y, 0.14, { s0: e.dull ? 34 : 70, s1: 24, look: { mix: PAPER, a: 0.9 } });
       for (let i = 0; i < 6; i++) { const w = i % 2 ? 1 : -1, v = 180 + rnd(e.x + i) * 240, q = (rnd(e.y + i * 5) - 0.5) * 0.9; this.add(["dot"], e.x + c * w * 10, e.y + n * w * 10, 0.22 + rnd(i) * 0.14, { vx: (c + q * n) * w * v, vy: (n - q * c) * w * v + (e.dull ? 80 : 0), drag: 5, s0: 2.8, s1: 0.5, look: { mix: e.dull ? FIRE : PAPER }, fade: false }); }
@@ -180,7 +183,7 @@ export class View {
     this.shake *= Math.exp(-11 * dt); this.flash = Math.max(0, this.flash - dt * 1.6); this.dark = Math.max(0, this.dark - dt * 3.2);
     for (const f of this.fx) { f.t += dt; f.vy -= f.g * dt; if (f.drag) { const k = Math.exp(-f.drag * dt); f.vx *= k; f.vy *= k; } f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
     this.fx = this.fx.filter((f) => f.t < f.life);
-    for (const w of this.swings) { w.t += dt; if (d.sword >= 0) Object.assign(w, { x: d.x, y: d.y, face: d.face }); }
+    for (const w of this.swings) { w.t += dt; if (d.sword >= 0) Object.assign(w, { x: d.x, y: d.y + sim.stood(), face: d.face }); }
     this.swings = this.swings.filter((w) => w.t < SWEEP[w.n - 1].late + 0.2);
     this.swapped += dt; for (const s of this.struck) for (let k = 0; k < 3; k++) s[k] += dt;
     this.ring.forEach((q, i) => { if ((q.t += dt) > 0.7) this.ring.delete(i); });
@@ -276,7 +279,7 @@ export class View {
     }
   }
 
-  draw(sim: Sim, dog: Actor, drag: Drag, path: ReturnType<Sim["path"]>, showAim: number) {
+  draw(sim: Sim, dog: Actor, drag: Drag, path: ReturnType<Sim["path"]>, showAim: number, live = 1) {
     const p = this.p, L = this.L, d = sim.dog, h = this.h, y0 = this.cam, mid = y0 + h * 0.45, air = this.airAt(mid), t = this.t;
     const seen = (y: number, r: number) => y + r > this.cam - 12 && y - r < this.cam + h + 12;
     const s = this.shake;
@@ -382,22 +385,22 @@ export class View {
       else p.put(`f.toaster${beat % 2}`, f.x, f.y + 1 + (beat % 2) * 1.2, base);
     });
 
-    // what the sling promises
+    // what the sling promises; right after a shot it's faint, and fills up again as the sling comes back to life
     if (path && showAim > 0) {
-      const n = path.pts.length - 1, bad = path.hurts, c = bad ? WARN : PAPER, b = path.bank, turn = b ? path.pts.indexOf(b) : -1, open = !!b && !path.on && !bad;
+      const FAINT = 0.28, aim = showAim * (live < 1 ? FAINT : 1), n = path.pts.length - 1, bad = path.hurts, c = bad ? WARN : PAPER, b = path.bank, turn = b ? path.pts.indexOf(b) : -1, open = !!b && !path.on && !bad;
       // where he'd touch a spring wall, as a pool guide draws the ball there
-      if (b) { p.round(b[0], b[1], R + 1.6, { mix: INK, a: 0.4 * showAim }); p.round(b[0], b[1], R, { mix: PAPER, a: 0.5 * showAim }); }
-      path.pts.forEach(([x, y], i) => { if (i < 1 || i === turn || (i === n && !open)) return; const k = b && i > turn ? 0.8 * (1 - (i - turn) / (n - turn + 1.5)) : 1 - (i / Math.max(8, n)) * 0.55; p.round(x, y, 1.7 + 3.1 * k, { mix: INK, a: 0.75 * showAim }); p.round(x, y, 0.5 + 2.9 * k, { mix: c, a: showAim }); });
+      if (b) { p.round(b[0], b[1], R + 1.6, { mix: INK, a: 0.4 * aim }); p.round(b[0], b[1], R, { mix: PAPER, a: 0.5 * aim }); }
+      path.pts.forEach(([x, y], i) => { if (i < 1 || i === turn || (i === n && !open)) return; const k = b && i > turn ? 0.8 * (1 - (i - turn) / (n - turn + 1.5)) : 1 - (i / Math.max(8, n)) * 0.55, on = i <= live * n ? showAim : aim; p.round(x, y, 1.7 + 3.1 * k, { mix: INK, a: 0.75 * on }); p.round(x, y, 0.5 + 2.9 * k, { mix: c, a: on }); });
       // a ledge he'll climb is marked on its top, where he ends up
       const lip = path.lip, on = lip ? "floor" : path.on, [ex, ey] = lip ? [lip.x + lip.way * 15, lip.y + R] : path.pts[n], hold = path.on && path.soft;
       // past a cushion there's no end to show: it's his to measure
-      if (path.on === "chain") { p.round(ex, ey, 24, { tint: PAPER, add: 1, a: 0.5 * showAim }, true); p.round(ex, ey, 6.6, { mix: INK, a: 0.75 * showAim }); p.round(ex, ey, 4.4, { mix: PAPER, a: showAim }); }
+      if (path.on === "chain") { p.round(ex, ey, 24, { tint: PAPER, add: 1, a: 0.5 * aim }, true); p.round(ex, ey, 6.6, { mix: INK, a: 0.75 * aim }); p.round(ex, ey, 4.4, { mix: PAPER, a: aim }); }
       else if (hold) {
         const [nx, ny] = on === "floor" ? [0, -1] : on === "ceil" ? [0, 1] : on === "left" ? [-1, 0] : [1, 0], px = ex + nx * R, py = ey + ny * R, l = 15;
-        p.bar(px - ny * (l + 1.6), py - nx * (l + 1.6), px + ny * (l + 1.6), py + nx * (l + 1.6), 7, { mix: INK, a: 0.75 * showAim }); p.bar(px - ny * l, py - nx * l, px + ny * l, py + nx * l, 3.6, { mix: PAPER, a: showAim });
-        p.round(px, py, 24, { tint: PAPER, add: 1, a: 0.5 * showAim }, true);
-      } else if (!open) for (const q of [1, -1]) { p.bar(ex - 6.4, ey - 6.4 * q, ex + 6.4, ey + 6.4 * q, 5.6, { mix: INK, a: 0.75 * showAim }); }
-      if (!hold && !open) for (const q of [1, -1]) { p.bar(ex - 5, ey - 5 * q, ex + 5, ey + 5 * q, 2.6, { mix: bad ? WARN : air.rim, a: showAim }); }
+        p.bar(px - ny * (l + 1.6), py - nx * (l + 1.6), px + ny * (l + 1.6), py + nx * (l + 1.6), 7, { mix: INK, a: 0.75 * aim }); p.bar(px - ny * l, py - nx * l, px + ny * l, py + nx * l, 3.6, { mix: PAPER, a: aim });
+        p.round(px, py, 24, { tint: PAPER, add: 1, a: 0.5 * aim }, true);
+      } else if (!open) for (const q of [1, -1]) { p.bar(ex - 6.4, ey - 6.4 * q, ex + 6.4, ey + 6.4 * q, 5.6, { mix: INK, a: 0.75 * aim }); }
+      if (!hold && !open) for (const q of [1, -1]) { p.bar(ex - 5, ey - 5 * q, ex + 5, ey + 5 * q, 2.6, { mix: bad ? WARN : air.rim, a: aim }); }
     }
 
     // the dog, and behind him what his sword left in the air
@@ -405,10 +408,10 @@ export class View {
     for (const w of this.swings) this.sweep(w);
     for (const g of dog.ghosts) p.put(g.p.f, g.x, g.y, { rot: g.p.rot, sx: g.p.sx, sy: g.p.sy, flip: g.p.flip, mid: g.p.mid, mix: air.mist, k: 0.9, a: 0.4 * (1 - g.t / 0.2) });
     if (!(d.safe > 0 && d.hearts < HEARTS && !d.down && d.stun <= 0 && Math.floor(t * 16) % 2)) {
-      const q = dog.pose(sim), blade = p.atlas.frames["b" + q.f.slice(1)] ? q.f.slice(1) : "", dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R + (q.up ?? 0) : q.on === "ceil" ? R : 0;
+      const q = dog.pose(sim), blade = p.atlas.frames["b" + q.f.slice(1)] ? q.f.slice(1) : "", dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R + (q.up ?? 0) : q.on === "ceil" ? R : q.on ? 0 : q.up ?? 0;
       p.put(q.f, q.at ? q.at[0] : d.x + dx, q.at ? q.at[1] : d.y + dy, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, mid: q.mid, rim: 0.9 });
       // his sword: its light around it, its edge, and its white-hot middle, all the one shape as it was drawn
-      if (blade) for (const [kind, look] of LIT) p.put(kind + blade, d.x, d.y, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, ...look });
+      if (blade) for (const [kind, look] of LIT) p.put(kind + blade, d.x, d.y + dy, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, ...look });
     }
     L.zaps.forEach((z, i) => { if (seen(z.y, 60)) zap(p, z, sim.zapAt(i), t, i, true); });
     for (const b of sim.bolts) {
@@ -436,7 +439,7 @@ export class View {
     if (drag && showAim > 0) {
       // the sling itself, under the finger: where it began is the vertex
       const k = Math.hypot(drag.x - drag.px, drag.y - drag.py);
-      p.bar(drag.x, drag.y, drag.px, drag.py, Math.max(1.6, 5 - k * 0.026), { mix: PAPER, a: 0.75 * showAim });
+      p.bar(drag.x, drag.y, drag.px, drag.py, Math.max(1.6, 5 - k * 0.026), { mix: PAPER, a: 0.75 * showAim * (0.35 + 0.65 * live) });
       p.round(drag.x, drag.y, 7.5, { mix: PAPER, a: 0.95 * showAim }); p.round(drag.x, drag.y, 4.4, { mix: air.deep, a: showAim });
       p.round(drag.px, drag.py, 11, { mix: PAPER, a: 0.4 * showAim });
     }

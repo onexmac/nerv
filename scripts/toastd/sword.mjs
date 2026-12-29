@@ -1,5 +1,6 @@
 // Proves TOASTD's sword with the game's own physics: his flight is the same with and without it, it cuts what comes near him
 // before it can hurt, it only rings on a shut cooker and on a door's guards, and he has it once a flight, unless it hits.
+// On the ground he has it whenever he likes: he hops a little, comes down where he was, and a sling works all the while.
 //   node scripts/toastd/sword.mjs <atlas.json>
 import fs from "node:fs";
 import { T } from "./climb.mjs";
@@ -42,8 +43,31 @@ for (const kind of ["drone", "toaster", "vac", "cook"]) {
 const empty = () => air(180, 140, 0, 900);
 { const s = empty(), a = s.slash(), b = s.slash(); run(s, 60); ok("once a flight", a && !b && s.dog.sword < 0 && !s.slash()); }
 { const c = L.crates[0], s = air(c.x, c.y - 90, 0, 700); s.slash(); run(s, 60); ok("a hit gives it back", s.dog.on !== null || s.slash()); }
-{ const s = new T.Sim(L); run(s, 5); ok("not on his feet", !s.slash()); }
 { const s = empty(); s.slash(); run(s, 10); s.setAim(1, 0, 60); ok("a new sling puts it away", s.dog.sword < 0); }
 { const s = empty(); s.slash(); run(s, 10); s.roll(1); ok("so does a roll", s.dog.sword < 0 && s.dog.roll > 0); }
 { const s = empty(); s.slash(); const n = run(s, 60).filter((e) => e.t === "cut").map((e) => e.n).join(""); ok("three cuts", n === "123", n); }
+
+// on the ground
+const feet = (x, y) => { const s = new T.Sim(L); run(s, 5); if (x !== undefined) { Object.assign(s.dog, { x, y: y + T.R + 0.01, on: "floor" }); s.dog.hold = s.under(); s.calm = false; } return s; };
+{ const s = feet(), y = s.dog.y, a = s.slash(); let top = 0, n = 0, held = true, ev = []; while (s.dog.sword >= 0 || s.dog.lift > 0) { ev.push(...run(s, 1)); n++; top = Math.max(top, s.dog.y - y); held &&= s.dog.on === "floor"; if (n > 200) break; }
+  ok("a swing on the ground", a && held && top > 25 && top < 45 && Math.abs(s.dog.y - y) < 0.05 && ev.filter((e) => e.t === "cut").map((e) => e.n).join("") === "123" && ev.filter((e) => e.t === "alight").length === 1 && !ev.some((e) => e.t === "land"), `${top.toFixed(1)} up, ${(n * DT).toFixed(2)} s, back within ${Math.abs(s.dog.y - y).toFixed(3)}`);
+  ok("and again at once", s.slash()); }
+// everywhere he can stand: he comes down where he was, on the same thing, unhurt by his own hop, and never inside anything
+{ let n = 0, off = 0, low = 0, own = 0, still = 0; const seen = [];
+  L.solids.forEach((q) => { if (q.h < 1) return; for (let x = q.x + 6; x < q.x + q.w - 5; x += 14) { const one = (sword) => { const s = feet(x, q.y + q.h); if (s.dog.hold < 0 || s.touch(s.dog.x, s.dog.y) >= 0 || s.still(s.dog.x, s.dog.y)) return null; s.calm = true; const y = s.dog.y; if (sword) s.slash(); let up = 0, inside = false; const ev = []; for (let k = 0; k < 60; k++) { ev.push(...run(s, 1)); up = Math.max(up, s.dog.y - y); inside ||= s.dog.on === "floor" && s.touch(s.dog.x, s.dog.y) >= 0; } return { s, y, up, inside, hurt: ev.filter((e) => e.t === "hurt").map((e) => e.by) }; };
+    const u = one(false), v = u && one(true); if (!u || !v) continue; n++; if (v.up < 30) low++;
+    if (v.hurt.length > u.hurt.length) { own++; seen.push(`${v.hurt[0]} at ${Math.round(x)},${Math.round(q.y + q.h)}`); }
+    else if (!v.hurt.length && !u.hurt.length && (v.inside || Math.abs(v.s.dog.y - u.s.dog.y) > 0.5 || v.s.dog.on !== u.s.dog.on)) { off++; seen.push(`off at ${Math.round(x)},${Math.round(q.y + q.h)} ${v.s.dog.on} ${Math.round(v.s.dog.y - u.s.dog.y)}`); } else still++; } });
+  ok("wherever he can stand he comes down where he was", !off, `${n} places, ${still} the same, ${low} under something low, ${own} hurt in a hop who wouldn't be: ${seen.slice(0, 12).join("; ")}`); }
+{ const s = feet(), go = (n) => { const q = feet(); if (n) { q.slash(); run(q, n); } const y = q.dog.y; q.setAim(0.3, 0.95, 80); q.release(); return { fly: q.dog.on === null, y: Math.abs(q.dog.y - y), lift: q.dog.lift, sword: q.dog.sword, vx: q.dog.vx, vy: q.dog.vy }; }, u = go(0), all = [1, 8, 20, 35, 48].map(go);
+  ok("a sling at any moment of it, from where he is", all.every((q) => q.fly && q.y < 1e-9 && !q.lift && q.sword < 0 && q.vx === u.vx && q.vy === u.vy)); void s; }
+{ const s = feet(); s.slash(); run(s, 14); const up = s.dog.lift; s.setAim(0, 1, 60); const y = []; for (let i = 0; i < 60; i++) { run(s, 1); y.push(s.dog.y); } ok("aiming puts it away and he comes down, no jump", up > 20 && s.dog.sword < 0 && s.dog.lift === 0 && y.every((v, i) => !i || Math.abs(v - y[i - 1]) < 5), `from ${up.toFixed(0)}`); }
+{ const s = feet(); s.roll(1); run(s, 10); const a = s.slash(), out = s.dog.sword; const ev = run(s, 90); ok("a tap in a roll: the sword comes out of the end of it", a && out < 0 && s.dog.roll === 0 && ev.filter((e) => e.t === "slash").length === 1); }
+{ const s = empty(); s.roll(-1); run(s, 10); s.slash(); const ev = run(s, 60); ok("in the air too", ev.filter((e) => e.t === "slash" && !e.hop).length === 1, ev.map((e) => e.t).join(" ")); }
+{ const s = feet(); for (const on of ["left", "right", "ceil", "chain"]) { s.dog.on = on; if (s.slash()) ok(`not on ${on}`, false); } ok("never while he hangs from something", s.dog.sword < 0); }
+// on a box he keeps his box, and cuts the one beside it
+{ const r = L.solids.filter((q) => q.crate >= 0).map((q) => { const s = feet(q.x + q.w / 2, q.y + q.h); if (s.dog.hold < 0 || s.touch(s.dog.x, s.dog.y) >= 0) return null; const k = L.solids[s.dog.hold].crate; s.slash(); run(s, 60); return { own: s.crates[k], on: s.dog.on === "floor", others: s.crates.filter((c) => !c).length }; }).filter(Boolean);
+  ok("the box he stands on stays, the ones beside it don't", r.length > 0 && r.every((q) => q.own && q.on) && r.some((q) => q.others), `${r.length} boxes`); }
+// a guard that comes at him on the same floor
+for (const kind of ["vac", "toaster"]) { const i = L.foes.findIndex((f) => f.kind === kind), f = L.foes[i], r = [-1, 1].map((w) => { const s = feet(f.x + w * 62, f.y); if (s.dog.hold < 0 || s.touch(s.dog.x, s.dog.y) >= 0) return null; s.slash(); run(s, 48); return s.foes[i].dead && s.dog.hearts === 3; }).filter((q) => q !== null); ok(`${kind} beside him, on the ground`, r.length > 0 && r.every(Boolean), `${r.length} sides`); }
 process.exit(bad ? 1 : 0);

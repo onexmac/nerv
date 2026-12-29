@@ -1,6 +1,7 @@
 // TOASTD's two-finger shot, with the numbers a phone may give its fingers (an iPhone's go far below zero), a second thumb
-// that lands on the bench key, and a tap a moment before the pull takes hold. And the sword: a tap in the air draws it; a
-// tap on the ground, a finger that rests, or the second finger of a sling in the air don't.
+// that lands on the bench key, and a tap a moment before the pull takes hold. A finger that lifts right after the shot only
+// wanted the shot: he stays; later, or once the sling is turned somewhere else, he flies. And the sword: a tap in the air or
+// on his feet draws it; a finger that rests, a tap while he hangs from a wall, or the second finger of a sling don't.
 //   node scripts/toastd/fingers.mjs <toastd.html>
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -29,7 +30,7 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
       for (let i = 1; i < 6; i++) { say('move', a, 200 - i * 10, 300 + i * 10); await wait(16); }
       if (!gap) { say('start', z, 330, 500, el); say('end', z, 330, 500, el); }
       await wait(30); out[name] = { shells: toastd.sim.dog.shells, aiming: toastd.sim.aim.on, bench: +document.querySelector('.td-key').getAttribute('aria-expanded') || 0 };
-      await wait(60); say('end', a, 150, 350); await wait(80); out[name].flew = !toastd.sim.dog.on;
+      await wait(560); say('end', a, 150, 350); await wait(80); out[name].flew = !toastd.sim.dog.on;
       await wait(900);
     };
     await go('ids 1, 2', 1, 2); await go('ids 0, 1', 0, 1); await go('ids -7, -6', -7, -6); await go('ids 1870578493, -1870578493', 1870578493, -1870578493);
@@ -38,15 +39,35 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
     const blade = async (name, want, act, up = true) => {
       toastd.sim.jump(-1); await wait(250);
       if (up) { const d = toastd.sim.dog; Object.assign(d, { on: null, hold: -1, vx: 0, vy: 900, air: 0 }); await wait(60); }
-      await act(); const d = toastd.sim.dog;
-      out[name] = { sword: d.drawn, shells: d.shells, ok: d.drawn === want.sword && d.shells === want.shells };
+      await act(); const d = toastd.sim.dog, sword = d.drawn || d.hop;
+      out[name] = { sword, shells: d.shells, ok: sword === want.sword && d.shells === want.shells };
       await wait(900);
     };
     await blade('a tap in the air', { sword: true, shells: 2 }, async () => { say('start', 5, 200, 400); await wait(60); say('move', 5, 204, 403); say('end', 5, 204, 403); });
     await blade('an iPhone finger, far below zero', { sword: true, shells: 2 }, async () => { say('start', -1870578493, 200, 400); await wait(60); say('end', -1870578493, 200, 400); });
-    await blade('a tap on the ground', { sword: false, shells: 2 }, async () => { say('start', 5, 200, 400); await wait(60); say('end', 5, 200, 400); }, false);
+    await blade('a tap on the ground', { sword: true, shells: 2 }, async () => { say('start', 5, 200, 400); await wait(60); say('end', 5, 200, 400); }, false);
     await blade('a finger that rests', { sword: false, shells: 2 }, async () => { say('start', 5, 200, 400); await wait(420); say('end', 5, 200, 400); });
     await blade('second finger of a sling in the air', { sword: false, shells: 1 }, async () => { say('start', 5, 200, 400); for (let i = 1; i < 6; i++) { say('move', 5, 200 - i * 12, 400 + i * 12); await wait(16); } say('start', 6, 330, 500); say('end', 6, 330, 500); await wait(30); say('end', 5, 140, 460); });
+    await blade('a finger that rests on the ground', { sword: false, shells: 2 }, async () => { say('start', 5, 200, 400); await wait(420); say('end', 5, 200, 400); }, false);
+    await blade('a tap while he hangs from a wall', { sword: false, shells: 2 }, async () => { const d = toastd.sim.dog, c = toastd.sim.L.carpets.find((q) => q.on === 'left'); Object.assign(d, { x: c.x + 16.01, y: c.y + c.len / 2, on: 'left', vx: 0, vy: 0 }); d.hold = toastd.sim.under(); await wait(60); if (d.on !== 'left') throw new Error('not on the wall'); say('start', 5, 200, 400); await wait(60); say('end', 5, 200, 400); }, false);
+    // aim, fire, and how he lets go
+    const after = async (name, flies, ms, turn, times = 1, up = false) => {
+      toastd.sim.jump(-1); await wait(250);
+      if (up) { Object.assign(toastd.sim.dog, { on: null, hold: -1, vx: 0, vy: 900, air: 0 }); await wait(60); }
+      say('start', 1, 200, 300); for (let i = 1; i < 8; i++) { say('move', 1, 200 - i * 8, 300 + i * 12); await wait(16); }
+      let hits = 0; const n = toastd.sim.dog.shells;
+      for (let k = 0; k < times; k++) { say('start', 2, 330, 500); await wait(20); say('end', 2, 330, 500); hits++; if (k < times - 1) await wait(500); }
+      const t = performance.now(); if (turn) { await wait(40); say('move', 1, 250, 384); }
+      while (performance.now() - t < ms - 20) await wait(5);
+      say('end', 1, turn ? 250 : 144, 384);
+      const spent = n - toastd.sim.dog.shells, sword = toastd.sim.dog.sword >= 0, q = toastd.sim.queued; await wait(60);
+      const flew = up ? !!q : !toastd.sim.dog.on;
+      out[name] = { flew, spent, sword, ok: flew === flies && spent === hits && !sword };
+      await wait(900);
+    };
+    await after('fire, let go at once: he stays', false, 60); await after('fire, let go at 0.3 s: he stays', false, 300);
+    await after('fire, hold on, let go at 0.7 s: he flies', true, 700); await after('fire, turn the sling, let go: he flies', true, 150, true);
+    await after('fire twice, let go: he stays', false, 120, false, 2); await after('in the air, fire, let go: no sling waits', false, 100, false, 1, true);
     return out;
   });
   for (const k in r) { const ok = r[k].ok ?? (r[k].shells < 2 && r[k].aiming && r[k].flew); if (!ok) process.exitCode = 1; console.log(ok ? 'ok ' : 'NO ', k, JSON.stringify(r[k])); }
