@@ -1073,7 +1073,12 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     const mid = fr.top + fr.height / 2;
     let anchor: HTMLElement | null = null;
     let best = Infinity;
+    // at the shelf's top the top holds, not the book at the middle: coming back to covers from the list, that book
+    // lay far down and the shelf scrolled down after it (Marcos, 29 Dec: "when coming back from list view the book
+    // cover view scrolls down")
+    const atTop = lib.scrollTop < 8;
     for (const [el, r] of before) {
+      if (atTop) break;
       if (el === follow || !el.classList.contains("lib-card") || r.bottom < fr.top || r.top > fr.bottom) continue;
       const d = Math.abs(r.top + r.height / 2 - mid);
       if (d < best) [best, anchor] = [d, el];
@@ -1712,10 +1717,18 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
       cleanups.push(inkFollow(kToc, "on"));
     }
   }
+  // eva02: home lives in the dock beside the burger, in honey (Marcos, 29 Dec: "Home ought to be hunny orange. And
+  // let's have it next to the burger menu at the bottom"); on the shelf it folds away with the burger
+  const kHome = data.ink ? h("button", "key home", ICON.home) : null;
+  if (kHome) {
+    kHome.type = "button";
+    kHome.setAttribute("aria-label", shelfWord());
+    kHome.onclick = () => closeBook();
+  }
   // the title at the left, then the three keys together (Marcos, 3 Dec: "Mueve el título del footer hacia la
   // izquierda y la Aa next to the bookmark"): Aa, the bookmark, the burger
   const MARKS = data.bookmarks !== false;
-  bar.append(...(MARKS ? [mid, kAa, kMark, kToc] : [mid, kAa, kToc]));
+  bar.append(...(MARKS ? [mid, kAa, kMark] : [mid, kAa]), ...(kHome ? [kHome] : []), kToc);
   dock.append(panel, cut, bar);
   const sel = h("div", "hb-sel");
   // how far through the chapter, as a short upright line at the page's lower right (Marcos, 3 Dec: "put it vertically
@@ -4609,7 +4622,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     const lnk = h("button", "lnk", ICON.home);
     lnk.setAttribute("aria-label", shelfWord());
     lnk.onclick = () => closeBook();
-    head.append(h("div", "toc-book", b.title), lnk);
+    head.append(h("div", "toc-book", b.title), ...(data.ink ? [] : [lnk]));
     el.appendChild(head);
     const seg = segmented(
       [

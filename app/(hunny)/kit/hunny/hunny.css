@@ -744,9 +744,9 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 .key.on { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 /* the burger is the book's: on the shelf it folds to nothing and the keys beside it close up on the right; while the
    dock changes screens (.shift) it does so on the same half second as the colours */
-.key.burger { overflow: hidden; }
-.hb-dock[data-at="lib"] .key.burger { width: 0; margin-left: -2px; opacity: 0; transform: scale(.5); pointer-events: none; }
-.hb-dock.shift .key.burger { transition: width .5s cubic-bezier(.3, 1.1, .5, 1), margin .5s cubic-bezier(.3, 1.1, .5, 1), opacity .3s ease, transform .5s cubic-bezier(.3, 1.1, .5, 1); }
+.key.burger, .key.home { overflow: hidden; }
+.hb-dock[data-at="lib"] .key.burger, .hb-dock[data-at="lib"] .key.home { width: 0; margin-left: -2px; opacity: 0; transform: scale(.5); pointer-events: none; }
+.hb-dock.shift .key.burger, .hb-dock.shift .key.home { transition: width .5s cubic-bezier(.3, 1.1, .5, 1), margin .5s cubic-bezier(.3, 1.1, .5, 1), opacity .3s ease, transform .5s cubic-bezier(.3, 1.1, .5, 1); }
 .key svg { display: block; }
 .bar-mid { flex: 1; min-width: 0; text-align: left; padding: 0 8px 0 12px; cursor: pointer; }
 .bar-t { font: 400 15px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variation-settings: "opsz" 7; }
@@ -758,6 +758,8 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
   /* the dark ink set reads the page: its face is the ink, its bevel the ink a shade deeper, its lines the ink half
      into the ground, so it sits dark on paper and light on the shelf or a night page (Marcos, 29 Dec: the dark set) */
   --qv-face: var(--ink); --qv-bevel: color-mix(in srgb, var(--ink) 72%, #000); --qv-line: color-mix(in srgb, var(--ink) 70%, var(--bg)); }
+/* home is honey, its door the honey a shade from dark */
+.hb.qvset svg.qv[data-ink="home"] { --qv-face: var(--honey); --qv-bevel: color-mix(in srgb, var(--honey) 72%, #000); --qv-door: color-mix(in srgb, var(--honey) 42%, #000); }
 .hb.qvset .key.marked svg.qv, .hb.qvset .hb-sel .marked svg.qv { --qv-face: var(--accent); --qv-bevel: color-mix(in srgb, var(--accent) 72%, #000); }
 .hb.qvset .lib-view svg.qv { position: absolute; inset: 0; margin: auto; }
 
