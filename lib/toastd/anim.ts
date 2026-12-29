@@ -60,7 +60,7 @@ export class Actor {
       // the drawing's middle stands off the corner; he keeps the place he flew in at, and slides into it
       const l = e.lip;
       this.play(); this.s = e.quick ? -0.2 : 0.3; this.v = 0; this.bored = 3.4; this.ghost = 0;
-      this.slip = [sim.dog.x - (l.x - l.way * (e.quick ? 6 : 22)), sim.dog.y - (l.y + (e.quick ? 16 : 0))];
+      this.slip = [sim.dog.fx - (l.x - l.way * (e.quick ? 6 : 22)), sim.dog.fy - (l.y + (e.quick ? 16 : 0))];
     } else if (e.t === "up") { this.s = 0.16; this.v = 0; if (!sim.aim.on) this.play(beat("done", 0.5)); }
     else if (e.t === "teeter") { this.play(); this.s = -0.14; this.v = 0; this.bored = 4; }
     else if (e.t === "bump") { this.s = -0.22; this.play(beat("hurt", 0.13), beat("panic0", 0.1)); }
@@ -133,7 +133,7 @@ export class Actor {
     if (a.on) return up > 68 ? { f: "aim90", ang: null, mid: true } : up > 34 ? { f: "aim60", ang: null, mid: true } : up > -22 ? { f: "air0", ang: up * DEG } : up > -68 ? { f: "air45", ang: up * DEG } : { f: "air90", ang: null };
     const v = Math.hypot(d.vx, d.vy), ang = Math.atan2(d.vy, Math.abs(d.vx));
     if (v > 330 && d.air > 0.1) {
-      const f: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart };
+      const f: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart, air: d.air };
       for (let i = 0; i < 5; i++) if (sim.fly(f, 1 / 60)) return { f: "brake", ang };
     }
     if (d.vy < -470 && d.air > 0.55 && Math.abs(d.vx) < 260) return { f: fl(2, 0.1) ? "panic0" : "panic1", ang: null };

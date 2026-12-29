@@ -16,14 +16,16 @@ export const ROLL = { time: 0.46, ground: 92, air: 72 };
 export const SKID = 0.3;
 /** Up a ledge: how high his paws reach, how far onto it he stands, how long it takes, and when his belly is over it. */
 export const HAUL = 0.86, OVER = 0.65;
-const REACH = 44, STEP = 14;
+const STEP = 14;
+/** How freely he catches one: up a bare side, up one whose carpet would hold him anyway, past a corner he only flies by, and from under it. */
+const REACH = { bare: 70, rug: 44, by: 20, under: 14 };
 /** On the very edge: how near it is, how long he fights for his balance, and the end of it, when he has it back. */
 export const TEETER = 2, RELIEF = 0.42;
 const BRINK = 10;
 const SHOT = { reach: 235, spread: 0.3, kick: 560 };
 
 export type Grip = "floor" | "ceil" | "left" | "right";
-export type Fly = { x: number; y: number; vx: number; vy: number; dart: number };
+export type Fly = { x: number; y: number; vx: number; vy: number; dart: number; /** how long he has flown */ air: number };
 export type Flight = "arc" | "dart";
 /** A ledge's corner: its top, and the way he climbs. */
 export type Lip = { x: number; y: number; way: number };
@@ -37,6 +39,8 @@ export type Ev =
 
 const over = (s: Solid, x: number, y: number) => x + R > s.x && x - R < s.x + s.w && y + R > s.y && y - R < s.y + s.h;
 const NORMAL: Record<Grip, [number, number]> = { floor: [0, 1], ceil: [0, -1], left: [1, 0], right: [-1, 0] };
+/** How high his middle hangs from a ledge with that top, caught at that height; with his chest over it he never drops. */
+const hangs = (y: number, top: number) => top - y < 10 ? y : Math.max(top - 34, Math.min(top - 24, y));
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 export class Sim {
@@ -45,7 +49,7 @@ export class Sim {
     /** What's left of a roll, which way, the flight under it, and whether this flight has had its one. */
     roll: 0, way: 1, under: 0, rolled: false,
     /** What's left of a climb onto a ledge, its corner, and where he caught it. */
-    haul: 0, lip: null as Lip | null, fy: 0,
+    haul: 0, lip: null as Lip | null, fx: 0, fy: 0,
     /** What's left of a fight for his balance, the side of the drop, and the edge itself. */
     teeter: 0, tilt: 1, brink: null as number | null };
   aim: { on: boolean; dx: number; dy: number; power: number } = { on: false, dx: 0, dy: 1, power: 0 };
@@ -100,15 +104,33 @@ export class Sim {
   private stands(x: number, foot: number) {
     return this.around(this.dog.y).some((i) => { const s = this.L.solids[i]; return this.live(i) && x > s.x - 3 && x < s.x + s.w + 3 && Math.abs(s.y + s.h - foot) < 1.5; });
   }
-  /** He met its side: is its top within reach of his paws, with room to stand up there? */
-  private ledge(on: Grip, i: number, y: number): Lip | null {
-    const s = this.L.solids[i], top = s.y + s.h, foot = top + R + 0.01, way = on === "right" ? 1 : -1, x = way > 0 ? s.x : s.x + s.w, to = x + way * STEP;
-    if (on === "floor" || on === "ceil" || top - y > REACH || top - y < -R) return null;
-    if (to < WALL + 4 || to > W - WALL - 4 || this.touch(to, foot) >= 0 || this.touch(x - way * (R + 0.5), foot) >= 0 || this.still(to, foot)) return null;
+  /** From beside it, this high: is its top within reach of his paws, with room to hang there and to stand up on it? */
+  private ledge(i: number, way: number, y: number, reach: number): Lip | null {
+    const s = this.L.solids[i], top = s.y + s.h, foot = top + R + 0.01, x = way > 0 ? s.x : s.x + s.w, to = x + way * STEP, side = x - way * (R + 0.5), hang = hangs(y, top);
+    if (top - y > reach || top - y < -R || to < WALL + 4 || to > W - WALL - 4) return null;
+    if (this.touch(to, foot) >= 0 || this.touch(side, foot) >= 0 || this.touch(side, hang) >= 0 || this.still(to, foot) || this.still(side, hang)) return null;
     return { x, y: top, way };
+  }
+  /** What he met: its side, or its underside so near the corner that he can reach round it. */
+  private meets(on: Grip, i: number, x: number, y: number): Lip | null {
+    if (on === "floor") return null;
+    if (on !== "ceil") return this.ledge(i, on === "right" ? 1 : -1, y, this.soft(on, i, x, y) ? REACH.rug : REACH.bare);
+    const s = this.L.solids[i], way = x < s.x + s.w / 2 ? 1 : -1, inside = way > 0 ? x - s.x : s.x + s.w - x;
+    return inside > REACH.under || this.soft(on, i, x, y) ? null : this.ledge(i, way, y, REACH.bare);
+  }
+  /** Falling past a corner without touching it, and not on his way away from it. */
+  private passes(f: Fly): [number, Lip] | null {
+    for (const i of this.around(f.y)) {
+      const s = this.L.solids[i], way = f.x < s.x ? 1 : -1, gap = (way > 0 ? s.x - f.x : f.x - s.x - s.w) - R, up = s.y + s.h - f.y;
+      if (gap < 0 || gap > REACH.by || up < 2 || up > REACH.rug || f.vx * way < -60 || !this.live(i)) continue;
+      const lip = this.ledge(i, way, f.y, REACH.rug);
+      if (lip) return [i, lip];
+    }
+    return null;
   }
   /** One moment of flight. What it meets, if it meets something, and whether that holds him; bare metal throws him off. */
   fly(f: Fly, dt: number): Hit | null {
+    f.air += dt;
     if (f.dart > 0) f.dart -= Math.hypot(f.vx, f.vy) * dt;
     else f.vy = Math.max(FALL, f.vy - G * dt);
     let on: Grip | null = null, hit = -1;
@@ -132,8 +154,12 @@ export class Sim {
       if (l >= 0 && this.soft("left", l, f.x, f.y)) { const s = this.L.solids[l]; f.x = s.x + s.w + R + 0.01; on = "left"; hit = l; }
       else if (r >= 0 && this.soft("right", r, f.x, f.y)) { f.x = this.L.solids[r].x - R - 0.01; on = "right"; hit = r; }
     }
-    if (!on) return null;
-    const lip = this.ledge(on, hit, f.y), soft = !!lip || this.soft(on, hit, f.x, f.y);
+    if (!on) {
+      // never the ledge he has only just left
+      const by = f.dart <= 0 && f.vy < 60 && f.air > 0.22 ? this.passes(f) : null;
+      return by && { on: by[1].way > 0 ? "right" : "left", i: by[0], soft: true, lip: by[1] };
+    }
+    const lip = this.meets(on, hit, f.x, f.y), soft = !!lip || this.soft(on, hit, f.x, f.y);
     if (!soft) {
       f.dart = 0;
       if (on === "ceil") f.vy = -f.vy * 0.18;
@@ -160,7 +186,7 @@ export class Sim {
   start(dx: number, dy: number, power: number): Fly {
     const dart = this.flight === "dart", at = this.stance(dx);
     const v = dart ? DART.speed : SPEED.min + (SPEED.max - SPEED.min) * power;
-    return { x: at.x, y: at.y, vx: dx * v, vy: dy * v, dart: dart ? DART.reach * (0.35 + 0.65 * power) : 0 };
+    return { x: at.x, y: at.y, vx: dx * v, vy: dy * v, air: 0, dart: dart ? DART.reach * (0.35 + 0.65 * power) : 0 };
   }
   /** What the sling promises: points along the way, where it ends, and whether something hurts on it. */
   path(dx: number, dy: number, power: number): { pts: [number, number][]; on: Grip | null; hurts: boolean; soft: boolean; lip?: Lip | null } | null {
@@ -215,7 +241,7 @@ export class Sim {
     if (d.down || d.stun > 0 || this.won || d.roll > ROLL.time * 0.35 || (d.on ? d.on !== "floor" : d.rolled)) return false;
     if (!d.on) {
       // about to take hold of a wall or a ceiling: the slide is the next sling, pulled early
-      const f: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart };
+      const f: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart, air: d.air };
       for (let i = 0; i < 17; i++) { const hit = this.fly(f, 1 / 120); if (hit?.soft) { if (hit.on !== "floor") return false; break; } }
       d.rolled = true;
       d.under = d.vx * way > 0 ? d.vx : 0;
@@ -253,8 +279,8 @@ export class Sim {
   private climb(dt: number) {
     const d = this.dog, l = d.lip!, ease = (a: number, b: number, p: number) => { const k = clamp((p - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
     d.haul = Math.max(0, d.haul - dt);
-    const p = 1 - d.haul / HAUL, hang = Math.min(d.fy, l.y - 24), side = l.x - l.way * (R + 0.01), up = ease(0.51, 0.88, p);
-    d.x = side + (l.x + l.way * STEP - side) * ease(OVER, 0.96, p);
+    const p = 1 - d.haul / HAUL, hang = hangs(d.fy, l.y), side = l.x - l.way * (R + 0.01), up = ease(0.51, 0.88, p);
+    d.x = d.fx + (side - d.fx) * ease(0, 0.12, p) + (l.x + l.way * STEP - side) * ease(OVER, 0.96, p);
     d.y = (d.fy + (hang - d.fy) * ease(0, 0.2, p)) * (1 - up) + (l.y + R + 0.01) * up;
     if (!d.haul) this.top();
   }
@@ -406,19 +432,19 @@ export class Sim {
       if (d.hold < 0 || !this.live(d.hold)) { d.hold = this.under(); if (d.hold < 0) { d.on = null; d.vx = d.vy = 0; d.haul = d.teeter = 0; d.brink = null; } }
       if (d.shells < SHELLS && d.sinceShot > 0.42) { d.shells = SHELLS; this.ev.push({ t: "reload" }); }
     } else {
-      d.air += dt;
       const speed = Math.hypot(d.vx, d.vy), hit = this.fly(d, dt);
       // coming down in the middle of a roll, he rolls on along the ground
       if (hit && hit.on !== "floor") d.roll = 0;
       if (hit && !hit.soft) { if (speed > 160) this.ev.push({ t: "bump", on: hit.on, speed }); }
       else if (hit && !(d.stun > 0.12)) {
         const way = Math.sign(d.vx) || d.face;
-        d.on = hit.on; d.hold = hit.i; d.vx = d.vy = d.dart = 0;
+        // from under a corner or past it, it's the side he hangs from
+        d.on = hit.lip ? (hit.lip.way > 0 ? "right" : "left") : hit.on; d.hold = hit.i; d.vx = d.vy = d.dart = 0;
         if (hit.on === "left") d.face = 1; else if (hit.on === "right") d.face = -1;
         if (hit.lip) {
           // his chest already over it: straight onto his belly, and up
           const quick = hit.lip.y - d.y < 10;
-          Object.assign(d, { lip: hit.lip, haul: HAUL * (quick ? 1 - OVER : 1), fy: d.y, face: hit.lip.way });
+          Object.assign(d, { lip: hit.lip, haul: HAUL * (quick ? 1 - OVER : 1), fx: d.x, fy: d.y, face: hit.lip.way });
           this.ev.push({ t: "catch", lip: hit.lip, quick });
         } else {
           this.ev.push({ t: "land", on: hit.on, speed });
