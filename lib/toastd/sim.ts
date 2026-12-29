@@ -29,11 +29,14 @@ export type Fly = { x: number; y: number; vx: number; vy: number; dart: number; 
 export type Flight = "arc" | "dart";
 /** A ledge's corner: its top, and the way he climbs. */
 export type Lip = { x: number; y: number; way: number };
-type Hit = { on: Grip; i: number; soft: boolean; lip: Lip | null };
+/** How he came by a ledge: up its side, from under its corner, or falling past it. */
+export type How = "side" | "under" | "past";
+export type Hurt = "spikes" | "saw" | "coil" | "mine" | "turret" | "plasma" | "toast" | "drone" | "toaster";
+type Hit = { on: Grip; i: number; soft: boolean; lip: Lip | null; past?: boolean };
 export type Ev =
-  | { t: "sling"; from: Grip; power: number } | { t: "land"; on: Grip; speed: number } | { t: "shot"; x: number; y: number; dx: number; dy: number; reach: number }
-  | { t: "catch"; lip: Lip; quick: boolean } | { t: "up" } | { t: "teeter" }
-  | { t: "roll"; dir: number; air: boolean } | { t: "skid" } | { t: "bump"; on: Grip; speed: number } | { t: "dry" } | { t: "reload" } | { t: "crate"; i: number; dx: number; dy: number } | { t: "boom"; x: number; y: number } | { t: "hurt" } | { t: "dead" }
+  | { t: "sling"; from: Grip; power: number; /** from where and which way, and whether he was still climbing */ x: number; y: number; dx: number; dy: number; hang: boolean } | { t: "land"; on: Grip; speed: number } | { t: "shot"; x: number; y: number; dx: number; dy: number; reach: number; air: boolean; /** what it hit */ hits: number }
+  | { t: "catch"; lip: Lip; quick: boolean; how: How } | { t: "up" } | { t: "teeter" }
+  | { t: "roll"; dir: number; air: boolean } | { t: "skid" } | { t: "bump"; on: Grip; speed: number } | { t: "dry" } | { t: "reload" } | { t: "crate"; i: number; dx: number; dy: number } | { t: "boom"; x: number; y: number } | { t: "hurt" | "dead"; by: Hurt }
   | { t: "back" } | { t: "hatch"; i: number } | { t: "bolt"; i: number } | { t: "fizz"; x: number; y: number } | { t: "turret"; i: number; dead: boolean }
   | { t: "foe"; i: number; dx: number; dy: number } | { t: "charge"; i: number } | { t: "toast"; i: number } | { t: "bone"; i: number } | { t: "won" };
 
@@ -157,7 +160,7 @@ export class Sim {
     if (!on) {
       // never the ledge he has only just left
       const by = f.dart <= 0 && f.vy < 60 && f.air > 0.22 ? this.passes(f) : null;
-      return by && { on: by[1].way > 0 ? "right" : "left", i: by[0], soft: true, lip: by[1] };
+      return by && { on: by[1].way > 0 ? "right" : "left", i: by[0], soft: true, lip: by[1], past: true };
     }
     const lip = this.meets(on, hit, f.x, f.y), soft = !!lip || this.soft(on, hit, f.x, f.y);
     if (!soft) {
@@ -307,7 +310,7 @@ export class Sim {
     const d = this.dog, go = this.leave(dx, dy);
     if (!go || !d.on || d.stun > 0) return;
     const f = this.start(go[0], go[1], power);
-    this.ev.push({ t: "sling", from: d.on, power });
+    this.ev.push({ t: "sling", from: d.on, power, x: f.x, y: f.y, dx, dy, hang: d.haul > 0 });
     this.calm = false;
     Object.assign(d, f, { on: null, hold: -1, air: 0, roll: 0, rolled: false, haul: 0, teeter: 0, brink: null });
     if (Math.abs(d.vx) > 20) d.face = d.vx > 0 ? 1 : -1;
@@ -338,7 +341,8 @@ export class Sim {
     d.sinceShot = 0;
     this.calm = false;
     const { dx, dy } = a, x = d.x + dx * 20, y = d.y + dy * 20;
-    this.ev.push({ t: "shot", x, y, dx, dy, reach: this.ray(d.x, d.y, dx, dy, SHOT.reach) });
+    const shot = { t: "shot" as const, x, y, dx, dy, reach: this.ray(d.x, d.y, dx, dy, SHOT.reach), air: !d.on, hits: 0 };
+    this.ev.push(shot);
     const sees = (tx: number, ty: number, r: number, but = -1) => {
       const ex = tx - d.x, ey = ty - d.y, l = Math.hypot(ex, ey);
       if (l > SHOT.reach + r) return false;
@@ -348,14 +352,16 @@ export class Sim {
     // boxes first by distance: what stands behind one opens with the next shell
     const hit = this.L.crates.map((c, i) => i).filter((i) => this.crates[i] && sees(this.L.crates[i].x, this.L.crates[i].y, 24, i));
     for (const i of hit) this.breakCrate(i, dx, dy);
-    this.L.mines.forEach((m, i) => { if (this.mines[i] && sees(m.x, m.y, m.r)) this.boom(i); });
+    shot.hits += hit.length;
+    this.L.mines.forEach((m, i) => { if (this.mines[i] && sees(m.x, m.y, m.r)) { shot.hits++; this.boom(i); } });
     this.L.turrets.forEach((u, i) => {
       const s = this.turrets[i];
-      if (s.hp > 0 && sees(u.x, u.y, 24)) { s.hp--; s.hit = 0.2; s.wait = Math.max(s.wait, 1.1); this.ev.push({ t: "turret", i, dead: s.hp <= 0 }); }
+      if (s.hp > 0 && sees(u.x, u.y, 24)) { shot.hits++; s.hp--; s.hit = 0.2; s.wait = Math.max(s.wait, 1.1); this.ev.push({ t: "turret", i, dead: s.hp <= 0 }); }
     });
     this.foes.forEach((f, i) => {
       if (f.dead || !sees(f.x, this.middle(i), 22)) return;
       f.dead = true;
+      shot.hits++;
       this.ev.push({ t: "foe", i, dx, dy });
     });
     // his shot also clears what flies at him
@@ -380,9 +386,9 @@ export class Sim {
     this.L.mines.forEach((o, k) => { if (this.mines[k] && Math.hypot(o.x - m.x, o.y - m.y) < 80) this.boom(k); });
     this.L.turrets.forEach((u, k) => { if (this.turrets[k].hp > 0 && Math.hypot(u.x - m.x, u.y - m.y) < 80) { this.turrets[k].hp = 0; this.ev.push({ t: "turret", i: k, dead: true }); } });
     this.foes.forEach((f, k) => { const y = this.middle(k), l = Math.hypot(f.x - m.x, y - m.y) || 1; if (!f.dead && l < 92) { f.dead = true; this.ev.push({ t: "foe", i: k, dx: (f.x - m.x) / l, dy: (y - m.y) / l }); } });
-    if (Math.hypot(this.dog.x - m.x, this.dog.y - m.y) < 58) this.hurt(m.x, m.y);
+    if (Math.hypot(this.dog.x - m.x, this.dog.y - m.y) < 58) this.hurt("mine", m.x, m.y);
   }
-  private hurt(fx: number, fy: number, nx = 0, ny = 0) {
+  private hurt(by: Hurt, fx: number, fy: number, nx = 0, ny = 0) {
     const d = this.dog;
     if (d.safe > 0 || d.down || this.won) return;
     d.hearts--;
@@ -393,7 +399,7 @@ export class Sim {
     if (!nx && !ny) { const l = Math.hypot(d.x - fx, d.y - fy) || 1; nx = (d.x - fx) / l; ny = (d.y - fy) / l; }
     Object.assign(d, { on: null, hold: -1, dart: 0, vx: nx * 360, vy: ny * 260 + 260, air: 0, roll: 0, haul: 0, teeter: 0, brink: null });
     this.queued = null;
-    if (d.hearts <= 0) { d.down = 0.0001; this.ev.push({ t: "dead" }); } else this.ev.push({ t: "hurt" });
+    if (d.hearts <= 0) { d.down = 0.0001; this.ev.push({ t: "dead", by }); } else this.ev.push({ t: "hurt", by });
   }
   /** Back at the last hatch, with everything above it as it was. */
   revive() {
@@ -445,7 +451,7 @@ export class Sim {
           // his chest already over it: straight onto his belly, and up
           const quick = hit.lip.y - d.y < 10;
           Object.assign(d, { lip: hit.lip, haul: HAUL * (quick ? 1 - OVER : 1), fx: d.x, fy: d.y, face: hit.lip.way });
-          this.ev.push({ t: "catch", lip: hit.lip, quick });
+          this.ev.push({ t: "catch", lip: hit.lip, quick, how: hit.past ? "past" : hit.on === "ceil" ? "under" : "side" });
         } else {
           this.ev.push({ t: "land", on: hit.on, speed });
           if (hit.on === "floor" && !d.roll) this.balance(way);
@@ -456,15 +462,15 @@ export class Sim {
 
     // what hurts
     const r = R - 5;
-    for (const s of L.spikes) if (d.x + r > s.x && d.x - r < s.x + s.w && d.y + r > s.y && d.y - r < s.y + s.h) { this.hurt(0, 0, s.nx, s.ny); break; }
-    for (let i = 0; i < L.saws.length; i++) { if (Math.abs(L.saws[i].y - d.y) > 300) continue; const [x, y] = this.sawAt(i); if (Math.hypot(x - d.x, y - d.y) < L.saws[i].r + r) this.hurt(x, y); }
-    for (let i = 0; i < L.coils.length; i++) { const c = L.coils[i]; if (this.coilAt(i) === 1 && Math.abs(c.x - d.x) < c.w / 2 + r && Math.abs(c.y - d.y) < c.h / 2 + r) this.hurt(c.x, d.y); }
+    for (const s of L.spikes) if (d.x + r > s.x && d.x - r < s.x + s.w && d.y + r > s.y && d.y - r < s.y + s.h) { this.hurt("spikes", 0, 0, s.nx, s.ny); break; }
+    for (let i = 0; i < L.saws.length; i++) { if (Math.abs(L.saws[i].y - d.y) > 300) continue; const [x, y] = this.sawAt(i); if (Math.hypot(x - d.x, y - d.y) < L.saws[i].r + r) this.hurt("saw", x, y); }
+    for (let i = 0; i < L.coils.length; i++) { const c = L.coils[i]; if (this.coilAt(i) === 1 && Math.abs(c.x - d.x) < c.w / 2 + r && Math.abs(c.y - d.y) < c.h / 2 + r) this.hurt("coil", c.x, d.y); }
     L.mines.forEach((m, i) => { if (this.mines[i] && Math.hypot(m.x - d.x, m.y - d.y) < m.r + r) this.boom(i); });
     L.turrets.forEach((u, i) => {
       const s = this.turrets[i];
       s.hit = Math.max(0, s.hit - dt);
       if (s.hp <= 0) return;
-      if (Math.hypot(u.x - d.x, u.y - d.y) < 22 + r) this.hurt(u.x, u.y);
+      if (Math.hypot(u.x - d.x, u.y - d.y) < 22 + r) this.hurt("turret", u.x, u.y);
       if (Math.abs(u.y - d.y) > 330 || this.calm) return;
       if ((s.wait -= dt) > 0) return;
       s.wait = 2.5;
@@ -477,7 +483,7 @@ export class Sim {
     for (const b of this.bolts) {
       if (b.kind === "toast") b.vy -= 620 * dt;
       b.x += b.vx * dt; b.y += b.vy * dt;
-      if (Math.hypot(b.x - d.x, b.y - d.y) < 9 + r) { this.hurt(b.x, b.y); b.dead = true; }
+      if (Math.hypot(b.x - d.x, b.y - d.y) < 9 + r) { this.hurt(b.kind, b.x, b.y); b.dead = true; }
       else if (L.solids.some((s, i) => this.live(i) && b.x > s.x && b.x < s.x + s.w && b.y > s.y && b.y < s.y + s.h) || Math.abs(b.y - d.y) > 700) b.dead = true;
       if (b.dead) this.ev.push({ t: "fizz", x: b.x, y: b.y });
     }
@@ -517,7 +523,7 @@ export class Sim {
         f.x = clamp(f.x + f.vx * dt, WALL + 20, W - WALL - 20); f.y += f.vy * dt;
         if (f.t > 0.55) mood("rest");
       } else { f.x += f.vx * dt * Math.exp(-7 * f.t); f.y += f.vy * dt * Math.exp(-7 * f.t); if (f.t > 0.9) mood("round"); }
-      if (far < 19 + R - 5) this.hurt(f.x, f.y);
+      if (far < 19 + R - 5) this.hurt("drone", f.x, f.y);
     } else {
       if (f.mood === "round") {
         f.x += f.dir * 34 * dt;
@@ -533,7 +539,7 @@ export class Sim {
           mood("rest");
         }
       } else if (f.t > 0.8) mood("round");
-      if (Math.abs(dx) < 18 + R - 6 && Math.abs(dy) < 20 + R - 6) this.hurt(f.x, this.middle(i));
+      if (Math.abs(dx) < 18 + R - 6 && Math.abs(dy) < 20 + R - 6) this.hurt("toaster", f.x, this.middle(i));
     }
   }
 }

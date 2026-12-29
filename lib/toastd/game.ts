@@ -9,9 +9,12 @@ import { Paint } from "./gl";
 import { buildLevel, W, type Atlas } from "./level";
 import { Sfx } from "./sfx";
 import { PULL, Sim, type Ev } from "./sim";
+import { Telemetry, type Save } from "./telemetry";
 import { View } from "./view";
 
 export type Art = { atlas: Atlas; url: (name: string) => string };
+/** The build, and where its play log is kept: that may take its time, or never come. */
+export type Play = { build: string; save: Promise<Save | null> };
 const RADIUS = 28, KEY = 46, EDGE = 10;
 const NAMES = { O: "The ship", B: "The station", R: "The fortress" };
 
@@ -26,7 +29,7 @@ const el = (tag: string, cls: string, text = "") => { const e = document.createE
 const svg = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICON = { bench: "M4 7h9M17 7h3M13 4.5v5M17 4.5v5M4 17h3M11 17h9M7 14.5v5M11 14.5v5", close: "M6 6l12 12M18 6L6 18" };
 
-export async function mountToastd(host: HTMLElement, art: Art) {
+export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const { frame, stop: unmount } = mountVvv(host, { fit: "tall", radius: RADIUS, className: "td" });
   const canvas = document.createElement("canvas");
   canvas.className = "td-stage";
@@ -61,6 +64,11 @@ export async function mountToastd(host: HTMLElement, art: Art) {
   const once = (k: string, text: string, d?: number) => { if (told.has(k)) return; told.add(k); say(text, d); };
   let started = false, clock = 0, falls = 0, stage = -1, freeze = 0, air = 0, closing = false;
 
+  // ---- the play log
+  const tuned = () => [+push, +(sim.flight === "dart"), +sim.bare];
+  const log = new Telemetry(sim, play?.build ?? "", () => ({ clock, falls, fingers: most, sharp, set: tuned() }), (state) => { kept.textContent = `log ${state}`; });
+  play?.save.then((save) => log.connect(save), () => log.connect(null));
+
   // ---- fingers: the first one is the sling, any other is the trigger, wherever it lands. A phone's fingers come as
   // touches, a mouse as a pointer. An iPhone numbers its fingers below zero (Marcos: "The tap other finger to fire
   // doesn't work"), so nobody holding is null, never a number.
@@ -70,7 +78,7 @@ export async function mountToastd(host: HTMLElement, art: Art) {
   const fire = () => {
     // a tap a moment before the pull takes hold still counts
     fired = true;
-    if (!sim.aim.on) { early = performance.now(); return; }
+    if (!sim.aim.on) { early = performance.now(); log.note("early"); return; }
     early = -1e9;
     const n = sim.dog.shells;
     sim.shoot();
@@ -101,7 +109,7 @@ export async function mountToastd(host: HTMLElement, art: Art) {
     finger = null;
     const way = slide(now);
     if (way && sim.roll(way)) { haptic.select(); return; }
-    if (way) { since = -1e9; aim(); }
+    if (way) { log.note("noroll", { way }); since = -1e9; aim(); }
     if (sim.aim.on) { haptic.drag(); if (!started) { started = true; title.dataset.off = "1"; hush(); } }
     sim.release();
   };
@@ -145,8 +153,9 @@ export async function mountToastd(host: HTMLElement, art: Art) {
   frame.addEventListener("gesturestart", no);
 
   // ---- the bench: one key that slides out, then pops up (2xpop)
-  const ver = el("span", "td-ver", "eva01"), box = el("div", "td-bench"), inside = el("div", "td-in"), knob = el("button", "td-key") as HTMLButtonElement;
+  const foot = el("div", "td-ver"), ver = el("span", "", "eva01"), kept = el("span", "", "log off"), box = el("div", "td-bench"), inside = el("div", "td-in"), knob = el("button", "td-key") as HTMLButtonElement;
   knob.type = "button"; knob.innerHTML = svg(ICON.bench) + svg(ICON.close); knob.setAttribute("aria-label", "Bench");
+  foot.append(ver, kept);
   box.append(inside, knob); frame.append(box);
   const corner = harmonics(RADIUS, EDGE, 16), wide = new Sprung(KEY, { stiffness: 280, damping: 30 }), tall = new Sprung(KEY, { stiffness: 340, damping: 26 });
   const open = { to: false, t: 0, pull: 0, full: [0, 0] as [number, number] };
@@ -160,13 +169,13 @@ export async function mountToastd(host: HTMLElement, art: Art) {
     r.append(el("span", "td-label", label), set); inside.append(r); show();
     return show;
   };
-  row("Sling", ["Pull", "Push"], () => +push, (i) => { push = !!i; });
-  row("Flight", ["Arc", "Straight"], () => (sim.flight === "dart" ? 1 : 0), (i) => { sim.flight = i ? "dart" : "arc"; });
-  row("Grip", ["Carpet", "Anywhere"], () => +sim.bare, (i) => { sim.bare = !!i; });
-  const go = (hatch: number) => { sim.jump(hatch); started = true; title.dataset.off = "1"; delete done.dataset.on; clock = 0; falls = 0; stage = -1; view.settle(sim); bench(false); };
+  row("Sling", ["Pull", "Push"], () => +push, (i) => { push = !!i; log.note("set", { set: tuned() }); });
+  row("Flight", ["Arc", "Straight"], () => (sim.flight === "dart" ? 1 : 0), (i) => { sim.flight = i ? "dart" : "arc"; log.note("set", { set: tuned() }); });
+  row("Grip", ["Carpet", "Anywhere"], () => +sim.bare, (i) => { sim.bare = !!i; log.note("set", { set: tuned() }); });
+  const go = (hatch: number) => { log.note("jump", { i: hatch }); sim.jump(hatch); started = true; title.dataset.off = "1"; delete done.dataset.on; clock = 0; falls = 0; stage = -1; view.settle(sim); bench(false); };
   const where = row("Stage", ["1", "2", "3"], () => Math.max(0, stage), (i) => go([-1, 1, 3][i]));
   row("Sound", ["On", "Off"], () => +!sfx.on, (i) => { sfx.on = !i; if (sfx.on) sfx.wake(); });
-  inside.append(ver);
+  inside.append(foot);
   knob.onclick = () => bench(!open.to);
   // pull it down, or push it right, and it folds
   let grab: { id: number; x: number; y: number } | null = null;
@@ -183,7 +192,7 @@ export async function mountToastd(host: HTMLElement, art: Art) {
 
   // ---- what happens
   const hear = (e: Ev) => {
-    dog.hear(e, sim); view.hear(e, sim);
+    dog.hear(e, sim); view.hear(e, sim); log.hear(e);
     const t = e.t;
     if (t === "sling") sfx.play("sling", e.power);
     else if (t === "roll") { sfx.play("roll"); told.add("roll"); if (hint.dataset.k === "roll") hush(); }
@@ -205,13 +214,14 @@ export async function mountToastd(host: HTMLElement, art: Art) {
   let raf = 0, last = 0, left = 0, slow = 0, frames = 0, paused = false;
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
-    const real = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    const took = last ? now - last : 0, real = Math.min(0.05, took ? took / 1000 : 0.016);
     last = now;
     if (paused) return;
     // a phone that can't keep up gets fewer pixels, not fewer frames
     if (real > 0.0215) slow++;
     if (++frames === 90) { if (slow > 45 && sharp > 1.3) { sharp *= 0.8; size(); } frames = slow = 0; }
     step(real);
+    log.step(real, took);
     render();
   };
   const step = (real: number) => {
@@ -253,18 +263,19 @@ export async function mountToastd(host: HTMLElement, art: Art) {
     const a = sim.aim, u = (p: { x: number; y: number }) => ({ x: p.x / unit, y: view.cam + view.h - p.y / unit }), A = u(from), B = u(at);
     view.draw(sim, dog, finger !== null ? { x: A.x, y: A.y, px: B.x, py: B.y } : null, a.on && !sim.dog.down ? sim.path(a.dx, a.dy, a.power) : null, showAim);
   };
-  const seen = () => { paused = document.hidden; last = 0; if (paused) sfx.sleep(); else if (started) sfx.wake(); };
-  document.addEventListener("visibilitychange", seen);
+  const seen = () => { paused = document.hidden; last = 0; if (paused) { log.flush(); sfx.sleep(); } else if (started) sfx.wake(); };
+  const leaving = () => log.flush();
+  document.addEventListener("visibilitychange", seen); window.addEventListener("pagehide", leaving);
   raf = requestAnimationFrame(tick);
   say(touch ? "Pull back anywhere, let go to fly" : "Drag back anywhere, let go to fly", 1e9);
 
   return {
-    sim, view, dog, paint, go, bench, PULL,
+    sim, view, dog, paint, go, bench, log, PULL,
     /** For the tests: the clock by hand. */
     hold(on: boolean) { paused = on; last = 0; }, step, render,
     stop() {
       cancelAnimationFrame(raf); watch.disconnect(); sfx.sleep(); paint.stop();
-      document.removeEventListener("visibilitychange", seen); window.removeEventListener("keydown", key);
+      log.flush(); document.removeEventListener("visibilitychange", seen); window.removeEventListener("pagehide", leaving); window.removeEventListener("keydown", key);
       window.removeEventListener("pointermove", drag); window.removeEventListener("pointerup", let_go); window.removeEventListener("pointercancel", let_go);
       unmount();
     },

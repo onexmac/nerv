@@ -31,7 +31,7 @@
 .td-set { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
 .td-opt { appearance: none; border: 0; margin: 0; height: 44px; border-radius: var(--in); background: var(--td-paper-line); color: var(--td-paper); font: 600 15px/1 "Chakra Petch", system-ui, sans-serif; cursor: pointer; }
 .td-opt[aria-pressed="true"] { background: var(--td-paper); color: var(--td-ink); }
-.td-ver { height: 34px; display: flex; align-items: center; padding-left: 8px; font-size: 13px; font-weight: 500; color: var(--td-paper-soft); }
+.td-ver { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 13px; font-weight: 500; color: var(--td-paper-soft); }
 .td-key { position: absolute; right: 0; bottom: 0; width: 46px; height: 46px; display: grid; place-items: center; appearance: none; border: 0; padding: 0; background: none; color: inherit; cursor: pointer; }
 .td-key svg { grid-area: 1 / 1; }
 .td-key svg:first-child { opacity: calc(1 - var(--k, 0) * 2); }
