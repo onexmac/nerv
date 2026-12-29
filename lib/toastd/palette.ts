@@ -17,7 +17,11 @@ export const SOOT: RGB = [0.3, 0.12, 0.1];
 export const ARC: RGB = [0.7, 0.93, 1];
 /** A spring wall's cushion: a colour nothing else here has, so it never reads as moss, a hazard or a mark. */
 export const SPRING: RGB = [1, 0.34, 0.6];
+/** His sword: the one light that is his. Nothing that hurts, holds or moves has this colour. */
+export const BLADE: RGB = [0.41, 0.16, 1];
 /** The two swap blocks' lamps: round and amber, diamond and mint. */
 export const LAMPS: [RGB, RGB] = [[1, 0.66, 0.2], [0.36, 1, 0.72]];
+/** A lit hydrant: his mark on the way up. */
+export const LAMP: RGB = [1, 0.2, 0.12];
 export const WARN: RGB = [1, 0.27, 0.2];
 export const mix3 = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];

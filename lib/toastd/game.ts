@@ -85,6 +85,8 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     sim.shoot();
     if (n > sim.dog.shells) haptic.complete();
   };
+  /** A tap in the air: the sword. On the ground a tap is nothing. */
+  const cut = () => { if (sim.dog.on || sim.dog.down) return; if (sim.slash()) haptic.complete(); else log.note("noslash"); };
   /** A quick slide to the side is a roll that way; slower, steeper or held, it's the sling. Which side, or 0. Timed by the finger's own
    *  clock, so a dropped frame never turns a slide into a sling. */
   const slide = (now: number) => {
@@ -111,6 +113,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     const way = slide(now);
     if (way && sim.roll(way)) { haptic.select(); return; }
     if (way) { log.note("noroll", { way }); since = -1e9; aim(); }
+    else if (!sim.aim.on && !fired && now - since < 280) cut();
     if (sim.aim.on) { haptic.drag(); if (!started) { started = true; title.dataset.off = "1"; hush(); } }
     sim.release();
   };
@@ -145,7 +148,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const lost = (e: PointerEvent) => { if (!other(e) && e.pointerId === finger) lose(); };
   // a mouse has one pointer, so its other button (or the space bar) is the second finger
   const second = (e: MouseEvent) => { if (e.button > 0 && finger !== null) fire(); };
-  const key = (e: KeyboardEvent) => { if (e.key === "Escape" && open.to) bench(false); if ((e.key === " " || e.key === "f") && finger !== null && !e.repeat) { e.preventDefault(); fire(); } };
+  const key = (e: KeyboardEvent) => { if (e.key === "Escape" && open.to) bench(false); if ((e.key === " " || e.key === "f") && !e.repeat) { e.preventDefault(); if (finger !== null) fire(); else if (!open.to) cut(); } };
   const no = (e: Event) => e.preventDefault();
   frame.addEventListener("touchstart", touchDown, { passive: false }); frame.addEventListener("touchmove", touchMove, { passive: true }); frame.addEventListener("touchend", touchUp); frame.addEventListener("touchcancel", touchLost);
   frame.addEventListener("pointerdown", down); frame.addEventListener("pointermove", move); frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", lost);
@@ -201,6 +204,9 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     const t = e.t;
     if (t === "sling") { sfx.play("sling", e.power); if (hint.dataset.k === "room") hush(); if (sim.L.swaps.some((q) => Math.abs(q.y - sim.dog.y) < 700)) sfx.play("swap", sim.phase); }
     else if (t === "roll") { sfx.play("roll"); told.add("roll"); if (hint.dataset.k === "roll") hush(); }
+    else if (t === "slash") { sfx.play("slash"); told.add("sword"); if (hint.dataset.k === "sword") hush(); }
+    else if (t === "cut") sfx.play("cut", e.n);
+    else if (t === "strike") { if (!e.dull) sfx.play("strike"); freeze = e.dull ? 0.03 : 0.055; haptic.select(); }
     else if (t === "land") sfx.play("land", Math.min(1, e.speed / 950));
     else if (t === "catch") { sfx.play("catch"); haptic.select(); }
     else if (t === "up" || t === "teeter") sfx.play(t);
@@ -255,6 +261,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
       if (st !== stage && d.on && st >= 0) { stage = st; where(); if (started && st > 0) { const room = L.rooms.find((r) => r.hint && d.y > r.from && d.y < r.to); say(st === POOL ? "Bank him off the cushions: he leaves as he came in" : room?.hint ?? L.stages[st].name, st < POOL ? 1.8 : 6); if (st >= POOL) hint.dataset.k = "room"; } }
       if (started && stage < POOL && !told.has("roll") && d.on === "floor" && d.y > 260) { hint.dataset.k = "roll"; once("roll", "A quick slide to the side: he rolls", 6); }
       if (started && stage < POOL && !told.has("gun") && d.on && d.y > 930) { hint.dataset.k = "gun"; once("gun", touch ? "While you hold the sling, tap with another finger: shotgun" : "While you hold the sling, right click or press space: shotgun", 9); }
+      if (started && stage < POOL && !told.has("sword") && told.has("gun") && !hint.dataset.on && d.on && d.y > 1350) { hint.dataset.k = "sword"; once("sword", touch ? "In the air, tap: he draws his sword" : "In the air, click or press space: he draws his sword", 9); }
       if (finger !== null && !sim.aim.on) aim();
       showAim += ((sim.aim.on ? 1 : 0) - showAim) * (1 - Math.exp(-24 * real));
       view.hud += ((started ? 1 : 0) - view.hud) * (1 - Math.exp(-7 * real));

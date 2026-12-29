@@ -26,6 +26,17 @@ const FLAIL: [f: string, d: number][] = [["back", 0.2], ["back2", 0.13], ["whirl
 // snapped shut. How much of the shot's own angle is left at the end of each (the somersault itself brings him upright),
 // and how far his barrels still are from where they're drawn, in degrees: at first they lie along the shot.
 const RECOIL: [f: string, d: number, left: number, jump: number][] = [["kick0", 0.05, 1, -22], ["thrown0", 0.07, 1, 0], ["thrown1", 0.1, 0.95, 0], ["over0", 0.075, 0.75, 0], ["over1", 0.07, 0.5, 0], ["over2", 0.075, 0.25, 0], ["over3", 0.075, 0.08, 0], ["star", 0.14, 0, 0], ["snap", 0.16, 0, 0]];
+// The sword: the draw, then three swings, never a thrust: no drawing in which the blade lies along a straight arm is ever
+// held. Each is a frame or two of smear in which the arm is only crescents, all of him turning with it, and it runs on into
+// the wind-up of the next: up from his hip until the blade is behind his head, over it and down past his feet, and all the
+// way round (two faces and no arms) until it's low behind him. There he stands as someone who has already won, and it goes
+// back in his coat. In degrees, how he's turned as each begins and ends; the swings start at `SWORD.cuts` (sim.ts).
+const FENCE: [f: string, d: number, from: number, to: number][] = [
+  ["sword0", 0.035, 0, -16],
+  ["slash0", 0.026, -24, -6], ["slash2", 0.024, 6, 22], ["sword2", 0.07, 32, 6],
+  ["slash2", 0.024, 12, -8], ["slash3", 0.028, 12, -16], ["sword3", 0.073, -16, -44],
+  ["slash4", 0.024, 0, 0], ["slash5", 0.036, 0, 0], ["slash6", 0.028, 26, -14], ["sword6", 0.1, -34, 0], ["sword6", 0.16, 0, 0], ["sword7", 0.13, 0, 0],
+];
 const LEVEL = -46;
 /** Half a ball's height, in units. */
 const BALL = 30;
@@ -52,7 +63,9 @@ export class Actor {
   private flat: [number, number] = [0, 0];
 
   /** Is a shot in the air still throwing him about? */
-  get reels() { return this.q.length > 0 && this.q[0].from !== undefined; }
+  get reels() { return this.q.length > 0 && this.q[0].from !== undefined && !this.fences; }
+  /** Is the sword out? */
+  get fences() { return this.q.length > 0 && /^s(word|lash)/.test(this.q[0].f); }
   private play(...b: Beat[]) { this.q = b; this.t = 0; }
   hear(e: Ev, sim: Sim) {
     const beat = (f: string, d: number): Beat => ({ f, d });
@@ -60,6 +73,9 @@ export class Actor {
       this.play(beat(e.from === "floor" ? "burst" : e.from === "ceil" ? "leapC" : "leapW", 0.07), beat("smear", 0.06));
       this.s = 0.34; this.v = 2; this.spin = 0; this.ghost = 0.16;
     } else if (e.t === "roll") { this.play(); this.s = 0.2; this.v = 1; this.bored = 4; this.ghost = 0.2; this.low = !e.air; }
+    else if (e.t === "slash") { this.play(...FENCE.map(([f, d, from, to]) => ({ f, d, from, to }))); this.s = -0.16; this.v = 3; this.spin = 0; this.ghost = 0; }
+    // each swing throws all of him into it: up, down, round
+    else if (e.t === "cut") { this.s = [0.14, -0.14, -0.1][e.n - 1]; this.v = 0; }
     else if (e.t === "skid") this.s = -0.16;
     else if (e.t === "land" && sim.dog.roll > 0) { this.s = -0.2; this.low = true; }
     else if (e.t === "land") {
@@ -75,6 +91,7 @@ export class Actor {
       this.slip = [sim.dog.fx - (l.x - l.way * (e.quick ? 6 : 22)), sim.dog.fy - (l.y + (e.quick ? 16 : 0))];
     } else if (e.t === "up") { this.s = 0.16; this.v = 0; if (!sim.aim.on) this.play(beat("done", 0.5)); }
     else if (e.t === "teeter") { this.play(); this.s = -0.14; this.v = 0; this.bored = 4; }
+    else if (e.t === "spring" && this.fences) this.s = -0.3;
     else if (e.t === "spring") {
       // flat against it with a grin, thrown off it, and then he lies back and enjoys the ride
       this.flat = [e.x - sim.dog.face * R, e.y];
@@ -109,6 +126,8 @@ export class Actor {
     this.rolled = d.roll;
     // a new aim while he reels: he comes out of the somersault straight onto the gun, never cut in the middle of it
     if (this.reels && ["star", "snap"].includes(this.q[0].f) && a.on && a.dx * this.shot.dx + a.dy * this.shot.dy < 0.94) this.play();
+    // a new sling, already: the sword is away before the gun is up
+    if (this.fences && (a.on || d.roll > 0)) this.play();
     while (this.q.length && this.t > this.q[0].d) { this.t -= this.q[0].d; this.q.shift(); }
     // aiming he coils: the harder the pull, the lower he sits
     const to = a.on && d.on ? -0.05 - 0.13 * a.power : 0;

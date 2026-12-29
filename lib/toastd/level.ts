@@ -39,7 +39,8 @@ export type Door = { y: number; order: [number, number, number] };
 export type Swap = { x: number; y: number; kind: 0 | 1; solid: number };
 /** A guard: a drone that hovers about its place, or one that keeps to its floor from a to b: a toaster, a vacuum cleaner, an armoured cooker. */
 export type Foe = { kind: "drone" | "toaster" | "vac" | "cook"; x: number; y: number; a: number; b: number };
-export type Hatch = { key: string; x: number; y: number; foot: number; /** the last one of its tower */ end?: boolean; /** nothing climbs to it: a room of its own begins there */ start?: boolean };
+/** A checkpoint: a glass fire hydrant. `y` is where he has to be near. */
+export type Hatch = { x: number; y: number; foot: number; /** the last one of its tower */ end?: boolean; /** nothing climbs to it: a room of its own begins there */ start?: boolean };
 export type Stage = { world: WorldKey; from: number; to: number; name: string };
 /** A room: the picture holds still on it, from its floor to the next. */
 export type Room = { from: number; to: number; /** a pool table */ pool?: boolean; /** what it says as he gets there */ hint?: string };
@@ -230,7 +231,7 @@ export function buildLevel(atlas: Atlas): Level {
         L.carpets.push({ world: w, on: "floor", x: x - SWAP / 2, y: base + t, len: SWAP, solids: [id], crate: -1, swap: kind });
       } else if (k === "toaster" || k === "vac" || k === "cook") L.foes.push({ kind: k, x: (it[1] + it[2]) / 2, y: base + it[3], a: it[1], b: it[2] });
       else if (k === "bone") L.bones.push({ x: it[1], y: base + it[2] });
-      else if (k === "hatch") L.hatches.push({ key, x: it[1], y: base + it[2] + size(key).h / 2 - 5, foot: base + it[2] });
+      else if (k === "hatch") L.hatches.push({ x: it[1], y: base + it[2] + 33, foot: base + it[2] });
     }
   };
 

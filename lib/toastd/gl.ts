@@ -138,6 +138,8 @@ export class Paint {
     const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (-(y1 - y0) / l) * (w / 2), ny = ((x1 - x0) / l) * (w / 2);
     this.quad(this.white, [x0 + nx, y0 + ny, x1 + nx, y1 + ny, x0 - nx, y0 - ny, x1 - nx, y1 - ny], 0.3, 0.3, 0.7, 0.7, L);
   }
+  /** A plain piece between two cuts (head left, head right, foot left, foot right): pieces that share a cut make one smooth band. */
+  slab(c: number[], L: Look) { this.quad(this.white, c, 0.3, 0.3, 0.7, 0.7, L); }
   round(x: number, y: number, r: number, L: Look, soft = false) {
     this.quad(soft ? this.glow : this.dot, [x - r, y + r, x + r, y + r, x - r, y - r, x + r, y - r], 0, 0, 1, 1, L);
   }

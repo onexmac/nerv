@@ -5,14 +5,22 @@ import { COOK, GUARD, R, SHELLS, HEARTS, type Ev, type Sim } from "./sim";
 import type { Actor } from "./anim";
 import type { Paint, Look } from "./gl";
 import { PROUD, beckon, chain, cushion, door, fire, paws, rnd, swap, zap } from "./props";
-import { AIR, ARC, FIRE, HOT, INK, PAPER, SPRING, WARN, mix3, type RGB } from "./palette";
+import { AIR, ARC, BLADE, FIRE, HOT, INK, LAMP, PAPER, SPRING, WARN, mix3, type RGB } from "./palette";
 
-type Fx = { x: number; y: number; vx: number; vy: number; rot: number; vr: number; g: number; t: number; life: number; s0: number; s1: number; keys: string[]; look: Look; fade: boolean; drag: number };
+type Fx = { x: number; y: number; vx: number; vy: number; rot: number; vr: number; g: number; t: number; life: number; s0: number; s1: number; keys: string[]; look: Look; fade: boolean; drag: number; /** behind him */ back?: boolean };
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const smooth = (k: number) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 /** How far over a stage's end the clouds hang. */
 const CLOUD = 190;
+/** A hydrant lighting up: until when each of its drawings shows, in seconds. It gutters like an old neon sign, catches with its
+ *  lid in the air, blinks once and stays lit. */
+const LIGHTS: [till: number, n: number][] = [[0.06, 1], [0.1, 0], [0.22, 1], [0.44, 2], [0.5, 3], [0.55, 1], [99, 3]], CATCH = 0.22;
+/** Where the blade's tip goes in each swing, facing right: from behind his hip up over his head, down past his feet, and, once
+ *  he has been all the way round, down in front of him and behind. */
+const REACH = 58, SWEEP = [{ from: -2.45, to: 2.05, late: 0 }, { from: 2.1, to: -1.55, late: 0 }, { from: 0.7, to: -2.5, late: 0.052 }];
+/** A blade's three strengths, back to front. */
+const LIT: [kind: string, look: Look][] = [["g", { mix: BLADE, a: 0.75 }], ["b", { mix: BLADE }], ["h", { mix: PAPER }]];
 export type Drag = { x: number; y: number; px: number; py: number } | null;
 
 export class View {
@@ -24,6 +32,8 @@ export class View {
   dark = 0;
   hud = 0;
   private fx: Fx[] = [];
+  /** What the sword goes through blows up right in front of him: all of it behind him, so his face is always there. */
+  private close = false;
   private lead = 0;
   private t = 0;
   private hearts: number[] = Array(HEARTS).fill(1);
@@ -32,6 +42,11 @@ export class View {
   private swapped = 9;
   private struck: number[][];
   /** The bands still ringing: which, where he hit it, how hard, and since when. */
+  /** The last frame of smear he was in: what the blade leaves in the air as he goes on. */
+  /** The swings still in the air: each goes round with him, and stays where it was if he puts the sword away. */
+  private swings: { n: number; t: number; x: number; y: number; face: number }[] = [];
+  /** The hydrant that is lighting up, and for how long. */
+  private lamp = { i: -1, t: 9 };
   private ring = new Map<number, { y: number; k: number; t: number }>();
 
   constructor(readonly p: Paint, readonly L: Level) { this.struck = L.doors.map(() => [9, 9, 9]); }
@@ -45,7 +60,7 @@ export class View {
   private airAt(y: number) { const w = this.worldAt(y), a = AIR[w.a], b = AIR[w.b]; return { haze: mix3(a.haze, b.haze, w.k), rim: mix3(a.rim, b.rim, w.k), mist: mix3(a.mist, b.mist, w.k), deep: mix3(a.deep, b.deep, w.k) }; }
 
   // ---- the smoke, the sparks and the bits
-  private add(keys: string[], x: number, y: number, life: number, o: Partial<Fx> = {}) { this.fx.push({ x, y, vx: 0, vy: 0, rot: 0, vr: 0, g: 0, t: 0, life, s0: 1, s1: 1, look: {}, fade: true, drag: 0, keys, ...o }); }
+  private add(keys: string[], x: number, y: number, life: number, o: Partial<Fx> = {}) { this.fx.push({ x, y, vx: 0, vy: 0, rot: 0, vr: 0, g: 0, t: 0, life, s0: 1, s1: 1, look: {}, fade: true, drag: 0, back: this.close, keys, ...o }); }
   private bits(key: string, x: number, y: number, dx: number, dy: number, scale: number, nx: number, ny: number, power = 260) {
     // the drawing itself, in pieces: moved, never redrawn
     const f = this.p.atlas.frames[key], w = (f.w / f.s) * scale, h = (f.h / f.s) * scale;
@@ -64,11 +79,27 @@ export class View {
   }
 
   hear(e: Ev, sim: Sim) {
+    this.close = sim.dog.sword >= 0 && ["foe", "crate", "boom", "turret", "fizz"].includes(e.t);
     const d = sim.dog, air = this.airAt(d.y), dust: RGB = mix3(PAPER, air.mist, 0.5);
     if (e.t === "sling") {
       const n: [number, number] = e.from === "floor" ? [0, 1] : e.from === "ceil" ? [0, -1] : e.from === "left" ? [1, 0] : [-1, 0];
       this.add(["x.puff0", "x.puff0", "x.puff1"], d.x - n[0] * R, d.y - n[1] * R, 0.32, { s0: 0.45, s1: 1, vx: -d.vx * 0.06, vy: -d.vy * 0.06, look: { tint: dust, a: 0.8 }, rot: rnd(d.x) * 6 });
       this.shake = Math.max(this.shake, 1.5 * e.power);
+    } else if (e.t === "slash") {
+      this.add(["glow"], d.x - d.face * 20, d.y - 4, 0.16, { s0: 30, s1: 74, look: { mix: PAPER, a: 0.8 }, back: true });
+    } else if (e.t === "cut") {
+      // the blade goes round him, and sparks come off its tip the way it goes
+      this.swings.push({ n: e.n, t: 0, x: d.x, y: d.y, face: d.face });
+      const { from, to } = SWEEP[e.n - 1], way = Math.sign(to - from);
+      for (let i = 0; i < 4 + e.n * 2; i++) { const q = from + (to - from) * (0.35 + 0.6 * rnd(d.x + i * 3 + e.n)), v = way * (240 + rnd(d.y + i) * 260); this.add(["dot"], d.x + d.face * Math.cos(q) * REACH, d.y + Math.sin(q) * REACH, 0.2 + rnd(i + e.n) * 0.16, { vx: d.face * -Math.sin(q) * v + d.vx * 0.4, vy: Math.cos(q) * v + d.vy * 0.4, drag: 6, s0: 2.4, s1: 0.5, look: { mix: i % 2 ? BLADE : PAPER }, fade: false }); }
+      if (e.n === 3) this.shake = Math.max(this.shake, 2.5);
+    } else if (e.t === "strike") {
+      // what it went through: one white line across it, the way the swing goes and never along his arm, and a flash
+      const r = Math.atan2(e.y - d.y, e.x - d.x) + Math.PI / 2 - [0.35, -0.35, -0.55][Math.max(0, d.cut - 1)] * d.face, l = e.dull ? 34 : 104, c = Math.cos(r), n = Math.sin(r);
+      if (!e.dull) for (const [k, look] of [[7, { mix: BLADE }], [3.2, { mix: PAPER }]] as const) this.add(["line"], e.x, e.y, 0.13, { s0: k, s1: 0.4, rot: r, look, fade: false, drag: l, back: true });
+      this.add(["glow"], e.x, e.y, 0.14, { s0: e.dull ? 34 : 70, s1: 24, look: { mix: PAPER, a: 0.9 } });
+      for (let i = 0; i < 6; i++) { const w = i % 2 ? 1 : -1, v = 180 + rnd(e.x + i) * 240, q = (rnd(e.y + i * 5) - 0.5) * 0.9; this.add(["dot"], e.x + c * w * 10, e.y + n * w * 10, 0.22 + rnd(i) * 0.14, { vx: (c + q * n) * w * v, vy: (n - q * c) * w * v + (e.dull ? 80 : 0), drag: 5, s0: 2.8, s1: 0.5, look: { mix: e.dull ? FIRE : PAPER }, fade: false }); }
+      this.shake = Math.max(this.shake, e.dull ? 2 : 5);
     } else if (e.t === "roll" || e.t === "skid") {
       // the ground answers twice: where he throws himself, and where he brakes
       const w = d.way, on = !!d.on, go = e.t === "roll";
@@ -139,7 +170,7 @@ export class View {
       // the last one lets go, and all three go down
       if (e.what === "open") { [0, 1, 2].forEach((k) => { this.add(["f.guard5"], GUARD(k), o.y, 1.5, { vx: (k - 1) * 60 + e.dx * 60, vy: 150 + rnd(k) * 90, g: 900, vr: (k - 1 || 0.5) * -4, look: { rim: 0.6 }, fade: false }); this.boom(GUARD(k), o.y, 0.45, HOT); }); this.shake = 9; }
     }
-    else if (e.t === "hatch") { const h = this.L.hatches[e.i]; this.add(["glow"], h.x, h.y, 0.7, { s0: 40, s1: 190, look: { tint: air.rim, add: 1, a: 0.8 } }); }
+    else if (e.t === "hatch") this.lamp = { i: e.i, t: 0 };
     else if (e.t === "back") { this.fx = []; this.dark = 1; }
   }
 
@@ -149,8 +180,17 @@ export class View {
     this.shake *= Math.exp(-11 * dt); this.flash = Math.max(0, this.flash - dt * 1.6); this.dark = Math.max(0, this.dark - dt * 3.2);
     for (const f of this.fx) { f.t += dt; f.vy -= f.g * dt; if (f.drag) { const k = Math.exp(-f.drag * dt); f.vx *= k; f.vy *= k; } f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
     this.fx = this.fx.filter((f) => f.t < f.life);
+    for (const w of this.swings) { w.t += dt; if (d.sword >= 0) Object.assign(w, { x: d.x, y: d.y, face: d.face }); }
+    this.swings = this.swings.filter((w) => w.t < SWEEP[w.n - 1].late + 0.2);
     this.swapped += dt; for (const s of this.struck) for (let k = 0; k < 3; k++) s[k] += dt;
     this.ring.forEach((q, i) => { if ((q.t += dt) > 0.7) this.ring.delete(i); });
+    const was = this.lamp.t; this.lamp.t += dt;
+    if (was < CATCH && this.lamp.t >= CATCH) {
+      // it catches: sparks, and steam from under the lid
+      const h = this.L.hatches[this.lamp.i], y = h.foot + 70;
+      for (const k of [-1, 1]) this.add(["x.puff0", "x.puff1"], h.x + k * 9, y, 0.7, { s0: 0.3, s1: 0.75, vx: k * 60, vy: 90, drag: 3, look: { tint: PAPER, a: 0.6 }, rot: k, back: true });
+      for (let i = 0; i < 12; i++) { const q = 0.3 + (i / 11) * 2.54, v = 150 + rnd(i + h.x) * 190; this.add(["dot"], h.x + Math.cos(q) * 13, y - 8 + rnd(i + 5) * 16, 0.4 + rnd(i + 3) * 0.3, { vx: Math.cos(q) * v, vy: Math.sin(q) * v, g: 520, drag: 1.5, s0: 2.6, s1: 0.6, look: { mix: i % 3 ? LAMP : PAPER }, fade: false, back: true }); }
+    }
     // the camera looks where he is about to go, and falls faster than it climbs
     const want = a.on ? a.dy * 74 : d.on ? 0 : clamp(d.vy * 0.1, -120, 60);
     this.lead += (want - this.lead) * (1 - Math.exp(-(d.on ? 3.4 : 5) * dt));
@@ -207,6 +247,35 @@ export class View {
     cushion(this.p, q, (y) => PROUD - (r ? 15 * near(y) * Math.cos(r.t * 46) : 0), near, hit);
   }
 
+  /** One swing: a crescent round him, its head at the blade's tip and its tail catching up until there's nothing left. */
+  private sweep(w: { n: number; t: number; x: number; y: number; face: number }) {
+    const { from, to, late } = SWEEP[w.n - 1], k = (t: number, d: number) => 1 - (1 - clamp(t / d, 0, 1)) ** 2, head = k(w.t - late, 0.065), tail = k(w.t - late - 0.045, 0.15);
+    if (head <= tail) return;
+    const n = Math.ceil((Math.abs(to - from) * (head - tail)) / 0.08) + 4;
+    // thin where it began, a belly near its head, and all of it inside the blade's reach
+    const at = (u: number, thin: number) => {
+      const q = from + (to - from) * (tail + (head - tail) * u), b = 15 * Math.min(1, (head - tail) * 2.2) * u ** 0.8 * Math.min(1, (1 - u) * 4) ** 0.6, r = REACH - b / 2, h = Math.max(0, b - thin) / 2, x = w.face * Math.cos(q), y = Math.sin(q);
+      return [w.x + x * (r + h), w.y + y * (r + h), w.x + x * (r - h), w.y + y * (r - h)];
+    };
+    for (const [thin, look] of [[0, LIT[1][1]], [4.4, LIT[2][1]]] as const) for (let i = 0, a = at(0, thin); i < n; i++) {
+      const b = at((i + 1) / n, thin);
+      this.p.slab([a[0], a[1], b[0], b[1], a[2], a[3], b[2], b[3]], look);
+      a = b;
+    }
+  }
+  private puffs(back: boolean) {
+    const p = this.p;
+    for (const f of this.fx) {
+      if (!!f.back !== back) continue;
+      const k = f.t / f.life, sc = f.s0 + (f.s1 - f.s0) * (1 - (1 - k) ** 3), a = (f.look.a ?? 1) * (f.fade ? 1 - smooth((k - 0.45) / 0.55) : 1), key = f.keys[Math.min(f.keys.length - 1, Math.floor(k * f.keys.length))];
+      if (key === "glow") p.round(f.x, f.y, sc, { ...f.look, a: (f.look.a ?? 1) * (1 - k) }, true);
+      else if (key === "dot") p.round(f.x, f.y, sc, { ...f.look, a });
+      else if (key === "line") p.bar(f.x - Math.cos(f.rot) * f.drag * 0.5, f.y - Math.sin(f.rot) * f.drag * 0.5, f.x + Math.cos(f.rot) * f.drag * 0.5, f.y + Math.sin(f.rot) * f.drag * 0.5, sc, { ...f.look, a });
+      else if (key === "bar") p.bar(f.x, f.y, f.x - Math.cos(f.rot) * sc, f.y - Math.sin(f.rot) * sc, 2.4, { ...f.look, a });
+      else p.put(key, f.x, f.y, { ...f.look, rot: f.rot, sx: sc, sy: sc, a });
+    }
+  }
+
   draw(sim: Sim, dog: Actor, drag: Drag, path: ReturnType<Sim["path"]>, showAim: number) {
     const p = this.p, L = this.L, d = sim.dog, h = this.h, y0 = this.cam, mid = y0 + h * 0.45, air = this.airAt(mid), t = this.t;
     const seen = (y: number, r: number) => y + r > this.cam - 12 && y - r < this.cam + h + 12;
@@ -232,13 +301,16 @@ export class View {
       for (let i = 0; i < 4; i++) p.put("x.mist", 180 + Math.sin(t * 0.06 + i * 1.9) * 80, y + [-120, -40, 50, 130][i], { mix: PAPER, k: 0.94, a: 0.8, sx: 1.2, sy: 1.15, flip: i % 2 > 0 });
     }
 
-    // the hatches stand behind him
+    // the hydrants stand behind him: dead glass until he gets there, and then it fills, catches and stays red
     L.hatches.forEach((q, i) => {
-      if (!seen(q.y, 60)) return;
-      const lit = i <= sim.at;
-      if (lit) p.round(q.x, q.y, 62 + Math.sin(t * 2) * 3, { tint: air.rim, add: 1, a: 0.5 }, true);
-      p.put(q.key, q.x, q.y, lit ? {} : { mix: air.deep, k: 0.25 });
-      if (lit) p.round(q.x, q.y, 34, { tint: air.rim, add: 1, a: 0.55 }, true);
+      if (!seen(q.y, 90)) return;
+      const now = i === this.lamp.i ? this.lamp.t : 9, n = i > sim.at ? 0 : (LIGHTS.find((z) => now < z[0]) ?? LIGHTS[LIGHTS.length - 1])[1], hot = n < 2 ? 0 : 0.72 + 0.05 * Math.sin(t * 2) + 0.28 * Math.exp(-5 * Math.max(0, now - CATCH));
+      // it swells as it fills and rings like a bell once it has caught
+      const s = now < CATCH ? -0.07 * Math.sin((now / CATCH) * Math.PI) : 0.2 * Math.exp(-6.5 * (now - CATCH)) * Math.cos(27 * (now - CATCH));
+      // its light is painted red, not added: red added to a blue sky comes out white
+      if (hot) p.round(q.x, q.foot + 46, 200 * hot, { mix: LAMP, a: hot }, true);
+      p.put(`p.hyd${n}`, q.x, q.foot - 1, { sx: 1 - s * 0.6, sy: 1 + s, rim: 0.7 });
+      if (hot) p.round(q.x, q.foot + 46, 30, { tint: LAMP, add: 1, a: 0.3 * hot }, true);
     });
 
     // the walls
@@ -328,11 +400,15 @@ export class View {
       if (!hold && !open) for (const q of [1, -1]) { p.bar(ex - 5, ey - 5 * q, ex + 5, ey + 5 * q, 2.6, { mix: bad ? WARN : air.rim, a: showAim }); }
     }
 
-    // the dog
+    // the dog, and behind him what his sword left in the air
+    this.puffs(true);
+    for (const w of this.swings) this.sweep(w);
     for (const g of dog.ghosts) p.put(g.p.f, g.x, g.y, { rot: g.p.rot, sx: g.p.sx, sy: g.p.sy, flip: g.p.flip, mid: g.p.mid, mix: air.mist, k: 0.9, a: 0.4 * (1 - g.t / 0.2) });
     if (!(d.safe > 0 && d.hearts < HEARTS && !d.down && d.stun <= 0 && Math.floor(t * 16) % 2)) {
-      const q = dog.pose(sim), dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R + (q.up ?? 0) : q.on === "ceil" ? R : 0;
+      const q = dog.pose(sim), blade = p.atlas.frames["b" + q.f.slice(1)] ? q.f.slice(1) : "", dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R + (q.up ?? 0) : q.on === "ceil" ? R : 0;
       p.put(q.f, q.at ? q.at[0] : d.x + dx, q.at ? q.at[1] : d.y + dy, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, mid: q.mid, rim: 0.9 });
+      // his sword: its light around it, its edge, and its white-hot middle, all the one shape as it was drawn
+      if (blade) for (const [kind, look] of LIT) p.put(kind + blade, d.x, d.y, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, ...look });
     }
     L.zaps.forEach((z, i) => { if (seen(z.y, 60)) zap(p, z, sim.zapAt(i), t, i, true); });
     for (const b of sim.bolts) {
@@ -340,13 +416,7 @@ export class View {
       p.put(b.kind === "toast" ? "f.toast" : "f.plasma", b.x, b.y, { rot: b.kind === "toast" ? t * 7 : t * 11, sx: b.kind === "toast" ? 1 : 0.85, sy: b.kind === "toast" ? 1 : 0.85 });
     }
 
-    for (const f of this.fx) {
-      const k = f.t / f.life, sc = f.s0 + (f.s1 - f.s0) * (1 - (1 - k) ** 3), a = (f.look.a ?? 1) * (f.fade ? 1 - smooth((k - 0.45) / 0.55) : 1), key = f.keys[Math.min(f.keys.length - 1, Math.floor(k * f.keys.length))];
-      if (key === "glow") p.round(f.x, f.y, sc, { ...f.look, a: (f.look.a ?? 1) * (1 - k) }, true);
-      else if (key === "dot") p.round(f.x, f.y, sc, { ...f.look, a });
-      else if (key === "bar") p.bar(f.x, f.y, f.x - Math.cos(f.rot) * sc, f.y - Math.sin(f.rot) * sc, 2.4, { ...f.look, a });
-      else p.put(key, f.x, f.y, { ...f.look, rot: f.rot, sx: sc, sy: sc, a });
-    }
+    this.puffs(false);
 
     // a breath of mist in front, and sparks in the light
     for (let i = 0; i < 14; i++) {

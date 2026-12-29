@@ -53,12 +53,17 @@ export class Sfx {
     else if (what === "guard") { this.hiss(1500, 400, 0.14, 0.5, 1); this.tone([392, 494, 587][k] ?? 392, [388, 490, 583][k] ?? 388, 0.3, 0.2, "triangle", 0.02); }
     else if (what === "laugh") [0, 0.13, 0.26, 0.39, 0.52].forEach((at, i) => this.tone(i % 2 ? 250 : 300, 190, 0.09, 0.14, "square", at));
     else if (what === "shot") { this.hiss(5200, 260, 0.34, 1, 0.5, "lowpass"); this.tone(170, 34, 0.3, 0.9); this.hiss(1400, 400, 0.6, 0.12, 0.7, "bandpass", 0.05); }
+    // out of his coat with a ring and a hum; three cuts, each higher; what it goes through; and away
+    else if (what === "slash") { this.hiss(2600, 7200, 0.1, 0.34, 2.4); this.tone(1900, 2900, 0.2, 0.1, "triangle"); this.tone(96, 132, 0.42, 0.13, "sawtooth"); }
+    else if (what === "cut") { this.hiss(900 + 260 * k, 4200 + 700 * k, 0.09, 0.62, 1.1); this.tone(190 + 70 * k, 620 + 160 * k, 0.07, 0.17, "sawtooth"); if (k > 2) this.hiss(500, 2600, 0.2, 0.3, 0.8); }
+    else if (what === "strike") { this.tone(2300, 520, 0.09, 0.26, "square"); this.hiss(6200, 1500, 0.09, 0.5, 1); }
     else if (what === "dry") this.hiss(3200, 2400, 0.03, 0.35, 6);
     else if (what === "reload") { this.hiss(2600, 1900, 0.03, 0.3, 5); this.hiss(1700, 2500, 0.04, 0.36, 5, "bandpass", 0.1); }
     else if (what === "crate") { this.hiss(1900, 300, 0.22, 0.6, 0.9); this.tone(220, 70, 0.12, 0.3, "square"); }
     else if (what === "boom") { this.hiss(2600, 90, 0.7, 1, 0.4, "lowpass"); this.tone(95, 26, 0.6, 1); }
     else if (what === "hurt") { this.tone(720, 240, 0.2, 0.3, "sawtooth"); this.tone(940, 380, 0.16, 0.16, "square", 0.02); }
-    else if (what === "hatch") [392, 523, 659, 784].forEach((f, i) => this.tone(f, f, 0.34, 0.16, "triangle", i * 0.07));
+    // it gurgles full, the lid pops, and it rings
+    else if (what === "hatch") { [150, 190, 240, 310].forEach((f, i) => this.tone(f, f * 1.9, 0.06, 0.2, "sine", i * 0.05)); this.tone(70, 118, 0.7, 0.1, "sawtooth", 0.02); this.hiss(1800, 5200, 0.3, 0.32, 1, "bandpass", 0.21); this.tone(520, 1500, 0.07, 0.3, "triangle", 0.21); [392, 523, 659, 784].forEach((f, i) => this.tone(f, f, 0.36, 0.16, "triangle", 0.24 + i * 0.07)); }
     else if (what === "won") [392, 523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, f, 0.5, 0.18, "triangle", i * 0.09));
     else if (what === "bone") [659, 988].forEach((f, i) => this.tone(f, f * 1.01, 0.16, 0.2, "triangle", i * 0.06));
     else if (what === "toast") { this.tone(1250, 1240, 0.35, 0.16); this.hiss(900, 2200, 0.08, 0.3, 2); }

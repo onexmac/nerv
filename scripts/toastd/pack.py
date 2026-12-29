@@ -11,7 +11,7 @@
 import json, os, sys
 from collections import deque
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter, ImageOps
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
@@ -107,6 +107,27 @@ def unpole(im):
         out.append((l + rr) / 2)
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), out
 
+def unblade(im):
+    """The flat blue of his sword out by its colour: him without it, and the blade alone, how blue it is being how much of it
+    there is. The game paints it as light. The hairline it had goes with it; his own lines stay."""
+    a = np.asarray(im.convert("RGBA")).astype(np.float32).copy()
+    r, g, b, al = (a[..., i].copy() for i in range(4))
+    m = (b - r > 45) & (g - r > 20) & (al > 200)
+    if m.sum() < 400: return im, Image.new("RGBA", im.size)
+    blue = np.median(a[m][:, :3], 0)
+    k = np.clip((b - r - 6) / ((blue[2] - blue[0] - 6) * 0.86), 0, 1) * (g > r - 4)
+    # only the blade's own blue: a cool glint on the gun is nobody's blade
+    k *= np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
+    own = np.where(k[..., None] < 0.97, (a[..., :3] - k[..., None] * blue) / np.maximum(1 - k[..., None], 0.03), a[..., :3])
+    left = al * (1 - k)
+    # what's left along its edge is only a line, unless it belongs to something thicker
+    solid = Image.fromarray(np.clip(left, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(13))
+    near = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(17))) > 0
+    left = np.where(near, np.minimum(left, np.asarray(solid)), left)
+    a[..., :3] = np.clip(np.where(k[..., None] > 0.08, np.minimum(own, a[..., :3]), a[..., :3]), 0, 255); a[..., 3] = left
+    w = np.full(a.shape, 255, np.float32); w[..., 3] = al * k
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), Image.fromarray(w.astype(np.uint8), "RGBA")
+
 def load(name):
     # the sheets as they came, or as the backup keeps them
     p = f"{SRC}/{name}.png"
@@ -169,7 +190,7 @@ def shrink(im, k):
     # by premultiplied colour, so an edge never picks up what lies under the empty paper
     return im.convert("RGBa").resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS).convert("RGBA")
 
-def cells(im, cols, rows, cut=None, least=260):
+def cells(im, cols, rows, cut=None, least=260, crumb=0.02):
     """Each cell's drawing: every piece of ink whose middle is in the cell, and nothing of its neighbours."""
     a = np.asarray(im.getchannel("A")).copy()
     if cut: a[cut - 1:cut + 1] = 0
@@ -196,7 +217,7 @@ def cells(im, cols, rows, cut=None, least=260):
             keep = []
             for k in mine:
                 if info[k][0] < least: continue
-                if info[k][0] < big * 0.02:
+                if info[k][0] < big * crumb:
                     # a torn bit of scarf stays; a grey crumb goes
                     m = lab == k; col = rgb[::st, ::st, :3][m].astype(int).mean(0)
                     if col[0] - col[2] < 70: continue
@@ -248,9 +269,9 @@ def outline(im, slices):
     return boxes
 
 ROWS = {
-    "O": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "saw", "mine", "hatch"]],
-    "B": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "coil", "mine", "hatch"]],
-    "R": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "saw", "turret", "hatch"]],
+    "O": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "saw", "mine", "-"]],
+    "B": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "coil", "mine", "-"]],
+    "R": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "saw", "turret", "-"]],
 }
 frames, solid, textures = {}, {}, []
 for w in "OBR":
@@ -264,6 +285,8 @@ for w in "OBR":
     for row in ROWS[w]:
         part = sorted(cs[i:i + len(row)], key=lambda c: c["x0"]); i += len(row)
         for name, c in zip(row, part):
+            # the kit's old round door, which the hydrant took over from
+            if name == "-": continue
             p = shrink(tight(im, (c["x0"], c["y0"], c["x1"], c["y1"])), k)
             at.add(f"{w}.{name}", p, dict(ax=round(p.width / 2, 1), ay=round(p.height / 2, 1), s=PX))
             if name in ("long", "mid", "small", "col", "crate"): solid[f"{w}.{name}"] = outline(p, [(0, 1)])
@@ -375,6 +398,30 @@ for i, (key, p) in enumerate(zip("swing0 swing1 swing2 swing3 bounce0 bounce1 la
         if i < 6: ax = found[i - 4][2] - x0
     dog.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
 textures.append(dict(name="dog", size=dog.pack(frames, len(textures), 90)))
+# his sword: him in one drawing, the blade in others held by the same point.
+# The keys are held by his weight; the smears between them by the place that keeps his body where the keys have it
+SWORD = 0.86
+sword = Atlas("sword", 2048)
+SMEARS = [None] * 8
+for sheet, names, at in (("sword_cut", "sword0 sword1 sword2 sword3 sword4 sword5 sword6 sword7", [None] * 8), ("smear_cut", "slash0 slash1 slash2 slash3 slash4 slash5 slash6 -", SMEARS)):
+    for i, (key, p) in enumerate(zip(names.split(), cells(grade(unpaper(load(sheet), (184, 175, 170))), 4, 2, crumb=0.02 if at[0] is None else 0))):
+        if key == "-": continue
+        im, x0, y0 = trim(p)
+        im, blade = unblade(im)
+        e = k * SWORD * EVEN.get(key, 1)
+        ax, ay = hold(im, "mass") if at[i] is None else (at[i][0] - x0, at[i][1] - y0)
+        print(key, "held at", round(x0 + ax), round(y0 + ay))
+        sword.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
+        if blade.getbbox() is None: continue
+        # its edge, its white-hot middle, and the light around it: three strengths of the same shape
+        m, bx, by = trim((blade, 0, 0))
+        m = ImageOps.expand(m.getchannel("A"), 90)
+        for kind, q, z in (("b.", m, 1), ("h.", m.filter(ImageFilter.MinFilter(15)).filter(ImageFilter.GaussianBlur(1.5)), 1), ("g.", m.filter(ImageFilter.GaussianBlur(26)), 0.3)):
+            w = Image.new("RGBA", q.size, (255, 255, 255, 0)); w.putalpha(q)
+            box = q.point(lambda v: 255 * (v > 5)).getbbox()
+            if not box: continue
+            sword.add(kind + key, shrink(w.crop(box), e * z), dict(ax=round((ax - bx + 90 - box[0]) * e * z, 1), ay=round((ay - by + 90 - box[1]) * e * z, 1), s=PX * z))
+textures.append(dict(name="sword", size=sword.pack(frames, len(textures), 90)))
 
 bits = Atlas("bits", 2048)
 # px per unit on the sheet, so each stands as tall as it should beside him
@@ -411,6 +458,13 @@ for key, box, u, at in (
     ax = im.width * at[0] if at[0] is not None else np.mean(np.where((np.asarray(im.getchannel("A")) > 128)[:60].any(0))[0])
     ay = im.height * at[1] if at[1] is not None else im.height - 118
     bits.add("p." + key, shrink(im, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
+# the checkpoint: a glass hydrant, off, filling, catching and lit. The same drawing four times, so each is held by the middle
+# of its foot plate, and a lid in the air moves nothing
+for i, p in enumerate(cells(unpaper(load("hyd_cut"), (175, 167, 162)), 4, 1)):
+    im, _, _ = trim(p)
+    ax, ay = hold(im, "feet")
+    q = PX / 16.4
+    bits.add(f"p.hyd{i}", shrink(im, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
 fx = load(f"fxk")
 top = light(fx.crop((0, 0, 3840, 1500)))
 for key, p in zip("blast0 blast1 blast2 puff0 puff1 boom0 boom1 boom2 boom3 dust".split(), cells(top, 5, 2, None, 60)):
