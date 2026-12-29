@@ -61,7 +61,8 @@ function hatch(i, budget) {
   if (process.env.WHY) console.log(open.sort((a, b) => b.y - a.y).slice(0, 6).map((o) => `y ${Math.round(o.y)} x ${Math.round(o.s.dog.x)} ${o.s.dog.on} used ${o.used ?? 0} hearts ${o.s.dog.hearts} foes ${o.s.foes.map((f) => +!f.dead).join("")} mines ${o.s.mines.map(Number).join("")} crates ${o.s.crates.map(Number).join("")}`).join("\n"));
   return { ok: false, tries, y: Math.round(best.y), next: Math.round(L.hatches[i].y) };
 }
-const todo = from === undefined ? L.hatches.map((_, i) => i) : [+from];
+// the pool rooms begin at a hatch of their own, that nothing climbs to
+const todo = from === undefined ? L.hatches.map((_, i) => i).filter((i) => L.hatches[i].foot !== L.rooms[0].from) : [+from];
 for (const i of todo) {
   const r = hatch(i, 9000);
   console.log(flight, `hatch ${i}`, r.ok ? `ok · ${r.slings} slings, ${r.shots} shots, hurt ${r.hurts}, ${r.time.toFixed(1)} s (${r.tries} tries)` : `STUCK at ${r.y} of ${r.next} (${r.tries} tries)`);

@@ -18,6 +18,8 @@ export type Solid = { x: number; y: number; w: number; h: number; crate: number 
  *  at his left or right. It starts at x, y and runs `len` to the right, or up. */
 export type Carpet = { world: WorldKey; on: "floor" | "ceil" | "left" | "right"; x: number; y: number; len: number; solids: number[]; crate: number };
 /** A painted piece, by its middle. rot in quarter turns, clockwise. */
+/** A spring band stretched along a wall: he comes off it as fast as he went in, at the same angle. */
+export type Spring = { on: "left" | "right"; x: number; y: number; len: number; solid: number };
 export type Piece = { key: string; x: number; y: number; flip: boolean; rot: number; scale: number; back?: boolean };
 export type Crate = { key: string; x: number; y: number; scale: number; solids: number[] };
 export type Spikes = { x: number; y: number; w: number; h: number; nx: number; ny: number };
@@ -27,10 +29,12 @@ export type Coil = { x: number; y: number; w: number; h: number; phase: number }
 export type Turret = { x: number; y: number; dir: 1 | -1 };
 /** A guard: a drone that hovers about its place, or a toaster that walks its floor from a to b. */
 export type Foe = { kind: "drone" | "toaster"; x: number; y: number; a: number; b: number };
-export type Hatch = { key: string; x: number; y: number; foot: number };
-export type Stage = { world: WorldKey; from: number; to: number };
+export type Hatch = { key: string; x: number; y: number; foot: number; /** the last one of its tower */ end?: boolean };
+export type Stage = { world: WorldKey; from: number; to: number; name: string };
+/** A room: the picture holds still on it, from its floor to the next. */
+export type Room = { from: number; to: number };
 export type Level = {
-  stages: Stage[]; solids: Solid[]; carpets: Carpet[]; pieces: Piece[]; crates: Crate[]; spikes: Spikes[]; saws: Saw[]; mines: Mine[];
+  stages: Stage[]; springs: Spring[]; rooms: Room[]; solids: Solid[]; carpets: Carpet[]; pieces: Piece[]; crates: Crate[]; spikes: Spikes[]; saws: Saw[]; mines: Mine[];
   coils: Coil[]; turrets: Turret[]; hatches: Hatch[]; foes: Foe[]; bones: { x: number; y: number }[]; top: number;
 };
 
@@ -40,6 +44,7 @@ type Item =
   | [kind: "spikes" | "spikes3", on: "up" | "down", x: number, y: number]
   | [kind: "spikes" | "spikes3", on: "L" | "R", y: number]
   | [kind: "grip", side: "L" | "R", from: number, to: number]
+  | [kind: "spring", side: "L" | "R", from: number, to: number]
   | [kind: "hang", x: number, near: number]
   | [kind: "saw", x: number, y: number, tx: number, ty: number, period: number, phase?: number]
   | [kind: "mine", x: number, y: number]
@@ -92,18 +97,31 @@ const FORTRESS: Item[] = [
   ["long", 200, 2660], ["hatch", 200, 2660],
 ];
 
+// The pool rooms (eva01): bare walls, and bands that throw him back. Each table is one room, floor to floor, and asks for
+// one more cushion than the last (scripts/toastd/pool.mjs plays them, with the bands and without).
+const TABLE = 540;
+const POOL: Item[][] = [
+  // one: a slab over his head with spikes on its corner; the way round is off the left wall, and so is the way out
+  [["long", 100, 0], ["long", 262, 0], ["hatch", 270, 0], ["spikes", "up", 93, 0], ["long", 241, 200], ["spikes3", "up", 177, 200], ["spring", "L", 60, 510]],
+  // two: left, right, and into the pocket
+  [["long", 241, 0], ["hatch", 241, 0], ["spring", "L", 70, 260], ["spring", "R", 220, 400], ["grip", "L", 430, 530]],
+  // one and one, past a saw
+  [["long", 241, 0], ["hatch", 241, 0], ["spring", "L", 70, 270], ["saw", 180, 170, 180, 450, 3], ["grip", "R", 390, 480], ["spring", "L", 400, 530]],
+  // three in one go
+  [["long", 241, 0], ["hatch", 241, 0], ["spring", "L", 70, 240], ["mine", 180, 330], ["spring", "R", 336, 440], ["spring", "L", 460, 535]],
+];
 const SHIP_TOP = 2330, STATION_TOP = 2600, FORTRESS_TOP = 2660;
 const CRATE = 0.77;
 
 export function buildLevel(atlas: Atlas): Level {
-  const L: Level = { stages: [], solids: [], carpets: [], pieces: [], crates: [], spikes: [], saws: [], mines: [], coils: [], turrets: [], hatches: [], foes: [], bones: [], top: 0 };
+  const L: Level = { stages: [], springs: [], rooms: [], solids: [], carpets: [], pieces: [], crates: [], spikes: [], saws: [], mines: [], coils: [], turrets: [], hatches: [], foes: [], bones: [], top: 0 };
   const size = (key: string) => { const f = atlas.frames[key]; return { w: f.w / f.s, h: f.h / f.s }; };
   const solid = (x: number, y: number, w: number, h: number, crate = -1) => L.solids.push({ x, y, w, h, crate }) - 1;
 
   // the walls first: 0 is the left one, 1 the right one
-  const top = SHIP_TOP + STATION_TOP + FORTRESS_TOP;
-  solid(-200, -600, 200 + WALL, top + 2200);
-  solid(W - WALL, -600, 200 + WALL, top + 2200);
+  const top = SHIP_TOP + STATION_TOP + FORTRESS_TOP, pool = top + 1800, end = pool + POOL.length * TABLE;
+  solid(-200, -600, 200 + WALL, end + 2200);
+  solid(W - WALL, -600, 200 + WALL, end + 2200);
 
   const put = (w: WorldKey, base: number, items: Item[]) => {
     for (const it of items) {
@@ -142,6 +160,9 @@ export function buildLevel(atlas: Atlas): Level {
       } else if (k === "grip") {
         const left = it[1] === "L";
         L.carpets.push({ world: w, on: left ? "left" : "right", x: left ? WALL : W - WALL, y: base + it[2], len: it[3] - it[2], solids: [left ? 0 : 1], crate: -1 });
+      } else if (k === "spring") {
+        const left = it[1] === "L";
+        L.springs.push({ on: left ? "left" : "right", x: left ? WALL : W - WALL, y: base + it[2], len: it[3] - it[2], solid: left ? 0 : 1 });
       } else if (k === "hang") {
         // the underside nearest to where it was asked for
         const x = it[1], y = base + it[2], under = L.solids.map((s, i) => ({ s, i })).filter(({ s }) => x > s.x && x < s.x + s.w).sort((a, b) => Math.abs(a.s.y - y) - Math.abs(b.s.y - y))[0];
@@ -164,11 +185,19 @@ export function buildLevel(atlas: Atlas): Level {
     const s = size("O.long");
     L.pieces.push({ key: "O.long", x, y: -i * 38 - s.h / 2, flip: i % 2 > 0, rot: 0, scale: 1, back: true });
   }
-  const S = SHIP_TOP, B = STATION_TOP, R = FORTRESS_TOP;
+  const S = SHIP_TOP, B = STATION_TOP;
   put("O", 0, SHIP);
   put("B", S, STATION);
   put("R", S + B, FORTRESS);
-  L.stages = [{ world: "O", from: -400, to: S + 70 }, { world: "B", from: S + 70, to: S + B + 70 }, { world: "R", from: S + B + 70, to: S + B + R + 1200 }];
+  L.hatches[L.hatches.length - 1].end = true;
+  for (let i = 1; i < 6; i++) for (const x of i % 2 ? [40, 200, 340] : [100, 262]) L.pieces.push({ key: "B.long", x, y: pool - i * 38 - size("B.long").h / 2, flip: i % 2 > 0, rot: 0, scale: 1, back: true });
+  POOL.forEach((items, i) => { put("B", pool + i * TABLE, items); L.rooms.push({ from: pool + i * TABLE, to: pool + (i + 1) * TABLE }); });
+  put("B", end, [["long", 241, 0], ["hatch", 278, 0]]);
+  L.hatches[L.hatches.length - 1].end = true;
+  L.stages = [
+    { world: "O", name: "The ship", from: -400, to: S + 70 }, { world: "B", name: "The station", from: S + 70, to: S + B + 70 }, { world: "R", name: "The fortress", from: S + B + 70, to: top + 1200 },
+    { world: "B", name: "Pool", from: top + 1200, to: end + 1200 },
+  ];
   L.top = top;
   return L;
 }

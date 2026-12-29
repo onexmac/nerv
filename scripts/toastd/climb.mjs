@@ -10,7 +10,11 @@ const b = await esbuild.build({ stdin: { contents: 'export * from "./lib/toastd/
 export const T = await import("data:text/javascript;base64," + Buffer.from(b.outputFiles[0].text).toString("base64"));
 
 export function climb(atlas, flight = "arc") {
-  const L = T.buildLevel(atlas), sim = new T.Sim(L), d = sim.dog;
+  const L = T.buildLevel(atlas);
+  // the pool rooms have their own player (pool.mjs)
+  for (const k of ["hatches", "mines", "crates"]) L[k] = L[k].filter((o) => o.y < L.top + 200);
+  L.carpets = L.carpets.filter((c) => c.y < L.top + 200);
+  const sim = new T.Sim(L), d = sim.dog;
   sim.flight = flight;
   const seen = new Map(), key = (s) => `${s.on}:${Math.round(s.x / 11)}:${Math.round(s.y / 11)}`;
   const first = { x: d.x, y: d.y, on: "floor", from: null };

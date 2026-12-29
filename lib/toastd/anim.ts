@@ -1,9 +1,9 @@
 // How he moves. The drawings are few and each is held exactly as long as it needs: two or three on the snap, a held hit,
 // more on what comes after it, and a rest that never freezes. Between drawings a spring squashes and stretches him, so
 // nothing he does ends on a dead stop.
-import { HAUL, RELIEF, ROLL, SKID, TEETER, type Ev, type Fly, type Grip, type Sim } from "./sim";
+import { HAUL, R, RELIEF, ROLL, SKID, TEETER, type Ev, type Fly, type Grip, type Sim } from "./sim";
 
-export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null; /** how far over his point: a ball turns about its middle */ up?: number; /** held here instead: a ledge's corner */ at?: [number, number] };
+export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null; /** how far over his point: a ball turns about its middle */ up?: number; /** held here instead: a ledge's corner, the wall he bounces off */ at?: [number, number] };
 type Beat = { f: string; d: number; /** turned from here to there while it's held, in degrees */ from?: number; to?: number };
 const DEG = Math.PI / 180;
 // how far from level each drawing in the air points
@@ -48,6 +48,8 @@ export class Actor {
   private shot = { dx: 1, dy: 0, face: 1 };
   /** From where he flew in to where the ledge's corner holds him: he's there in a few frames, never in one. */
   private slip: [number, number] = [0, 0];
+  /** Where he's flat against a spring wall, for the blink it takes. */
+  private flat: [number, number] = [0, 0];
 
   /** Is a shot in the air still throwing him about? */
   get reels() { return this.q.length > 0 && this.q[0].from !== undefined; }
@@ -73,7 +75,12 @@ export class Actor {
       this.slip = [sim.dog.fx - (l.x - l.way * (e.quick ? 6 : 22)), sim.dog.fy - (l.y + (e.quick ? 16 : 0))];
     } else if (e.t === "up") { this.s = 0.16; this.v = 0; if (!sim.aim.on) this.play(beat("done", 0.5)); }
     else if (e.t === "teeter") { this.play(); this.s = -0.14; this.v = 0; this.bored = 4; }
-    else if (e.t === "bump") { this.s = -0.22; this.play(beat("hurt", 0.13), beat("panic0", 0.1)); }
+    else if (e.t === "spring") {
+      // face first into it, and out of it laughing
+      this.flat = [e.x - sim.dog.face * R, e.y];
+      this.play(beat("slamW", 0.05), beat("leapW", 0.09), beat("smear", 0.08));
+      this.s = -0.42; this.v = 6; this.spin = 0; this.ghost = 0.3;
+    } else if (e.t === "bump") { this.s = -0.22; this.play(beat("hurt", 0.13), beat("panic0", 0.1)); }
     else if (e.t === "shot") {
       const on = sim.dog.on;
       this.s = on ? -0.2 : -0.3; this.v = on ? -1 : 9;
@@ -153,7 +160,7 @@ export class Actor {
     if (a.on) return up > 68 ? { f: "aim90", ang: null, mid: true } : up > 34 ? { f: "aim60", ang: null, mid: true } : up > -22 ? { f: "air0", ang: up * DEG } : up > -68 ? { f: "air45", ang: up * DEG } : { f: "air90", ang: null };
     const v = Math.hypot(d.vx, d.vy), ang = Math.atan2(d.vy, Math.abs(d.vx));
     if (v > 330 && d.air > 0.1) {
-      const f: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart, air: d.air };
+      const f: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart, air: d.air, banks: d.banks };
       for (let i = 0; i < 5; i++) if (sim.fly(f, 1 / 60)) return { f: "brake", ang };
     }
     if (d.vy < -470 && d.air > 0.55 && Math.abs(d.vx) < 260) return { f: fl(2, 0.1) ? "panic0" : "panic1", ang: null };
@@ -165,14 +172,14 @@ export class Actor {
 
   pose(sim: Sim): Pose {
     const d = sim.dog, a = sim.aim, k = this.pick(sim), f = k.f;
-    const lip = d.haul > 0 ? d.lip : null;
+    const lip = d.haul > 0 ? d.lip : null, flat = f === "slamW" && !d.on;
     const face = d.roll > 0 ? d.way : lip ? lip.way : this.reels && !d.down ? this.shot.face : d.on === "left" ? 1 : d.on === "right" ? -1 : !d.on && a.on ? Math.sign(a.dx) || d.face : d.face;
     const rot = k.turn ?? (k.ang === null ? 0 : k.ang - (LEAN[f] ?? 0) * DEG);
     // a held rest still breathes
     const calm = d.on && !a.on && !this.q.length ? Math.sin(this.life * 4.4) * 0.014 : 0;
     const s = Math.max(-0.5, Math.min(0.5, this.s)) + calm, side = !lip && (d.on === "left" || d.on === "right"), long = !d.on;
     const out = 1 + s, across = 1 - s * 0.62;
-    return { f: "d." + f, rot: rot * face, sx: side || long ? out : across, sy: side || long ? across : out, flip: face < 0, mid: !!k.mid, on: d.on, up: k.up, at: lip ? [lip.x + this.slip[0], lip.y + this.slip[1]] : undefined };
+    return { f: "d." + f, rot: rot * face, sx: side || long ? out : across, sy: side || long ? across : out, flip: face < 0, mid: !!k.mid, on: d.on, up: k.up, at: lip ? [lip.x + this.slip[0], lip.y + this.slip[1]] : flat ? this.flat : undefined };
   }
 }
 

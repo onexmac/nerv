@@ -41,6 +41,8 @@ export class Sfx {
     // his arms: a slide whistle that can't make up its mind
     else if (what === "teeter") [[330, 560], [560, 300], [320, 520], [500, 340]].forEach(([a, b], i) => this.tone(a, b, 0.2, 0.09, "triangle", 0.05 + i * 0.24));
     else if (what === "bump") { this.tone(320, 120, 0.09, 0.22, "square"); this.hiss(2400, 900, 0.06, 0.2, 3); }
+    // a taut band, and each cushion of a run a step higher than the last
+    else if (what === "spring") { const f = 196 * [1, 1.25, 1.5, 2][Math.min(3, k)]; this.tone(f * 1.9, f, 0.09, 0.4, "triangle"); [0.09, 0.17, 0.25].forEach((at, i) => this.tone(f * 1.25, f, 0.08, 0.2 / (i + 1), "triangle", at)); this.hiss(1200, 400, 0.05, 0.3, 1); }
     else if (what === "shot") { this.hiss(5200, 260, 0.34, 1, 0.5, "lowpass"); this.tone(170, 34, 0.3, 0.9); this.hiss(1400, 400, 0.6, 0.12, 0.7, "bandpass", 0.05); }
     else if (what === "dry") this.hiss(3200, 2400, 0.03, 0.35, 6);
     else if (what === "reload") { this.hiss(2600, 1900, 0.03, 0.3, 5); this.hiss(1700, 2500, 0.04, 0.36, 5, "bandpass", 0.1); }

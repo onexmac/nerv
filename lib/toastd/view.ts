@@ -1,10 +1,10 @@
 // What the player sees, back to front: the far painting, the mist before it, the walls, what stands on them,
 // the carpet, what hurts, the dog, the smoke, and a breath of mist in front of everything.
-import { W, WALL, type Carpet, type Level, type WorldKey } from "./level";
+import { W, WALL, type Carpet, type Level, type Spring, type Stage, type WorldKey } from "./level";
 import { R, SHELLS, HEARTS, type Ev, type Sim } from "./sim";
 import type { Actor } from "./anim";
 import type { Paint, Look } from "./gl";
-import { AIR, ARC, FIRE, HOT, INK, PAPER, WARN, mix3, type RGB } from "./palette";
+import { AIR, ARC, FIRE, HOT, INK, PAPER, SPRING, WARN, mix3, type RGB } from "./palette";
 
 type Fx = { x: number; y: number; vx: number; vy: number; rot: number; vr: number; g: number; t: number; life: number; s0: number; s1: number; keys: string[]; look: Look; fade: boolean; drag: number };
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -28,6 +28,8 @@ export class View {
   private t = 0;
   private hearts: number[] = Array(HEARTS).fill(1);
   private shells: number[] = Array(SHELLS).fill(1);
+  /** The bands still ringing: which, where he hit it, how hard, and since when. */
+  private ring = new Map<number, { y: number; k: number; t: number }>();
 
   constructor(readonly p: Paint, readonly L: Level) {}
 
@@ -80,6 +82,13 @@ export class View {
       this.add(["x.puff0", "x.puff0", "x.puff1"], x + (big ? -out * 26 : out * 3), y + 3, 0.3, { s0: 0.2, s1: big ? 0.46 : 0.5, vx: big ? -out * 60 : out * 40, vy: 8, drag: 4, look: { tint: dust, a: 0.8 }, rot: rnd(x + y) * 6 });
       if (!big) for (let i = 0; i < 3; i++) this.add(["dot"], x + out * 2, y - 2, 0.6 + rnd(x + i) * 0.2, { vx: out * (20 + rnd(y + i) * 60), vy: 30 + rnd(i * 3 + x) * 70, g: 700, s0: 1.7 + rnd(i + y) * 1.2, s1: 0.8, look: { tint: dust } });
       if (big) this.shake = Math.max(this.shake, 2.5);
+    } else if (e.t === "spring") {
+      const s = this.L.springs[e.i], out = s.on === "left" ? 1 : -1, k = Math.min(1, e.speed / 900);
+      this.ring.set(e.i, { y: e.y, k, t: 0 });
+      // the light goes into the wall and the sparks fly off above and below him: never over his face
+      this.add(["glow"], s.x - out * 26, e.y, 0.3, { s0: 44 + 30 * k, s1: 84, look: { tint: SPRING, add: 1, a: 0.8 } });
+      for (let i = 0; i < 9; i++) { const up = i % 2 ? 1 : -1, q = up * (0.75 + rnd(e.y + i) * 0.7), v = 160 + rnd(e.x + i * 3) * 260; this.add(["dot"], s.x + out * 6, e.y + up * (30 + rnd(i) * 10), 0.3 + rnd(i + e.y) * 0.2, { vx: out * Math.cos(q) * v, vy: Math.sin(q) * v, drag: 5, s0: 2.6, s1: 0.6, look: { mix: mix3(SPRING, PAPER, i % 3 ? 0.35 : 0.9) } }); }
+      this.shake = Math.max(this.shake, 3.5 * k);
     } else if (e.t === "bump") {
       this.add(["x.puff0", "x.puff1"], d.x + (e.on === "right" ? R : e.on === "left" ? -R : 0), d.y + (e.on === "ceil" ? R : 0), 0.24, { s0: 0.3, s1: 0.6, look: { tint: dust, a: 0.75 } });
       this.shake = Math.max(this.shake, 2);
@@ -119,24 +128,32 @@ export class View {
     this.shake *= Math.exp(-11 * dt); this.flash = Math.max(0, this.flash - dt * 1.6); this.dark = Math.max(0, this.dark - dt * 3.2);
     for (const f of this.fx) { f.t += dt; f.vy -= f.g * dt; if (f.drag) { const k = Math.exp(-f.drag * dt); f.vx *= k; f.vy *= k; } f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
     this.fx = this.fx.filter((f) => f.t < f.life);
+    this.ring.forEach((q, i) => { if ((q.t += dt) > 0.7) this.ring.delete(i); });
     // the camera looks where he is about to go, and falls faster than it climbs
     const want = a.on ? a.dy * 74 : d.on ? 0 : clamp(d.vy * 0.1, -120, 60);
     this.lead += (want - this.lead) * (1 - Math.exp(-(d.on ? 3.4 : 5) * dt));
-    const to = Math.max(-96, d.y - this.h * 0.36 + this.lead);
+    const to = this.rest(d.y, this.lead);
     if (!d.down) this.cam += (to - this.cam) * (1 - Math.exp(-(d.vy < -500 ? 9 : 5.2) * dt));
     const ease = 1 - Math.exp(-16 * dt);
     this.hearts = this.hearts.map((v, i) => v + ((i < d.hearts ? 1 : 0) - v) * ease);
     this.shells = this.shells.map((v, i) => v + ((i < d.shells ? 1 : 0) - v) * ease);
   }
   /** Straight to where he is: a start, a jump to another stage. */
-  settle(sim: Sim) { this.cam = Math.max(-96, sim.dog.y - this.h * 0.36); this.lead = 0; this.fx = []; }
+  settle(sim: Sim) { this.cam = this.rest(sim.dog.y); this.lead = 0; this.fx = []; this.ring.clear(); }
+  /** Where the picture wants to be for him up there: a room is held whole, as far as it fits; the tower follows him. */
+  private rest(y: number, lead = 0) {
+    const to = Math.max(-96, y - this.h * 0.36 + lead), room = this.L.rooms.find((r) => y >= r.from - 4 && y < r.to - 4);
+    if (!room) return to;
+    const lo = room.from - 66, hi = room.to + 12 - this.h;
+    return hi < lo + 60 ? (lo + hi) / 2 : clamp(to, lo, hi);
+  }
 
   // ---- the drawing
-  private far(w: WorldKey, lo = this.cam - 14, hi = this.cam + this.h + 14, down?: [number, number]) {
+  private far(st: Stage, lo = this.cam - 14, hi = this.cam + this.h + 14, down?: [number, number]) {
     lo = Math.max(lo, this.cam - 14); hi = Math.min(hi, this.cam + this.h + 14);
     if (hi <= lo) return;
-    const st = this.L.stages.find((s) => s.world === w)!, f = this.p.atlas.frames[w + ".far"], fw = f.w / f.s, fh = f.h / f.s;
-    const s = Math.max((this.h * 1.18) / fh, (W * 1.06) / fw), room = fh * s - this.h, from = Math.max(0, st.from), k = clamp((this.cam + this.h * 0.3 - from) / (Math.min(st.to, this.L.top) - from), 0, 1);
+    const w = st.world, f = this.p.atlas.frames[w + ".far"], fw = f.w / f.s, fh = f.h / f.s;
+    const s = Math.max((this.h * 1.18) / fh, (W * 1.06) / fw), room = fh * s - this.h, from = Math.max(0, st.from), k = clamp((this.cam + this.h * 0.3 - from) / (Math.min(st.to, st.from < this.L.top ? this.L.top : st.to) - from), 0, 1);
     const y = this.cam + (fh * s) / 2 - room * k, head = y + (fh * s) / 2, v = (q: number) => clamp((head - q) / (fh * s), 0, 1);
     this.p.put(w + ".far", W / 2, y, { sx: s, sy: s, part: [0, v(hi), 1, v(lo)], down });
   }
@@ -161,6 +178,18 @@ export class View {
     piece(back + cut, long, cut);
   }
 
+  /** A spring wall: a taut band of light on two pegs. Where he hits it, it goes in after him and rings itself still. */
+  private band(q: Spring, i: number) {
+    const p = this.p, out = q.on === "left" ? 1 : -1, r = this.ring.get(i), N = Math.ceil(q.len / 16), hit = r ? r.k * Math.exp(-r.t * 6) : 0;
+    const off = (y: number) => { const n = 7 + Math.sin(this.t * 2.6 + y * 0.03) * 0.5; if (!r) return n; const near = Math.exp(-(((y - r.y) / (30 + r.t * 150)) ** 2)); return n - 17 * hit * near * Math.cos(r.t * 46); };
+    const line = (w: number, look: Look) => { for (let k = 0; k < N; k++) { const a = q.y + (q.len * k) / N, b = q.y + (q.len * (k + 1)) / N; p.bar(q.x + out * off(a), a - 0.4, q.x + out * off(b), b + 0.4, w, look); } };
+    for (let k = 0; k < q.len / 60; k++) p.round(q.x + out * 4, q.y + 30 + k * 60, 46, { tint: SPRING, add: 1, a: 0.2 + 0.3 * hit }, true);
+    line(9, { mix: INK, a: 0.9 }); line(5.2, { mix: SPRING }); line(1.8, { mix: PAPER, a: 0.75 + 0.25 * hit });
+    // marks along it, pointing the way it throws
+    for (let y = q.y + 24; y < q.y + q.len - 14; y += 38) { const x = q.x + out * (off(y) + 9), a = Math.max(0.25, 0.45 + 0.4 * Math.sin(this.t * 3 - y * 0.02)); for (const s of [1, -1]) p.bar(x, y + s * 5.5, x + out * 5.5, y, 2.4, { mix: SPRING, a }); }
+    for (const y of [q.y, q.y + q.len]) { p.round(q.x + out * 5, y, 8.5, { mix: INK }); p.round(q.x + out * 5, y, 3.4, { mix: SPRING }); p.round(q.x + out * 5, y, 1.5, { mix: PAPER }); }
+  }
+
   draw(sim: Sim, dog: Actor, drag: Drag, path: ReturnType<Sim["path"]>, showAim: number) {
     const p = this.p, L = this.L, d = sim.dog, h = this.h, y0 = this.cam, mid = y0 + h * 0.45, air = this.airAt(mid), t = this.t;
     const seen = (y: number, r: number) => y + r > this.cam - 12 && y - r < this.cam + h + 12;
@@ -171,7 +200,7 @@ export class View {
     // one world ends where the next begins, behind a bright bank of cloud: their colours never mix
     L.stages.forEach((st, i) => {
       const from = i ? st.from + CLOUD : -1e4, to = L.stages[i + 1] ? st.to + CLOUD : 1e5;
-      if (from < y0 + h + 20 && to > y0 - 20) this.far(st.world, from, to);
+      if (from < y0 + h + 20 && to > y0 - 20) this.far(st, from, to);
     });
     // banks of mist, at half his pace: the depth between the painting and the shaft
     for (let i = 0; i < 3; i++) {
@@ -196,7 +225,7 @@ export class View {
     });
 
     // the walls
-    for (const st of L.stages) for (let n = 0, y = Math.max(-460, st.from); y < Math.min(st.to, L.top + 1100); y += 230, n++) {
+    for (const st of L.stages) for (let n = 0, y = Math.max(-460, st.from); y < (st.from < L.top ? Math.min(st.to, L.top + 1100) : st.to); y += 230, n++) {
       if (!seen(y + 115, 130)) continue;
       const top = Math.min(230, st.to - y) / 230, key = `${st.world}.wall${Math.floor(n / 2) % 2}`, half = n % 2 ? 0 : 0.5;
       const f = p.atlas.frames[key], fh = f.h / f.s, k = 460 / fh;
@@ -207,6 +236,8 @@ export class View {
     for (const q of L.pieces) if (seen(q.y, 80)) p.put(q.key, q.x, q.y, { flip: q.flip, rot: (-q.rot * Math.PI) / 2, sx: q.scale, sy: q.scale, ...(q.back ? { mix: air.deep, k: 0.5 } : null) });
     L.crates.forEach((c, i) => { if (sim.crates[i] && seen(c.y, 40)) p.put(c.key, c.x, c.y, { sx: c.scale, sy: c.scale }); });
     for (const c of L.carpets) if ((c.crate < 0 || sim.crates[c.crate]) && seen(c.on === "left" || c.on === "right" ? c.y + c.len / 2 : c.y, 30 + (c.on === "left" || c.on === "right" ? c.len / 2 : 0))) this.rug(c);
+
+    L.springs.forEach((q, i) => { if (seen(q.y + q.len / 2, q.len / 2 + 20)) this.band(q, i); });
 
     L.saws.forEach((q, i) => {
       if (!seen(q.y, 40 + Math.abs(q.ty - q.y)) && !seen(q.ty, 40)) return;
@@ -250,16 +281,19 @@ export class View {
 
     // what the sling promises
     if (path && showAim > 0) {
-      const n = path.pts.length - 1, bad = path.hurts, c = bad ? WARN : PAPER;
-      path.pts.forEach(([x, y], i) => { if (i < 1 || i === n) return; const k = 1 - (i / Math.max(8, n)) * 0.55; p.round(x, y, 1.7 + 3.1 * k, { mix: INK, a: 0.75 * showAim }); p.round(x, y, 0.5 + 2.9 * k, { mix: c, a: showAim }); });
+      const n = path.pts.length - 1, bad = path.hurts, c = bad ? WARN : PAPER, b = path.bank, turn = b ? path.pts.indexOf(b) : -1, open = !!b && !path.on && !bad;
+      // where he'd touch a spring wall, as a pool guide draws the ball there
+      if (b) { p.round(b[0], b[1], R + 1.6, { mix: INK, a: 0.4 * showAim }); p.round(b[0], b[1], R, { mix: PAPER, a: 0.5 * showAim }); }
+      path.pts.forEach(([x, y], i) => { if (i < 1 || i === turn || (i === n && !open)) return; const k = b && i > turn ? 0.8 * (1 - (i - turn) / (n - turn + 1.5)) : 1 - (i / Math.max(8, n)) * 0.55; p.round(x, y, 1.7 + 3.1 * k, { mix: INK, a: 0.75 * showAim }); p.round(x, y, 0.5 + 2.9 * k, { mix: c, a: showAim }); });
       // a ledge he'll climb is marked on its top, where he ends up
       const lip = path.lip, on = lip ? "floor" : path.on, [ex, ey] = lip ? [lip.x + lip.way * 15, lip.y + R] : path.pts[n], hold = path.on && path.soft;
+      // past a cushion there's no end to show: it's his to measure
       if (hold) {
         const [nx, ny] = on === "floor" ? [0, -1] : on === "ceil" ? [0, 1] : on === "left" ? [-1, 0] : [1, 0], px = ex + nx * R, py = ey + ny * R, l = 15;
         p.bar(px - ny * (l + 1.6), py - nx * (l + 1.6), px + ny * (l + 1.6), py + nx * (l + 1.6), 7, { mix: INK, a: 0.75 * showAim }); p.bar(px - ny * l, py - nx * l, px + ny * l, py + nx * l, 3.6, { mix: PAPER, a: showAim });
         p.round(px, py, 24, { tint: PAPER, add: 1, a: 0.5 * showAim }, true);
-      } else for (const q of [1, -1]) { p.bar(ex - 6.4, ey - 6.4 * q, ex + 6.4, ey + 6.4 * q, 5.6, { mix: INK, a: 0.75 * showAim }); }
-      if (!hold) for (const q of [1, -1]) { p.bar(ex - 5, ey - 5 * q, ex + 5, ey + 5 * q, 2.6, { mix: bad ? WARN : air.rim, a: showAim }); }
+      } else if (!open) for (const q of [1, -1]) { p.bar(ex - 6.4, ey - 6.4 * q, ex + 6.4, ey + 6.4 * q, 5.6, { mix: INK, a: 0.75 * showAim }); }
+      if (!hold && !open) for (const q of [1, -1]) { p.bar(ex - 5, ey - 5 * q, ex + 5, ey + 5 * q, 2.6, { mix: bad ? WARN : air.rim, a: showAim }); }
     }
 
     // the dog

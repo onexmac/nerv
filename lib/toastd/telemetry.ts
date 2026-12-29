@@ -10,7 +10,7 @@ import type { Ev, Sim } from "./sim";
 /** One thing that happened. `k` what, `t` when (ms into the visit), `x` `y` where in the tower. A flight (`fly`) is one record from its sling to what ended it:
  *  `g` what he held, `hang` 1 if he left in the middle of a climb, `w` how long he waited there, `a` the angle and `p` the power (0 to 1), `ms` how long
  *  he flew, `to` how it ended (a grip, "ledge", "hurt"), `x2` `y2` where, `how` he caught a ledge and its `way`, `bump` where bare metal first
- *  threw him off and `bumps` how often, `shots` and `rolls` on the way. */
+ *  threw him off and `bumps` how often, `banks` how many spring walls and `at` how high on them, `shots` and `rolls` on the way. */
 export type Rec = { k: string; t: number; x: number; y: number } & Record<string, number | string | number[]>;
 export type Log = {
   v: 1; build: string; id: string; sid: string; n: number; at: string;
@@ -81,6 +81,7 @@ export class Telemetry {
     } else if (e.t === "land") this.land(e.on);
     else if (e.t === "catch") this.land("ledge", { how: e.how, way: e.lip.way, ...(e.quick ? { quick: 1 } : {}) });
     else if (e.t === "bump") { if (f) { f.bumps = Number(f.bumps ?? 0) + 1; f.bump ??= [R0(this.sim.dog.x), R0(this.sim.dog.y)]; } }
+    else if (e.t === "spring") { if (f) { f.banks = e.n; f.at = [...((f.at as number[] | undefined) ?? []), R0(e.y)].slice(0, 4); } }
     else if (e.t === "shot") { if (f) f.shots = Number(f.shots ?? 0) + 1; this.note("shot", { a: R0((Math.atan2(e.dy, e.dx) * 180) / Math.PI), air: +e.air, hits: e.hits }); }
     else if (e.t === "roll") { if (f) f.rolls = Number(f.rolls ?? 0) + 1; this.note("roll", { air: +e.air, way: e.dir }); }
     else if (e.t === "hurt" || e.t === "dead") { this.land("hurt"); this.note(e.t, { by: e.by }); if (e.t === "dead") this.soon(); }

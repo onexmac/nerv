@@ -12,7 +12,7 @@ const whole = parse(text), rows = Array.isArray(whole) ? whole : whole?.docs ?? 
 const logs = rows.map((d) => d.data ?? d).filter((d) => d && d.v === 1 && Array.isArray(d.r) && (!only || d.build === only || d.sid === only)).sort((a, b) => (a.sid < b.sid ? -1 : a.sid > b.sid ? 1 : a.n - b.n));
 if (!logs.length) { console.log("No play logs yet."); process.exit(0); }
 
-const WORLD = ["ship", "station", "fortress"], cuts = logs.at(-1).cuts;
+const WORLD = ["ship", "station", "fortress", "pool rooms"], cuts = logs.at(-1).cuts;
 const world = (y) => cuts.filter((c) => y >= c).length;
 const visits = [...new Set(logs.map((l) => l.sid))].map((sid) => { const mine = logs.filter((l) => l.sid === sid); return { sid, last: mine.at(-1), first: mine[0], r: mine.flatMap((l) => l.r).sort((a, b) => a.t - b.t) }; }).sort((a, b) => (a.first.at < b.first.at ? -1 : 1));
 const all = visits.flatMap((v) => v.r), fly = all.filter((r) => r.k === "fly");
@@ -40,6 +40,8 @@ say(`Ledges: ${caught.length} caught, ${pct(caught.length, fly.length)} of sling
 const shots = all.filter((r) => r.k === "shot"), early = [];
 for (const v of visits) for (const r of v.r) if (r.k === "early") early.push(!v.r.some((s) => s.k === "shot" && s.t >= r.t && s.t - r.t < 400));
 say(`Shots: ${shots.length}`, [0, 1].map((a) => { const s = shots.filter((r) => r.air === a); return s.length ? `${a ? "in the air" : "from a hold"}: ${s.length}, ${pct(s.filter((r) => r.hits).length, s.length)} hit something` : ""; }), `empty: ${all.filter((r) => r.k === "dry").length}; second finger down with no aim: ${early.length}, ${early.filter(Boolean).length} of them never fired`);
+const bank = fly.filter((r) => r.banks);
+if (bank.length) say(`Spring walls: ${bank.length} slings banked`, [1, 2, 3, 4].map((n) => { const b = bank.filter((r) => (n < 4 ? r.banks === n : r.banks > 3)); return b.length ? `${n < 4 ? n : "more than 3"} ${n === 1 ? "cushion" : "cushions"}: ${b.length}, ${pct(b.filter((r) => r.y2 > r.y + 60).length, b.length)} got him higher, ${pct(b.filter((r) => r.to === "hurt").length, b.length)} ended hurt` : ""; }));
 const roll = all.filter((r) => r.k === "roll");
 say("Rolls and edges", `${roll.filter((r) => !r.air).length} on the ground, ${roll.filter((r) => r.air).length} in the air, ${all.filter((r) => r.k === "noroll").length} slides that couldn't roll; ${all.filter((r) => r.k === "teeter").length} times on the very edge`);
 
