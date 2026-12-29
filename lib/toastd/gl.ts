@@ -128,6 +128,11 @@ export class Paint {
     const e = 4.6;
     this.quad(f.t, c, (f.x + p[0] * f.w) / tw, (f.y + p[1] * f.h) / th, (f.x + p[2] * f.w) / tw, (f.y + p[3] * f.h) / th, L, ((sn * Math.sign(sx)) * e) / tw, (-cs * e) / th);
   }
+  /** Part of a drawing pulled to four corners (head left, head right, foot left, foot right): a thing that bends is a row of them. */
+  warp(key: string, part: [number, number, number, number], c: number[], L: Look = {}) {
+    const f = this.atlas.frames[key], [tw, th] = this.size[f.t];
+    this.quad(f.t, c, (f.x + part[0] * f.w) / tw, (f.y + part[1] * f.h) / th, (f.x + part[2] * f.w) / tw, (f.y + part[3] * f.h) / th, L);
+  }
   /** A plain bar from one point to another. */
   bar(x0: number, y0: number, x1: number, y1: number, w: number, L: Look) {
     const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (-(y1 - y0) / l) * (w / 2), ny = ((x1 - x0) / l) * (w / 2);

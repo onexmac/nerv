@@ -12,7 +12,7 @@ const whole = parse(text), rows = Array.isArray(whole) ? whole : whole?.docs ?? 
 const logs = rows.map((d) => d.data ?? d).filter((d) => d && d.v === 1 && Array.isArray(d.r) && (!only || d.build === only || d.sid === only)).sort((a, b) => (a.sid < b.sid ? -1 : a.sid > b.sid ? 1 : a.n - b.n));
 if (!logs.length) { console.log("No play logs yet."); process.exit(0); }
 
-const WORLD = ["ship", "station", "fortress", "pool rooms"], cuts = logs.at(-1).cuts;
+const WORLD = ["ship", "station", "fortress", "pool rooms", "rolling fire", "the chain", "live floors", "bad vacuums", "pressure cookers", "door guards", "swap blocks"], cuts = logs.at(-1).cuts;
 const world = (y) => cuts.filter((c) => y >= c).length;
 const visits = [...new Set(logs.map((l) => l.sid))].map((sid) => { const mine = logs.filter((l) => l.sid === sid); return { sid, last: mine.at(-1), first: mine[0], r: mine.flatMap((l) => l.r).sort((a, b) => a.t - b.t) }; }).sort((a, b) => (a.first.at < b.first.at ? -1 : 1));
 const all = visits.flatMap((v) => v.r), fly = all.filter((r) => r.k === "fly");

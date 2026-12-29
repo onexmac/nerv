@@ -7,11 +7,14 @@ import { T } from "./climb.mjs";
 const atlas = JSON.parse(fs.readFileSync(process.argv[2], "utf8")), flight = process.argv[3] ?? "arc", from = process.argv[4], L = T.buildLevel(atlas);
 let seed = +(process.argv[5] ?? 7);
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-const DT = 1 / 120, keep = ["t", "dog", "aim", "crates", "mines", "turrets", "bolts", "foes", "bones", "at", "won", "calm"];
+const DT = 1 / 120, keep = ["t", "dog", "aim", "crates", "mines", "turrets", "bolts", "foes", "bones", "at", "won", "calm", "chains", "doors", "phase", "inside"];
 const save = (s) => structuredClone(Object.fromEntries(keep.map((k) => [k, s[k]])));
 const load = (s, o) => { Object.assign(s, structuredClone(o)); s.ev = []; s.queued = null; };
 const sim = new T.Sim(L);
 sim.flight = flight;
+
+// it can count lamps: of a shut door, only the guard whose turn it is
+const guards = () => L.doors.flatMap((o, i) => (sim.doors[i].open ? [] : [{ x: T.GUARD(o.order.indexOf(sim.doors[i].next + 1)), y: o.y - 6 }]));
 
 function hatch(i, budget) {
   sim.jump(i - 1); sim.ev = [];
@@ -32,7 +35,7 @@ function hatch(i, budget) {
       go(rnd() < 0.5 ? 0.12 : rnd() * 1.7);
       // something in reach of the gun, half of the time
       if (rnd() < 0.5) {
-        const m = [...L.crates.filter((_, i) => sim.crates[i]), ...L.mines.filter((_, i) => sim.mines[i]), ...L.turrets.filter((_, i) => sim.turrets[i].hp > 0), ...sim.foes.filter((f) => !f.dead)].filter((q) => Math.hypot(q.x - d.x, q.y - d.y) < 240);
+        const m = [...L.crates.filter((_, i) => sim.crates[i]), ...L.mines.filter((_, i) => sim.mines[i]), ...L.turrets.filter((_, i) => sim.turrets[i].hp > 0), ...sim.foes.filter((f) => !f.dead), ...guards()].filter((q) => Math.hypot(q.x - d.x, q.y - d.y) < 240);
         if (m.length) { const q = m[Math.floor(rnd() * m.length)], l = Math.hypot(q.x - d.x, q.y + 6 - d.y) || 1; sim.setAim((q.x - d.x) / l, (q.y + 6 - d.y) / l, 60); sim.shoot(); sim.drop(); shots++; go(0.2 + rnd() * 0.4); }
       }
       if (!d.on || d.down) continue;
@@ -52,7 +55,7 @@ function hatch(i, budget) {
       if (d.down || !d.on) continue;
       const n = { s: save(sim), y: d.y, n: o.n + 1, hurts: o.hurts + Math.max(0, was - d.hearts), shots: o.shots + shots, time: o.time + time };
       if (sim.at >= i) return { ok: true, tries, slings: n.n, shots: n.shots, hurts: n.hurts, time: n.time };
-      const id = `${d.on}:${Math.round(d.x / 24)}:${Math.round(d.y / 24)}:${sim.crates.filter(Boolean).length}:${sim.foes.filter((f) => f.dead).length}`, old = seen.get(id);
+      const id = `${d.on}:${Math.round(d.x / 24)}:${Math.round(d.y / 24)}:${sim.crates.filter(Boolean).length}:${sim.foes.filter((f) => f.dead).length}:${sim.phase}:${sim.doors.map((o) => (o.open ? 3 : o.next)).join("")}${d.on === "chain" ? `:${Math.round(sim.t * 4) % 9}` : ""}`, old = seen.get(id);
       if (old && base(old) >= base(n) - 40) continue;
       seen.set(id, n); open.push(n);
       if (n.y > best.y) best = n;
@@ -61,8 +64,8 @@ function hatch(i, budget) {
   if (process.env.WHY) console.log(open.sort((a, b) => b.y - a.y).slice(0, 6).map((o) => `y ${Math.round(o.y)} x ${Math.round(o.s.dog.x)} ${o.s.dog.on} used ${o.used ?? 0} hearts ${o.s.dog.hearts} foes ${o.s.foes.map((f) => +!f.dead).join("")} mines ${o.s.mines.map(Number).join("")} crates ${o.s.crates.map(Number).join("")}`).join("\n"));
   return { ok: false, tries, y: Math.round(best.y), next: Math.round(L.hatches[i].y) };
 }
-// the pool rooms begin at a hatch of their own, that nothing climbs to
-const todo = from === undefined ? L.hatches.map((_, i) => i).filter((i) => L.hatches[i].foot !== L.rooms[0].from) : [+from];
+// every room begins at a hatch of its own, that nothing climbs to
+const todo = from === undefined ? L.hatches.map((_, i) => i).filter((i) => !L.hatches[i].start) : [+from];
 for (const i of todo) {
   const r = hatch(i, 9000);
   console.log(flight, `hatch ${i}`, r.ok ? `ok · ${r.slings} slings, ${r.shots} shots, hurt ${r.hurts}, ${r.time.toFixed(1)} s (${r.tries} tries)` : `STUCK at ${r.y} of ${r.next} (${r.tries} tries)`);

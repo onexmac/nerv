@@ -43,7 +43,7 @@ function play(room, bands) {
 }
 
 let bad = 0;
-L.rooms.forEach((room, i) => {
+L.rooms.filter((room) => room.pool).forEach((room, i) => {
   const bare = play(room, () => false), r = play(room, () => true);
   if (bare.goal || !r.goal) bad++;
   // a band nobody needs is one to take away

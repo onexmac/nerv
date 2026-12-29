@@ -31,6 +31,26 @@ def unpaper(im, paper):
     rgb = np.where(half, (a[..., :3] - (1 - k) * np.array(paper, np.float32)) / np.maximum(k, 0.12), a[..., :3])
     return Image.fromarray(np.concatenate([np.clip(rgb, 0, 255), a[..., 3:]], 2).astype(np.uint8), "RGBA")
 
+# his coat in the first, approved drawings: how light its shadows, its middle and its lights are
+COAT = (30, 47, 59)
+
+def grade(im):
+    """The same coat and the same scarf on every sheet: each came back a little lighter or greyer than the last, and he
+    flickered from one move to the next. Only the tone moves, by the sheet's own darks; no line does, and his fur stays."""
+    a = np.asarray(im.convert("RGBA")).astype(np.float32).copy()
+    c = a[..., :3]
+    L, hi, lo = c.mean(2), c.max(2), c.min(2)
+    own = np.percentile(L[(a[..., 3] > 250) & (L < 115) & (hi - lo < 40)], (10, 50, 85))
+    k = np.interp(L, [0, *own, own[2] + 75, 205, 255], [0, *COAT, COAT[2] + 88, 205, 255]) / np.maximum(L, 1)
+    even = c * k[..., None]
+    # the scarf: orange, and only orange. Its white comes out, its red stays
+    span = np.maximum(hi - lo, 1); hue = (c[..., 1] - c[..., 2]) / span
+    w = np.clip((span - 70) / 45, 0, 1) * np.clip((hue - 0.16) / 0.1, 0, 1) * np.clip((0.62 - hue) / 0.1, 0, 1) * (c[..., 0] >= hi - 0.5) * np.clip((L - 95) / 30, 0, 1)
+    out = c - lo[..., None] * 0.68 * np.clip((lo[..., None] - 20) / 40, 0, 1)
+    out *= (np.minimum(hi, 212) / np.maximum(out.max(2), 1))[..., None]
+    a[..., :3] = np.clip(even * (1 - w[..., None]) + out * w[..., None], 0, 255)
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
+
 def blocks(a):
     """The flat blue blocks a sheet stands him on, as Weave's cutter leaves them: left, top, right and foot of each."""
     r, g, b = (a[..., i].astype(int) for i in range(3))
@@ -64,6 +84,28 @@ def unblock(im):
         al[np.ix_(np.abs(yy - b) <= h + 8, (xx >= l - h) & (xx <= r + h))] = 0
         c[..., 3] = al
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), found
+
+def unpole(im):
+    """The thin blue pole he swings on, out by its colour, and the hairline down both its sides. Also, where each one stood."""
+    a = np.asarray(im.convert("RGBA")).astype(np.float32).copy()
+    top, out = a[:im.height // 2], []
+    r, b, al = top[..., 0], top[..., 2], top[..., 3]
+    m = (b - r > 45) & (al > 200)
+    for i in range(4):
+        x0 = i * im.width // 4; cols = np.where(m[:, x0:x0 + im.width // 4].sum(0) > 200)[0]
+        l, rr = x0 + int(cols[0]), x0 + int(cols[-1]) + 1
+        c = top[:, l - 22:rr + 22]; blue = np.median(top[..., :3][:, l + 8:rr - 8][m[:, l + 8:rr - 8]], 0)
+        k = np.clip((c[..., 2] - c[..., 0] - 4) / ((blue[2] - blue[0] - 4) * 0.9), 0, 1)
+        own = np.where(k[..., None] < 0.97, (c[..., :3] - k[..., None] * blue) / np.maximum(1 - k[..., None], 0.03), c[..., :3])
+        c[..., :3] = np.clip(np.where(k[..., None] > 0.08, np.minimum(own, c[..., :3]), c[..., :3]), 0, 255)
+        w = rr - l; bare = k[:, 22 + w // 4:22 + w - w // 4].min(1) > 0.85
+        was = c[..., 3].copy(); c[..., 3] = was * (1 - k)
+        # where nothing of him crosses it, the hairline goes with it; where he touches its side, his own line stays
+        for side, near, far in ((slice(14, 27), 16, 6), (slice(22 + w - 5, 22 + w + 8), 22 + w + 6, 22 + w + 16)):
+            gone = bare & (was[:, far] < 120)
+            c[np.ix_(gone, range(side.start, side.stop), [3])] = 0
+        out.append((l + rr) / 2)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), out
 
 def load(name):
     # the sheets as they came, or as the backup keeps them
@@ -272,7 +314,7 @@ for name, cols, rows, cut, names, how in SHEETS:
 # the wall's own sheet: he holds a blue bar there, and its right edge is the wall
 PAPER = (171, 160, 154)
 BAR = [198, 1162, 2049, 2959]
-wall = cells(unpaper(load(f"wall_cut"), PAPER), 4, 2)
+wall = cells(grade(unpaper(load(f"wall_cut"), PAPER)), 4, 2)
 for i, (key, p) in enumerate(zip("wall0 wall1 - wallkick wall90 wall45 wall00 wall-45".split(), wall)):
     if key == "-": continue
     im, x0, y0 = trim(p)
@@ -284,7 +326,7 @@ ROLL = 0.77  # he stands 914 px tall on these
 # (and as a ball, which turns) by his middle
 for sheet, names in (("roll_cut", "roll0 roll1 roll2! roll3! roll4! roll5 - rise"), ("roll2_cut", "skid - spring - tuck! quarter! - open!")):
     im0 = load(sheet)
-    for key, p in zip(names.split(), cells(unpaper(im0, PAPER), 4, 2)):
+    for key, p in zip(names.split(), cells(grade(unpaper(im0, PAPER)), 4, 2)):
         if key == "-": continue
         im, _, _ = trim(p)
         mass = key.endswith("!"); key = key.rstrip("!")
@@ -299,6 +341,7 @@ for sheet, size, side, names in (
         ("edge_cut", 0.88, 2, "back:-3 back2:-3 - skate:-3 fore:-3 whirl:-3 low:-3 frozen:-3"),
         ("flail_cut", 0.84, 2, "- - - - - - - phew:-8")):
     im0, found = unblock(unpaper(load(sheet), (179, 171, 169)))
+    im0 = grade(im0)
     for key, p, b in zip(names.split(), cells(im0, 4, 2), found):
         if key == "-": continue
         key, _, off = key.partition(":")
@@ -308,12 +351,29 @@ for sheet, size, side, names in (
 # what a shot in the air does to him: held by his weight, since he turns with the shot and then right over
 RECOIL = 0.86
 for sheet, names in (("recoil_cut", "kick0 - - - - - star snap"), ("recoil2_cut", "thrown1 thrown0 over0 over1 over2 - over3 -")):
-    for key, p in zip(names.split(), cells(unpaper(load(sheet), (179, 170, 165)), 4, 2)):
+    for key, p in zip(names.split(), cells(grade(unpaper(load(sheet), (179, 170, 165))), 4, 2)):
         if key == "-": continue
         im, _, _ = trim(p)
         ax, ay = hold(im, "mass")
         e = k * RECOIL * EVEN.get(key, 1)
         dog.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
+# on a chain he's held by his paws, and turns with it; against a spring wall by his soles on it; flying off it by his weight
+im0, poles = unpole(unpaper(load("swing_cut"), (186, 179, 176)))
+im0, found = unblock(im0)
+im0 = grade(im0)
+SWING = 0.9
+for i, (key, p) in enumerate(zip("swing0 swing1 swing2 swing3 bounce0 bounce1 launch cruise".split(), cells(im0, 4, 2))):
+    im, x0, y0 = trim(p)
+    e = k * SWING
+    if i < 4:
+        # the paws are the topmost light thing on the pole
+        a = np.asarray(im).astype(int); near = a[:, max(0, int(poles[i] - x0) - 30):int(poles[i] - x0) + 40]
+        rows = np.where(((near[..., 0] > 190) & (near[..., 3] > 200)).sum(1) > 24)[0]; rows = rows[rows < rows[0] + 200]
+        ax, ay = poles[i] - x0, (rows[0] + rows[-1]) / 2
+    else:
+        ax, ay = hold(im, "mass")
+        if i < 6: ax = found[i - 4][2] - x0
+    dog.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
 textures.append(dict(name="dog", size=dog.pack(frames, len(textures), 90)))
 
 bits = Atlas("bits", 2048)
@@ -324,6 +384,33 @@ for key, p, u, how in zip("drone0 drone1 drone2 drone3 toaster0 toaster1 toaster
     ax, ay = hold(im, how)
     q = PX / u
     bits.add("f." + key, shrink(im, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
+# the second page of them: a vacuum cleaner and the oven that guards a door; the third: the armoured cooker
+for sheet, paper, rows, names, unit in (
+        ("foes2_cut", (178, 170, 166), 3, "vac0 vac1 vac2 vac3 vac4 vac5 guard0 guard1 guard2 guard3 guard4 guard5", dict(vac=10.6, guard=8.7)),
+        ("cook_cut", (177, 170, 166), 2, "cook0 cook1 cook2 cook3 cook4 cook5 cook6 cook7", dict(cook=13.2))):
+    for i, (key, p) in enumerate(zip(names.split(), cells(unpaper(load(sheet), paper), 4, rows))):
+        im, x0, y0 = trim(p)
+        q = PX / unit[key.rstrip("0123456789")]
+        # an oven is held by its box, whatever its arms do; the others by their feet
+        ax, ay = hold(im, "feet" if not key.startswith("guard") else "mass")
+        if key.startswith("cook") or key.startswith("vac"):
+            # by the middle of the body, which is what the others measure from: never by a trunk or a spike
+            a = np.asarray(im.getchannel("A")) > 110; thick = np.where(a.sum(0) > a.sum(0).max() * 0.62)[0]; ax = (thick[0] + thick[-1]) / 2
+        # its open mouth is as tall as it is: this one by the wheel and the eye
+        if key == "vac3": ax = im.width * 0.42
+        bits.add("f." + key, shrink(im, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
+# the rooms' own things: each by its box on the sheet, its pixels per unit, and the point it's held by (shares of its box)
+prop = unpaper(load("props_cut"), (177, 170, 165))
+for key, box, u, at in (
+        ("band", (90, 90, 3750, 380), 12, (0, 1)), ("bracket", (190, 510, 760, 980), 12, (0.5, 0)), ("link", (1080, 510, 1420, 970), 21, (0.5, 0.5)), ("edge", (1850, 510, 2010, 970), 21, (0.5, 0.5)),
+        ("grip", (2524, 430, 2800, 1030), 13, (None, 0)), ("lamp", (3160, 520, 3610, 940), 42, (0.5, 0.5)), ("zap0", (210, 1100, 1840, 1380), 15.4, (0.5, None)), ("zap1", (2030, 1040, 3620, 1380), 15.4, (0.5, None)),
+        ("swapA1", (350, 1480, 890, 2020), 12.4, (0.5, 0.5)), ("swapA0", (1170, 1480, 1710, 2020), 12.4, (0.5, 0.5)), ("swapB1", (2150, 1480, 2684, 2020), 12.4, (0.5, 0.5)), ("swapB0", (2966, 1480, 3500, 2020), 12.4, (0.5, 0.5))):
+    im = tight(prop, box)
+    q = PX / u
+    # the grip hangs by its eye; a plate lies with the foot of its copper on the floor line
+    ax = im.width * at[0] if at[0] is not None else np.mean(np.where((np.asarray(im.getchannel("A")) > 128)[:60].any(0))[0])
+    ay = im.height * at[1] if at[1] is not None else im.height - 118
+    bits.add("p." + key, shrink(im, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
 fx = load(f"fxk")
 top = light(fx.crop((0, 0, 3840, 1500)))
 for key, p in zip("blast0 blast1 blast2 puff0 puff1 boom0 boom1 boom2 boom3 dust".split(), cells(top, 5, 2, None, 60)):

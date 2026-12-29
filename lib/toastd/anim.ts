@@ -7,7 +7,7 @@ export type Pose = { f: string; /** turned from facing right */ rot: number; sx:
 type Beat = { f: string; d: number; /** turned from here to there while it's held, in degrees */ from?: number; to?: number };
 const DEG = Math.PI / 180;
 // how far from level each drawing in the air points
-const LEAN: Record<string, number> = { burst: 38, leapW: 40, leapC: -48, smear: 27, fly0: 17, fly1: 12, fly2: 4, up: 84, dive: -90, brake: 14, air0: 0, air45: -45, air90: -90 };
+const LEAN: Record<string, number> = { burst: 38, leapW: 40, leapC: -48, smear: 27, fly0: 17, fly1: 12, fly2: 4, up: 84, dive: -90, brake: 14, air0: 0, air45: -45, air90: -90, launch: 6, cruise: 20 };
 
 // A roll, by how much of it is gone: the drawing, and how far a ball turns while it's held (each is a quarter turn on
 // from the last, so the turning never stops). On the ground he throws himself over a shoulder; in the air he tucks and
@@ -76,11 +76,12 @@ export class Actor {
     } else if (e.t === "up") { this.s = 0.16; this.v = 0; if (!sim.aim.on) this.play(beat("done", 0.5)); }
     else if (e.t === "teeter") { this.play(); this.s = -0.14; this.v = 0; this.bored = 4; }
     else if (e.t === "spring") {
-      // face first into it, and out of it laughing
+      // flat against it with a grin, thrown off it, and then he lies back and enjoys the ride
       this.flat = [e.x - sim.dog.face * R, e.y];
-      this.play(beat("slamW", 0.05), beat("leapW", 0.09), beat("smear", 0.08));
+      this.play(beat("bounce1", 0.06), beat("launch", 0.13));
       this.s = -0.42; this.v = 6; this.spin = 0; this.ghost = 0.3;
-    } else if (e.t === "bump") { this.s = -0.22; this.play(beat("hurt", 0.13), beat("panic0", 0.1)); }
+    } else if (e.t === "grab") { this.play(beat("swing0", 0.17)); this.s = 0.34; this.v = 0; this.spin = 0; this.bored = 4; this.ghost = 0; }
+    else if (e.t === "bump") { this.s = -0.22; this.play(beat("hurt", 0.13), beat("panic0", 0.1)); }
     else if (e.t === "shot") {
       const on = sim.dog.on;
       this.s = on ? -0.2 : -0.3; this.v = on ? -1 : 9;
@@ -136,6 +137,11 @@ export class Actor {
       // he rocks on his foot, held still only while he holds his breath
       return { f, ang: null, turn: f === "phew" ? 0 : Math.sin(this.life * (f === "frozen" ? 46 : 17)) * (f === "frozen" ? 0.7 : 4) * DEG };
     }
+    if (d.on === "chain") {
+      // laughing at the front of the swing, knees up and pleased at the back of it, all his weight on his paws between them
+      const q = sim.chains[d.chain], on = q.th * d.face;
+      return { f: this.q.length && this.q[0].f === "swing0" ? "swing0" : on > 0.3 ? "swing2" : on < -0.36 ? "swing3" : "swing1", ang: null, turn: on };
+    }
     if (this.q.length && !(a.on && d.on && ["rebound", "settle", "reload", "crush", "spring", "rise", "done"].includes(this.q[0].f))) {
       const { f, d: long, from, to } = this.q[0];
       if (from !== undefined && to !== undefined) return { f, ang: null, turn: (from + (to - from) * Math.min(1, this.t / long)) * DEG };
@@ -143,6 +149,8 @@ export class Actor {
     }
     if (sim.won && d.on === "floor") return { f: "win", ang: null };
     const up = Math.atan2(a.dy, Math.abs(a.dx)) / DEG;
+    // what he stands on has begun to swell
+    if (d.on === "floor" && d.ride >= 0 && sim.foes[d.ride].mood === "ready" && !a.on) return { f: "frozen", ang: null, turn: Math.sin(this.life * 46) * 0.8 * DEG };
     if (d.on === "floor") {
       if (a.on) return { f: up > 74 ? "aim90" : up > 45 ? "aim60" : up > 15 ? "aim30" : "aim0", ang: null };
       if (this.bored < 0) return { f: d.sinceShot < 3 ? "blow" : "look", ang: null };
@@ -160,9 +168,10 @@ export class Actor {
     if (a.on) return up > 68 ? { f: "aim90", ang: null, mid: true } : up > 34 ? { f: "aim60", ang: null, mid: true } : up > -22 ? { f: "air0", ang: up * DEG } : up > -68 ? { f: "air45", ang: up * DEG } : { f: "air90", ang: null };
     const v = Math.hypot(d.vx, d.vy), ang = Math.atan2(d.vy, Math.abs(d.vx));
     if (v > 330 && d.air > 0.1) {
-      const f: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart, air: d.air, banks: d.banks };
+      const f: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart, air: d.air, banks: d.banks, off: d.off };
       for (let i = 0; i < 5; i++) if (sim.fly(f, 1 / 60)) return { f: "brake", ang };
     }
+    if (d.banks > 0 && d.dart > 0) return { f: "cruise", ang };
     if (d.vy < -470 && d.air > 0.55 && Math.abs(d.vx) < 260) return { f: fl(2, 0.1) ? "panic0" : "panic1", ang: null };
     if (d.dart <= 0 && Math.abs(d.vy) < 230 && d.air > 0.16) return { f: ["ball0", "ball1", "ball2", "ball3"][Math.floor(this.spin / 1.57) % 4], ang: null };
     if (ang > 66 * DEG) return { f: "up", ang };
@@ -172,14 +181,14 @@ export class Actor {
 
   pose(sim: Sim): Pose {
     const d = sim.dog, a = sim.aim, k = this.pick(sim), f = k.f;
-    const lip = d.haul > 0 ? d.lip : null, flat = f === "slamW" && !d.on;
+    const lip = d.haul > 0 ? d.lip : null, flat = f === "bounce1" && !d.on, hung = d.on === "chain" ? sim.hook(d.chain) : null;
     const face = d.roll > 0 ? d.way : lip ? lip.way : this.reels && !d.down ? this.shot.face : d.on === "left" ? 1 : d.on === "right" ? -1 : !d.on && a.on ? Math.sign(a.dx) || d.face : d.face;
     const rot = k.turn ?? (k.ang === null ? 0 : k.ang - (LEAN[f] ?? 0) * DEG);
     // a held rest still breathes
     const calm = d.on && !a.on && !this.q.length ? Math.sin(this.life * 4.4) * 0.014 : 0;
     const s = Math.max(-0.5, Math.min(0.5, this.s)) + calm, side = !lip && (d.on === "left" || d.on === "right"), long = !d.on;
     const out = 1 + s, across = 1 - s * 0.62;
-    return { f: "d." + f, rot: rot * face, sx: side || long ? out : across, sy: side || long ? across : out, flip: face < 0, mid: !!k.mid, on: d.on, up: k.up, at: lip ? [lip.x + this.slip[0], lip.y + this.slip[1]] : flat ? this.flat : undefined };
+    return { f: "d." + f, rot: rot * face, sx: side || long ? out : across, sy: side || long ? across : out, flip: face < 0, mid: !!k.mid, on: d.on, up: k.up, at: hung ? [hung[0] + d.sx, hung[1] + d.sy] : lip ? [lip.x + this.slip[0], lip.y + this.slip[1]] : flat ? this.flat : undefined };
   }
 }
 

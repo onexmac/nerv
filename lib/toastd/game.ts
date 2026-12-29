@@ -6,7 +6,7 @@ import { harmonics } from "../harmonics";
 import { haptic } from "../histok/haptic";
 import { Actor } from "./anim";
 import { Paint } from "./gl";
-import { buildLevel, W, type Atlas } from "./level";
+import { buildLevel, ROOMS, W, type Atlas } from "./level";
 import { Sfx } from "./sfx";
 import { PULL, Sim, type Ev } from "./sim";
 import { Telemetry, type Save } from "./telemetry";
@@ -16,8 +16,8 @@ export type Art = { atlas: Atlas; url: (name: string) => string };
 /** The build, and where its play log is kept: that may take its time, or never come. */
 export type Play = { build: string; save: Promise<Save | null> };
 const RADIUS = 28, KEY = 46, EDGE = 10;
-/** The hatch each part starts from: the ship, the station, the fortress, and the pool rooms. */
-const STARTS = [-1, 1, 3, 6], POOL = 3;
+/** The hatch each part of the tower starts from; after them come the pool rooms, and one room for each new thing. */
+const TOWER = [-1, 1, 3], POOL = 3;
 
 /** One number on a spring, stepped by the game's own clock. */
 class Sprung {
@@ -174,7 +174,10 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   row("Flight", ["Arc", "Straight"], () => (sim.flight === "dart" ? 1 : 0), (i) => { sim.flight = i ? "dart" : "arc"; log.note("set", { set: tuned() }); });
   row("Grip", ["Carpet", "Anywhere"], () => +sim.bare, (i) => { sim.bare = !!i; log.note("set", { set: tuned() }); });
   const go = (hatch: number) => { log.note("jump", { i: hatch }); sim.jump(hatch); started = true; title.dataset.off = "1"; delete done.dataset.on; clock = 0; falls = 0; stage = -1; view.settle(sim); bench(false); };
-  const where = row("Stage", ["1", "2", "3", "Pool"], () => Math.max(0, stage), (i) => go(STARTS[i]));
+  // every part's first hatch, in the order of the stages
+  const starts = [...TOWER, ...L.hatches.flatMap((q, i) => (q.start ? [i] : []))], names = ["Pool", ...ROOMS.map((r) => r.short)];
+  const rows = [row("Tower", ["1", "2", "3"], () => Math.max(0, stage), (i) => go(starts[i])), row("Rooms", names.slice(0, 4), () => stage - POOL, (i) => go(starts[POOL + i])), row("", names.slice(4), () => stage - POOL - 4, (i) => go(starts[POOL + 4 + i]))];
+  const where = () => rows.forEach((show) => show());
   row("Sound", ["On", "Off"], () => +!sfx.on, (i) => { sfx.on = !i; if (sfx.on) sfx.wake(); });
   inside.append(foot);
   knob.onclick = () => bench(!open.to);
@@ -186,7 +189,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   window.addEventListener("pointermove", drag); window.addEventListener("pointerup", let_go); window.addEventListener("pointercancel", let_go);
 
   const again = el("button", "td-again", "Climb again") as HTMLButtonElement;
-  again.type = "button"; again.onclick = () => go(stage === POOL ? STARTS[POOL] : -1);
+  again.type = "button"; again.onclick = () => go(stage < POOL ? -1 : starts[stage > POOL && stage < starts.length - 1 ? stage + 1 : stage > POOL ? POOL + 1 : POOL]);
   const sum = el("p", "td-sum");
   const top = el("h2", "", "Top of the tower");
   done.append(top, sum, again);
@@ -196,7 +199,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const hear = (e: Ev) => {
     dog.hear(e, sim); view.hear(e, sim); log.hear(e);
     const t = e.t;
-    if (t === "sling") { sfx.play("sling", e.power); if (hint.dataset.k === L.stages[POOL].name) hush(); }
+    if (t === "sling") { sfx.play("sling", e.power); if (hint.dataset.k === "room") hush(); if (sim.L.swaps.some((q) => Math.abs(q.y - sim.dog.y) < 700)) sfx.play("swap", sim.phase); }
     else if (t === "roll") { sfx.play("roll"); told.add("roll"); if (hint.dataset.k === "roll") hush(); }
     else if (t === "land") sfx.play("land", Math.min(1, e.speed / 950));
     else if (t === "catch") { sfx.play("catch"); haptic.select(); }
@@ -210,7 +213,12 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     else if (t === "turret") { sfx.play(e.dead ? "boom" : "crate"); freeze = 0.05; }
     else if (t === "hurt" || t === "dead") { sfx.play("hurt"); freeze = 0.08; haptic.error(); if (t === "dead") { falls++; lose(); } }
     else if (t === "hatch") { sfx.play("hatch"); haptic.complete(); }
-    else if (t === "won") { sfx.play("won"); const s = Math.round(clock), pool = stage === POOL; top.textContent = pool ? "Table cleared" : "Top of the tower"; again.textContent = pool ? "Play again" : "Climb again"; sum.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}, ${falls === 0 ? "without a fall" : falls === 1 ? "one fall" : `${falls} falls`}`; done.dataset.on = "1"; lose(); hush(); }
+    else if (t === "won") { sfx.play("won"); const s = Math.round(clock); top.textContent = stage < POOL ? "Top of the tower" : stage === POOL ? "Table cleared" : "Room cleared"; again.textContent = stage < POOL ? "Climb again" : stage === POOL ? "Play again" : stage < starts.length - 1 ? "Next room" : "First room"; sum.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}, ${falls === 0 ? "without a fall" : falls === 1 ? "one fall" : `${falls} falls`}`; done.dataset.on = "1"; lose(); hush(); }
+    else if (t === "grab" || t === "clang") { sfx.play(t); haptic.select(); if (t === "clang") freeze = 0.03; }
+    else if (t === "door") { sfx.play(e.what === "laugh" ? "laugh" : "guard", sim.doors[e.i].next - 1); freeze = 0.05; if (e.what === "open") sfx.play("boom", 0.6); }
+    else if (t === "zap") { if (Math.abs(L.zaps[e.i].y - sim.dog.y) < 220) sfx.play("zap"); }
+    else if (t === "hiss" || t === "spines") { if (Math.abs(sim.foes[e.i].y - sim.dog.y) < 320) sfx.play(t); }
+    else if (t === "step") sfx.play("land", 0.4);
     else if (t === "dry" || t === "reload" || t === "bone" || t === "toast" || t === "charge" || t === "bolt") sfx.play(t);
   };
 
@@ -244,9 +252,9 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
       if (started && !sim.won) clock += real;
       if (d.down > 0.95) { sim.revive(); view.settle(sim); }
       const st = L.stages.findIndex((q) => d.y < q.to - 60);
-      if (st !== stage && d.on && st >= 0) { stage = st; where(); if (started && st > 0) { say(st === POOL ? "Bank him off the bands: he leaves as he came in" : L.stages[st].name, st === POOL ? 6 : 1.8); hint.dataset.k = L.stages[st].name; } }
-      if (started && stage !== POOL && !told.has("roll") && d.on === "floor" && d.y > 260) { hint.dataset.k = "roll"; once("roll", "A quick slide to the side: he rolls", 6); }
-      if (started && stage !== POOL && !told.has("gun") && d.on && d.y > 930) { hint.dataset.k = "gun"; once("gun", touch ? "While you hold the sling, tap with another finger: shotgun" : "While you hold the sling, right click or press space: shotgun", 9); }
+      if (st !== stage && d.on && st >= 0) { stage = st; where(); if (started && st > 0) { const room = L.rooms.find((r) => r.hint && d.y > r.from && d.y < r.to); say(st === POOL ? "Bank him off the cushions: he leaves as he came in" : room?.hint ?? L.stages[st].name, st < POOL ? 1.8 : 6); if (st >= POOL) hint.dataset.k = "room"; } }
+      if (started && stage < POOL && !told.has("roll") && d.on === "floor" && d.y > 260) { hint.dataset.k = "roll"; once("roll", "A quick slide to the side: he rolls", 6); }
+      if (started && stage < POOL && !told.has("gun") && d.on && d.y > 930) { hint.dataset.k = "gun"; once("gun", touch ? "While you hold the sling, tap with another finger: shotgun" : "While you hold the sling, right click or press space: shotgun", 9); }
       if (finger !== null && !sim.aim.on) aim();
       showAim += ((sim.aim.on ? 1 : 0) - showAim) * (1 - Math.exp(-24 * real));
       view.hud += ((started ? 1 : 0) - view.hud) * (1 - Math.exp(-7 * real));

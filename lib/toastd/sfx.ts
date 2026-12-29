@@ -43,6 +43,15 @@ export class Sfx {
     else if (what === "bump") { this.tone(320, 120, 0.09, 0.22, "square"); this.hiss(2400, 900, 0.06, 0.2, 3); }
     // a taut band, and each cushion of a run a step higher than the last
     else if (what === "spring") { const f = 196 * [1, 1.25, 1.5, 2][Math.min(3, k)]; this.tone(f * 1.9, f, 0.09, 0.4, "triangle"); [0.09, 0.17, 0.25].forEach((at, i) => this.tone(f * 1.25, f, 0.08, 0.2 / (i + 1), "triangle", at)); this.hiss(1200, 400, 0.05, 0.3, 1); }
+    // a chain taken in both paws; a lid that rings; a kettle about to go, and its spikes; three ovens laughing
+    else if (what === "grab") { [2100, 2900, 1700].forEach((f, i) => this.tone(f, f * 0.96, 0.07, 0.09, "triangle", i * 0.035)); this.hiss(3200, 1500, 0.09, 0.22, 3); }
+    else if (what === "clang") { this.tone(1480, 1430, 0.4, 0.2, "triangle"); this.tone(2230, 2190, 0.28, 0.12); this.hiss(4200, 2400, 0.05, 0.3, 2); }
+    else if (what === "hiss") { this.tone(900, 1900, 0.85, 0.05); this.hiss(3800, 6200, 0.9, 0.12, 1.4); }
+    else if (what === "spines") { this.hiss(2600, 5200, 0.09, 0.4, 2); this.tone(1800, 900, 0.12, 0.14, "square"); }
+    else if (what === "zap") { [0, 0.05, 0.11, 0.16].forEach((at, i) => this.hiss(2600 + i * 500, 900, 0.05, 0.22, 2.5, "bandpass", at)); this.tone(118, 112, 0.3, 0.1, "sawtooth"); }
+    else if (what === "swap") { this.tone(k ? 660 : 494, k ? 659 : 493, 0.09, 0.13, "triangle"); this.hiss(1500, 900, 0.03, 0.14, 4); }
+    else if (what === "guard") { this.hiss(1500, 400, 0.14, 0.5, 1); this.tone([392, 494, 587][k] ?? 392, [388, 490, 583][k] ?? 388, 0.3, 0.2, "triangle", 0.02); }
+    else if (what === "laugh") [0, 0.13, 0.26, 0.39, 0.52].forEach((at, i) => this.tone(i % 2 ? 250 : 300, 190, 0.09, 0.14, "square", at));
     else if (what === "shot") { this.hiss(5200, 260, 0.34, 1, 0.5, "lowpass"); this.tone(170, 34, 0.3, 0.9); this.hiss(1400, 400, 0.6, 0.12, 0.7, "bandpass", 0.05); }
     else if (what === "dry") this.hiss(3200, 2400, 0.03, 0.35, 6);
     else if (what === "reload") { this.hiss(2600, 1900, 0.03, 0.3, 5); this.hiss(1700, 2500, 0.04, 0.36, 5, "bandpass", 0.1); }
