@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Shooter art</title>
+<meta name="claude:search" content="Concept art for a stylized 3D adventure game: a climber in a red helmet taking cover behind a wall in hard sun, her outfit as separate pieces, her base model, and three pieces that move like cloth and hair in 3D under the painted light.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--black:#000;--shade:#33406f;--sky:#9fb4cf;--ink:#fff3e0;--sun:#ffdc9c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--black);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,system-ui,sans-serif}
+main{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--shade);border-radius:0 0 28px 28px;scrollbar-width:none}
+.hero{display:block;width:100%;max-height:92vh;object-fit:cover;object-position:50% 72%}
+section{padding:32px 0 0}h1,h2,p{margin:0 auto;padding:0 16px;max-width:760px}
+h1{font-size:32px;line-height:1.1;padding-top:24px}h2{font-size:24px;line-height:1.15}p{padding-top:6px}
+.s{overflow-x:auto;scrollbar-width:none;margin-top:16px;padding:0 16px;display:flex;overscroll-behavior-x:contain}
+.s img{height:min(56vh,520px);width:auto;flex:none;border-radius:14px;margin-inline:auto}
+#turn{display:block;width:100%;height:min(62vh,560px);margin-top:16px;touch-action:pan-y;cursor:grab;background:var(--sky)}
+.pick{display:flex;gap:8px;justify-content:center;padding:14px 16px 0}
+.pick button{font:inherit;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:22px;min-height:44px;padding:0 22px}
+.pick button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--shade)}
+button:focus-visible,.s:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+footer{height:48px}
+</style></head><body><main>
+<img class="hero" src="shot.jpg" alt="The climber crouched behind a sunlit wall, looking around its edge toward tall towers in the mist">
+<h1>The look in the game</h1><p>One hard sun, blue shadow, mist behind, no outlines.</p>
+<section><h2>Real 3D, moving cloth</h2><p>Three pieces under that same light. Drag to spin them and let go.</p>
+<canvas id="turn" role="img" aria-label="A 3D piece you can turn"></canvas>
+<div class="pick" id="pieces"><button id="jacket" aria-pressed="true">Jacket</button><button id="hair" aria-pressed="false">Hair</button><button id="boots" aria-pressed="false">Boots</button></div>
+<div class="pick" id="feel"><button id="stiff" aria-pressed="false">Stiff</button><button id="natural" aria-pressed="true">Natural</button><button id="loose" aria-pressed="false">Loose</button></div></section>
+<section><h2>Every piece on its own</h2><p>Helmet, headgear, hair, jacket, straps, belt, suit legs, knee pads, gloves, boots.</p>
+<div class="s" tabindex="0" aria-label="The ten pieces"><img src="pieces.jpg" alt="Ten separate wardrobe pieces"></div></section>
+<section><h2>The base they go on</h2><p>For modelling only. Players never see it.</p>
+<div class="s" tabindex="0" aria-label="The base model"><img src="base.jpg" alt="Base model from the front, side and back"></div></section>
+<section><h2>Where it came from</h2><p>Today's painted sheet.</p>
+<div class="s" tabindex="0" aria-label="The painted sheet"><img src="sheet.jpg" alt="The painted sheet, front and back"></div></section>
+<footer></footer></main><script src="turn.js"></script></body></html>
