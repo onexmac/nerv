@@ -138,7 +138,7 @@ Nadie lloró mientras repartíamos. Después sí, cada uno en su casa. Berry se 
 
 **15 de Afterlithe.** Las abejas sacaron a los zánganos a la puerta de la colmena y los dejaron ahí afuera, que se las arreglen solos. Ya no les sirven, y no les dan más de comer. Hamfast dice que es lo más sensato que ha visto en una casa. Rose le dijo que tuviera cuidado, que él también come mucho.
 
-**18 de Afterlithe.** El mirlo que cantaba todas las tardes en el manzano de abajo dejó de cantar. No sé desde cuándo; hoy me di cuenta de que hace días que no lo oigo. Con las cosas que están siempre pasa eso: uno no se da cuenta de que se fueron hasta que se da cuenta.
+**18 de Afterlithe.** El mirlo que cantaba todas las tardes en el manzano de abajo ya no canta. Hoy me di cuenta de que hace días que no lo oigo, y no sé desde cuándo. Lo que suena todos los días solo se oye cuando falta.
 
 **20 de Afterlithe.** Tiramos palitos desde el puente de Delagua con los sobrinos, a ver cuál salía primero por el otro lado. Siempre ganaba el de la más chiquita, y nadie sabe por qué. Jugamos hasta que oscureció y no llegamos a ninguna parte. Fue el mejor día del verano.
 

@@ -28,6 +28,7 @@ import type { Flight, Shelf3D } from "./book3d";
 import { BASE_MS, Faces, planOf, shown as sheetShown, type Master, type Plan } from "./sheets";
 import { ahead, hold, inHand, keepOnDevice, onlyDecoded, onlyOnDevice, picture, text, usePacks, wipeDevice } from "./pictures";
 import { GRAIN, grainTile } from "./grain";
+import { inkFollow, inkIcons, inkState, inkSvg, inkTaps } from "./ink";
 
 /** `shelf`: the catalogue, the books' list and where each edition's two parts are fetched from (parts.ts); the page
  *  carries none of their words. `base`: where the drawings are.
@@ -42,7 +43,7 @@ import { GRAIN, grainTile } from "./grain";
 // a book's inside comes in (`inside`)
 // `fresh`: eva01 keeps nothing on the device, and every visit opens as a new reader's would (Marcos, 8 Dec: "eva01
 // should not have cache memory, always open as default view")
-export type HunnyData = { shelf: ShelfBook[]; base: string; fonts?: string; keep?: boolean; version?: string; changelog?: string; logUrl?: string; paceUrl?: string; bench?: boolean; start?: string; replay?: boolean; slow?: boolean; fresh?: boolean; /** a lab shows the gold reload key from the start, to be seen */ newer?: boolean; /** and the start's veil, as a returning reader sees it */ veil?: boolean; place?: Record<string, { u: string; i: number }>; packs?: Record<string, [string, number, number]>;
+export type HunnyData = { shelf: ShelfBook[]; base: string; fonts?: string; keep?: boolean; version?: string; changelog?: string; logUrl?: string; paceUrl?: string; bench?: boolean; start?: string; replay?: boolean; slow?: boolean; fresh?: boolean; /** a lab shows the gold reload key from the start, to be seen */ newer?: boolean; /** and the start's veil, as a returning reader sees it */ veil?: boolean; place?: Record<string, { u: string; i: number }>; /** eva02: the keys drawn with the ink icon set (lib/hunny/ink.ts) */ ink?: boolean; packs?: Record<string, [string, number, number]>;
   /** A reader whose words can be changed (a book of one's own, in a page of its own): where its place is kept, when it is
    *  not Hunny's (`key`); the words changed so far, as the books are written (markdown), by "id:lang:unit:block",
    *  each with the words it replaced, so a change lands only on the block it was made on (`edits`); where a change goes (`edit`, and with it the Edit key on a selection); and where the store goes
@@ -426,6 +427,7 @@ function switcher(on: boolean, label: string, change: (on: boolean) => void, cls
 const WIPE = "1";
 
 export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
+  if (data.ink) inkIcons(ICON);
   if (data.logUrl && !data.fresh) {
     try {
       if (localStorage.getItem(`${KEY}:wiped`) !== WIPE) {
@@ -629,6 +631,10 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   root.style.setProperty("--lh", `${LEADS[S.lead]}`);
   host.appendChild(root);
   const cleanups: (() => void)[] = [];
+  if (data.ink) {
+    root.classList.add("qvset");
+    cleanups.push(inkTaps(root));
+  }
   // the status bar's height: a frame slid up by a keyboard is drawn again below it, as a vvs frame starts below it
   let satNow = 0;
   cleanups.push(frameInsets(root, 6, (sat) => (satNow = sat)));
@@ -1067,7 +1073,12 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     const mid = fr.top + fr.height / 2;
     let anchor: HTMLElement | null = null;
     let best = Infinity;
+    // at the shelf's top the top holds, not the book at the middle: coming back to covers from the list, that book
+    // lay far down and the shelf scrolled down after it (Marcos, 29 Dec: "when coming back from list view the book
+    // cover view scrolls down")
+    const atTop = lib.scrollTop < 8;
     for (const [el, r] of before) {
+      if (atTop) break;
       if (el === follow || !el.classList.contains("lib-card") || r.bottom < fr.top || r.top > fr.bottom) continue;
       const d = Math.abs(r.top + r.height / 2 - mid);
       if (d < best) [best, anchor] = [d, el];
@@ -1400,7 +1411,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   function reloadKey() {
     const k = h("button", "lib-reload", ICON.reload);
     k.type = "button";
-    k.setAttribute("aria-label", t().update);
+    k.setAttribute("aria-label", t().update.replace("Hunny", data.name ?? "Hunny"));
     k.onclick = () => {
       if (k.classList.contains("roll")) return;
       haptic.select();
@@ -1466,13 +1477,18 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     });
   }
   function viewKey() {
-    const k = h("button", "lib-view", "<i></i><i></i><i></i><i></i>");
+    // eva02: the view key is the ink set's bars, flowing into the grid and back (lib/hunny/ink.ts)
+    const inkView = data.ink ? inkSvg("view") : null;
+    const k = h("button", "lib-view", inkView ?? "<i></i><i></i><i></i><i></i>");
     k.type = "button";
+    const sv = k.querySelector<SVGSVGElement>("svg.qv");
+    if (sv) inkState(sv, listView(), false);
     const say = () => k.setAttribute("aria-label", listView() ? t().toGrid : t().toList);
     say();
     k.onclick = () => {
       haptic.select();
       setView(listView() ? "grid" : "list");
+      if (sv) inkState(sv, listView());
       say();
     };
     return k;
@@ -1693,10 +1709,26 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   const kAa = h("button", "key", ICON.aa);
   const kMark = h("button", "key", ICON.mark);
   [kToc, kAa, kMark].forEach((k) => (k.type = "button"));
+  // eva02: Contents is the ink set's bars, swinging into an X while the contents are open (lib/hunny/ink.ts)
+  if (data.ink) {
+    const menu = inkSvg("menu");
+    if (menu) {
+      kToc.innerHTML = menu;
+      cleanups.push(inkFollow(kToc, "on"));
+    }
+  }
+  // eva02: home lives in the dock, in honey, at its far left (Marcos, 29 Dec: "Home ought to be hunny orange", then
+  // "Home button on the far left of the footer"); on the shelf it folds away with the burger
+  const kHome = data.ink ? h("button", "key home", ICON.home) : null;
+  if (kHome) {
+    kHome.type = "button";
+    kHome.setAttribute("aria-label", shelfWord());
+    kHome.onclick = () => closeBook();
+  }
   // the title at the left, then the three keys together (Marcos, 3 Dec: "Mueve el título del footer hacia la
   // izquierda y la Aa next to the bookmark"): Aa, the bookmark, the burger
   const MARKS = data.bookmarks !== false;
-  bar.append(...(MARKS ? [mid, kAa, kMark, kToc] : [mid, kAa, kToc]));
+  bar.append(...(kHome ? [kHome] : []), ...(MARKS ? [mid, kAa, kMark, kToc] : [mid, kAa, kToc]));
   dock.append(panel, cut, bar);
   const sel = h("div", "hb-sel");
   // how far through the chapter, as a short upright line at the page's lower right (Marcos, 3 Dec: "put it vertically
@@ -4590,7 +4622,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
     const lnk = h("button", "lnk", ICON.home);
     lnk.setAttribute("aria-label", shelfWord());
     lnk.onclick = () => closeBook();
-    head.append(h("div", "toc-book", b.title), lnk);
+    head.append(h("div", "toc-book", b.title), ...(data.ink ? [] : [lnk]));
     el.appendChild(head);
     const seg = segmented(
       [
@@ -6437,7 +6469,7 @@ export function mountHunny(host: HTMLElement, data: HunnyData): () => void {
   function fillLog() {
     logClose.textContent = t().close;
     logList.innerHTML = "";
-    logList.appendChild(h("div", "lg-h", `<span class="pn-t">${t().changes}</span><span class="lg-v">${data.solo ? shelfWord() : "Hunny"} ${data.version ?? ""}</span>`));
+    logList.appendChild(h("div", "lg-h", `<span class="pn-t">${t().changes}</span><span class="lg-v">${data.solo ? shelfWord() : (data.name ?? "Hunny")} ${data.version ?? ""}</span>`));
     const items = parseLog(logText ?? "");
     items.forEach((e, n) => {
       const it = h("div", "lg-it");

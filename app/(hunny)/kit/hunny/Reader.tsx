@@ -66,12 +66,14 @@ function editing(shelf: ShelfBook[]) {
 }
 
 /** The reader is plain DOM on its own springs (lib/hunny/reader.ts); React only gives it a place to live. */
-export function Reader({ shelf, version }: { shelf: ShelfBook[]; version: string }) {
+/** Bookshelf (app/(bookshelf)/kit/bookshelf) is this reader under its own name, its own changelog and the dark ink
+ *  icons; its books, drawings, edits and the store on the device are Hunny's, so a reader's places come with it. */
+export function Reader({ shelf, version, name, logUrl = "/kit/hunny/changelog", ink }: { shelf: ShelfBook[]; version: string; name?: string; logUrl?: string; ink?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!ref.current) return;
     // (every address the site gives carries its file's version: the books and the drawings are kept on the device)
-    return mountHunny(ref.current, { shelf, base: "/kit/hunny/img/", fonts: "/kit/hunny/fonts/", keep: true, version, logUrl: "/kit/hunny/changelog", paceUrl: "/kit/hunny/pace", ...editing(shelf) });
-  }, [shelf, version]);
+    return mountHunny(ref.current, { shelf, base: "/kit/hunny/img/", fonts: "/kit/hunny/fonts/", keep: true, version, logUrl, paceUrl: "/kit/hunny/pace", ...(name ? { name } : {}), ...(ink ? { ink } : {}), ...editing(shelf) });
+  }, [shelf, version, name, logUrl, ink]);
   return <div ref={ref} />;
 }

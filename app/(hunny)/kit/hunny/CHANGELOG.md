@@ -19,6 +19,7 @@ The second and third numbers are single digits and roll over like an odometer (1
 
 ## Bugs Marcos reported
 
+- **3.4.8** Switching the shelf between list and covers holds what the reader is looking at: at the top, the top; further down, the book at the middle. Holding only the middle book sent the shelf down after it. Switch views at the top and halfway down before shipping.
 - **3.4.4** A motion is made for the thing that moves, never copied from another: the margin ribbon swung on a hinge as the ribbon at the top of the page does, and read as Marcos's wiggle turned on its side. A ribbon at rest lies in a smooth curve, never plumb from a corner. Look at a new motion frame by frame, and pull it fast and slow, before shipping.
 - **3.4.1** A gesture made for one way of reading is made for all of them: the slide to the side, the box that says where you are and the ribbon lived only in Pages, and Hobbitaciones, moved to Scroll, lost them. When a book changes how it is read, slide it, mark it and leave it in the new way before shipping.
 - **3.3.8** A change is sent before anything is drawn from it: a key that keeps words keeps them first, and whatever is drawn after (highlights over them, the pages laid again) can fail without losing them. A press whose touch never ended is over when the next touch starts, and a key under a finger answers by the pointer when the touch says nothing.
@@ -63,6 +64,27 @@ The second and third numbers are single digits and roll over like an odometer (1
 Open: from Marcos's notes on Bees of 5 Dec, still to be drawn: Mica smaller on the first-age map, and the bridge scene (not in the book yet) with Lena watching from the water. Whether the first-age map's lake should be made smaller too, as the later one was, waits for Marcos, and so does whether 1.9.5's bees should be bigger. Twelve waits for Marcos's pick of the band of bears. The sixteen books of 2.4.0 went out with the choices their sessions had made, and Marcos's answers are still to come: in batch 1, the voice of the two samples, whether Panchita's later tales stay (all seven, four, or none), and Peter and Wendy's 1911 wording (as printed, with a note, or softened); in batch 2, The War of the Buttons' slurs (softened or exact), Becky's accent in A Little Princess, "Tuanis", Anne's miles or km, and Mis montañas' 1914 or modern spelling. Five of batch 1's books are in English only so far, and two in Spanish only. On the maps the jagulars' place is named, not drawn. Not tried on an iPhone yet: the shelf of eighteen books, the three shelf fixes of the last push (1.9.3's canvas put back after an arrival, 1.9.7's covers coming back from a book, 1.9.8's turned book held up), the sections and moving books between them, the page turn, the chapter card, the sideways slide, the box that pushes the words aside, the cloth ribbon, its hollow pull and its lean with the phone, the shelf's footer, where the selection's card sits against the phone's own menu, and the copy on a kept row's long press. Also not tried on an iPhone: the bedside and its library books fetched on tap, the list view, the fade-in at a hard start, the felt, the overlapped arrival, and the salmon cloth with its brick foil.
 
 The Book of Hunny's text is copied here from `onexmac/seele` (once `onexmac/magi`) (`books_of_hunny/hunny.md` and `miel.md`), with Marcos's yes (3 Dec). `seele` stays the source: when the book changes there, copy it again, leaving out the author's working note.
+
+## 3.4.8 · 2026-12-28 22:00
+
+**Claude:** Back from the list, the covers stay where you were. Hunny steps off the portal's list too: it carries on as Bookshelf.
+
+- **Bug fix.** Marcos, 29 Dec: "Also there's a big, when coming back from list view the book cover view scrolls down"
+  - Cause: switching views held the book nearest the middle of the screen in place; from the top of the list that book lay far down among the covers, so the shelf scrolled down after it.
+  - Don't: anchor a view switch on the middle alone. At the top, the top holds.
+- Hunny is off the portal's list; its address still opens it. Its reader goes on as Bookshelf (/kit/bookshelf), with the same books and the same places on the device, and its changes from here are in Bookshelf's changelog.
+- Shipped with Bookshelf 0.1.0. ([#651](https://github.com/onexmac/nerv/pull/651))
+
+## 3.4.7 · 2026-12-24 22:23
+
+**Claude:** Tolman's blackbird was singing in circles. It sings in a line now.
+
+Marcos, 24 Dec: "18 de Afterlithe. Me encanta pero confunde la redacción."
+
+- Hobbitaciones, 18 de Afterlithe (the blackbird in the apple tree, first year): the entry closed on a line that went round on itself, "uno no se da cuenta de que se fueron hasta que se da cuenta". It now reads: "El mirlo que cantaba todas las tardes en el manzano de abajo ya no canta. Hoy me di cuenta de que hace días que no lo oigo, y no sé desde cuándo. Lo que suena todos los días solo se oye cuando falta." One plain sentence at the end, true of the bird and of the rest, as Tolman's lines go.
+- Cause: a closing that leans on a word game (se da cuenta / se da cuenta) instead of on the thing itself.
+- Don't: close an entry on a paradox that needs a second read; the line should be true of the object first.
+- Written in the diary's source in seele first, and the book rebuilt from it.
 
 ## 3.4.6 · 2026-12-24 10:28
 
