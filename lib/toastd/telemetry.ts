@@ -16,7 +16,7 @@ export type Log = {
   v: 1; build: string; id: string; sid: string; n: number; at: string;
   os: string; w: number; h: number; dpr: number; touch: boolean; fingers: number; sharp: number;
   /** The bench: push, straight flight, grip anywhere. */ set: number[];
-  /** Where the second and the third world begin. */ cuts: number[];
+  /** Where the second and the third world begin, and every room of the tower. */ cuts: number[]; rooms: number[];
   clock: number; falls: number; hatch: number; won: boolean;
   /** Frames: how many, their ms in all, over 20 ms, over 34, over 50, the longest. */ f: number[];
   r: Rec[];
@@ -86,7 +86,16 @@ export class Telemetry {
     else if (e.t === "catch") this.land("ledge", { how: e.how, way: e.lip.way, ...(e.quick ? { quick: 1 } : {}) });
     else if (e.t === "bump") { if (f) { f.bumps = Number(f.bumps ?? 0) + 1; f.bump ??= [R0(this.sim.dog.x), R0(this.sim.dog.y)]; } }
     else if (e.t === "spring") { if (f) { f.banks = e.n; f.at = [...((f.at as number[] | undefined) ?? []), R0(e.y)].slice(0, 4); } }
-    else if (e.t === "shot") { if (f) f.shots = Number(f.shots ?? 0) + 1; this.note("shot", { a: R0((Math.atan2(e.dy, e.dx) * 180) / Math.PI), air: +e.air, hits: e.hits }); }
+    else if (e.t === "shot") { if (f) f.shots = Number(f.shots ?? 0) + 1; this.note("shot", { gun: e.gun, a: R0((Math.atan2(e.dy, e.dx) * 180) / Math.PI), air: +e.air, hits: e.hits }); }
+    else if (e.t === "ray") { if (f) f.shots = Number(f.shots ?? 0) + 1; this.note("ray", { air: +!this.sim.dog.on, tx: R0(e.tx), ty: R0(e.ty), hits: e.hits }); }
+    else if (e.t === "scope") { if (e.on) this.note("scope"); }
+    else if (e.t === "room") { this.note("room", { i: e.i, clock: R0(this.now().clock), falls: this.now().falls }); this.soon(); }
+    else if (e.t === "gun") this.note("gun", { kind: e.kind });
+    else if (e.t === "arm") this.note("arm", { kind: e.kind, old: e.old, air: +!this.sim.dog.on });
+    else if (e.t === "trap") this.note("trap", { first: +e.first });
+    else if (e.t === "clear") this.note("clear");
+    else if (e.t === "cell") { if (!e.on) this.note("cell", { i: e.i }); }
+    else if (e.t === "nothing") this.note("nothing");
     else if (e.t === "slash") { if (f) f.cuts = Number(f.cuts ?? 0) + 1; this.note("slash", { hits: 0, ...(e.on === "floor" ? { floor: 1 } : e.on ? { held: e.on } : {}) }); this.sword = this.on ? this.r[this.r.length - 1] : null; }
     else if (e.t === "strike") { if (this.sword && !e.dull) { this.sword.hits = Number(this.sword.hits) + 1; this.dirty = true; } }
     else if (e.t === "roll") { if (f) f.rolls = Number(f.rolls ?? 0) + 1; this.note("roll", { air: +e.air, way: e.dir }); }
@@ -113,7 +122,7 @@ export class Telemetry {
     const g = this.now(), s = this.sim, r = this.r.slice(0, FULL), full = r.length === FULL, tag = `${this.sid}-${String(this.n).padStart(3, "0")}`;
     const log: Log = {
       v: 1, build: this.build, id: this.id, sid: this.sid, n: this.n, at: this.at, os: os(), w: innerWidth, h: innerHeight, dpr: R0((devicePixelRatio || 1) * 100) / 100,
-      touch: matchMedia("(pointer: coarse)").matches, fingers: g.fingers, sharp: R0(g.sharp * 100) / 100, set: g.set, cuts: s.L.stages.slice(1).map((q) => R0(q.from)),
+      touch: matchMedia("(pointer: coarse)").matches, fingers: g.fingers, sharp: R0(g.sharp * 100) / 100, set: g.set, cuts: s.L.stages.slice(1).map((q) => R0(q.from)), rooms: s.L.rooms.map((q) => R0(q.from)),
       clock: R0(g.clock), falls: g.falls, hatch: s.at, won: s.won, f: this.f.map(R0), r,
     };
     this.busy = true; this.dirty = false;

@@ -32,15 +32,17 @@ export class Paint {
   private v = new Float32Array(MAX * 4 * STRIDE);
   private n = 0;
   private now = -1;
+  /** The view as `begin` set it: how tall, and its foot. */
+  private at: [h: number, y: number, sx: number, sy: number] = [740, 0, 0, 0];
   private view: WebGLUniformLocation; private rim: WebGLUniformLocation;
   private buf: WebGLBuffer;
-  readonly white: number; readonly dot: number; readonly glow: number;
+  readonly white: number; readonly dot: number; readonly disc: number; readonly glow: number;
   calls = 0;
   /** The light of where we are. */
   light: RGB = [1, 1, 1];
 
   constructor(readonly canvas: HTMLCanvasElement, readonly atlas: Atlas, images: TexImageSource[]) {
-    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: false });
+    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, stencil: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
     if (!gl) throw new Error("no webgl2");
     this.gl = gl;
     const sh = (t: number, s: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) ?? ""); return x; };
@@ -68,6 +70,8 @@ export class Paint {
     };
     this.white = mark(4, () => 1);
     this.dot = mark(64, (r) => Math.min(1, Math.max(0, (0.94 - r) * 20)));
+    // the same, for what's drawn large: an edge of a pixel or two
+    this.disc = mark(512, (r) => Math.min(1, Math.max(0, (0.921 - r) * 80)));
     this.glow = mark(128, (r) => (r < 1 ? (1 - r) ** 2.4 : 0));
   }
   private add(im: TexImageSource, size: [number, number]) {
@@ -89,7 +93,30 @@ export class Paint {
     const gl = this.gl;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.uniform4f(this.view, 2 / 360, 2 / h, -1 + (sx * 2) / 360, -1 - ((y - sy) * 2) / h);
+    this.at = [h, y, sx, sy];
     this.calls = 0;
+  }
+  /** A round glass at x, y: what's drawn until `clear` is seen only in there, that much bigger, with cx, cy in its middle. */
+  glass(x: number, y: number, r: number, cx: number, cy: number, zoom: number) {
+    this.flush();
+    const gl = this.gl, [h, foot] = this.at, n = 28;
+    gl.enable(gl.STENCIL_TEST); gl.clear(gl.STENCIL_BUFFER_BIT);
+    gl.colorMask(false, false, false, false); gl.stencilFunc(gl.ALWAYS, 1, 1); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+    for (let i = 0; i < n; i++) { const a = Math.PI * (1 - i / n), b = Math.PI * (1 - (i + 1) / n), xa = x + Math.cos(a) * r, xb = x + Math.cos(b) * r, ya = Math.sin(a) * r, yb = Math.sin(b) * r; this.slab([xa, y + ya, xb, y + yb, xa, y - ya, xb, y - yb], {}); }
+    this.flush();
+    gl.colorMask(true, true, true, true); gl.stencilFunc(gl.EQUAL, 1, 1); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+    gl.uniform4f(this.view, (2 * zoom) / 360, (2 * zoom) / h, -1 + ((x - cx * zoom) * 2) / 360, -1 + ((y - foot - cy * zoom) * 2) / h);
+  }
+  clear() {
+    this.flush();
+    const gl = this.gl, [h, y, sx, sy] = this.at;
+    gl.disable(gl.STENCIL_TEST);
+    gl.uniform4f(this.view, 2 / 360, 2 / h, -1 + (sx * 2) / 360, -1 - ((y - sy) * 2) / h);
+  }
+  /** A plain ring, or a part of one, from one angle to another. */
+  ring(x: number, y: number, r0: number, r1: number, L: Look, a = 0, b = Math.PI * 2) {
+    const n = Math.max(3, Math.ceil(((b - a) / Math.PI) * 28));
+    for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, c = Math.cos(p), s = Math.sin(p), d = Math.cos(q), t = Math.sin(q); this.slab([x + c * r1, y + s * r1, x + d * r1, y + t * r1, x + c * r0, y + s * r0, x + d * r0, y + t * r0], L); }
   }
   end() { this.flush(); }
   setLight(c: RGB) { this.flush(); this.light = c; this.gl.uniform3f(this.rim, c[0], c[1], c[2]); }
@@ -141,7 +168,7 @@ export class Paint {
   /** A plain piece between two cuts (head left, head right, foot left, foot right): pieces that share a cut make one smooth band. */
   slab(c: number[], L: Look) { this.quad(this.white, c, 0.3, 0.3, 0.7, 0.7, L); }
   round(x: number, y: number, r: number, L: Look, soft = false) {
-    this.quad(soft ? this.glow : this.dot, [x - r, y + r, x + r, y + r, x - r, y - r, x + r, y - r], 0, 0, 1, 1, L);
+    this.quad(soft ? this.glow : r > 12 ? this.disc : this.dot, [x - r, y + r, x + r, y + r, x - r, y - r, x + r, y - r], 0, 0, 1, 1, L);
   }
   /** Air: a sheet of colour over the whole width, from one strength at its foot to another at its head. */
   air(y0: number, y1: number, c: RGB, a0: number, a1: number, add = 0) {

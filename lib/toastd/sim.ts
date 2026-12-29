@@ -1,6 +1,6 @@
 // TOASTD's rules and physics, with nothing drawn: the same step moves the dog, draws the path the sling promises and
-// lets a bot climb the shaft (scripts/toastd/climb.mjs), so the three can't disagree.
-import { W, WALL, type Level, type Solid } from "./level";
+// lets a bot climb the shaft (scripts/toastd/play.mjs), so the three can't disagree.
+import { W, WALL, type Gun, type Level, type Solid } from "./level";
 
 /** Half of his box: what touches the world. His coat and ears are air. */
 export const R = 16;
@@ -9,7 +9,9 @@ export const PULL = { min: 12, full: 104 };
 const SPEED = { min: 430, max: 1020 };
 /** Straight flight (Dandara's way): this fast, this far, and then he falls. */
 const DART = { speed: 1080, reach: 330 };
-export const SHELLS = 2, HEARTS = 3;
+export const HEARTS = 3;
+/** What each gun holds (nothing, the shotgun, the rifle, the sniper), and how long after a shot it's full again, once he holds on to something. */
+export const AMMO = [0, 2, 1, 1], RELOAD = [0, 0.42, 0.7, 1.1];
 /** A roll: a little way to the side, on the ground or in the air, and what it takes. */
 export const ROLL = { time: 0.46, ground: 92, air: 72 };
 /** The last part of it, on his feet again. */
@@ -30,13 +32,28 @@ export const CUSHIONS = 3;
 const BANK = 460;
 /** How much of the way off it the aim shows. */
 const GUIDE = 92;
-const SHOT = { reach: 235, spread: 0.3, kick: 560 };
+export const SHOT = { reach: 235, spread: 0.3, kick: 560 };
+/** From how near it goes through the glass of a power cell. */
+const NEAR = 115;
+/** The rifle: far, thin, and hardly a kick. */
+export const LONG = { reach: 760, spread: 0.03, kick: 40 };
+/** The sniper goes through walls and hits what its scope is on: how near to the cross that has to be, and what it does to him in the air. */
+export const SCOPE = { near: 25, kick: 330 };
+/** How near he has to stand to take a gun, and how long he's busy with it: the old one flies off, the new one goes up. */
+const TAKE = 40;
+export const SWAP_TIME = 1.15;
+/** Half of a beam, and a round of one that comes and goes, with its shares: on, quiet, and crackling before it's on again. */
+export const BEAM = { half: 4, round: 2.8, on: 0.5, warn: 0.8 };
+/** How near the blade or a shot has to come to a power cell's middle. */
+export const CELL = 14;
 /** The sword, in the air: when each of its three cuts begins and when the last one is over (seconds), and how far past his
  *  middle it cuts. It never touches his flight: what the sling promised still holds. */
 export const SWORD = { cuts: [0.035, 0.155, 0.28], end: 0.42, reach: 62 };
 /** The ways he has of doing it: another drawing and another arc for each cut (anim.ts, view.ts), the same three moments and the same
  *  reach, so which one comes up never decides anything. */
 export const STYLES = 4;
+/** The ones that don't show the shotgun on his back. */
+const PLAIN = [0, 2];
 /** And one more for each thing he hangs from: off a wall he leans out over nothing, under a ceiling he goes round his own arm. */
 export const HUNG = { wall: 4, ceil: 5 };
 /** Hanging, the blade goes round a point this far out from the wall, or down from the ceiling, for that's where he is. */
@@ -64,17 +81,20 @@ export type Flight = "arc" | "dart";
 export type Lip = { x: number; y: number; way: number };
 /** How he came by a ledge: up its side, from under its corner, or falling past it. */
 export type How = "side" | "under" | "past";
-export type Hurt = "spikes" | "saw" | "coil" | "mine" | "turret" | "plasma" | "toast" | "drone" | "toaster" | "fire" | "zap" | "vac" | "cook" | "spines";
+export type Hurt = "spikes" | "saw" | "coil" | "mine" | "turret" | "plasma" | "toast" | "drone" | "toaster" | "fire" | "zap" | "vac" | "cook" | "spines" | "beam";
 type Hit = { on: Grip; i: number; soft: boolean; lip: Lip | null; past?: boolean; /** the spring wall it was */ spring?: number; /** the guard he came down on */ ride?: number };
 export type Ev =
-  | { t: "sling"; from: Grip; power: number; /** from where and which way, and whether he was still climbing */ x: number; y: number; dx: number; dy: number; hang: boolean } | { t: "land"; on: Grip; speed: number } | { t: "shot"; x: number; y: number; dx: number; dy: number; reach: number; air: boolean; /** what it hit */ hits: number }
+  | { t: "sling"; from: Grip; power: number; /** from where and which way, and whether he was still climbing */ x: number; y: number; dx: number; dy: number; hang: boolean } | { t: "land"; on: Grip; speed: number } | { t: "shot"; x: number; y: number; dx: number; dy: number; reach: number; air: boolean; gun: Gun; /** what it hit */ hits: number }
   | { t: "catch"; lip: Lip; quick: boolean; how: How } | { t: "up" } | { t: "teeter" }
   | { t: "roll"; dir: number; air: boolean } | { t: "skid" } | { t: "bump"; on: Grip; speed: number } | { t: "spring"; i: number; n: number; x: number; y: number; speed: number } | { t: "dry" } | { t: "reload" } | { t: "crate"; i: number; dx: number; dy: number } | { t: "boom"; x: number; y: number } | { t: "hurt" | "dead"; by: Hurt }
   | { t: "back" } | { t: "hatch"; i: number } | { t: "bolt"; i: number } | { t: "fizz"; x: number; y: number } | { t: "turret"; i: number; dead: boolean }
   | { t: "foe"; i: number; dx: number; dy: number } | { t: "charge"; i: number } | { t: "toast"; i: number } | { t: "bone"; i: number } | { t: "won" }
   | { t: "grab"; i: number } | { t: "swap" } | { t: "zap"; i: number } | { t: "hiss" | "spines" | "clang"; i: number } | { t: "step"; i: number }
   | { t: "slash"; /** what he holds, if anything */ on: Grip | null; /** which of his ways: one of `STYLES`, or of `HUNG` */ style: number } | { t: "alight" } | { t: "cut"; n: number } | { t: "strike"; x: number; y: number; /** a guard's oven only rings */ dull: boolean }
-  | { t: "door"; i: number; k: number; what: "hit" | "laugh" | "open"; dx: number; dy: number };
+  | { t: "door"; i: number; k: number; what: "hit" | "laugh" | "open"; dx: number; dy: number }
+  | { t: "room"; i: number } | { t: "shut" | "open"; i: number } | { t: "cell"; i: number; on: boolean; /** by whom: his doing, or it woke up */ dx: number; dy: number }
+  | { t: "gun"; i: number; kind: Gun; old: Gun } | { t: "arm"; kind: Gun; old: Gun } | { t: "nothing" } | { t: "scope"; on: boolean } | { t: "ray"; x: number; y: number; tx: number; ty: number; hits: number }
+  | { t: "trap"; i: number; first: boolean } | { t: "clear"; i: number } | { t: "live"; i: number };
 
 const over = (s: Solid, x: number, y: number) => x + R > s.x && x - R < s.x + s.w && y + R > s.y && y - R < s.y + s.h;
 const NORMAL: Record<Grip, [number, number]> = { floor: [0, 1], ceil: [0, -1], left: [1, 0], right: [-1, 0], chain: [0, 0] };
@@ -86,11 +106,11 @@ export const GUARD = (k: number) => WALL + ((W - WALL * 2) * (k + 0.5)) / 3;
 
 export class Sim {
   t = 0;
-  dog = { x: 180, y: R, vx: 0, vy: 0, dart: 0, on: "floor" as Grip | null, hold: 0, face: 1, hearts: HEARTS, shells: SHELLS, safe: 0, stun: 0, down: 0, air: 0, banks: 0, sinceShot: 9,
+  dog = { x: 180, y: R, vx: 0, vy: 0, dart: 0, on: "floor" as Grip | null, hold: 0, face: 1, hearts: HEARTS, /** the gun in his paws, the newest he owns (he keeps them all), what is left in this one and in each of the others, and what is left of taking a new one */ gun: 0 as Gun, have: 0 as Gun, shells: 0, mag: [...AMMO], taking: 0, safe: 0, stun: 0, down: 0, air: 0, banks: 0, sinceShot: 9,
     /** What's left of a roll, which way, the flight under it, and whether this flight has had its one. */
     roll: 0, way: 1, under: 0, rolled: false,
-    /** How long the sword has been out (-1 is away), the cut it's on, and whether this flight has had it. */
-    sword: -1, cut: 0, style: -1, drawn: false,
+    /** How long the sword has been out (-1 is away), the cut it's on, and how often he drew it on this flight. */
+    sword: -1, cut: 0, style: -1, drawn: 0,
     /** Drawn on the ground? How high the swing has lifted him off it (`y` has it in), and how fast. He still belongs to the ground. */
     hop: false, lift: 0, rise: 0,
     /** What's left of a climb onto a ledge, its corner, and where he caught it. */
@@ -100,6 +120,8 @@ export class Sim {
     /** The chain he holds, the one he has just let go of, and the guard he stands on; -1 is none. How far he still is from where it wants him. */
     chain: -1, off: -1, ride: -1, sx: 0, sy: 0 };
   aim: { on: boolean; dx: number; dy: number; power: number } = { on: false, dx: 0, dy: 1, power: 0 };
+  /** The sniper's scope: whether he looks through it, and the point it's on. */
+  scope = { on: false, x: 0, y: 0 };
   flight: Flight = "arc";
   /** Only the carpet holds him; the bench can let him hold on anywhere. */
   bare = false;
@@ -117,6 +139,14 @@ export class Sim {
   private inside: number[] = [];
   /** What this cut has already been through. */
   private slit = new Set<string>();
+  /** The room he's in: the highest one he has stood in. What's under it is shut. */
+  room = 0;
+  /** Which guns still lie there; how long each power cell stays dead (0 is lit); which bulkheads are shut. */
+  guns: boolean[]; cells: number[]; gates: boolean[];
+  /** An ambush: running, how long, over for good, and how often it has caught him. */
+  traps: { on: boolean; t: number; over: boolean; times: number }[];
+  /** The room each guard and each turret belongs to. */
+  private readonly foeIn: number[]; private readonly turretIn: number[];
   at = -1; // the last hatch reached
   won = false;
   /** Back at a hatch nothing sees him until he slings or shoots: a checkpoint is never an ambush. */
@@ -138,11 +168,66 @@ export class Sim {
     this.bones = L.bones.map(() => true);
     this.chains = L.chains.map(() => ({ th: 0, om: 0 }));
     this.doors = L.doors.map(() => this.door());
+    this.guns = L.guns.map(() => true);
+    this.cells = L.cells.map(() => 0);
+    this.traps = L.traps.map(() => ({ on: false, t: 0, over: false, times: 0 }));
+    const within = (y: number) => L.rooms.findIndex((q) => y >= q.from - 1 && y < q.to);
+    this.foeIn = L.foes.map((f) => within(f.y)); this.turretIn = L.turrets.map((u) => within(u.y));
+    this.gates = L.gates.map((_, i) => this.bars(i));
+    this.dog.x = L.rooms[0].x;
     this.dog.hold = this.under();
   }
-  private foe(i: number) { const f = this.L.foes[i]; return { x: f.x, y: f.y, vx: 0, vy: 0, dir: i % 2 ? -1 : 1, mood: "round" as "round" | "ready" | "go" | "rest", t: (i * 0.7) % 2, dead: false }; }
+  private foe(i: number) { const f = this.L.foes[i]; return { x: f.x, y: f.y, vx: 0, vy: 0, dir: i % 2 ? -1 : 1, mood: "round" as "round" | "ready" | "go" | "rest", t: (i * 0.7) % 2, /** one of an ambush isn't there yet */ dead: f.from !== undefined }; }
 
   private door() { return { next: 0, hit: [false, false, false], laugh: 0, open: false }; }
+
+  /** Is that bulkhead to be shut? Behind him always; before him while something feeds it, or while an ambush runs. */
+  private bars(i: number) {
+    const g = this.L.gates[i];
+    return i < this.room || this.traps[i].on || g.cells.some((c) => this.cells[c] === 0) || g.turrets.some((u) => this.turrets[u].hp > 0);
+  }
+  /** What the tower itself does as he goes: the rooms, their bulkheads, their cells and their ambushes. */
+  private house(dt: number) {
+    const d = this.dog, L = this.L, foot = d.y - d.lift - R;
+    this.cells.forEach((c, i) => { if (c > 0 && c < Infinity && (this.cells[i] = Math.max(0, c - dt)) === 0) this.ev.push({ t: "cell", i, on: true, dx: 0, dy: 0 }); });
+    const next = L.rooms[this.room + 1];
+    if (d.on && !d.haul && next && foot > next.from - 1) { this.room++; this.ev.push({ t: "room", i: this.room }); }
+    const trap = L.traps[this.room], s = this.traps[this.room];
+    if (trap && !s.over) {
+      if (!s.on && d.on && !d.haul && foot > trap.y - 1) {
+        s.on = true; s.t = 0;
+        this.ev.push({ t: "trap", i: this.room, first: !s.times });
+        // the first time one touch is enough: what he learns here is where he wakes up
+        if (!s.times++) d.hearts = 1;
+      }
+      if (s.on) {
+        const wave = s.times > 1 ? trap.again : trap.first, was = s.t;
+        s.t += dt;
+        for (const i of wave) { const w = trap.wait.get(i)!; if (was < w && s.t >= w) { const f = L.foes[i]; this.foes[i] = { ...this.foe(i), x: f.from!, dir: f.from! < W / 2 ? 1 : -1, t: 0, dead: false }; } }
+        if (wave.every((i) => s.t > trap.wait.get(i)! && this.foes[i].dead)) { s.on = false; s.over = true; this.ev.push({ t: "clear", i: this.room }); }
+      }
+    }
+    for (let i = Math.max(0, this.room - 1); i <= this.room && i < this.gates.length; i++) {
+      const shut = this.bars(i);
+      // never on him: it waits till he's out of its way
+      if (shut === this.gates[i] || (shut && over(L.solids[L.gates[i].solid], d.x, d.y))) continue;
+      this.gates[i] = shut; this.ev.push({ t: shut ? "shut" : "open", i });
+    }
+    // a gun lies there: he takes it, and what he had goes into his coat
+    d.taking = Math.max(0, d.taking - dt);
+    L.guns.forEach((g, i) => {
+      if (!this.guns[i] || d.on !== "floor" || d.haul > 0 || d.roll > 0 || Math.hypot(g.x - d.x, g.y - d.y) > TAKE) return;
+      this.guns[i] = false;
+      // in the middle of a swing he comes down first
+      d.y -= d.lift;
+      this.ev.push({ t: "gun", i, kind: g.kind, old: d.gun });
+      d.mag[d.gun] = d.shells;
+      Object.assign(d, { gun: g.kind, have: Math.max(d.have, g.kind), shells: AMMO[g.kind], taking: SWAP_TIME, teeter: 0, brink: null, sword: -1, hop: false, lift: 0, rise: 0 });
+      this.drop();
+    });
+  }
+  /** A ball: whatever moves or burns goes past him. Thorns and mines don't care. */
+  ball() { return this.dog.roll > ROLL.time * SKID; }
 
   /** The boxes near a height: a climb asks this hundreds of times a frame. */
   private around(y: number): number[] {
@@ -155,6 +240,7 @@ export class Sim {
   }
   private live(i: number) {
     const s = this.L.solids[i];
+    if (s.gate !== undefined) return this.gates[s.gate];
     if (s.door !== undefined) return !this.doors[s.door].open;
     if (s.swap !== undefined) return s.swap === this.phase && !this.inside.includes(i);
     return s.crate < 0 || this.crates[s.crate];
@@ -221,15 +307,15 @@ export class Sim {
     if (link >= 0) return { on: "chain", i: link, soft: true, lip: null };
     const was = f.y - R;
     f.x += f.vx * dt;
-    let i = this.touch(f.x, f.y);
-    if (i >= 0) {
+    // out of every box he's in, not only the first: two of them side by side are never quite as high
+    let i: number;
+    for (let k = 0; k < 4 && (i = this.touch(f.x, f.y)) >= 0; k++) {
       const s = this.L.solids[i];
       if (f.vx > 0) { f.x = s.x - R - 0.01; on = "right"; } else { f.x = s.x + s.w + R + 0.01; on = "left"; }
       hit = i;
     }
     f.y += f.vy * dt;
-    i = this.touch(f.x, f.y);
-    if (i >= 0) {
+    for (let k = 0; k < 4 && (i = this.touch(f.x, f.y)) >= 0; k++) {
       const s = this.L.solids[i];
       if (f.vy > 0) { f.y = s.y - R - 0.01; on = "ceil"; } else { f.y = s.y + s.h + R + 0.01; on = "floor"; }
       hit = i;
@@ -243,8 +329,9 @@ export class Sim {
     // coming down beside a wall he takes hold of it: a sling straight up the wall climbs it
     if (!on && f.dart <= 0 && f.vy < 0) {
       const l = this.touch(f.x - 7, f.y), r = l < 0 ? this.touch(f.x + 7, f.y) : -1;
-      if (l >= 0 && this.soft("left", l, f.x, f.y)) { const s = this.L.solids[l]; f.x = s.x + s.w + R + 0.01; on = "left"; hit = l; }
-      else if (r >= 0 && this.soft("right", r, f.x, f.y)) { f.x = this.L.solids[r].x - R - 0.01; on = "right"; hit = r; }
+      const to = l >= 0 ? this.L.solids[l].x + this.L.solids[l].w + R + 0.01 : r >= 0 ? this.L.solids[r].x - R - 0.01 : 0, side = l >= 0 ? "left" : "right", at = Math.max(l, r);
+      // up against it there has to be room for him
+      if (at >= 0 && this.soft(side, at, f.x, f.y) && this.touch(to, f.y) < 0) { f.x = to; on = side; hit = at; }
     }
     if (!on) {
       // never the ledge he has only just left
@@ -287,7 +374,11 @@ export class Sim {
   /** Where a sling starts: halfway up a ledge, one that goes over it starts from its top; aimed down off an edge, beside it. */
   private stance(dx: number, dy: number): { x: number; y: number; on: Grip | null } {
     const d = this.dog, l = d.lip;
-    if (d.haul > 0 && l && dx * l.way > 0.1) return { x: l.x + l.way * STEP, y: l.y + R + 0.01, on: "floor" };
+    if (d.haul > 0 && l) {
+      if (dx * l.way > 0.1) return { x: l.x + l.way * STEP, y: l.y + R + 0.01, on: "floor" };
+      // with his belly over it already he goes back off its side, never out through the other end
+      if (this.touch(d.x, d.y) >= 0) return { x: l.x - l.way * (R + 0.01), y: d.y, on: d.on };
+    }
     const s = this.sill(dx, dy);
     return s ? { x: s.x, y: d.y, on: null } : d;
   }
@@ -333,7 +424,7 @@ export class Sim {
     let run = 0, bank: [number, number] | undefined, more = 0;
     for (let k = 0; k < 420; k++) {
       const px = f.x, py = f.y, hit = this.fly(f, 1 / 240);
-      if (this.still(f.x, f.y)) return { pts: [...pts, [f.x, f.y]], on: null, hurts: true, soft: false, bank };
+      if (this.still(f.x, f.y) || this.L.beams.some((b, i) => b.phase === null && this.burns(i, f.x, f.y))) return { pts: [...pts, [f.x, f.y]], on: null, hurts: true, soft: false, bank };
       run += Math.hypot(f.x - px, f.y - py);
       if (run > 15) { run -= 15; pts.push([f.x, f.y]); }
       if (bank && (more += Math.hypot(f.x - px, f.y - py)) > GUIDE) return { pts, on: null, hurts: false, soft: false, bank };
@@ -345,9 +436,16 @@ export class Sim {
   /** Something that never moves and hurts: the path can know it. */
   private still(x: number, y: number): boolean {
     const r = R - 5;
-    for (const s of this.L.spikes) if (x + r > s.x && x - r < s.x + s.w && y + r > s.y && y - r < s.y + s.h) return true;
+    for (const s of this.L.spikes) if ((s.gate === undefined || this.gates[s.gate]) && x + r > s.x && x - r < s.x + s.w && y + r > s.y && y - r < s.y + s.h) return true;
     for (let i = 0; i < this.mines.length; i++) { const m = this.L.mines[i]; if (this.mines[i] && Math.hypot(m.x - x, m.y - y) < m.r + r) return true; }
     return false;
+  }
+  /** A beam: 0 quiet, 0.3 crackling, 1 live. */
+  beamAt(i: number, t = this.t): number { const p = this.L.beams[i].phase; if (p === null) return 1; const c = (t / BEAM.round + p) % 1; return c < BEAM.on ? 1 : c > BEAM.warn ? 0.3 : 0; }
+  /** Is he in the way of it there? */
+  private burns(i: number, x: number, y: number) {
+    const b = this.L.beams[i], l = Math.hypot(b.tx - b.x, b.ty - b.y) || 1, ux = (b.tx - b.x) / l, uy = (b.ty - b.y) / l, k = clamp((x - b.x) * ux + (y - b.y) * uy, 0, l);
+    return Math.hypot(b.x + ux * k - x, b.y + uy * k - y) < BEAM.half + R - 5;
   }
   sawAt(i: number, t = this.t): [number, number] {
     const s = this.L.saws[i], k = 0.5 - 0.5 * Math.cos(((t / s.period + s.phase) % 1) * Math.PI * 2);
@@ -389,19 +487,31 @@ export class Sim {
 
   setAim(dx: number, dy: number, len: number) {
     const a = this.aim;
+    if (this.scope.on) return;
     a.power = clamp((len - PULL.min) / (PULL.full - PULL.min), 0, 1);
     if (len >= PULL.min) { a.on = true; a.dx = dx; a.dy = dy; this.dog.sword = -1; this.wants = false; if (!this.dog.roll && Math.abs(dx) > 0.05 && !(this.dog.on === "left" || this.dog.on === "right")) this.dog.face = dx > 0 ? 1 : -1; const s = this.sill(dx, dy); if (s) this.dog.face = s.way; }
     else a.on = false;
   }
   release() {
     const a = this.aim, d = this.dog;
+    // with the scope up there's nothing to let go of: he only puts it away
+    if (this.scope.on) return this.drop();
     if (a.on && !d.down) {
       if (d.on) this.sling(a.dx, a.dy, a.power);
       else this.queued = { dx: a.dx, dy: a.dy, power: a.power, for: 0.14 };
     }
     a.on = false;
   }
-  drop() { this.aim.on = false; }
+  drop() { this.aim.on = false; if (this.scope.on) { this.scope.on = false; this.ev.push({ t: "scope", on: false }); } }
+  /** The scope on that point: he turns to it. */
+  look(x: number, y: number) {
+    const s = this.scope, d = this.dog, a = this.aim, l = Math.hypot(x - d.x, y - d.y) || 1;
+    if (!s.on) return;
+    s.x = clamp(x, WALL, W - WALL); s.y = y; a.dx = (x - d.x) / l; a.dy = (y - d.y) / l;
+    if (Math.abs(a.dx) > 0.05 && d.on !== "left" && d.on !== "right") d.face = a.dx > 0 ? 1 : -1;
+  }
+  /** What the scope would take from here: the nearest thing to its cross. */
+  marked() { const s = this.scope; return s.on ? this.nearest(s.x, s.y) : null; }
   /** A slide to the side rolls him that way, a little: as often as he likes on the floor, once a flight in the air. */
   roll(way: number): boolean {
     const d = this.dog;
@@ -415,8 +525,8 @@ export class Sim {
       d.vy = Math.max(d.vy, -260);
       d.dart = 0;
     }
-    Object.assign(d, { roll: ROLL.time, way, face: way, teeter: 0, brink: null, sword: -1 });
-    this.aim.on = this.wants = false;
+    Object.assign(d, { roll: ROLL.time, way, face: way, teeter: 0, brink: null, sword: -1, taking: 0 });
+    this.drop(); this.wants = false;
     this.queued = null;
     this.ev.push({ t: "roll", dir: way, air: !d.on });
     return true;
@@ -496,12 +606,13 @@ export class Sim {
   /** The guard of a door his shot would meet there: only the one nearest to its line. */
   mark(dx: number, dy: number): [door: number, k: number] | null {
     const d = this.dog;
-    let best: [number, number] | null = null, off = SHOT.spread + 0.12;
+    const reach = d.gun === 2 ? LONG.reach : SHOT.reach;
+    let best: [number, number] | null = null, off = d.gun === 2 ? 0.09 : SHOT.spread + 0.12;
     this.L.doors.forEach((o, i) => {
-      if (this.doors[i].open || Math.abs(o.y - d.y) > SHOT.reach + 30) return;
+      if (this.doors[i].open || Math.abs(o.y - d.y) > reach + 30) return;
       for (let k = 0; k < 3; k++) {
         const ex = GUARD(k) - d.x, ey = o.y - d.y, l = Math.hypot(ex, ey) || 1, a = Math.acos(clamp((ex * dx + ey * dy) / l, -1, 1));
-        if (l < SHOT.reach + 26 && a < off && this.ray(d.x, d.y, ex / l, ey / l, l, -2 - i) >= l - 2) { off = a; best = [i, k]; }
+        if (l < reach + 26 && a < Math.max(off, d.gun === 2 && !best ? Math.atan2(24, l) : 0) && this.ray(d.x, d.y, ex / l, ey / l, l, -2 - i) >= l - 2) { off = a; best = [i, k]; }
       }
     });
     return best;
@@ -516,7 +627,7 @@ export class Sim {
     this.ev.push({ t: "sling", from: d.on, power, x: f.x, y: f.y, dx, dy, hang: d.haul > 0 });
     this.calm = false;
     if (this.L.swaps.length) this.ev.push({ t: "swap" });
-    Object.assign(d, f, { on: null, hold: -1, chain: -1, ride: -1, air: 0, roll: 0, rolled: false, sword: -1, drawn: false, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null });
+    Object.assign(d, f, { on: null, hold: -1, chain: -1, ride: -1, air: 0, roll: 0, rolled: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null, taking: 0 });
     if (Math.abs(d.vx) > 20) d.face = d.vx > 0 ? 1 : -1;
   }
 
@@ -535,80 +646,146 @@ export class Sim {
     });
     return best;
   }
-  /** Fires where he is about to sling. Off the ground it throws him the other way. */
-  shoot() {
+  /** Everything a shot can hit: where, how big, what it's part of (a ray doesn't count that), and what happens then. */
+  private *targets(): Generator<{ x: number; y: number; r: number; but: number; hit: (dx: number, dy: number, through: boolean) => boolean }> {
+    const L = this.L;
+    for (let i = 0; i < L.crates.length; i++) if (this.crates[i]) yield { x: L.crates[i].x, y: L.crates[i].y, r: 24, but: i, hit: (dx, dy) => { this.breakCrate(i, dx, dy); return true; } };
+    for (let i = 0; i < L.mines.length; i++) if (this.mines[i]) yield { x: L.mines[i].x, y: L.mines[i].y, r: L.mines[i].r, but: -1, hit: () => { this.boom(i); return true; } };
+    for (let i = 0; i < L.turrets.length; i++) {
+      const s = this.turrets[i];
+      if (s.hp > 0) yield { x: L.turrets[i].x, y: L.turrets[i].y, r: 24, but: -1, hit: () => { s.hp = this.dog.gun > 1 ? 0 : s.hp - 1; s.hit = 0.2; s.wait = Math.max(s.wait, 1.1); this.ev.push({ t: "turret", i, dead: s.hp <= 0 }); return true; } };
+    }
+    for (let i = 0; i < this.foes.length; i++) {
+      const f = this.foes[i];
+      if (!f.dead) yield { x: f.x, y: this.middle(i), r: 22, but: -1, hit: (dx, dy, through) => {
+        // a shut lid only rings
+        if (L.foes[i].kind === "cook" && f.mood !== "go" && !through) { this.ev.push({ t: "clang", i }); if (f.mood === "round") { f.mood = "rest"; f.t = 0.15; } return false; }
+        f.dead = true;
+        this.ev.push({ t: "foe", i, dx, dy });
+        return true;
+      } };
+    }
+    for (let i = 0; i < L.cells.length; i++) if (!this.cells[i]) yield { x: L.cells[i].x, y: L.cells[i].y, r: CELL, but: -1, hit: (dx, dy) => {
+      // glass this thick: from across the room a load of shot only rattles on it
+      const c = L.cells[i];
+      if (this.dog.gun === 1 && Math.hypot(c.x - this.dog.x, c.y - this.dog.y) > NEAR) { this.ev.push({ t: "strike", x: c.x, y: c.y, dull: true }); return false; }
+      this.cut(i, dx, dy); return true;
+    } };
+  }
+  /** A power cell goes dark. */
+  private cut(i: number, dx: number, dy: number) { this.cells[i] = this.L.cells[i].back || Infinity; this.ev.push({ t: "cell", i, on: false, dx, dy }); }
+  /** A door's guard is hit: is it that one's turn? The ones with as many lamps go together. */
+  private guards(i: number, k: number, dx: number, dy: number): boolean {
+    const o = this.doors[i], right = this.L.doors[i].order[k] - 1 <= o.next;
+    if (o.hit[k]) return false;
+    if (right) { o.hit[k] = true; o.next++; o.laugh = 0; if (o.next === 3) o.open = true; } else { o.hit.fill(false); o.next = 0; o.laugh = LAUGH; }
+    this.ev.push({ t: "door", i, k, what: o.open ? "open" : right ? "hit" : "laugh", dx, dy });
+    return true;
+  }
+  /** What's nearest to that point, walls or not. */
+  private nearest(x: number, y: number) {
+    let best: { x: number; y: number; hit: (dx: number, dy: number, through: boolean) => boolean } | null = null, near = 1e9;
+    const see = (tx: number, ty: number, r: number, hit: (dx: number, dy: number, through: boolean) => boolean) => { const l = Math.hypot(tx - x, ty - y); if (l < SCOPE.near + r * 0.5 && l < near) { near = l; best = { x: tx, y: ty, hit }; } };
+    for (const q of this.targets()) see(q.x, q.y, q.r, q.hit);
+    this.L.doors.forEach((o, i) => { if (!this.doors[i].open) for (let k = 0; k < 3; k++) if (!this.doors[i].hit[k]) see(GUARD(k), o.y, 26, (dx, dy) => this.guards(i, k, dx, dy)); });
+    return best as { x: number; y: number; hit: (dx: number, dy: number, through: boolean) => boolean } | null;
+  }
+  /** What a shot that way would meet: where it starts, everything it can hit, and for the rifle the first of it and how far it goes. */
+  private sights(dx: number, dy: number) {
+    const d = this.dog, far = d.gun === 2 ? LONG : SHOT, sill = this.sill(dx, dy), ox = sill ? sill.edge + sill.way * 4 : d.x, oy = d.y;
+    const sees = (tx: number, ty: number, r: number, but = -1) => {
+      const ex = tx - ox, ey = ty - oy, l = Math.hypot(ex, ey);
+      if (l > far.reach + r) return false;
+      if (l > r + 14 && Math.acos(clamp((ex * dx + ey * dy) / l, -1, 1)) > far.spread + Math.atan2(r, l) * 0.8) return false;
+      return this.ray(ox, oy, ex / l, ey / l, l, but) >= l - r - 6;
+    };
+    const guard = this.mark(dx, dy), hit = [...this.targets()].filter((q) => sees(q.x, q.y, q.r, q.but)), wall = guard ? Math.hypot(GUARD(guard[1]) - ox, this.L.doors[guard[0]].y - oy) : 1e9;
+    const near = d.gun === 2 ? hit.map((q) => ({ q, l: Math.hypot(q.x - ox, q.y - oy) })).sort((m, n) => m.l - n.l)[0] : undefined, first = near && near.l < wall ? near.q : null;
+    return { far, ox, oy, sees, hit, guard, first, reach: Math.min(this.ray(ox, oy, dx, dy, far.reach), first ? near!.l : 1e9) };
+  }
+  /** The end of the rifle's line, for the light on it, and whether something is there to be hit. */
+  sight(): { x: number; y: number; on: boolean } {
+    const { dx, dy } = this.aim, s = this.sights(dx, dy), at = s.first ?? (s.guard ? { x: GUARD(s.guard[1]), y: this.L.doors[s.guard[0]].y } : null);
+    return at ? { x: at.x, y: at.y, on: true } : { x: s.ox + dx * s.reach, y: s.oy + dy * s.reach, on: false };
+  }
+  /** Another of his guns into his paws, wherever he is. What was left in the last one stays in it. */
+  arm(kind: Gun): boolean {
+    const d = this.dog;
+    if (!kind || kind === d.gun || kind > d.have || d.down || this.won) return false;
+    this.drop();
+    this.ev.push({ t: "arm", kind, old: d.gun });
+    d.mag[d.gun] = d.shells;
+    Object.assign(d, { gun: kind, shells: d.mag[kind], taking: 0 });
+    return true;
+  }
+  /** Fires where he is about to sling. Off the ground it throws him the other way. With the sniper the first tap puts his eye to
+   *  the scope (`x`, `y` is where it opens) and the next one fires. */
+  shoot(x0 = 0, y0 = 0) {
     const d = this.dog, a = this.aim;
     if (!a.on || d.down || d.stun > 0) return;
+    if (!d.gun) { this.ev.push({ t: "nothing" }); return; }
     if (!d.shells) { this.ev.push({ t: "dry" }); return; }
+    if (d.gun === 3 && !this.scope.on) { this.scope.on = true; this.look(x0, y0); this.ev.push({ t: "scope", on: true }); return; }
     if (d.haul > 0) this.top();
     // it takes both his paws: he lets go of the chain
     if (d.on === "chain") Object.assign(d, { on: null, off: d.chain, chain: -1, hold: -1, air: 0, rolled: false });
     d.shells--;
-    d.sinceShot = 0;
+    d.sinceShot = d.taking = 0;
     d.sword = -1;
     this.calm = false;
-    const { dx, dy } = a, sill = this.sill(dx, dy), ox = sill ? sill.edge + sill.way * 4 : d.x, oy = d.y, x = ox + dx * 20, y = oy + dy * 20;
-    const shot = { t: "shot" as const, x, y, dx, dy, reach: this.ray(ox, oy, dx, dy, SHOT.reach), air: !d.on, hits: 0 };
+    if (d.gun === 3) return this.snipe();
+    const { dx, dy } = a, { far, ox, oy, sees, hit, guard, first, reach } = this.sights(dx, dy);
+    const shot = { t: "shot" as const, x: ox + dx * 20, y: oy + dy * 20, dx, dy, reach, air: !d.on, gun: d.gun, hits: 0 };
     this.ev.push(shot);
-    const sees = (tx: number, ty: number, r: number, but = -1) => {
-      const ex = tx - ox, ey = ty - oy, l = Math.hypot(ex, ey);
-      if (l > SHOT.reach + r) return false;
-      if (l > r + 14 && Math.acos(clamp((ex * dx + ey * dy) / l, -1, 1)) > SHOT.spread + Math.atan2(r, l) * 0.8) return false;
-      return this.ray(ox, oy, ex / l, ey / l, l, but) >= l - r - 6;
-    };
-    // boxes first by distance: what stands behind one opens with the next shell
-    const hit = this.L.crates.map((c, i) => i).filter((i) => this.crates[i] && sees(this.L.crates[i].x, this.L.crates[i].y, 24, i));
-    for (const i of hit) this.breakCrate(i, dx, dy);
-    shot.hits += hit.length;
-    this.L.mines.forEach((m, i) => { if (this.mines[i] && sees(m.x, m.y, m.r)) { shot.hits++; this.boom(i); } });
-    this.L.turrets.forEach((u, i) => {
-      const s = this.turrets[i];
-      if (s.hp > 0 && sees(u.x, u.y, 24)) { shot.hits++; s.hp--; s.hit = 0.2; s.wait = Math.max(s.wait, 1.1); this.ev.push({ t: "turret", i, dead: s.hp <= 0 }); }
-    });
-    this.foes.forEach((f, i) => {
-      if (f.dead || !sees(f.x, this.middle(i), 22)) return;
-      // a shut lid only rings
-      if (this.L.foes[i].kind === "cook" && f.mood !== "go") { this.ev.push({ t: "clang", i }); if (f.mood === "round") { f.mood = "rest"; f.t = 0.15; } return; }
-      f.dead = true;
-      shot.hits++;
-      this.ev.push({ t: "foe", i, dx, dy });
-    });
-    const guard = this.mark(dx, dy);
-    if (guard) {
-      const [i, k] = guard, o = this.doors[i], right = this.L.doors[i].order[k] - 1 === o.next;
-      if (!o.hit[k]) {
-        shot.hits++;
-        if (right) { o.hit[k] = true; o.next++; o.laugh = 0; if (o.next === 3) o.open = true; } else { o.hit.fill(false); o.next = 0; o.laugh = LAUGH; }
-        this.ev.push({ t: "door", i, k, what: o.open ? "open" : right ? "hit" : "laugh", dx, dy });
-      }
+    // one round of the rifle: the first thing in its way, and it stops there
+    if (d.gun === 2 && first) shot.hits += +first.hit(dx, dy, false);
+    else {
+      if (d.gun !== 2) for (const q of hit) shot.hits += +q.hit(dx, dy, false);
+      if (guard) shot.hits += +this.guards(...guard, dx, dy);
     }
     // his shot also clears what flies at him
     for (const b of this.bolts) if (sees(b.x, b.y, 8)) b.dead = true;
     d.roll = 0;
-    if (!d.on) {
-      d.vx = d.vx * 0.25 - dx * SHOT.kick;
-      d.vy = Math.max(d.vy, 0) * 0.25 - dy * SHOT.kick;
-      d.dart = 0;
-      d.air = 0;
-    }
+    if (d.on) return;
+    if (d.gun === 2) { d.vx -= dx * far.kick; d.vy -= dy * far.kick; return; }
+    this.kicks(dx, dy, far.kick);
   }
-  /** A tap: he draws his sword and cuts three times. In the air once a flight, and again for every flight in which it hit something;
+  /** In the air a shot throws him the other way. */
+  private kicks(dx: number, dy: number, by: number) {
+    const d = this.dog;
+    d.vx = d.vx * 0.25 - dx * by;
+    d.vy = Math.max(d.vy, 0) * 0.25 - dy * by;
+    d.dart = 0;
+    d.air = 0;
+  }
+  /** Anti-matter: through every wall on the way, and only what the cross is on is gone. */
+  private snipe() {
+    const d = this.dog, s = this.scope, at = this.nearest(s.x, s.y), tx = at?.x ?? s.x, ty = at?.y ?? s.y, l = Math.hypot(tx - d.x, ty - d.y) || 1, dx = (tx - d.x) / l, dy = (ty - d.y) / l;
+    const ray = { t: "ray" as const, x: d.x + dx * 30, y: d.y + dy * 30, tx, ty, hits: 0 };
+    this.ev.push(ray);
+    if (at) ray.hits += +at.hit(dx, dy, true);
+    this.drop();
+    d.roll = 0;
+    if (!d.on) this.kicks(dx, dy, SCOPE.kick);
+  }
+  /** A tap: he draws his sword and cuts three times. In the air twice a flight, and again whenever it hit something;
    *  on the ground as often as he likes, and it lifts him a little; from a wall or a ceiling too, holding on with the other paw.
    *  A chain takes both. False if nothing will come of it. */
   slash(): boolean {
     const d = this.dog;
-    if (d.on === "chain" || d.haul > 0 || d.down || d.stun > 0 || this.won || d.sword >= 0 || d.drawn) return false;
+    if (d.on === "chain" || d.haul > 0 || d.down || d.stun > 0 || this.won || d.sword >= 0 || d.drawn > 1) return false;
     if (d.roll > 0) return (this.wants = true);
-    Object.assign(d, { sword: 0, cut: 0, hop: !!d.on, drawn: !d.on });
+    Object.assign(d, { sword: 0, cut: 0, hop: !!d.on, drawn: d.on ? 0 : d.drawn + 1, taking: 0 });
     if (d.on === "floor") d.rise = HOP.up;
     this.wants = this.calm = false;
     const hung = !!d.on && d.on !== "floor";
+    if (d.gun !== 1) this.deck = this.deck.filter((k) => PLAIN.includes(k));
     if (!hung && !this.deck.length) {
-      // all four in some order, then all four in another, and never the same one twice in a row
+      // all of them in some order, then all of them in another, and never the same one twice in a row
       const last = d.style;
-      this.deck = Array.from({ length: STYLES }, (_, i) => i);
-      for (let i = STYLES - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]]; }
-      if (this.deck[STYLES - 1] === last) this.deck.unshift(this.deck.pop()!);
+      this.deck = d.gun === 1 ? Array.from({ length: STYLES }, (_, i) => i) : [...PLAIN];
+      for (let i = this.deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]]; }
+      if (this.deck[this.deck.length - 1] === last) this.deck.unshift(this.deck.pop()!);
     }
     d.style = hung ? (d.on === "ceil" ? HUNG.ceil : HUNG.wall) : this.deck.pop()!;
     this.ev.push({ t: "slash", on: d.on, style: d.style });
@@ -650,7 +827,7 @@ export class Sim {
       this.slit.add(key);
       return [ex / l, ey / l];
     };
-    const hit = (x: number, y: number) => { d.drawn = false; this.ev.push({ t: "strike", x, y, dull: false }); };
+    const hit = (x: number, y: number) => { d.drawn = 0; this.ev.push({ t: "strike", x, y, dull: false }); };
     // never the box he stands on, or hangs from
     this.L.crates.forEach((c, i) => { const w = i !== box && this.crates[i] && meets(`c${i}`, c.x, c.y, 24, i); if (w) { hit(c.x, c.y); this.breakCrate(i, ...w); } });
     // at the blade's full length a mine goes off too far away to hurt him
@@ -668,6 +845,7 @@ export class Sim {
       hit(f.x, y);
       this.ev.push({ t: "foe", i, dx: w[0], dy: w[1] });
     });
+    this.L.cells.forEach((c, i) => { const w = !this.cells[i] && meets(`p${i}`, c.x, c.y, CELL); if (w) { hit(c.x, c.y); this.cut(i, ...w); } });
     // a door's guards wait for the gun, in their order
     this.L.doors.forEach((o, i) => { if (!this.doors[i].open) for (let k = 0; k < 3; k++) if (meets(`d${i}${k}`, GUARD(k), o.y, 26, -2 - i)) this.ev.push({ t: "strike", x: GUARD(k), y: o.y, dull: true }); });
     for (const b of this.bolts) if (!b.dead && meets(`b${b.x}`, b.x, b.y, 8)) { b.dead = true; hit(b.x, b.y); }
@@ -688,38 +866,62 @@ export class Sim {
   }
   private hurt(by: Hurt, fx: number, fy: number, nx = 0, ny = 0) {
     const d = this.dog;
-    if (d.safe > 0 || d.down || this.won) return;
+    if (d.safe > 0 || d.down || this.won || (this.ball() && by !== "spikes" && by !== "mine")) return;
+    this.drop();
     d.hearts--;
     d.safe = 1.3;
     d.stun = 0.3;
     // halfway over a ledge he's knocked back off its side, never through it
     if (d.haul > 0 && d.lip && this.touch(d.x, d.y) >= 0) { d.x = d.lip.x - d.lip.way * (R + 0.01); if (nx) nx = -d.lip.way * Math.abs(nx); else fx = d.lip.x + d.lip.way * R; }
     if (!nx && !ny) { const l = Math.hypot(d.x - fx, d.y - fy) || 1; nx = (d.x - fx) / l; ny = (d.y - fy) / l; }
-    Object.assign(d, { on: null, hold: -1, off: d.on === "chain" ? d.chain : -1, chain: -1, ride: -1, dart: 0, vx: nx * 360, vy: ny * 260 + 260, air: 0, roll: 0, sword: -1, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null });
+    Object.assign(d, { on: null, hold: -1, off: d.on === "chain" ? d.chain : -1, chain: -1, ride: -1, dart: 0, vx: nx * 360, vy: ny * 260 + 260, air: 0, roll: 0, sword: -1, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null, taking: 0 });
     this.queued = null; this.wants = false;
     if (d.hearts <= 0) { d.down = 0.0001; this.ev.push({ t: "dead", by }); } else this.ev.push({ t: "hurt", by });
   }
-  /** Back at the last hatch, with everything above it as it was. */
+  /** Back at the last hatch, with everything above it as it was. Before the first one he only goes back to where he came into the
+   *  room: he hasn't met a checkpoint yet, so losing one can't teach him anything. */
   revive() {
-    const h = this.at < 0 ? null : this.L.hatches[this.at], y = h ? h.foot : 0;
-    Object.assign(this.dog, { x: h ? h.x : 180, y: y + R + 0.01, vx: 0, vy: 0, dart: 0, on: "floor", hearts: HEARTS, shells: SHELLS, safe: 0.8, stun: 0, down: 0, air: 0, chain: -1, off: -1, ride: -1, roll: 0, rolled: false, sword: -1, drawn: false, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null });
-    this.nearY = 1e9; this.wants = false;
-    this.L.crates.forEach((c, i) => { if (c.y > y) this.crates[i] = true; });
-    this.L.mines.forEach((m, i) => { if (m.y > y) this.mines[i] = true; });
-    this.L.turrets.forEach((u, i) => { if (u.y > y) this.turrets[i] = { hp: 2, wait: 1.4, hit: 0 }; });
-    this.L.foes.forEach((f, i) => { if (f.y >= y - 60) { this.foes[i] = this.foe(i); this.foes[i].dead = !!h && f.y < y + 60; } });
-    this.L.bones.forEach((b, i) => { if (b.y > y) this.bones[i] = true; });
-    this.L.chains.forEach((c, i) => { if (c.y > y) this.chains[i] = { th: 0, om: 0 }; });
-    this.L.doors.forEach((o, i) => { if (o.y > y) this.doors[i] = this.door(); });
+    const h = this.L.hatches[this.at], q = this.L.rooms[this.room];
+    if (!h) this.place(q.x, q.from, q.gun, this.room);
+    else {
+      const at = this.L.rooms.findIndex((o) => h.foot >= o.from && h.foot < o.to);
+      this.place(h.x, h.foot, h.gun, at < 0 ? this.L.rooms.length - 1 : at, true);
+    }
+    this.ev.push({ t: "back" });
+  }
+  /** On his feet there, with everything over it as it was; beside a hatch nothing is up yet. */
+  private place(x: number, y: number, gun: Gun, room: number, quiet = false) {
+    const L = this.L;
+    // he comes back with the gun he had in his paws, if he owned it by then
+    const held = Math.min(this.dog.gun, gun) || gun;
+    Object.assign(this.dog, { x, y: y + R + 0.01, vx: 0, vy: 0, dart: 0, on: "floor", hearts: HEARTS, gun: held, have: gun, shells: AMMO[held], mag: [...AMMO], taking: 0, safe: 0.8, stun: 0, down: 0, air: 0, chain: -1, off: -1, ride: -1, roll: 0, rolled: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null });
+    this.nearY = 1e9; this.wants = false; this.aim.on = this.scope.on = false;
+    this.room = room;
+    L.crates.forEach((c, i) => { if (c.y > y) this.crates[i] = true; });
+    L.mines.forEach((m, i) => { if (m.y > y) this.mines[i] = true; });
+    L.turrets.forEach((u, i) => { if (u.y > y) this.turrets[i] = { hp: 2, wait: 1.4, hit: 0 }; });
+    L.foes.forEach((f, i) => { if (f.y >= y - 60) { this.foes[i] = this.foe(i); if (quiet && f.y < y + 60) this.foes[i].dead = true; } });
+    L.bones.forEach((b, i) => { if (b.y > y) this.bones[i] = true; });
+    L.chains.forEach((c, i) => { if (c.y > y) this.chains[i] = { th: 0, om: 0 }; });
+    L.doors.forEach((o, i) => { if (o.y > y) this.doors[i] = this.door(); });
+    L.guns.forEach((g, i) => { if (g.y > y) this.guns[i] = true; });
+    L.cells.forEach((c, i) => { if (c.y > y) this.cells[i] = 0; });
+    this.traps.forEach((s, i) => { if (i >= room) { s.on = s.over = false; s.t = 0; } });
+    this.gates = L.gates.map((_, i) => this.bars(i));
     this.phase = 0; this.inside = [];
     this.bolts = [];
     this.calm = true;
     this.dog.hold = this.under();
     this.queued = null;
+  }
+  /** Into a room, for the bench: as he'd come into it, with the hatches under it behind him. */
+  enter(i: number) {
+    const q = this.L.rooms[i];
+    this.at = -1; this.won = false; this.dog.gun = 0;
+    this.L.hatches.forEach((h, k) => { if (h.foot < q.from) this.at = k; });
+    this.place(q.x, q.from, q.gun, i);
     this.ev.push({ t: "back" });
   }
-  /** To a hatch, for the bench. */
-  jump(i: number) { this.at = i; this.won = false; this.revive(); }
 
   step(dt: number) {
     const d = this.dog, L = this.L;
@@ -733,6 +935,7 @@ export class Sim {
     for (const o of this.doors) o.laugh = Math.max(0, o.laugh - dt);
     // down: nothing holds him any more, he falls out of the picture
     if (d.down) { d.down += dt; d.vy -= G * dt; d.x += d.vx * dt; d.y += d.vy * dt; return; }
+    this.house(dt);
 
     // the ground's own business is done where his feet were, then the hop puts him back up
     d.y -= d.lift;
@@ -742,12 +945,13 @@ export class Sim {
     if (sill) { d.brink = sill.edge; d.tilt = sill.way; }
     if (d.brink !== null && d.on === "floor") this.steady(dt);
     if (d.on) {
-      d.air = 0; d.rolled = d.drawn = false;
+      d.air = 0; d.rolled = false; d.drawn = 0;
       if (!d.hop) d.sword = -1;
       if (d.on === "chain") this.swing(dt);
       else if (d.ride >= 0) this.rides(dt);
       else if (d.hold < 0 || !this.live(d.hold)) { d.hold = this.under(); if (d.hold < 0) { d.on = null; d.vx = d.vy = 0; d.haul = d.teeter = 0; d.brink = null; } }
-      if (d.shells < SHELLS && d.sinceShot > 0.42) { d.shells = SHELLS; this.ev.push({ t: "reload" }); }
+      if (d.shells < AMMO[d.gun] && d.sinceShot > RELOAD[d.gun]) { d.shells = AMMO[d.gun]; this.ev.push({ t: "reload" }); }
+      for (let k = 1; k <= d.have; k++) if (d.sinceShot > RELOAD[k]) d.mag[k] = AMMO[k];
       if (d.on === "floor" && (d.lift || d.rise)) this.hops(dt);
       // what he stood on is gone: he goes on from where he is
       else if (d.lift || d.rise) { d.y += d.lift; Object.assign(d, { vy: d.rise, hop: false, lift: 0, rise: 0 }); }
@@ -757,7 +961,7 @@ export class Sim {
       // coming down in the middle of a roll, he rolls on along the ground
       if (hit && hit.on !== "floor") d.roll = 0;
       // a cushion gives him the sword back: it's a new flight
-      if (hit?.spring !== undefined) { d.drawn = false; d.face = hit.on === "left" ? 1 : -1; this.ev.push({ t: "spring", i: hit.spring, n: d.banks, x: d.x, y: d.y, speed }); }
+      if (hit?.spring !== undefined) { d.drawn = 0; d.face = hit.on === "left" ? 1 : -1; this.ev.push({ t: "spring", i: hit.spring, n: d.banks, x: d.x, y: d.y, speed }); }
       else if (hit && !hit.soft) { if (speed > 160) this.ev.push({ t: "bump", on: hit.on, speed }); }
       else if (hit?.on === "chain") {
         if (!(d.stun > 0.12)) {
@@ -794,7 +998,7 @@ export class Sim {
 
     // what hurts
     const r = R - 5;
-    for (const s of L.spikes) if (d.x + r > s.x && d.x - r < s.x + s.w && d.y + r > s.y && d.y - r < s.y + s.h) { this.hurt("spikes", 0, 0, s.nx, s.ny); break; }
+    for (const s of L.spikes) if ((s.gate === undefined || this.gates[s.gate]) && d.x + r > s.x && d.x - r < s.x + s.w && d.y + r > s.y && d.y - r < s.y + s.h) { this.hurt("spikes", 0, 0, s.nx, s.ny); break; }
     for (let i = 0; i < L.saws.length; i++) { if (Math.abs(L.saws[i].y - d.y) > 300) continue; const [x, y] = this.sawAt(i); if (Math.hypot(x - d.x, y - d.y) < L.saws[i].r + r) this.hurt("saw", x, y); }
     for (let i = 0; i < L.coils.length; i++) { const c = L.coils[i]; if (this.coilAt(i) === 1 && Math.abs(c.x - d.x) < c.w / 2 + r && Math.abs(c.y - d.y) < c.h / 2 + r) this.hurt("coil", c.x, d.y); }
     for (let i = 0; i < L.fires.length; i++) { if (Math.abs(L.fires[i].y - d.y) > 200) continue; const [x, y] = this.fireAt(i); if (Math.hypot(x - d.x, y - d.y) < BLAZE - 3 + r) this.hurt("fire", x, y); }
@@ -805,13 +1009,26 @@ export class Sim {
       if (on && this.zapAt(i, this.t - dt) !== 1) this.ev.push({ t: "zap", i });
       if (on && Math.abs(z.x - d.x) < z.w / 2 + r - 4 && d.y - R < z.y + 11 && d.y > z.y) this.hurt("zap", 0, 0, 0, 1);
     }
+    for (let i = 0; i < L.beams.length; i++) {
+      const b = L.beams[i];
+      if (Math.min(b.y, b.ty) - d.y > 400 || d.y - Math.max(b.y, b.ty) > 400) continue;
+      const on = this.beamAt(i) === 1;
+      if (on && b.phase !== null && this.beamAt(i, this.t - dt) !== 1) this.ev.push({ t: "live", i });
+      // back the way he came, whether it can hurt him just now or not: nobody buys his way through with a biscuit. One that lies
+      // flat always throws him down, from above too: thrown up he would come down on it again, and again
+      if (on && !this.ball() && this.burns(i, d.x, d.y)) {
+        const flat = b.y === b.ty, nx = flat ? 0 : Math.sign(d.x - b.x) || -d.face, ny = flat ? -1 : 0;
+        if (d.safe > 0 && !d.down) Object.assign(d, { on: null, hold: -1, chain: -1, ride: -1, vx: nx * 300, vy: flat ? -160 : 180, dart: 0, haul: 0, hop: false, lift: 0, rise: 0, teeter: 0, brink: null, stun: 0.2 });
+        else this.hurt("beam", 0, 0, nx, ny * 1.6);
+      }
+    }
     L.mines.forEach((m, i) => { if (this.mines[i] && Math.hypot(m.x - d.x, m.y - d.y) < m.r + r) this.boom(i); });
     L.turrets.forEach((u, i) => {
       const s = this.turrets[i];
       s.hit = Math.max(0, s.hit - dt);
       if (s.hp <= 0) return;
       if (Math.hypot(u.x - d.x, u.y - d.y) < 22 + r) this.hurt("turret", u.x, u.y);
-      if (Math.abs(u.y - d.y) > 330 || this.calm) return;
+      if (this.turretIn[i] !== this.room || Math.abs(u.y - d.y) > 420 || this.calm) return;
       if ((s.wait -= dt) > 0) return;
       s.wait = 2.5;
       const x = u.x + u.dir * 30, l = Math.hypot(d.x - x, d.y - u.y) || 1;
@@ -844,7 +1061,7 @@ export class Sim {
 
   private guard(i: number, dt: number) {
     const f = this.foes[i], at = this.L.foes[i], d = this.dog, dx = d.x - f.x, dy = d.y - this.middle(i), far = Math.hypot(dx, dy) || 1;
-    const sees = !this.calm && !d.down && !this.won && far < 250 && this.ray(f.x, this.middle(i), dx / far, dy / far, far) >= far - R - 4;
+    const sees = !this.calm && !d.down && !this.won && this.foeIn[i] === this.room && far < (at.from === undefined ? 250 : 420) && this.ray(f.x, this.middle(i), dx / far, dy / far, far) >= far - R - 4;
     const r0 = R - 5;
     f.t += dt;
     const mood = (m: typeof f.mood) => { f.mood = m; f.t = 0; };

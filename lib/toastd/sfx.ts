@@ -53,6 +53,23 @@ export class Sfx {
     else if (what === "guard") { this.hiss(1500, 400, 0.14, 0.5, 1); this.tone([392, 494, 587][k] ?? 392, [388, 490, 583][k] ?? 388, 0.3, 0.2, "triangle", 0.02); }
     else if (what === "laugh") [0, 0.13, 0.26, 0.39, 0.52].forEach((at, i) => this.tone(i % 2 ? 250 : 300, 190, 0.09, 0.14, "square", at));
     else if (what === "shot") { this.hiss(5200, 260, 0.34, 1, 0.5, "lowpass"); this.tone(170, 34, 0.3, 0.9); this.hiss(1400, 400, 0.6, 0.12, 0.7, "bandpass", 0.05); }
+    // the rifle spits; the sniper takes the air out of the room and gives it back; its glass slides open
+    else if (what === "rifle") { this.tone(2400, 260, 0.1, 0.36, "square"); this.hiss(7200, 1400, 0.09, 0.7, 0.8); this.tone(620, 90, 0.16, 0.34); this.hiss(900, 3200, 0.26, 0.1, 2, "bandpass", 0.05); }
+    else if (what === "ray") { this.hiss(300, 7000, 0.11, 0.8, 1.6); this.tone(60, 1300, 0.11, 0.4, "sawtooth"); this.tone(210, 22, 0.9, 1, "sine", 0.1); this.hiss(1900, 60, 0.9, 1, 0.4, "lowpass", 0.1); this.tone(88, 41, 0.8, 0.3, "square", 0.12); }
+    else if (what === "scope") { this.hiss(1500, 3600, 0.07, 0.3, 3); this.tone(740, 1480, 0.1, 0.14, "triangle", 0.03); this.hiss(2600, 1900, 0.03, 0.3, 6, "bandpass", 0.12); }
+    // the wheel springs out, three plucks going up; a tick on each; and the next gun comes out of his coat with its own click
+    else if (what === "wheel") { [520, 690, 920].forEach((f, i) => { this.tone(f * 0.7, f, 0.12, 0.2, "triangle", i * 0.05); this.hiss(1200 + i * 700, 3000, 0.06, 0.16, 2, "bandpass", i * 0.05); }); }
+    else if (what === "tick") { this.tone(1500, 1300, 0.035, 0.16, "triangle"); }
+    else if (what === "arm") { this.hiss(800, 2600, 0.14, 0.22, 1.2); const at = 0.22; if (k === 1) { this.tone(260, 170, 0.05, 0.3, "square", at); this.tone(190, 120, 0.07, 0.32, "square", at + 0.09); } else if (k === 2) { this.tone(1900, 2600, 0.12, 0.14, "triangle", at); this.hiss(4200, 5200, 0.05, 0.3, 4, "bandpass", at); } else { this.tone(120, 62, 0.16, 0.5, "sine", at); this.hiss(1700, 700, 0.09, 0.4, 2, "bandpass", at); this.tone(480, 960, 0.16, 0.12, "sawtooth", at + 0.08); } }
+    // a fanfare for each new gun, a little prouder every time
+    else if (what === "take") { this.hiss(900, 2600, 0.12, 0.2, 1); [392, 523, 659, 784].slice(0, 2 + k).forEach((f, i, a) => this.tone(f, f, i === a.length - 1 ? 0.6 : 0.16, 0.22, "triangle", 0.3 + i * 0.1)); this.tone(98, 98, 0.5, 0.2, "sine", 0.3); }
+    // glass, and what was in it dying down; and it comes back
+    else if (what === "cell") { [2900, 3700, 2300, 4300].forEach((f, i) => this.tone(f, f * 0.9, 0.09, 0.12, "triangle", i * 0.022)); this.hiss(5200, 2200, 0.12, 0.45, 1.4); this.tone(330, 40, 0.5, 0.28, "sawtooth", 0.03); }
+    else if (what === "lit") { this.tone(90, 330, 0.3, 0.16, "sawtooth"); this.tone(990, 990, 0.1, 0.12, "triangle", 0.26); }
+    // a bulkhead: hydraulics, and a slam or a sigh
+    else if (what === "shut") { this.hiss(700, 240, 0.12, 0.4, 0.8); this.tone(120, 38, 0.2, 0.6, "sine", 0.05); this.tone(300, 180, 0.09, 0.14, "square", 0.05); }
+    else if (what === "open") { this.hiss(2600, 700, 0.42, 0.3, 0.9); this.tone(70, 150, 0.35, 0.22, "sawtooth"); [523, 784].forEach((f, i) => this.tone(f, f, 0.18, 0.14, "triangle", 0.12 + i * 0.09)); }
+    else if (what === "alarm") [0, 0.3, 0.6, 0.9].forEach((at) => { this.tone(560, 920, 0.17, 0.2, "square", at); this.tone(920, 560, 0.12, 0.16, "square", at + 0.17); });
     // out of his coat with a ring and a hum; three cuts, each higher; what it goes through; and away
     else if (what === "slash") { this.hiss(2600, 7200, 0.1, 0.34, 2.4); this.tone(1900, 2900, 0.2, 0.1, "triangle"); this.tone(96, 132, 0.42, 0.13, "sawtooth"); }
     else if (what === "cut") { this.hiss(900 + 260 * k, 4200 + 700 * k, 0.09, 0.62, 1.1); this.tone(190 + 70 * k, 620 + 160 * k, 0.07, 0.17, "sawtooth"); if (k > 2) this.hiss(500, 2600, 0.2, 0.3, 0.8); }

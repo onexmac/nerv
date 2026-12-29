@@ -520,6 +520,79 @@ for sheet, i, key, base, z, x, y in (
     hang.add("d." + key, shrink(im, e), dict(ax=round((x + hx / z - (x0 - i % 4 * 960)) * e, 1), ay=round((y + hy / z - (y0 - i // 4 * 1080)) * e, 1), s=PX))
 textures.append(dict(name="hang", size=hang.pack(frames, len(textures), 90)))
 
+# The guns, what he does with them, and him with nothing on his back: five pages laid out for the cutter from the sheets Weave
+# drew (guns.json says which piece of which sheet lies where, and, for the poses drawn again without the shotgun, the very
+# point the old drawing was held by, so one takes the other's place without a step)
+GUNS = json.load(open(f"{SRC}/guns.json"))
+def unbar(im):
+    """The green bar he held on to, out by its colour, and its hairline with it. Where it was: its right edge, and its foot."""
+    a = np.asarray(im.convert("RGBA")).astype(np.float32).copy()
+    r, g, b, al = (a[..., i].copy() for i in range(4))
+    m = (g - r > 26) & (g - b > 8) & (al > 200)
+    if m.sum() < 9000: return im, None, None
+    bar = np.median(a[m][:, :3], 0)
+    k = np.clip((g - np.maximum(r, b) - 3) / ((bar[1] - max(bar[0], bar[2]) - 3) * 0.8), 0, 1)
+    k *= np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
+    left = al * (1 - k)
+    solid = Image.fromarray(np.where(left > 215, 255, 0).astype(np.uint8)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(15))
+    near = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(61))) > 0
+    a[..., 3] = np.where(near, np.minimum(left, np.asarray(solid)), left)
+    a[..., 1] = np.minimum(a[..., 1], np.maximum(a[..., 0], a[..., 2]))
+    cols, rows = np.where(m.sum(0) > m.shape[0] * 0.5)[0], np.where(m.sum(1) > m.shape[1] * 0.45)[0]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"), (int(cols[-1]) + 1 if len(cols) else None), (int(rows[-1]) + 1 if len(rows) else None)
+def grounded(im, far=1):
+    """The line of shadow under his feet: whatever is faint and lies away from him goes."""
+    a = np.asarray(im).copy(); firm = np.asarray(im.getchannel("A").point(lambda v: 255 * (v > 215)).filter(ImageFilter.MinFilter(17)).filter(ImageFilter.MaxFilter(23))) > 0
+    a[..., 3][~firm & (np.arange(a.shape[0])[:, None] > a.shape[0] * 0.93) & (np.arange(a.shape[1]) < a.shape[1] * far)] = 0; return Image.fromarray(a, "RGBA")
+def alone(im, only=False):
+    """Him, without what a neighbour left in his corner."""
+    a = np.asarray(im).copy(); s = a[::4, ::4, 3] > 60; lab, n = label(s); c = np.bincount(lab.ravel(), minlength=n + 1); c[0] = 0
+    big = c.argmax(); keep = np.zeros(n + 1, bool); H, W = s.shape
+    for q in range(1, n + 1):
+        ys, xs = np.nonzero(lab == q)
+        edge = ys.min() == 0 or xs.min() == 0 or ys.max() == H - 1 or xs.max() == W - 1
+        keep[q] = q == big or (not only and c[q] > 12 and not edge and c[q] < c[big] * 0.5)
+    m = np.repeat(np.repeat(keep[lab], 4, 0), 4, 1)[:a.shape[0], :a.shape[1]]
+    m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
+    a[..., 3] = np.where(m, a[..., 3], 0); return Image.fromarray(a, "RGBA")
+# how many of a sheet's pixels make a unit, by the size of his head beside the old drawings'; and how each is held
+ARMED = dict(rf90=(7.4, "feet"), rf60=(7.4, "feet"), rf30=(7.4, "feet"), rf0=(7.4, "feet"), rfdn=(7.4, "feet"), rw90=(5.9, "wall"), rw45=(5.9, "wall"), rw0=(5.9, "wall"), rwdn=(5.9, "wall"),
+             rc0=(5.6, "roof"), rc45=(5.6, "roof"), rc90=(5.6, "roof"), rair0=(6.5, "core"), rair45=(6.5, "core"), listen=(7.3, "feet"),
+             sf70=(7.0, "feet"), sf35=(7.0, "feet"), sf0=(7.0, "feet"), sfdn=(7.0, "feet"), sc45=(5.9, "roof"), sair=(6.2, "core"), yoke=(7.2, "feet"), heavy=(7.2, "feet"), flat3=(7.4, "flat"),
+             gasp=(7.3, "feet"), hoist1=(7.3, "feet"), hoist3=(6.9, "feet"), fling1=(7.3, "feet"), fling3=(7.3, "feet"), coilF=(8.2, "feet"), coilW=(6.0, "wall"), coilC=(5.9, "roof"),
+             RIFLE=(13.6, "mass"), SNIPER=(8.05, "mass"), SHOTGUN=(11.2, "mass"))
+arms, bare, sheets = Atlas("arms", 2048), Atlas("bare", 2048), {}
+for key, q in GUNS.items():
+    if key == "flung": continue
+    if q["page"] not in sheets: sheets[q["page"]] = load(f"guns{q['page']}")
+    x, y, w, h = q["box"]
+    im = unpaper(sheets[q["page"]].crop((x, y, x + w, y + h)), (174, 166, 161))
+    im, edge, foot = unbar(im)
+    if key not in ("RIFLE", "SNIPER", "SHOTGUN"): im = grade(im)
+    if key in ("fling1", "fling3", "sfdn", "rfdn"): im = alone(im, key == "fling1")
+    if key in ARMED:
+        unit, how = ARMED[key]
+        im, x0, y0 = trim((im, 0, 0)); e = PX / unit
+        if how in ("feet", "flat"): im, _, _ = trim((grounded(im, 0.72 if key == "rfdn" else 1), 0, 0))
+        if how == "wall":
+            # by the wall's edge, and halfway from his hand to his lowest foot
+            a = np.asarray(im.getchannel("A")) > 110; on = np.where(a[:, :edge - x0 - 4].any(1))[0]; ax, ay = edge - x0, (on[0] + on[-1]) / 2
+        elif how == "roof":
+            a = np.asarray(im.getchannel("A")) > 110; f = np.where(a[max(0, foot - y0 - 12):foot - y0 + 10].any(0))[0]; ax, ay = (f[0] + f[-1]) / 2, foot - y0
+        else:
+            ax, ay = hold(im, how)
+            # its muzzle hangs lower than his feet
+            if key == "sfdn": ax, ay = hold(im.crop((0, 0, im.width // 2, im.height)).crop(im.crop((0, 0, im.width // 2, im.height)).getbbox()), "feet")
+        arms.add("d." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
+    else:
+        im, blade = unblade(im)
+        im, x0, y0 = trim((im, 0, 0)); e = PX / q["unit"]
+        ax, ay = q["at"][0] - x0, q["at"][1] - y0
+        bare.add("n." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
+        lit(bare, "n." + key, blade, q["at"][0], q["at"][1], e)
+textures.append(dict(name="arms", size=arms.pack(frames, len(textures), 90)))
+textures.append(dict(name="bare", size=bare.pack(frames, len(textures), 90)))
+
 bits = Atlas("bits", 2048)
 # px per unit on the sheet, so each stands as tall as it should beside him
 foes = cells(unpaper(load(f"foes_cut"), PAPER), 4, 3)

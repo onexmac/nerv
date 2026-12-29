@@ -28,7 +28,7 @@ const page = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>TOASTD</title>
-<meta name="claude:search" content="A vertical action platformer drawn like a hand-painted film: a border collie in a long tech-punk coat is slung from wall to wall up a ship, a station and a fortress. Pull back anywhere to aim, let go to fly, tap with another finger to fire the shotgun.">
+<meta name="claude:search" content="A vertical action platformer drawn like a hand-painted film: a border collie in a long tech-punk coat is slung from wall to wall up a ship, a station and a fortress. Pull back anywhere to aim, let go to fly, tap with another finger to fire, hold a finger on him to change guns. Thirty-five rooms, each one a small puzzle that teaches the next.">
 <style>html,body{margin:0;background:#000}${css}</style>
 <body>
 <script>window.TD_BUILD=${JSON.stringify(build)};window.TD_ART=${JSON.stringify({ atlas, img }).replace(/</g, "\\u003c")};</script>

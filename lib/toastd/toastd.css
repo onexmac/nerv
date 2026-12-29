@@ -27,10 +27,13 @@
 .td-bench { position: absolute; right: 10px; bottom: 10px; width: 46px; height: 46px; overflow: hidden; border-radius: var(--r); background: var(--td-ink-soft); touch-action: none; }
 .td-in { position: absolute; right: 0; bottom: 0; box-sizing: border-box; width: 304px; padding: 8px; display: grid; gap: 6px; opacity: calc(var(--k, 0) * 3 - 0.6); }
 .td-row { display: grid; grid-template-columns: 62px 1fr; align-items: center; }
+.td-wide { grid-template-columns: 1fr; }
 .td-label { padding-left: 8px; font-size: 14px; font-weight: 500; color: var(--td-paper-soft); }
 .td-set { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
 .td-opt { appearance: none; border: 0; margin: 0; height: 44px; border-radius: var(--in); background: var(--td-paper-line); color: var(--td-paper); font: 600 15px/1 "Chakra Petch", system-ui, sans-serif; cursor: pointer; }
 .td-opt[aria-pressed="true"] { background: var(--td-paper); color: var(--td-ink); }
+.td-walk { grid-auto-flow: row; grid-template-columns: 44px 1fr 44px; }
+.td-walk .td-opt { min-width: 0; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .td-ver { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 46px 0 8px; font-size: 13px; font-weight: 500; color: var(--td-paper-soft); }
 .td-key { position: absolute; right: 0; bottom: 0; width: 46px; height: 46px; display: grid; place-items: center; appearance: none; border: 0; padding: 0; background: none; color: inherit; cursor: pointer; }
 .td-key svg { grid-area: 1 / 1; }

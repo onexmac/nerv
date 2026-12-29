@@ -1,6 +1,8 @@
-// TOASTD's shaft: three worlds stacked, climbed from the bottom. A level is a list of whole painted pieces and where
-// they stand; what each one collides with was measured from its own outline when the art was packed (scripts/toastd/
-// pack.py), so the drawing and the ground are the same thing. Units: the shaft is 360 wide; y grows upward.
+// TOASTD's shaft: rooms stacked in three worlds, climbed from the bottom, each a lesson (sections.ts) with a bulkhead for a
+// ceiling. A level is a list of whole painted pieces and where they stand; what each one collides with was measured from its
+// own outline when the art was packed (scripts/toastd/pack.py), so the drawing and the ground are the same thing. Units: the
+// shaft is 360 wide; y grows upward.
+import { SECTIONS } from "./sections";
 
 export type WorldKey = "O" | "B" | "R"; // the ship, the station, the enemy's fortress
 export const W = 360;
@@ -12,7 +14,7 @@ export type AtlasFrame = { t: number; x: number; y: number; w: number; h: number
 export type Atlas = { textures: { name: string; size: [number, number] }[]; frames: Record<string, AtlasFrame>; solid: Record<string, Box[]> };
 
 /** A box he can't go through. y is its foot. */
-export type Solid = { x: number; y: number; w: number; h: number; crate: number; /** a door's guards: solid until they are all down */ door?: number; /** a swap block: solid only on its turn */ swap?: 0 | 1 };
+export type Solid = { x: number; y: number; w: number; h: number; crate: number; /** a door's guards: solid until they are all down */ door?: number; /** a swap block: solid only on its turn */ swap?: 0 | 1; /** a bulkhead: solid while it's shut */ gate?: number };
 /** The pale carpet: moss in the ship, snow on the station, ash in the fortress. Where it grows he can land, and nowhere
  *  else (Marcos: "so player can identify where it can land"). `on` says how he'd hold it: a floor, a ceiling, or a wall
  *  at his left or right. It starts at x, y and runs `len` to the right, or up. */
@@ -20,9 +22,9 @@ export type Carpet = { world: WorldKey; on: "floor" | "ceil" | "left" | "right";
 /** A painted piece, by its middle. rot in quarter turns, clockwise. */
 /** A spring band stretched along a wall: he comes off it as fast as he went in, at the same angle. */
 export type Spring = { on: "left" | "right"; x: number; y: number; len: number; solid: number };
-export type Piece = { key: string; x: number; y: number; flip: boolean; rot: number; scale: number; back?: boolean };
+export type Piece = { key: string; x: number; y: number; flip: boolean; rot: number; scale: number; back?: boolean; /** it stands on that bulkhead, and slides with it */ gate?: number };
 export type Crate = { key: string; x: number; y: number; scale: number; solids: number[] };
-export type Spikes = { x: number; y: number; w: number; h: number; nx: number; ny: number };
+export type Spikes = { x: number; y: number; w: number; h: number; nx: number; ny: number; /** only there while that bulkhead is shut */ gate?: number };
 export type Saw = { key: string; x: number; y: number; tx: number; ty: number; period: number; phase: number; r: number };
 export type Mine = { key: string; x: number; y: number; r: number };
 export type Coil = { x: number; y: number; w: number; h: number; phase: number };
@@ -38,18 +40,30 @@ export type Door = { y: number; order: [number, number, number] };
 /** A block that's there on one sling and gone on the next, by its middle. Kind 0 has the round lamp, 1 the diamond. */
 export type Swap = { x: number; y: number; kind: 0 | 1; solid: number };
 /** A guard: a drone that hovers about its place, or one that keeps to its floor from a to b: a toaster, a vacuum cleaner, an armoured cooker. */
-export type Foe = { kind: "drone" | "toaster" | "vac" | "cook"; x: number; y: number; a: number; b: number };
-/** A checkpoint: a glass fire hydrant. `y` is where he has to be near. */
-export type Hatch = { x: number; y: number; foot: number; /** the last one of its tower */ end?: boolean; /** nothing climbs to it: a room of its own begins there */ start?: boolean };
+export type Foe = { kind: "drone" | "toaster" | "vac" | "cook"; x: number; y: number; a: number; b: number; /** one of an ambush: the wall it comes out of */ from?: number };
+/** A checkpoint: a glass fire hydrant. `y` is its middle, `gun` what he has on him by then. */
+export type Hatch = { x: number; y: number; foot: number; gun: Gun; /** the last one */ end?: boolean };
+/** What he carries, one at a time: nothing, the shotgun, the rifle, the sniper. */
+export type Gun = 0 | 1 | 2 | 3;
+export type Pickup = { x: number; y: number; kind: Gun };
+/** Live current from one end to the other. Only a ball gets through it. With a phase it comes and goes; without one it never rests. */
+export type Beam = { x: number; y: number; tx: number; ty: number; phase: number | null };
+/** A power cell: while it's lit, its room's bulkhead stays shut. `back` is how many seconds it stays dead (0 is for good). */
+export type Cell = { x: number; y: number; flat: boolean; gate: number; back: number };
+/** A room's way out: a slab that slides out of the wall. It shuts behind him; before that only its cells, or a trap, keep it shut. */
+export type Gate = { solid: number; key: string; x: number; /** where it hides, inside the wall */ home: number; top: number; h: number; cells: number[]; /** turrets it lives off, as it does off a cell */ turrets: number[] };
+/** An ambush: how high he has to stand for it, and who comes: all of `first` the first time, `again` when he's back. `wait` is each one's own. */
+export type Trap = { y: number; first: number[]; again: number[]; wait: Map<number, number> };
 export type Stage = { world: WorldKey; from: number; to: number; name: string };
 /** A room: the picture holds still on it, from its floor to the next. */
-export type Room = { from: number; to: number; /** a pool table */ pool?: boolean; /** what it says as he gets there */ hint?: string };
+export type Room = { from: number; to: number; name: string; world: WorldKey; /** where he stands as it begins */ x: number; /** what he carries as he comes in */ gun: Gun; /** what it says as he gets there */ hint?: string };
 export type Level = {
   stages: Stage[]; springs: Spring[]; rooms: Room[]; solids: Solid[]; carpets: Carpet[]; pieces: Piece[]; crates: Crate[]; spikes: Spikes[]; saws: Saw[]; mines: Mine[];
   coils: Coil[]; turrets: Turret[]; hatches: Hatch[]; foes: Foe[]; bones: { x: number; y: number }[]; fires: Fire[]; chains: Chain[]; zaps: Zap[]; doors: Door[]; swaps: Swap[]; top: number;
+  guns: Pickup[]; beams: Beam[]; cells: Cell[]; gates: Gate[]; traps: (Trap | null)[];
 };
 
-type Item =
+export type Item =
   | [kind: "long" | "mid" | "small" | "col" | "crate", x: number, top: number]
   | [kind: "ledge" | "short", side: "L" | "R", top: number]
   | [kind: "spikes" | "spikes3", on: "up" | "down", x: number, y: number]
@@ -60,7 +74,7 @@ type Item =
   | [kind: "saw", x: number, y: number, tx: number, ty: number, period: number, phase?: number]
   | [kind: "mine", x: number, y: number]
   | [kind: "coil", x: number, y: number, phase: number]
-  | [kind: "turret", side: "L" | "R", y: number]
+  | [kind: "turret", side: "L" | "R", y: number, /** its room's bulkhead lives off it */ feeds?: boolean]
   | [kind: "drone", x: number, y: number, sway: number]
   | [kind: "toaster" | "vac" | "cook", a: number, b: number, floor: number]
   | [kind: "fire", x: number, near: number, lap: number, phase?: number, way?: 1 | -1]
@@ -69,105 +83,47 @@ type Item =
   | [kind: "door", y: number, a: number, b: number, c: number]
   | [kind: "swap", x: number, top: number, of: 0 | 1]
   | [kind: "bone", x: number, y: number]
-  | [kind: "hatch", x: number, foot: number];
+  | [kind: "hatch", x: number, foot: number]
+  | [kind: "beam", way: "v" | "h", at: number, from: number, to: number, phase?: number]
+  | [kind: "cell", x: number, y: number, flat?: boolean, back?: number]
+  | [kind: "gun", of: 1 | 2 | 3, x: number, top: number]
+  /** a drone of the room's ambush: when it comes (0 the first time, 1 after that), its place, which wall it comes out of, and after how long */
+  | [kind: "wave", time: 0 | 1, x: number, y: number, side: "L" | "R", wait: number]
+  | [kind: "trap", y: number];
+/** A lesson: what it's called, what it teaches (for the proof, scripts/toastd/lessons.mjs), how high it is, where the way out is, and what's in it. */
+export type Section = { name: string; world: WorldKey; h: number; out: "L" | "R"; hint?: string; items: Item[]; /** taken away one at a time, nobody gets out without it */ needs: string[]; /** pieces that are there for another reason than the way up, and why */ spare?: Record<number, string>; /** the shotgun's kick gets round it, and why that's fine */ kick?: string };
 
-// Every room asks one thing. The way on is always up, and always in sight from where he holds on.
-const SHIP: Item[] = [
-  ["long", 100, 0], ["long", 262, 0],
-  // to the left, to the right, to the middle: the sling
-  ["ledge", "L", 170], ["ledge", "R", 340], ["grip", "L", 380, 480], ["mid", 170, 530],
-  // the wall: one side bites, the other holds
-  ["spikes", "R", 640], ["short", "L", 640], ["grip", "L", 690, 790], ["small", 214, 800], ["grip", "R", 830, 900],
-  // the first boxes: only the shotgun opens this floor
-  ["ledge", "R", 940], ["long", 130, 1120], ["crate", 254, 1120], ["crate", 303, 1120],
-  ["hatch", 110, 1120],
-  // a saw that crosses
-  ["ledge", "L", 1290], ["grip", "R", 1320, 1400], ["saw", 100, 1390, 262, 1390, 3.2], ["ledge", "R", 1480],
-  ["mid", 130, 1620], ["hang", 130, 1582], ["drone", 250, 1600, 40], ["spikes", "L", 1740], ["grip", "R", 1640, 1740], ["spikes3", "down", 230, 1757], ["small", 230, 1790],
-  // the pillar: hold its side, then go round it
-  ["grip", "L", 1810, 1890], ["col", 130, 1925], ["ledge", "R", 2000], ["saw", 180, 2060, 180, 2190, 2.4],
-  ["grip", "R", 2100, 2190], ["short", "L", 2170], ["toaster", 190, 300, 2330], ["crate", 58, 2330], ["crate", 107, 2330], ["long", 230, 2330],
-  ["hatch", 240, 2330],
-];
-const STATION: Item[] = [
-  ["ledge", "L", 170], ["coil", 226, 250, 0], ["ledge", "R", 360], ["grip", "L", 280, 380],
-  ["mine", 150, 440], ["mid", 110, 540], ["spikes", "R", 640], ["grip", "L", 590, 700], ["small", 240, 710],
-  ["short", "L", 830], ["bone", 60, 880], ["coil", 180, 930, 0.5], ["grip", "R", 850, 930], ["ledge", "R", 1000],
-  ["crate", 58, 1170], ["mine", 82, 1090], ["crate", 107, 1170], ["long", 220, 1170], ["hatch", 230, 1170], ["grip", "L", 1080, 1240],
-  // walls only: from side to side between spikes
-  ["spikes", "L", 1320], ["grip", "R", 1270, 1370], ["drone", 180, 1390, 60], ["grip", "L", 1430, 1530], ["spikes", "R", 1480], ["grip", "R", 1585, 1680], ["spikes", "L", 1640], ["small", 180, 1700],
-  ["mine", 90, 1830], ["mine", 270, 1830], ["col", 180, 1890], ["grip", "R", 1900, 1990],
-  ["ledge", "L", 2020], ["coil", 210, 2110, 0], ["coil", 280, 2110, 0.5], ["grip", "L", 2090, 2190], ["mid", 230, 2250], ["hang", 230, 2215], ["drone", 110, 2200, 34],
-  ["spikes3", "down", 110, 2307], ["small", 110, 2335], ["grip", "R", 2320, 2400], ["ledge", "R", 2440],
-  ["long", 122, 2600], ["crate", 236, 2600], ["crate", 285, 2600], ["hatch", 110, 2600],
-];
-const FORTRESS: Item[] = [
-  ["ledge", "R", 170], ["turret", "L", 330], ["mid", 200, 360], ["grip", "L", 410, 470], ["short", "L", 480],
-  ["saw", 110, 580, 250, 580, 2.2], ["grip", "R", 500, 600], ["ledge", "R", 670], ["drone", 170, 720, 50], ["spikes", "L", 760], ["small", 140, 830],
-  ["turret", "R", 960], ["grip", "R", 830, 920], ["col", 200, 1010], ["ledge", "L", 1080], ["toaster", 180, 290, 1250],
-  ["long", 230, 1250], ["crate", 72, 1250], ["crate", 121, 1250], ["hatch", 250, 1250],
-  ["spikes", "R", 1400], ["grip", "L", 1340, 1450], ["saw", 120, 1420, 120, 1560, 1.8], ["short", "R", 1540], ["spikes", "L", 1660], ["grip", "R", 1600, 1690],
-  ["small", 200, 1690], ["bone", 300, 1700], ["turret", "L", 1800], ["turret", "R", 1920], ["mid", 180, 1860], ["hang", 180, 1825],
-  ["ledge", "L", 2020], ["saw", 180, 2140, 270, 2140, 1.6], ["saw", 180, 2140, 90, 2140, 1.6], ["grip", "L", 2130, 2230], ["ledge", "R", 2260],
-  ["spikes3", "down", 130, 2342], ["mid", 130, 2380], ["grip", "R", 2330, 2430], ["short", "L", 2510], ["grip", "R", 2520, 2610],
-  ["long", 200, 2660], ["hatch", 200, 2660],
-];
-
-// The pool rooms (eva01): bare walls, and bands that throw him back. Each table is one room, floor to floor, and asks for
-// one more cushion than the last (scripts/toastd/pool.mjs plays them, with the bands and without).
-const TABLE = 540;
-const POOL: Item[][] = [
-  // one: a slab over his head with spikes on its corner; the way round is off the left wall, and so is the way out
-  [["long", 100, 0], ["long", 262, 0], ["hatch", 270, 0], ["spikes", "up", 93, 0], ["long", 241, 200], ["spikes3", "up", 177, 200], ["spring", "L", 60, 510]],
-  // two: left, right, and into the pocket
-  [["long", 241, 0], ["hatch", 241, 0], ["spring", "L", 70, 260], ["spring", "R", 220, 400], ["grip", "L", 430, 530]],
-  // one and one, past a saw
-  [["long", 241, 0], ["hatch", 241, 0], ["spring", "L", 70, 270], ["saw", 180, 170, 180, 450, 3], ["grip", "R", 390, 480], ["spring", "L", 400, 530]],
-  // three in one go
-  [["long", 241, 0], ["hatch", 241, 0], ["spring", "L", 70, 240], ["mine", 180, 330], ["spring", "R", 336, 440], ["spring", "L", 460, 535]],
-];
-// The rooms (eva01): one new thing in each, floor to floor, each on its own, in a world it stands out from: fire on blue,
-// sparks on orange, the enemy in his red. The way out is
-// the hatch on the slab at the top (scripts/toastd/rooms.mjs plays them all).
-export const ROOMS: { name: string; short: string; hint: string; world: WorldKey; h: number; items: Item[] }[] = [
-  { name: "Rolling fire", short: "Fire", hint: "It never stops rolling: land behind it", world: "B", h: 560, items: [
-    ["hatch", 280, 0], ["mid", 112, 150], ["fire", 112, 150, 3.4, 0], ["small", 262, 285], ["fire", 262, 285, 2.7, 0.3, -1], ["mid", 120, 415], ["fire", 120, 415, 3.6, 0], ["fire", 120, 415, 3.6, 0.5], ["grip", "R", 400, 490]] },
-  { name: "The chain", short: "Chain", hint: "Fly into the chain: he takes hold, and swings", world: "O", h: 680, items: [
-    ["hatch", 80, 0], ["small", 180, 440], ["spikes3", "up", 180, 440], ["chain", 180, 410, 86], ["chain", 236, 640, 96]] },
-  { name: "Live floors", short: "Shock", hint: "It crackles before it bites", world: "O", h: 560, items: [
-    ["hatch", 280, 0], ["long", 136, 150], ["zap", 92, 150, 0], ["zap", 180, 150, 0.5], ["mid", 272, 285], ["zap", 272, 285, 0.25], ["long", 136, 415], ["zap", 92, 415, 0.5], ["zap", 180, 415, 0]] },
-  { name: "Bad vacuums", short: "Vac", hint: "It charges at what it sees. The shotgun ends it", world: "R", h: 560, items: [
-    ["hatch", 280, 0], ["long", 118, 160], ["vac", 62, 176, 160], ["long", 242, 340], ["vac", 184, 300, 340], ["grip", "L", 350, 440]] },
-  { name: "Pressure cookers", short: "Pot", hint: "Its spikes peek out first. Shoot it while they are out", world: "R", h: 600, items: [
-    ["hatch", 280, 0], ["long", 118, 150], ["cook", 64, 172, 150], ["mid", 262, 290], ["cook", 240, 284, 290], ["long", 122, 440], ["cook", 66, 178, 440]] },
-  { name: "Door guards", short: "Door", hint: "Count their lamps: one first, then two, then three", world: "R", h: 640, items: [
-    ["hatch", 280, 0], ["ledge", "L", 110], ["door", 270, 2, 1, 3], ["mid", 180, 380], ["door", 530, 3, 1, 2]] },
-  { name: "Swap blocks", short: "Swap", hint: "Every sling swaps the blocks", world: "B", h: 600, items: [
-    ["hatch", 280, 0], ["swap", 90, 160, 1], ["swap", 131.5, 160, 1], ["swap", 230, 290, 0], ["swap", 271.5, 290, 0], ["swap", 90, 420, 1], ["swap", 131.5, 420, 1], ["short", "R", 440],
-    ["swap", 54.8, 600, 0], ["swap", 96.3, 600, 0], ["swap", 137.8, 600, 0]] },
-];
-/** Between one room and the next: enough for each to keep its own sky. */
-const APART = 1000;
-const SHIP_TOP = 2330, STATION_TOP = 2600, FORTRESS_TOP = 2660;
 const CRATE = 0.77;
 /** How big the electrodes are drawn, and a swap block's side. */
 export const ZAP = 0.8, SWAP = 41.2;
 /** How far under its slab a chain's ring is. */
 export const RING = 26;
 
-export function buildLevel(atlas: Atlas): Level {
-  const L: Level = { stages: [], springs: [], rooms: [], solids: [], carpets: [], pieces: [], crates: [], spikes: [], saws: [], mines: [], coils: [], turrets: [], hatches: [], foes: [], bones: [], fires: [], chains: [], zaps: [], doors: [], swaps: [], top: 0 };
+/** Where a floor's fixed slab and its bulkhead stand, by the side the way through is on, in each world: their middles, and where the bulkhead hides. */
+const FLOOR: Record<WorldKey, Record<"L" | "R", { slab: number; gate: number; home: number }>> = {
+  O: { L: { slab: 260, gate: 98, home: -66 }, R: { slab: 100, gate: 262, home: 426 } },
+  B: { L: { slab: 245, gate: 112, home: -52 }, R: { slab: 115, gate: 248, home: 412 } },
+  R: { L: { slab: 249, gate: 110, home: -48 }, R: { slab: 111, gate: 250, home: 408 } },
+};
+/** Half as deep into the shaft as a way through is wide. */
+export const GAP = 126;
+
+/** The tower, or some of its rooms alone, for the proofs: from a room on, with what he has on him by then. */
+export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: { x: number; gun: Gun } = { x: 120, gun: 0 }): Level {
+  const L: Level = { stages: [], springs: [], rooms: [], solids: [], carpets: [], pieces: [], crates: [], spikes: [], saws: [], mines: [], coils: [], turrets: [], hatches: [], foes: [], bones: [], fires: [], chains: [], zaps: [], doors: [], swaps: [], top: 0, guns: [], beams: [], cells: [], gates: [], traps: [] };
   const size = (key: string) => { const f = atlas.frames[key]; return { w: f.w / f.s, h: f.h / f.s }; };
   const solid = (x: number, y: number, w: number, h: number, crate = -1) => L.solids.push({ x, y, w, h, crate }) - 1;
 
   // the walls first: 0 is the left one, 1 the right one
-  const top = SHIP_TOP + STATION_TOP + FORTRESS_TOP, pool = top + 1800, end = pool + POOL.length * TABLE, high = end + ROOMS.reduce((n, r) => n + r.h + APART, 0) + 2200;
-  solid(-200, -600, 200 + WALL, high);
-  solid(W - WALL, -600, 200 + WALL, high);
+  const top = sections.reduce((n, r) => n + r.h, 0);
+  L.top = top;
+  solid(-200, -600, 200 + WALL, top + 2200);
+  solid(W - WALL, -600, 200 + WALL, top + 2200);
 
   /** The box over this spot whose underside is nearest to that height. */
   const below = (x: number, y: number) => L.solids.map((s, i) => ({ s, i })).filter(({ s, i }) => i > 1 && x > s.x && x < s.x + s.w).sort((a, b) => Math.abs(a.s.y - y) - Math.abs(b.s.y - y))[0];
-  const put = (w: WorldKey, base: number, items: Item[]) => {
+  let gun = start.gun;
+  const put = (w: WorldKey, base: number, items: Item[], room = 0) => {
     for (const it of items) {
       const k = it[0], key = `${w}.${k}`;
       if (k === "long" || k === "mid" || k === "small" || k === "col" || k === "crate") {
@@ -193,9 +149,9 @@ export function buildLevel(atlas: Atlas): Level {
       } else if (k === "spikes" || k === "spikes3") {
         const s = size(key), on = it[1];
         if (on === "up" || on === "down") {
-          const x = it[2], y = base + (it[3] as number), up = on === "up";
-          L.pieces.push({ key, x, y: y + (up ? s.h / 2 - 3 : 3 - s.h / 2), flip: false, rot: up ? 0 : 2, scale: 1 });
-          L.spikes.push({ x: x - s.w / 2 + 5, y: up ? y : y - s.h + 9, w: s.w - 10, h: s.h - 9, nx: 0, ny: up ? 1 : -1 });
+          const x = it[2], y = base + (it[3] as number), up = on === "up", under = L.gates[room - 1], gate = it[3] === 0 && under && Math.abs(x - (under.home < 0 ? WALL + GAP / 2 : W - WALL - GAP / 2)) < GAP / 2 ? room - 1 : undefined;
+          L.pieces.push({ key, x, y: y + (up ? s.h / 2 - 3 : 3 - s.h / 2), flip: false, rot: up ? 0 : 2, scale: 1, gate });
+          L.spikes.push({ x: x - s.w / 2 + 5, y: up ? y : y - s.h + 9, w: s.w - 10, h: s.h - 9, nx: 0, ny: up ? 1 : -1, gate });
         } else {
           const y = base + (it[2] as number), left = on === "L";
           L.pieces.push({ key, x: left ? WALL + s.h / 2 - 6 : W - WALL - s.h / 2 + 6, y, flip: false, rot: left ? 1 : 3, scale: 1 });
@@ -216,7 +172,7 @@ export function buildLevel(atlas: Atlas): Level {
         L.saws.push({ key: w === "B" ? "O.saw" : key, x, y: base + y, tx, ty: base + ty, period, phase, r: 27 });
       } else if (k === "mine") L.mines.push({ key: w === "R" ? "O.mine" : key, x: it[1], y: base + it[2], r: 19 });
       else if (k === "coil") { const s = size("B.coil"); L.coils.push({ x: it[1], y: base + it[2], w: s.w * 0.62, h: s.h * 0.8, phase: it[3] }); }
-      else if (k === "turret") L.turrets.push({ x: it[1] === "L" ? WALL + 12 : W - WALL - 12, y: base + it[2], dir: it[1] === "L" ? 1 : -1 });
+      else if (k === "turret") { if (it[3]) L.gates[room].turrets.push(L.turrets.length); L.turrets.push({ x: it[1] === "L" ? WALL + 12 : W - WALL - 12, y: base + it[2], dir: it[1] === "L" ? 1 : -1 }); }
       else if (k === "drone") L.foes.push({ kind: k, x: it[1], y: base + it[2], a: it[1] - it[3], b: it[1] + it[3] });
       else if (k === "fire") {
         const [, x, near, lap, phase = 0, way = 1] = it, s = L.solids.filter((s) => x > s.x && x < s.x + s.w && s.h < 200).sort((a, b) => Math.abs(a.y + a.h - base - near) - Math.abs(b.y + b.h - base - near))[0];
@@ -231,7 +187,16 @@ export function buildLevel(atlas: Atlas): Level {
         L.carpets.push({ world: w, on: "floor", x: x - SWAP / 2, y: base + t, len: SWAP, solids: [id], crate: -1, swap: kind });
       } else if (k === "toaster" || k === "vac" || k === "cook") L.foes.push({ kind: k, x: (it[1] + it[2]) / 2, y: base + it[3], a: it[1], b: it[2] });
       else if (k === "bone") L.bones.push({ x: it[1], y: base + it[2] });
-      else if (k === "hatch") L.hatches.push({ x: it[1], y: base + it[2] + 33, foot: base + it[2] });
+      else if (k === "hatch") L.hatches.push({ x: it[1], y: base + it[2] + 33, foot: base + it[2], gun });
+      else if (k === "beam") { const [, way, at, from, to, phase = null] = it; L.beams.push(way === "v" ? { x: at, y: base + from, tx: at, ty: base + to, phase } : { x: from, y: base + at, tx: to, ty: base + at, phase }); }
+      else if (k === "cell") { const [, x, y, flat = false, back = 0] = it; L.gates[room].cells.push(L.cells.length); L.cells.push({ x, y: base + y, flat, gate: room, back }); }
+      else if (k === "gun") { gun = it[1]; L.guns.push({ x: it[2], y: base + it[3] + 34, kind: gun }); }
+      else if (k === "trap") L.traps[room] = { y: base + it[1], first: [], again: [], wait: new Map() };
+      else if (k === "wave") {
+        const [, time, x, y, side, wait] = it, t = L.traps[room]!;
+        t[time ? "again" : "first"].push(L.foes.length); t.wait.set(L.foes.length, wait);
+        L.foes.push({ kind: "drone", x, y: base + y, a: x - 26, b: x + 26, from: side === "L" ? WALL - 30 : W - WALL + 30 });
+      }
     }
   };
 
@@ -240,33 +205,25 @@ export function buildLevel(atlas: Atlas): Level {
     const s = size("O.long");
     L.pieces.push({ key: "O.long", x, y: -i * 38 - s.h / 2, flip: i % 2 > 0, rot: 0, scale: 1, back: true });
   }
-  const S = SHIP_TOP, B = STATION_TOP;
-  put("O", 0, SHIP);
-  put("B", S, STATION);
-  put("R", S + B, FORTRESS);
+  put("O", 0, [["long", 100, 0], ["long", 262, 0]]);
+  // each room, and over it the floor of the next: a slab, and the bulkhead that shuts behind him
+  const NAMES: Record<WorldKey, string> = { O: "The ship", B: "The station", R: "The fortress" };
+  let at = 0, x = start.x;
+  sections.forEach((r, i) => {
+    const next = sections[i + 1], w = next?.world ?? r.world, f = FLOOR[w][r.out], key = `${w}.long`, s = size(key), [, , bw, bh] = atlas.solid[key][0], head = at + r.h;
+    L.gates.push({ solid: solid(f.gate - bw / 2, head - bh, bw, bh), key, x: f.gate, home: f.home, top: head, h: s.h, cells: [], turrets: [] });
+    L.solids[L.gates[i].solid].gate = i;
+    L.traps.push(null);
+    L.rooms.push({ from: at, to: head, name: r.name, world: r.world, x, gun, hint: r.hint });
+    put(w, head, [["long", f.slab, 0]]);
+    put(r.world, at, r.items, i);
+    // where he comes up over the edge of its floor, whichever side the way in is on
+    x = 180;
+    if (!next || next.world !== r.world) L.stages.push({ world: r.world, name: NAMES[r.world], from: L.stages.length ? L.stages[L.stages.length - 1].to : -400, to: next ? head - 16 : head + 1200 });
+    at = head;
+  });
+  // the top of the tower
+  put(sections[sections.length - 1].world, top, [["hatch", sections[sections.length - 1].out === "L" ? 224 : 136, 0]]);
   L.hatches[L.hatches.length - 1].end = true;
-  // what a room of its own stands on, out of sight
-  const cellar = (w: WorldKey, y: number) => { for (let i = 1; i < 6; i++) for (const x of i % 2 ? [40, 200, 340] : [100, 262]) L.pieces.push({ key: `${w}.long`, x, y: y - i * 38 - size(`${w}.long`).h / 2, flip: i % 2 > 0, rot: 0, scale: 1, back: true }); };
-  cellar("B", pool);
-  POOL.forEach((items, i) => { put("B", pool + i * TABLE, items); L.rooms.push({ from: pool + i * TABLE, to: pool + (i + 1) * TABLE, pool: true }); });
-  put("B", end, [["long", 241, 0], ["hatch", 278, 0]]);
-  L.hatches[L.hatches.length - 1].end = true;
-  L.stages = [
-    { world: "O", name: "The ship", from: -400, to: S + 70 }, { world: "B", name: "The station", from: S + 70, to: S + B + 70 }, { world: "R", name: "The fortress", from: S + B + 70, to: top + 1200 },
-    { world: "B", name: "Pool", from: top + 1200, to: end + 340 },
-  ];
-  L.hatches.find((q) => q.foot === pool)!.start = true;
-  let at = end + APART;
-  for (const r of ROOMS) {
-    cellar(r.world, at);
-    put(r.world, at, [["long", 100, 0], ["long", 262, 0], ["long", 241, r.h], ...r.items, ["hatch", 276, r.h]]);
-    const mine = L.hatches.filter((q) => q.foot >= at);
-    mine[0].start = true; mine[mine.length - 1].end = true;
-    L.rooms.push({ from: at, to: at + r.h, hint: r.hint });
-    // the clouds between two skies hang halfway, out of both pictures (view.ts puts them a little over a stage's end)
-    L.stages.push({ world: r.world, name: r.name, from: L.stages[L.stages.length - 1].to, to: at + r.h + 340 });
-    at += r.h + APART;
-  }
-  L.top = top;
   return L;
 }

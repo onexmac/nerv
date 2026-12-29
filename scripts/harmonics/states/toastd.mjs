@@ -9,7 +9,7 @@ export default async function (page, check) {
   await page.evaluate(() => {
     toastd.bench(false); for (let i = 0; i < 90; i++) toastd.step(1 / 60);
     const s = toastd.sim, h = s.L.hatches[s.L.hatches.length - 1];
-    s.jump(4); Object.assign(s.dog, { x: h.x, y: h.foot + 17, on: "floor", hold: -1 });
+    s.enter(s.L.rooms.length - 1); Object.assign(s.dog, { x: h.x, y: h.foot + 17, on: "floor", hold: -1 });
     for (let i = 0; i < 90; i++) toastd.step(1 / 60); toastd.render();
   });
   await page.waitForTimeout(1100);

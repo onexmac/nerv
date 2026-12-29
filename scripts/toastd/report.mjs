@@ -12,8 +12,10 @@ const whole = parse(text), rows = Array.isArray(whole) ? whole : whole?.docs ?? 
 const logs = rows.map((d) => d.data ?? d).filter((d) => d && d.v === 1 && Array.isArray(d.r) && (!only || d.build === only || d.sid === only)).sort((a, b) => (a.sid < b.sid ? -1 : a.sid > b.sid ? 1 : a.n - b.n));
 if (!logs.length) { console.log("No play logs yet."); process.exit(0); }
 
-const WORLD = ["ship", "station", "fortress", "pool rooms", "rolling fire", "the chain", "live floors", "bad vacuums", "pressure cookers", "door guards", "swap blocks"], cuts = logs.at(-1).cuts;
-const world = (y) => cuts.filter((c) => y >= c).length;
+// a place is a room; the builds before there were rooms only knew their worlds
+const rooms = logs.at(-1).rooms, cuts = rooms ? rooms.slice(1) : logs.at(-1).cuts;
+const WORLD = rooms ? (await import("./play.mjs")).T.SECTIONS.map((q, i) => `${i} ${q.name}`) : ["ship", "station", "fortress", "pool rooms", "rolling fire", "the chain", "live floors", "bad vacuums", "pressure cookers", "door guards", "swap blocks"];
+const world = (y) => Math.min(WORLD.length - 1, cuts.filter((c) => y >= c - 2).length);
 const visits = [...new Set(logs.map((l) => l.sid))].map((sid) => { const mine = logs.filter((l) => l.sid === sid); return { sid, last: mine.at(-1), first: mine[0], r: mine.flatMap((l) => l.r).sort((a, b) => a.t - b.t) }; }).sort((a, b) => (a.first.at < b.first.at ? -1 : 1));
 const all = visits.flatMap((v) => v.r), fly = all.filter((r) => r.k === "fly");
 const pct = (n, of) => (of ? `${Math.round((100 * n) / of)}%` : "–"), mid = (xs) => (xs.length ? [...xs].sort((a, b) => a - b)[xs.length >> 1] : 0);
@@ -24,10 +26,17 @@ const spots = (xs, x, y, least = 2) => tally(xs, (r) => `${world(y(r))}|${Math.r
 
 say(`${visits.length} ${visits.length === 1 ? "visit" : "visits"}, ${all.length} records`, visits.slice(-8).map((v) => { const end = Math.max(...v.r.map((r) => r.t)) / 60000, top = Math.max(...v.r.map((r) => r.y2 ?? r.y)); return `${v.first.at.slice(0, 16).replace("T", " ")} UTC, ${v.last.build}, visit ${v.sid}: ${end.toFixed(1)} min, up to y ${top} (${WORLD[world(top)]}), ${v.r.filter((r) => r.k === "dead").length} falls${v.r.some((r) => r.k === "won") ? ", reached the top" : ""}`; }));
 
-say("By world", WORLD.map((w, i) => {
+say(rooms ? "By room" : "By world", WORLD.map((w, i) => {
   const f = fly.filter((r) => world(r.y) === i), h = all.filter((r) => (r.k === "hurt" || r.k === "dead") && world(r.y) === i);
   return f.length ? `${w}: ${f.length} slings, ${pct(f.filter((r) => r.to === "hurt").length, f.length)} end hurt, ${pct(f.filter((r) => r.bumps).length, f.length)} bounce off bare metal, waits ${(mid(f.map((r) => r.w)) / 1000).toFixed(1)} s before a sling; hurt ${h.length} (${tally(h, (r) => r.by).map(([k, n]) => `${k} ${n}`).join(", ") || "never"}), falls ${h.filter((r) => r.k === "dead").length}` : "";
 }));
+// how long each room held them: from when they came in to when they came into the next
+const stay = new Map();
+for (const v of visits) { const at = v.r.filter((r) => r.k === "room"); at.forEach((r, k) => { const n = at[k + 1]; if (!n || n.i !== r.i + 1) return; const q = stay.get(r.i) ?? []; q.push([(n.clock - r.clock) || 0, n.falls - r.falls]); stay.set(r.i, q); }); }
+if (stay.size) say("How long a room holds them", [...stay].sort((a, b) => mid(b[1].map((q) => q[0])) - mid(a[1].map((q) => q[0]))).slice(0, 10).map(([i, q]) => `${WORLD[i]}: ${mid(q.map((x) => x[0]))} s, ${q.reduce((n, x) => n + x[1], 0)} falls in ${q.length} ${q.length === 1 ? "visit" : "visits"}`));
+const GUN = ["nothing", "shotgun", "rifle", "sniper"], by = (k, g) => all.filter((r) => r.k === k && (g === undefined || r.gun === g));
+say("Guns", [1, 2].map((g) => { const q = by("shot", g); return q.length ? `${GUN[g]}: ${q.length} shots, ${pct(q.filter((r) => r.hits).length, q.length)} hit something` : ""; }), by("scope").length ? `sniper: scope opened ${by("scope").length} times, fired ${by("ray").length}, ${pct(by("ray").filter((r) => r.hits).length, by("ray").length)} hit something` : "",
+  by("wheel").length ? `the wheel: opened ${by("wheel").length} times; ${by("arm").length} changes (${tally(by("arm"), (r) => GUN[r.kind]).map(([k, n]) => `${k} ${n}`).join(", ")}), ${by("arm").filter((r) => r.air).length} in the air` : by("arm").length ? `${by("arm").length} changes of gun` : "", by("nothing").length ? `a tap for a shot with nothing in his paws: ${by("nothing").length}` : "");
 const hurts = all.filter((r) => r.k === "hurt" || r.k === "dead");
 say("Where it hurts", spots(hurts, (r) => r.x, (r) => r.y));
 say("Where bare metal throws him off", spots(fly.filter((r) => r.bump), (r) => r.bump[0], (r) => r.bump[1]));

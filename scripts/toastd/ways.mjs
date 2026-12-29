@@ -4,13 +4,17 @@
 //   node scripts/toastd/ways.mjs <atlas.json>
 import fs from "node:fs";
 import esbuild from "esbuild";
+import { rig } from "./play.mjs";
 const out = await esbuild.build({ stdin: { contents: 'export * from "./lib/toastd/sim"; export * from "./lib/toastd/level"; export * from "./lib/toastd/anim";', resolveDir: process.cwd(), loader: "ts" }, bundle: true, write: false, format: "esm", platform: "node" });
 const T = await import("data:text/javascript;base64," + Buffer.from(out.outputFiles[0].text).toString("base64"));
-const atlas = JSON.parse(fs.readFileSync(process.argv[2], "utf8")), F = atlas.frames, L = T.buildLevel(atlas);
+const atlas = JSON.parse(fs.readFileSync(process.argv[2], "utf8")), F = atlas.frames, tower = T.buildLevel(atlas);
+let L = tower;
 let bad = 0;
 const ok = (name, yes, more = "") => { if (!yes) bad++; console.log(yes ? "ok " : "NO ", name, more); };
+const RIG = rig(atlas);
+const armed = (s) => { Object.assign(s.dog, { gun: 1, have: 1, shells: 2 }); return s; };
 /** The two of them, a sixtieth of a second at a time, as the game runs them. */
-const pair = () => { const s = new T.Sim(L), a = new T.Actor(F), all = new Set(); return { s, a, all, cues: [], go(n = 1, each) { for (let i = 0; i < n; i++) { s.step(1 / 120); s.step(1 / 120); const ev = s.ev; s.ev = []; ev.forEach((e) => a.hear(e, s)); a.step(1 / 60, s); if (a.cue) { this.cues.push(a.cue); a.cue = ""; } const p = a.pose(s); all.add(p.f); each?.(p, ev, i); } return this; } }; };
+const pair = () => { const s = armed(new T.Sim(L)), a = new T.Actor(F), all = new Set(); return { s, a, all, cues: [], go(n = 1, each) { for (let i = 0; i < n; i++) { s.step(1 / 120); s.step(1 / 120); const ev = s.ev; s.ev = []; ev.forEach((e) => a.hear(e, s)); a.step(1 / 60, s); if (a.cue) { this.cues.push(a.cue); a.cue = ""; } const p = a.pose(s); all.add(p.f); each?.(p, ev, i); } return this; } }; };
 
 const names = T.FENCE.flat().map(([f]) => f).concat(T.TWIRL.map(([f]) => f)), gone = [...new Set(names)].filter((f) => !F["d." + f]);
 ok("every drawing is there", !gone.length, gone.join(" ") || `${new Set(names).size} of them`);
@@ -28,7 +32,7 @@ for (let way = 0; way < T.STYLES; way++) {
 }
 
 /** What hangs him where: the first good carpet of that kind. */
-const hung = (on) => { const p = pair(), c = L.carpets.find((q) => q.on === on && q.len > 60 && q.swap === undefined && (q.crate ?? -1) < 0), d = p.s.dog; Object.assign(d, on === "ceil" ? { x: c.x + c.len / 2, y: c.y - T.R - 0.01 } : { x: c.x + (on === "left" ? T.R + 0.01 : -T.R - 0.01), y: c.y + c.len / 2 }, { on, vx: 0, vy: 0 }); d.hold = p.s.under(); return p.go(40); };
+const hung = (on) => { L = on === "ceil" ? RIG : tower; const p = pair(), c = L.carpets.find((q) => q.on === on && q.len > 60 && q.swap === undefined && (q.crate ?? -1) < 0), d = p.s.dog; Object.assign(d, on === "ceil" ? { x: c.x + c.len / 2, y: c.y - T.R - 0.01 } : { x: c.x + (on === "left" ? T.R + 0.01 : -T.R - 0.01), y: c.y + c.len / 2 }, { on, vx: 0, vy: 0 }); d.hold = p.s.under(); return p.go(40); };
 for (const on of ["left", "right", "ceil"]) {
   const p = hung(on), seen = []; let off = 0, held = true; p.s.slash();
   p.go(50, (q) => { if (!/^d\.(cling|fan)/.test(q.f)) return; if (seen.at(-1) !== q.f) seen.push(q.f); held &&= q.on === on && !q.up; off = Math.max(off, on === "ceil" ? 0 : Math.abs(q.rot)); });
@@ -36,6 +40,7 @@ for (const on of ["left", "right", "ceil"]) {
   ok(`hanging, ${on}: his own way, his paw never leaves it, and back to rest`, held && !off && seen.length >= 7 && /^d\.(wall|hang)/.test(p.go(20).a.pose(p.s).f), `${seen.join(" ")} then ${after}`);
   const q = hung(on); q.s.slash(); q.go(8); q.s.setAim(on === "right" ? -0.9 : 0.9, -0.3, 80); q.go(1); ok(`hanging, ${on}: a sling puts it away at once`, /^d\.(wall|ceil)/.test(q.a.pose(q.s).f), q.a.pose(q.s).f);
 }
+L = tower;
 // aiming in the middle of a jump: he treads the air, at every angle, always one of the drawings made for it, never a jump of more than a drawing's reach
 { const bad = [], n = new Set();
   for (let deg = -88; deg <= 88; deg += 11) { const p = pair(); Object.assign(p.s.dog, { x: 180, y: 1200, on: null, hold: -1, vx: 0, vy: 100, air: 0.2 }); p.s.touch = () => -1; let legs = new Set(), last = "";
