@@ -64,22 +64,38 @@ export function inkSvg(k: string): string | null {
   return INK[k] ? own(INK[k], SIZE[k] ?? 20) : null;
 }
 
-/** A two-state ink icon (view-toggle, menu-close): `on` runs its to-a morph and holds there, off its to-b.
- *  Without `move` it lands at once (a key drawn in a state it is already in). */
+/** A two-state ink icon (view-toggle, menu-close): `on` takes its to-a shape, off its to-b. The shape it lands on
+ *  is written into the drawing itself, and the morph that carries it there is a fresh copy that lets go when done
+ *  (fill remove), so no frozen animation is left to fight the next one: Safari kept the X after the contents closed
+ *  (Marcos, 29 Dec: "doesn't get back to burger after it closes"). Without `move` it lands at once. */
+const MORPHS = new WeakMap<SVGSVGElement, { a: SVGAnimationElement; at: Element; live?: SVGAnimationElement }[]>();
 export function inkState(svg: SVGSVGElement, on: boolean, move = true) {
-  const go = svg.querySelectorAll<SVGAnimationElement>(on ? ".to-a" : ".to-b");
-  const stop = svg.querySelectorAll<SVGAnimationElement>(on ? ".to-b" : ".to-a");
-  if (!go.length) return;
-  stop.forEach((a) => {
+  let list = MORPHS.get(svg);
+  if (!list) {
+    list = [...svg.querySelectorAll<SVGAnimationElement>(".to-a, .to-b")].map((a) => ({ a, at: a.parentElement! }));
+    list.forEach((m) => m.a.remove());
+    MORPHS.set(svg, list);
+  }
+  for (const m of list) {
+    m.live?.remove();
+    m.live = undefined;
+  }
+  for (const m of list) {
+    if (!m.a.classList.contains(on ? "to-a" : "to-b")) continue;
+    const name = m.a.getAttribute("attributeName");
+    const vals = (m.a.getAttribute("values") ?? "").split(";").map((v) => v.trim()).filter(Boolean);
+    const end = m.a.getAttribute("to") ?? vals[vals.length - 1];
+    const plain = m.a.localName === "animate" && name && end;
+    if (plain) m.at.setAttribute(name!, end!);
+    if (!move && plain) continue;
+    const c = m.a.cloneNode(true) as SVGAnimationElement;
+    if (plain) c.setAttribute("fill", "remove");
+    m.at.appendChild(c);
+    m.live = c;
     try {
-      a.endElement();
+      c.beginElementAt(move ? 0 : -30);
     } catch {}
-  });
-  go.forEach((a) => {
-    try {
-      a.beginElementAt(move ? 0 : -30);
-    } catch {}
-  });
+  }
 }
 
 /** Holds a key's two-state icon to one of its classes: the morph runs each time the class comes or goes. */
