@@ -16,9 +16,10 @@ import type { Section } from "./level";
 
 export const SECTIONS: Section[] = [
   // ---- the ship: his own body first, and nothing in his paws
-  // the second step is further than he could roll up to: only a sling gets there
-  { name: "Sling", world: "O", h: 620, out: "R", needs: ["sling"], hint: "Pull back anywhere, and let go", items: [["ledge", "L", 190], ["ledge", "R", 436]],
-    route: [["sling", 70, 190], ["sling", 290, 436], ["sling", 100, 620]] },
+  // he stands on the left and looks to the right, so that's where it begins (Marcos: "first platform ought to be on the right").
+  // The second step is further than he could roll up to: only a sling gets there
+  { name: "Sling", world: "O", h: 610, out: "L", needs: ["sling"], hint: "Pull back anywhere, and let go", items: [["ledge", "R", 180], ["ledge", "L", 426]],
+    route: [["sling", 290, 180], ["sling", 70, 426], ["sling", 250, 610]] },
   // the walls are bare metal but for the moss: he bounces off once, and knows
   { name: "Moss", world: "O", h: 600, out: "L", needs: ["moss"], items: [["grip", "R", 110, 190], ["grip", "L", 350, 450]],
     route: [["sling", 326, 150], ["sling", 34, 400], ["sling", 250, 600]] },
