@@ -36,6 +36,9 @@ export class Sfx {
     if (what === "sling") { this.tone(170 + 90 * k, 520 + 260 * k, 0.1, 0.22, "triangle"); this.hiss(500, 2600, 0.2, 0.25 * (0.4 + 0.6 * k)); }
     else if (what === "land") { this.tone(150, 48, 0.13, 0.3 + 0.35 * k); this.hiss(900, 200, 0.12, 0.12 + 0.2 * k, 0.6, "lowpass"); }
     else if (what === "roll") { this.hiss(420, 1500, 0.24, 0.26, 0.7); this.tone(130, 70, 0.08, 0.2); this.tone(105, 58, 0.09, 0.16, "sine", 0.13); }
+    // the same tumble, going up; and the current that only tickled him
+    else if (what === "soar") { this.hiss(480, 2400, 0.3, 0.28, 0.7); this.tone(150, 330, 0.16, 0.2, "triangle"); this.tone(105, 58, 0.09, 0.14, "sine", 0.02); }
+    else if (what === "through") { [0, 0.04, 0.08].forEach((at, i) => this.hiss(3000 + i * 1400, 5200, 0.05, 0.2, 2.5, "bandpass", at)); this.tone(620, 1240, 0.12, 0.13, "triangle", 0.02); }
     else if (what === "catch") { this.hiss(1500, 500, 0.06, 0.4, 0.9); this.tone(210, 90, 0.08, 0.26); }
     else if (what === "up") { this.hiss(700, 1700, 0.1, 0.16, 0.8); this.tone(120, 66, 0.07, 0.18); }
     // his arms: a slide whistle that can't make up its mind

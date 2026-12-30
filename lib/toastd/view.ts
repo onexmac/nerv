@@ -150,8 +150,21 @@ export class View {
     } else if (e.t === "roll" || e.t === "skid") {
       // the ground answers twice: where he throws himself, and where he brakes
       const w = d.way, on = !!d.on, go = e.t === "roll";
-      if (on) this.add(["x.puff0", "x.puff0", "x.puff1"], d.x + (go ? -w * 14 : w * 24), d.y - R + 6, 0.34, { s0: 0.26, s1: go ? 0.72 : 0.6, vx: go ? -w * 46 : w * 70, vy: 14, drag: 4, look: { tint: dust, a: 0.8 }, rot: rnd(d.x) * 6 });
+      if (go && e.dir === 0) {
+        // up: off the ground it goes out to both sides, in the air it drops away under him
+        for (const q of e.air ? [0] : [-1, 1]) this.add(["x.puff0", "x.puff0", "x.puff1"], d.x + q * 12, d.y - R + (e.air ? 0 : 5), 0.36, { s0: 0.3, s1: e.air ? 0.9 : 0.75, vx: q * 90, vy: e.air ? -90 : 12, drag: 4, look: { tint: dust, a: 0.8 }, rot: rnd(d.x + q) * 6 });
+        if (!e.air) this.shake = Math.max(this.shake, 1.5);
+      } else if (on) this.add(["x.puff0", "x.puff0", "x.puff1"], d.x + (go ? -w * 14 : w * 24), d.y - R + 6, 0.34, { s0: 0.26, s1: go ? 0.72 : 0.6, vx: go ? -w * 46 : w * 70, vy: 14, drag: 4, look: { tint: dust, a: 0.8 }, rot: rnd(d.x) * 6 });
       else this.add(["x.puff0", "x.puff1"], d.x - w * 18, d.y, 0.26, { s0: 0.3, s1: 0.75, vx: -w * 60, drag: 4, look: { tint: dust, a: 0.6 }, rot: rnd(d.x) * 6 });
+    } else if (e.t === "caught") {
+      this.add(["glow"], d.x, d.y, 0.14, { s0: 110, s1: 60, look: { tint: ARC, add: 1, a: 1 } });
+      this.shake = Math.max(this.shake, 3);
+    } else if (e.t === "through") {
+      // the ball is what saved him, and it shows: the current jumps off him, away along the beam
+      const b = this.L.beams[e.i], l = Math.hypot(b.tx - b.x, b.ty - b.y) || 1, ux = (b.tx - b.x) / l, uy = (b.ty - b.y) / l;
+      this.add(["glow"], e.x, e.y, 0.2, { s0: 96, s1: 40, look: { tint: ARC, add: 1, a: 0.9 } });
+      for (let i = 0; i < 16; i++) { const w = i % 2 ? 1 : -1, v = 190 + rnd(e.x + i) * 340, q = (rnd(e.y + i * 5) - 0.5) * 0.9; this.add(["dot"], e.x + ux * w * 14, e.y + uy * w * 14, 0.24 + rnd(i) * 0.22, { vx: (ux - q * uy) * w * v, vy: (uy + q * ux) * w * v, drag: 4, s0: 3, s1: 0.5, look: { mix: i % 3 ? PAPER : ARC }, fade: false }); }
+      this.shake = Math.max(this.shake, 2.5);
     } else if (e.t === "land") {
       const hard = Math.min(1, e.speed / 950), r = e.on === "floor" ? 0 : e.on === "ceil" ? Math.PI : e.on === "left" ? -Math.PI / 2 : Math.PI / 2;
       const n: [number, number] = e.on === "floor" ? [0, -1] : e.on === "ceil" ? [0, 1] : e.on === "left" ? [-1, 0] : [1, 0];

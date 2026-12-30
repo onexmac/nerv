@@ -9,6 +9,10 @@ import os from "node:os";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { T, atlasOf, room, save, load as back } from "./play.mjs";
 const GUNS = { shotgun: 1, rifle: 2, sniper: 3 }, DT = 1 / 120, DA = 2, TURN = 360 / DA, FROM = 5, BAND = 3, EASY = 10;
+// A roll through a beam is a sling, a finger lifted and put down again, and a slide: in his own play that took 0.32 to 0.43 s, and
+// the beams were 0.02 to 0.06 s away ("the elements are too close for it to work"). So the last moment for it comes no sooner than
+// LATE, and there are SPAN of them; and a beam on the floor he stands on leaves him ROOM to stand clear of it, and STEPS to be off by.
+const LATE = 0.45, SPAN = 0.22, ROOM = 45, STEPS = 30;
 const file = isMainThread ? process.argv[2] : workerData.file, atlas = atlasOf(file);
 
 /** The widest run of angles that works at every strength of some band: how wide, and its middle. */
@@ -27,6 +31,7 @@ export function route(n) {
   const { L, sim } = room(atlas, n), d = sim.dog, spec = T.SECTIONS[n].route ?? [], base = L.rooms[0].from, out = () => sim.room > 0 || sim.won;
   // the dog stays the same object, whatever moment he goes back to
   const load = (_, o) => { back(sim, o); sim.dog = Object.assign(d, sim.dog); };
+  sim.under = sim.under.bind(sim);
   const timed = L.foes.length + L.fires.length + L.zaps.length + L.turrets.length + L.chains.length + L.beams.filter((b) => b.phase !== null).length > 0;
   for (let k = 0; k < 40; k++) sim.step(DT);
   sim.calm = false;
@@ -46,21 +51,23 @@ export function route(n) {
   const near = (by, ahead = 0) => things().some((q) => Math.hypot(q.x - d.x - d.vx * ahead, q.y - d.y - d.vy * ahead) < by), hurt = () => sim.ev.some((e) => e.t === "hurt" || e.t === "dead");
   const done = () => sim.cells.filter(Boolean).length + sim.doors.reduce((a, o) => a + (o.open ? 4 : o.next), 0) + sim.foes.filter((f) => f.dead).length + sim.turrets.filter((q) => q.hp <= 0).length + sim.crates.filter((c) => !c).length;
   /** One sling, with what he does on the way: whether it got him there, whole. */
-  const fly = (an, p, air, there, note, lean = 0) => {
-    if (!sim.leave(Math.cos(an), Math.sin(an))) return false;
-    sim.setAim(Math.cos(an), Math.sin(an), 12 + 92 * p); sim.release();
+  const fly = (an, p, air, there, note, lean = 0, when = null) => {
+    // no strength at all: he rolls up off the floor, and `an` is where the slide leans
+    if (p === null) { if (!sim.roll(0, Math.cos(an))) return false; }
+    else { if (!sim.leave(Math.cos(an), Math.sin(an))) return false; sim.setAim(Math.cos(an), Math.sin(an), 12 + 92 * p); sim.release(); }
     if (d.on) return false;
     const marks = [], had = done(), cuts = air.includes("slash");
     let kicks = air.filter((w) => w === "kick").length;
     const mark = (w) => { if (note) marks.push([w, Math.round(d.x), Math.round(d.y - base)]); };
     for (let k = 0; k < 600 && !d.on && !d.down && !out(); k++) {
-      if (air.includes("roll") && !d.rolled && !d.roll) {
+      if (when !== null) { if (k === when) { const b = L.beams.find((b) => b.y !== b.ty && Math.abs(b.x - d.x) < 200); if (sim.roll(b ? Math.sign(d.vx) || 1 : 0, b ? 0 : Math.sin((lean * Math.PI) / 180))) mark("roll"); } }
+      else if (air.includes("roll") && !d.rolled && !d.roll) {
         const x = d.x + d.vx * 0.05, y = d.y + d.vy * 0.05;
         const b = L.beams.find((b) => (b.x === b.tx ? Math.abs(b.x - x) < 24 && y > Math.min(b.y, b.ty) - 24 && y < Math.max(b.y, b.ty) + 24 : Math.abs(b.y - y) < 24 && x > Math.min(b.x, b.tx) - 24 && x < Math.max(b.x, b.tx) + 24));
-        if (b && sim.roll(d.vx < 0 ? -1 : 1)) mark("roll");
+        if (b && (b.y === b.ty ? sim.roll(0, Math.sin((lean * Math.PI) / 180)) : sim.roll(d.vx < 0 ? -1 : 1))) mark("roll");
       }
       if (cuts && d.sword < 0 && near(62, 0.1) && sim.slash()) mark("slash");
-      if (kicks && d.vy < 60 && d.shells > 0 && d.gun === 1) { const l = (lean * Math.PI) / 180; sim.setAim(-Math.sin(l), -Math.cos(l), 60); sim.shoot(d.x - Math.sin(l) * 60, d.y - Math.cos(l) * 60); sim.drop(); kicks--; mark("kick"); }
+      if (kicks && d.vy < 60 && !(p === null && d.roll) && d.shells > 0 && d.gun === 1) { const l = (lean * Math.PI) / 180; sim.setAim(-Math.sin(l), -Math.cos(l), 60); sim.shoot(d.x - Math.sin(l) * 60, d.y - Math.cos(l) * 60); sim.drop(); kicks--; mark("kick"); }
       tick(note);
     }
     for (let k = 0; k < 160 && d.on && d.haul > 0 && !out(); k++) tick(note);
@@ -111,16 +118,36 @@ export function route(n) {
     }
     if (words[0] === "roll") {
       // along the floor, a roll at a time; it waits for nothing that a ball can go through
-      let r = 0;
-      for (; r < 6 && Math.abs(d.x - x) > 24; r++) { if (!sim.roll(x > d.x ? 1 : -1)) break; for (let k = 0; k < 70; k++) tick(true); }
+      let r = 0; const s0 = save(sim), way = x > d.x ? 1 : -1, bar = L.beams.find((b) => b.x === b.tx && (b.x - d.x) * way > 0 && (x - b.x) * way > 0 && d.y > Math.min(b.y, b.ty) - 9 && d.y < Math.max(b.y, b.ty));
+      if (bar) {
+        // one roll takes him through it: from how many places
+        step.room = Math.round(Math.abs(bar.x - d.x)); let wide = 0, run = 0;
+        for (let o = -90; o <= 90; o += 3) { load(sim, s0); d.x += o; d.hold = sim.under(); let good = d.hold >= 0 && (bar.x - d.x) * way > 16 && sim.roll(way); for (let k = 0; good && k < 70; k++) { sim.step(DT); good = !hurt(); } good &&= (d.x - bar.x) * way > 15; run = good ? run + 3 : 0; wide = Math.max(wide, run); }
+        step.steps = wide; load(sim, s0);
+      }
+      for (; r < 6 && Math.abs(d.x - x) > T.ROLL.ground / 2; r++) { if (!sim.roll(x > d.x ? 1 : -1)) break; for (let k = 0; k < 70; k++) tick(true); }
       if (hurt() || Math.abs(d.x - x) > 60 || d.on !== "floor") { step.fail = `rolled to ${Math.round(d.x)},${Math.round(d.y - base)}`; return { n, steps }; }
       Object.assign(step, { rolls: r, at: [Math.round(d.x), Math.round(d.y - base)], pts: reel.filter((_, k) => k % 6 === 0).map((q) => q.map(Math.round)) }); from = [save(sim)]; continue;
     }
     // what he'll need at the other end he has in his paws before he goes; and the kick is the shotgun's
     const need = words.includes("kick") ? 1 : GUNS[spec[at0 + 1]?.[0]];
     if (need && need !== d.gun && need <= d.have && sim.arm(need)) { for (let k = 0; k < 60; k++) tick(false); from = [save(sim)]; }
+    if (words[0] === "up") {
+      // off the floor in a ball: how many degrees the slide may lean, from there and from two places beside it
+      const there = place(x, y), air = words.slice(1), lean = 0, scan = (s0) => { let best = { deg: 0 }, run = 0; for (let a = 50; a <= 130; a += 2) { load(sim, s0); run = fly((a * Math.PI) / 180, null, air, there, false, lean) ? run + 1 : 0; if (run * 2 > best.deg) best = { deg: run * 2, a: a - run + 1, half: run - 1 }; } return best; };
+      const best = scan(from[0]);
+      if (!best.deg) { step.fail = `no roll gets him there: ${told()}`; return { n, steps }; }
+      const others = from.slice(1).map((s) => scan(s).deg);
+      load(sim, from[0]); reel.length = 0; reel.push([d.x, d.y - base]);
+      const got = fly((best.a * Math.PI) / 180, null, air, there, true, lean);
+      if (!got) { step.fail = "its middle doesn't work"; return { n, steps }; }
+      Object.assign(step, { deg: Math.round([best.deg, ...others].sort((a, b) => a - b)[Math.floor(others.length / 2)]), each: [best.deg, ...others], a: best.a, ends: told(), marks: got.marks, pts: reel.filter((_, k) => k % 4 === 0 || k === reel.length - 1).map((q) => q.map(Math.round)), at: [Math.round(d.x), Math.round(d.y - base)] });
+      const next = [save(sim)], s0 = from[0];
+      if (!out()) for (const o of [-best.half * 0.7, best.half * 0.7]) { load(sim, s0); if (fly(((best.a + o) * Math.PI) / 180, null, air, there, false, lean)) next.push(save(sim)); }
+      from = next; load(sim, from[0]); continue;
+    }
     // a sling: the best moment to go, from where he came to rest, and from two places beside it
-    const air = words.slice(1), there = place(x, y), tilt = air.includes("kick") ? [0, 20, 40].flatMap((l) => (l ? [l, -l] : [0])) : [0], one = (s0, lean) => {
+    const air = words.slice(1), there = place(x, y), tilt = air.includes("kick") || air.includes("roll") ? [0, 20, 40].flatMap((l) => (l ? [l, -l] : [0])) : [0], one = (s0, lean) => {
       const grid = new Uint8Array(21 * TURN);
       for (let a = 0; a < TURN; a++) { const an = (a * DA * Math.PI) / 180; if (y >= d.y - base + 40 && Math.sin(an) < -0.2) continue; for (let q = FROM; q <= 20; q++) { load(sim, s0); if (fly(an, q / 20, air, there, false, lean)) grid[q * TURN + a] = 1; } }
       return { ...widest(grid), lean };
@@ -141,6 +168,11 @@ export function route(n) {
     for (const o of [0, 1, -1, 2, -2]) { load(sim, at); reel.length = 0; reel.push([d.x, d.y - base]); if ((got = fly(((best.a + o) * Math.PI) / 180, best.p, air, there, true, best.lean))) { best.a += o; break; } }
     if (!got) { step.fail = "its middle doesn't work"; step.deg = best.deg; return { n, steps }; }
     Object.assign(step, { deg: Math.round([best.deg, ...others].sort((a, b) => a - b)[Math.floor(others.length / 2)]), each: [best.deg, ...others], a: Math.round(best.a), p: +best.p.toFixed(2), wait: best.wait, ...(best.lean ? { lean: best.lean } : {}), ends: told(), marks: got.marks, pts: reel.filter((_, k) => k % 4 === 0 || k === reel.length - 1).map((q) => q.map(Math.round)), at: [Math.round(d.x), Math.round(d.y - base)] });
+    if (air.includes("roll")) {
+      // and when: the first and the last moment for the slide, the way he goes, and all the way back as well
+      const kept = save(sim), span = (p) => { let one = null, best = [0, 0]; for (let k = 0; k < 90; k += 2) { load(sim, at); if (fly((a * Math.PI) / 180, p, air, there, false, lean, k)) { one ??= k; if (k - one >= best[1] - best[0]) best = [one, k]; } else one = null; } return best.map((k) => +(k * DT).toFixed(2)); }, { a, lean } = best;
+      step.when = span(best.p); step.full = span(1); load(sim, kept);
+    }
     if (air.includes("kick")) {
       // and how far off he may point the gun
       const kept = save(sim), good = (l) => { load(sim, at); return !!fly((best.a * Math.PI) / 180, best.p, air, there, false, l); }; let lo = 0, hi = 0;
@@ -159,12 +191,12 @@ else if (isMainThread && process.argv[1]?.endsWith("route.mjs")) {
   await Promise.all(os.cpus().map(() => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { file, route: true } }), next = () => { const i = todo.shift(); if (i === undefined) { w.terminate(); ok(); } else w.postMessage(i); }; w.on("message", (r) => { all.push(r); next(); }); w.on("error", no); next(); })));
   let bad = 0;
   for (const { n, steps, out } of all.sort((a, b) => a.n - b.n)) {
-    const slings = steps.filter((s) => s.how.startsWith("sling")), least = Math.min(...slings.map((s) => s.deg ?? 0)), good = out && least >= EASY && !steps.some((s) => s.fail);
+    const slings = steps.filter((s) => s.how.startsWith("sling") || s.how.startsWith("up")), least = Math.min(...slings.map((s) => s.deg ?? 0)), hasty = steps.some((s) => (s.when && (s.when[1] < LATE || s.when[1] - s.when[0] < SPAN)) || (s.room && (s.room < ROOM || s.steps < STEPS))), good = out && least >= EASY && !hasty && !steps.some((s) => s.fail);
     if (!good) bad++;
-    console.log(good ? "ok " : "NO ", String(n).padStart(2), T.SECTIONS[n].name.padEnd(20), steps.map((s) => `${s.how}${s.y === undefined || s.shots ? "" : " " + s.x + "," + s.y}${s.deg === null || s.deg === undefined ? "" : ` ${s.deg}°`}${s.kick === undefined ? "" : ` (the gun ${s.kick}°)`}${s.fail ? ` ✗ ${s.fail}` : ""}`).join(" → ") || "no route", out ? "" : "· not out");
+    console.log(good ? "ok " : "NO ", String(n).padStart(2), T.SECTIONS[n].name.padEnd(20), steps.map((s) => `${s.how}${s.y === undefined || s.shots ? "" : " " + s.x + "," + s.y}${s.deg === null || s.deg === undefined ? "" : ` ${s.deg}°`}${s.kick === undefined ? "" : ` (the gun ${s.kick}°)`}${s.when ? ` (the slide ${s.when.join("–")} s, all the way back ${s.full.join("–")})` : ""}${s.room ? ` (${s.room} off the beam, ${s.steps} to be off by)` : ""}${s.fail ? ` ✗ ${s.fail}` : ""}`).join(" → ") || "no route", out ? "" : "· not out");
     if (process.env.ENDS) for (const s of slings) if ((s.deg ?? 0) < EASY && s.ends) console.log("      ", s.x, s.y, JSON.stringify(s.each), s.a, s.p, "|", s.ends);
   }
-  console.log(bad ? `${bad} rooms to rebuild` : `every room has a way up that forgives ${EASY} degrees at every step`);
+  console.log(bad ? `${bad} rooms to rebuild` : `every room has a way up that forgives ${EASY} degrees at every step, and every beam leaves time for the slide`);
   if (process.argv[4]) fs.writeFileSync(process.argv[4], JSON.stringify(all));
   process.exitCode = bad ? 1 : 0;
 }

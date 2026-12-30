@@ -99,6 +99,7 @@ export class Telemetry {
     else if (e.t === "slash") { if (f) f.cuts = Number(f.cuts ?? 0) + 1; this.note("slash", { hits: 0, ...(e.on === "floor" ? { floor: 1 } : e.on ? { held: e.on } : {}) }); this.sword = this.on ? this.r[this.r.length - 1] : null; }
     else if (e.t === "strike") { if (this.sword && !e.dull) { this.sword.hits = Number(this.sword.hits) + 1; this.dirty = true; } }
     else if (e.t === "roll") { if (f) f.rolls = Number(f.rolls ?? 0) + 1; this.note("roll", { air: +e.air, way: e.dir }); }
+    else if (e.t === "through") this.note("through", { i: e.i });
     else if (e.t === "hurt" || e.t === "dead") { this.land("hurt"); this.note(e.t, { by: e.by }); if (e.t === "dead") this.soon(); }
     else if (e.t === "hatch") { this.note("hatch", { i: e.i, clock: R0(this.now().clock) }); this.soon(); }
     else if (e.t === "won") { this.note("won", { clock: R0(this.now().clock), falls: this.now().falls }); this.soon(); }

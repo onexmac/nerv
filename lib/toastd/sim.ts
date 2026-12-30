@@ -12,15 +12,18 @@ const DART = { speed: 1080, reach: 330 };
 export const HEARTS = 3;
 /** What each gun holds (nothing, the shotgun, the rifle, the sniper), and how long after a shot it's full again, once he holds on to something. */
 export const AMMO = [0, 2, 1, 1], RELOAD = [0, 0.42, 0.7, 1.1];
-/** A roll: a little way to the side, on the ground or in the air, and what it takes. */
-export const ROLL = { time: 0.46, ground: 92, air: 72 };
-/** The last part of it, on his feet again. */
-export const SKID = 0.3;
+/** A roll: a little way to the side, on the ground or in the air, and what it takes. And up: this far off the ground, leaning as
+ *  fast as the slide leans; in the air never over where this flight has been, or it would be a second leap. */
+export const ROLL = { time: 0.46, ground: 110, air: 72, up: 150, lean: 170, again: 60 };
+/** The last part of it, on his feet again; in the air he has no feet to get to, and opens later. */
+export const SKID = 0.3, OPEN = 0.12;
+/** A beam has him by the coat this long before it burns him, if this flight still has its roll: a slide that comes a moment late still counts. */
+const CAUGHT = 0.12;
 /** Up a ledge: how high his paws reach, how far onto it he stands, how long it takes, and when his belly is over it. */
 export const HAUL = 0.86, OVER = 0.65;
 const STEP = 14;
 /** How freely he catches one: up a bare side, up one whose carpet would hold him anyway, past a corner he only flies by, and from under it. */
-const REACH = { bare: 70, rug: 44, by: 20, under: 14 };
+const REACH = { bare: 70, rug: 44, by: 20, under: 14, /** and on a roll up, which is all about getting hold of one */ soaring: 32 };
 /** On the very edge: how near it is, how long he fights for his balance, and the end of it, when he has it back. */
 export const TEETER = 2, RELIEF = 0.42;
 const BRINK = 10;
@@ -86,7 +89,7 @@ type Hit = { on: Grip; i: number; soft: boolean; lip: Lip | null; past?: boolean
 export type Ev =
   | { t: "sling"; from: Grip; power: number; /** from where and which way, and whether he was still climbing */ x: number; y: number; dx: number; dy: number; hang: boolean } | { t: "land"; on: Grip; speed: number } | { t: "shot"; x: number; y: number; dx: number; dy: number; reach: number; air: boolean; gun: Gun; /** what it hit */ hits: number }
   | { t: "catch"; lip: Lip; quick: boolean; how: How } | { t: "up" } | { t: "teeter" }
-  | { t: "roll"; dir: number; air: boolean } | { t: "skid" } | { t: "bump"; on: Grip; speed: number } | { t: "spring"; i: number; n: number; x: number; y: number; speed: number } | { t: "dry" } | { t: "reload" } | { t: "crate"; i: number; dx: number; dy: number } | { t: "boom"; x: number; y: number } | { t: "hurt" | "dead"; by: Hurt }
+  | { t: "roll"; /** 0 is up */ dir: number; air: boolean } | { t: "skid" } | { t: "through"; i: number; x: number; y: number } | { t: "caught"; i: number } | { t: "bump"; on: Grip; speed: number } | { t: "spring"; i: number; n: number; x: number; y: number; speed: number } | { t: "dry" } | { t: "reload" } | { t: "crate"; i: number; dx: number; dy: number } | { t: "boom"; x: number; y: number } | { t: "hurt" | "dead"; by: Hurt }
   | { t: "back" } | { t: "hatch"; i: number } | { t: "bolt"; i: number } | { t: "fizz"; x: number; y: number } | { t: "turret"; i: number; dead: boolean }
   | { t: "foe"; i: number; dx: number; dy: number } | { t: "charge"; i: number } | { t: "toast"; i: number } | { t: "bone"; i: number } | { t: "won" }
   | { t: "grab"; i: number } | { t: "swap" } | { t: "zap"; i: number } | { t: "hiss" | "spines" | "clang"; i: number } | { t: "step"; i: number }
@@ -109,6 +112,8 @@ export class Sim {
   dog = { x: 180, y: R, vx: 0, vy: 0, dart: 0, on: "floor" as Grip | null, hold: 0, face: 1, hearts: HEARTS, /** the gun in his paws, the newest he owns (he keeps them all), what is left in this one and in each of the others, and what is left of taking a new one */ gun: 0 as Gun, have: 0 as Gun, shells: 0, mag: [...AMMO], taking: 0, safe: 0, stun: 0, down: 0, air: 0, banks: 0, sinceShot: 9,
     /** What's left of a roll, which way, the flight under it, and whether this flight has had its one. */
     roll: 0, way: 1, under: 0, rolled: false,
+    /** Is it one up? The highest this flight has been, and the beam he has just gone through. */
+    soars: false, peak: 0, past: -1, /** what's left of the moment a beam holds him before it burns; -1 is none */ caught: -1,
     /** How long the sword has been out (-1 is away), the cut it's on, and how often he drew it on this flight. */
     sword: -1, cut: 0, style: -1, drawn: 0,
     /** Drawn on the ground? How high the swing has lifted him off it (`y` has it in), and how fast. He still belongs to the ground. */
@@ -227,7 +232,7 @@ export class Sim {
     });
   }
   /** A ball: whatever moves or burns goes past him. Thorns and mines don't care. */
-  ball() { return this.dog.roll > ROLL.time * SKID; }
+  ball() { return this.dog.roll > ROLL.time * (this.dog.on ? SKID : OPEN); }
 
   /** The boxes near a height: a climb asks this hundreds of times a frame. */
   private around(y: number): number[] {
@@ -275,10 +280,11 @@ export class Sim {
   }
   /** Falling past a corner without touching it, and not on his way away from it. */
   private passes(f: Fly): [number, Lip] | null {
+    const soar = f === this.dog && this.dog.soars && this.dog.rolled, by = soar ? REACH.soaring : REACH.by, reach = soar ? REACH.bare : REACH.rug;
     for (const i of this.around(f.y)) {
       const s = this.L.solids[i], way = f.x < s.x ? 1 : -1, gap = (way > 0 ? s.x - f.x : f.x - s.x - s.w) - R, up = s.y + s.h - f.y;
-      if (gap < 0 || gap > REACH.by || up < 2 || up > REACH.rug || f.vx * way < -60 || !this.live(i)) continue;
-      const lip = this.ledge(i, way, f.y, REACH.rug);
+      if (gap < 0 || gap > by || up < 2 || up > reach || f.vx * way < -60 || !this.live(i)) continue;
+      const lip = this.ledge(i, way, f.y, reach);
       if (lip) return [i, lip];
     }
     return null;
@@ -512,23 +518,30 @@ export class Sim {
   }
   /** What the scope would take from here: the nearest thing to its cross. */
   marked() { const s = this.scope; return s.on ? this.nearest(s.x, s.y) : null; }
-  /** A slide to the side rolls him that way, a little: as often as he likes on the floor, once a flight in the air. */
-  roll(way: number): boolean {
-    const d = this.dog;
-    if (d.down || d.stun > 0 || this.won || d.roll > ROLL.time * 0.35 || (d.on ? d.on !== "floor" || d.ride >= 0 : d.rolled)) return false;
-    if (!d.on) {
-      // about to take hold of a wall or a ceiling: the slide is the next sling, pulled early
+  /** A slide rolls him that way, a little: as often as he likes on the floor, once a flight in the air. To a side, or up (0), and
+   *  then `lean` says how far the slide leaned. Up off the floor is a leap in a ball, and that flight's roll. */
+  roll(way: number, lean = 0): boolean {
+    const d = this.dog, up = way === 0;
+    if (d.down || d.stun > 0 || this.won || d.roll > ROLL.time * 0.35 || (d.on ? d.on !== "floor" || d.ride >= 0 || d.haul > 0 : d.rolled)) return false;
+    const air = !d.on;
+    if (air && !up) {
+      // about to take hold of a wall or a ceiling: the slide is the next sling, pulled early. Not if something burns before that
       const f: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart, air: d.air, banks: d.banks, off: d.off };
-      for (let i = 0; i < 17; i++) { const hit = this.fly(f, 1 / 120); if (hit?.soft) { if (hit.on !== "floor") return false; break; } }
-      d.rolled = true;
+      for (let i = 0; i < 17; i++) { const hit = this.fly(f, 1 / 120); if (this.L.beams.some((_, q) => this.beamAt(q) === 1 && this.burns(q, f.x, f.y))) break; if (hit?.soft) { if (hit.on !== "floor") return false; break; } }
       d.under = d.vx * way > 0 ? d.vx : 0;
       d.vy = Math.max(d.vy, -260);
-      d.dart = 0;
     }
-    Object.assign(d, { roll: ROLL.time, way, face: way, teeter: 0, brink: null, sword: -1, taking: 0 });
+    if (up) {
+      d.under = clamp(lean, -1, 1) * ROLL.lean;
+      d.vy = Math.max(air ? d.vy : 0, Math.sqrt(2 * G * (air ? clamp(d.peak - d.y, 0, ROLL.again) : ROLL.up)));
+      if (!air) Object.assign(d, { on: null, hold: -1, off: -1, air: 0, banks: 0, hop: false, lift: 0, rise: 0 });
+    }
+    if (!d.on) { d.rolled = true; d.dart = 0; }
+    const face = up ? (Math.abs(lean) > 0.12 ? Math.sign(lean) : d.face) : way;
+    Object.assign(d, { roll: ROLL.time, soars: up, past: -1, caught: -1, way: face, face, teeter: 0, brink: null, sword: -1, taking: 0 });
     this.drop(); this.wants = false;
     this.queued = null;
-    this.ev.push({ t: "roll", dir: way, air: !d.on });
+    this.ev.push({ t: "roll", dir: way, air });
     return true;
   }
   /** On the very edge of a floor? Then it's his arms that keep him up there. */
@@ -575,6 +588,8 @@ export class Sim {
   private rolling(dt: number) {
     const d = this.dog, was = d.roll, k = d.roll / ROLL.time;
     d.roll = Math.max(0, d.roll - dt);
+    // up, he goes where the slide went, and at the top of it he hangs a moment
+    if (d.soars && !d.on) { d.vx = d.under; if (d.vy < 0) d.vy += G * 0.65 * dt; return; }
     if (!d.on) { d.vx = clamp(d.under + d.way * ((ROLL.air * 2) / ROLL.time) * k, -SPEED.max, SPEED.max); return; }
     const x = d.x + d.way * ((ROLL.ground * 2) / ROLL.time) * k * dt;
     // an edge stops him short, arms out
@@ -627,7 +642,7 @@ export class Sim {
     this.ev.push({ t: "sling", from: d.on, power, x: f.x, y: f.y, dx, dy, hang: d.haul > 0 });
     this.calm = false;
     if (this.L.swaps.length) this.ev.push({ t: "swap" });
-    Object.assign(d, f, { on: null, hold: -1, chain: -1, ride: -1, air: 0, roll: 0, rolled: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null, taking: 0 });
+    Object.assign(d, f, { on: null, hold: -1, chain: -1, ride: -1, air: 0, roll: 0, caught: -1, past: -1, rolled: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null, taking: 0 });
     if (Math.abs(d.vx) > 20) d.face = d.vx > 0 ? 1 : -1;
   }
 
@@ -874,7 +889,7 @@ export class Sim {
     // halfway over a ledge he's knocked back off its side, never through it
     if (d.haul > 0 && d.lip && this.touch(d.x, d.y) >= 0) { d.x = d.lip.x - d.lip.way * (R + 0.01); if (nx) nx = -d.lip.way * Math.abs(nx); else fx = d.lip.x + d.lip.way * R; }
     if (!nx && !ny) { const l = Math.hypot(d.x - fx, d.y - fy) || 1; nx = (d.x - fx) / l; ny = (d.y - fy) / l; }
-    Object.assign(d, { on: null, hold: -1, off: d.on === "chain" ? d.chain : -1, chain: -1, ride: -1, dart: 0, vx: nx * 360, vy: ny * 260 + 260, air: 0, roll: 0, sword: -1, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null, taking: 0 });
+    Object.assign(d, { on: null, hold: -1, off: d.on === "chain" ? d.chain : -1, chain: -1, ride: -1, dart: 0, vx: nx * 360, vy: ny * 260 + 260, air: 0, roll: 0, caught: -1, past: -1, sword: -1, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null, taking: 0 });
     this.queued = null; this.wants = false;
     if (d.hearts <= 0) { d.down = 0.0001; this.ev.push({ t: "dead", by }); } else this.ev.push({ t: "hurt", by });
   }
@@ -894,7 +909,7 @@ export class Sim {
     const L = this.L;
     // he comes back with the gun he had in his paws, if he owned it by then
     const held = Math.min(this.dog.gun, gun) || gun;
-    Object.assign(this.dog, { x, y: y + R + 0.01, vx: 0, vy: 0, dart: 0, on: "floor", hearts: HEARTS, gun: held, have: gun, shells: AMMO[held], mag: [...AMMO], taking: 0, safe: 0.8, stun: 0, down: 0, air: 0, chain: -1, off: -1, ride: -1, roll: 0, rolled: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null });
+    Object.assign(this.dog, { x, y: y + R + 0.01, vx: 0, vy: 0, dart: 0, on: "floor", hearts: HEARTS, gun: held, have: gun, shells: AMMO[held], mag: [...AMMO], taking: 0, safe: 0.8, stun: 0, down: 0, air: 0, chain: -1, off: -1, ride: -1, roll: 0, caught: -1, past: -1, rolled: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, teeter: 0, brink: null });
     this.nearY = 1e9; this.wants = false; this.aim.on = this.scope.on = false;
     this.room = room;
     L.crates.forEach((c, i) => { if (c.y > y) this.crates[i] = true; });
@@ -939,11 +954,13 @@ export class Sim {
 
     // the ground's own business is done where his feet were, then the hop puts him back up
     d.y -= d.lift;
+    if (d.caught >= 0) d.caught -= dt;
     if (d.roll > 0) this.rolling(dt);
     if (d.haul > 0) this.climb(dt);
     const sill = this.aim.on ? this.sill(this.aim.dx, this.aim.dy) : null;
     if (sill) { d.brink = sill.edge; d.tilt = sill.way; }
     if (d.brink !== null && d.on === "floor") this.steady(dt);
+    d.peak = d.on ? d.y : Math.max(d.peak, d.y);
     if (d.on) {
       d.air = 0; d.rolled = false; d.drawn = 0;
       if (!d.hop) d.sword = -1;
@@ -955,11 +972,11 @@ export class Sim {
       if (d.on === "floor" && (d.lift || d.rise)) this.hops(dt);
       // what he stood on is gone: he goes on from where he is
       else if (d.lift || d.rise) { d.y += d.lift; Object.assign(d, { vy: d.rise, hop: false, lift: 0, rise: 0 }); }
-    } else {
+    } else if (d.caught < 0) {
       const speed = Math.hypot(d.vx, d.vy), hit = this.fly(d, dt);
       if (hit?.on === "chain" && d.stun > 0.12) { d.off = hit.i; d.air = 0; }
       // coming down in the middle of a roll, he rolls on along the ground
-      if (hit && hit.on !== "floor") d.roll = 0;
+      if (hit && (hit.on !== "floor" || d.soars)) d.roll = 0;
       // a cushion gives him the sword back: it's a new flight
       if (hit?.spring !== undefined) { d.drawn = 0; d.face = hit.on === "left" ? 1 : -1; this.ev.push({ t: "spring", i: hit.spring, n: d.banks, x: d.x, y: d.y, speed }); }
       else if (hit && !hit.soft) { if (speed > 160) this.ev.push({ t: "bump", on: hit.on, speed }); }
@@ -1016,7 +1033,11 @@ export class Sim {
       if (on && b.phase !== null && this.beamAt(i, this.t - dt) !== 1) this.ev.push({ t: "live", i });
       // back the way he came, whether it can hurt him just now or not: nobody buys his way through with a biscuit. One that lies
       // flat always throws him down, from above too: thrown up he would come down on it again, and again
-      if (on && !this.ball() && this.burns(i, d.x, d.y)) {
+      const hot = on && this.burns(i, d.x, d.y);
+      if (hot && this.ball()) { if (d.past !== i) { d.past = i; this.ev.push({ t: "through", i, x: d.x, y: d.y }); } }
+      else if (hot && !d.on && !d.rolled && d.caught < 0 && d.past !== i && !(d.safe > 0 || d.stun > 0)) { d.caught = CAUGHT; d.past = i; this.ev.push({ t: "caught", i }); }
+      else if (hot && d.caught < 0) {
+        d.past = -1;
         const flat = b.y === b.ty, nx = flat ? 0 : Math.sign(d.x - b.x) || -d.face, ny = flat ? -1 : 0;
         if (d.safe > 0 && !d.down) Object.assign(d, { on: null, hold: -1, chain: -1, ride: -1, vx: nx * 300, vy: flat ? -160 : 180, dart: 0, haul: 0, hop: false, lift: 0, rise: 0, teeter: 0, brink: null, stun: 0.2 });
         else this.hurt("beam", 0, 0, nx, ny * 1.6);

@@ -74,8 +74,17 @@ export function solve(atlas, i, { drop = [], without = [], budget = 3000, seed =
       }
       if (!without.has("slash") && may("slash") && rnd() < 0.5 && things().some((q) => near(q, 76))) { if (sim.slash()) { did.push("slash"); spend("slash"); } go(0.45); }
       const floor = d.on === "floor" && !without.has("roll") && may("roll") && rnd() < 0.3;
-      if (floor) { if (sim.roll(rnd() < 0.5 ? -1 : 1)) { did.push("roll"); spend("roll"); } go(0.5); }
-      if (!d.down && !out() && !(floor && rnd() < 0.7) && !without.has("sling") && may("sling") && d.on) {
+      if (floor) {
+        // to a side, or up and leaning: then he plays that flight to its end
+        const up = rnd() < 0.4, lean = (rnd() - 0.5) * 1.2;
+        if (up ? sim.roll(0, lean) : sim.roll(rnd() < 0.5 ? -1 : 1)) { did.push(up ? `roll up ${lean.toFixed(2)}` : "roll"); spend("roll"); }
+        if (up) {
+          let kicks = holds(1) && !without.has("recoil") && rnd() < 0.5 ? 1 : 0;
+          for (let k = 0; k < 300 && !d.on && !d.down && !out(); k++) { step(); if (kicks && d.vy < 80 && k > 20) { kicks--; sim.arm(1); const a = -Math.PI / 2 + (rnd() - 0.5) * 0.9; sim.setAim(Math.cos(a), Math.sin(a), 60); sim.shoot(d.x, d.y - 60); sim.drop(); did.push("kick"); spend("shotgun"); spend("recoil"); } }
+          for (let k = 0; k < 130 && d.haul > 0 && !out(); k++) step();
+        } else go(0.5);
+      }
+      if (!d.down && !out() && !(floor && (did.some((q) => q.startsWith("roll up")) || rnd() < 0.7)) && !without.has("sling") && may("sling") && d.on) {
         // it reads the preview, as a player does
         let an = 0, p = 0;
         const beams = L.beams.some((b) => b.phase === null), kick = holds(1) && !without.has("recoil") && rnd() < 0.5;
@@ -97,7 +106,8 @@ export function solve(atlas, i, { drop = [], without = [], budget = 3000, seed =
             if (cuts && may("slash") && d.sword < 0 && things().some((q) => near(q, 62)) && sim.slash()) { did.push("slash"); spend("slash"); }
             if (rolls && may("roll") && !d.rolled && !d.roll) {
               const b = rollsAt < 0 && L.beams.find((b) => { const f = 0.05, x = d.x + d.vx * f, y = d.y + d.vy * f; return b.x === b.tx ? Math.abs(b.x - x) < 24 && y > Math.min(b.y, b.ty) - 24 && y < Math.max(b.y, b.ty) + 24 : Math.abs(b.y - y) < 24 && x > Math.min(b.x, b.tx) - 24 && x < Math.max(b.x, b.tx) + 24; });
-              if ((b || (rollsAt >= 0 && air > rollsAt)) && sim.roll(rnd() < 0.5 ? -1 : 1)) { did.push("air roll"); spend("roll"); }
+              const up = rnd() < (b && b.y === b.ty ? 0.7 : 0.3), lean = (rnd() - 0.5) * 1.2;
+              if ((b || (rollsAt >= 0 && air > rollsAt)) && (up ? sim.roll(0, lean) : sim.roll(rnd() < 0.5 ? -1 : 1))) { did.push(up ? "air roll up" : "air roll"); spend("roll"); }
             }
             if (shots && shoots()) {
               if (kick ? d.vy < push : air > when) {
@@ -133,7 +143,7 @@ export function climb(atlas, say = () => {}, seed = 7) {
   for (let i = 0; i < L.rooms.length; i++) {
     let q = { ok: false };
     const from = save(sim);
-    for (let k = 0; k < 6 && !q.ok; k++) { load(sim, from); q = solve(atlas, i, { on: { L, sim }, seed: seed + k * 6, budget: 9000 }); }
+    for (let k = 0; k < 24 && !q.ok; k++) { load(sim, from); q = solve(atlas, i, { on: { L, sim }, seed: seed + k * 6, budget: k % 4 === 3 ? 9000 : 3000 }); }
     if (!q.ok) return say(`${i} ${L.rooms[i].name}: STUCK at ${q.y}, room is ${sim.room}`), false;
     time += q.time; moves += q.moves; hurts += q.hurts;
     // he goes on until he stands in the next room

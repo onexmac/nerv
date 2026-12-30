@@ -123,18 +123,27 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const world = (p: { x: number; y: number }) => ({ x: p.x / unit, y: view.cam + view.h - p.y / unit });
   /** A tap: the sword, wherever he is but on a chain, which takes both his paws. */
   const cut = () => { if (sim.dog.on === "chain" || sim.dog.down) return; if (sim.slash()) haptic.complete(); else log.note("noslash", sim.dog.on ? { on: sim.dog.on } : {}); };
-  /** A quick slide to the side is a roll that way; slower, steeper or held, it's the sling. Which side, or 0. Timed by the finger's own
-   *  clock, so a dropped frame never turns a slide into a sling. */
-  const slide = (now: number) => {
+  /** A quick slide is a roll: to a side, that way; up, up (Marcos: "we don't have a slide up roll yet"). Slower, steeper or held, it's
+   *  the sling. Which side (0 is up) and how far it leans, or null. Timed by the finger's own clock, so a dropped frame never turns a
+   *  slide into a sling. */
+  const slide = (now: number): [side: number, lean: number] | null => {
     const dx = at.x - from.x, dy = at.y - from.y, d = sim.dog;
-    return !fired && now - since < 230 && Math.abs(dx) > 22 && Math.abs(dx) > Math.abs(dy) * 2.2 && (d.on === "floor" || (!d.on && !d.rolled)) ? Math.sign(dx) : 0;
+    if (fired || now - since >= 230 || (d.on ? d.on !== "floor" : d.rolled)) return null;
+    if (Math.abs(dx) > 22 && Math.abs(dx) > Math.abs(dy) * 2.2) return [Math.sign(dx), 0];
+    return -dy > 22 && -dy > Math.abs(dx) * 1.2 ? [0, dx / Math.hypot(dx, dy)] : null;
   };
   const aim = (now = performance.now()) => {
     if (spent) return;
     if (wheel.on) { if (!wheel.left) choose(); return; }
     if (sim.scope.on) { const w = world(at); sim.look(w.x, w.y); home = false; return; }
     // while it may still be a slide, the sling keeps quiet: no aim line for a blink
-    if (!sim.aim.on && slide(now)) return;
+    const way = sim.aim.on ? null : slide(now);
+    if (way) {
+      // up is no way to pull a sling, but beside an edge: so he's off at once, and doesn't wait for the finger to lift
+      const l = Math.hypot(from.x - at.x, at.y - from.y);
+      if (way[0] === 0 && !push && (!sim.dog.on || !sim.leave((from.x - at.x) / l, (at.y - from.y) / l)) && sim.roll(...way)) { haptic.select(); spent = true; }
+      return;
+    }
     const dx = (from.x - at.x) * (push ? -1 : 1), dy = (at.y - from.y) * (push ? -1 : 1), l = Math.hypot(dx, dy);
     const had = sim.aim.on, long = l / unit;
     far = Math.max(far, long);
@@ -161,8 +170,8 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     if (sim.scope.on) { log.note("lower"); sim.drop(); return; }
     if (home) { log.note("home", { far: Math.round(far), at: Math.round(Math.hypot(at.x - from.x, at.y - from.y) / unit) }); sim.drop(); return; }
     const way = slide(now);
-    if (way && sim.roll(way)) { haptic.select(); return; }
-    if (way) { log.note("noroll", { way }); since = -1e9; aim(); }
+    if (way && sim.roll(...way)) { haptic.select(); return; }
+    if (way) { log.note("noroll", { way: way[0] }); since = -1e9; aim(); }
     else if (!sim.aim.on && !fired && far < PULL.min && now - since < 280) cut();
     if (sim.aim.on && alive(now) < 1) { log.note("stay", { ms: Math.round(now - shot) }); sim.drop(); return; }
     if (sim.aim.on && sim.dog.on && !sim.leave(sim.aim.dx, sim.aim.dy)) log.note("noway", { a: Math.round(Math.atan2(sim.aim.dy, sim.aim.dx) * 180 / Math.PI), on: sim.dog.on });
@@ -262,7 +271,9 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     dog.hear(e, sim); view.hear(e, sim); log.hear(e);
     const t = e.t;
     if (t === "sling") { sfx.play("sling", e.power); if (sim.L.swaps.some((q) => Math.abs(q.y - sim.dog.y) < 700)) sfx.play("swap", sim.phase); }
-    else if (t === "roll") sfx.play("roll");
+    else if (t === "roll") sfx.play(e.dir === 0 ? "soar" : "roll");
+    else if (t === "caught") sfx.play("zap");
+    else if (t === "through") { sfx.play("through"); haptic.select(); }
     else if (t === "slash") sfx.play("slash");
     else if (t === "room") {
       const q = L.rooms[e.i], last = L.rooms[e.i - 1];
@@ -294,7 +305,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     else if (t === "boom") { sfx.play("boom"); freeze = 0.07; }
     else if (t === "foe") { sfx.play("boom", 0.6); freeze = 0.06; }
     else if (t === "turret") { sfx.play(e.dead ? "boom" : "crate"); freeze = 0.05; }
-    else if (t === "hurt" || t === "dead") { sfx.play("hurt"); freeze = 0.08; haptic.error(); if (t === "dead") { falls++; lose(); } }
+    else if (t === "hurt" || t === "dead") { sfx.play("hurt"); freeze = 0.08; haptic.error(); if (e.by === "beam" && /rolls|slide/.test(L.rooms[sim.room].hint ?? "")) teach(sim.room); if (t === "dead") { falls++; lose(); } }
     else if (t === "hatch") { sfx.play("hatch"); haptic.complete(); }
     else if (t === "won") { sfx.play("won"); const s = Math.round(clock); sum.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}, ${falls === 0 ? "without a fall" : falls === 1 ? "one fall" : `${falls} falls`}`; done.dataset.on = "1"; lose(); hush(); }
     else if (t === "grab" || t === "clang") { sfx.play(t); haptic.select(); if (t === "clang") freeze = 0.03; }

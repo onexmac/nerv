@@ -3,7 +3,7 @@
 // nothing he does ends on a dead stop.
 import type { Gun } from "./level";
 import { ALONE, BACK, BARE, DRAWN, HELD, LEANS, NEW, ON_BACK, PADDLE, SWAPS, TAKES, TIP, TOES, UNDER, type Hold } from "./guns";
-import { AMMO, HAUL, R, RELIEF, ROLL, SKID, TEETER, type Ev, type Fly, type Grip, type Sim } from "./sim";
+import { AMMO, HAUL, OPEN, R, RELIEF, ROLL, SKID, TEETER, type Ev, type Fly, type Grip, type Sim } from "./sim";
 
 export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null; /** how far over his point: a ball turns about its middle, a swing on the ground about his */ up?: number; /** held here instead: a ledge's corner, the wall he bounces off */ at?: [number, number];
   /** his rifle or his sniper, laid behind him or under his arm: its drawing, its middle from this drawing's own point, how it's turned, how big */ gun?: { key: string; x: number; y: number; rot: number; s: number; front: boolean };
@@ -18,7 +18,7 @@ const LEAN: Record<string, number> = { burst: 38, leapW: 40, leapC: -48, smear: 
 // bursts out like a star.
 type Turn = [until: number, f: string, from?: number, to?: number];
 const GROUND: Turn[] = [[0.1, "roll0"], [0.2, "roll1"], [0.31, "roll2", 40, -40], [0.45, "roll3", 60, -120], [0.56, "roll4", 40, -30], [1 - SKID, "roll5"], [1, "skid"]];
-const AIR: Turn[] = [[0.13, "tuck"], [0.26, "quarter", 30, -40], [0.38, "roll2", 40, -40], [0.56, "roll3", 60, -160], [0.7, "roll4", 40, -40], [1, "open"]];
+const AIR: Turn[] = [[0.11, "tuck"], [0.23, "quarter", 30, -40], [0.37, "roll2", 40, -40], [0.66, "roll3", 60, -240], [1 - OPEN, "roll4", 40, -60], [1, "open"]];
 /** The third drawing of both shows the shotgun: without it the ball is a quarter turn further back instead. */
 const plain = (set: Turn[]): Turn[] => set.map(([to, f, a, b]) => (f === "roll2" && a !== undefined && b !== undefined ? [to, "roll3", a + 100, b + 100] : [to, f, a, b]));
 const ROLLS = { ground: [plain(GROUND), GROUND], air: [plain(AIR), AIR] };
@@ -164,7 +164,7 @@ export class Actor {
       if (down || (e.hang && Math.abs(this.was[0] - e.x) > 8)) this.slip = [this.was[0] - sim.dog.x, this.was[1] - sim.dog.y];
       this.play(beat(down ? "leapC" : e.from === "floor" ? "burst" : e.from === "ceil" ? "leapC" : "leapW", 0.07), beat("smear", 0.06));
       this.s = 0.34; this.v = 2; this.spin = 0; this.ghost = 0.16;
-    } else if (e.t === "roll") { this.play(); this.s = 0.2; this.v = 1; this.bored = 4; this.ghost = 0.2; this.low = !e.air; }
+    } else if (e.t === "roll") { this.play(); this.s = 0.2; this.v = 1; this.bored = 4; this.ghost = 0.2; this.low = !e.air && e.dir !== 0; if (e.dir === 0) { this.s = 0.3; this.ghost = 0.3; } }
     else if (e.t === "slash") { 
       const way = FENCE[e.style];
       this.play(...way.map(([f, d, from, to, back]) => ({ f, d, from, to, back })));

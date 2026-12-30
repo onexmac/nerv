@@ -36,16 +36,16 @@ export class Route {
     let last: Spot | null = null;
     for (const l of legs) {
       // on a chain he lets go somewhere else than he took hold: that much of the way he swings
-      const go = l.how.startsWith("sling") && l.pts ? l.pts[0] : l.from;
+      const go = /^(sling|up)/.test(l.how) && l.pts ? l.pts[0] : l.from;
       if (last && Math.hypot(last[0] - go[0], last[1] - go[1]) > 3) line([last, go], [1, 8]);
       last = l.to;
       const s = stop(go), did = l.how.split(" ")[0];
-      if (l.deg && l.a !== undefined && did === "sling") {
+      if (l.deg && l.a !== undefined && (did === "sling" || did === "up")) {
         // as wide as he may be off
         const [x, y] = at(go), a = (-l.a * Math.PI) / 180, k = (l.deg * Math.PI) / 360;
         c.beginPath(); c.moveTo(x, y); c.arc(x, y, 84, a - k, a + k); c.closePath(); c.fillStyle = PAPER; c.globalAlpha = 0.55; c.fill(); c.globalAlpha = 1; c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
       }
-      if (did !== "sling") s.does.push(did === "roll" ? "roll" : did);
+      if (did !== "sling") s.does.push(did === "up" ? "roll up" : did);
       for (const q of l.shots ?? []) {
         line([l.from, q], [1, 8]);
         const [x, y] = at(q); c.strokeStyle = INK; c.lineWidth = 7;

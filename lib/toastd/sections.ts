@@ -16,20 +16,28 @@ import type { Section } from "./level";
 
 export const SECTIONS: Section[] = [
   // ---- the ship: his own body first, and nothing in his paws
-  { name: "Sling", world: "O", h: 600, out: "R", needs: ["sling"], hint: "Pull back anywhere, and let go", items: [["ledge", "L", 190], ["ledge", "R", 410]],
-    route: [["sling", 70, 190], ["sling", 290, 410], ["sling", 100, 600]] },
+  // the second step is further than he could roll up to: only a sling gets there
+  { name: "Sling", world: "O", h: 620, out: "R", needs: ["sling"], hint: "Pull back anywhere, and let go", items: [["ledge", "L", 190], ["ledge", "R", 436]],
+    route: [["sling", 70, 190], ["sling", 290, 436], ["sling", 100, 620]] },
   // the walls are bare metal but for the moss: he bounces off once, and knows
   { name: "Moss", world: "O", h: 600, out: "L", needs: ["moss"], items: [["grip", "R", 110, 190], ["grip", "L", 350, 450]],
     route: [["sling", 326, 150], ["sling", 34, 400], ["sling", 250, 600]] },
   { name: "Thorns", world: "O", h: 600, out: "R", needs: ["moss"], items: [["grip", "L", 110, 190], ["spikes", "L", 262], ["spikes", "R", 270], ["grip", "R", 345, 430], ["spikes", "L", 470]],
     route: [["sling", 34, 150], ["sling", 326, 390], ["sling", 100, 600]] },
-  // to and fro under low roofs: a beam that rests, one that never does, and one more with the way out behind it
-  { name: "Roll", world: "O", h: 480, out: "L", needs: ["roll"], hint: "A quick slide to the side: he rolls. Nothing that burns can touch a ball", items: [
-    ["beam", "v", 148, 0, 110, 0], ["long", 238, 153], ["beam", "v", 193, 153, 263], ["long", 100, 306], ["beam", "v", 166, 306, 437]],
-    spare: { 3: "the last beam stands on it" },
-    route: [["roll", 80], ["sling", 200, 153], ["roll", 270], ["sling", 150, 306], ["roll", 100], ["sling", 250, 480]] },
-  { name: "Roll in the air", world: "O", h: 450, out: "L", needs: ["roll"], hint: "In the air, too", items: [["beam", "h", 150, 34, 326, 0], ["mid", 120, 240], ["beam", "h", 340, 34, 326]],
-    route: [["sling roll", 120, 240], ["sling roll", 250, 450]] },
+  // shut in with one that never rests: there's nothing else to do but what the words say. Then the same with the way up behind it.
+  // Every beam stands well clear of where he comes to rest, or there's no telling a slide from a sling into it (Marcos: "the
+  // elements are too close for it to work"): scripts/toastd/route.mjs measures how clear, and how long he has
+  { name: "Roll", world: "O", h: 585, out: "R", needs: ["roll"], hint: "A quick slide to the side: he rolls. Nothing that burns can touch a ball", items: [
+    ["beam", "v", 118, 0, 157], ["long", 215, 200], ["beam", "v", 198, 200, 357], ["long", 134, 400]],
+    route: [["roll", 70], ["sling", 200, 200], ["roll", 300], ["sling", 140, 400], ["sling", 100, 585]] },
+  // straight up from where he stands: no hurry. Then once more, leaning
+  { name: "Roll up", world: "O", h: 616, out: "L", needs: ["roll"], hint: "A quick slide up: he rolls up", items: [
+    ["beam", "h", 110, 34, 326], ["mid", 240, 212], ["beam", "h", 322, 34, 326], ["mid", 103, 424]],
+    route: [["up", 240, 212], ["up", 103, 424], ["sling", 250, 616]] },
+  // too high to roll up to: sling, then slide, with time for both. And one more to stand under
+  { name: "Roll in the air", world: "O", h: 586, out: "L", needs: ["roll"], hint: "In the air, too: sling, then slide", items: [
+    ["beam", "h", 288, 34, 326], ["mid", 112, 378], ["beam", "h", 490, 34, 326]],
+    route: [["sling roll", 112, 378], ["up", 250, 586]] },
   // the first two boxes shut him in; the way in stays clear, so there's an edge to climb up to from the room below
   { name: "Slash", world: "O", h: 560, out: "R", needs: ["slash"], hint: "Tap: he draws his sword", items: [
     ["crate", 236, 49], ["crate", 236, 98], ["long", 163, 141], ["long", 98, 345], ["crate", 223, 345], ["crate", 272, 345]],
@@ -58,8 +66,8 @@ export const SECTIONS: Section[] = [
   { name: "Both barrels", world: "O", h: 640, out: "R", needs: ["recoil2"], items: [["ledge", "R", 490]],
     route: [["sling kick kick", 280, 490], ["sling", 100, 640]] },
   // up through the current as a ball, and a kick over it
-  { name: "All of it", world: "O", h: 640, out: "L", needs: ["roll", "recoil", "shotgun"], items: [["hatch", 136, 0], ["beam", "h", 230, 34, 326], ["small", 110, 435], ["door", 530, 2, 3, 1]],
-    route: [["sling roll kick", 110, 435], ["shotgun"], ["sling", 250, 640]] },
+  { name: "All of it", world: "O", h: 640, out: "L", needs: ["roll", "recoil", "shotgun"], items: [["hatch", 136, 0], ["beam", "h", 290, 34, 326], ["small", 120, 435], ["door", 540, 2, 3, 1]],
+    route: [["sling roll kick", 120, 435], ["shotgun"], ["sling", 250, 640]] },
   // ---- the station: the place itself moves, and the rifle, far and one at a time
   { name: "The rifle", world: "B", h: 600, out: "R", needs: ["rifle"], hint: "One round, and it goes as far as he can see", items: [
     ["hatch", 224, 0], ["gun", 2, 282, 0], ["cell", 312, 250], ["small", 170, 200], ["long", 115, 400], ["long", 115, 464.6], ["cell", 52, 415, true], ["grip", "R", 350, 440]],
@@ -83,13 +91,13 @@ export const SECTIONS: Section[] = [
     route: [["sling", 280, 0], ["sling", 90, 335], ["sling", 250, 620]] },
   { name: "Rolling fire", world: "B", h: 600, out: "R", needs: [], hint: "It never stops rolling", items: [["hatch", 224, 0], ["mid", 110, 190], ["fire", 110, 190, 3.4, 0], ["mid", 260, 410], ["fire", 260, 410, 3.6, 0], ["fire", 260, 410, 3.6, 0.5]],
     route: [["sling", 110, 190], ["sling", 260, 410], ["sling", 100, 600]] },
-  { name: "The cushion", world: "B", h: 620, out: "L", needs: ["spring"], kick: "a shot in the air does it too, here: this one is for meeting it, and two rooms on nothing else will do", hint: "He leaves a cushion as he came in", items: [["mid", 90, 190], ["spring", "L", 260, 540]],
+  { name: "The cushion", world: "B", h: 620, out: "L", needs: ["spring"], kick: "a shot in the air does it too, here: this one is for meeting it, and two rooms on nothing else will do", hint: "He leaves a cushion as he came in", items: [["mid", 90, 190], ["spring", "L", 295, 540]],
     route: [["sling", 90, 190], ["sling", 250, 620]] },
   // a step whose near side bites: only a bounce comes in over it from behind
-  { name: "Round the corner", world: "B", h: 540, out: "L", needs: ["spring"], kick: "two shots in the air get him up there as well, and that's for him to find out", items: [["hatch", 224, 0], ["spikes", "up", 93, 0], ["long", 245, 240], ["spikes3", "up", 181, 240], ["spring", "L", 60, 510]],
+  { name: "Round the corner", world: "B", h: 540, out: "L", needs: ["spring"], kick: "two shots in the air get him up there as well, and that's for him to find out", items: [["hatch", 224, 0], ["spikes", "up", 93, 0], ["long", 245, 240], ["spikes3", "up", 181, 240], ["spring", "L", 60, 510]], spare: { 2: "a cushion and then a slide up gets him by without it, and that's for him to find out" },
     route: [["sling", 270, 240], ["sling", 250, 540]] },
   // off one wall and off the other in a single leap. And up here nothing else will do
-  { name: "Two cushions", world: "B", h: 595, out: "R", needs: ["spring"], items: [["spring", "L", 60, 250], ["spring", "R", 340, 600]], spare: { 1: "bare metal can do for it, with four degrees to hit instead of fourteen" },
+  { name: "Two cushions", world: "B", h: 595, out: "R", needs: ["spring"], items: [["spring", "L", 45, 250], ["spring", "R", 340, 600]], spare: { 1: "bare metal can do for it, with four degrees to hit instead of fourteen" },
     route: [["roll", 70], ["sling", 100, 595]] },
   // the last of the three can only be seen from a floor that bites
   { name: "Quick on his feet", world: "B", h: 620, out: "R", needs: ["shotgun+rifle"], items: [["hatch", 136, 0], ["long", 115, 190], ["zap", 75, 190, 0], ["zap", 158, 190, 0.5], ["door", 325, 2, 1, 3], ["mid", 270, 430]],
@@ -110,8 +118,8 @@ export const SECTIONS: Section[] = [
     route: [["roll", 76], ["sniper"], ["sling", 249, 278], ["roll", 275], ["sling", 100, 540]] },
   { name: "Both at once", world: "R", h: 620, out: "L", needs: ["sniper"], hint: "Neither stays down for long", items: [
     ["hatch", 136, 0], ["long", 249, 170], ["col", 183, 247.7], ["long", 249, 278], ["cell", 268, 194, false, 7], ["mid", 90, 370], ["col", 125, 447.7], ["mid", 90, 482.5], ["cell", 72, 394, false, 7]],
-    route: [["roll", 76], ["sling", 249, 278], ["sniper"], ["sling", 90, 482.5], ["sling", 250, 620]] },
+    route: [["roll", 76], ["sling", 249, 278], ["sniper"], ["sling", 139.4, 410], ["sling", 250, 620]] },
   // all he has: the sniper for the box, a ball through the current, the shotgun to get up there, and somebody at home. And it won't wait
-  { name: "The door at the top", world: "R", h: 625, out: "R", needs: ["roll", "recoil", "sniper"], items: [["hatch", 224, 0], ["beam", "h", 230, 34, 326], ["long", 249, 312], ["col", 183, 389.7], ["long", 249, 420], ["cell", 268, 336, false, 8], ["vac", 200, 312, 420]],
-    route: [["sniper"], ["sling roll kick", 249, 420], ["sling", 100, 625]] },
+  { name: "The door at the top", world: "R", h: 625, out: "R", needs: ["roll", "recoil", "sniper"], items: [["hatch", 224, 0], ["beam", "h", 296, 34, 168], ["long", 249, 312], ["col", 183, 389.7], ["long", 249, 420], ["cell", 268, 336, false, 8], ["vac", 200, 312, 420]],
+    route: [["sniper"], ["roll", 100], ["sling roll kick", 249, 420], ["sling", 100, 625]] },
 ];
