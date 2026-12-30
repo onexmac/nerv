@@ -11,9 +11,9 @@ export const T = await import("data:text/javascript;base64," + Buffer.from(b.out
 export const atlasOf = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const DT = 1 / 120;
 /** A room for the proofs, with one of everything the tower may not have at the moment: moss under slabs and on walls, boxes, mines. */
-export const rig = (atlas) => T.buildLevel(atlas, [{ name: "Rig", world: "O", h: 640, out: "R", needs: [], items: [["grip", "L", 60, 260], ["grip", "R", 60, 260], ["long", 180, 360], ["hang", 180, 330], ["crate", 120, 49], ["crate", 169, 49], ["mine", 250, 150], ["mine", 110, 470]] }]);
+export const rig = (atlas) => T.buildLevel(atlas, [{ name: "Rig", world: "O", h: 640, out: [180, 1], needs: [], items: [["grip", "L", 60, 260], ["grip", "R", 60, 260], ["long", 180, 360], ["hang", 180, 330], ["crate", 120, 49], ["crate", 169, 49], ["mine", 250, 150], ["mine", 110, 470]] }]);
 /** All that changes in a game: a state is these, copied. */
-export const STATE = ["t", "dog", "aim", "scope", "crates", "mines", "turrets", "bolts", "foes", "bones", "at", "won", "calm", "chains", "doors", "phase", "inside", "room", "guns", "cells", "gates", "traps", "deck", "wants"];
+export const STATE = ["t", "dog", "aim", "scope", "crates", "mines", "turrets", "bolts", "foes", "bones", "at", "won", "calm", "chains", "doors", "phase", "inside", "room", "guns", "cells", "gates", "traps", "deck", "wants", "quiet", "lit"];
 export const save = (s) => structuredClone(Object.fromEntries(STATE.map((k) => [k, s[k]])));
 export const load = (s, o) => { Object.assign(s, structuredClone(o)); s.ev = []; s.queued = null; s.nearY = 1e9; };
 
@@ -37,7 +37,7 @@ export function room(atlas, i, { drop = [], without = new Set(), alone = false }
 export function solve(atlas, i, { drop = [], without = [], budget = 3000, seed = 7, trace = false, clean = false, most = {}, on = null } = {}) {
   without = new Set(without);
   // "on" is a game already going: he plays on from where it stands, in the whole tower
-  const { L, sim } = on ?? room(atlas, i, { drop, without }), d = sim.dog, out = () => sim.room > (on ? i : 0) || sim.won;
+  const { L, sim } = on ?? room(atlas, i, { drop, without }), d = sim.dog, out = () => (on ? sim.room > i || sim.at >= i : sim.at >= 0);
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296), pick = (a) => a[Math.floor(rnd() * a.length)];
   if (!on) for (let k = 0; k < 40; k++) sim.step(DT);
   const gunOf = [null, "shotgun", "rifle", "sniper"], holds = (k) => k <= d.have && !without.has(gunOf[k]) && (k === d.gun ? d.shells : d.mag[k]) > 0 && left(gunOf[k]), ready = () => [1, 2, 3].filter(holds), shoots = () => ready().length > 0; let left = () => true;
@@ -135,23 +135,26 @@ export function solve(atlas, i, { drop = [], without = [], budget = 3000, seed =
   }
   return { ok: false, tries, y: Math.round(best.y), of: L.rooms[0].to, seen: seen.size };
 }
-/** The whole tower in one go, door to door, with whatever hearts and rounds the last room left him. */
-export function climb(atlas, say = () => {}, seed = 7) {
-  const L = T.buildLevel(atlas), sim = new T.Sim(L);
+/** The whole tower in one go, port to port, with whatever rounds the last room left him; or a stretch of it, from where he comes in. */
+export function climb(atlas, say = () => {}, seed = 7, first = 0, last = Infinity) {
+  const L = T.buildLevel(atlas), sim = new T.Sim(L), end = Math.min(last, L.rooms.length - 1);
+  if (first) sim.enter(first);
   for (let k = 0; k < 40; k++) sim.step(DT);
   let time = 0, moves = 0, hurts = 0;
-  for (let i = 0; i < L.rooms.length; i++) {
+  for (let i = first; i <= end; i++) {
     let q = { ok: false };
     const from = save(sim);
     for (let k = 0; k < 24 && !q.ok; k++) { load(sim, from); q = solve(atlas, i, { on: { L, sim }, seed: seed + k * 6, budget: k % 4 === 3 ? 9000 : 3000 }); }
     if (!q.ok) return say(`${i} ${L.rooms[i].name}: STUCK at ${q.y}, room is ${sim.room}`), false;
     time += q.time; moves += q.moves; hurts += q.hurts;
     // he goes on until he stands in the next room
-    for (let k = 0; k < 600 && !sim.won && (!sim.dog.on || k < 60); k++) sim.step(DT);
+    for (let k = 0; k < 600 && !sim.won && (!sim.dog.on || k < 60 || i === L.rooms.length - 1); k++) sim.step(DT);
+    if (sim.at !== i || sim.dog.hearts < 1) return say(`${i} ${L.rooms[i].name}: he isn't through`), false;
     say(`${String(i).padStart(2)} ${L.rooms[i].name.padEnd(20)} ${q.moves} moves, hurt ${q.hurts}, now in ${sim.room} on ${sim.dog.on}, hearts ${sim.dog.hearts}, gun ${sim.dog.gun} of ${sim.dog.have}`);
   }
-  say(`${sim.won ? "the top" : "NO, not the top"}: ${moves} moves, hurt ${hurts}, ${Math.round(time)} s of play`);
-  return sim.won;
+  const there = end < L.rooms.length - 1 ? sim.room === end + 1 : sim.won;
+  say(`${there ? (sim.won ? "the top" : `up to ${end}`) : "NO, not there"}: ${moves} moves, hurt ${hurts}, ${Math.round(time)} s of play`);
+  return there;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
   // node scripts/toastd/play.mjs <atlas.json> [room] [skills taken away, by commas] [seed] [budget]

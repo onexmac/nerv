@@ -1,6 +1,6 @@
-// What the lessons are built with: live current, the cells a bulkhead lives off and the wire between them, the bulkhead
+// What the lessons are built with: live current, the cells a port lives off and the wire between them, the port
 // itself, a gun waiting for him, and the sniper's lens and its shot. Whole drawings, moved and lit here, never redrawn.
-import { W, WALL, type Beam, type Cell, type Gate, type Gun } from "./level";
+import { PORT, W, WALL, type Beam, type Cell, type Gate, type Gun } from "./level";
 import { ALONE } from "./guns";
 import { BEAM, type Sim } from "./sim";
 import type { Paint } from "./gl";
@@ -48,9 +48,9 @@ export function cell(p: Paint, c: Cell, dead: number, t: number, i: number) {
     p.ring(c.x, c.y, 23, 28.5, { mix: INK, a: 0.6 }); p.ring(c.x, c.y, 24.2, 27.3, { mix: soon ? PAPER : ARC }, Math.PI / 2 - full * Math.PI * 2, Math.PI / 2);
   }
 }
-/** The way its power takes: to the wall beside it, up the wall, and along under the floor to the bulkhead. */
+/** The way its power takes: to the wall beside it, up the wall, and across to the port's frame. */
 export function wire(p: Paint, c: { x: number; y: number }, g: Gate, lit: boolean, t: number) {
-  const side = c.x < W / 2 ? WALL - 11 : W - WALL + 11, up = g.top - 22, at: [number, number][] = [[c.x, c.y], [side, c.y], [side, up], [g.x, up]];
+  const left = c.x < W / 2, side = left ? WALL - 11 : W - WALL + 11, up = g.top - PORT.tall / 2, at: [number, number][] = [[c.x, c.y], [side, c.y], [side, up], [g.x + (left ? -1 : 1) * (PORT.wide / 2 + 6), up]];
   let run = 0;
   for (let k = 0; k < 3; k++) {
     const [x0, y0] = at[k], [x1, y1] = at[k + 1], l = Math.hypot(x1 - x0, y1 - y0);
@@ -61,10 +61,33 @@ export function wire(p: Paint, c: { x: number; y: number }, g: Gate, lit: boolea
     run += l;
   }
 }
-/** What still holds a bulkhead shut, as lamps along its underside: one for each cell and turret, lit while it's alive. */
-export function lamps(p: Paint, sim: Sim, g: Gate, x: number) {
+/** The port: a wheel with a passage through it, in a frame let into the floor. `turn` is how far the wheel is round from open (a quarter
+ *  is shut), `k` how open it is for its light, `busy` how much is going on in it. Open, light falls out of its mouth and draws dust up. */
+export function port(p: Paint, g: Gate, turn: number, k: number, busy: number, t: number, below: boolean) {
+  const { x, top, world: w } = g, mid = top - PORT.tall / 2, foot = top - PORT.tall, glow = p.light;
+  // what's behind the wheel, in the hole and in the two cuts of the frame
+  p.bar(x, top - 3, x, foot + 3, 21, { mix: INK });
+  p.round(x, mid, 45, { mix: INK });
+  if (k > 0.02) p.thread(x, top - 2, x, foot, 17, { mix: glow, tint: glow, add: 1, a: 0.8 * k, fade: [0.8, 1] }, true);
+  p.put("p.wheel" + w, x, mid, { rot: turn, rim: 0.5 });
+  if (k > 0.02 || busy > 0.02) {
+    // its passage is lit from inside, and it's a way through: the same light, turning with it
+    const a = Math.min(1, 0.55 * k + busy), sx = Math.sin(-turn) * 33, sy = Math.cos(turn) * 33;
+    p.thread(x - sx, mid - sy, x + sx, mid + sy, 13, { mix: glow, tint: glow, add: 1, a, fade: [1, 1] }, true);
+    p.thread(x - sx, mid - sy, x + sx, mid + sy, 3 + 5 * busy, { mix: LIGHT, a: a * 0.9, fade: [0.8, 0.8] });
+  }
+  p.put("p.frame" + w, x, mid, { rim: 0.4 });
+  for (const q of [-1, 1]) { const lx = x + q * 58.5; if (k < 0.98) p.round(lx, mid, 7.5, { mix: INK, a: 0.72 * (1 - k) }); if (k > 0.02) p.round(lx, mid, 26, { tint: glow, add: 1, a: 0.75 * k }, true); }
+  if (!below || k < 0.02) return;
+  const beat = 0.5 + 0.5 * Math.sin(t * 3.4);
+  p.thread(x, foot + 4, x, foot - 92 - 8 * beat, 92, { mix: glow, tint: glow, add: 1, a: 0.42 * k, fade: [1, 0] }, true);
+  p.thread(x, foot + 4, x, foot - 74 - 8 * beat, 20, { mix: LIGHT, a: 0.3 * k, fade: [1, 0] });
+  for (let i = 0; i < 9; i++) { const u = (t * 0.55 + i * 0.31) % 1, o = Math.sin(i * 2.4 + 1) * 30 * (1 - u); p.round(x + o, foot - 96 * (1 - u) ** 1.3, 1.7 * (0.5 + u), { mix: PAPER, a: k * 0.85 * Math.min(1, u * 4) }); }
+}
+/** What still holds a port shut, as lamps along the foot of its frame: one for each cell and turret, lit while it's alive. */
+export function lamps(p: Paint, sim: Sim, g: Gate) {
   const all = [...g.cells.map((c) => sim.cells[c] === 0), ...g.turrets.map((u) => sim.turrets[u].hp > 0)];
-  all.forEach((on, k) => { const lx = x + (k - (all.length - 1) / 2) * 20, y = g.top - 22; p.put("p.lamp", lx, y, { sx: 1.25, sy: 1.25, mix: INK, k: on ? 0 : 0.78 }); if (on) p.round(lx, y, 19, { tint: FIRE, add: 1, a: 0.7 }, true); });
+  all.forEach((on, k) => { const lx = g.x + (k - (all.length - 1) / 2) * 24, y = g.top - PORT.tall + 13; p.put("p.lamp", lx, y, { sx: 1.35, sy: 1.35, mix: INK, k: on ? 0 : 0.78 }); if (on) p.round(lx, y, 21, { tint: FIRE, add: 1, a: 0.7 }, true); });
 }
 /** A gun that waits for him, in its own light. */
 export function gift(p: Paint, kind: Gun, x: number, y: number, t: number, k = 1) {

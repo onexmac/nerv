@@ -25,7 +25,7 @@ ok("his flight is the same with it", far === 0, `${flown} slings, ${cuts} cuts, 
 // straight at each kind of guard, in its place
 for (const kind of ["drone", "toaster", "vac", "cook"]) {
   const i = L.foes.findLastIndex((f) => f.kind === kind && f.from === undefined), f = L.foes[i];
-  const meet = (sword) => { const s = kind === "drone" ? air(f.x, f.y - 120, 0, 700) : air(f.x, f.y + 140, 0, -420); if (sword) s.slash(); const ev = run(s, 60); return { dead: s.foes[i].dead, hearts: s.dog.hearts, rings: ev.filter((e) => e.t === "clang").length, strikes: ev.filter((e) => e.t === "strike" && !e.dull).length }; };
+  const meet = (sword) => { const s = air(f.x, f.y + 140, 0, -420); if (sword) s.slash(); const ev = run(s, 60); return { dead: s.foes[i].dead, hearts: s.dog.hearts, rings: ev.filter((e) => e.t === "clang").length, strikes: ev.filter((e) => e.t === "strike" && !e.dull).length }; };
   const w = meet(true), o = meet(false);
   if (kind === "cook") ok("a shut cooker only rings", !w.dead && w.rings > 0 && !w.strikes, JSON.stringify(w));
   else ok(`${kind}: cut before it touches him`, w.dead && w.hearts === 3 && !o.dead, JSON.stringify({ sword: w, without: o }));

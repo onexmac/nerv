@@ -9,11 +9,13 @@ import os from "node:os";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { T, atlasOf, room, save, load as back } from "./play.mjs";
 const GUNS = { shotgun: 1, rifle: 2, sniper: 3 }, DT = 1 / 120, DA = 2, TURN = 360 / DA, FROM = 5, BAND = 3, EASY = 10;
-// A roll through a beam is a sling, a finger lifted and put down again, and a slide: in his own play that took 0.32 to 0.43 s, and
-// the beams were 0.02 to 0.06 s away ("the elements are too close for it to work"). So the last moment for it comes no sooner than
-// LATE, and there are SPAN of them; and a beam on the floor he stands on leaves him ROOM to stand clear of it, and STEPS to be off by.
-const LATE = 0.45, SPAN = 0.22, ROOM = 45, STEPS = 30;
-const file = isMainThread ? process.argv[2] : workerData.file, atlas = atlasOf(file);
+// A second move in the air is a sling, a finger lifted and put down again, and a slide, a tap or another pull. In his own play (391
+// slings) a roll came 0.32 s after the sling, or 0.53 for the slowest tenth, a swing 0.42 or 0.93, a shot 0.99; and in the room he never got out of
+// he had less than 0.4 (Marcos: "see how a player plays, it needs time to do the double motions"). So for each kind the last
+// moment that still works comes no sooner than LATE, and there are SPAN seconds of them; and a beam on the floor he stands on leaves
+// him ROOM to stand clear of it, and STEPS to be off by.
+const LATE = { roll: 0.7, slash: 0.6, kick: 0.85 }, SPAN = { roll: 0.45, slash: 0.3, kick: 0.35 }, ROOM = 45, STEPS = 30;
+const file = isMainThread ? process.argv[2] : workerData.file, atlas = isMainThread || workerData.route ? atlasOf(file) : null;
 
 /** The widest run of angles that works at every strength of some band: how wide, and its middle. */
 const widest = (grid) => {
@@ -27,8 +29,9 @@ const widest = (grid) => {
   return best;
 };
 
-export function route(n) {
-  const { L, sim } = room(atlas, n), d = sim.dog, spec = T.SECTIONS[n].route ?? [], base = L.rooms[0].from, out = () => sim.room > 0 || sim.won;
+/** A room to play in, and what the ideal way up and a player (player.mjs) both do there. */
+export function stage(n, atlas) {
+  const { L, sim } = room(atlas, n), d = sim.dog, base = L.rooms[0].from, out = () => sim.at >= 0;
   // the dog stays the same object, whatever moment he goes back to
   const load = (_, o) => { back(sim, o); sim.dog = Object.assign(d, sim.dog); };
   sim.under = sim.under.bind(sim);
@@ -51,7 +54,7 @@ export function route(n) {
   const near = (by, ahead = 0) => things().some((q) => Math.hypot(q.x - d.x - d.vx * ahead, q.y - d.y - d.vy * ahead) < by), hurt = () => sim.ev.some((e) => e.t === "hurt" || e.t === "dead");
   const done = () => sim.cells.filter(Boolean).length + sim.doors.reduce((a, o) => a + (o.open ? 4 : o.next), 0) + sim.foes.filter((f) => f.dead).length + sim.turrets.filter((q) => q.hp <= 0).length + sim.crates.filter((c) => !c).length;
   /** One sling, with what he does on the way: whether it got him there, whole. */
-  const fly = (an, p, air, there, note, lean = 0, when = null) => {
+  const fly = (an, p, air, there, note, lean = 0, when = null, what = "roll") => {
     // no strength at all: he rolls up off the floor, and `an` is where the slide leans
     if (p === null) { if (!sim.roll(0, Math.cos(an))) return false; }
     else { if (!sim.leave(Math.cos(an), Math.sin(an))) return false; sim.setAim(Math.cos(an), Math.sin(an), 12 + 92 * p); sim.release(); }
@@ -60,14 +63,14 @@ export function route(n) {
     let kicks = air.filter((w) => w === "kick").length;
     const mark = (w) => { if (note) marks.push([w, Math.round(d.x), Math.round(d.y - base)]); };
     for (let k = 0; k < 600 && !d.on && !d.down && !out(); k++) {
-      if (when !== null) { if (k === when) { const b = L.beams.find((b) => b.y !== b.ty && Math.abs(b.x - d.x) < 200); if (sim.roll(b ? Math.sign(d.vx) || 1 : 0, b ? 0 : Math.sin((lean * Math.PI) / 180))) mark("roll"); } }
+      if (when !== null && what === "roll") { if (k === when) { const b = L.beams.find((b) => b.y !== b.ty && Math.abs(b.x - d.x) < 200); if (sim.roll(b ? Math.sign(d.vx) || 1 : 0, b ? 0 : Math.sin((lean * Math.PI) / 180))) mark("roll"); } }
       else if (air.includes("roll") && !d.rolled && !d.roll) {
         const x = d.x + d.vx * 0.05, y = d.y + d.vy * 0.05;
         const b = L.beams.find((b) => (b.x === b.tx ? Math.abs(b.x - x) < 24 && y > Math.min(b.y, b.ty) - 24 && y < Math.max(b.y, b.ty) + 24 : Math.abs(b.y - y) < 24 && x > Math.min(b.x, b.tx) - 24 && x < Math.max(b.x, b.tx) + 24));
         if (b && (b.y === b.ty ? sim.roll(0, Math.sin((lean * Math.PI) / 180)) : sim.roll(d.vx < 0 ? -1 : 1))) mark("roll");
       }
-      if (cuts && d.sword < 0 && near(62, 0.1) && sim.slash()) mark("slash");
-      if (kicks && d.vy < 60 && !(p === null && d.roll) && d.shells > 0 && d.gun === 1) { const l = (lean * Math.PI) / 180; sim.setAim(-Math.sin(l), -Math.cos(l), 60); sim.shoot(d.x - Math.sin(l) * 60, d.y - Math.cos(l) * 60); sim.drop(); kicks--; mark("kick"); }
+      if (when !== null && what === "slash" ? k === when && sim.slash() : cuts && d.sword < 0 && near(62, 0.1) && sim.slash()) mark("slash");
+      if (kicks && (when !== null && what === "kick" ? k >= when : d.vy < 60) && !(p === null && d.roll) && d.shells > 0 && d.gun === 1) { const l = (lean * Math.PI) / 180; sim.setAim(-Math.sin(l), -Math.cos(l), 60); sim.shoot(d.x - Math.sin(l) * 60, d.y - Math.cos(l) * 60); sim.drop(); kicks--; mark("kick"); }
       tick(note);
     }
     for (let k = 0; k < 160 && d.on && d.haul > 0 && !out(); k++) tick(note);
@@ -78,7 +81,12 @@ export function route(n) {
   };
   const fire = (kind, q, off = 0) => { const a = Math.atan2(q.y - d.y, q.x - d.x) + (off * Math.PI) / 180, l = Math.hypot(q.x - d.x, q.y - d.y); sim.setAim(Math.cos(a), Math.sin(a), 60); sim.shoot(q.x, q.y); if (sim.scope.on) { sim.look(q.x + off * 2, q.y); sim.shoot(); } sim.drop(); return l; };
   /** Where the slings that miss leave him, for whoever is building the room. */
-  const ends = new Map(), missed = () => { const k = out() ? "out" : d.down ? "gone" : !d.on ? "still in the air" : `${d.on} ${Math.round(d.x / 30) * 30},${Math.round((d.y - base) / 30) * 30}`; ends.set(k, (ends.get(k) ?? 0) + 1); }, told = () => [...ends].filter(([k]) => !k.startsWith("floor") || !k.endsWith(`,${Math.round((from[0].dog.y - base) / 30) * 30}`)).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, n]) => `${k} ×${n}`).join(", ");
+  const ends = new Map(), missed = () => { const k = out() ? "out" : d.down ? "gone" : !d.on ? "still in the air" : `${d.on} ${Math.round(d.x / 30) * 30},${Math.round((d.y - base) / 30) * 30}`; ends.set(k, (ends.get(k) ?? 0) + 1); };
+  return { L, sim, d, base, out, load, timed, reel, tick, place, near, hurt, done, fly, fire, ends };
+}
+export function route(n) {
+  const { L, sim, d, base, out, load, timed, reel, tick, place, near, hurt, done, fly, fire, ends } = stage(n, atlas), spec = T.SECTIONS[n].route ?? [];
+  const told = () => [...ends].filter(([k]) => !k.startsWith("floor") || !k.endsWith(`,${Math.round((from[0].dog.y - base) / 30) * 30}`)).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, n]) => `${k} ×${n}`).join(", ");
   const steps = [];
   let from = [save(sim)];
   for (const [at0, [how, x, y]] of spec.entries()) {
@@ -106,7 +114,7 @@ export function route(n) {
       Object.assign(step, { deg: free, shots, at: [Math.round(d.x), Math.round(d.y - base)] }); from = [save(sim)]; continue;
     }
     if (words[0] === "slash") {
-      const was = done(); for (let r = 0; r < 4 && near(80); r++) { if (sim.slash()) for (let k = 0; k < 56; k++) tick(false); else tick(false); }
+      const was = done(); for (let k = 0; k < 400 && !near(80); k++) tick(false); for (let r = 0; r < 4 && near(80); r++) { if (sim.slash()) for (let k = 0; k < 56; k++) tick(false); else tick(false); }
       if (done() === was) { step.fail = "nothing to cut from there"; return { n, steps }; }
       step.at = [Math.round(d.x), Math.round(d.y - base)]; from = [save(sim)]; continue;
     }
@@ -146,6 +154,8 @@ export function route(n) {
       if (!out()) for (const o of [-best.half * 0.7, best.half * 0.7]) { load(sim, s0); if (fly(((best.a + o) * Math.PI) / 180, null, air, there, false, lean)) next.push(save(sim)); }
       from = next; load(sim, from[0]); continue;
     }
+    // everybody pulls all the way: of the full pulls that go up from here, how many end in something that hurts
+    { let n0 = 0, bad = 0; for (let q = 20; q <= 160; q += 4) { load(sim, from[0]); sim.setAim(Math.cos((q * Math.PI) / 180), Math.sin((q * Math.PI) / 180), 104); sim.release(); if (d.on) continue; n0++; for (let k = 0; k < 200 && !d.on && !d.down && !out(); k++) { sim.step(DT); if (hurt()) { bad++; break; } } } step.full = n0 ? Math.round((bad / n0) * 100) : 0; load(sim, from[0]); }
     // a sling: the best moment to go, from where he came to rest, and from two places beside it
     const air = words.slice(1), there = place(x, y), tilt = air.includes("kick") || air.includes("roll") ? [0, 20, 40].flatMap((l) => (l ? [l, -l] : [0])) : [0], one = (s0, lean) => {
       const grid = new Uint8Array(21 * TURN);
@@ -168,10 +178,10 @@ export function route(n) {
     for (const o of [0, 1, -1, 2, -2]) { load(sim, at); reel.length = 0; reel.push([d.x, d.y - base]); if ((got = fly(((best.a + o) * Math.PI) / 180, best.p, air, there, true, best.lean))) { best.a += o; break; } }
     if (!got) { step.fail = "its middle doesn't work"; step.deg = best.deg; return { n, steps }; }
     Object.assign(step, { deg: Math.round([best.deg, ...others].sort((a, b) => a - b)[Math.floor(others.length / 2)]), each: [best.deg, ...others], a: Math.round(best.a), p: +best.p.toFixed(2), wait: best.wait, ...(best.lean ? { lean: best.lean } : {}), ends: told(), marks: got.marks, pts: reel.filter((_, k) => k % 4 === 0 || k === reel.length - 1).map((q) => q.map(Math.round)), at: [Math.round(d.x), Math.round(d.y - base)] });
-    if (air.includes("roll")) {
-      // and when: the first and the last moment for the slide, the way he goes, and all the way back as well
-      const kept = save(sim), span = (p) => { let one = null, best = [0, 0]; for (let k = 0; k < 90; k += 2) { load(sim, at); if (fly((a * Math.PI) / 180, p, air, there, false, lean, k)) { one ??= k; if (k - one >= best[1] - best[0]) best = [one, k]; } else one = null; } return best.map((k) => +(k * DT).toFixed(2)); }, { a, lean } = best;
-      step.when = span(best.p); step.full = span(1); load(sim, kept);
+    // and when: the first and the last moment for each thing he does on the way, with that pull and with all of it
+    for (const w of ["roll", "slash", "kick"]) if (air.includes(w)) {
+      const kept = save(sim), { a, lean } = best, span = (p) => { let one = null, most = [0, 0]; for (let k = 0; k < 150; k += 3) { load(sim, at); if (fly((a * Math.PI) / 180, p, air, there, false, lean, k, w)) { one ??= k; if (k - one >= most[1] - most[0]) most = [one, k]; } else one = null; } return most.map((k) => +(k * DT).toFixed(2)); };
+      const own = span(best.p), full = span(1); (step.when ??= {})[w] = own[1] - own[0] >= full[1] - full[0] ? own : full; load(sim, kept);
     }
     if (air.includes("kick")) {
       // and how far off he may point the gun
@@ -191,12 +201,12 @@ else if (isMainThread && process.argv[1]?.endsWith("route.mjs")) {
   await Promise.all(os.cpus().map(() => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { file, route: true } }), next = () => { const i = todo.shift(); if (i === undefined) { w.terminate(); ok(); } else w.postMessage(i); }; w.on("message", (r) => { all.push(r); next(); }); w.on("error", no); next(); })));
   let bad = 0;
   for (const { n, steps, out } of all.sort((a, b) => a.n - b.n)) {
-    const slings = steps.filter((s) => s.how.startsWith("sling") || s.how.startsWith("up")), least = Math.min(...slings.map((s) => s.deg ?? 0)), hasty = steps.some((s) => (s.when && (s.when[1] < LATE || s.when[1] - s.when[0] < SPAN)) || (s.room && (s.room < ROOM || s.steps < STEPS))), good = out && least >= EASY && !hasty && !steps.some((s) => s.fail);
+    const slings = steps.filter((s) => s.how.startsWith("sling") || s.how.startsWith("up")), least = Math.min(...slings.map((s) => s.deg ?? 0)), hasty = steps.some((s) => Object.entries(s.when ?? {}).some(([w, [a, b]]) => b < LATE[w] || b - a < SPAN[w]) || (s.room && (s.room < ROOM || s.steps < STEPS))), good = out && least >= EASY && !hasty && !steps.some((s) => s.fail);
     if (!good) bad++;
-    console.log(good ? "ok " : "NO ", String(n).padStart(2), T.SECTIONS[n].name.padEnd(20), steps.map((s) => `${s.how}${s.y === undefined || s.shots ? "" : " " + s.x + "," + s.y}${s.deg === null || s.deg === undefined ? "" : ` ${s.deg}°`}${s.kick === undefined ? "" : ` (the gun ${s.kick}°)`}${s.when ? ` (the slide ${s.when.join("–")} s, all the way back ${s.full.join("–")})` : ""}${s.room ? ` (${s.room} off the beam, ${s.steps} to be off by)` : ""}${s.fail ? ` ✗ ${s.fail}` : ""}`).join(" → ") || "no route", out ? "" : "· not out");
+    console.log(good ? "ok " : "NO ", String(n).padStart(2), T.SECTIONS[n].name.padEnd(20), steps.map((s) => `${s.how}${s.y === undefined || s.shots ? "" : " " + s.x + "," + s.y}${s.deg === null || s.deg === undefined ? "" : ` ${s.deg}°`}${s.kick === undefined ? "" : ` (the gun ${s.kick}°)`}${s.when ? ` (${Object.entries(s.when).map(([w, q]) => `${w} ${q.join("–")} s`).join(", ")})` : ""}${s.full > 0 ? ` [full pulls hurt ${s.full} %]` : ""}${s.room ? ` (${s.room} off the beam, ${s.steps} to be off by)` : ""}${s.fail ? ` ✗ ${s.fail}` : ""}`).join(" → ") || "no route", out ? "" : "· not out");
     if (process.env.ENDS) for (const s of slings) if ((s.deg ?? 0) < EASY && s.ends) console.log("      ", s.x, s.y, JSON.stringify(s.each), s.a, s.p, "|", s.ends);
   }
-  console.log(bad ? `${bad} rooms to rebuild` : `every room has a way up that forgives ${EASY} degrees at every step, and every beam leaves time for the slide`);
+  console.log(bad ? `${bad} rooms to rebuild` : `every room has a way up that forgives ${EASY} degrees at every step, and time for every second move`);
   if (process.argv[4]) fs.writeFileSync(process.argv[4], JSON.stringify(all));
   process.exitCode = bad ? 1 : 0;
 }

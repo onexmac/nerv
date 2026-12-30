@@ -635,6 +635,17 @@ for i, p in enumerate(cells(unpaper(load("hyd_cut"), (175, 167, 162)), 4, 1)):
     ax, ay = hold(im, "feet")
     q = PX / 16.4
     bits.add(f"p.hyd{i}", shrink(im, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
+# the way to the next room: a wheel with a passage cut through it, and the frame it turns in. One of each a world, the wheel's
+# circle as wide as the frame's hole and a hair over, both by their very middle; the frame's own middle is its hole's
+port = load("port_cut")
+HOLE = 88
+for n, w in enumerate("OBR"):
+    for key, y0, y1, across in ("wheel", 60, 1000, 836), ("frame", 1080, 1960, 564):
+        im = tight(port, (n * 1280 + 80, y0, n * 1280 + 1240, y1))
+        q = PX * HOLE * (1.03 if key == "wheel" else 1) / across
+        a = np.asarray(im.getchannel("A")) > 128
+        rows, cols = np.where(a.any(1))[0], np.where(a.any(0))[0]
+        bits.add(f"p.{key}{w}", shrink(im, q), dict(ax=round((cols[0] + cols[-1] + 1) / 2 * q, 1), ay=round((rows[0] + rows[-1] + 1) / 2 * q, 1), s=PX))
 fx = load(f"fxk")
 top = light(fx.crop((0, 0, 3840, 1500)))
 for key, p in zip("blast0 blast1 blast2 puff0 puff1 boom0 boom1 boom2 boom3 dust".split(), cells(top, 5, 2, None, 60)):

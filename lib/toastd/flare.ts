@@ -3,13 +3,13 @@
 // small cut diamonds evenly along the way he'll fly, a beam out of the floor where he'll land, and a slim ring round the finger,
 // closing as he pulls. Each has a breath of shade behind it, so white holds on a bright sky. The menus, the wheel and the foot of the screen stay in pixels (./pix.ts).
 import type { Paint } from "./gl";
-import { W, WALL, type Carpet, type Level } from "./level";
+import { PORT, W, WALL, type Carpet, type Level } from "./level";
 import type { Sim } from "./sim";
 import { R } from "./sim";
 import { FIRE, INK, LIGHT, PAPER, WARN, mix3, type RGB } from "./palette";
 
 type Way = NonNullable<ReturnType<Sim["path"]>>;
-type End = { x: number; y: number; /** away from what he'll hold on to */ nx: number; ny: number; hold: boolean; bad: boolean; /** where his middle will be */ hx: number; hy: number; /** what there is of the edge on either side of it, as far as the beam goes */ lo: number; hi: number };
+type End = { x: number; y: number; /** away from what he'll hold on to */ nx: number; ny: number; /** the port that takes him */ port: boolean; hold: boolean; bad: boolean; /** where his middle will be */ hx: number; hy: number; /** what there is of the edge on either side of it, as far as the beam goes */ lo: number; hi: number };
 /** How far the light reaches, how much of the tower's own is left round it, and how long it waits for him at most. */
 const FAR = 132, REST = 0.68, WAITS = 1.3;
 /** The beam (and how strong: Marcos took it down twice), the ring and the diamonds: how big, how thick a line, and how far apart, in the tower's own units. */
@@ -31,9 +31,11 @@ export class Flare {
 
   /** What the sling promises ends here. */
   private static end(full: Way | null, L: Level): End | null {
-    if (!full || (full.bank && !full.on && !full.hurts)) return null;
+    if (!full || (full.bank && !full.on && !full.hurts && full.port === undefined)) return null;
     const way = full.then ?? full, lip = way.lip, on = lip ? "floor" : way.on, [hx, hy] = lip ? [lip.x + lip.way * 15, lip.y + R] : way.pts[way.pts.length - 1];
     const [nx, ny] = on === "floor" ? [0, 1] : on === "ceil" ? [0, -1] : on === "left" ? [1, 0] : on === "right" ? [-1, 0] : [0, 0];
+    // into a port: the light is in its mouth
+    if (way.port !== undefined) { const g = L.gates[way.port], y = g.top - PORT.tall; return { x: g.x, y, nx: 0, ny: 0, port: true, hold: true, bad: false, hx, hy, lo: 0, hi: 0 }; }
     const x = hx - nx * R, y = hy - ny * R, flat = nx === 0, at = flat ? x : y;
     // what there is of the edge he lands on: a floor from end to end, whatever it's put together from, and of a wall or a ceiling its moss
     const own: [number, number][] = ny > 0 ? L.solids.filter((q) => Math.abs(q.y + q.h - y) < 2).map((q) => [q.x, q.x + q.w]) : L.carpets.filter((q) => q.on === on && Math.abs(flat ? q.y - y : q.x - x) < 6).map((q) => (flat ? [q.x, q.x + q.len] : [q.y, q.y + q.len]));
@@ -45,7 +47,7 @@ export class Flare {
     if (ny) { from = Math.max(from, WALL); to = Math.min(to, W - WALL); }
     // it stands on that, so none of it hangs off an end
     const q = Math.min(to - 4, Math.max(from + 4, at));
-    return { x: flat ? q : x, y: flat ? y : q, nx, ny, hold: !!way.on && way.soft, bad: way.hurts, hx, hy, lo: Math.min(HALF, q - from), hi: Math.min(HALF, to - q) };
+    return { x: flat ? q : x, y: flat ? y : q, nx, ny, port: false, hold: !!way.on && way.soft, bad: way.hurts, hx, hy, lo: Math.min(HALF, q - from), hi: Math.min(HALF, to - q) };
   }
   /** How much of the beam stands on this moss already, 0 to 1. */
   over(c: Carpet) { const e = this.end; return e && (c.on === "left" || c.on === "right" ? Math.abs(e.x - c.x) < 6 && e.y > c.y - 10 && e.y < c.y + c.len + 10 : Math.abs(e.y - c.y) < 6 && e.x > c.x - 10 && e.x < c.x + c.len + 10) ? this.on : 0; }
@@ -100,7 +102,7 @@ export class Flare {
     const e = this.end, t = this.t, hurt = !!way && (way.hurts || !!way.then?.hurts), c = hurt ? mix3(LIGHT, WARN, 0.14) : LIGHT, glow = hurt ? WARN : p.light, up = live < 1 ? 0.4 : 1;
     if (e && this.on > 0.01) this.land(p, e, this.on * (way ? up : 1));
     if (!way || show <= 0.05) return;
-    const bank = way.bank, open = !!bank && !way.on && !way.hurts;
+    const bank = way.bank, open = !!bank && !way.on && !way.hurts && way.port === undefined;
     // off bare metal the way goes on, down to what takes him
     const all = way.then ? [...way.pts, ...way.then.pts] : way.pts, turn = bank ? way.pts.indexOf(bank) : way.then ? way.pts.length - 1 : all.length;
     let long = 0, upto = 0;
@@ -125,6 +127,14 @@ export class Flare {
    *  beam coming from the floor itself". */
   private land(p: Paint, e: End, k: number) {
     const t = this.t, glow = p.light, { x, y, nx, ny } = e, beat = 0.5 + 0.5 * Math.sin(t * 5);
+    // the port's mouth: a shaft of it falls out, as wide as its passage's frame
+    if (e.port) {
+      k *= STRONG;
+      const l = (96 + 6 * beat) * this.on;
+      p.thread(x, y, x, y - l, 150, { mix: INK, a: 0.26 * k, fade: [1, 0] }, true); p.thread(x, y, x, y - l, 130, { mix: glow, tint: glow, add: 1, a: 0.45 * k, fade: [1, 0] }, true);
+      p.thread(x, y, x, y - l, 64, { mix: LIGHT, a: 0.3 * k, fade: [1, 0] }); p.thread(x, y, x, y - l * 1.05, 22, { mix: LIGHT, a: 0.6 * k, fade: [1, 0] });
+      return;
+    }
     // a chain has no floor: the glint is on its handle
     if (!nx && !ny) { this.glint(p, x, y, 15 + 3 * beat, k, GEM); return; }
     k *= STRONG;

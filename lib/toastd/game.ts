@@ -21,6 +21,8 @@ export type Art = { atlas: Atlas; url: (name: string) => string };
 /** The build, and where its play log is kept: that may take its time, or never come. */
 export type Play = { build: string; save: Promise<Save | null>; /** every room's ideal way up, for the bench to draw */ route?: Leg[][] };
 const RADIUS = 28;
+/** How fast time goes while a finger is down in the middle of a flight, before it's a sling. */
+const TOUCHED = 0.5;
 /** A room's hint, for hands on a mouse: its other button, or the space bar, is the second finger. */
 const MOUSE: [RegExp, string][] = [[/tap with another finger/, "press space"], [/^Tap:/, "Click:"], [/tap for the scope/, "space for the scope"], [/tap again/, "space again"], [/^A quick slide/, "A quick drag"]];
 
@@ -309,7 +311,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     dog.hear(e, sim); view.hear(e, sim); log.hear(e);
     const t = e.t;
     // the light he threw waits for him, till he has hold of something or something has hold of him
-    if (t === "sling") view.flare.throw(); else if (t === "land" || t === "alight" || t === "catch" || t === "grab" || t === "hurt" || t === "dead" || t === "room") view.flare.out();
+    if (t === "sling") view.flare.throw(); else if (t === "land" || t === "alight" || t === "catch" || t === "grab" || t === "port" || t === "hurt" || t === "dead" || t === "room") view.flare.out();
     if (t === "sling") { sfx.play("sling", e.power); if (sim.L.swaps.some((q) => Math.abs(q.y - sim.dog.y) < 700)) sfx.play("swap", sim.phase); }
     else if (t === "roll") sfx.play(e.dir === 0 ? "soar" : "roll");
     else if (t === "caught") sfx.play("zap");
@@ -321,7 +323,10 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
       // a new world says its name first
       if (last && last.world !== q.world) { say(L.stages.find((s) => s.world === q.world)!.name, 1.7); next = q.hint ?? ""; } else if (q.hint) teach(e.i); else hush();
     } else if (t === "back") { if (started) teach(sim.room, 5); }
-    else if (t === "shut" || t === "open") { if (Math.abs(L.gates[e.i].top - sim.dog.y) < 640) sfx.play(t); }
+    else if (t === "port") { sfx.play("suck"); haptic.select(); hush(); }
+    // behind him the wheel spins, and bites with its own clank (view.ts); before him it only turns
+    else if (t === "shut" && e.i <= sim.at) sfx.play("spins");
+    else if (t === "shut" || t === "open") sfx.play(t);
     else if (t === "cell") { if (Math.abs(L.cells[e.i].y - sim.dog.y) < 640) { sfx.play(e.on ? "lit" : "cell"); if (!e.on) { freeze = 0.05; haptic.select(); } } }
     else if (t === "gun") { sfx.play("take", e.kind); haptic.complete(); }
     else if (t === "arm") { sfx.play("arm", e.kind); }
@@ -374,10 +379,12 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     if (!open.to) {
       // time thickens while he aims: a lot in the air, but only for so long
       const d = sim.dog;
-      air = d.on ? 0 : sim.aim.on ? air + real : air;
+      air = d.on || d.port >= 0 ? 0 : sim.aim.on ? air + real : air;
       // with his eye to the glass it nearly stops, for longer
       const glass = sim.scope.on, long = glass ? 2.6 : 1.3, thick = glass ? 0.16 : 0.26;
-      let rate = sim.aim.on ? (d.on ? (glass ? 0.22 : 0.6) : air < long ? thick : Math.min(1, thick + (air - long) * 1.5)) : 1;
+      let rate = d.port >= 0 ? 1 : sim.aim.on ? (d.on ? (glass ? 0.22 : 0.6) : air < long ? thick : Math.min(1, thick + (air - long) * 1.5)) : 1;
+      // a finger down in the middle of a flight already slows it a little: his second move is on its way
+      if (rate === 1 && !d.on && d.port < 0 && finger !== null && !spent && !d.roll && air < long) { rate = TOUCHED; air += real; }
       if (freeze > 0) { freeze -= real; rate = 0.02; }
       // he has all the time in the world to choose
       if (wheel.on) rate = 0.03;
@@ -400,6 +407,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
       near += (ring - near) * (1 - Math.exp(-26 * real));
       view.hud += ((started ? 1 : 0) - view.hud) * (1 - Math.exp(-7 * real));
       view.step(freeze > 0 ? dt : Math.max(dt, real * 0.35), sim);
+      if (view.cue) { if (view.cue === "lock") haptic.select(); sfx.play(view.cue); view.cue = ""; }
       promise = sim.aim.on && !sim.scope.on && !d.down ? sim.path(sim.aim.dx, sim.aim.dy, sim.aim.power) : null;
       view.flare.step(real, promise, promise ? 1 : 0, L); view.beckon.step(real, sim, finger !== null); view.box.step(real, started ? d.gun : 0);
       const w = world(at); view.look(real, sim.scope.on, w.x, w.y, sim.scope);

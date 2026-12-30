@@ -1,5 +1,5 @@
-// TOASTD's shaft: rooms stacked in three worlds, climbed from the bottom, each a lesson (sections.ts) with a bulkhead for a
-// ceiling. A level is a list of whole painted pieces and where they stand; what each one collides with was measured from its
+// TOASTD's shaft: rooms stacked in three worlds, climbed from the bottom, each a lesson (sections.ts), and in the ceiling of each
+// a wheel with a passage through it, the only way on. A level is a list of whole painted pieces and where they stand; what each one collides with was measured from its
 // own outline when the art was packed (scripts/toastd/pack.py), so the drawing and the ground are the same thing. Units: the
 // shaft is 360 wide; y grows upward.
 import { SECTIONS } from "./sections";
@@ -14,7 +14,7 @@ export type AtlasFrame = { t: number; x: number; y: number; w: number; h: number
 export type Atlas = { textures: { name: string; size: [number, number] }[]; frames: Record<string, AtlasFrame>; solid: Record<string, Box[]> };
 
 /** A box he can't go through. y is its foot. */
-export type Solid = { x: number; y: number; w: number; h: number; crate: number; /** a door's guards: solid until they are all down */ door?: number; /** a swap block: solid only on its turn */ swap?: 0 | 1; /** a bulkhead: solid while it's shut */ gate?: number };
+export type Solid = { x: number; y: number; w: number; h: number; crate: number; /** a door's guards: solid until they are all down */ door?: number; /** a swap block: solid only on its turn */ swap?: 0 | 1; /** the frame of a port */ gate?: number };
 /** The pale carpet: moss in the ship, snow on the station, ash in the fortress. Where it grows he can land, and nowhere
  *  else (Marcos: "so player can identify where it can land"). `on` says how he'd hold it: a floor, a ceiling, or a wall
  *  at his left or right. It starts at x, y and runs `len` to the right, or up. */
@@ -22,9 +22,9 @@ export type Carpet = { world: WorldKey; on: "floor" | "ceil" | "left" | "right";
 /** A painted piece, by its middle. rot in quarter turns, clockwise. */
 /** A spring band stretched along a wall: he comes off it as fast as he went in, at the same angle. */
 export type Spring = { on: "left" | "right"; x: number; y: number; len: number; solid: number };
-export type Piece = { key: string; x: number; y: number; flip: boolean; rot: number; scale: number; back?: boolean; /** it stands on that bulkhead, and slides with it */ gate?: number };
+export type Piece = { key: string; x: number; y: number; flip: boolean; rot: number; scale: number; back?: boolean };
 export type Crate = { key: string; x: number; y: number; scale: number; solids: number[] };
-export type Spikes = { x: number; y: number; w: number; h: number; nx: number; ny: number; /** only there while that bulkhead is shut */ gate?: number };
+export type Spikes = { x: number; y: number; w: number; h: number; nx: number; ny: number };
 export type Saw = { key: string; x: number; y: number; tx: number; ty: number; period: number; phase: number; r: number };
 export type Mine = { key: string; x: number; y: number; r: number };
 export type Coil = { x: number; y: number; w: number; h: number; phase: number };
@@ -41,21 +41,25 @@ export type Door = { y: number; order: [number, number, number] };
 export type Swap = { x: number; y: number; kind: 0 | 1; solid: number };
 /** A guard: a drone that hovers about its place, or one that keeps to its floor from a to b: a toaster, a vacuum cleaner, an armoured cooker. */
 export type Foe = { kind: "drone" | "toaster" | "vac" | "cook"; x: number; y: number; a: number; b: number; /** one of an ambush: the wall it comes out of */ from?: number };
-/** A checkpoint: a glass fire hydrant. `y` is its middle, `gun` what he has on him by then. */
-export type Hatch = { x: number; y: number; foot: number; gun: Gun; /** the last one */ end?: boolean };
+/** A checkpoint: a glass fire hydrant that comes up on a port once it has locked behind him. */
+export type Hatch = { x: number; foot: number; /** the last one */ end?: boolean };
 /** What he carries, one at a time: nothing, the shotgun, the rifle, the sniper. */
 export type Gun = 0 | 1 | 2 | 3;
 export type Pickup = { x: number; y: number; kind: Gun };
 /** Live current from one end to the other. Only a ball gets through it. With a phase it comes and goes; without one it never rests. */
 export type Beam = { x: number; y: number; tx: number; ty: number; phase: number | null };
-/** A power cell: while it's lit, its room's bulkhead stays shut. `back` is how many seconds it stays dead (0 is for good). */
+/** A power cell: while it's lit, its room's port stays shut. `back` is how many seconds it stays dead (0 is for good). */
 export type Cell = { x: number; y: number; flat: boolean; gate: number; back: number };
-/** A room's way out: a slab that slides out of the wall. It shuts behind him; before that only its cells, or a trap, keep it shut. */
-export type Gate = { solid: number; key: string; x: number; /** where it hides, inside the wall */ home: number; top: number; h: number; cells: number[]; /** turrets it lives off, as it does off a cell */ turrets: number[] };
+/** A room's way out, in its ceiling: a round hole with a wheel in it that has a passage cut through. Touch it anywhere and it takes
+ *  him: through as a ball, out on top, and down on his feet beside it. The wheel spins and locks behind him and a hydrant comes up
+ *  on it, so he always arrives on a clean floor and nothing he flew at on the way can matter (Marcos, 30 Dec: "a hole that spin locks
+ *  itself up, no overflow of the character into a hazard above. Hydrant on top of the hole"). Before that only its cells, its
+ *  turrets or an ambush keep it shut. */
+export type Gate = { x: number; /** the floor it's in, which is the next room's */ top: number; world: WorldKey; /** the side he comes down on */ side: 1 | -1; /** its frame */ solid: number; cells: number[]; /** turrets it lives off, as it does off a cell */ turrets: number[] };
 /** An ambush: how high he has to stand for it, and who comes: all of `first` the first time, `again` when he's back. `wait` is each one's own. */
 export type Trap = { y: number; first: number[]; again: number[]; wait: Map<number, number> };
 export type Stage = { world: WorldKey; from: number; to: number; name: string };
-/** A room: the picture holds still on it, from its floor to the next. */
+/** A room, from its floor to the next. */
 export type Room = { from: number; to: number; name: string; world: WorldKey; /** where he stands as it begins */ x: number; /** what he carries as he comes in */ gun: Gun; /** what it says as he gets there */ hint?: string; /** in the first ones, the moss on its way up, in order (./beckon.ts) */ stops: Carpet[] };
 export type Level = {
   stages: Stage[]; springs: Spring[]; rooms: Room[]; solids: Solid[]; carpets: Carpet[]; pieces: Piece[]; crates: Crate[]; spikes: Spikes[]; saws: Saw[]; mines: Mine[];
@@ -74,7 +78,7 @@ export type Item =
   | [kind: "saw", x: number, y: number, tx: number, ty: number, period: number, phase?: number]
   | [kind: "mine", x: number, y: number]
   | [kind: "coil", x: number, y: number, phase: number]
-  | [kind: "turret", side: "L" | "R", y: number, /** its room's bulkhead lives off it */ feeds?: boolean]
+  | [kind: "turret", side: "L" | "R", y: number, /** its room's port lives off it */ feeds?: boolean]
   | [kind: "drone", x: number, y: number, sway: number]
   | [kind: "toaster" | "vac" | "cook", a: number, b: number, floor: number]
   | [kind: "fire", x: number, near: number, lap: number, phase?: number, way?: 1 | -1]
@@ -83,7 +87,6 @@ export type Item =
   | [kind: "door", y: number, a: number, b: number, c: number]
   | [kind: "swap", x: number, top: number, of: 0 | 1]
   | [kind: "bone", x: number, y: number]
-  | [kind: "hatch", x: number, foot: number]
   | [kind: "beam", way: "v" | "h", at: number, from: number, to: number, phase?: number]
   | [kind: "cell", x: number, y: number, flat?: boolean, back?: number]
   | [kind: "gun", of: 1 | 2 | 3, x: number, top: number]
@@ -92,8 +95,8 @@ export type Item =
   | [kind: "trap", y: number];
 /** One step of a room's ideal way up. */
 export type Step = [how: string, x?: number, y?: number];
-/** A lesson: what it's called, what it teaches (for the proof, scripts/toastd/lessons.mjs), how high it is, where the way out is, and what's in it. */
-export type Section = { name: string; world: WorldKey; h: number; out: "L" | "R"; hint?: string; items: Item[]; /** the ideal way up, a step at a time: what he does, and the place it leaves him at (scripts/toastd/route.mjs plays it). A sling may
+/** A lesson: what it's called, what it teaches (for the proof, scripts/toastd/lessons.mjs), how high it is, where its port is and which side he comes down on up there, and what's in it. */
+export type Section = { name: string; world: WorldKey; h: number; out: [x: number, side: 1 | -1]; hint?: string; items: Item[]; /** the ideal way up, a step at a time: what he does, and the place it leaves him at (scripts/toastd/route.mjs plays it). A sling may
    *  say what he does on the way: "sling roll", "sling slash", "sling kick". A step that stays put has no place. */ route?: Step[]; /** taken away one at a time, nobody gets out without it */ needs: string[]; /** pieces that are there for another reason than the way up, and why */ spare?: Record<number, string>; /** the shotgun's kick gets round it, and why that's fine */ kick?: string };
 
 const CRATE = 0.77;
@@ -102,14 +105,10 @@ export const ZAP = 0.8, SWAP = 41.2;
 /** How far under its slab a chain's ring is. */
 export const RING = 26;
 
-/** Where a floor's fixed slab and its bulkhead stand, by the side the way through is on, in each world: their middles, and where the bulkhead hides. */
-const FLOOR: Record<WorldKey, Record<"L" | "R", { slab: number; gate: number; home: number }>> = {
-  O: { L: { slab: 260, gate: 98, home: -66 }, R: { slab: 100, gate: 262, home: 426 } },
-  B: { L: { slab: 245, gate: 112, home: -52 }, R: { slab: 115, gate: 248, home: 412 } },
-  R: { L: { slab: 249, gate: 110, home: -48 }, R: { slab: 111, gate: 250, home: 408 } },
-};
-/** Half as deep into the shaft as a way through is wide. */
-export const GAP = 126;
+/** A port, by the middle of its hole: how wide its frame is, how far down from the floor it goes, and how far beside it he comes down. */
+export const PORT = { wide: 137, tall: 123, land: 66 };
+/** The middles of the two slabs a floor is laid with, in each world. The port's frame covers where they meet. */
+const DECK: Record<WorldKey, [number, number]> = { O: [82, 278], B: [94, 266], R: [98, 262] };
 
 /** The tower, or some of its rooms alone, for the proofs: from a room on, with what he has on him by then. */
 export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: { x: number; gun: Gun } = { x: 120, gun: 0 }): Level {
@@ -152,9 +151,9 @@ export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: 
       } else if (k === "spikes" || k === "spikes3") {
         const s = size(key), on = it[1];
         if (on === "up" || on === "down") {
-          const x = it[2], y = base + (it[3] as number), up = on === "up", under = L.gates[room - 1], gate = it[3] === 0 && under && Math.abs(x - (under.home < 0 ? WALL + GAP / 2 : W - WALL - GAP / 2)) < GAP / 2 ? room - 1 : undefined;
-          L.pieces.push({ key, x, y: y + (up ? s.h / 2 - 3 : 3 - s.h / 2), flip: false, rot: up ? 0 : 2, scale: 1, gate });
-          L.spikes.push({ x: x - s.w / 2 + 5, y: up ? y : y - s.h + 9, w: s.w - 10, h: s.h - 9, nx: 0, ny: up ? 1 : -1, gate });
+          const x = it[2], y = base + (it[3] as number), up = on === "up";
+          L.pieces.push({ key, x, y: y + (up ? s.h / 2 - 3 : 3 - s.h / 2), flip: false, rot: up ? 0 : 2, scale: 1 });
+          L.spikes.push({ x: x - s.w / 2 + 5, y: up ? y : y - s.h + 9, w: s.w - 10, h: s.h - 9, nx: 0, ny: up ? 1 : -1 });
         } else {
           const y = base + (it[2] as number), left = on === "L";
           L.pieces.push({ key, x: left ? WALL + s.h / 2 - 6 : W - WALL - s.h / 2 + 6, y, flip: false, rot: left ? 1 : 3, scale: 1 });
@@ -190,7 +189,6 @@ export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: 
         L.carpets.push({ world: w, on: "floor", x: x - SWAP / 2, y: base + t, len: SWAP, solids: [id], crate: -1, swap: kind });
       } else if (k === "toaster" || k === "vac" || k === "cook") L.foes.push({ kind: k, x: (it[1] + it[2]) / 2, y: base + it[3], a: it[1], b: it[2] });
       else if (k === "bone") L.bones.push({ x: it[1], y: base + it[2] });
-      else if (k === "hatch") L.hatches.push({ x: it[1], y: base + it[2] + 33, foot: base + it[2], gun });
       else if (k === "beam") { const [, way, at, from, to, phase = null] = it; L.beams.push(way === "v" ? { x: at, y: base + from, tx: at, ty: base + to, phase } : { x: from, y: base + at, tx: to, ty: base + at, phase }); }
       else if (k === "cell") { const [, x, y, flat = false, back = 0] = it; L.gates[room].cells.push(L.cells.length); L.cells.push({ x, y: base + y, flat, gate: room, back }); }
       else if (k === "gun") { gun = it[1]; L.guns.push({ x: it[2], y: base + it[3] + 34, kind: gun }); }
@@ -209,30 +207,31 @@ export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: 
     L.pieces.push({ key: "O.long", x, y: -i * 38 - s.h / 2, flip: i % 2 > 0, rot: 0, scale: 1, back: true });
   }
   put("O", 0, [["long", 100, 0], ["long", 262, 0]]);
-  // each room, and over it the floor of the next: a slab, and the bulkhead that shuts behind him
+  // each room, and over it the floor of the next, with the port in it
   const NAMES: Record<WorldKey, string> = { O: "The ship", B: "The station", R: "The fortress" };
   const sword = sections.findIndex((r) => r.needs.includes("slash"));
   let at = 0, x = start.x;
   sections.forEach((r, i) => {
-    const next = sections[i + 1], w = next?.world ?? r.world, f = FLOOR[w][r.out], key = `${w}.long`, s = size(key), [, , bw, bh] = atlas.solid[key][0], head = at + r.h;
-    L.gates.push({ solid: solid(f.gate - bw / 2, head - bh, bw, bh), key, x: f.gate, home: f.home, top: head, h: s.h, cells: [], turrets: [] });
-    L.solids[L.gates[i].solid].gate = i;
+    const next = sections[i + 1], w = next?.world ?? r.world, key = `${w}.long`, s = size(key), [, by, , bh] = atlas.solid[key][0], head = at + r.h, [px, side] = r.out;
+    solid(WALL - 4, head - bh, W - WALL * 2 + 8, bh);
+    for (const [k, mx] of DECK[w].entries()) L.pieces.push({ key, x: mx, y: head + by - s.h / 2, flip: k > 0, rot: 0, scale: 1 });
+    const frame = solid(px - PORT.wide / 2, head - PORT.tall, PORT.wide, PORT.tall);
+    L.solids[frame].gate = i;
+    L.gates.push({ x: px, top: head, world: w, side, solid: frame, cells: [], turrets: [] });
+    L.hatches.push({ x: px, foot: head, end: !next });
+    // the port is bare metal in the middle of it
+    for (const [a, b] of [[WALL, px - PORT.wide / 2], [px + PORT.wide / 2, W - WALL]]) if (b - a > 14) L.carpets.push({ world: w, on: "floor", x: a, y: head, len: b - a, solids: [frame - 1], crate: -1 });
     L.traps.push(null);
     L.rooms.push({ from: at, to: head, name: r.name, world: r.world, x, gun, hint: r.hint, stops: [] });
-    put(w, head, [["long", f.slab, 0]]);
     put(r.world, at, r.items, i);
     // until a tap means the sword, his way up is shown to him: the holds of the room's own route
     if (i < sword) for (const q of r.route ?? []) if (q.length > 2) {
       const [, X, Y] = q as [string, number, number], y = at + Y, c = L.carpets.find((c) => (c.on === "floor" ? Math.abs(c.y - y) < 3 && X > c.x - 12 && X < c.x + c.len + 12 : c.on !== "ceil" && Math.abs(c.x - X) < 3 && y > c.y - 12 && y < c.y + c.len + 12));
-      if (c && !L.rooms[i].stops.includes(c)) L.rooms[i].stops.push(c);
+      if (c && Y < r.h && !L.rooms[i].stops.includes(c)) L.rooms[i].stops.push(c);
     }
-    // where he comes up over the edge of its floor, whichever side the way in is on
-    x = 180;
+    x = px + side * PORT.land;
     if (!next || next.world !== r.world) L.stages.push({ world: r.world, name: NAMES[r.world], from: L.stages.length ? L.stages[L.stages.length - 1].to : -400, to: next ? head - 16 : head + 1200 });
     at = head;
   });
-  // the top of the tower
-  put(sections[sections.length - 1].world, top, [["hatch", sections[sections.length - 1].out === "L" ? 224 : 136, 0]]);
-  L.hatches[L.hatches.length - 1].end = true;
   return L;
 }

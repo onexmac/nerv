@@ -9,7 +9,7 @@ import type { Ev, Sim } from "./sim";
 
 /** One thing that happened. `k` what, `t` when (ms into the visit), `x` `y` where in the tower. A flight (`fly`) is one record from its sling to what ended it:
  *  `g` what he held, `hang` 1 if he left in the middle of a climb, `w` how long he waited there, `a` the angle and `p` the power (0 to 1), `ms` how long
- *  he flew, `to` how it ended (a grip, "ledge", "hurt"), `x2` `y2` where, `how` he caught a ledge and its `way`, `bump` where bare metal first
+ *  he flew, `to` how it ended (a grip, "ledge", "port", "hurt"), `x2` `y2` where, `how` he caught a ledge and its `way`, `bump` where bare metal first
  *  threw him off, `far` the longest pull of that press (units) and `gun` how long after a shot he let go (ms), `bumps` how often he was thrown off, `banks` how many spring walls and `at` how high on them, `shots`, `rolls` and `cuts` (the sword) on the way. */
 export type Rec = { k: string; t: number; x: number; y: number } & Record<string, number | string | number[]>;
 export type Log = {
@@ -83,6 +83,7 @@ export class Telemetry {
       this.on = true;
       this.fly = { k: "fly", t: R0(this.t * 1000), x: R0(e.x), y: R0(e.y), g: e.from, a: R0((Math.atan2(e.dy, e.dx) * 180) / Math.PI), p: R0(e.power * 100) / 100, w: R0((this.t - this.held) * 1000), ...(e.hang ? { hang: 1 } : {}), far: this.pull.far, ...(this.pull.shot >= 0 ? { gun: this.pull.shot } : {}) };
     } else if (e.t === "land") this.land(e.on);
+    else if (e.t === "port") this.land("port");
     else if (e.t === "catch") this.land("ledge", { how: e.how, way: e.lip.way, ...(e.quick ? { quick: 1 } : {}) });
     else if (e.t === "bump") { if (f) { f.bumps = Number(f.bumps ?? 0) + 1; f.bump ??= [R0(this.sim.dog.x), R0(this.sim.dog.y)]; } }
     else if (e.t === "spring") { if (f) { f.banks = e.n; f.at = [...((f.at as number[] | undefined) ?? []), R0(e.y)].slice(0, 4); } }

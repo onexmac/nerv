@@ -1,8 +1,9 @@
 // Is every room of TOASTD a lesson? For each one, with the bot of play.mjs:
 //   1. it can be done, from several seeds;
 //   2. what it teaches is needed: with that skill taken away nobody gets out;
-//   3. every piece earns its place: taken away, it shuts the way or lets somebody through without what the room teaches; a
-//      danger is one that somebody who plays as if it weren't there gets hurt by, and thorns are where he'd like to fly;
+//   3. every piece earns its place. What he stands or hangs on is a stop of the room's own way up (its `route`): the rooms are roomy,
+//      and a hold is there to rest on, needed or not. Anything else, taken away, shuts the way or lets somebody through without what
+//      the room teaches; a danger is one that somebody who plays as if it weren't there gets hurt by, and thorns are where he'd like to fly;
 //   4. and how it plays: moves, seconds, how often a careless player is hurt.
 // What it says "no" to is written down in the section's `spare`, with the reason, or changed.
 //   node scripts/toastd/lessons.mjs <atlas.json> [room] [quick]
@@ -11,6 +12,9 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { T, atlasOf, solve, room, load } from "./play.mjs";
 
 const HARM = new Set(["spikes", "spikes3", "beam", "saw", "mine", "coil", "turret", "drone", "toaster", "vac", "cook", "fire", "zap", "wave"]), NOT = new Set(["hatch", "trap", "bone", "hang", "wave"]);
+// what he can hold on to, and how far from its middle
+const HOLD = { long: 100, mid: 50, small: 33, crate: 30, swap: 30 };
+const stop = (it, route) => route.some(([, x, y]) => (it[0] === "ledge" || it[0] === "short" ? y === it[2] && x < 180 === (it[1] === "L") : it[0] === "grip" ? y >= it[2] && y <= it[3] && x < 180 === (it[1] === "L") : HOLD[it[0]] && y === it[2] && Math.abs(x - it[1]) < HOLD[it[0]] + 12));
 const word = (it) => `${it[0]} ${it.slice(1).join(",")}`;
 
 function look(atlas, i, quick) {
@@ -87,6 +91,7 @@ function look(atlas, i, quick) {
     }
     // a cell or a door gone leaves the way open: it's needed if the skill is
     if (kind === "cell" || kind === "door") return;
+    if (stop(it, own.route ?? [])) return;
     // side by side they are one piece
     const drop = own.items.flatMap((o, j) => (o[0] === kind && (kind === "swap" || kind === "crate") && o[2] === it[2] && Math.abs(o[1] - it[1]) < 55 ? [j] : j === k ? [j] : []));
     const r = clean({ drop, without: plain });

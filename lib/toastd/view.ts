@@ -1,13 +1,13 @@
 // What the player sees, back to front: the far painting, the mist before it, the walls, what stands on them,
 // the carpet, what hurts, the dog, the smoke, and a breath of mist in front of everything.
-import { W, WALL, type Carpet, type Level, type Spring, type Stage, type WorldKey } from "./level";
-import { COOK, GUARD, R, RELOAD, HEARTS, type Ev, type Sim } from "./sim";
+import { PORT, W, WALL, type Carpet, type Level, type Spring, type Stage, type WorldKey } from "./level";
+import { COOK, GUARD, PASS, R, RELOAD, HEARTS, type Ev, type Sim } from "./sim";
 import { ALONE, DRAWN, NEW } from "./guns";
 import type { Wheel } from "./wheel";
 import { Beckon } from "./beckon";
 import { Flare } from "./flare";
 import { Hud } from "./hud";
-import { LENS, beam, cell, gift, lamps, lens, ray, wire } from "./house";
+import { LENS, beam, cell, gift, lamps, lens, port, ray, wire } from "./house";
 import { muzzle, type Actor, type Pose } from "./anim";
 import type { Paint, Look } from "./gl";
 import { PROUD, beckon, chain, cushion, door, fire, paws, rnd, swap, zap } from "./props";
@@ -19,6 +19,9 @@ const smooth = (k: number) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); 
 
 /** One world ends in the middle of a floor, behind a bank of cloud that reaches this far over and under it. */
 const CLOUD = 96;
+/** The two lines he moves between without the picture moving, as parts of its height from its foot, and how long he has to stand still
+ *  before it settles on him. */
+const BAND = { lo: 0.39, hi: 0.76, wait: 0.16 };
 /** How long the sniper's shot hangs in the air. */
 const RAY = 0.42;
 /** A hydrant lighting up: until when each of its drawings shows, in seconds. It gutters like an old neon sign, catches with its
@@ -66,12 +69,14 @@ export class View {
   private fx: Fx[] = [];
   /** What the sword goes through blows up right in front of him: all of it behind him, so his face is always there. */
   private close = false;
-  private lead = 0;
   private t = 0;
   private hearts: number[] = Array(HEARTS).fill(1);
   private shells: number[] = [1, 1];
-  /** Each bulkhead on its way: 0 in the wall, 1 shut, and how fast. */
-  private slid: { k: number; v: number }[] = [];
+  /** Each port: how far its wheel is round from open and how fast it goes there (in turns), its light, how much of him is in it, and
+   *  how long ago it locked: that's when its hydrant comes up. */
+  private ports: { at: number; to: number; v: number; k: number; busy: number; shut: number }[] = [];
+  /** Is the picture on the move after him, and how fast? */
+  private glide = 0; private from: number | null = null; private rests = 0;
   /** The gun he has just taken, where it lay; and where the last one went. */
   private taken: { kind: 0 | 1 | 2 | 3; x: number; y: number } | null = null;
   /** One gun into his coat and another out of it. */
@@ -79,6 +84,8 @@ export class View {
   private rays: { x: number; y: number; tx: number; ty: number; t: number }[] = [];
   /** The glass: how open, and where it is on the way to staying over the finger. */
   private eye = { k: 0, v: 0, x: 0, y: 0, cx: 0, cy: 0 };
+  /** A sound the tower makes by itself, for the game to play. */
+  cue = "";
   /** How loud the alarm of an ambush still is. */
   private alarm = 0;
   /** Where the gun in his paws ends, as he was last drawn. */
@@ -213,9 +220,18 @@ export class View {
       this.add(["x.boom0"], c.x, c.y, 0.08, { s0: 0.3, s1: 0.55, look: { mix: PAPER, k: 0.6 }, fade: false, back: true });
       for (let i = 0; i < 14; i++) { const q = Math.atan2(e.dy, e.dx) + (rnd(i + c.x) - 0.5) * 3.4, v = 130 + rnd(i * 3 + c.y) * 260; this.add(["dot"], c.x, c.y, 0.35 + rnd(i) * 0.3, { vx: Math.cos(q) * v, vy: Math.sin(q) * v + 60, g: 700, drag: 1.5, s0: 2.8, s1: 0.6, look: { mix: i % 3 ? ARC : PAPER }, fade: false, back: true }); }
       this.shake = Math.max(this.shake, 4);
-    } else if (e.t === "shut" || e.t === "open") {
-      const g = this.L.gates[e.i];
-      if (Math.abs(g.top - d.y) < 500) this.shake = Math.max(this.shake, e.t === "shut" ? 3.5 : 2);
+    } else if (e.t === "port") {
+      // it takes him: everything loose goes in with him
+      const g = this.L.gates[e.i], y = g.top - PORT.tall;
+      this.add(["glow"], g.x, y, 0.3, { s0: 150, s1: 50, look: { tint: air.rim, add: 1, a: 0.9 } });
+      for (let i = 0; i < 14; i++) { const q = Math.PI * (1 + rnd(d.x + i)), l = 70 + rnd(i * 3 + d.y) * 60; this.add(["dot"], g.x + Math.cos(q) * l, y + Math.sin(q) * l, 0.22, { vx: -Math.cos(q) * l * 4.4, vy: -Math.sin(q) * l * 4.4, s0: 2.6, s1: 0.8, look: { mix: PAPER }, fade: false }); }
+    } else if (e.t === "room") {
+      // and out of it on top, like a cork
+      const g = this.L.gates[e.i - 1];
+      if (!g) return;
+      for (const q of [-1, 1]) this.add(["x.puff0", "x.puff0", "x.puff1"], g.x + q * 9, g.top + 4, 0.4, { s0: 0.3, s1: 0.85, vx: q * 100, vy: 60, drag: 4, look: { tint: dust, a: 0.85 }, rot: q });
+      for (let i = 0; i < 10; i++) { const q = 0.5 + (i / 9) * 2.14, v = 170 + rnd(i + g.x) * 170; this.add(["dot"], g.x + Math.cos(q) * 6, g.top + 2, 0.4, { vx: Math.cos(q) * v, vy: Math.sin(q) * v, g: 620, s0: 2.6, s1: 0.6, look: { mix: i % 3 ? PAPER : air.rim }, fade: false }); }
+      this.shake = Math.max(this.shake, 2.5);
     } else if (e.t === "trap") {
       this.alarm = 1.6; this.shake = 7;
       // two of his three biscuits go to pieces
@@ -280,7 +296,7 @@ export class View {
   }
 
   step(dt: number, sim: Sim) {
-    const d = sim.dog, a = sim.aim;
+    const d = sim.dog;
     this.t += dt;
     this.shake *= Math.exp(-11 * dt); this.flash = Math.max(0, this.flash - dt * 1.6); this.dark = Math.max(0, this.dark - dt * 3.2);
     for (const f of this.fx) { f.t += dt; f.vy -= f.g * dt; if (f.drag) { const k = Math.exp(-f.drag * dt); f.vx *= k; f.vy *= k; } f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
@@ -291,9 +307,16 @@ export class View {
     this.rays = this.rays.filter((q) => (q.t += dt) < RAY);
     this.alarm = Math.max(0, this.alarm - dt);
     this.L.gates.forEach((_, i) => {
-      const s = (this.slid[i] ??= { k: +sim.gates[i], v: 0 }), to = +sim.gates[i];
-      // shut it comes down hard and gives a little; open it slides off
-      s.v += ((to - s.k) * (to ? 520 : 170) - s.v * (to ? 30 : 23)) * dt; s.k += s.v * dt;
+      if (i < sim.room - 2 || i > sim.room + 1) return;
+      const shut = sim.gates[i], s = (this.ports[i] ??= { at: shut ? 0.25 : 0, to: shut ? 0.25 : 0, v: 0, k: +!shut, busy: 0, shut: shut && i <= sim.at ? 9 : -1 });
+      // behind him it spins one and a quarter times round and bites; for a cell or an ambush it's only the quarter
+      if (shut !== (s.to % 1 !== 0)) s.to = shut ? Math.round(s.at) + (i <= sim.at ? 1.25 : 0.25) : Math.ceil(s.at);
+      const was = s.at < s.to - 0.004;
+      s.v += ((s.to - s.at) * 210 - s.v * 21) * dt; s.at += s.v * dt;
+      if (was && s.at >= s.to - 0.004 && shut) { this.cue = "lock"; this.shake = Math.max(this.shake, 4); const g = this.L.gates[i]; for (const q of [-1, 1]) this.add(["x.puff0", "x.puff1"], g.x + q * 40, g.top + 2, 0.32, { s0: 0.24, s1: 0.6, vx: q * 90, vy: 20, drag: 4, look: { tint: PAPER, a: 0.6 }, rot: q, back: true }); if (i <= sim.at && s.shut < 0) s.shut = 0; }
+      if (s.shut >= 0) s.shut += dt;
+      s.k += (+!shut - s.k) * (1 - Math.exp(-(shut ? 7 : 9) * dt));
+      s.busy += (+(d.port === i && d.pass < PASS.up + 0.12) - s.busy) * (1 - Math.exp(-(d.port === i ? 26 : 8) * dt));
     });
     this.ring.forEach((q, i) => { if ((q.t += dt) > 0.7) this.ring.delete(i); });
     const was = this.lamp.t; this.lamp.t += dt;
@@ -303,11 +326,7 @@ export class View {
       for (const k of [-1, 1]) this.add(["x.puff0", "x.puff1"], h.x + k * 9, y, 0.7, { s0: 0.3, s1: 0.75, vx: k * 60, vy: 90, drag: 3, look: { tint: PAPER, a: 0.6 }, rot: k, back: true });
       for (let i = 0; i < 12; i++) { const q = 0.3 + (i / 11) * 2.54, v = 150 + rnd(i + h.x) * 190; this.add(["dot"], h.x + Math.cos(q) * 13, y - 8 + rnd(i + 5) * 16, 0.4 + rnd(i + 3) * 0.3, { vx: Math.cos(q) * v, vy: Math.sin(q) * v, g: 520, drag: 1.5, s0: 2.6, s1: 0.6, look: { mix: i % 3 ? LAMP : PAPER }, fade: false, back: true }); }
     }
-    // the camera looks where he is about to go, and falls faster than it climbs
-    const want = a.on ? a.dy * 74 : d.on ? 0 : clamp(d.vy * 0.1, -120, 60);
-    this.lead += (want - this.lead) * (1 - Math.exp(-(d.on ? 3.4 : 5) * dt));
-    const to = this.rest(d.y, this.lead);
-    if (!d.down) this.cam += (to - this.cam) * (1 - Math.exp(-(d.vy < -500 ? 9 : 5.2) * dt));
+    if (!d.down) this.follow(dt, sim);
     const ease = 1 - Math.exp(-16 * dt);
     this.hearts = this.hearts.map((v, i) => v + ((i < d.hearts ? 1 : 0) - v) * ease);
     this.shells = this.shells.map((v, i) => v + ((i < d.shells ? 1 : 0) - v) * ease);
@@ -322,13 +341,33 @@ export class View {
     if (!on && q.k < 0.02) q.k = q.v = 0;
   }
   /** Straight to where he is: a start, a jump to another stage. */
-  settle(sim: Sim) { this.slid = []; this.eye.k = this.eye.v = 0; this.cam = this.rest(sim.dog.y); this.lead = 0; this.fx = []; this.ring.clear(); }
-  /** Where the picture wants to be for him up there: a room is held whole, as far as it fits; the tower follows him. */
-  private rest(y: number, lead = 0) {
-    const to = Math.max(-96, y - this.h * 0.36 + lead), room = this.L.rooms.find((r) => y >= r.from - 4 && y < r.to - 4);
-    if (!room) return to;
-    const lo = room.from - 66, hi = room.to + 12 - this.h;
-    return hi < lo + 60 ? (lo + hi) / 2 : clamp(to, lo, hi);
+  settle(sim: Sim) { this.ports = []; this.eye.k = this.eye.v = 0; this.cam = this.within(sim.dog.y - this.h * BAND.lo, sim.room); this.from = null; this.glide = this.rests = 0; this.fx = []; this.ring.clear(); }
+  /** Between two lines of the picture he moves and it doesn't: a jump never shakes it. Past one it goes with him, just enough to keep
+   *  him on it. Once he has stood somewhere for a moment it glides until he's on the lower line, so whatever comes next is in
+   *  sight over him. (Marcos, 30 Dec, with the two lines drawn on a screenshot: "camera follows him within this threshold so he doesn't make the camera shake when he jumps".) */
+  private follow(dt: number, sim: Sim) {
+    const d = sim.dog, h = this.h, y = d.y - d.lift, room = sim.room;
+    this.rests = d.on && d.port < 0 ? this.rests + dt : 0;
+    let to = this.cam;
+    // through a port it's one move, from the moment it has him to the room above
+    const into = d.port >= 0 ? Math.min(d.port + 1, this.L.rooms.length - 1) : room;
+    if (d.port >= 0) to = this.L.gates[d.port].top + R - h * BAND.lo;
+    else if (this.rests > BAND.wait) { if (this.from === null) this.from = y - h * BAND.lo; if (Math.abs(y - h * BAND.lo - this.from) > 24) this.from = y - h * BAND.lo; to = this.from; }
+    else { this.from = null; to = clamp(this.cam, y - h * BAND.hi, y - h * BAND.lo); }
+    to = this.within(to, into, d.port >= 0);
+    // it gets up to speed and slows down again: no start and no stop can be seen
+    // a port takes the picture along as it takes him: from how fast it was going, not all at once
+    const pull = d.port >= 0 ? 3 + 35 * Math.min(1, d.pass / 0.3) : this.rests > BAND.wait ? 15 : 170, want = to - this.cam;
+    this.glide += (want * pull - this.glide * 2 * Math.sqrt(pull)) * dt;
+    this.cam += this.glide * dt;
+    // but he's never out of it
+    const lo = y - h * 0.9, hi = y - h * 0.1;
+    if (this.cam < lo || this.cam > hi) { this.cam = clamp(this.cam, lo, hi); this.glide = 0; }
+  }
+  /** Never under the room's floor, nor past its ceiling: up there he can't see what waits for him, and he doesn't have to. */
+  private within(cam: number, i: number, through = false) {
+    const room = this.L.rooms[i], lo = room.from - 66, last = i === this.L.rooms.length - 1, hi = last || through ? 1e9 : room.to + 64 - this.h;
+    return hi < lo ? lo : clamp(cam, lo, hi);
   }
 
   // ---- the drawing
@@ -451,28 +490,22 @@ export class View {
       for (let i = 0; i < 4; i++) p.put("x.mist", 180 + Math.sin(t * 0.06 + i * 1.9) * 80, y + [-34, 26, -10, 44][i], { mix: PAPER, k: 0.94, a: 0.6, sx: 1.2, sy: 0.5, flip: i % 2 > 0 });
     }
 
-    // the hydrants stand behind him: dead glass until he gets there, and then it fills, catches and stays red
+    // the hydrants stand behind him, each on the port he came through: once that has locked it shoots up out of it, dead glass, and
+    // then it fills, catches and stays red
     L.hatches.forEach((q, i) => {
-      if (!seen(q.y, 90)) return;
-      const now = i === this.lamp.i ? this.lamp.t : 9, n = i > sim.at ? 0 : (LIGHTS.find((z) => now < z[0]) ?? LIGHTS[LIGHTS.length - 1])[1], hot = n < 2 ? 0 : 0.72 + 0.05 * Math.sin(t * 2) + 0.28 * Math.exp(-5 * Math.max(0, now - CATCH));
+      if (i > sim.at || !seen(q.foot + 33, 90)) return;
+      const since = this.ports[i]?.shut ?? 9;
+      if (since < 0) return;
+      const up = since > 1.2 ? 1 : 1 - Math.exp(-13 * since) * Math.cos(19 * since);
+      const now = i === this.lamp.i ? this.lamp.t : (sim.lit > 0 || sim.dog.port >= 0) && i === sim.at ? -1 : 9, n = now < 0 ? 0 : (LIGHTS.find((z) => now < z[0]) ?? LIGHTS[LIGHTS.length - 1])[1], hot = n < 2 ? 0 : 0.72 + 0.05 * Math.sin(t * 2) + 0.28 * Math.exp(-5 * Math.max(0, now - CATCH));
       // it swells as it fills and rings like a bell once it has caught
-      const s = now < CATCH ? -0.07 * Math.sin((now / CATCH) * Math.PI) : 0.2 * Math.exp(-6.5 * (now - CATCH)) * Math.cos(27 * (now - CATCH));
+      const s = now < 0 ? up - 1 : now < CATCH ? -0.07 * Math.sin((now / CATCH) * Math.PI) : 0.2 * Math.exp(-6.5 * (now - CATCH)) * Math.cos(27 * (now - CATCH));
       // its light is painted red, not added: red added to a blue sky comes out white
       if (hot) p.round(q.x, q.foot + 46, 200 * hot, { mix: LAMP, a: hot }, true);
-      p.put(`p.hyd${n}`, q.x, q.foot - 1, { sx: 1 - s * 0.6, sy: 1 + s, rim: 0.7 });
+      p.put(`p.hyd${n}`, q.x, q.foot - 1, { sx: 1 - s * (now < 0 ? 0.35 : 0.6), sy: Math.max(0.02, 1 + s), rim: 0.7 });
       if (hot) p.round(q.x, q.foot + 46, 30, { tint: LAMP, add: 1, a: 0.3 * hot }, true);
     });
 
-    // the bulkheads, sliding out of the walls and back into them, with whatever stands on them
-    L.gates.forEach((g, i) => {
-      if (!seen(g.top, 80)) return;
-      const k = this.slid[i]?.k ?? +sim.gates[i], x = g.home + (g.x - g.home) * k;
-      if (k < 0.01) return;
-      const [, by] = p.atlas.solid[g.key][0], s = L.solids[g.solid], y = g.top + by - g.h / 2, w = g.key[0] as WorldKey;
-      p.put(g.key, x, y, {});
-      for (const q of L.pieces) if (q.gate === i) p.put(q.key, q.x + x - g.x, q.y, { flip: q.flip, rot: (-q.rot * Math.PI) / 2, sx: q.scale, sy: q.scale });
-      this.rug({ world: w, on: "floor", x: s.x + x - g.x, y: g.top, len: s.w, solids: [], crate: -1 }, {}, s.x);
-    });
     // the walls
     for (const st of L.stages) for (let n = 0, y = Math.max(-460, st.from); y < (st.from < L.top ? Math.min(st.to, L.top + 1100) : st.to); y += 230, n++) {
       if (!seen(y + 115, 130)) continue;
@@ -482,7 +515,7 @@ export class View {
     }
     for (const st of L.stages) for (let y = Math.max(-460, st.from); y <= st.to; y += 460) if (seen(y, 60) && y > -300) for (const right of [false, true]) p.put(`${st.world}.collar`, right ? W - 14 : 14, y, { flip: right });
 
-    for (const q of L.pieces) if (q.gate === undefined && seen(q.y, 80)) p.put(q.key, q.x, q.y, { flip: q.flip, rot: (-q.rot * Math.PI) / 2, sx: q.scale, sy: q.scale, ...(q.back ? { mix: air.deep, k: 0.5 } : null) });
+    for (const q of L.pieces) if (seen(q.y, 80)) p.put(q.key, q.x, q.y, { flip: q.flip, rot: (-q.rot * Math.PI) / 2, sx: q.scale, sy: q.scale, ...(q.back ? { mix: air.deep, k: 0.5 } : null) });
     L.crates.forEach((c, i) => { if (sim.crates[i] && seen(c.y, 40)) p.put(c.key, c.x, c.y, { sx: c.scale, sy: c.scale }); });
     for (const q of L.swaps) if (seen(q.y, 40)) swap(p, q, q.kind === sim.phase, this.swapped, showAim, t);
     for (const c of L.carpets) if ((c.crate < 0 || sim.crates[c.crate]) && (c.swap === undefined || c.swap === sim.phase) && seen(c.on === "left" || c.on === "right" ? c.y + c.len / 2 : c.y, 30 + (c.on === "left" || c.on === "right" ? c.len / 2 : 0))) this.rug(c);
@@ -490,9 +523,11 @@ export class View {
 
     L.springs.forEach((q, i) => { if (seen(q.y + q.len / 2, q.len / 2 + 20)) this.band(q, i); });
 
-    // what a bulkhead before him lives off: the cells, the wire from each, and a lamp on it for each
+    // the way on: a wheel in the ceiling
+    L.gates.forEach((g, i) => { if (!seen(g.top - PORT.tall / 2, 180)) return; const s = this.ports[i] ?? { at: 0.25, k: 0, busy: 0 }; port(p, g, -s.at * Math.PI * 2, s.k, s.busy, t, i >= sim.room); });
+    // what a port before him lives off: the cells, the wire from each, and a lamp on it for each
     L.cells.forEach((c, i) => { const g = L.gates[c.gate]; if (sim.gates[c.gate] && (seen(c.y, 60) || seen((c.y + g.top) / 2, Math.abs(g.top - c.y) / 2 + 20))) wire(p, c, g, sim.cells[i] === 0, t); });
-    L.gates.forEach((g, i) => { if (i < sim.room || !seen(g.top, 60)) return; for (const u of g.turrets) if (sim.gates[i]) wire(p, L.turrets[u], g, sim.turrets[u].hp > 0, t); const k = this.slid[i]?.k ?? 1; if (k > 0.02) lamps(p, sim, g, g.home + (g.x - g.home) * k); });
+    L.gates.forEach((g, i) => { if (i < sim.room || i <= sim.at || !seen(g.top - PORT.tall / 2, 90)) return; for (const u of g.turrets) if (sim.gates[i]) wire(p, L.turrets[u], g, sim.turrets[u].hp > 0, t); if (sim.gates[i]) lamps(p, sim, g); });
     L.beams.forEach((b, i) => { if (seen((b.y + b.ty) / 2, Math.abs(b.ty - b.y) / 2 + 30)) beam(p, b, sim.beamAt(i), t, i); });
     L.cells.forEach((c, i) => { if (seen(c.y, 50)) cell(p, c, sim.cells[i], t, i); });
     L.guns.forEach((g, i) => { if (sim.guns[i] && seen(g.y, 90)) gift(p, g.kind, g.x, g.y, t + i); });

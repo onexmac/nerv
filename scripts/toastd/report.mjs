@@ -9,12 +9,18 @@ import fs from "node:fs";
 const text = fs.readFileSync(process.argv[2], "utf8"), only = process.argv[3];
 const parse = (s) => { try { return JSON.parse(s); } catch { return null; } };
 const whole = parse(text), rows = Array.isArray(whole) ? whole : whole?.docs ?? whole?.documents ?? text.split("\n").map(parse).filter(Boolean);
-const logs = rows.map((d) => d.data ?? d).filter((d) => d && d.v === 1 && Array.isArray(d.r) && (!only || d.build === only || d.sid === only)).sort((a, b) => (a.sid < b.sid ? -1 : a.sid > b.sid ? 1 : a.n - b.n));
-if (!logs.length) { console.log("No play logs yet."); process.exit(0); }
+const every = rows.map((d) => d.data ?? d).filter((d) => d && d.v === 1 && Array.isArray(d.r) && (!only || d.build === only || d.sid === only)).sort((a, b) => (a.sid < b.sid ? -1 : a.sid > b.sid ? 1 : a.n - b.n));
+if (!every.length) { console.log("No play logs yet."); process.exit(0); }
+// the tower gets laid out anew: a height only means a room in the tower it was played in, so one tower at a time, the last one played
+const newest = every.reduce((a, b) => (a.at > b.at ? a : b)), plan = (d) => String(d.rooms ?? d.cuts), logs = every.filter((d) => plan(d) === plan(newest));
+const others = new Set(every.filter((d) => plan(d) !== plan(newest)).map((d) => d.sid)).size;
+if (others) console.log(`${others} ${others === 1 ? "visit was" : "visits were"} to a tower laid out another way: name its build to see it.`);
 
 // a place is a room; the builds before there were rooms only knew their worlds
 const rooms = logs.at(-1).rooms, cuts = rooms ? rooms.slice(1) : logs.at(-1).cuts;
-const WORLD = rooms ? (await import("./play.mjs")).T.SECTIONS.map((q, i) => `${i} ${q.name}`) : ["ship", "station", "fortress", "pool rooms", "rolling fire", "the chain", "live floors", "bad vacuums", "pressure cookers", "door guards", "swap blocks"];
+const T = rooms && (await import("./play.mjs")).T, now = T?.SECTIONS, same = now?.length === rooms?.length && now?.every((q, i) => !i || Math.abs(rooms[i] - rooms[i - 1] - now[i - 1].h) < 2);
+if (rooms && !same) console.log("Played in a tower that isn't this one: its rooms have numbers, not names.");
+const WORLD = rooms ? rooms.map((_, i) => (same ? `${i} ${now[i].name}` : `room ${i}`)) : ["ship", "station", "fortress", "pool rooms", "rolling fire", "the chain", "live floors", "bad vacuums", "pressure cookers", "door guards", "swap blocks"];
 const world = (y) => Math.min(WORLD.length - 1, cuts.filter((c) => y >= c - 2).length);
 const visits = [...new Set(logs.map((l) => l.sid))].map((sid) => { const mine = logs.filter((l) => l.sid === sid); return { sid, last: mine.at(-1), first: mine[0], r: mine.flatMap((l) => l.r).sort((a, b) => a.t - b.t) }; }).sort((a, b) => (a.first.at < b.first.at ? -1 : 1));
 const all = visits.flatMap((v) => v.r), fly = all.filter((r) => r.k === "fly");

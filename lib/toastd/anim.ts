@@ -3,7 +3,7 @@
 // nothing he does ends on a dead stop.
 import type { Gun } from "./level";
 import { ALONE, BACK, BARE, DRAWN, HELD, LEANS, NEW, ON_BACK, PADDLE, SWAPS, TAKES, TIP, TOES, UNDER, type Hold } from "./guns";
-import { AMMO, HAUL, OPEN, R, RELIEF, ROLL, SKID, TEETER, type Ev, type Fly, type Grip, type Sim } from "./sim";
+import { AMMO, HAUL, OPEN, PASS, R, RELIEF, ROLL, SKID, TEETER, type Ev, type Fly, type Grip, type Sim } from "./sim";
 
 export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null; /** how far over his point: a ball turns about its middle, a swing on the ground about his */ up?: number; /** held here instead: a ledge's corner, the wall he bounces off */ at?: [number, number];
   /** his rifle or his sniper, laid behind him or under his arm: its drawing, its middle from this drawing's own point, how it's turned, how big */ gun?: { key: string; x: number; y: number; rot: number; s: number; front: boolean };
@@ -233,7 +233,9 @@ export class Actor {
     else if (e.t === "hurt" || e.t === "dead") { this.s = 0.4; this.play(beat("hurt", 0.32)); }
     else if (e.t === "back") { this.play(beat("pancake", 0.05), beat("rebound", 0.08), beat("settle", 0.18)); this.s = -0.35; }
     else if (e.t === "hatch") this.bored = 0.5;
-    // the bulkhead slams shut and the light goes red
+    // a port has him: he only has time to become a ball
+    else if (e.t === "port") { this.play(); this.gun = "home"; this.s = 0.3; this.v = 0; this.spin = 0; this.ghost = PASS.up; this.bored = 4; }
+    // the port slams shut and the light goes red
     else if (e.t === "trap" && sim.dog.on === "floor" && !sim.aim.on && !this.fences && !(sim.dog.roll > 0)) { this.play(beat("gasp", 0.42)); this.s = 0.2; this.v = 0; }
   }
 
@@ -284,6 +286,11 @@ export class Actor {
 
   private pick(sim: Sim): { f: string; ang: number | null; mid?: boolean; turn?: number; up?: number; back?: boolean; /** turned on his toes, not on its own point */ toes?: boolean } {
     const d = sim.dog, a = sim.aim, fl = (n: number, s: number) => Math.floor(this.life / s) % n;
+    if (d.port >= 0) {
+      // a ball, drawn out thin through the passage; over the hole he opens like a star
+      const spin = -d.pass * 26, open = d.pass - PASS.up;
+      return open > 0.2 ? { f: "open", ang: null } : { f: ["ball0", "ball1", "ball2", "ball3"][((Math.floor(-spin / 1.57) % 4) + 4) % 4], ang: null };
+    }
     if (d.down) return { f: d.down < 0.3 ? "hurt" : fl(2, 0.1) ? "panic0" : "panic1", ang: null };
     if (d.roll > 0) {
       const p = 1 - d.roll / ROLL.time, set = ROLLS[this.low ? "ground" : "air"][+(this.has === 1)], i = Math.max(0, set.findIndex((z) => p < z[0])), [to, f, a0, a1] = set[i], from = i ? set[i - 1][0] : 0;
@@ -397,10 +404,12 @@ export class Actor {
     // a held rest still breathes
     const calm = d.on && !a.on && !this.q.length ? Math.sin(this.life * 4.4) * 0.014 : 0;
     const s = Math.max(-0.5, Math.min(0.5, this.s)) + calm, side = !lip && (d.on === "left" || d.on === "right"), long = !d.on;
-    const out = 1 + s, across = 1 - s * 0.62;
+    // through a port he's as thin as the passage
+    const thin = d.port < 0 || d.pass > PASS.up + 0.05 ? 0 : d.pass < PASS.in ? (d.pass / PASS.in) ** 2 : 1 - Math.max(0, d.pass - PASS.up) / 0.05;
+    const out = (1 + s) * (1 + 0.6 * thin), across = (1 - s * 0.62) * (1 - 0.6 * thin);
     // the sword's drawings are held by his middle, so on the ground his feet are kept where they are as he's squashed
     const stands = this.fences && d.on === "floor", up = this.fences && !this.clings ? this.tall + (stands ? (this.tall + R) * ((side || long ? across : out) - 1) : 0) : k.up;
-    const sx = side || long ? out : across, sy = side || long ? across : out, toes = TOES[f]?.toes ?? CROUCH.toes, toe = spun([toes[0] * sx, toes[1] * sy], rot);
+    const sx = thin ? across : side || long ? out : across, sy = thin ? out : side || long ? across : out, toes = TOES[f]?.toes ?? CROUCH.toes, toe = spun([toes[0] * sx, toes[1] * sy], rot);
     const foot: [number, number] | undefined = k.toes ? [d.x - toe[0] * face, d.y - R - toe[1]] : undefined;
     const slid: [number, number] | undefined = !d.on && Math.hypot(...this.slip) > 0.5 ? [d.x + this.slip[0], d.y + this.slip[1] + (up ?? 0)] : undefined;
     const gun = this.worn(f, sim, Math.atan2(a.dy, a.dx * face) / DEG, this.s * 3), tip: Pose["tip"] = gun?.front ? [gun.x + Math.cos(gun.rot) * UNDER.tip, gun.y + Math.sin(gun.rot) * UNDER.tip] : TIP[f];

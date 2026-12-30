@@ -1,4 +1,4 @@
-// The whole tower, bottom to top in one go: node scripts/toastd/climb.mjs <atlas.json> [seed]
+// The whole tower, bottom to top in one go: node scripts/toastd/climb.mjs <atlas.json> [seed] [first] [last]
 // lessons.mjs proves each room; this proves that one leads into the next (a lid over the way in once shut the tower), that a
 // beam he falls on lets him through instead of juggling him, and that the hydrant pays: the ambush gets him, he wakes there
 // with all his hearts, and the second time he can win.
@@ -18,18 +18,18 @@ const ok = (what, is, more = "") => { if (!is) bad++; console.log(is ? "ok " : "
   }
   ok("a beam he falls on takes one heart at most, and lets him through", !stuck.length, `${n} falls ${stuck.join(" ")}`); }
 
-{ const s = new T.Sim(L), d = s.dog, i = at("Ambush"), h = L.hatches[0], [step] = [L.rooms[i].from + 405 + 16.01]; let t = 0;
-  s.enter(i - 1); Object.assign(d, { x: h.x, y: h.foot + 16.01, on: "floor" }); d.hold = s.under(); for (let k = 0; k < 30; k++) s.step(DT);
-  ok("the first hydrant lights", s.at === 0);
-  Object.assign(d, { x: 245, y: step, on: "floor" }); d.hold = s.under(); s.calm = false;
+{ const s = new T.Sim(L), d = s.dog, i = at("Ambush"), q = L.rooms[i], [x, y] = T.SECTIONS[i].route[1].slice(1); let t = 0;
+  s.enter(i); for (let k = 0; k < 30; k++) s.step(DT);
+  Object.assign(d, { x, y: q.from + y + 16.01, on: "floor" }); d.hold = s.under(); s.calm = false;
   for (; t < 3000 && !d.down; t++) s.step(DT);
   ok("he who stands still in the ambush is gone", d.down > 0, `after ${(t * DT).toFixed(1)} s`);
   for (let k = 0; k < 114; k++) s.step(DT);
   s.revive(); for (let k = 0; k < 40; k++) s.step(DT);
-  ok("he wakes at the hydrant, whole", s.room === i - 1 && d.hearts === 3 && Math.abs(d.x - h.x) < 5);
+  ok("he wakes at the hydrant he came in by, whole", s.room === i && s.at === i - 1 && d.hearts === 3 && Math.abs(d.x - q.x) < 5 && Math.abs(q.x - L.hatches[i - 1].x) < 90);
   const f = save(s); let won = 0; const seeds = [3, 7, 13, 19, 23, 31];
-  for (const seed of seeds) { load(s, f); let q = solve(atlas, i - 1, { on: { L, sim: s }, seed, budget: 6000 }); if (q.ok) { for (let k = 0; k < 60; k++) s.step(DT); q = solve(atlas, i, { on: { L, sim: s }, seed, budget: 6000 }); } won += q.ok; }
+  for (const seed of seeds) { load(s, f); won += solve(atlas, i, { on: { L, sim: s }, seed, budget: 6000 }).ok; }
   ok("the second time he can win", won === seeds.length, `${won} of ${seeds.length}`); }
 
-ok("from the bottom to the top, door to door", climb(atlas, console.log, +(process.argv[3] ?? 11)));
+const [first, last] = [+(process.argv[4] ?? 0), +(process.argv[5] ?? Infinity)];
+ok("from the bottom to the top, port to port", climb(atlas, console.log, +(process.argv[3] ?? 11), first, last));
 process.exit(bad ? 1 : 0);

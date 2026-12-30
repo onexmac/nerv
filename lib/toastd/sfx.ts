@@ -69,7 +69,11 @@ export class Sfx {
     // glass, and what was in it dying down; and it comes back
     else if (what === "cell") { [2900, 3700, 2300, 4300].forEach((f, i) => this.tone(f, f * 0.9, 0.09, 0.12, "triangle", i * 0.022)); this.hiss(5200, 2200, 0.12, 0.45, 1.4); this.tone(330, 40, 0.5, 0.28, "sawtooth", 0.03); }
     else if (what === "lit") { this.tone(90, 330, 0.3, 0.16, "sawtooth"); this.tone(990, 990, 0.1, 0.12, "triangle", 0.26); }
-    // a bulkhead: hydraulics, and a slam or a sigh
+    // the port: it draws him in and spits him out; its wheel ratchets round, slower and slower, and bites
+    else if (what === "suck") { this.hiss(260, 5200, 0.3, 0.5, 1.1); this.tone(140, 760, 0.26, 0.2, "triangle"); this.tone(900, 300, 0.09, 0.3, "sine", 0.32); this.hiss(3400, 700, 0.16, 0.3, 0.8, "bandpass", 0.32); }
+    else if (what === "spins") { for (let i = 0, at = 0; i < 11; at += 0.022 + i * 0.0045, i++) this.hiss(2500 - i * 90, 1500, 0.022, 0.26, 5, "bandpass", at); this.tone(210, 90, 0.42, 0.1, "sawtooth"); }
+    else if (what === "lock") { this.tone(150, 44, 0.2, 0.7, "sine"); this.tone(980, 940, 0.3, 0.13, "triangle"); this.tone(1470, 1430, 0.22, 0.08); this.hiss(1900, 420, 0.07, 0.5, 1); }
+    // shut for a cell or an ambush, and open again: hydraulics, and a slam or a sigh
     else if (what === "shut") { this.hiss(700, 240, 0.12, 0.4, 0.8); this.tone(120, 38, 0.2, 0.6, "sine", 0.05); this.tone(300, 180, 0.09, 0.14, "square", 0.05); }
     else if (what === "open") { this.hiss(2600, 700, 0.42, 0.3, 0.9); this.tone(70, 150, 0.35, 0.22, "sawtooth"); [523, 784].forEach((f, i) => this.tone(f, f, 0.18, 0.14, "triangle", 0.12 + i * 0.09)); }
     else if (what === "alarm") [0, 0.3, 0.6, 0.9].forEach((at) => { this.tone(560, 920, 0.17, 0.2, "square", at); this.tone(920, 560, 0.12, 0.16, "square", at + 0.17); });
