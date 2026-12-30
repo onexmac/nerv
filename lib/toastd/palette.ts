@@ -24,4 +24,15 @@ export const LAMPS: [RGB, RGB] = [[1, 0.66, 0.2], [0.36, 1, 0.72]];
 /** A lit hydrant: his mark on the way up. */
 export const LAMP: RGB = [1, 0.2, 0.12];
 export const WARN: RGB = [1, 0.27, 0.2];
+/** One of PIX, as the pictures' colours are. */
+export const clear = (c: string): RGB => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as RGB;
 export const mix3 = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+/** The interface's own colours, in pixels: a letter each in ./sprites.ts. Dark iron like his coat, and the toast's oranges. */
+export const PIX: Record<string, string> = {
+  k: "#1a1110", // the line round everything
+  d: "#352a28", i: "#574642", m: "#7d6659", l: "#b39a80", // iron, from shade to light
+  n: "#8f3a12", o: "#dd5f16", y: "#ff9a2e", h: "#ffc966", // orange, from shade to light
+  s: "#d9b98a", w: "#fff6e3", // cream, and the light itself
+  e: "#6b7f86", b: "#a9c1c4", // glass
+  r: "#ff3b2e", // what hurts
+};

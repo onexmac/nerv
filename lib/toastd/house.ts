@@ -4,7 +4,8 @@ import { W, WALL, type Beam, type Cell, type Gate, type Gun } from "./level";
 import { ALONE } from "./guns";
 import { BEAM, type Sim } from "./sim";
 import type { Paint } from "./gl";
-import { ARC, FIRE, INK, PAPER } from "./palette";
+import { ARC, FIRE, INK, PAPER, mix3, type RGB } from "./palette";
+import { ring } from "./flare";
 import { rnd } from "./props";
 
 const span = (p: Paint, key: string) => { const f = p.atlas.frames[key]; return { w: f.w / f.s, h: f.h / f.s }; };
@@ -76,14 +77,21 @@ export function gift(p: Paint, kind: Gun, x: number, y: number, t: number, k = 1
 export const LENS = { r: 64, zoom: 2.1, over: 108 };
 /** Its frame and its cross, `k` open. With something to hit the corners close on it. */
 export function lens(p: Paint, x: number, y: number, k: number, mark: { x: number; y: number } | null, at: { x: number; y: number }, t: number) {
-  const r = LENS.r * k, c = PAPER;
-  p.ring(x, y, r - 1, r + 7, { mix: INK }); p.ring(x, y, r + 1.4, r + 3.4, { mix: PAPER, a: 0.9 });
-  for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, l = i % 6 ? 4 : 0; if (l) p.bar(x + Math.cos(a) * (r - 3), y + Math.sin(a) * (r - 3), x + Math.cos(a) * (r - 3 - l), y + Math.sin(a) * (r - 3 - l), 1.4, { mix: INK, a: 0.7 }); }
-  for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { p.bar(x + ux * 13, y + uy * 13, x + ux * (r - 2), y + uy * (r - 2), 3.4, { mix: INK, a: 0.45 }); p.bar(x + ux * 13, y + uy * 13, x + ux * (r - 2), y + uy * (r - 2), 1.4, { mix: c }); }
-  p.round(x, y, 3.2, { mix: INK, a: 0.6 }); p.round(x, y, 2, { mix: c });
+  // its rim in pixels: ink, a band of iron lit from above, ink, and ticks cut into it
+  const u = p.px, r = Math.round((LENS.r * k) / u), X = Math.round(x / u) * u, Y = Math.round(y / u) * u, dot = (i: number, j: number, w: number, h: number, c: RGB, a = 1) => p.block(X + i * u, Y + j * u, w, h, { mix: c, a });
+  if (r < 4) return;
+  for (const [i, j] of ring(r - 1)) dot(i, j, 1, 1, INK, 0.55);
+  for (let q = 0; q < 5; q++) for (const [i, j] of ring(r + q)) dot(i, j, 1, 1, q === 0 || q === 4 ? INK : mix3(INK, PAPER, q === 1 ? 0.24 : j > r * 0.35 ? 0.78 : j > -r * 0.4 ? 0.46 : 0.3));
+  // the pixels a ring leaves out between itself and the next one
+  for (const [i, j] of ring(r + 2)) dot(i, j - 1, 1, 1, mix3(INK, PAPER, j > r * 0.35 ? 0.6 : 0.3));
+  for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let q = 5; q < r - 1; q++) { const far = q > r - 8; if (!far && q % 3 === 2) continue; dot(ux * q - (uy && far ? 1 : 0), uy * q - (ux && far ? 1 : 0), uy && far ? 3 : 1, ux && far ? 3 : 1, far ? INK : PAPER, far ? 0.7 : 1); if (far) dot(ux * q, uy * q, 1, 1, PAPER); }
+  p.inked("lit2", X, Y, { mix: INK, a: 0.6 }, { mix: PAPER });
   if (mark) {
-    const mx = x + (mark.x - at.x) * LENS.zoom, my = y + (mark.y - at.y) * LENS.zoom, s = 34 + Math.sin(t * 9) * 2.5;
-    if (Math.hypot(mx - x, my - y) < r - 20) for (const [u, v] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) for (const [w, m] of [[6.4, { mix: INK, a: 0.75 }], [3.2, { mix: PAPER }]] as const) { p.bar(mx + u * s, my + v * s, mx + u * (s - 13), my + v * s, w, m); p.bar(mx + u * s, my + v * s, mx + u * s, my + v * (s - 13), w, m); }
+    const mx = x + (mark.x - at.x) * LENS.zoom, my = y + (mark.y - at.y) * LENS.zoom, s = 16 + (Math.floor(t * 5) % 2);
+    if (Math.hypot(mx - x, my - y) < LENS.r * k - 20) {
+      const A = Math.round((mx - X) / u), B = Math.round((my - Y) / u);
+      for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) for (const [g, c] of [[1, INK], [0, PAPER]] as const) { const len = 6 + 2 * g; dot(A + a * s + (a > 0 ? g - len + 1 : -g), B + b * s - g, len, 1 + 2 * g, c, g ? 0.75 : 1); dot(A + a * s - g, B + b * s + (b > 0 ? g - len + 1 : -g), 1 + 2 * g, len, c, g ? 0.75 : 1); }
+    }
   }
 }
 /** Anti-matter: a hole torn in the light, from the barrel to whatever the cross was on. It closes on itself, and what it

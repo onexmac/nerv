@@ -3,18 +3,23 @@
 // (rim): that light is worked out from the drawing's own outline, so one dog is lit orange, blue or red.
 import type { Atlas, AtlasFrame } from "./level";
 import type { RGB } from "./palette";
+import type { Sheet } from "./pix";
 
 const VS = `#version 300 es
 in vec2 p; in vec2 uv; in vec4 col; in vec4 mx; in vec4 fx;
-uniform vec4 view; out vec2 vUv; out vec4 vCol; out vec4 vMx; out vec4 vFx;
-void main(){ vUv=uv; vCol=col; vMx=mx; vFx=fx; gl_Position=vec4(p*view.xy+view.zw,0.,1.); }`;
+uniform vec4 view; uniform vec3 lamp; out vec2 vUv; out vec4 vCol; out vec4 vMx; out vec4 vFx; out vec2 vL;
+void main(){ vUv=uv; vCol=col; vMx=mx; vFx=fx; vL=(p-lamp.xy)*lamp.z; gl_Position=vec4(p*view.xy+view.zw,0.,1.); }`;
 const FS = `#version 300 es
 precision mediump float;
-uniform sampler2D tex; uniform vec3 rim; in vec2 vUv; in vec4 vCol; in vec4 vMx; in vec4 vFx; out vec4 o;
+uniform sampler2D tex; uniform vec3 rim; uniform vec4 lit; in vec2 vUv; in vec4 vCol; in vec4 vMx; in vec4 vFx; in vec2 vL; out vec4 o;
 void main(){
   vec4 c=texture(tex,vUv);
   if(vFx.z>0.){ float e=c.a*(1.-texture(tex,vUv+vFx.xy).a); c.rgb=mix(c.rgb,rim*c.a,clamp(e*vFx.z,0.,1.)); }
   c.rgb=mix(c.rgb,vMx.rgb*c.a,vMx.a);
+  float q=max(0.,1.-dot(vL,vL)); q*=q;
+  // what's lit gets its own colours back, and then more of them the darker it was: iron and moss come up, a bright sky doesn't burn out
+  // and what isn't goes down into the world's own colour, or a dimmed orange would come out olive
+  if(lit.a<1.||q>0.){ float s=max(lit.r,lit.g); vec3 low=1.-(1.-lit.a)*(1.6-0.6*rim), own=c.rgb*mix(low,vec3(1.),min(1.,q*s*1.6)); c.rgb=own+(c.a-own)*lit.rgb*q*(0.05+min(vec3(0.75),c.rgb*2.4))*0.8; }
   o=vec4(c.rgb*vCol.rgb*vCol.a, c.a*vCol.a*(1.-vFx.w));
 }`;
 const STRIDE = 16, MAX = 2048;
@@ -34,14 +39,17 @@ export class Paint {
   private now = -1;
   /** The view as `begin` set it: how tall, and its foot. */
   private at: [h: number, y: number, sx: number, sy: number] = [740, 0, 0, 0];
-  private view: WebGLUniformLocation; private rim: WebGLUniformLocation;
+  private view: WebGLUniformLocation; private rim: WebGLUniformLocation; private spot: WebGLUniformLocation; private lit: WebGLUniformLocation;
+  private art: number;
+  /** The interface's pixel, in the tower's units. */
+  px = 2;
   private buf: WebGLBuffer;
   readonly white: number; readonly dot: number; readonly disc: number; readonly glow: number;
   calls = 0;
   /** The light of where we are. */
   light: RGB = [1, 1, 1];
 
-  constructor(readonly canvas: HTMLCanvasElement, readonly atlas: Atlas, images: TexImageSource[]) {
+  constructor(readonly canvas: HTMLCanvasElement, readonly atlas: Atlas, images: TexImageSource[], private sheet: Sheet) {
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, stencil: true, powerPreference: "high-performance", preserveDrawingBuffer: false });
     if (!gl) throw new Error("no webgl2");
     this.gl = gl;
@@ -50,7 +58,7 @@ export class Paint {
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
     ["p", "uv", "col", "mx", "fx"].forEach((n, i) => gl.bindAttribLocation(pr, i, n));
     gl.linkProgram(pr); gl.useProgram(pr);
-    this.view = gl.getUniformLocation(pr, "view")!; this.rim = gl.getUniformLocation(pr, "rim")!;
+    this.view = gl.getUniformLocation(pr, "view")!; this.rim = gl.getUniformLocation(pr, "rim")!; this.spot = gl.getUniformLocation(pr, "lamp")!; this.lit = gl.getUniformLocation(pr, "lit")!;
     this.buf = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, this.v.byteLength, gl.DYNAMIC_DRAW);
     let at = 0;
@@ -60,6 +68,7 @@ export class Paint {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     images.forEach((im, i) => this.add(im, atlas.textures[i].size));
+    this.art = this.tex.length; this.add(sheet.canvas, [sheet.canvas.width, sheet.canvas.height], true);
     // three plain marks: a filled square, a round dot, a soft light
     const mark = (n: number, f: (r: number) => number) => {
       const c = document.createElement("canvas"); c.width = c.height = n;
@@ -74,14 +83,14 @@ export class Paint {
     this.disc = mark(512, (r) => Math.min(1, Math.max(0, (0.921 - r) * 80)));
     this.glow = mark(128, (r) => (r < 1 ? (1 - r) ** 2.4 : 0));
   }
-  private add(im: TexImageSource, size: [number, number]) {
+  private add(im: TexImageSource, size: [number, number], hard = false) {
     const gl = this.gl, t = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
     gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, hard ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, hard ? gl.NEAREST : gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.now = -1;
@@ -94,6 +103,7 @@ export class Paint {
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.uniform4f(this.view, 2 / 360, 2 / h, -1 + (sx * 2) / 360, -1 - ((y - sy) * 2) / h);
     this.at = [h, y, sx, sy];
+    this.lamp();
     this.calls = 0;
   }
   /** A round glass at x, y: what's drawn until `clear` is seen only in there, that much bigger, with cx, cy in its middle. */
@@ -119,6 +129,17 @@ export class Paint {
     for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, c = Math.cos(p), s = Math.sin(p), d = Math.cos(q), t = Math.sin(q); this.slab([x + c * r1, y + s * r1, x + d * r1, y + t * r1, x + c * r0, y + s * r0, x + d * r0, y + t * r0], L); }
   }
   end() { this.flush(); }
+  /** A light held over the tower at x, y: what's in it is lit, whatever it's made of, and the rest goes down to `rest`. No light, no change. */
+  lamp(x = 0, y = 0, r = 1, c: RGB = [0, 0, 0], rest = 1) { this.flush(); this.gl.uniform3f(this.spot, x, y, 1 / r); this.gl.uniform4f(this.lit, c[0], c[1], c[2], rest); }
+  /** One of the interface's drawings, its middle at x, y (./pix.ts). */
+  pix(name: string, x: number, y: number, L: Look = {}) {
+    const q = this.sheet.cuts[name], u = this.px, [tw, th] = this.size[this.art], x0 = x - (q.w >> 1) * u, y1 = y + ((q.h >> 1) + 1) * u, x1 = x0 + q.w * u, y0 = y1 - q.h * u;
+    this.quad(this.art, [x0, y1, x1, y1, x0, y0, x1, y0], q.x / tw, q.y / th, (q.x + q.w) / tw, (q.y + q.h) / th, L);
+  }
+  /** The same, with a line of ink round it. */
+  inked(name: string, x: number, y: number, ink: Look, L: Look = {}) { const u = this.px; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) this.pix(name, x + i * u, y + j * u, ink); this.pix(name, x, y, L); }
+  /** A block of the interface's pixels: its foot's left corner, how many across and up. */
+  block(x: number, y: number, w: number, h: number, L: Look) { const u = this.px; this.slab([x, y + h * u, x + w * u, y + h * u, x, y, x + w * u, y], L); }
   setLight(c: RGB) { this.flush(); this.light = c; this.gl.uniform3f(this.rim, c[0], c[1], c[2]); }
   private flush() {
     if (!this.n) return;

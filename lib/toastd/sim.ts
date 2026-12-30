@@ -78,6 +78,8 @@ export const COOK = { walk: 2.4, warn: 1, out: 0.9, shut: 0.6, fuse: 0.3 };
 const LAUGH = 1;
 
 export type Grip = "floor" | "ceil" | "left" | "right" | "chain";
+/** The rest of a way, and what takes him at its end. */
+type Hold = { pts: [number, number][]; on: Grip | null; hurts: boolean; soft: boolean; lip: Lip | null };
 export type Fly = { x: number; y: number; vx: number; vy: number; dart: number; /** how long he has flown */ air: number; /** spring walls so far */ banks: number; /** the chain he has just let go of, or -1 */ off: number };
 export type Flight = "arc" | "dart";
 /** A ledge's corner: its top, and the way he climbs. */
@@ -408,7 +410,8 @@ export class Sim {
     return { x: at.x, y: at.y, vx: dx * v + d.vx * c, vy: dy * v + d.vy * c, air: 0, banks: 0, off: d.on === "chain" ? d.chain : -1, dart: dart ? DART.reach * (0.35 + 0.65 * power) : 0 };
   }
   /** What the sling promises: points along the way, where it ends, and whether something hurts on it. Off a spring wall only a
-   *  short way more, as a pool table's guide does (`bank` is where he touches it): the rest is for him to measure. */
+   *  short way more, as a pool table's guide does (`bank` is where he touches it): the rest is for him to measure. Bare metal
+   *  ends it too, but he drops from there: `then` is the way on to whatever takes him. */
   path(dx: number, dy: number, power: number) {
     // a sling swaps the blocks, so what it promises is the way through the others
     const { phase, inside } = this;
@@ -423,7 +426,7 @@ export class Sim {
     this.phase = this.phase ? 0 : 1;
     this.inside = this.L.swaps.filter((q) => q.kind === this.phase && Math.abs(q.y - this.dog.y) < 60 && over(this.L.solids[q.solid], this.dog.x, this.dog.y)).map((q) => q.solid);
   }
-  private trace(dx: number, dy: number, power: number): { pts: [number, number][]; on: Grip | null; hurts: boolean; soft: boolean; lip?: Lip | null; bank?: [number, number] } | null {
+  private trace(dx: number, dy: number, power: number): { pts: [number, number][]; on: Grip | null; hurts: boolean; soft: boolean; lip?: Lip | null; bank?: [number, number]; then?: Hold } | null {
     const d = this.leave(dx, dy);
     if (!d) return null;
     const f = this.start(d[0], d[1], power), pts: [number, number][] = [];
@@ -435,9 +438,22 @@ export class Sim {
       if (run > 15) { run -= 15; pts.push([f.x, f.y]); }
       if (bank && (more += Math.hypot(f.x - px, f.y - py)) > GUIDE) return { pts, on: null, hurts: false, soft: false, bank };
       if (hit?.spring !== undefined) { if (bank) return { pts, on: null, hurts: false, soft: false, bank }; bank = [f.x, f.y]; run = 0; pts.push(bank); continue; }
-      if (hit) return { pts: [...pts, [f.x, f.y]], on: hit.on, hurts: false, soft: hit.soft, lip: hit.lip, bank };
+      if (hit) return { pts: [...pts, [f.x, f.y]], on: hit.on, hurts: false, soft: hit.soft, lip: hit.lip, bank, then: hit.soft || bank ? undefined : this.drops(f) };
     }
     return { pts, on: null, hurts: false, soft: false };
+  }
+  /** From bare metal down to where he stops, if that's soon and he's sure of it: a cushion on the way, and he isn't. */
+  private drops(f: Fly): Hold | undefined {
+    const pts: [number, number][] = [];
+    let run = 0, bumps = 0;
+    for (let k = 0; k < 420; k++) {
+      const px = f.x, py = f.y, hit = this.fly(f, 1 / 240);
+      if (this.still(f.x, f.y) || this.L.beams.some((b, i) => b.phase === null && this.burns(i, f.x, f.y))) return { pts: [...pts, [f.x, f.y]], on: null, hurts: true, soft: false, lip: null };
+      if ((run += Math.hypot(f.x - px, f.y - py)) > 15) { run -= 15; pts.push([f.x, f.y]); }
+      if (hit?.spring !== undefined || (hit && !hit.soft && ++bumps > 2)) return undefined;
+      if (hit?.soft) return { pts: [...pts, [f.x, f.y]], on: hit.on, hurts: false, soft: true, lip: hit.lip };
+    }
+    return undefined;
   }
   /** Something that never moves and hurts: the path can know it. */
   private still(x: number, y: number): boolean {

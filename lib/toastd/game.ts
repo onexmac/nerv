@@ -6,6 +6,9 @@ import { harmonics } from "../harmonics";
 import { haptic } from "../histok/haptic";
 import { Actor } from "./anim";
 import { Paint } from "./gl";
+import { HUD } from "./hud";
+import { icon, logo, pixel, put, sheet, steps, words } from "./pix";
+import { PIX } from "./palette";
 import { buildLevel, W, type Atlas } from "./level";
 import { ON_HIM, REST, Wheel } from "./wheel";
 import { Route, type Leg } from "./route";
@@ -17,7 +20,7 @@ import { View } from "./view";
 export type Art = { atlas: Atlas; url: (name: string) => string };
 /** The build, and where its play log is kept: that may take its time, or never come. */
 export type Play = { build: string; save: Promise<Save | null>; /** every room's ideal way up, for the bench to draw */ route?: Leg[][] };
-const RADIUS = 28, KEY = 46, EDGE = 10;
+const RADIUS = 28;
 /** A room's hint, for hands on a mouse: its other button, or the space bar, is the second finger. */
 const MOUSE: [RegExp, string][] = [[/tap with another finger/, "press space"], [/^Tap:/, "Click:"], [/tap for the scope/, "space for the scope"], [/tap again/, "space again"], [/^A quick slide/, "A quick drag"]];
 
@@ -28,41 +31,58 @@ class Sprung {
   step(dt: number) { for (let i = 0; i < 4; i++) { const h = dt / 4; this.v += ((this.to - this.x) * this.k.stiffness - this.v * this.k.damping) * h; this.x += this.v * h; } }
   get still() { return Math.abs(this.v) < 1 && Math.abs(this.to - this.x) < 0.3; }
 }
-const el = (tag: string, cls: string, text = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
-const svg = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="${d}"/></svg>`;
-const ICON = { bench: "M4 7h9M17 7h3M13 4.5v5M17 4.5v5M4 17h3M11 17h9M7 14.5v5M11 14.5v5", close: "M6 6l12 12M18 6L6 18" };
+const el = (tag: string, cls = "") => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
 
 export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const { frame, stop: unmount } = mountVvv(host, { fit: "tall", radius: RADIUS, className: "td" });
   const canvas = document.createElement("canvas");
   canvas.className = "td-stage";
   const title = el("div", "td-title"), hint = el("p", "td-hint"), done = el("div", "td-done");
-  title.append(el("h1", "", "TOASTD"), el("p", "", "Turing Orbital Ace Space Trooper Dog"));
+  // the interface's colours are one list, ./palette.ts, and the page's rules read it from here
+  for (const [k, c] of Object.entries(PIX)) frame.style.setProperty(`--p-${k}`, c);
+  const name = el("h1"), whole = el("p");
+  name.setAttribute("aria-label", "TOASTD"); name.innerHTML = logo("TOASTD"); put(whole, "Turing Orbital Ace\nSpace Trooper Dog", { bold: true, middle: true });
+  title.append(name, whole);
+  const said = el("span"); hint.append(said);
   hint.setAttribute("role", "status");
   frame.append(canvas, title, hint, done);
 
   const L = buildLevel(art.atlas), route = play?.route && new Route(play.route, L.rooms.map((r) => r.from)), sim = new Sim(L), dog = new Actor(art.atlas.frames), sfx = new Sfx();
   const images = await Promise.all(art.atlas.textures.map(async (t) => { const i = new Image(); i.src = art.url(t.name); await i.decode(); return i; }));
-  const paint = new Paint(canvas, art.atlas, images), view = new View(paint, L);
+  const paint = new Paint(canvas, art.atlas, images, sheet()), view = new View(paint, L);
 
   if (route) canvas.after(route.el);
 
   // ---- the size of things
-  let unit = 1, sharp = Math.min(3, window.devicePixelRatio || 1);
+  // `u` is the interface's pixel on the page. The canvas has a whole number of its own to each, or they'd come out uneven
+  let unit = 1, sharp = Math.min(3, window.devicePixelRatio || 1), u = 2, resized = () => {};
   const size = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
+    u = pixel(w); sharp = Math.max(2, Math.round(u * sharp)) / u;
     canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
-    unit = w / W; view.h = h / unit;
-    // before he moves, the words hang in the first room: the title over its ledge, the first hint under it
-    frame.style.setProperty("--title", `${(474 + 96) * unit}px`); frame.style.setProperty("--first", `${(258 + 96) * unit}px`);
+    unit = w / W; view.h = h / unit; paint.px = u / unit;
+    // every corner is drawn from the one outside it, down from the frame's (harmonics), in steps of that pixel
+    const own = Math.round(harmonics(RADIUS / u, HUD.edge, 6)), well = Math.round(harmonics(own, 4, 3)), opt = Math.round(harmonics(well, 2, 2));
+    view.box.round = own;
+    for (const [k, q] of [["box", own], ["well", well], ["opt", opt], ["say", 4]] as const) { frame.style.setProperty(`--${k}`, steps(q, u)); frame.style.setProperty(`--${k}-in`, steps(Math.max(1, q - 1), u)); }
+    frame.style.setProperty("--u", `${u}px`);
+    resized();
+    // before he moves, the words hang in the first room, between its two ledges
+    frame.style.setProperty("--title", `${(362 + 96) * unit}px`);
   };
   const watch = new ResizeObserver(size);
   watch.observe(canvas); size(); view.settle(sim);
 
   // ---- the words
   let hintFor = 0;
-  const say = (text: string, d = 4) => { hint.textContent = text; hint.dataset.on = "1"; hintFor = d; };
+  // on lines as even as they'll go, never wider than the frame leaves
+  const say = (text: string, d = 4) => {
+    const most = Math.floor(frame.clientWidth / u) - 34, high = words(text, { max: most }).h;
+    let max = most;
+    while (max > 40 && words(text, { max: max - 4 }).h === high) max -= 4;
+    put(said, text, { max, middle: true }); hint.dataset.on = "1"; hintFor = d;
+  };
   const hush = () => { delete hint.dataset.on; delete hint.dataset.k; hintFor = 0; };
   const touch = window.matchMedia("(pointer: coarse)").matches;
   const told = new Set<string>();
@@ -73,7 +93,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
 
   // ---- the play log
   const tuned = () => [+push, +(sim.flight === "dart"), +sim.bare, +!!route?.on];
-  const log = new Telemetry(sim, play?.build ?? "", () => ({ clock, falls, fingers: most, sharp, set: tuned() }), (state) => { kept.textContent = `log ${state}`; });
+  const log = new Telemetry(sim, play?.build ?? "", () => ({ clock, falls, fingers: most, sharp, set: tuned() }), (state) => { put(kept, `log ${state}`); });
   play?.save.then((save) => log.connect(save), () => log.connect(null));
 
   // ---- fingers: the first one is the sling, any other is the trigger, wherever it lands. A phone's fingers come as
@@ -183,7 +203,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const touchDown = (e: TouchEvent) => {
     sfx.wake();
     const now = Array.from(e.touches), fresh = Array.from(e.changedTouches);
-    if (now.length > most) { most = now.length; ver.textContent = `eva01, fingers at once: ${most}`; }
+    if (now.length > most) { most = now.length; put(ver, `eva01, ${most} at once`); }
     // a finger whose end never came isn't holding anything
     if (finger !== null && !now.some((t) => t.identifier === finger)) lose();
     for (const t of fresh) {
@@ -218,38 +238,56 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   frame.addEventListener("gesturestart", no);
 
   // ---- the bench: one key that slides out, then pops up (2xpop)
-  const foot = el("div", "td-ver"), ver = el("span", "", "eva01"), kept = el("span", "", "log off"), box = el("div", "td-bench"), inside = el("div", "td-in"), knob = el("button", "td-key") as HTMLButtonElement;
-  knob.type = "button"; knob.innerHTML = svg(ICON.bench) + svg(ICON.close); knob.setAttribute("aria-label", "Bench");
+  const foot = el("div", "td-ver"), ver = el("span"), kept = el("span"), box = el("div", "td-bench"), inside = el("div", "td-in"), knob = el("button", "td-key") as HTMLButtonElement;
+  put(ver, "eva01"); put(kept, "log off");
+  knob.type = "button"; knob.innerHTML = icon("sliders", true) + icon("close", true); knob.setAttribute("aria-label", "Bench");
   foot.append(ver, kept);
   box.append(inside, knob); frame.append(box);
-  const corner = harmonics(RADIUS, EDGE, 16), wide = new Sprung(KEY, { stiffness: 280, damping: 30 }), tall = new Sprung(KEY, { stiffness: 340, damping: 26 });
+  const KEY = () => HUD.high * u, wide = new Sprung(KEY(), { stiffness: 280, damping: 30 }), tall = new Sprung(KEY(), { stiffness: 340, damping: 26 });
   const open = { to: false, t: 0, pull: 0, full: [0, 0] as [number, number] };
-  box.style.setProperty("--r", `${corner}px`);
-  box.style.setProperty("--in", `${harmonics(corner, 8, 8)}px`);
+  resized = () => { if (open.to) open.full = [inside.offsetWidth, inside.offsetHeight]; else { wide.x = wide.to = tall.x = tall.to = KEY(); box.style.width = box.style.height = `${KEY()}px`; } };
+  resized();
   const bench = (on: boolean) => { if (open.to === on) return; open.to = on; open.t = 0; open.full = [inside.offsetWidth, inside.offsetHeight]; knob.setAttribute("aria-expanded", String(on)); if (on) { lose(); hush(); } inside.inert = !on; haptic.select(); };
   inside.inert = true;
-  const row = (label: string, names: string[], on: () => number, pick: (i: number) => void) => {
-    const r = el("div", "td-row"), set = el("div", "td-set"), keys = names.map((n, i) => { const b = el("button", "td-opt", n) as HTMLButtonElement; b.type = "button"; b.onclick = () => { if (open.t < 0.32) return; pick(i); show(); haptic.select(); }; set.append(b); return b; });
+  const head = el("div", "td-head"), titled = el("span");
+  put(titled, "Bench", { face: "big", bold: true }); head.append(titled); inside.append(head);
+  // as Sr. Cubo's pop-ups are built: a name with a dotted rule after it, then a dark well with the keys in it
+  let well = el("div");
+  const part = (label: string) => { const b = el("div", "td-break"), q = el("span"); put(q, label, { bold: true }); b.append(q); well = el("div", "td-well"); inside.append(b, well); };
+  const press_ = (b: HTMLElement, tap: () => void) => { b.onclick = () => { if (open.t < 0.32) return; tap(); haptic.select(); }; };
+  const opt = (text: string, set: HTMLElement, bold = true) => { const b = el("button", "td-opt") as HTMLButtonElement; b.type = "button"; put(b, text, { bold }); set.append(b); return b; };
+  const row = (label: string, names: string[], on: () => number, pick: (i: number) => void, bold = true) => {
+    const line = el("div", label ? "td-row" : "td-row td-wide"), set = el("div", "td-set"), keys = names.map((n, i) => { const b = opt(n, set, bold); press_(b, () => { pick(i); show(); }); return b; });
     const show = () => keys.forEach((b, i) => b.setAttribute("aria-pressed", String(i === on())));
-    r.append(el("span", "td-label", label), set); inside.append(r); show();
+    if (label) { const q = el("span", "td-label"); put(q, label); line.append(q); }
+    line.append(set); well.append(line); show();
     return show;
   };
-  row("Sling", ["Pull", "Push"], () => +push, (i) => { push = !!i; log.note("set", { set: tuned() }); });
+  /** Keys that are on or off, each by itself: lit is on. */
+  const lamps = (...all: [name: string, on: () => boolean, flip: () => void][]) => {
+    const line = el("div", "td-row td-wide"), set = el("div", "td-set");
+    for (const [n, on, flip] of all) { const b = opt(n, set), show = () => b.setAttribute("aria-pressed", String(on())); press_(b, () => { flip(); show(); }); show(); }
+    line.append(set); well.append(line);
+  };
+  part("Sling");
+  row("Pull", ["Back", "Forward"], () => +push, (i) => { push = !!i; log.note("set", { set: tuned() }); });
   row("Flight", ["Arc", "Straight"], () => (sim.flight === "dart" ? 1 : 0), (i) => { sim.flight = i ? "dart" : "arc"; log.note("set", { set: tuned() }); });
   row("Grip", ["Carpet", "Anywhere"], () => +sim.bare, (i) => { sim.bare = !!i; log.note("set", { set: tuned() }); });
   const go = (room: number) => { close(false); log.note("jump", { i: room }); sim.enter(room); started = true; title.dataset.off = "1"; delete done.dataset.on; clock = 0; falls = 0; view.settle(sim); bench(false); hush(); where(room); teach(room); };
   // straight to a world's first room, or a room at a time: the arrows look for it, its name goes there
   const first = L.stages.map((s) => L.rooms.findIndex((r) => r.world === s.world));
-  const worlds = row("World", ["Ship", "Station", "Fortress"], () => first.findLastIndex((i) => i <= sim.room), (i) => go(first[i]));
+  part("Rooms");
+  const worlds = row("", ["Ship", "Station", "Fortress"], () => first.findLastIndex((i) => i <= sim.room), (i) => go(first[i]), false);
   let look = 0;
-  const rooms = el("div", "td-row td-wide"), set = el("div", "td-set td-walk"), key_ = (text: string, label: string, tap: () => void) => { const b = el("button", "td-opt", text) as HTMLButtonElement; b.type = "button"; b.setAttribute("aria-label", label); b.onclick = () => { if (open.t < 0.32) return; tap(); haptic.select(); }; set.append(b); return b; };
+  const rooms = el("div", "td-row td-wide"), set = el("div", "td-set td-walk"), key_ = (text: string, label: string, tap: () => void) => { const b = opt(text, set); if (label) b.setAttribute("aria-label", label); press_(b, tap); return b; };
   const step_ = (by: number) => where((look + by + L.rooms.length) % L.rooms.length);
-  key_("\u2039", "The room before", () => step_(-1)); const named = key_("", "Go there", () => go(look)); key_("\u203a", "The next room", () => step_(1));
-  rooms.append(set); inside.append(rooms);
-  const where = (i: number) => { look = i; named.textContent = `${i + 1} ${L.rooms[i].name}`; worlds(); };
+  key_("", "The room before", () => step_(-1)).innerHTML = icon("left", true); const named = key_("", "", () => go(look)); key_("", "The next room", () => step_(1)).innerHTML = icon("right", true);
+  rooms.append(set); well.append(rooms);
+  const where = (i: number) => { look = i; put(named, `${i + 1} ${L.rooms[i].name}`, { bold: true }); worlds(); };
   where(0);
-  if (route) row("Route", ["Off", "On"], () => +route.on, (i) => { route.on = !!i; log.note("set", { set: tuned() }); });
-  row("Sound", ["On", "Off"], () => +!sfx.on, (i) => { sfx.on = !i; if (sfx.on) sfx.wake(); });
+  part("On and off");
+  const loud = (): [string, () => boolean, () => void] => ["Sound", () => sfx.on, () => { sfx.on = !sfx.on; if (sfx.on) sfx.wake(); }];
+  if (route) lamps(["Route", () => route.on, () => { route.on = !route.on; log.note("set", { set: tuned() }); }], loud()); else lamps(loud());
   inside.append(foot);
   knob.onclick = () => bench(!open.to);
   // pull it down, or push it right, and it folds
@@ -259,17 +297,18 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const let_go = (e: PointerEvent) => { if (grab?.id !== e.pointerId) return; grab = null; if (open.pull > 70) bench(false); open.pull = 0; };
   window.addEventListener("pointermove", drag); window.addEventListener("pointerup", let_go); window.addEventListener("pointercancel", let_go);
 
-  const again = el("button", "td-again", "Climb again") as HTMLButtonElement;
-  again.type = "button"; again.onclick = () => go(0);
-  const sum = el("p", "td-sum");
-  const top = el("h2", "", "Top of the tower");
-  done.append(top, sum, again);
+  const again = el("button", "td-opt td-again") as HTMLButtonElement;
+  again.type = "button"; again.onclick = () => go(0); again.setAttribute("aria-pressed", "true"); put(again, "Climb again", { bold: true });
+  const over_ = el("div", "td-head"), top = el("span"), room_ = el("div", "td-well"), sum = el("p", "td-sum"), fell = el("p", "td-fell");
+  put(top, "Top of the tower", { face: "big", bold: true }); over_.append(top); room_.append(sum, fell); done.append(over_, room_, again);
   done.addEventListener("pointerdown", (e) => e.stopPropagation());
 
   // ---- what happens
   const hear = (e: Ev) => {
     dog.hear(e, sim); view.hear(e, sim); log.hear(e);
     const t = e.t;
+    // the light he threw waits for him, till he has hold of something or something has hold of him
+    if (t === "sling") view.flare.throw(); else if (t === "land" || t === "alight" || t === "catch" || t === "grab" || t === "hurt" || t === "dead" || t === "room") view.flare.out();
     if (t === "sling") { sfx.play("sling", e.power); if (sim.L.swaps.some((q) => Math.abs(q.y - sim.dog.y) < 700)) sfx.play("swap", sim.phase); }
     else if (t === "roll") sfx.play(e.dir === 0 ? "soar" : "roll");
     else if (t === "caught") sfx.play("zap");
@@ -307,7 +346,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     else if (t === "turret") { sfx.play(e.dead ? "boom" : "crate"); freeze = 0.05; }
     else if (t === "hurt" || t === "dead") { sfx.play("hurt"); freeze = 0.08; haptic.error(); if (e.by === "beam" && /rolls|slide/.test(L.rooms[sim.room].hint ?? "")) teach(sim.room); if (t === "dead") { falls++; lose(); } }
     else if (t === "hatch") { sfx.play("hatch"); haptic.complete(); }
-    else if (t === "won") { sfx.play("won"); const s = Math.round(clock); sum.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}, ${falls === 0 ? "without a fall" : falls === 1 ? "one fall" : `${falls} falls`}`; done.dataset.on = "1"; lose(); hush(); }
+    else if (t === "won") { sfx.play("won"); const s = Math.round(clock); put(sum, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, { face: "big", bold: true }); put(fell, falls === 0 ? "without a fall" : falls === 1 ? "one fall" : `${falls} falls`); done.dataset.on = "1"; lose(); hush(); }
     else if (t === "grab" || t === "clang") { sfx.play(t); haptic.select(); if (t === "clang") freeze = 0.03; }
     else if (t === "door") { sfx.play(e.what === "laugh" ? "laugh" : "guard", sim.doors[e.i].next - 1); freeze = 0.05; if (e.what === "open") sfx.play("boom", 0.6); }
     else if (t === "zap") { if (Math.abs(L.zaps[e.i].y - sim.dog.y) < 220) sfx.play("zap"); }
@@ -360,22 +399,25 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
       near += (ring - near) * (1 - Math.exp(-26 * real));
       view.hud += ((started ? 1 : 0) - view.hud) * (1 - Math.exp(-7 * real));
       view.step(freeze > 0 ? dt : Math.max(dt, real * 0.35), sim);
+      promise = sim.aim.on && !sim.scope.on && !d.down ? sim.path(sim.aim.dx, sim.aim.dy, sim.aim.power) : null;
+      view.flare.step(real, promise, promise ? 1 : 0); view.box.step(real, started ? d.gun : 0);
       const w = world(at); view.look(real, sim.scope.on, w.x, w.y, sim.scope);
     }
     if (hintFor > 0 && (hintFor -= real) <= 0) { hush(); if (next) { const i = sim.room; next = ""; teach(i); } }
     // the bench, on its two springs
     const [fw, fh] = open.full;
-    wide.to = open.to ? fw : open.t > 0.12 || tall.x < KEY + 30 ? KEY : wide.to; tall.to = open.to && open.t > 0.18 ? fh - open.pull * 0.6 : KEY;
+    wide.to = open.to ? fw : open.t > 0.12 || tall.x < KEY() + 30 ? KEY() : wide.to; tall.to = open.to && open.t > 0.18 ? fh - open.pull * 0.6 : KEY();
     if (!wide.still || !tall.still || closing !== open.to) {
       wide.step(real); tall.step(real); closing = open.to;
-      box.style.width = `${wide.x}px`; box.style.height = `${tall.x}px`;
-      box.style.setProperty("--k", String(Math.max(0, Math.min(1, (tall.x - KEY) / Math.max(1, fh - KEY)))));
+      box.style.width = `${Math.round(wide.x / u) * u}px`; box.style.height = `${Math.round(tall.x / u) * u}px`;
+      frame.style.setProperty("--k", String(Math.max(0, Math.min(1, (tall.x - KEY()) / Math.max(1, fh - KEY())))));
     }
   };
+  let promise: ReturnType<Sim["path"]> = null;
   const render = () => {
-    const a = sim.aim, A = world(from), B = world(at);
-    view.draw(sim, dog, finger !== null && !spent && !sim.scope.on && !wheel.on ? { x: A.x, y: A.y, px: B.x, py: B.y, back: back(), near, off: home } : null, a.on && !sim.scope.on && !sim.dog.down ? sim.path(a.dx, a.dy, a.power) : null, showAim, alive(performance.now()), wheel);
-    route?.draw(sim.room, view.cam, unit, canvas.clientWidth, canvas.clientHeight, sharp);
+    const A = world(from), B = world(at);
+    view.draw(sim, dog, finger !== null && !spent && !sim.scope.on && !wheel.on ? { x: A.x, y: A.y, px: B.x, py: B.y, back: back(), near, off: home, power: sim.aim.on ? sim.aim.power : 0 } : null, promise, showAim, alive(performance.now()), wheel);
+    route?.draw(sim.room, view.cam, unit, canvas.clientWidth, canvas.clientHeight, u);
   };
   const seen = () => { paused = document.hidden; last = 0; if (paused) { log.flush(); sfx.sleep(); } else if (started) sfx.wake(); };
   const leaving = () => log.flush();
