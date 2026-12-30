@@ -22,7 +22,7 @@ export type Carpet = { world: WorldKey; on: "floor" | "ceil" | "left" | "right";
 /** A painted piece, by its middle. rot in quarter turns, clockwise. */
 /** A spring band stretched along a wall: he comes off it as fast as he went in, at the same angle. */
 export type Spring = { on: "left" | "right"; x: number; y: number; len: number; solid: number };
-export type Piece = { key: string; x: number; y: number; flip: boolean; rot: number; scale: number; back?: boolean };
+export type Piece = { key: string; x: number; y: number; flip: boolean; rot: number; scale: number; back?: boolean; /** only a slice of it, in shares of its box, and how far it reaches under its point */ part?: [number, number, number, number]; tall?: number };
 export type Crate = { key: string; x: number; y: number; scale: number; solids: number[] };
 export type Spikes = { x: number; y: number; w: number; h: number; nx: number; ny: number };
 export type Saw = { key: string; x: number; y: number; tx: number; ty: number; period: number; phase: number; r: number };
@@ -107,8 +107,6 @@ export const RING = 26;
 
 /** A port, by the middle of its hole: how wide its frame is, how far down from the floor it goes, and how far beside it he comes down. */
 export const PORT = { wide: 137, tall: 123, land: 66 };
-/** The middles of the two slabs a floor is laid with, in each world. The port's frame covers where they meet. */
-const DECK: Record<WorldKey, [number, number]> = { O: [82, 278], B: [94, 266], R: [98, 262] };
 
 /** The tower, or some of its rooms alone, for the proofs: from a room on, with what he has on him by then. */
 export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: { x: number; gun: Gun } = { x: 120, gun: 0 }): Level {
@@ -212,9 +210,13 @@ export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: 
   const sword = sections.findIndex((r) => r.needs.includes("slash"));
   let at = 0, x = start.x;
   sections.forEach((r, i) => {
-    const next = sections[i + 1], w = next?.world ?? r.world, key = `${w}.long`, s = size(key), [, by, , bh] = atlas.solid[key][0], head = at + r.h, [px, side] = r.out;
-    solid(WALL - 4, head - bh, W - WALL * 2 + 8, bh);
-    for (const [k, mx] of DECK[w].entries()) L.pieces.push({ key, x: mx, y: head + by - s.h / 2, flip: k > 0, rot: 0, scale: 1 });
+    const next = sections[i + 1], w = next?.world ?? r.world, key = `${w}.deck`, s = size(key), head = at + r.h, [px, side] = r.out, flip = i % 2 > 0;
+    // as thick as the port's frame, and laid from either side up to it: behind the frame there's only its hole
+    solid(WALL - 4, head - PORT.tall, W - WALL * 2 + 8, PORT.tall);
+    for (const [a, b] of [[W / 2 - s.w / 2, px - PORT.wide * 0.41], [px + PORT.wide * 0.41, W / 2 + s.w / 2]]) {
+      const [u, v] = [a, b].map((q) => 0.5 + ((flip ? -1 : 1) * (q - W / 2)) / s.w);
+      L.pieces.push({ key, x: W / 2, y: head + 0.6, flip, rot: 0, scale: 1, part: [Math.min(u, v), 0, Math.max(u, v), 1], tall: s.h });
+    }
     const frame = solid(px - PORT.wide / 2, head - PORT.tall, PORT.wide, PORT.tall);
     L.solids[frame].gate = i;
     L.gates.push({ x: px, top: head, world: w, side, solid: frame, cells: [], turrets: [] });

@@ -299,6 +299,41 @@ ROWS = {
     "B": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "coil", "mine", "-"]],
     "R": [["long", "mid", "small", "col"], ["ledge", "short", "collar", "crate"], ["spikes", "spikes3", "saw", "turret", "-"]],
 }
+# the floor between two rooms, as thick as the port's frame (Marcos, 30 Dec: "can we make the surrounding platform as thick?"). It's the
+# walls' own drawing laid on its side: one strip looks down and is its underside, lit as the walls are, the other fills it from above; and
+# along the top runs the edge of the slab he has stood on all along, straight, because he stands on it. All of it as it was painted, joined where it's dark
+DECK = dict(wide=388, tall=123, big=dict(O=1.45, B=1.75, R=1.75))
+def deck(w, slab, strips):
+    q = PX / KIT * DECK["big"][w]
+    W, H, over = round(DECK["wide"] * PX), round(DECK["tall"] * PX), 40
+    def laid(strip, up):
+        a = np.asarray(strip.getchannel("A")) > 128
+        rim = float(np.median([np.where(r)[0][-1] for r in a[::8] if r.any()])) * q
+        p = shrink(strip.rotate(90 if up else -90, expand=True), q)
+        x = (p.width - W) // 2
+        return np.asarray(p.crop((x, 0, x + W, p.height))).astype(np.float32), rim
+    fade = lambda n, a, b: np.clip((np.arange(n) - a) / (b - a), 0, 1)[:, None, None]
+    over_ = lambda under, x, y, im: Image.Image.alpha_composite(under, Image.fromarray(im.clip(0, 255).astype(np.uint8), "RGBA"), (x, y))
+    # both go dark towards the middle: where they lie over one another the lighter one shows, as two coats of the same paint would
+    body = np.zeros((H, W, 3), np.float32)
+    up, high = laid(strips[0], True)
+    top = up[round(up.shape[0] - high) + 18:][:H, :, :3]
+    body[:top.shape[0]] = top * (1 - fade(top.shape[0], top.shape[0] * 0.7, top.shape[0]))
+    down, rim = laid(strips[1], False)
+    y = round(H - rim); low = down[:H - y, :, :3] * fade(H - y, 0, (H - y) * 0.3)
+    body[y:] = np.maximum(body[y:], low)
+    # nowhere darker than the slabs' own shade
+    body = np.maximum(body, np.percentile(np.asarray(slab.convert("RGB")).reshape(-1, 3)[np.asarray(slab.getchannel("A")).reshape(-1) > 250], 14, axis=0))
+    out = Image.new("RGBA", (W, H + over), (0, 0, 0, 0))
+    out.paste(Image.fromarray(body.clip(0, 255).astype(np.uint8), "RGB"), (0, 0))
+    # its underside steps up and down round the frame's foot: there the drawing's own outline is the edge
+    cut = H - 40; foot = down[cut - y:][:H + over - cut]
+    out.paste(Image.fromarray(foot.astype(np.uint8), "RGBA"), (0, cut))
+    # the slab's edge, once each way: they meet behind a port
+    s = np.asarray(shrink(slab, PX / KIT)).astype(np.float32); first = int(np.where((s[..., 3] > 128).any(1))[0][0])
+    s = s[first:]; s[..., 3:] *= 1 - fade(s.shape[0], 10, 56)
+    over_(out, 0, 0, s); over_(out, W - s.shape[1], 0, s[:, ::-1])
+    return out, dict(ax=round(W / 2, 1), ay=0, s=PX)
 frames, solid, textures = {}, {}, []
 for w in "OBR":
     im = tighten(load(f"kit{w}"))
@@ -328,6 +363,7 @@ for w in "OBR":
         edge = float(np.median([np.where(r)[0][-1] for r in a[::8] if r.any()]))
         p = shrink(full, k)
         at.add(f"{w}.wall{n}", p, dict(ax=round(edge * k, 1), ay=0, s=PX))
+    at.add(f"{w}.deck", *deck(w, [tight(im, (c["x0"], c["y0"], c["x1"], c["y1"])) for c in sorted(cs[:4], key=lambda c: c["x0"])[:1]][0], [walls.crop((c["x0"], 0, min(walls.width, c["x1"] + 6), walls.height)) for c in strips]))
     size = at.pack(frames, len(textures))
     textures.append(dict(name="kit" + w, size=size))
 for w in "OBR":

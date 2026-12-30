@@ -515,7 +515,7 @@ export class View {
     }
     for (const st of L.stages) for (let y = Math.max(-460, st.from); y <= st.to; y += 460) if (seen(y, 60) && y > -300) for (const right of [false, true]) p.put(`${st.world}.collar`, right ? W - 14 : 14, y, { flip: right });
 
-    for (const q of L.pieces) if (seen(q.y, 80)) p.put(q.key, q.x, q.y, { flip: q.flip, rot: (-q.rot * Math.PI) / 2, sx: q.scale, sy: q.scale, ...(q.back ? { mix: air.deep, k: 0.5 } : null) });
+    for (const q of L.pieces) if (seen(q.y - (q.tall ?? 0) / 2, 80 + (q.tall ?? 0) / 2)) p.put(q.key, q.x, q.y, { part: q.part, flip: q.flip, rot: (-q.rot * Math.PI) / 2, sx: q.scale, sy: q.scale, ...(q.back ? { mix: air.deep, k: 0.5 } : null) });
     L.crates.forEach((c, i) => { if (sim.crates[i] && seen(c.y, 40)) p.put(c.key, c.x, c.y, { sx: c.scale, sy: c.scale }); });
     for (const q of L.swaps) if (seen(q.y, 40)) swap(p, q, q.kind === sim.phase, this.swapped, showAim, t);
     for (const c of L.carpets) if ((c.crate < 0 || sim.crates[c.crate]) && (c.swap === undefined || c.swap === sim.phase) && seen(c.on === "left" || c.on === "right" ? c.y + c.len / 2 : c.y, 30 + (c.on === "left" || c.on === "right" ? c.len / 2 : 0))) this.rug(c);

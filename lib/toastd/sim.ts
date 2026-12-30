@@ -265,7 +265,7 @@ export class Sim {
     this.ev.push({ t: "land", on: "floor", speed: 520 });
     if (this.queued) { const q = this.queued; this.queued = null; this.sling(q.dx, q.dy, q.power); }
   }
-  /** Is he at the port of his room, and is it open? From below, from its sides, or falling past it: near is enough. */
+  /** Is he at the port of his room, and is it open? The floor over him is as thick as its frame, so he comes from below: near is enough. */
   private mouth(x: number, y: number): number {
     const i = this.room, g = this.L.gates[i];
     return g && !this.gates[i] && !this.won && y < g.top - R && y > g.top - PORT.tall - R - PASS.near && Math.abs(x - g.x) < PORT.wide / 2 + R + PASS.near ? i : -1;

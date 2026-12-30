@@ -1,6 +1,6 @@
 // The way on (Marcos, 30 Dec: "a hole that spin locks itself up, no overflow of the character into a hazard above. Hydrant on top of
 // the hole", and "player can get hurt by coming from below"):
-//   the port takes him from below, from its sides and as he falls past it, however fast he goes; it carries him through where nothing
+//   the port takes him from below, straight or slanting, and as he turns to fall, however fast he goes; it carries him through where nothing
 //   can hurt him, sets him down beside the hydrant and is shut behind him; while a cell feeds it, it's a wall; and where he comes
 //   down he can stand as long as he likes. And whoever climbs up an edge from below isn't hurt on the way, nor before he can look round.
 //   node scripts/toastd/port.mjs <atlas.json>
@@ -12,7 +12,7 @@ const open = (s, i) => { L.gates[i].cells.forEach((c) => { s.cells[c] = 1e9; });
 const into = (i) => { const s = new T.Sim(L); s.enter(i); for (let k = 0; k < 10; k++) s.step(DT); s.ev = []; return s; };
 
 { let n = 0; const missed = [], wrong = [], hurt = [], jumps = []; let long = 0;
-  for (const [i, g] of L.gates.entries()) for (const [ox, oy, vx, vy] of [[0, -40, 0, 500], [0, -40, 0, 990], [-60, -40, 300, 700], [60, -40, -300, 700], [-90, 60, 500, 100], [90, 60, -500, 100], [-88, 90, 40, -400], [88, 90, -40, -400]]) {
+  for (const [i, g] of L.gates.entries()) for (const [ox, oy, vx, vy] of [[0, -40, 0, 500], [0, -40, 0, 990], [-60, -40, 300, 700], [60, -40, -300, 700], [-90, -42, 200, 500], [90, -42, -200, 500], [0, -24, 60, -60], [-84, -26, 120, 40], [84, -26, -120, 40]]) {
     const s = into(i), d = s.dog, foot = g.top - T.PORT.tall; if (g.x + ox < 52 || g.x + ox > 308) continue;
     open(s, i); s.step(DT); s.calm = false; n++;
     Object.assign(d, { x: g.x + ox, y: foot + oy, vx, vy, on: null, hold: -1, air: 0.2, peak: foot + oy });
@@ -25,7 +25,7 @@ const into = (i) => { const s = new T.Sim(L); s.enter(i); for (let k = 0; k < 10
     for (let k = 0; k < 90; k++) { s.step(DT); ev.push(...s.ev); s.ev = []; }
     if (ev.some((e) => HARMS.has(e.t))) hurt.push(i); if (!ev.some((e) => e.t === "hatch" && e.i === i)) wrong.push(`${i}: no light`); if (last && !s.won) wrong.push("the last one isn't the end");
   }
-  ok("it takes him from below, from its sides and as he falls past", !missed.length, `${n} ways in ${missed.join(" · ")}`);
+  ok("it takes him from below, straight or slanting, and as he turns to fall", !missed.length, `${n} ways in ${missed.join(" · ")}`);
   ok("and he's up there beside a lit hydrant, with it shut behind him", !wrong.length, wrong.slice(0, 4).join(" · ")); ok("in one move, without a jump", !jumps.length, `${long.toFixed(2)} s ${jumps.slice(0, 4).join(" · ")}`); ok("nothing hurts him on the way", !hurt.length, hurt.join(" ")); }
 
 { const bad = [];
