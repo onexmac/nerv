@@ -400,7 +400,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
       view.hud += ((started ? 1 : 0) - view.hud) * (1 - Math.exp(-7 * real));
       view.step(freeze > 0 ? dt : Math.max(dt, real * 0.35), sim);
       promise = sim.aim.on && !sim.scope.on && !d.down ? sim.path(sim.aim.dx, sim.aim.dy, sim.aim.power) : null;
-      view.flare.step(real, promise, promise ? 1 : 0); view.box.step(real, started ? d.gun : 0);
+      view.flare.step(real, promise, promise ? 1 : 0, L); view.box.step(real, started ? d.gun : 0);
       const w = world(at); view.look(real, sim.scope.on, w.x, w.y, sim.scope);
     }
     if (hintFor > 0 && (hintFor -= real) <= 0) { hush(); if (next) { const i = sim.room; next = ""; teach(i); } }

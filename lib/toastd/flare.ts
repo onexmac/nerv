@@ -1,19 +1,19 @@
 // The sling's lights, and everything else he aims with. Marcos (30 Dec): "Controls, let's make them flare, he illuminates the landing
 // spot", then "his game controls are to be slimmer lights. Elegant. Not like the rest of the ui". So these are light, not pixels:
-// small cut diamonds evenly along the way he'll fly, one slim ring where he'll land with a thread of light running from it into what
-// takes him, and the same ring round the finger, closing as he pulls. Each has a breath of shade behind it, so white holds on a
-// bright sky. The menus, the wheel and the foot of the screen stay in pixels (./pix.ts).
+// small cut diamonds evenly along the way he'll fly, a beam out of the floor where he'll land, and a slim ring round the finger,
+// closing as he pulls. Each has a breath of shade behind it, so white holds on a bright sky. The menus, the wheel and the foot of the screen stay in pixels (./pix.ts).
 import type { Paint } from "./gl";
+import type { Level } from "./level";
 import type { Sim } from "./sim";
 import { R } from "./sim";
 import { FIRE, INK, LIGHT, PAPER, WARN, mix3, type RGB } from "./palette";
 
 type Way = NonNullable<ReturnType<Sim["path"]>>;
-type End = { x: number; y: number; /** away from what he'll hold on to */ nx: number; ny: number; hold: boolean; bad: boolean; /** where his middle will be */ hx: number; hy: number };
+type End = { x: number; y: number; /** away from what he'll hold on to */ nx: number; ny: number; hold: boolean; bad: boolean; /** where his middle will be */ hx: number; hy: number; /** what there is of the edge on either side of it, as far as the beam goes */ lo: number; hi: number };
 /** How far the light reaches, how much of the tower's own is left round it, and how long it waits for him at most. */
 const FAR = 132, REST = 0.68, WAITS = 1.3;
-/** The rings and the diamonds: how big, how thick a line, and how far apart, in the tower's own units. */
-const RING = 12, HAND = 33, LINE = 2.2, GEM = 4.2, GAP = 21;
+/** The beam, the ring and the diamonds: how big, how thick a line, and how far apart, in the tower's own units. */
+const BEAM = 124, HALF = 58, HAND = 33, LINE = 2.2, GEM = 4.2, GAP = 21;
 const soft = (v: number) => { const q = Math.min(1, Math.max(0, v)); return q * q * (3 - 2 * q); };
 
 
@@ -25,23 +25,32 @@ export class Flare {
   /** He's on his way there: how much longer the light waits. */
   private waits = 0;
   private bright = 0;
-  /** The ring where he lands: gone, 0, to there, 1. */
+  /** The beam where he lands: gone, 0, to there, 1. */
   private on = 0;
   private end: End | null = null;
 
   /** What the sling promises ends here. */
-  private static end(full: Way | null): End | null {
+  private static end(full: Way | null, L: Level): End | null {
     if (!full || (full.bank && !full.on && !full.hurts)) return null;
     const way = full.then ?? full, lip = way.lip, on = lip ? "floor" : way.on, [hx, hy] = lip ? [lip.x + lip.way * 15, lip.y + R] : way.pts[way.pts.length - 1];
     const [nx, ny] = on === "floor" ? [0, 1] : on === "ceil" ? [0, -1] : on === "left" ? [1, 0] : on === "right" ? [-1, 0] : [0, 0];
-    return { x: hx - nx * R, y: hy - ny * R, nx, ny, hold: !!way.on && way.soft, bad: way.hurts, hx, hy };
+    const x = hx - nx * R, y = hy - ny * R, flat = nx === 0, at = flat ? x : y;
+    // what there is of the edge he lands on: a floor from end to end, whatever it's put together from, and of a wall or a ceiling its moss
+    const own: [number, number][] = ny > 0 ? L.solids.filter((q) => Math.abs(q.y + q.h - y) < 2).map((q) => [q.x, q.x + q.w]) : L.carpets.filter((q) => q.on === on && Math.abs(flat ? q.y - y : q.x - x) < 6).map((q) => (flat ? [q.x, q.x + q.len] : [q.y, q.y + q.len]));
+    // the piece under him, and then every one that touches it; on a bare wall, as much as the beam wants
+    const far = ([a, b]: [number, number]) => Math.max(a - at, at - b, 0), first = [...own].sort((a, b) => far(a) - far(b))[0];
+    let [from, to] = first && far(first) < R + 1 ? first : [at - HALF, at + HALF];
+    for (let was = -1; was !== to - from; ) { was = to - from; for (const [a, b] of own) if (a <= to + 2 && b >= from - 2) { from = Math.min(from, a); to = Math.max(to, b); } }
+    // it stands on that, so none of it hangs off an end
+    const q = Math.min(to - 4, Math.max(from + 4, at));
+    return { x: flat ? q : x, y: flat ? y : q, nx, ny, hold: !!way.on && way.soft, bad: way.hurts, hx, hy, lo: Math.min(HALF, q - from), hi: Math.min(HALF, to - q) };
   }
   throw() { if (this.end) this.waits = WAITS; }
   out() { this.waits = 0; }
 
-  step(real: number, way: Way | null, aim: number) {
+  step(real: number, way: Way | null, aim: number, L: Level) {
     this.t += real; this.waits = Math.max(0, this.waits - real);
-    const e = Flare.end(way), to = e ? (e.hold ? 0.66 : e.bad ? 0.6 : 0.2) : this.waits > 0 && this.end?.hold ? 0.6 : 0;
+    const e = Flare.end(way, L), to = e ? (e.hold ? 0.5 : e.bad ? 0.6 : 0.2) : this.waits > 0 && this.end?.hold ? 0.45 : 0;
     if (e) {
       // the light swings from one place to the next, as one in his paw would
       const ease = this.k < 0.05 ? 1 : 1 - Math.exp(-20 * real);
@@ -94,25 +103,51 @@ export class Flare {
     for (let i = 1; i < all.length; i++) { const l = Math.hypot(all[i][0] - all[i - 1][0], all[i][1] - all[i - 1][1]); long += l; if (i <= turn) upto += l; }
     // where he'd touch a spring wall, as a pool guide draws the ball there
     if (bank) this.ring(p, bank[0], bank[1], 7, 1.8, 0.8 * show, c, glow);
-    // evenly along it whatever his speed, a light running through them; none in his fur, none on the ring
+    // evenly along it whatever his speed, a light running through them; none in his fur
     const run = (t * 300) % (long + 160);
     for (let i = 1, s = 0, next = GAP + 9; i < all.length; i++) {
       const [x0, y0] = all[i - 1], [x1, y1] = all[i], l = Math.hypot(x1 - x0, y1 - y0);
       for (; l && next <= s + l; next += GAP) {
         const u = (next - s) / l, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u, left = open ? 99 : e ? Math.hypot(x - e.hx, y - e.hy) : long - next, past = next > upto;
-        const a = soft((show * 1.25 * long - next) / 40) * soft((left - (e?.hold ? RING : 8) - 3) / 9) * (next <= live * long ? 1 : 0.35) * (past ? 0.8 : 1) * (bank && Math.abs(next - upto) < 13 ? 0 : 1);
+        const a = soft((show * 1.25 * long - next) / 40) * soft((left - (e?.hold ? 2 : 11)) / 9) * (next <= live * long ? 1 : 0.35) * (past ? 0.8 : 1) * (bank && Math.abs(next - upto) < 13 ? 0 : 1);
         if (a > 0.02) this.gem(p, x, y, (past ? 3.2 : GEM) * (1 + 0.38 * Math.max(0, 1 - Math.abs(next - run) / 34)), a, c, glow);
       }
       s += l;
     }
     if (e && !e.hold && show > 0.6) this.no(p, e.hx, e.hy, soft((show - 0.6) / 0.4) * (hurt ? 1 : 0.7) * up, c, glow);
   }
-  /** Where he'll land: a ring where he'll be, and a thread of light from it through the edge and on into it. It closes to its size
-   *  as it comes, and opens again as it goes. */
+  /** Where he'll land: a beam out of the floor itself, or of the wall or the ceiling, bright where it leaves it and gone by its end.
+   *  It rises as he aims and sinks back in once he's there. Marcos (30 Dec): "the landing shouldn't be a circle, it should be like a
+   *  beam coming from the floor itself". */
   private land(p: Paint, e: End, k: number) {
-    const r = RING + (1 - this.on) * 9, w = LINE * (0.6 + 0.4 * this.on), beat = 0.5 + 0.5 * Math.sin(this.t * 5);
-    if (e.nx || e.ny) this.thread(p, e.hx - e.nx * r, e.hy - e.ny * r, e.hx - e.nx * (r + 46 * this.on), e.hy - e.ny * (r + 46 * this.on), w * 0.9, k, LIGHT, p.light, [1, 0]);
-    this.ring(p, e.hx, e.hy, r, w + 0.5 * beat, k, LIGHT, p.light);
+    const t = this.t, glow = p.light, { x, y, nx, ny } = e, beat = 0.5 + 0.5 * Math.sin(t * 5);
+    // a chain has no floor: the glint is on its handle
+    if (!nx && !ny) { this.glint(p, x, y, 15 + 3 * beat, k, GEM); return; }
+    const long = (BEAM + 8 * beat) * this.on, open = 0.4 + 0.6 * this.on, lo = e.lo * open, hi = e.hi * open, wide = lo + hi, mid = (hi - lo) / 2;
+    /** A shaft of it, `w` across, `o` along the edge from where he lands and `l` high. */
+    const up = (o: number, w: number, l: number, L: Parameters<Paint["thread"]>[5], haze = true) => { const X = x + Math.abs(ny) * o, Y = y + Math.abs(nx) * o; p.thread(X, Y, X + nx * l, Y + ny * l, w, L, haze); };
+    // the shade it stands in, its glow, and its body, which is as wide as the floor lets it be
+    up(mid, wide * 1.7, long, { mix: INK, a: 0.42 * k, fade: [1, 0] });
+    up(mid, wide * 1.8, long * 0.9, { mix: glow, tint: glow, add: 1, a: 0.5 * k, fade: [1, 0] });
+    up(mid, wide, long, { mix: LIGHT, a: 0.3 * k, fade: [1, 0] }, false);
+    up(mid, wide, long * 0.5, { mix: LIGHT, a: 0.3 * k, fade: [1, 0] }, false);
+    // shafts in it, coming and going, and the brightest where he'll be
+    for (let i = 0; i < 5; i++) { const o = -lo + wide * [0.14, 0.33, 0.52, 0.7, 0.88][i], q = 0.5 + 0.5 * Math.sin(t * [1.7, 2.3, 1.3, 2.7, 1.9][i] + i * 2); up(o, [13, 20, 11, 22, 12][i] * open, long * (0.7 + 0.35 * q), { mix: LIGHT, a: (0.18 + 0.3 * q) * k, fade: [1, 0] }); }
+    up(0, 30 * open, long * 1.05, { mix: LIGHT, a: 0.6 * k, fade: [1, 0] });
+    // the floor it leaves, alight to its very end, or thinning out where it goes on
+    for (const q of [-lo, hi]) {
+      const last = (q < 0 ? e.lo : e.hi) < HALF ? 1 : 0;
+      const X = x + Math.abs(ny) * q, Y = y + Math.abs(nx) * q;
+      p.thread(x, y, X, Y, 26, { mix: glow, tint: glow, add: 1, a: 0.8 * k, fade: [1, 0.35 * last] }, true);
+      p.thread(x, y, X, Y, 3.6, { mix: LIGHT, a: k, fade: [1, 0.55 * last] });
+    }
+    // and motes going up in it
+    for (let i = 0; i < 8; i++) { const u = (t * 0.42 + i * 0.27) % 1, o = -lo + wide * [0.5, 0.12, 0.82, 0.3, 0.68, 0.06, 0.94, 0.42][i]; p.gem(x + nx * long * u + Math.abs(ny) * o, y + ny * long * u + Math.abs(nx) * o, i % 3 ? 1.6 : 2.2, { mix: LIGHT, a: k * soft(u * 6) * soft((1 - u) * 2) }); }
+  }
+  /** Four rays that thin to nothing, and a diamond in the middle. */
+  private glint(p: Paint, x: number, y: number, long: number, k: number, r: number) {
+    for (const [i, j] of [[1, 0], [-1, 0], [0, 1.35], [0, -1.35]]) this.thread(p, x, y, x + i * long, y + j * long, 1.9, k, LIGHT, p.light, [1, 0]);
+    this.gem(p, x, y, r, k, LIGHT, p.light);
   }
 
   /** The sling itself, over everything: the glint it hangs from, a thread to the finger, and the ring round that, which closes from
@@ -124,9 +159,7 @@ export class Flare {
     p.hoop(q.px, q.py, r, 1.7, { mix: LIGHT, a: 0.42 * k });
     if (a > 0.05) this.ring(p, q.px, q.py, r, LINE + 0.5 * beat, k, LIGHT, glow, at - a, at + a);
     // the glint: four rays that thin to nothing, breathing, longer the harder he pulls
-    const long = (9 + 15 * power) * (1 + 0.12 * Math.sin(t * 9));
-    for (const [x, y] of [[1, 0], [-1, 0], [0, 1.35], [0, -1.35]]) this.thread(p, q.x, q.y, q.x + x * long, q.y + y * long, 1.9, k, LIGHT, glow, [1, 0]);
-    this.gem(p, q.x, q.y, GEM + 1.4 * power, k, LIGHT, glow);
+    this.glint(p, q.x, q.y, (9 + 15 * power) * (1 + 0.12 * Math.sin(t * 9)), k, GEM + 1.4 * power);
   }
   /** The way out of a sling: back in here there is none. A faint ring round it, lit once he's in. */
   home(p: Paint, x: number, y: number, back: number, near: number, off: boolean) {
