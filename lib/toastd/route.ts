@@ -31,7 +31,8 @@ export class Route {
     const spot = (x: number, y: number, r: number) => { disc(x, y, r + 1, INK); disc(x, y, r, PAPER); };
     /** Every pixel from one place to the next. */
     const walk = (pts: Spot[]) => { const out: Spot[] = []; pts.map(at).forEach(([x, y], i, all) => { if (!i) return; const [a, b] = all[i - 1], n = Math.max(1, Math.abs(x - a), Math.abs(y - b)); for (let k = 0; k <= n; k++) out.push([Math.round(a + ((x - a) * k) / n), Math.round(b + ((y - b) * k) / n)]); }); return out; };
-    const line = (pts: Spot[], dots = false) => { const px = walk(pts); px.forEach(([x, y], i) => { if (!dots || i % 4 < 1) box(x - 1, y - 1, 3, 3, INK); }); px.forEach(([x, y], i) => { if (!dots || i % 4 < 1) box(x, y, 1, 1, PAPER); }); };
+    // beads, as a map's path has them; hollow where he shoots or swings
+    const line = (pts: Spot[], dots = false) => walk(pts).forEach(([x, y], i) => { if (i % 6 !== 3) return; box(x - 1, y - 2, 3, 5, INK); box(x - 2, y - 1, 5, 3, INK); box(x - 1, y - 1, 3, 3, dots ? PIX.y : PAPER); if (dots) box(x, y, 1, 1, INK); });
     const write = (t: string, x: number, y: number, q: string, set: Set_ = {}) => { c.fillStyle = q; const g = words(t, set); for (const [i, j] of g.px) c.fillRect(x + i, y + j, 1, 1); return g.w; };
     const legs = this.rooms[room], stops: { p: Spot; does: string[] }[] = [];
     const stop = (p: Spot) => { let s = stops.findLast((q) => Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 26); if (!s) stops.push(s = { p, does: [] }); return s; };
@@ -67,7 +68,8 @@ export class Route {
     const HIGH = 11, full = stops.map((s) => { const [x, y] = at(s.p); return [x - 8, y - 8, 16, 16]; });
     for (const [t, p, off] of said) {
       const text = cap(t), [x, y] = at(p), wide = words(text).w + 8, right = [x + off, y - 5], left = [x - off - wide, y - 5], mid = Math.max(4, Math.min(WIDE - 4 - wide, x - (wide >> 1)));
-      const free = ([a, b]: number[]) => a >= 4 && a + wide <= WIDE - 4 && !full.some(([i, j, m, n]) => a < i + m && a + wide > i && b < j + n && b + HIGH > j);
+      // never over his biscuits at the foot
+      const free = ([a, b]: number[]) => a >= 4 && a + wide <= WIDE - 4 && b + HIGH <= TALL - 24 && !full.some(([i, j, m, n]) => a < i + m && a + wide > i && b < j + n && b + HIGH > j);
       const [x0, y0] = [...(p[0] < W / 2 ? [right, left] : [left, right]), [mid, y + off], [mid, y - off - HIGH]].find(free) ?? right;
       full.push([x0, y0, wide, HIGH]);
       box(x0 + 1, y0, wide - 2, HIGH, INK); box(x0, y0 + 1, wide, HIGH - 2, INK); write(text, x0 + 4, y0 + 3, PAPER);

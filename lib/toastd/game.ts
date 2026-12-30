@@ -69,7 +69,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     frame.style.setProperty("--u", `${u}px`);
     resized();
     // before he moves, the words hang in the first room, between its two ledges
-    frame.style.setProperty("--title", `${(362 + 96) * unit}px`);
+    frame.style.setProperty("--title", `${(376 + 96) * unit}px`);
   };
   const watch = new ResizeObserver(size);
   watch.observe(canvas); size(); view.settle(sim);
@@ -78,7 +78,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   let hintFor = 0;
   // on lines as even as they'll go, never wider than the frame leaves
   const say = (text: string, d = 4) => {
-    const most = Math.floor(frame.clientWidth / u) - 34, high = words(text, { max: most }).h;
+    const most = Math.floor(frame.clientWidth / u) - (started ? 28 : 40), high = words(text, { max: most }).h;
     let max = most;
     while (max > 40 && words(text, { max: max - 4 }).h === high) max -= 4;
     put(said, text, { max, middle: true }); hint.dataset.on = "1"; hintFor = d;
@@ -203,7 +203,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const touchDown = (e: TouchEvent) => {
     sfx.wake();
     const now = Array.from(e.touches), fresh = Array.from(e.changedTouches);
-    if (now.length > most) { most = now.length; put(ver, `eva01, ${most} at once`); }
+    if (now.length > most) { most = now.length; put(ver, `${most} at once`); }
     // a finger whose end never came isn't holding anything
     if (finger !== null && !now.some((t) => t.identifier === finger)) lose();
     for (const t of fresh) {
@@ -253,14 +253,14 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   put(titled, "Bench", { face: "big", bold: true }); head.append(titled); inside.append(head);
   // as Sr. Cubo's pop-ups are built: a name with a dotted rule after it, then a dark well with the keys in it
   let well = el("div");
-  const part = (label: string) => { const b = el("div", "td-break"), q = el("span"); put(q, label, { bold: true }); b.append(q); well = el("div", "td-well"); inside.append(b, well); };
+  const part = (label: string) => { const b = el("div", label ? "td-break" : "td-gap"), q = el("span"); if (label) { put(q, label, { bold: true }); b.append(q); } well = el("div", "td-well"); inside.append(b, well); };
   const press_ = (b: HTMLElement, tap: () => void) => { b.onclick = () => { if (open.t < 0.32) return; tap(); haptic.select(); }; };
-  const opt = (text: string, set: HTMLElement, bold = true) => { const b = el("button", "td-opt") as HTMLButtonElement; b.type = "button"; put(b, text, { bold }); set.append(b); return b; };
-  const row = (label: string, names: string[], on: () => number, pick: (i: number) => void, bold = true) => {
-    const line = el("div", label ? "td-row" : "td-row td-wide"), set = el("div", "td-set"), keys = names.map((n, i) => { const b = opt(n, set, bold); press_(b, () => { pick(i); show(); }); return b; });
-    const show = () => keys.forEach((b, i) => b.setAttribute("aria-pressed", String(i === on())));
-    if (label) { const q = el("span", "td-label"); put(q, label); line.append(q); }
-    line.append(set); well.append(line); show();
+  const opt = (text: string, set: HTMLElement) => { const b = el("button", "td-opt") as HTMLButtonElement; b.type = "button"; put(b, text, { bold: true }); set.append(b); return b; };
+  /** A setting, as his options have them: its name, and a key with what it's on now. A tap, the next. */
+  const row = (label: string, names: string[], on: () => number, pick: (i: number) => void) => {
+    const line = el("div", "td-row"), q = el("span", "td-label"), b = opt("", line), show = () => { put(b, names[on()], { bold: true }); b.setAttribute("aria-label", `${label}: ${names[on()]}`); };
+    put(q, label); line.prepend(q); well.append(line); b.setAttribute("aria-pressed", "true"); show();
+    press_(b, () => { pick((on() + 1) % names.length); show(); });
     return show;
   };
   /** Keys that are on or off, each by itself: lit is on. */
@@ -274,18 +274,18 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   row("Flight", ["Arc", "Straight"], () => (sim.flight === "dart" ? 1 : 0), (i) => { sim.flight = i ? "dart" : "arc"; log.note("set", { set: tuned() }); });
   row("Grip", ["Carpet", "Anywhere"], () => +sim.bare, (i) => { sim.bare = !!i; log.note("set", { set: tuned() }); });
   const go = (room: number) => { close(false); log.note("jump", { i: room }); sim.enter(room); started = true; title.dataset.off = "1"; delete done.dataset.on; clock = 0; falls = 0; view.settle(sim); bench(false); hush(); where(room); teach(room); };
-  // straight to a world's first room, or a room at a time: the arrows look for it, its name goes there
+  // a world at a time or a room at a time, its name over the keys; Go goes there
   const first = L.stages.map((s) => L.rooms.findIndex((r) => r.world === s.world));
   part("Rooms");
-  const worlds = row("", ["Ship", "Station", "Fortress"], () => first.findLastIndex((i) => i <= sim.room), (i) => go(first[i]), false);
   let look = 0;
-  const rooms = el("div", "td-row td-wide"), set = el("div", "td-set td-walk"), key_ = (text: string, label: string, tap: () => void) => { const b = opt(text, set); if (label) b.setAttribute("aria-label", label); press_(b, tap); return b; };
+  const worlds = row("World", ["Ship", "Station", "Fortress"], () => first.findLastIndex((i) => i <= look), (i) => where(first[i]));
+  const sign = el("div", "td-sign"), rooms = el("div", "td-row td-wide"), set = el("div", "td-set td-walk"), key_ = (text: string, label: string, tap: () => void) => { const b = opt(text, set); if (label) b.setAttribute("aria-label", label); press_(b, tap); return b; };
   const step_ = (by: number) => where((look + by + L.rooms.length) % L.rooms.length);
-  key_("", "The room before", () => step_(-1)).innerHTML = icon("left", true); const named = key_("", "", () => go(look)); key_("", "The next room", () => step_(1)).innerHTML = icon("right", true);
-  rooms.append(set); well.append(rooms);
-  const where = (i: number) => { look = i; put(named, `${i + 1} ${L.rooms[i].name}`, { bold: true }); worlds(); };
+  key_("", "The room before", () => step_(-1)).innerHTML = icon("left", true); key_("Go", "Go to that room", () => go(look)).setAttribute("aria-pressed", "true"); key_("", "The next room", () => step_(1)).innerHTML = icon("right", true);
+  rooms.append(set); well.append(sign, rooms);
+  const where = (i: number) => { look = i; put(sign, `${i + 1} ${L.rooms[i].name}`); worlds(); };
   where(0);
-  part("On and off");
+  part("");
   const loud = (): [string, () => boolean, () => void] => ["Sound", () => sfx.on, () => { sfx.on = !sfx.on; if (sfx.on) sfx.wake(); }];
   if (route) lamps(["Route", () => route.on, () => { route.on = !route.on; log.note("set", { set: tuned() }); }], loud()); else lamps(loud());
   inside.append(foot);

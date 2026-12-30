@@ -44,14 +44,6 @@ kddkkkkkkebbbbeekkkkkkkkkk
 kkkkkik.kkeeeekkik........
 ....kiikkkkkkkkkk.........
 .....kkk..................`,
-  bone: `
-.hh.......hh.
-hhhh.....hhhh
-yyyyhhhhhyyyy
-.yynyynyynyy.
-yyyyoooooyyyy
-oooy.....yooo
-.oo.......oo.`,
   shell: `
 kkkkkk
 khyyok
@@ -101,68 +93,67 @@ wwww
 www.
 ww..
 w...`,
-  /** The lights: from the smallest to the brightest. */
-  lit1: `w`,
-  lit2: `
-.w.
-www
-.w.`,
-  lit3: `
-..w..
-.www.
-wwwww
-.www.
-..w..`,
-  lit4: `
-...w...
-..www..
-.wwwww.
-wwwwwww
-.wwwww.
-..www..
-...w...`,
-  star1: `
-...w...
-...w...
-..www..
-wwwwwww
-..www..
-...w...
-...w...`,
-  star2: `
-.....w.....
-.....w.....
-.....w.....
-....www....
-...wwwww...
-wwwwwwwwwww
-...wwwww...
-....www....
-.....w.....
-.....w.....
-.....w.....`,
-  star3: `
-.......w.......
-.......w.......
-.......w.......
-.......w.......
-...w..www..w...
-....w.www.w....
-.....wwwww.....
-wwwwwwwwwwwwwww
-.....wwwww.....
-....w.www.w....
-...w..www..w...
-.......w.......
-.......w.......
-.......w.......
-.......w.......`,
+  // The lights, as a shooter's shots are drawn: solid, a white heart, and flat bands out to a line of ink. None is ever see-through.
+  ball1: `
+.kkk.
+khhhk
+khwhk
+kyhyk
+.kkk.`,
+  ball2: `
+..kkk..
+.kyhyk.
+kyhwhyk
+khwwwhk
+kyhwhyk
+.koyok.
+..kkk..`,
+  ball3: `
+..kkkkk..
+.koyyyok.
+koyhhhyok
+kyhwwwhyk
+kyhwwwhyk
+kyhwwwhyk
+koyhhhyok
+.kooyook.
+..kkkkk..`,
   no: `
-ww...ww
-www.www
-.wwwww.
-..www..
-.wwwww.
-www.www
-ww...ww`,
+.kkk...kkk.
+kwwwk.kwwwk
+khwwwkwwwhk
+.khwwwwwhk.
+..khwwwhk..
+.khwwwwwhk.
+khwwwkwwwhk
+kyyyk.kyyyk
+.kkk...kkk.`,
+  // what a gun is on: four corners
+  on: `
+kkkkkk...kkkkkk
+kwwwwk...kwwwwk
+kwwhhk...khhwwk
+kwhkkk...kkkhwk
+kwhk.......khwk
+kkkk.......kkkk
+...............
+...............
+...............
+kkkk.......kkkk
+khyk.......kyhk
+khykkk...kkkyhk
+khhyyk...kyyhhk
+khhhhk...khhhhk
+kkkkkk...kkkkkk`,
+  bone: `
+.hh.....hh.
+hhhh...hhhh
+hyyyhhhyyyh
+.yyyyyyyyy.
+yyyyoooyyyy
+oooo...oooo
+.oo.....oo.`,
 };
+/** The marks that also come cold, while there's nothing behind them, and red, when they lead to something that hurts. */
+export const MARKS = ["ball1", "ball2", "ball3", "no", "halo", "halo2"];
+export const COLD: Record<string, string> = { w: "l", h: "m", y: "i", o: "d", k: "k" }, HURT: Record<string, string> = { w: "w", h: "p", y: "r", o: "q", k: "k" };

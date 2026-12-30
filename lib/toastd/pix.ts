@@ -3,14 +3,15 @@
 // ever wider than its neighbour. The letters are the ones his other apps have (lib/axis-cube/glyph.js, lib/sr-cubo/small.ts).
 import { GLYPH } from "../axis-cube/glyph.js";
 import { SMALL } from "../sr-cubo/small";
-import { ART } from "./sprites";
+import { ART, COLD, HURT, MARKS } from "./sprites";
 import { PIX } from "./palette";
 
 type Dot = [x: number, y: number];
 type Run = { w: number; px: Dot[] };
 
-/** How many of them across the screen, about, and how big one is: whole in the screen's own pixels. */
-const ACROSS = 168;
+/** How many of them across the screen, about, and how big one is: whole in the screen's own pixels. Fat ones: at 168 across every
+ *  line was a hair (Marcos, 30 Dec: "Thicker pixels it looks like hairy strokes"). */
+const ACROSS = 131;
 export const pixel = (width: number, dpr = window.devicePixelRatio || 1) => Math.max(2, Math.round((width / ACROSS) * dpr)) / dpr;
 
 // ---- words
@@ -76,30 +77,29 @@ export function icon(name: string, ink = false) {
   r.forEach((q, y) => [...q].forEach((c, x) => { if (c !== ".") by.set(c, [...(by.get(c) ?? []), [x, y]]); }));
   return svg(r[0].length, r.length, [...by].map(([c, px]) => `<path d="${path(px)}"${ink ? "" : ` fill="${PIX[c]}"`}/>`).join(""));
 }
-/** A letter's edges, rounded where a big pixel would leave a stair: each pixel becomes nine, by its neighbours. */
-const thrice = (px: Dot[]): Dot[] => {
+/** A letter twice its size, its corners cut where a big pixel would leave a stair. */
+const twice = (px: Dot[]): Dot[] => {
   const on = new Set(px.map(([x, y]) => `${x},${y}`)), is = (x: number, y: number) => on.has(`${x},${y}`), out: Dot[] = [];
   const xs = px.map((q) => q[0]), ys = px.map((q) => q[1]);
   for (let y = Math.min(...ys) - 1; y <= Math.max(...ys) + 1; y++) for (let x = Math.min(...xs) - 1; x <= Math.max(...xs) + 1; x++) {
     const e = is(x, y), b = is(x, y - 1), d = is(x - 1, y), f = is(x + 1, y), h = is(x, y + 1);
-    const c = [d === b && d !== h && b !== f ? d : e, e, b === f && b !== d && f !== h ? f : e, e, e, e, d === h && d !== b && h !== f ? d : e, e, h === f && d !== h && b !== f ? f : e];
-    c.forEach((q, i) => { if (q) out.push([x * 3 + (i % 3), y * 3 + Math.floor(i / 3)]); });
+    [d === b && d !== h && b !== f ? d : e, b === f && b !== d && f !== h ? f : e, d === h && d !== b && h !== f ? d : e, h === f && d !== h && b !== f ? f : e].forEach((q, i) => { if (q) out.push([x * 2 + (i % 2), y * 2 + (i >> 1)]); });
   }
   return out;
 };
 /** The name, big, as a cabinet would have it: toast from its lit top to its burnt foot, one shade dithering into the next, a line
- *  round it and four rows of depth under it. */
+ *  round it and three rows of depth under it. */
 export function logo(name: string) {
-  const { px } = words(name, { face: "big", bold: true }), face = thrice(px), on = new Set(face.map(([x, y]) => `${x},${y}`)), DEEP = 4;
+  const { px } = words(name, { face: "big", bold: true }), face = twice(px), on = new Set(face.map(([x, y]) => `${x},${y}`)), DEEP = 3;
   const paint = new Map<string, string>(), at = (x: number, y: number) => `${x},${y}`;
   for (const [x, y] of face) for (let q = 0; q <= DEEP; q++) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) paint.set(at(x + a, y + q + b), "k");
-  for (const [x, y] of face) for (let q = 1; q <= DEEP; q++) paint.set(at(x, y + q), q > 2 ? "d" : "n");
+  for (const [x, y] of face) for (let q = 1; q <= DEEP; q++) paint.set(at(x, y + q), q > 1 ? "d" : "n");
   // the shades, and the row each begins on; the row before one is half of each
-  const BANDS: [row: number, c: string][] = [[0, "w"], [5, "h"], [10, "y"], [16, "o"]];
+  const BANDS: [row: number, c: string][] = [[0, "w"], [3, "h"], [7, "y"], [11, "o"]];
   for (const [x, y] of face) {
     let i = BANDS.findLastIndex(([r]) => y >= r);
     if (BANDS[i + 1] && y === BANDS[i + 1][0] - 1 && (x + y) % 2) i++;
-    paint.set(at(x, y), !on.has(at(x, y - 1)) ? "w" : !on.has(at(x, y + 1)) && y < 20 ? "o" : BANDS[Math.max(0, i)][1]);
+    paint.set(at(x, y), !on.has(at(x, y - 1)) ? "w" : !on.has(at(x, y + 1)) && y < 13 ? "o" : BANDS[Math.max(0, i)][1]);
   }
   const all = [...paint].map(([k, c]) => [...k.split(",").map(Number), c] as [number, number, string]), x0 = Math.min(...all.map((q) => q[0])), y0 = Math.min(...all.map((q) => q[1]));
   const by = new Map<string, Dot[]>();
@@ -133,9 +133,26 @@ function turned(r: string[], a: number): string[] {
   const big = grow(grow(r)), w = r[0].length, h = r.length, n = Math.ceil(Math.hypot(w, h)) | 1, c = Math.cos(a), s = Math.sin(a);
   return Array.from({ length: n }, (_, j) => Array.from({ length: n }, (_, i) => { const x = i - (n - 1) / 2, y = j - (n - 1) / 2; return big[Math.floor((-x * s + y * c + h / 2) * 4)]?.[Math.floor((x * c + y * s + w / 2) * 4)] ?? "."; }).join(""));
 }
+/** A round or a pointed thing drawn by rule, n pixels each way from its middle. */
+const plot = (n: number, c: (i: number, j: number) => string) => Array.from({ length: 2 * n + 1 }, (_, j) => Array.from({ length: 2 * n + 1 }, (_, i) => c(i - n, j - n)).join(""));
+/** A ring in flat bands, ink on both sides: from its outer line in, one letter a pixel. */
+const hoop = (r: number, bands: string) => plot(r, (i, j) => { const q = Math.floor(r + 0.5 - Math.hypot(i, j)); return q >= 0 && q < bands.length ? bands[q] : "."; });
+/** A flare: four points, a white heart, flat bands to its edge, and a line of ink. */
+const flare = (n: number) => { const at = (i: number, j: number, m: number) => (Math.abs(i) / m) ** 0.76 + (Math.abs(j) / m) ** 0.76 <= 1, near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]; return plot(n + 1, (i, j) => (at(i, j, n * 0.6) ? "w" : at(i, j, n * 0.82) ? "h" : at(i, j, n) ? "y" : near.some(([a, b]) => at(i + a, j + b, n)) ? "k" : ".")); };
+/** The ring round the finger: twelve blocks, as a fuel gauge has them, `lit` of them on, clockwise from the top. */
+export const BLOCKS = 12, DIAL = 14;
+const dial = (lit: number, hot = false) => plot(DIAL, (i, j) => {
+  const q = Math.floor(DIAL + 0.5 - Math.hypot(i, j)), a = ((Math.atan2(i, -j) / (Math.PI * 2) + 1) % 1) * BLOCKS, n = Math.floor(a), cut = Math.min(a - n, n + 1 - a) * ((Math.PI * 2) / BLOCKS) * Math.hypot(i, j);
+  return q < 0 || q > 4 ? "." : q === 0 || q === 4 || cut < 0.55 ? "k" : (n < lit ? (hot ? "hww" : "oyh") : "did")[q - 1];
+});
+const DRAWN: Record<string, string[]> = { halo: hoop(7, "kywk"), halo2: hoop(8, "kohwk"), flare1: flare(4), flare2: flare(5), flare3: flare(7), flare4: flare(8), "dial.hot": dial(BLOCKS, true) };
+for (let i = 0; i <= BLOCKS; i++) DRAWN[`dial.${i}`] = dial(i);
+
 export function sheet(): Sheet {
   const all: [string, string[]][] = [];
   for (const name of Object.keys(ART)) all.push([name, rows(name)]);
+  all.push(...Object.entries(DRAWN));
+  for (const [name, r] of [...all]) if (MARKS.includes(name)) for (const [to, by] of [["cold", COLD], ["hurt", name === "no" ? { ...HURT, w: "r", h: "r", y: "q" } : HURT]] as const) all.push([`${name}.${to}`, r.map((q) => [...q].map((c) => by[c] ?? c).join(""))]);
   for (const g of ["gun1", "gun2", "gun3"]) for (let i = 1; i < TURNS; i++) all.push([`${g}.${i}`, turned(rows(g), (i / TURNS) * Math.PI * 2)]);
   const W = 256, cuts: Sheet["cuts"] = {};
   let x = 1, y = 1, tall = 0;

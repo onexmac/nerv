@@ -5,7 +5,7 @@ import { ALONE } from "./guns";
 import { BEAM, type Sim } from "./sim";
 import type { Paint } from "./gl";
 import { ARC, FIRE, INK, PAPER, mix3, type RGB } from "./palette";
-import { ring } from "./flare";
+import { round } from "./flare";
 import { rnd } from "./props";
 
 const span = (p: Paint, key: string) => { const f = p.atlas.frames[key]; return { w: f.w / f.s, h: f.h / f.s }; };
@@ -77,20 +77,20 @@ export function gift(p: Paint, kind: Gun, x: number, y: number, t: number, k = 1
 export const LENS = { r: 64, zoom: 2.1, over: 108 };
 /** Its frame and its cross, `k` open. With something to hit the corners close on it. */
 export function lens(p: Paint, x: number, y: number, k: number, mark: { x: number; y: number } | null, at: { x: number; y: number }, t: number) {
-  // its rim in pixels: ink, a band of iron lit from above, ink, and ticks cut into it
-  const u = p.px, r = Math.round((LENS.r * k) / u), X = Math.round(x / u) * u, Y = Math.round(y / u) * u, dot = (i: number, j: number, w: number, h: number, c: RGB, a = 1) => p.block(X + i * u, Y + j * u, w, h, { mix: c, a });
+  // its rim: ink, three pixels of iron lit from above, ink
+  const u = p.px, r = Math.round((LENS.r * k) / u), X = p.gx(x), Y = p.gy(y), dot = (i: number, j: number, w: number, h: number, c: RGB) => p.block(X + i * u, Y + j * u, w, h, { mix: c });
   if (r < 4) return;
-  for (const [i, j] of ring(r - 1)) dot(i, j, 1, 1, INK, 0.55);
-  for (let q = 0; q < 5; q++) for (const [i, j] of ring(r + q)) dot(i, j, 1, 1, q === 0 || q === 4 ? INK : mix3(INK, PAPER, q === 1 ? 0.24 : j > r * 0.35 ? 0.78 : j > -r * 0.4 ? 0.46 : 0.3));
-  // the pixels a ring leaves out between itself and the next one
-  for (const [i, j] of ring(r + 2)) dot(i, j - 1, 1, 1, mix3(INK, PAPER, j > r * 0.35 ? 0.6 : 0.3));
-  for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let q = 5; q < r - 1; q++) { const far = q > r - 8; if (!far && q % 3 === 2) continue; dot(ux * q - (uy && far ? 1 : 0), uy * q - (ux && far ? 1 : 0), uy && far ? 3 : 1, ux && far ? 3 : 1, far ? INK : PAPER, far ? 0.7 : 1); if (far) dot(ux * q, uy * q, 1, 1, PAPER); }
-  p.inked("lit2", X, Y, { mix: INK, a: 0.6 }, { mix: PAPER });
+  const [hi, mid, low] = [0.78, 0.46, 0.24].map((q) => mix3(INK, PAPER, q));
+  round(p, X, Y, r + 4, (d, up) => { const q = Math.round(d) - r; return q < -1 || q > 4 ? null : q === 4 || q <= 0 ? INK : q === 1 ? low : up > r * 0.35 ? hi : up > -r * 0.4 ? mid : low; });
+  // its cross: four posts from the rim, two pixels thick and inked, and a light where they'd meet
+  for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = r - 9, b = 8, i = ux > 0 ? a : ux < 0 ? -a - b + 1 : -1, j = uy > 0 ? a : uy < 0 ? -a - b + 1 : -1; dot(i - 1, j - 1, (ux ? b : 2) + 2, (uy ? b : 2) + 2, INK); dot(i, j, ux ? b : 2, uy ? b : 2, PAPER); }
+  p.pix("ball1", X, Y);
   if (mark) {
-    const mx = x + (mark.x - at.x) * LENS.zoom, my = y + (mark.y - at.y) * LENS.zoom, s = 16 + (Math.floor(t * 5) % 2);
+    const mx = x + (mark.x - at.x) * LENS.zoom, my = y + (mark.y - at.y) * LENS.zoom, s = 10 + (Math.floor(t * 5) % 2);
     if (Math.hypot(mx - x, my - y) < LENS.r * k - 20) {
       const A = Math.round((mx - X) / u), B = Math.round((my - Y) / u);
-      for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) for (const [g, c] of [[1, INK], [0, PAPER]] as const) { const len = 6 + 2 * g; dot(A + a * s + (a > 0 ? g - len + 1 : -g), B + b * s - g, len, 1 + 2 * g, c, g ? 0.75 : 1); dot(A + a * s - g, B + b * s + (b > 0 ? g - len + 1 : -g), 1 + 2 * g, len, c, g ? 0.75 : 1); }
+      // four corners closing on it, two pixels thick
+      for (const [g, c] of [[1, INK], [0, PAPER]] as const) for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const cx = A + a * s, cy = B + b * s; dot((a > 0 ? cx - 4 : cx) - g, cy - (b > 0 ? 1 : 0) - g, 5 + 2 * g, 2 + 2 * g, c); dot(cx - (a > 0 ? 1 : 0) - g, (b > 0 ? cy - 4 : cy) - g, 2 + 2 * g, 5 + 2 * g, c); }
     }
   }
 }

@@ -5,11 +5,12 @@ import { W, type Gun } from "./level";
 import type { Sim } from "./sim";
 import type { Paint } from "./gl";
 import { TURNS } from "./pix";
-import { clear, FIRE, INK, PAPER, PIX, type RGB } from "./palette";
+import { round } from "./flare";
+import { clear, INK, PIX, type RGB } from "./palette";
 
 /** How long a finger rests on him first, in ms, and how near to his middle it has to be. */
 export const REST = 280, ON_HIM = 48;
-const OUT = 94, STEP = (50 * Math.PI) / 180, SIZE = 33, LATE = 0.05;
+const OUT = 106, STEP = (50 * Math.PI) / 180, SIZE = 36, LATE = 0.05;
 /** A lamp, in pixels from its middle to its rim. */
 const LAMP = 15;
 const C = Object.fromEntries(Object.entries(PIX).map(([k, c]) => [k, clear(c)])) as Record<string, RGB>;
@@ -34,7 +35,7 @@ export class Wheel {
   open(sim: Sim, x: number, y: number, foot: number, head: number) {
     const d = sim.dog;
     this.on = true; this.left = false; this.pick = 0; this.t = 0; this.from = [x, y]; this.at = [d.x, d.y + 14];
-    const fits = (a: number) => [-1, 0, 1].reduce((n, i) => { const [px, py] = this.place(a, i, 1); return n + Math.max(0, 42 - px, px - (W - 42)) + Math.max(0, foot + 74 - py, py - (head - 92)); }, 0);
+    const fits = (a: number) => [-1, 0, 1].reduce((n, i) => { const [px, py] = this.place(a, i, 1); return n + Math.max(0, 48 - px, px - (W - 48)) + Math.max(0, foot + 78 - py, py - (head - 98)); }, 0);
     this.base = [90, 65, 115, 40, 140, 15, 165, -10, 190, -45, 225, -90].map((q) => (q * Math.PI) / 180).reduce((a, b) => (fits(b) < fits(a) - 0.5 ? b : a));
   }
   shut() { if (this.on) { this.on = false; this.left = false; this.t = 0; } }
@@ -67,30 +68,25 @@ export class Wheel {
     });
   }
 
-  /** In pixels, each a lamp: lit orange when it's his, dark iron when it isn't yet. On the screen's own grid, `foot` its lowest row. */
-  draw(p: Paint, sim: Sim, foot: number) {
+  /** Each a lamp, in flat bands: lit when it's his, dark iron when it isn't yet. */
+  draw(p: Paint, sim: Sim) {
     if (!this.seen) return;
-    const d = sim.dog, u = p.px, gx = (v: number) => Math.round(v / u) * u, gy = (v: number) => foot + Math.round((v - foot) / u) * u;
-    const disc = (x: number, y: number, r: number, c: (k: number, i: number) => RGB | null) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt((r + 0.35) ** 2 - j * j) - 0.5), q = c((r - j) / (2 * r), j); if (q) p.block(x - w * u, y + j * u, 2 * w + 1, 1, { mix: q }); } };
-    // the way each came stays, as a string of lights
-    this.slots.forEach((s, i) => { if (s.k < 0.1) return; for (let q = 0.3; q < Math.min(0.62, s.k); q += 0.075) { const [x, y] = this.place(this.base, i - 1, q); p.block(gx(x), gy(y), 1, 1, { mix: PAPER, a: 0.85 }); } });
-    this.slots.forEach((s, i) => {
+    const d = sim.dog, u = p.px;
+    // the way each came stays, as a light
+    this.slots.forEach((s, i) => { const q = 0.5; if (s.k > q + 0.1) { const [x, y] = this.place(this.base, i - 1, q); p.pix("ball1", p.gx(x), p.gy(y)); } });
+    // the one he means last, over its neighbours
+    [...this.slots.entries()].sort(([, a], [, b]) => a.big - b.big).forEach(([i, s]) => {
       if (s.k < 0.03) return;
-      const has = s.kind <= d.have, mine = s.kind === d.gun, [x, y] = this.place(this.base, i - 1, s.k), X = gx(x), Y = gy(y), hot = Math.max(0, Math.min(1.1, s.big)), r = Math.round(LAMP * Math.min(1.06, 0.3 + s.k * 0.7) + hot * 3);
-      disc(X, Y - 2 * u, r + 1, () => INK);
-      if (has && hot > 0.05) p.round(X, Y, (r + 13) * u, { tint: FIRE, add: 1, a: 0.85 * hot }, true);
-      disc(X, Y, r + 1, () => INK);
-      disc(X, Y, r, () => (has ? (hot > 0.5 ? PAPER : C.h) : C.i));
-      // lit from the top: each shade begins a row of dots before it's whole
-      const shades = has ? (hot > 0.5 ? [C.w, C.h, C.y] : [C.h, C.y, C.o]) : [C.i, C.d, C.d], from = [0, 0.2, 0.66];
-      disc(X, Y, r - 1, (k) => shades[from.findLastIndex((f) => k >= f)]);
-      for (const n of [1, 2]) { const j = Math.round((r - 1) * (1 - 2 * from[n])) + 1, w = Math.round(Math.sqrt((r - 1) ** 2 - j * j)) - 1; for (let q = -w + (w & 1); q <= w; q += 2) p.block(X + q * u, Y + j * u, 1, 1, { mix: shades[n] }); }
+      const has = s.kind <= d.have, mine = s.kind === d.gun, [x, y] = this.place(this.base, i - 1, s.k), X = p.gx(x), Y = p.gy(y), hot = s.big > 0.5, r = Math.round(LAMP * Math.min(1.06, 0.3 + s.k * 0.7) + Math.max(0, Math.min(1.2, s.big)) * 2);
+      const [rim, a, b, c] = !has ? [C.i, C.d, C.d, C.d] : hot ? [C.w, C.w, C.h, C.y] : [C.h, C.y, C.y, C.o];
+      round(p, X, Y - 2 * u, r + 1, (q) => (q <= r + 1.4 ? INK : null));
+      round(p, X, Y, r + 1, (q, up) => (q > r + 1.4 ? null : q > r + 0.4 ? INK : q > r - (hot ? 2.6 : 1.6) ? rim : up > r * 0.45 ? a : up > -r * 0.4 ? b : c));
       // a turn and a half on the way out, on the same spring, so it swings past and back like the ring does
       const turn = ((Math.round((1 - s.k) * 1.5 * TURNS) % TURNS) + TURNS) % TURNS, name = `gun${s.kind}${turn ? `.${turn}` : ""}`;
-      if (r > 8) { if (has) p.pix(name, X, Y - 2 * u, { mix: C.n, a: 0.7 }); p.pix(name, X, Y, has ? {} : { mix: INK }); }
-      // the one in his paws: its rounds, as lamps on the rim
+      if (r > 8) p.pix(name, X, Y, has ? {} : { mix: INK });
+      // the one in his paws: its rounds, on the rim
       const N = d.gun === 1 ? 2 : 1;
-      if (mine && s.k > 0.6) for (let n = 0; n < N; n++) { const bx = X + (n * 6 - (N - 1) * 3) * u, by = Y - (r + 1) * u; p.block(bx - 2 * u, by - 2 * u, 5, 5, { mix: INK }); p.block(bx - u, by - u, 3, 3, { mix: n < d.shells ? PAPER : C.d }); if (n < d.shells) p.block(bx - u, by - u, 3, 1, { mix: C.h }); }
+      if (mine && s.k > 0.6) for (let n = 0; n < N; n++) p.pix(n < d.shells ? "ball2" : "ball2.cold", X + (n * 8 - (N - 1) * 4) * u, Y - r * u);
     });
   }
 }

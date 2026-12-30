@@ -1,13 +1,13 @@
-// The foot of the screen, in pixels: an iron box with his three biscuits in it, and, once he has a gun, that gun and what's in it.
-// The gun's half slides out of the biscuits' half when there is one.
+// The foot of the screen, in pixels: an iron box with his three biscuits in it, and, once he has a gun, that gun in a frame of its
+// own and what's in it beside it. The gun's part slides out from behind the biscuits when there is one.
 import type { Paint } from "./gl";
 import { bend } from "./pix";
-import { clear, FIRE, INK, PAPER, PIX, type RGB } from "./palette";
+import { clear, INK, PAPER, PIX, type RGB } from "./palette";
 
 const C = Object.fromEntries(Object.entries(PIX).map(([k, c]) => [k, clear(c)])) as Record<string, RGB>;
 /** From the frame's edges, and as high as the bench's key. */
-export const HUD = { edge: 4, high: 22 };
-const BONES = 55, GUN = 47;
+export const HUD = { edge: 4, high: 18 };
+const BONES = 47, FRAME = 32, ROUNDS = 16;
 
 /** An iron plate, its foot's left corner at x, y: lit along its top, dark along its foot, a line of ink round it. */
 export function plate(p: Paint, x: number, y: number, w: number, h: number, r: number, face: [top: string, body: string, foot: string] = ["m", "i", "d"]) {
@@ -18,42 +18,39 @@ export function plate(p: Paint, x: number, y: number, w: number, h: number, r: n
 }
 
 export class Hud {
-  /** How far out the gun's half is, and how fast it goes. */
+  /** How far out the gun's part is, and how fast it goes. */
   private out = 0; private v = 0;
   /** Its corner, in pixels: the frame's own, drawn inward (harmonics). */
-  round = 8;
+  round = 5;
   step(real: number, gun: number) { for (let n = 0; n < 4; n++) { const h = real / 4; this.v += (((gun ? 1 : 0) - this.out) * 340 - this.v * 27) * h; this.out += this.v * h; } }
 
   /** `show`: how much of it is up, 0 to 1. `bones` and `shells` run from 1, there, to 0, gone. `load`: how much of the one round is back. */
-  draw(p: Paint, foot: number, show: number, bones: number[], gun: 0 | 1 | 2 | 3, shells: number[], load: number, t: number) {
-    const u = p.px, y = foot + Math.round(HUD.edge - (1 - show) * (HUD.edge + HUD.high + 4)) * u, x = HUD.edge * u, wide = Math.max(0, Math.round(GUN * this.out)), H = HUD.high, at = (i: number, j: number, w: number, h: number, c: RGB, a = 1) => p.block(x + i * u, y + j * u, w, h, { mix: c, a });
-    plate(p, x, y, BONES + wide, H, this.round);
-    // a well for each half, fifteen high, on a foot a pixel deeper than its top
-    const well = (i: number, w: number) => { if (w < 6) return; at(i + 1, 4, w - 2, H - 7, C.k); at(i, 5, w, H - 9, C.k); at(i + 1, 4, w - 2, 1, C.d); at(i + 1, H - 4, w - 2, 1, INK); };
-    well(3, BONES - 6);
-    bones.forEach((v, i) => {
-      const X = x + (11 + i * 16) * u, Y = y + 11 * u;
-      p.pix("bone", X, Y, { mix: C.d });
-      // one gone: white for a blink, and up out of its place
-      if (v > 0.03) p.pix("bone", X, Y + Math.round((1 - v) * 5) * u, v > 0.97 ? {} : { mix: PAPER, a: v > 0.5 ? 1 : v * 2 });
-    });
-    if (wide < 14) return;
-    well(BONES - 1, wide - 2);
-    // two screws where the halves meet
-    for (const j of [5, H - 5]) at(BONES - 2, j, 1, 1, C.l);
-    if (!gun || wide < GUN - 6) return;
-    // the gun on a tile lit as its lamp in the wheel is, and out while it's empty
-    const lit = shells.some((v) => v > 0.5), [a, b, c] = lit ? [C.h, C.y, C.o] : [C.l, C.m, C.i];
-    at(BONES, 5, 29, 13, b); at(BONES + 1, 4, 27, 15, b); at(BONES + 1, 18, 27, 1, a); at(BONES + 1, 4, 27, 2, c); at(BONES, 5, 29, 1, c);
-    p.pix(`gun${gun}`, x + (BONES + 14) * u, y + 10 * u, { mix: lit ? C.n : C.d, a: 0.7 }); p.pix(`gun${gun}`, x + (BONES + 14) * u, y + 11 * u);
-    const X = BONES + 32;
-    if (gun === 1) shells.forEach((v, i) => { const sx = x + (X + 2 + i * 6) * u, sy = y + 11 * u; at(X + i * 6, 8, 4, 8, C.d); if (v > 0.03) p.pix("shell", sx, sy + Math.round((1 - v) * 4) * u, v > 0.97 ? {} : { mix: PAPER, a: v }); });
-    else {
-      // the other two have one round, and it comes back a light at a time
-      const N = 5, lit = Math.floor(load * N + 0.001);
-      for (let i = 0; i < N; i++) { const on = i < lit; at(X, 6 + i * 2, 9, 1, on ? (load >= 1 ? C.h : C.y) : C.d); at(X, 7 + i * 2, 9, 1, on ? (load >= 1 ? C.y : C.o) : INK); }
-      if (load < 1 && lit < N && Math.floor(t * 8) % 2) at(X, 6 + lit * 2, 9, 1, C.o);
+  draw(p: Paint, show: number, bones: number[], gun: 0 | 1 | 2 | 3, shells: number[], load: number, t: number) {
+    const u = p.px, H = HUD.high, y = p.foot + Math.round(HUD.edge - (1 - show) * (HUD.edge + H + 4)) * u, x = HUD.edge * u, at = (i: number, j: number, w: number, h: number, c: RGB) => p.block(x + i * u, y + j * u, w, h, { mix: c });
+    // a well, eleven high, on a foot a pixel deeper than the plate's top
+    const well = (i: number, w: number) => { at(i + 1, 4, w - 2, H - 7, C.k); at(i, 5, w, H - 9, C.k); };
+    const far = Math.round((FRAME - 2 + ROUNDS) * this.out);
+    if (far > 2) {
+      const F = BONES + far - ROUNDS - FRAME;
+      plate(p, x + (F + FRAME - 8) * u, y, ROUNDS + 8, H, this.round);
+      well(F + FRAME - 1, ROUNDS - 2);
+      const X = F + FRAME + 1;
+      if (gun === 1) shells.forEach((v, i) => { at(X + i * 6, 5, 5, 9, C.d); if (v > 0.5) p.pix("shell", x + (X + 2 + i * 6) * u, y + 9 * u); else if (v > 0.06) p.pix("shell", x + (X + 2 + i * 6) * u, y + (9 + Math.round((1 - v) * 5)) * u, { mix: PAPER }); });
+      else if (gun) {
+        // the other two have one round, and it comes back a block at a time
+        const N = 3, lit = Math.floor(load * N + 0.001);
+        for (let i = 0; i < N; i++) { const on = i < lit || (load < 1 && i === lit && Math.floor(t * 8) % 2 > 0), full = load >= 1; at(X, 6 + i * 3, 11, 2, on ? (full ? C.y : C.o) : C.d); if (on) at(X, 7 + i * 3, 11, 1, full ? C.h : C.y); }
+      }
+      // the gun's own frame, a pixel taller than the rest, its tile lit as its lamp in the wheel is, and out while it's empty
+      const lit = shells.some((v) => v > 0.5), [a, b, c] = lit ? [C.w, C.h, C.y] : [C.l, C.m, C.i];
+      at(F + 1, -1, FRAME - 2, H + 2, INK); at(F, 0, FRAME, H, INK); at(F + 1, 1, FRAME - 2, H - 2, b); at(F + 2, 0, FRAME - 4, H, b); at(F + 2, H - 1, FRAME - 4, 1, a); at(F + 1, H - 2, FRAME - 2, 1, a); at(F + 1, 1, FRAME - 2, 4, c); at(F + 2, 0, FRAME - 4, 1, c);
+      if (gun) p.pix(`gun${gun}`, x + (F + 16) * u, y + 9 * u);
     }
-    if (load >= 1 && gun > 1) p.round(x + (X + 4) * u, y + 11 * u, 22, { tint: FIRE, add: 1, a: 0.28 }, true);
+    plate(p, x, y, BONES, H, this.round); well(3, BONES - 6);
+    bones.forEach((v, i) => {
+      const X = x + (10 + i * 13) * u, Y = y + 9 * u;
+      // one gone: white for a blink, and up out of its place
+      p.pix("bone", X, Y, v > 0.97 ? {} : { mix: C.d }); if (v <= 0.97 && v > 0.06) p.pix("bone", X, Y + Math.round((1 - v) * 6) * u, { mix: PAPER });
+    });
   }
 }

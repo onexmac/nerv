@@ -34,5 +34,5 @@ export const PIX: Record<string, string> = {
   n: "#8f3a12", o: "#dd5f16", y: "#ff9a2e", h: "#ffc966", // orange, from shade to light
   s: "#d9b98a", w: "#fff6e3", // cream, and the light itself
   e: "#6b7f86", b: "#a9c1c4", // glass
-  r: "#ff3b2e", // what hurts
+  p: "#ffb7a1", r: "#ff3b2e", q: "#9a1622", // what hurts, from its core to its edge
 };

@@ -43,6 +43,10 @@ export class Paint {
   private art: number;
   /** The interface's pixel, in the tower's units. */
   px = 2;
+  /** The height of the frame's foot: the interface has one grid, the screen's, whatever it's drawn over. */
+  foot = 0;
+  gx(x: number) { return Math.round(x / this.px) * this.px; }
+  gy(y: number) { return this.foot + Math.round((y - this.foot) / this.px) * this.px; }
   private buf: WebGLBuffer;
   readonly white: number; readonly dot: number; readonly disc: number; readonly glow: number;
   calls = 0;
@@ -102,7 +106,7 @@ export class Paint {
     const gl = this.gl;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.uniform4f(this.view, 2 / 360, 2 / h, -1 + (sx * 2) / 360, -1 - ((y - sy) * 2) / h);
-    this.at = [h, y, sx, sy];
+    this.at = [h, y, sx, sy]; this.foot = y;
     this.lamp();
     this.calls = 0;
   }
@@ -136,8 +140,6 @@ export class Paint {
     const q = this.sheet.cuts[name], u = this.px, [tw, th] = this.size[this.art], x0 = x - (q.w >> 1) * u, y1 = y + ((q.h >> 1) + 1) * u, x1 = x0 + q.w * u, y0 = y1 - q.h * u;
     this.quad(this.art, [x0, y1, x1, y1, x0, y0, x1, y0], q.x / tw, q.y / th, (q.x + q.w) / tw, (q.y + q.h) / th, L);
   }
-  /** The same, with a line of ink round it. */
-  inked(name: string, x: number, y: number, ink: Look, L: Look = {}) { const u = this.px; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) this.pix(name, x + i * u, y + j * u, ink); this.pix(name, x, y, L); }
   /** A block of the interface's pixels: its foot's left corner, how many across and up. */
   block(x: number, y: number, w: number, h: number, L: Look) { const u = this.px; this.slab([x, y + h * u, x + w * u, y + h * u, x, y, x + w * u, y], L); }
   setLight(c: RGB) { this.flush(); this.light = c; this.gl.uniform3f(this.rim, c[0], c[1], c[2]); }

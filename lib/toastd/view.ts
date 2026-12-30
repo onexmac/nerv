@@ -4,7 +4,7 @@ import { W, WALL, type Carpet, type Level, type Spring, type Stage, type WorldKe
 import { COOK, GUARD, R, RELOAD, HEARTS, type Ev, type Sim } from "./sim";
 import { ALONE, DRAWN, NEW } from "./guns";
 import type { Wheel } from "./wheel";
-import { Flare, ring } from "./flare";
+import { Flare } from "./flare";
 import { Hud } from "./hud";
 import { LENS, beam, cell, gift, lamps, lens, ray, wire } from "./house";
 import { muzzle, type Actor, type Pose } from "./anim";
@@ -415,14 +415,14 @@ export class View {
     if (this.flash > 0) p.air(this.cam - 12, this.cam + h + 12, FIRE, this.flash, this.flash, 1);
 
     if (glass.k > 0) this.glass(sim, dog, glass, look, t);
-    if (wheel?.seen) { p.air(this.cam - 12, this.cam + h + 12, INK, 0.5 * wheel.dark, 0.5 * wheel.dark); this.him(sim, dog); wheel.draw(p, sim, this.cam); }
+    if (wheel?.seen) { p.air(this.cam - 12, this.cam + h + 12, INK, 0.5 * wheel.dark, 0.5 * wheel.dark); this.him(sim, dog); wheel.draw(p, sim); }
     // the foot of the screen: three biscuits, and what he has to fire
     if (this.hud > 0.01) {
       const load = d.shells ? 1 : clamp(d.sinceShot / RELOAD[d.gun], 0, 0.99);
-      this.box.draw(p, this.cam, this.hud, this.hearts, d.gun, this.shells, load, t);
+      this.box.draw(p, this.hud, this.hearts, d.gun, this.shells, load, t);
     }
-    if (drag && drag.near > 0.01) this.flare.home(p, drag.x, drag.y, this.cam, drag.back, drag.near, drag.off);
-    if (drag && showAim > 0) this.flare.sling(p, drag, this.cam, drag.power, showAim, live);
+    if (drag && drag.near > 0.01) this.flare.home(p, drag.x, drag.y, drag.back, drag.near, drag.off);
+    if (drag && showAim > 0) this.flare.sling(p, drag, drag.power, showAim, live);
     const dark = Math.max(this.dark, d.down ? smooth((d.down - 0.45) / 0.35) : 0);
     if (dark > 0) p.air(this.cam - 12, this.cam + h + 12, INK, dark, dark);
     p.end();
@@ -556,10 +556,10 @@ export class View {
     if (!(d.safe > 0 && d.hearts < HEARTS && !d.down && d.stun <= 0 && Math.floor(t * 16) % 2)) { if (showAim > 0) p.lamp(); this.him(sim, dog); if (showAim > 0) this.flare.shine(p); }
     // the rifle's own light: thin, and to the very end
     if (this.tip && d.gun === 2 && d.shells && sim.aim.on && !d.down) {
-      const [x, y] = this.tip, s = sim.sight(), c = s.on ? PAPER : FIRE;
-      const u = p.px, l = Math.hypot(s.x - x, s.y - y) || 1;
-      for (let q = (t * 26) % 3; q < l / u; q += 3) p.block(Math.round((x + ((s.x - x) * q * u) / l) / u) * u, Math.round((y + ((s.y - y) * q * u) / l) / u) * u, 1, 1, { mix: c });
-      p.round(s.x, s.y, s.on ? 34 : 22, { tint: c, add: 1, a: 0.9 }, true); this.cross(s.x, s.y, s.on);
+      const [x, y] = this.tip, s = sim.sight(), l = (Math.hypot(s.x - x, s.y - y) || 1) / p.px;
+      // bare sparks, two pixels square: never taken for the way he flies
+      for (let q = 4 + (Math.floor(t * 30) % 5); q < l - 4; q += 5) p.block(p.gx(x + ((s.x - x) * q) / l), p.gy(y + ((s.y - y) * q) / l), 2, 2, { mix: PAPER });
+      this.cross(s.x, s.y, s.on);
     }
     // a gun he has just taken comes to his paws, turning, and then it's in the drawing
     if (this.taken && d.taking > 0 && dog.took < NEW[this.taken.kind].at) {
@@ -605,7 +605,7 @@ export class View {
     const p = this.p, k = Math.min(1.06, q.k), r = LENS.r * k, mark = on ? sim.marked() : null, [mx, my] = this.tip ?? [sim.dog.x, sim.dog.y], l = Math.hypot(q.cx - mx, q.cy - my) || 1;
     p.air(this.cam - 12, this.cam + this.h + 12, INK, 0.42 * Math.min(1, k), 0.42 * Math.min(1, k));
     // the line it will take: through everything
-    if (on) for (let s = 10; s < l - 6; s += 13) { const x = mx + ((q.cx - mx) * s) / l, y = my + ((q.cy - my) * s) / l; const u = p.px, X = Math.round(x / u) * u, Y = Math.round(y / u) * u; p.pix("lit2", X, Y, { mix: INK, a: 0.6 }); p.pix(mark ? "lit2" : "lit1", X, Y, { mix: PAPER }); }
+    if (on) for (let s = 10; s < l - 12; s += 8 * p.px) p.pix("ball1", p.gx(mx + ((q.cx - mx) * s) / l), p.gy(my + ((q.cy - my) * s) / l));
     if (r < 4) return;
     p.glass(q.x, q.y, r, q.cx, q.cy, LENS.zoom);
     this.win = [q.cy - LENS.r / LENS.zoom - 4, q.cy + LENS.r / LENS.zoom + 4];
@@ -616,10 +616,6 @@ export class View {
     if (!on) return;
     this.cross(q.cx, q.cy, !!mark);
   }
-  /** What a gun is on: a ring round it once there's something there, a spark where there isn't. */
-  private cross(x: number, y: number, on: boolean) {
-    const p = this.p, u = p.px, X = Math.round(x / u) * u, Y = Math.round(y / u) * u;
-    p.inked("lit2", X, Y, { mix: INK, a: 0.7 }, { mix: PAPER });
-    if (on) for (const [r, L] of [[8, { mix: INK, a: 0.6 }], [7, { mix: PAPER }], [6, { mix: INK, a: 0.6 }]] as const) for (const [i, j] of ring(r)) if (Math.abs(i) > 2 && Math.abs(j) > 2) p.block(X + i * u, Y + j * u, 1, 1, L);
-  }
+  /** What a gun is on: four corners round it once there's something there, a light where there isn't. */
+  private cross(x: number, y: number, on: boolean) { const p = this.p; p.pix(on ? "on" : "ball2", p.gx(x), p.gy(y)); if (on) p.pix("ball1", p.gx(x), p.gy(y)); }
 }
