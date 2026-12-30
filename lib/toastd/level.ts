@@ -90,8 +90,11 @@ export type Item =
   /** a drone of the room's ambush: when it comes (0 the first time, 1 after that), its place, which wall it comes out of, and after how long */
   | [kind: "wave", time: 0 | 1, x: number, y: number, side: "L" | "R", wait: number]
   | [kind: "trap", y: number];
+/** One step of a room's ideal way up. */
+export type Step = [how: string, x?: number, y?: number];
 /** A lesson: what it's called, what it teaches (for the proof, scripts/toastd/lessons.mjs), how high it is, where the way out is, and what's in it. */
-export type Section = { name: string; world: WorldKey; h: number; out: "L" | "R"; hint?: string; items: Item[]; /** taken away one at a time, nobody gets out without it */ needs: string[]; /** pieces that are there for another reason than the way up, and why */ spare?: Record<number, string>; /** the shotgun's kick gets round it, and why that's fine */ kick?: string };
+export type Section = { name: string; world: WorldKey; h: number; out: "L" | "R"; hint?: string; items: Item[]; /** the ideal way up, a step at a time: what he does, and the place it leaves him at (scripts/toastd/route.mjs plays it). A sling may
+   *  say what he does on the way: "sling roll", "sling slash", "sling kick". A step that stays put has no place. */ route?: Step[]; /** taken away one at a time, nobody gets out without it */ needs: string[]; /** pieces that are there for another reason than the way up, and why */ spare?: Record<number, string>; /** the shotgun's kick gets round it, and why that's fine */ kick?: string };
 
 const CRATE = 0.77;
 /** How big the electrodes are drawn, and a swap block's side. */

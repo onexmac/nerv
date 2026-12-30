@@ -3,10 +3,13 @@
 //   npm i --no-save esbuild@0.24.2
 //   node scripts/toastd/artifact/build.mjs <outDir> <artDir>     → <outDir>/toastd.html
 //
+// A room's ideal way up is played by scripts/toastd/route.mjs for the bench's Route, again whenever the rooms or the rules have
+// changed (half a minute), and a room without one stops the build.
 // <artDir> is what scripts/toastd/pack.py packed (atlas.json and its .webp files). The art isn't in this repo.
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import * as esbuild from "esbuild";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
@@ -20,8 +23,18 @@ const b64 = (f) => fs.readFileSync(f).toString("base64");
 const css = [500, 600, 700].map((w) => `@font-face{font-family:"Chakra Petch";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${b64(path.join(ROOT, `node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-${w}-normal.woff2`))}) format("woff2")}`).join("") + fs.readFileSync(path.join(ROOT, "lib/toastd/toastd.css"), "utf8");
 const atlas = JSON.parse(fs.readFileSync(path.join(ART, "atlas.json"), "utf8"));
 const img = Object.fromEntries(atlas.textures.map((t) => [t.name, `data:image/webp;base64,${b64(path.join(ART, t.name + ".webp"))}`]));
+// the routes, as they are with these rooms and these rules
+const sha = (...f) => f.reduce((h, q) => h.update(fs.readFileSync(q)), createHash("sha1")).digest("hex"), inRepo = (f) => path.join(ROOT, f);
+const kept = path.join(OUT, "routes.json"), key = sha(...["lib/toastd/sections.ts", "lib/toastd/level.ts", "lib/toastd/sim.ts", "scripts/toastd/play.mjs", "scripts/toastd/route.mjs"].map(inRepo), path.join(ART, "atlas.json"));
+if (!fs.existsSync(kept) || JSON.parse(fs.readFileSync(kept, "utf8")).key !== key) {
+  const raw = path.join(OUT, "routes.raw.json");
+  execFileSync(process.execPath, [inRepo("scripts/toastd/route.mjs"), path.join(ART, "atlas.json"), "all", raw], { stdio: ["ignore", "ignore", "inherit"] });
+  const legs = JSON.parse(fs.readFileSync(raw, "utf8")).map(({ steps }) => steps.map(({ how, start, at, deg, a, pts, marks, shots }) => ({ how, from: start, to: at, ...(deg ? { deg } : {}), ...(a !== undefined ? { a } : {}), ...(pts?.length ? { pts } : {}), ...(marks?.length ? { marks } : {}), ...(shots ? { shots } : {}) })));
+  fs.writeFileSync(kept, JSON.stringify({ key, legs })); fs.rmSync(raw);
+}
+const { legs } = JSON.parse(fs.readFileSync(kept, "utf8"));
 // which build a play log came from: the day it was made and what is in it
-const build = `eva01-${new Date(Date.now() - 6 * 36e5).toISOString().slice(5, 16).replace(/[-:]/g, "").replace("T", "-")}-${createHash("sha1").update(js.outputFiles[0].text + css + JSON.stringify(atlas)).digest("hex").slice(0, 6)}`;
+const build = `eva01-${new Date(Date.now() - 6 * 36e5).toISOString().slice(5, 16).replace(/[-:]/g, "").replace("T", "-")}-${createHash("sha1").update(js.outputFiles[0].text + css + JSON.stringify([atlas, legs])).digest("hex").slice(0, 6)}`;
 const page = `<!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
@@ -31,7 +44,7 @@ const page = `<!DOCTYPE html>
 <meta name="claude:search" content="A vertical action platformer drawn like a hand-painted film: a border collie in a long tech-punk coat is slung from wall to wall up a ship, a station and a fortress. Pull back anywhere to aim, let go to fly, tap with another finger to fire, hold a finger on him to change guns. Thirty-five rooms, each one a small puzzle that teaches the next.">
 <style>html,body{margin:0;background:#000}${css}</style>
 <body>
-<script>window.TD_BUILD=${JSON.stringify(build)};window.TD_ART=${JSON.stringify({ atlas, img }).replace(/</g, "\\u003c")};</script>
+<script>window.TD_BUILD=${JSON.stringify(build)};window.TD_ROUTE=${JSON.stringify(legs)};window.TD_ART=${JSON.stringify({ atlas, img }).replace(/</g, "\\u003c")};</script>
 <script type="text/plain" id="tdGame">${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
 <script>requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement("script");s.textContent=document.getElementById("tdGame").textContent;document.body.appendChild(s);},0);});});</script>
 </body>

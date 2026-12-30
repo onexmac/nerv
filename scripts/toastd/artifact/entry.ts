@@ -1,9 +1,10 @@
 // TOASTD's eva01, the workshop: the game with its bench, its art riding in the page. Its play log goes to the artifact's
 // own database, a document for every couple of hundred records; opened anywhere else, there is none and nothing is kept.
 import { mountToastd, type Art } from "../../../lib/toastd/game";
+import type { Leg } from "../../../lib/toastd/route";
 import type { Save } from "../../../lib/toastd/telemetry";
 type Db = { doc(path: string): { set(data: object): Promise<void> } };
-declare global { interface Window { TD_ART: { atlas: Art["atlas"]; img: Record<string, string> }; TD_BUILD: string; claude?: { use(name: string): Promise<unknown> }; toastd?: Awaited<ReturnType<typeof mountToastd>> } }
+declare global { interface Window { TD_ART: { atlas: Art["atlas"]; img: Record<string, string> }; TD_BUILD: string; TD_ROUTE: Leg[][]; claude?: { use(name: string): Promise<unknown> }; toastd?: Awaited<ReturnType<typeof mountToastd>> } }
 const { atlas, img } = window.TD_ART;
 const store = async (): Promise<Save | null> => { const db = (await window.claude?.use("db")) as Db | null | undefined; return db ? (name, log) => db.doc(`plays/${name}`).set(log) : null; };
-mountToastd(document.body, { atlas, url: (n) => img[n] }, { build: window.TD_BUILD, save: store() }).then((g) => { window.toastd = g; document.getElementById("wait")?.remove(); });
+mountToastd(document.body, { atlas, url: (n) => img[n] }, { build: window.TD_BUILD, save: store(), route: window.TD_ROUTE }).then((g) => { window.toastd = g; document.getElementById("wait")?.remove(); });

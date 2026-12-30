@@ -8,6 +8,7 @@ import { Actor } from "./anim";
 import { Paint } from "./gl";
 import { buildLevel, W, type Atlas } from "./level";
 import { ON_HIM, REST, Wheel } from "./wheel";
+import { Route, type Leg } from "./route";
 import { Sfx } from "./sfx";
 import { PULL, Sim, type Ev } from "./sim";
 import { Telemetry, type Save } from "./telemetry";
@@ -15,7 +16,7 @@ import { View } from "./view";
 
 export type Art = { atlas: Atlas; url: (name: string) => string };
 /** The build, and where its play log is kept: that may take its time, or never come. */
-export type Play = { build: string; save: Promise<Save | null> };
+export type Play = { build: string; save: Promise<Save | null>; /** every room's ideal way up, for the bench to draw */ route?: Leg[][] };
 const RADIUS = 28, KEY = 46, EDGE = 10;
 /** A room's hint, for hands on a mouse: its other button, or the space bar, is the second finger. */
 const MOUSE: [RegExp, string][] = [[/tap with another finger/, "press space"], [/^Tap:/, "Click:"], [/tap for the scope/, "space for the scope"], [/tap again/, "space again"], [/^A quick slide/, "A quick drag"]];
@@ -40,9 +41,11 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   hint.setAttribute("role", "status");
   frame.append(canvas, title, hint, done);
 
-  const L = buildLevel(art.atlas), sim = new Sim(L), dog = new Actor(art.atlas.frames), sfx = new Sfx();
+  const L = buildLevel(art.atlas), route = play?.route && new Route(play.route, L.rooms.map((r) => r.from)), sim = new Sim(L), dog = new Actor(art.atlas.frames), sfx = new Sfx();
   const images = await Promise.all(art.atlas.textures.map(async (t) => { const i = new Image(); i.src = art.url(t.name); await i.decode(); return i; }));
   const paint = new Paint(canvas, art.atlas, images), view = new View(paint, L);
+
+  if (route) canvas.after(route.el);
 
   // ---- the size of things
   let unit = 1, sharp = Math.min(3, window.devicePixelRatio || 1);
@@ -69,7 +72,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const teach = (i: number, d = 7) => { const q = L.rooms[i].hint; if (q) say(touch ? q : MOUSE.reduce((s, [a, b]) => s.replace(a, b), q), d); };
 
   // ---- the play log
-  const tuned = () => [+push, +(sim.flight === "dart"), +sim.bare];
+  const tuned = () => [+push, +(sim.flight === "dart"), +sim.bare, +!!route?.on];
   const log = new Telemetry(sim, play?.build ?? "", () => ({ clock, falls, fingers: most, sharp, set: tuned() }), (state) => { kept.textContent = `log ${state}`; });
   play?.save.then((save) => log.connect(save), () => log.connect(null));
 
@@ -236,6 +239,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   rooms.append(set); inside.append(rooms);
   const where = (i: number) => { look = i; named.textContent = `${i + 1} ${L.rooms[i].name}`; worlds(); };
   where(0);
+  if (route) row("Route", ["Off", "On"], () => +route.on, (i) => { route.on = !!i; log.note("set", { set: tuned() }); });
   row("Sound", ["On", "Off"], () => +!sfx.on, (i) => { sfx.on = !i; if (sfx.on) sfx.wake(); });
   inside.append(foot);
   knob.onclick = () => bench(!open.to);
@@ -360,6 +364,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
   const render = () => {
     const a = sim.aim, A = world(from), B = world(at);
     view.draw(sim, dog, finger !== null && !spent && !sim.scope.on && !wheel.on ? { x: A.x, y: A.y, px: B.x, py: B.y, back: back(), near, off: home } : null, a.on && !sim.scope.on && !sim.dog.down ? sim.path(a.dx, a.dy, a.power) : null, showAim, alive(performance.now()), wheel);
+    route?.draw(sim.room, view.cam, unit, canvas.clientWidth, canvas.clientHeight, sharp);
   };
   const seen = () => { paused = document.hidden; last = 0; if (paused) { log.flush(); sfx.sleep(); } else if (started) sfx.wake(); };
   const leaving = () => log.flush();
