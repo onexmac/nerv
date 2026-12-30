@@ -35,7 +35,7 @@ export class Hud {
       plate(p, x + (F + FRAME - 8) * u, y, ROUNDS + 8, H, this.round);
       well(F + FRAME - 1, ROUNDS - 2);
       const X = F + FRAME + 1;
-      if (gun === 1) shells.forEach((v, i) => { at(X + i * 6, 5, 5, 9, C.d); if (v > 0.5) p.pix("shell", x + (X + 2 + i * 6) * u, y + 9 * u); else if (v > 0.06) p.pix("shell", x + (X + 2 + i * 6) * u, y + (9 + Math.round((1 - v) * 5)) * u, { mix: PAPER }); });
+      if (gun === 1) shells.forEach((v, i) => { at(X + i * 6, 5, 5, 9, C.d); if (v > 0.5) p.pix("shell", x + (X + 2 + i * 6) * u, y + 9 * u); else if (v > 0.06) p.pix("shell", x + (X + 2 + i * 6) * u, y + 9 * u, { mix: v > 0.28 ? PAPER : C.m }); });
       else if (gun) {
         // the other two have one round, and it comes back a block at a time
         const N = 3, lit = Math.floor(load * N + 0.001);

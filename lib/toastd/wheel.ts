@@ -5,8 +5,18 @@ import { W, type Gun } from "./level";
 import type { Sim } from "./sim";
 import type { Paint } from "./gl";
 import { TURNS } from "./pix";
-import { round } from "./flare";
 import { clear, INK, PIX, type RGB } from "./palette";
+
+/** Round things row by row: each pixel's colour from how far out it is, in pixels, and its row, the top one first. */
+function round(p: Paint, x: number, y: number, r: number, c: (d: number, up: number) => RGB | null) {
+  const u = p.px;
+  for (let j = -r; j <= r; j++) for (let i = 0; i <= r; ) {
+    const q = c(Math.hypot(i, j), j); let n = 1;
+    while (i + n <= r && c(Math.hypot(i + n, j), j) === q) n++;
+    if (q) { p.block(x + i * u, y + j * u, n, 1, { mix: q }); p.block(x - (i + n - 1) * u, y + j * u, n, 1, { mix: q }); }
+    i += n;
+  }
+}
 
 /** How long a finger rests on him first, in ms, and how near to his middle it has to be. */
 export const REST = 280, ON_HIM = 48;

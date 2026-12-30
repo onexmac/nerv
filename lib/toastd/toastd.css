@@ -24,12 +24,10 @@
 .td-title { position: absolute; left: 0; right: 0; top: calc(100% - var(--title)); display: grid; justify-items: center; gap: calc(var(--u) * 3); color: var(--td-ink); --shade: var(--p-h); pointer-events: none; transition: opacity 0.2s steps(4, end); }
 .td-title h1, .td-title p { margin: 0; }
 .td-title[data-off] { opacity: 0; }
-/* what the room has to say: a small iron plate */
-.td-hint { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 56px); translate: -50% 0; margin: 0; padding: calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 6); isolation: isolate; background: var(--td-ink); clip-path: var(--say); --shade: var(--p-k); pointer-events: none; opacity: 0; transition: opacity 0.16s steps(4, end); }
+/* what the room has to say: a small iron plate, up against the frame's head, out of the way of where he aims */
+.td-hint { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + var(--u) * 4); translate: -50% 0; margin: 0; padding: calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 6); isolation: isolate; background: var(--td-ink); clip-path: var(--say); --shade: var(--p-k); pointer-events: none; opacity: 0; transition: opacity 0.16s steps(4, end); }
 .td-hint::before { content: ""; position: absolute; inset: var(--u); z-index: -1; clip-path: var(--say-in); background: linear-gradient(var(--p-m) 0 var(--u), var(--p-i) 0 calc(100% - var(--u) * 2), var(--p-d) 0); }
 .td-hint[data-on] { opacity: 1; }
-/* before he moves, down at the foot, beside the bench's key */
-.td-title:not([data-off]) ~ .td-hint { top: auto; bottom: calc(var(--u) * 4); left: calc((100% - var(--u) * 18) / 2); }
 
 /* a pop-up's plate: a line of ink, a lit edge on top, a burnt one along the foot, dots all over */
 .td-bench, .td-done { isolation: isolate; background: var(--td-ink); clip-path: var(--box); z-index: 1; }

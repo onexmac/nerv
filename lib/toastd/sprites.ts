@@ -108,43 +108,6 @@ khwwwhk
 kyhwhyk
 .koyok.
 ..kkk..`,
-  ball3: `
-..kkkkk..
-.koyyyok.
-koyhhhyok
-kyhwwwhyk
-kyhwwwhyk
-kyhwwwhyk
-koyhhhyok
-.kooyook.
-..kkkkk..`,
-  no: `
-.kkk...kkk.
-kwwwk.kwwwk
-khwwwkwwwhk
-.khwwwwwhk.
-..khwwwhk..
-.khwwwwwhk.
-khwwwkwwwhk
-kyyyk.kyyyk
-.kkk...kkk.`,
-  // what a gun is on: four corners
-  on: `
-kkkkkk...kkkkkk
-kwwwwk...kwwwwk
-kwwhhk...khhwwk
-kwhkkk...kkkhwk
-kwhk.......khwk
-kkkk.......kkkk
-...............
-...............
-...............
-kkkk.......kkkk
-khyk.......kyhk
-khykkk...kkkyhk
-khhyyk...kyyhhk
-khhhhk...khhhhk
-kkkkkk...kkkkkk`,
   bone: `
 .hh.....hh.
 hhhh...hhhh
@@ -155,5 +118,5 @@ oooo...oooo
 .oo.....oo.`,
 };
 /** The marks that also come cold, while there's nothing behind them, and red, when they lead to something that hurts. */
-export const MARKS = ["ball1", "ball2", "ball3", "no", "halo", "halo2"];
-export const COLD: Record<string, string> = { w: "l", h: "m", y: "i", o: "d", k: "k" }, HURT: Record<string, string> = { w: "w", h: "p", y: "r", o: "q", k: "k" };
+export const MARKS = ["ball1", "ball2"];
+export const COLD: Record<string, string> = { w: "l", h: "m", y: "i", o: "d", k: "k" };

@@ -414,7 +414,7 @@ export class View {
     p.air(this.cam + h - 70, this.cam + h + 12, air.deep, 0, 0.3);
     if (this.flash > 0) p.air(this.cam - 12, this.cam + h + 12, FIRE, this.flash, this.flash, 1);
 
-    if (glass.k > 0) this.glass(sim, dog, glass, look, t);
+    if (glass.k > 0) this.glass(sim, dog, glass, look);
     if (wheel?.seen) { p.air(this.cam - 12, this.cam + h + 12, INK, 0.5 * wheel.dark, 0.5 * wheel.dark); this.him(sim, dog); wheel.draw(p, sim); }
     // the foot of the screen: three biscuits, and what he has to fire
     if (this.hud > 0.01) {
@@ -556,10 +556,8 @@ export class View {
     if (!(d.safe > 0 && d.hearts < HEARTS && !d.down && d.stun <= 0 && Math.floor(t * 16) % 2)) { if (showAim > 0) p.lamp(); this.him(sim, dog); if (showAim > 0) this.flare.shine(p); }
     // the rifle's own light: thin, and to the very end
     if (this.tip && d.gun === 2 && d.shells && sim.aim.on && !d.down) {
-      const [x, y] = this.tip, s = sim.sight(), l = (Math.hypot(s.x - x, s.y - y) || 1) / p.px;
-      // bare sparks, two pixels square: never taken for the way he flies
-      for (let q = 4 + (Math.floor(t * 30) % 5); q < l - 4; q += 5) p.block(p.gx(x + ((s.x - x) * q) / l), p.gy(y + ((s.y - y) * q) / l), 2, 2, { mix: PAPER });
-      this.cross(s.x, s.y, s.on);
+      const s = sim.sight();
+      p.lamp(); this.flare.sight(p, this.tip, s.x, s.y, s.on); this.flare.shine(p);
     }
     // a gun he has just taken comes to his paws, turning, and then it's in the drawing
     if (this.taken && d.taking > 0 && dog.took < NEW[this.taken.kind].at) {
@@ -601,21 +599,20 @@ export class View {
     else { const u = t / 0.3; if (u < 1) show(q.old, u, paws, back, 52, u * Math.PI * 1.9, 1 - 0.75 * Math.max(0, u * 1.6 - 0.6)); else if (t > 1) this.swap = null; }
   }
   /** Through the sniper's glass: the same tower, nearer, whatever stands in between. */
-  private glass(sim: Sim, dog: Actor, q: { k: number; x: number; y: number; cx: number; cy: number }, on: boolean, t: number) {
+  private glass(sim: Sim, dog: Actor, q: { k: number; x: number; y: number; cx: number; cy: number }, on: boolean) {
     const p = this.p, k = Math.min(1.06, q.k), r = LENS.r * k, mark = on ? sim.marked() : null, [mx, my] = this.tip ?? [sim.dog.x, sim.dog.y], l = Math.hypot(q.cx - mx, q.cy - my) || 1;
     p.air(this.cam - 12, this.cam + this.h + 12, INK, 0.42 * Math.min(1, k), 0.42 * Math.min(1, k));
     // the line it will take: through everything
-    if (on) for (let s = 10; s < l - 12; s += 8 * p.px) p.pix("ball1", p.gx(mx + ((q.cx - mx) * s) / l), p.gy(my + ((q.cy - my) * s) / l));
+    if (on) p.thread(mx, my, q.cx - ((q.cx - mx) / l) * 10, q.cy - ((q.cy - my) / l) * 10, 1.9, { mix: PAPER, a: 0.85, fade: [0.3, 1] });
     if (r < 4) return;
     p.glass(q.x, q.y, r, q.cx, q.cy, LENS.zoom);
     this.win = [q.cy - LENS.r / LENS.zoom - 4, q.cy + LENS.r / LENS.zoom + 4];
     this.scene(sim, dog, 0, () => {});
     p.clear();
-    lens(p, q.x, q.y, k, mark, { x: q.cx, y: q.cy }, t);
+    lens(p, this.flare, q.x, q.y, k, mark, { x: q.cx, y: q.cy });
     // and where that is out there
     if (!on) return;
-    this.cross(q.cx, q.cy, !!mark);
+    this.flare.mark(p, q.cx, q.cy, !!mark);
   }
   /** What a gun is on: four corners round it once there's something there, a light where there isn't. */
-  private cross(x: number, y: number, on: boolean) { const p = this.p; p.pix(on ? "on" : "ball2", p.gx(x), p.gy(y)); if (on) p.pix("ball1", p.gx(x), p.gy(y)); }
 }

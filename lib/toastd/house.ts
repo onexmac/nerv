@@ -4,8 +4,8 @@ import { W, WALL, type Beam, type Cell, type Gate, type Gun } from "./level";
 import { ALONE } from "./guns";
 import { BEAM, type Sim } from "./sim";
 import type { Paint } from "./gl";
-import { ARC, FIRE, INK, PAPER, mix3, type RGB } from "./palette";
-import { round } from "./flare";
+import { ARC, FIRE, INK, LIGHT, PAPER } from "./palette";
+import type { Flare } from "./flare";
 import { rnd } from "./props";
 
 const span = (p: Paint, key: string) => { const f = p.atlas.frames[key]; return { w: f.w / f.s, h: f.h / f.s }; };
@@ -76,23 +76,17 @@ export function gift(p: Paint, kind: Gun, x: number, y: number, t: number, k = 1
 /** The sniper's glass: how big it is, how much bigger things are in it, and how far over the finger it stays. */
 export const LENS = { r: 64, zoom: 2.1, over: 108 };
 /** Its frame and its cross, `k` open. With something to hit the corners close on it. */
-export function lens(p: Paint, x: number, y: number, k: number, mark: { x: number; y: number } | null, at: { x: number; y: number }, t: number) {
-  // its rim: ink, three pixels of iron lit from above, ink
-  const u = p.px, r = Math.round((LENS.r * k) / u), X = p.gx(x), Y = p.gy(y), dot = (i: number, j: number, w: number, h: number, c: RGB) => p.block(X + i * u, Y + j * u, w, h, { mix: c });
-  if (r < 4) return;
-  const [hi, mid, low] = [0.78, 0.46, 0.24].map((q) => mix3(INK, PAPER, q));
-  round(p, X, Y, r + 4, (d, up) => { const q = Math.round(d) - r; return q < -1 || q > 4 ? null : q === 4 || q <= 0 ? INK : q === 1 ? low : up > r * 0.35 ? hi : up > -r * 0.4 ? mid : low; });
-  // its cross: four posts from the rim, two pixels thick and inked, and a light where they'd meet
-  for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = r - 9, b = 8, i = ux > 0 ? a : ux < 0 ? -a - b + 1 : -1, j = uy > 0 ? a : uy < 0 ? -a - b + 1 : -1; dot(i - 1, j - 1, (ux ? b : 2) + 2, (uy ? b : 2) + 2, INK); dot(i, j, ux ? b : 2, uy ? b : 2, PAPER); }
-  p.pix("ball1", X, Y);
-  if (mark) {
-    const mx = x + (mark.x - at.x) * LENS.zoom, my = y + (mark.y - at.y) * LENS.zoom, s = 10 + (Math.floor(t * 5) % 2);
-    if (Math.hypot(mx - x, my - y) < LENS.r * k - 20) {
-      const A = Math.round((mx - X) / u), B = Math.round((my - Y) / u);
-      // four corners closing on it, two pixels thick
-      for (const [g, c] of [[1, INK], [0, PAPER]] as const) for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const cx = A + a * s, cy = B + b * s; dot((a > 0 ? cx - 4 : cx) - g, cy - (b > 0 ? 1 : 0) - g, 5 + 2 * g, 2 + 2 * g, c); dot(cx - (a > 0 ? 1 : 0) - g, (b > 0 ? cy - 4 : cy) - g, 2 + 2 * g, 5 + 2 * g, c); }
-    }
-  }
+export function lens(p: Paint, f: Flare, x: number, y: number, k: number, mark: { x: number; y: number } | null, at: { x: number; y: number }) {
+  // its rim, a slim ring with a shade round it, and a cross that thins out before the middle
+  const r = LENS.r * k; if (r < 6) return;
+  p.hoop(x, y, r + 2, 16, { mix: INK, a: 0.6 }, 0, Math.PI * 2, true);
+  p.hoop(x, y, r, 14, { mix: p.light, tint: p.light, add: 1, a: 0.45 }, 0, Math.PI * 2, true);
+  p.hoop(x, y, r, 3, { mix: LIGHT });
+  for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.thread(x + ux * r, y + uy * r, x + ux * r * 0.3, y + uy * r * 0.3, 1.8, { mix: LIGHT, fade: [1, 0.15] });
+  p.gem(x, y, 2.4, { mix: LIGHT });
+  if (!mark) return;
+  const mx = x + (mark.x - at.x) * LENS.zoom, my = y + (mark.y - at.y) * LENS.zoom;
+  if (Math.hypot(mx - x, my - y) < r - 24) f.mark(p, mx, my, true, 1.9);
 }
 /** Anti-matter: a hole torn in the light, from the barrel to whatever the cross was on. It closes on itself, and what it
  *  tore loose is drawn into it. */
@@ -100,17 +94,17 @@ export function ray(p: Paint, q: { x: number; y: number; tx: number; ty: number;
   const k = q.t / life, w = (1 - k) ** 1.6, l = Math.hypot(q.tx - q.x, q.ty - q.y) || 1, ux = (q.tx - q.x) / l, uy = (q.ty - q.y) / l, N = Math.max(3, Math.round(l / 16)), step = Math.floor(q.t * 30);
   // a stroke of ink with a white edge: never the same width twice, thin at the barrel
   const wide = (i: number) => w * (0.45 + 0.55 * Math.min(1, (i / N) * 3)) * (0.72 + rnd(i * 2.3 + step + q.x) * 0.56), off = (i: number) => (i === 0 || i === N ? 0 : (rnd(i * 5.1 + step + q.y) - 0.5) * 5 * w);
-  for (const [r, L] of [[17, { mix: PAPER, a: 0.4 }], [9.5, { mix: PAPER }], [5.6, { mix: INK }]] as const)
+  for (const [r, L] of [[17, { mix: LIGHT, a: 0.4 }], [9.5, { mix: LIGHT }], [5.6, { mix: INK }]] as const)
     for (let i = 0; i < N; i++) {
       const a = i / N, b = (i + 1) / N, ra = wide(i) * r, rb = wide(i + 1) * r, oa = off(i), ob = off(i + 1), xa = q.x + ux * l * a - uy * oa, ya = q.y + uy * l * a + ux * oa, xb = q.x + ux * l * b - uy * ob, yb = q.y + uy * l * b + ux * ob;
       p.slab([xa - uy * ra, ya + ux * ra, xb - uy * rb, yb + ux * rb, xa + uy * ra, ya - ux * ra, xb + uy * rb, yb - ux * rb], L);
     }
   for (const [x, y, s, r] of [[q.x, q.y, 0.2, 1], [q.tx, q.ty, 0.66, -2]]) {
     const n = s * w * (1 + Math.sin(k * Math.PI) * 0.25);
-    p.put("x.boom0", x, y, { rot: r * (1 + k * 3), sx: n * 1.35, sy: n * 1.35, mid: true, mix: PAPER, k: 1 }); p.put("x.boom0", x, y, { rot: r * (1 + k * 3), sx: n, sy: n, mid: true, mix: INK, k: 1 });
+    p.put("x.boom0", x, y, { rot: r * (1 + k * 3), sx: n * 1.35, sy: n * 1.35, mid: true, mix: LIGHT, k: 1 }); p.put("x.boom0", x, y, { rot: r * (1 + k * 3), sx: n, sy: n, mid: true, mix: INK, k: 1 });
   }
   for (let i = 0; i < 18; i++) {
-    const s = rnd(i + q.x), o = (rnd(i * 3 + q.y) - 0.5) * 80 * Math.max(0, 1 - k * 1.7), m = i % 3 ? INK : PAPER;
+    const s = rnd(i + q.x), o = (rnd(i * 3 + q.y) - 0.5) * 80 * Math.max(0, 1 - k * 1.7), m = i % 3 ? INK : LIGHT;
     if (i < 11) p.round(q.x + ux * s * l - uy * o, q.y + uy * s * l + ux * o, 2.4 * (1 - k), { mix: m });
     else { const a = s * Math.PI * 2, far = (26 + rnd(i) * 44) * Math.max(0, 1 - k * 1.5); p.bar(q.tx + Math.cos(a) * far, q.ty + Math.sin(a) * far, q.tx + Math.cos(a) * (far + 13 * (1 - k)), q.ty + Math.sin(a) * (far + 13 * (1 - k)), 2.4 * (1 - k), { mix: m }); }
   }

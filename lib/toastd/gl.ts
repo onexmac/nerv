@@ -48,7 +48,7 @@ export class Paint {
   gx(x: number) { return Math.round(x / this.px) * this.px; }
   gy(y: number) { return this.foot + Math.round((y - this.foot) / this.px) * this.px; }
   private buf: WebGLBuffer;
-  readonly white: number; readonly dot: number; readonly disc: number; readonly glow: number;
+  readonly white: number; readonly dot: number; readonly disc: number; readonly glow: number; private cut: number; private core: number; private haze: number;
   calls = 0;
   /** The light of where we are. */
   light: RGB = [1, 1, 1];
@@ -74,10 +74,10 @@ export class Paint {
     images.forEach((im, i) => this.add(im, atlas.textures[i].size));
     this.art = this.tex.length; this.add(sheet.canvas, [sheet.canvas.width, sheet.canvas.height], true);
     // three plain marks: a filled square, a round dot, a soft light
-    const mark = (n: number, f: (r: number) => number) => {
+    const mark = (n: number, f: (r: number, x: number, y: number) => number) => {
       const c = document.createElement("canvas"); c.width = c.height = n;
       const x = c.getContext("2d")!, d = x.createImageData(n, n);
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = 255; d.data[k + 3] = 255 * f(Math.hypot(i + 0.5 - n / 2, j + 0.5 - n / 2) / (n / 2)); }
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * n + i) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = 255; const u = (i + 0.5) / (n / 2) - 1, v = (j + 0.5) / (n / 2) - 1; d.data[k + 3] = 255 * f(Math.hypot(u, v), Math.abs(u), Math.abs(v)); }
       x.putImageData(d, 0, 0);
       return this.add(c, [n, n]);
     };
@@ -86,6 +86,10 @@ export class Paint {
     // the same, for what's drawn large: an edge of a pixel or two
     this.disc = mark(512, (r) => Math.min(1, Math.max(0, (0.921 - r) * 80)));
     this.glow = mark(128, (r) => (r < 1 ? (1 - r) ** 2.4 : 0));
+    // light drawn thin: a cut diamond, and what a thread of it looks like across, its core and its haze
+    this.cut = mark(128, (_, x, y) => Math.min(1, Math.max(0, (0.92 - x - y) * 14)));
+    this.core = mark(32, (_, _x, y) => Math.min(1, Math.max(0, (0.94 - y) * 3.2)));
+    this.haze = mark(64, (_, _x, y) => (1 - y) ** 2.6);
   }
   private add(im: TexImageSource, size: [number, number], hard = false) {
     const gl = this.gl, t = gl.createTexture()!;
@@ -192,6 +196,18 @@ export class Paint {
   slab(c: number[], L: Look) { this.quad(this.white, c, 0.3, 0.3, 0.7, 0.7, L); }
   round(x: number, y: number, r: number, L: Look, soft = false) {
     this.quad(soft ? this.glow : r > 12 ? this.disc : this.dot, [x - r, y + r, x + r, y + r, x - r, y - r, x + r, y - r], 0, 0, 1, 1, L);
+  }
+  /** A small cut diamond of light, `r` from its middle to a point. */
+  gem(x: number, y: number, r: number, L: Look) { this.quad(this.cut, [x - r, y + r, x + r, y + r, x - r, y - r, x + r, y - r], 0, 0, 1, 1, L); }
+  /** A thread of light, soft at its edges; `fade` in its look runs from its first end to its last. `soft`, only its haze. */
+  thread(x0: number, y0: number, x1: number, y1: number, w: number, L: Look, soft = false) {
+    const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (-(y1 - y0) / l) * (w / 2), ny = ((x1 - x0) / l) * (w / 2);
+    this.quad(soft ? this.haze : this.core, [x0 + nx, y0 + ny, x1 + nx, y1 + ny, x0 - nx, y0 - ny, x1 - nx, y1 - ny], 0.45, 0, 0.55, 1, L);
+  }
+  /** The same bent round, all the way or from one angle to another. */
+  hoop(x: number, y: number, r: number, w: number, L: Look, a = 0, b = Math.PI * 2, soft = false) {
+    const n = Math.max(2, Math.ceil(((b - a) / Math.PI) * 32)), r0 = r - w / 2, r1 = r + w / 2;
+    for (let i = 0; i < n; i++) { const p = a + ((b - a) * i) / n, q = a + ((b - a) * (i + 1)) / n, c = Math.cos(p), s = Math.sin(p), d = Math.cos(q), t = Math.sin(q); this.quad(soft ? this.haze : this.core, [x + c * r1, y + s * r1, x + d * r1, y + t * r1, x + c * r0, y + s * r0, x + d * r0, y + t * r0], 0.45, 0, 0.55, 1, L); }
   }
   /** Air: a sheet of colour over the whole width, from one strength at its foot to another at its head. */
   air(y0: number, y1: number, c: RGB, a0: number, a1: number, add = 0) {

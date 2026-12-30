@@ -3,7 +3,7 @@
 // ever wider than its neighbour. The letters are the ones his other apps have (lib/axis-cube/glyph.js, lib/sr-cubo/small.ts).
 import { GLYPH } from "../axis-cube/glyph.js";
 import { SMALL } from "../sr-cubo/small";
-import { ART, COLD, HURT, MARKS } from "./sprites";
+import { ART, COLD, MARKS } from "./sprites";
 import { PIX } from "./palette";
 
 type Dot = [x: number, y: number];
@@ -133,26 +133,10 @@ function turned(r: string[], a: number): string[] {
   const big = grow(grow(r)), w = r[0].length, h = r.length, n = Math.ceil(Math.hypot(w, h)) | 1, c = Math.cos(a), s = Math.sin(a);
   return Array.from({ length: n }, (_, j) => Array.from({ length: n }, (_, i) => { const x = i - (n - 1) / 2, y = j - (n - 1) / 2; return big[Math.floor((-x * s + y * c + h / 2) * 4)]?.[Math.floor((x * c + y * s + w / 2) * 4)] ?? "."; }).join(""));
 }
-/** A round or a pointed thing drawn by rule, n pixels each way from its middle. */
-const plot = (n: number, c: (i: number, j: number) => string) => Array.from({ length: 2 * n + 1 }, (_, j) => Array.from({ length: 2 * n + 1 }, (_, i) => c(i - n, j - n)).join(""));
-/** A ring in flat bands, ink on both sides: from its outer line in, one letter a pixel. */
-const hoop = (r: number, bands: string) => plot(r, (i, j) => { const q = Math.floor(r + 0.5 - Math.hypot(i, j)); return q >= 0 && q < bands.length ? bands[q] : "."; });
-/** A flare: four points, a white heart, flat bands to its edge, and a line of ink. */
-const flare = (n: number) => { const at = (i: number, j: number, m: number) => (Math.abs(i) / m) ** 0.76 + (Math.abs(j) / m) ** 0.76 <= 1, near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]; return plot(n + 1, (i, j) => (at(i, j, n * 0.6) ? "w" : at(i, j, n * 0.82) ? "h" : at(i, j, n) ? "y" : near.some(([a, b]) => at(i + a, j + b, n)) ? "k" : ".")); };
-/** The ring round the finger: twelve blocks, as a fuel gauge has them, `lit` of them on, clockwise from the top. */
-export const BLOCKS = 12, DIAL = 14;
-const dial = (lit: number, hot = false) => plot(DIAL, (i, j) => {
-  const q = Math.floor(DIAL + 0.5 - Math.hypot(i, j)), a = ((Math.atan2(i, -j) / (Math.PI * 2) + 1) % 1) * BLOCKS, n = Math.floor(a), cut = Math.min(a - n, n + 1 - a) * ((Math.PI * 2) / BLOCKS) * Math.hypot(i, j);
-  return q < 0 || q > 4 ? "." : q === 0 || q === 4 || cut < 0.55 ? "k" : (n < lit ? (hot ? "hww" : "oyh") : "did")[q - 1];
-});
-const DRAWN: Record<string, string[]> = { halo: hoop(7, "kywk"), halo2: hoop(8, "kohwk"), flare1: flare(4), flare2: flare(5), flare3: flare(7), flare4: flare(8), "dial.hot": dial(BLOCKS, true) };
-for (let i = 0; i <= BLOCKS; i++) DRAWN[`dial.${i}`] = dial(i);
-
 export function sheet(): Sheet {
   const all: [string, string[]][] = [];
   for (const name of Object.keys(ART)) all.push([name, rows(name)]);
-  all.push(...Object.entries(DRAWN));
-  for (const [name, r] of [...all]) if (MARKS.includes(name)) for (const [to, by] of [["cold", COLD], ["hurt", name === "no" ? { ...HURT, w: "r", h: "r", y: "q" } : HURT]] as const) all.push([`${name}.${to}`, r.map((q) => [...q].map((c) => by[c] ?? c).join(""))]);
+  for (const [name, r] of [...all]) if (MARKS.includes(name)) all.push([`${name}.cold`, r.map((q) => [...q].map((c) => COLD[c] ?? c).join(""))]);
   for (const g of ["gun1", "gun2", "gun3"]) for (let i = 1; i < TURNS; i++) all.push([`${g}.${i}`, turned(rows(g), (i / TURNS) * Math.PI * 2)]);
   const W = 256, cuts: Sheet["cuts"] = {};
   let x = 1, y = 1, tall = 0;
