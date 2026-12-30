@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 53,
   "date": "2026-12-30",
-  "updatedAt": "2026-12-30T06:07:45.669Z",
+  "updatedAt": "2026-12-30T18:02:02.688Z",
   "isSample": false,
   "items": [
     {
@@ -38,6 +38,150 @@
   ],
   "suggestions": [
     {
+      "id": "rdr-playstation-plus-january-2027-free-games",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "PlayStation Plus January 2027 Free Games Lineup Officially Revealed",
+      "dek": "Sony Interactive Entertainment revealed January 2027's free Essential games for PlayStation Plus subscribers on Wednesday.",
+      "body": [
+        "Sony Interactive Entertainment revealed January 2027's free Essential games for PlayStation Plus subscribers on Wednesday. There's a little something for everyone to kick off the new year: Ghost of Yōtei Legends , Kena: Bridge of Spirits , Party Animals , and Tails of Iron 2: Whiskers of Winter will be available for subscribers at every tier of PlayStation Plus."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/playstation-plus-january-2027-games-announced-ps4-ps5-free-essential",
+      "also": [
+        "https://gematsu.com/2026/12/playstation-plus-monthly-games-lineup-for-january-2027-announced",
+        "https://gamespot.com/articles/playstation-plus-essential-free-games-for-january-2027"
+      ],
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/02/ghost-of-yotei-legends.jpg",
+      "added": "2026-12-30",
+      "nodes": [
+        "games",
+        "animals"
+      ]
+    },
+    {
+      "id": "rdr-does-this-man-have-the-strangest-job-at",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Does This Man Have the Strangest Job at an XBOX Studio?",
+      "dek": "This article originally appeared in XBOX – The 25th Anniversary Magazine .",
+      "body": [
+        "This article originally appeared in XBOX – The 25th Anniversary Magazine . You can see the original article, and so much more, right here .",
+        "Developers, directors, testers, artists, writers – these are all gaming jobs we’re familiar with. But you might be less au fait with gaming historians – the folk tasked with chronicling entire fictional universes to keep them on track.",
+        "When I found out about Sean Copeland, Blizzard’s Lore Historian Lead – or ‘Loremaster’ as he prefers to style it – I had to ask, how do you even…"
+      ],
+      "date": "2026-12-30",
+      "source": "Xbox Wire",
+      "url": "https://news.xbox.com/en-us/2026/12/30/blizzard-historian-interview-xbox",
+      "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/WoW_Camelot_Announce_Zones_Dalaran_021-1-67c41707f0b3c169f6bb-1024x576.jpg",
+      "added": "2026-12-30",
+      "photos": [
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/WoW_Camelot_Announce_Zones_Dalaran_021-1-67c41707f0b3c169f6bb-1024x576.jpg",
+        "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Blizzard-Historian-Hero-9e1e27ba4618834d8232.jpg"
+      ],
+      "nodes": [
+        "games",
+        "blizzard"
+      ]
+    },
+    {
+      "id": "rdr-playstation-plus-monthly-games-for-janua",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "PlayStation Plus Monthly Games for January: Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals, Tails of Iron 2: Whiskers of Winter",
+      "dek": "Battle supernatural warriors, cultivate spirits, and put up your paws, and adventure across a snow-ravaged land with the PlayStation…",
+      "body": [
+        "Battle supernatural warriors, cultivate spirits, and put up your paws, and adventure across a snow-ravaged land with the PlayStation Plus Monthly Games for January. Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals, and Tails of Iron 2: Whiskers of Winter will be available to all PlayStation Plus members* from Tuesday, January 5 to Monday February 1.",
+        "Let’s take a closer look at each of the games.",
+        "Team up with friends online to challenge monstrous, demonic versions of the Yōtei Six in this multiplayer…"
+      ],
+      "date": "2026-12-30",
+      "when": "2027-01-05",
+      "source": "PlayStation Blog",
+      "url": "https://blog.playstation.com/2026/12/30/playstation-plus-monthly-games-for-january-ghost-of-yotei-legends-kena-bridge-of-spirits-party-animals-tails-of-iron-2-whiskers-of-winter",
+      "image": "https://blog.playstation.com/tachyon/2026/12/dbd9ad4891f0a91b258ff91ff44c7748bfe25678.jpg",
+      "added": "2026-12-30",
+      "photos": [
+        "https://blog.playstation.com/tachyon/2026/12/dbd9ad4891f0a91b258ff91ff44c7748bfe25678.jpg",
+        "https://blog.playstation.com/tachyon/2026/12/28dedf9cdd3d160debca86f37d18345284a5d4c8.jpg?resize=1088%2C612&crop_strategy=smart&zoom=1",
+        "https://blog.playstation.com/tachyon/2026/12/55b1f142ac490412416ac47b7b4665b2fabd7613.jpg?resize=1920%2C1080&zoom=1",
+        "https://blog.playstation.com/tachyon/2026/12/846b403c6a6afaf6c7f31967f1ad77e260d686f8-scaled.jpg?resize=2560%2C1440&zoom=1",
+        "https://blog.playstation.com/tachyon/2026/12/846b403c6a6afaf6c7f31967f1ad77e260d686f8.jpg",
+        "https://blog.playstation.com/tachyon/2026/12/65716db5eca686c59e0152b963ddb24cbeb24f6e.jpg?resize=1920%2C1080&zoom=1",
+        "https://blog.playstation.com/tachyon/2026/12/be03b1db647e9ce3379f8f2bfbe1d51a197a450a.jpg?resize=1920%2C1080&zoom=1"
+      ],
+      "nodes": [
+        "games",
+        "animals",
+        "multiplayer",
+        "adventure"
+      ]
+    },
+    {
+      "id": "rdr-gta-6-fans-believe-rockstar-quietly-made",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "GTA 6 Fans Believe Rockstar Quietly Made It Harder to Maintain Relationship Level in a Recent Patch",
+      "dek": "One of the more prolific Rockstar fan accounts has been digging through the game’s metadata lately and they believe Rockstar quietly…",
+      "body": [
+        "The claim comes from Tex2 on the GTA Forums , in a thread created for players to air their frustrations with the game. \"I would say what sucks is that R* nerfed the relationship system in one of the latest patches without mentioning it,\" Tex2 said. \"They nerfed the points you get from a lot of activities and dropped the decay timer from six in-game hours to three. The timer pauses at home, and checking in resets it.\"",
+        "According to Tex2, it takes around 15 minutes in real-time for the option to “check in” with your…"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "update"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/relationship-level-patch-gta-6",
+      "image": "https://assets-prd.ignimgs.com/2026/12/30/gtavi-16-1798633158366.jpg",
+      "added": "2026-12-30",
+      "nodes": [
+        "games",
+        "gta-6"
+      ]
+    },
+    {
+      "id": "rdr-gta-6-players-are-making-maps-and-studyi",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "GTA 6 Players Are Making Maps and Studying Cut Content to Predict Potential Single-Player DLC",
+      "dek": "Tennis, cinema visits, home decorating, prone crawling, and crafting were all a part of GTA 6 at one point, but fell by the wayside as…",
+      "body": [
+        "Tennis, cinema visits, home decorating, prone crawling, and crafting were all a part of GTA 6 at one point, but fell by the wayside as Rockstar honed in on what was important to the game. Some of these features could potentially return for GTA 6 Online or DLC expansions (it’s weird that you can still pick up a tennis racket and hit a ball with it, throw and catch footballs, and even play full-fat golf if you can evade Leaf Links security). So, inevitably, fans have been digging into cut content to look for clues…"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "update"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/gta-6-players-are-making-maps-and-studying-cut-content-to-predict-potential-single-player-dlc",
+      "image": "https://assets-prd.ignimgs.com/2026/12/23/ultimate-edition-stock-305-04-1798059943088.jpg",
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.492,
+        "y": 0.156
+      },
+      "nodes": [
+        "games",
+        "single-player",
+        "gta-6"
+      ]
+    },
+    {
       "id": "rdr-warhammer-40-000-dark-heresy-gets-new-re",
       "franchise": "radar",
       "kind": "game",
@@ -62,6 +206,10 @@
       ],
       "image": "https://assets-prd.ignimgs.com/2026/12/29/screenshot-2026-12-29-153501-1798558511816.png",
       "added": "2026-12-30",
+      "photos": [
+        "https://assets-prd.ignimgs.com/2026/12/29/screenshot-2026-12-29-153501-1798558511816.png",
+        "https://assets-prd.ignimgs.com/2026/12/29/screenshot-2026-12-29-153501-1798558529577.png?width=3936&format=jpg&auto=webp&quality=80"
+      ],
       "focus": {
         "x": 0.439,
         "y": 0.215
@@ -152,6 +300,10 @@
       "url": "https://ign.com/articles/sonic-the-hedgehog-4-movie-toys-jakks-pacific",
       "image": "https://assets-prd.ignimgs.com/2026/12/29/sonic-4-toys-no-text-1280x720-larger-1798502805075.png",
       "added": "2026-12-30",
+      "photos": [
+        "https://assets-prd.ignimgs.com/2026/12/29/sonic-4-toys-no-text-1280x720-larger-1798502805075.png",
+        "https://assets-prd.ignimgs.com/2026/12/29/sp27-sonic-prhero-3000x1080-print-us-v11-1798502767762.png?width=3936&format=jpg&auto=webp&quality=80"
+      ],
       "nodes": [
         "games",
         "sonic-the-hedgehog-4",
@@ -569,6 +721,7 @@
         "x": 0.635,
         "y": 0.393
       },
+      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "bethesda",
@@ -605,6 +758,7 @@
         "x": 0.578,
         "y": 0.257
       },
+      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "adventure"
@@ -639,6 +793,7 @@
         "x": 0.517,
         "y": 0.242
       },
+      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "fantasy",
@@ -683,6 +838,7 @@
         "x": 0.608,
         "y": 0.242
       },
+      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "studios"
@@ -708,6 +864,7 @@
       "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Fate-Extra-Record-PV_12-28-26.jpg",
       "random": true,
       "added": "2026-12-30",
+      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "fate-extra-record",
@@ -747,6 +904,7 @@
         "x": 0.486,
         "y": 0.212
       },
+      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "early-access",
@@ -780,6 +938,7 @@
         "x": 0.491,
         "y": 0.26
       },
+      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "season",
@@ -1645,6 +1804,20 @@
       "url": "https://i-d.co/article/lucia-farrow-exhibition-interview",
       "image": "https://media.i-d.co/cdn-cgi/image/format=auto,quality=85/wp-content/uploads/2026/12/i-love-the-colors-of-these-ceramic-glazes-scaled.jpg",
       "added": "2026-12-30",
+      "photos": [
+        "https://media.i-d.co/cdn-cgi/image/format=auto,quality=85/wp-content/uploads/2026/12/i-love-the-colors-of-these-ceramic-glazes-scaled.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/pic-of-me-Renata-Kats-took-of-me-in-my-studio-hasn_t-been-used-for-anything-scaled.jpeg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/ceramic-image-decal-transfer-process-always-love-the-drops-of-water1-scaled.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/Laguna-Clay-Factory-residency-industrial-backdrop-scaled.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/pre-install1-scaled.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/LA-garage-studio-scaled.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/ceramic-image-decal-transfer-process-always-love-the-drops-of-water2-scaled.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/ceramic-glaze-testing.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/20261211_MKR_021-scaled.jpeg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/my-muses-ruby-and-maya-they-are-kneeling-in-front-of-a-ceramic-image-i-took-of-them-scaled.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/glazing-the-ceramics-before-the-firing1-scaled.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/opening-xx.jpg"
+      ],
       "nodes": [
         "style"
       ]
@@ -2676,7 +2849,6 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "morning",
   "cover": {
     "item": "rdr-the-end-of-history-launches-january-11-2",
     "clip": "/kit/updatr/covers/2026-W53-12-30.mp4",
@@ -2687,6 +2859,7 @@
     "url": "https://store.steampowered.com/app/2953520/",
     "trailer": 257433354
   },
+  "run": "refresh",
   "led": [
     "rdr-the-end-of-history-launches-january-11-2"
   ],
