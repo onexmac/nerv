@@ -132,6 +132,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     if (wheel.on) return;
     // a tap a moment before the pull takes hold still counts
     fired = true;
+    if (!sim.dog.have) view.beckon.tap();
     if (!sim.aim.on) { early = now; log.note("early"); return; }
     early = -1e9; shot = now; was = { ...at, dx: sim.aim.dx, dy: sim.aim.dy };
     const n = sim.dog.shells, w = world(at);
@@ -192,7 +193,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
     const way = slide(now);
     if (way && sim.roll(...way)) { haptic.select(); return; }
     if (way) { log.note("noroll", { way: way[0] }); since = -1e9; aim(); }
-    else if (!sim.aim.on && !fired && far < PULL.min && now - since < 280) cut();
+    else if (!sim.aim.on && !fired && far < PULL.min && now - since < 280) { view.beckon.tap(); cut(); }
     if (sim.aim.on && alive(now) < 1) { log.note("stay", { ms: Math.round(now - shot) }); sim.drop(); return; }
     if (sim.aim.on && sim.dog.on && !sim.leave(sim.aim.dx, sim.aim.dy)) log.note("noway", { a: Math.round(Math.atan2(sim.aim.dy, sim.aim.dx) * 180 / Math.PI), on: sim.dog.on });
     if (sim.aim.on) { log.pull = { far: Math.round(far), shot: shot > 0 ? Math.round(now - shot) : -1 }; haptic.drag(); if (!started) { started = true; title.dataset.off = "1"; hush(); } }
@@ -400,7 +401,7 @@ export async function mountToastd(host: HTMLElement, art: Art, play?: Play) {
       view.hud += ((started ? 1 : 0) - view.hud) * (1 - Math.exp(-7 * real));
       view.step(freeze > 0 ? dt : Math.max(dt, real * 0.35), sim);
       promise = sim.aim.on && !sim.scope.on && !d.down ? sim.path(sim.aim.dx, sim.aim.dy, sim.aim.power) : null;
-      view.flare.step(real, promise, promise ? 1 : 0, L); view.box.step(real, started ? d.gun : 0);
+      view.flare.step(real, promise, promise ? 1 : 0, L); view.beckon.step(real, sim, finger !== null); view.box.step(real, started ? d.gun : 0);
       const w = world(at); view.look(real, sim.scope.on, w.x, w.y, sim.scope);
     }
     if (hintFor > 0 && (hintFor -= real) <= 0) { hush(); if (next) { const i = sim.room; next = ""; teach(i); } }

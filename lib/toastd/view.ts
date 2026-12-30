@@ -4,6 +4,7 @@ import { W, WALL, type Carpet, type Level, type Spring, type Stage, type WorldKe
 import { COOK, GUARD, R, RELOAD, HEARTS, type Ev, type Sim } from "./sim";
 import { ALONE, DRAWN, NEW } from "./guns";
 import type { Wheel } from "./wheel";
+import { Beckon } from "./beckon";
 import { Flare } from "./flare";
 import { Hud } from "./hud";
 import { LENS, beam, cell, gift, lamps, lens, ray, wire } from "./house";
@@ -60,6 +61,7 @@ export class View {
   dark = 0;
   hud = 0;
   readonly flare = new Flare();
+  readonly beckon = new Beckon();
   readonly box = new Hud();
   private fx: Fx[] = [];
   /** What the sword goes through blows up right in front of him: all of it behind him, so his face is always there. */
@@ -338,7 +340,7 @@ export class View {
     const y = this.cam + (fh * s) / 2 - room * k, head = y + (fh * s) / 2, v = (q: number) => clamp((head - q) / (fh * s), 0, 1);
     this.p.put(w + ".far", W / 2, y, { sx: s, sy: s, part: [0, v(hi), 1, v(lo)], down });
   }
-  private rug(c: Carpet, seed = c.x) {
+  private rug(c: Carpet, look: Look = {}, seed = c.x) {
     const p = this.p, key = "c." + c.world, f = p.atlas.frames[key] as { w: number; h: number; s: number; ay: number; foot?: number }, long = f.w / f.s;
     const over = 7, len = Math.min(c.len + over, long - 8), n = seed * 0.37 + c.y * 0.11, flip = rnd(n) > 0.5;
     // both its real ends, joined somewhere in the middle where one lies over the other
@@ -349,7 +351,7 @@ export class View {
     const piece = (a: number, b: number, at: number, fade?: [number, number]) => {
       // put() holds a strip by its left end, so each part is set back by what is cut before it
       const x = (flip ? 1 : -1) * (len / 2 + a - at), y = lift;
-      p.put(key, ax + x * cs - y * sn, ay + x * sn + y * cs, { rot, flip, part: [u(a), 0, u(b), 1], fade });
+      p.put(key, ax + x * cs - y * sn, ay + x * sn + y * cs, { rot, flip, part: [u(a), 0, u(b), 1], fade, ...look });
     };
     // one is whole until the other is, then its fringe goes
     const back = long - len;
@@ -469,7 +471,7 @@ export class View {
       const [, by] = p.atlas.solid[g.key][0], s = L.solids[g.solid], y = g.top + by - g.h / 2, w = g.key[0] as WorldKey;
       p.put(g.key, x, y, {});
       for (const q of L.pieces) if (q.gate === i) p.put(q.key, q.x + x - g.x, q.y, { flip: q.flip, rot: (-q.rot * Math.PI) / 2, sx: q.scale, sy: q.scale });
-      this.rug({ world: w, on: "floor", x: s.x + x - g.x, y: g.top, len: s.w, solids: [], crate: -1 }, s.x);
+      this.rug({ world: w, on: "floor", x: s.x + x - g.x, y: g.top, len: s.w, solids: [], crate: -1 }, {}, s.x);
     });
     // the walls
     for (const st of L.stages) for (let n = 0, y = Math.max(-460, st.from); y < (st.from < L.top ? Math.min(st.to, L.top + 1100) : st.to); y += 230, n++) {
@@ -484,6 +486,7 @@ export class View {
     L.crates.forEach((c, i) => { if (sim.crates[i] && seen(c.y, 40)) p.put(c.key, c.x, c.y, { sx: c.scale, sy: c.scale }); });
     for (const q of L.swaps) if (seen(q.y, 40)) swap(p, q, q.kind === sim.phase, this.swapped, showAim, t);
     for (const c of L.carpets) if ((c.crate < 0 || sim.crates[c.crate]) && (c.swap === undefined || c.swap === sim.phase) && seen(c.on === "left" || c.on === "right" ? c.y + c.len / 2 : c.y, 30 + (c.on === "left" || c.on === "right" ? c.len / 2 : 0))) this.rug(c);
+    p.lamp(); this.beckon.draw(p, (c) => this.flare.over(c), (c, look) => this.rug(c, look)); if (showAim > 0) this.flare.shine(p);
 
     L.springs.forEach((q, i) => { if (seen(q.y + q.len / 2, q.len / 2 + 20)) this.band(q, i); });
 

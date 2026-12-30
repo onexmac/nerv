@@ -3,7 +3,7 @@
 // small cut diamonds evenly along the way he'll fly, a beam out of the floor where he'll land, and a slim ring round the finger,
 // closing as he pulls. Each has a breath of shade behind it, so white holds on a bright sky. The menus, the wheel and the foot of the screen stay in pixels (./pix.ts).
 import type { Paint } from "./gl";
-import type { Level } from "./level";
+import { W, WALL, type Carpet, type Level } from "./level";
 import type { Sim } from "./sim";
 import { R } from "./sim";
 import { FIRE, INK, LIGHT, PAPER, WARN, mix3, type RGB } from "./palette";
@@ -12,8 +12,8 @@ type Way = NonNullable<ReturnType<Sim["path"]>>;
 type End = { x: number; y: number; /** away from what he'll hold on to */ nx: number; ny: number; hold: boolean; bad: boolean; /** where his middle will be */ hx: number; hy: number; /** what there is of the edge on either side of it, as far as the beam goes */ lo: number; hi: number };
 /** How far the light reaches, how much of the tower's own is left round it, and how long it waits for him at most. */
 const FAR = 132, REST = 0.68, WAITS = 1.3;
-/** The beam, the ring and the diamonds: how big, how thick a line, and how far apart, in the tower's own units. */
-const BEAM = 124, HALF = 58, HAND = 33, LINE = 2.2, GEM = 4.2, GAP = 21;
+/** The beam (and how strong: Marcos took it down twice), the ring and the diamonds: how big, how thick a line, and how far apart, in the tower's own units. */
+const BEAM = 80, STRONG = 0.68, HALF = 58, HAND = 33, LINE = 2.2, GEM = 4.2, GAP = 21;
 const soft = (v: number) => { const q = Math.min(1, Math.max(0, v)); return q * q * (3 - 2 * q); };
 
 
@@ -41,16 +41,20 @@ export class Flare {
     const far = ([a, b]: [number, number]) => Math.max(a - at, at - b, 0), first = [...own].sort((a, b) => far(a) - far(b))[0];
     let [from, to] = first && far(first) < R + 1 ? first : [at - HALF, at + HALF];
     for (let was = -1; was !== to - from; ) { was = to - from; for (const [a, b] of own) if (a <= to + 2 && b >= from - 2) { from = Math.min(from, a); to = Math.max(to, b); } }
+    // a ledge goes on into the wall it stands in; its light doesn't
+    if (ny) { from = Math.max(from, WALL); to = Math.min(to, W - WALL); }
     // it stands on that, so none of it hangs off an end
     const q = Math.min(to - 4, Math.max(from + 4, at));
     return { x: flat ? q : x, y: flat ? y : q, nx, ny, hold: !!way.on && way.soft, bad: way.hurts, hx, hy, lo: Math.min(HALF, q - from), hi: Math.min(HALF, to - q) };
   }
+  /** How much of the beam stands on this moss already, 0 to 1. */
+  over(c: Carpet) { const e = this.end; return e && (c.on === "left" || c.on === "right" ? Math.abs(e.x - c.x) < 6 && e.y > c.y - 10 && e.y < c.y + c.len + 10 : Math.abs(e.y - c.y) < 6 && e.x > c.x - 10 && e.x < c.x + c.len + 10) ? this.on : 0; }
   throw() { if (this.end) this.waits = WAITS; }
   out() { this.waits = 0; }
 
   step(real: number, way: Way | null, aim: number, L: Level) {
     this.t += real; this.waits = Math.max(0, this.waits - real);
-    const e = Flare.end(way, L), to = e ? (e.hold ? 0.5 : e.bad ? 0.6 : 0.2) : this.waits > 0 && this.end?.hold ? 0.45 : 0;
+    const e = Flare.end(way, L), to = e ? (e.hold ? 0.4 : e.bad ? 0.6 : 0.2) : this.waits > 0 && this.end?.hold ? 0.36 : 0;
     if (e) {
       // the light swings from one place to the next, as one in his paw would
       const ease = this.k < 0.05 ? 1 : 1 - Math.exp(-20 * real);
@@ -123,23 +127,24 @@ export class Flare {
     const t = this.t, glow = p.light, { x, y, nx, ny } = e, beat = 0.5 + 0.5 * Math.sin(t * 5);
     // a chain has no floor: the glint is on its handle
     if (!nx && !ny) { this.glint(p, x, y, 15 + 3 * beat, k, GEM); return; }
-    const long = (BEAM + 8 * beat) * this.on, open = 0.4 + 0.6 * this.on, lo = e.lo * open, hi = e.hi * open, wide = lo + hi, mid = (hi - lo) / 2;
+    k *= STRONG;
+    const long = (BEAM + 5 * beat) * this.on, open = 0.4 + 0.6 * this.on, lo = e.lo * open, hi = e.hi * open, wide = lo + hi, mid = (hi - lo) / 2;
     /** A shaft of it, `w` across, `o` along the edge from where he lands and `l` high. */
     const up = (o: number, w: number, l: number, L: Parameters<Paint["thread"]>[5], haze = true) => { const X = x + Math.abs(ny) * o, Y = y + Math.abs(nx) * o; p.thread(X, Y, X + nx * l, Y + ny * l, w, L, haze); };
     // the shade it stands in, its glow, and its body, which is as wide as the floor lets it be
-    up(mid, wide * 1.7, long, { mix: INK, a: 0.42 * k, fade: [1, 0] });
-    up(mid, wide * 1.8, long * 0.9, { mix: glow, tint: glow, add: 1, a: 0.5 * k, fade: [1, 0] });
-    up(mid, wide, long, { mix: LIGHT, a: 0.3 * k, fade: [1, 0] }, false);
-    up(mid, wide, long * 0.5, { mix: LIGHT, a: 0.3 * k, fade: [1, 0] }, false);
+    up(mid, wide * 1.7, long, { mix: INK, a: 0.34 * k, fade: [1, 0] });
+    up(mid, wide * 1.8, long * 0.9, { mix: glow, tint: glow, add: 1, a: 0.38 * k, fade: [1, 0] });
+    up(mid, wide, long, { mix: LIGHT, a: 0.24 * k, fade: [1, 0] }, false);
+    up(mid, wide, long * 0.5, { mix: LIGHT, a: 0.22 * k, fade: [1, 0] }, false);
     // shafts in it, coming and going, and the brightest where he'll be
-    for (let i = 0; i < 5; i++) { const o = -lo + wide * [0.14, 0.33, 0.52, 0.7, 0.88][i], q = 0.5 + 0.5 * Math.sin(t * [1.7, 2.3, 1.3, 2.7, 1.9][i] + i * 2); up(o, [13, 20, 11, 22, 12][i] * open, long * (0.7 + 0.35 * q), { mix: LIGHT, a: (0.18 + 0.3 * q) * k, fade: [1, 0] }); }
-    up(0, 30 * open, long * 1.05, { mix: LIGHT, a: 0.6 * k, fade: [1, 0] });
+    for (let i = 0; i < 5; i++) { const o = -lo + wide * [0.14, 0.33, 0.52, 0.7, 0.88][i], q = 0.5 + 0.5 * Math.sin(t * [1.7, 2.3, 1.3, 2.7, 1.9][i] + i * 2); up(o, [13, 20, 11, 22, 12][i] * open, long * (0.7 + 0.35 * q), { mix: LIGHT, a: (0.14 + 0.24 * q) * k, fade: [1, 0] }); }
+    up(0, 30 * open, long * 1.05, { mix: LIGHT, a: 0.46 * k, fade: [1, 0] });
     // the floor it leaves, alight to its very end, or thinning out where it goes on
     for (const q of [-lo, hi]) {
       const last = (q < 0 ? e.lo : e.hi) < HALF ? 1 : 0;
       const X = x + Math.abs(ny) * q, Y = y + Math.abs(nx) * q;
-      p.thread(x, y, X, Y, 26, { mix: glow, tint: glow, add: 1, a: 0.8 * k, fade: [1, 0.35 * last] }, true);
-      p.thread(x, y, X, Y, 3.6, { mix: LIGHT, a: k, fade: [1, 0.55 * last] });
+      p.thread(x, y, X, Y, 26, { mix: glow, tint: glow, add: 1, a: 0.6 * k, fade: [1, 0.35 * last] }, true);
+      p.thread(x, y, X, Y, 3, { mix: LIGHT, a: 0.85 * k, fade: [1, 0.55 * last] });
     }
     // and motes going up in it
     for (let i = 0; i < 8; i++) { const u = (t * 0.42 + i * 0.27) % 1, o = -lo + wide * [0.5, 0.12, 0.82, 0.3, 0.68, 0.06, 0.94, 0.42][i]; p.gem(x + nx * long * u + Math.abs(ny) * o, y + ny * long * u + Math.abs(nx) * o, i % 3 ? 1.6 : 2.2, { mix: LIGHT, a: k * soft(u * 6) * soft((1 - u) * 2) }); }

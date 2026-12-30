@@ -56,7 +56,7 @@ export type Gate = { solid: number; key: string; x: number; /** where it hides, 
 export type Trap = { y: number; first: number[]; again: number[]; wait: Map<number, number> };
 export type Stage = { world: WorldKey; from: number; to: number; name: string };
 /** A room: the picture holds still on it, from its floor to the next. */
-export type Room = { from: number; to: number; name: string; world: WorldKey; /** where he stands as it begins */ x: number; /** what he carries as he comes in */ gun: Gun; /** what it says as he gets there */ hint?: string };
+export type Room = { from: number; to: number; name: string; world: WorldKey; /** where he stands as it begins */ x: number; /** what he carries as he comes in */ gun: Gun; /** what it says as he gets there */ hint?: string; /** in the first ones, the moss on its way up, in order (./beckon.ts) */ stops: Carpet[] };
 export type Level = {
   stages: Stage[]; springs: Spring[]; rooms: Room[]; solids: Solid[]; carpets: Carpet[]; pieces: Piece[]; crates: Crate[]; spikes: Spikes[]; saws: Saw[]; mines: Mine[];
   coils: Coil[]; turrets: Turret[]; hatches: Hatch[]; foes: Foe[]; bones: { x: number; y: number }[]; fires: Fire[]; chains: Chain[]; zaps: Zap[]; doors: Door[]; swaps: Swap[]; top: number;
@@ -211,15 +211,21 @@ export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: 
   put("O", 0, [["long", 100, 0], ["long", 262, 0]]);
   // each room, and over it the floor of the next: a slab, and the bulkhead that shuts behind him
   const NAMES: Record<WorldKey, string> = { O: "The ship", B: "The station", R: "The fortress" };
+  const sword = sections.findIndex((r) => r.needs.includes("slash"));
   let at = 0, x = start.x;
   sections.forEach((r, i) => {
     const next = sections[i + 1], w = next?.world ?? r.world, f = FLOOR[w][r.out], key = `${w}.long`, s = size(key), [, , bw, bh] = atlas.solid[key][0], head = at + r.h;
     L.gates.push({ solid: solid(f.gate - bw / 2, head - bh, bw, bh), key, x: f.gate, home: f.home, top: head, h: s.h, cells: [], turrets: [] });
     L.solids[L.gates[i].solid].gate = i;
     L.traps.push(null);
-    L.rooms.push({ from: at, to: head, name: r.name, world: r.world, x, gun, hint: r.hint });
+    L.rooms.push({ from: at, to: head, name: r.name, world: r.world, x, gun, hint: r.hint, stops: [] });
     put(w, head, [["long", f.slab, 0]]);
     put(r.world, at, r.items, i);
+    // until a tap means the sword, his way up is shown to him: the holds of the room's own route
+    if (i < sword) for (const q of r.route ?? []) if (q.length > 2) {
+      const [, X, Y] = q as [string, number, number], y = at + Y, c = L.carpets.find((c) => (c.on === "floor" ? Math.abs(c.y - y) < 3 && X > c.x - 12 && X < c.x + c.len + 12 : c.on !== "ceil" && Math.abs(c.x - X) < 3 && y > c.y - 12 && y < c.y + c.len + 12));
+      if (c && !L.rooms[i].stops.includes(c)) L.rooms[i].stops.push(c);
+    }
     // where he comes up over the edge of its floor, whichever side the way in is on
     x = 180;
     if (!next || next.world !== r.world) L.stages.push({ world: r.world, name: NAMES[r.world], from: L.stages.length ? L.stages[L.stages.length - 1].to : -400, to: next ? head - 16 : head + 1200 });

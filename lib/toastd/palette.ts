@@ -12,6 +12,8 @@ export const INK: RGB = [0.1, 0.075, 0.07];
 export const PAPER: RGB = [1, 0.965, 0.89];
 /** The middle of any light he aims with. */
 export const LIGHT: RGB = [1, 0.995, 0.98];
+/** The moss he has to get to, lit. */
+export const MOSS: RGB = [0.78, 1, 0.45];
 export const FIRE: RGB = [1, 0.72, 0.3];
 export const HOT: RGB = [1, 0.42, 0.14];
 /** The smoke behind a rolling fireball. */
