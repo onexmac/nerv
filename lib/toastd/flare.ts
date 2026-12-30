@@ -13,7 +13,7 @@ type End = { x: number; y: number; /** away from what he'll hold on to */ nx: nu
 /** How far the light reaches, how much of the tower's own is left round it, and how long it waits for him at most. */
 const FAR = 132, REST = 0.68, WAITS = 1.3;
 /** The beam (and how strong: Marcos took it down twice), the ring and the diamonds: how big, how thick a line, and how far apart, in the tower's own units. */
-const BEAM = 80, STRONG = 0.68, HALF = 58, HAND = 33, LINE = 2.2, GEM = 4.2, GAP = 21;
+const BEAM = 80, STRONG = 0.68, HALF = 58, HAND = 33, LINE = 2.2, GEM = 4.2, GAP = 33, FIRST = 58;
 const soft = (v: number) => { const q = Math.min(1, Math.max(0, v)); return q * q * (3 - 2 * q); };
 
 
@@ -107,14 +107,14 @@ export class Flare {
     for (let i = 1; i < all.length; i++) { const l = Math.hypot(all[i][0] - all[i - 1][0], all[i][1] - all[i - 1][1]); long += l; if (i <= turn) upto += l; }
     // where he'd touch a spring wall, as a pool guide draws the ball there
     if (bank) this.ring(p, bank[0], bank[1], 7, 1.8, 0.8 * show, c, glow);
-    // evenly along it whatever his speed, a light running through them; none in his fur
+    // evenly along it whatever his speed, a light running through them; the first one well clear of him
     const run = (t * 300) % (long + 160);
-    for (let i = 1, s = 0, next = GAP + 9; i < all.length; i++) {
+    for (let i = 1, s = 0, next = Math.min(FIRST, long * 0.4); i < all.length; i++) {
       const [x0, y0] = all[i - 1], [x1, y1] = all[i], l = Math.hypot(x1 - x0, y1 - y0);
       for (; l && next <= s + l; next += GAP) {
         const u = (next - s) / l, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u, left = open ? 99 : e ? Math.hypot(x - e.hx, y - e.hy) : long - next, past = next > upto;
         const a = soft((show * 1.25 * long - next) / 40) * soft((left - (e?.hold ? 2 : 11)) / 9) * (next <= live * long ? 1 : 0.35) * (past ? 0.8 : 1) * (bank && Math.abs(next - upto) < 13 ? 0 : 1);
-        if (a > 0.02) this.gem(p, x, y, (past ? 3.2 : GEM) * (1 + 0.38 * Math.max(0, 1 - Math.abs(next - run) / 34)), a, c, glow);
+        if (a > 0.02) this.gem(p, x, y, (past ? 3.2 : GEM) * (1 + 0.38 * Math.max(0, 1 - Math.abs(next - run) / 48)), a, c, glow);
       }
       s += l;
     }
