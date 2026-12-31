@@ -78,15 +78,15 @@ export const SECTIONS: Section[] = [
   // each thing by itself, and a rest between
   { name: "All of it", world: "O", h: 1235, out: [180, -1], needs: ["roll", "recoil", "shotgun"], items: [["beam", "h", 352, 34, 326], ["long", 134, 420], ["door", 575, 2, 3, 1], ["long", 226, 665]],
     route: [["sling roll", 134, 420], ["shotgun"], ["sling", 226, 665], ["sling kick", 180, 1235]] },
-  // ---- the station: the place itself moves, and the rifle, far and one at a time
-  { name: "The rifle", world: "B", h: 895, out: [240, 1], needs: ["rifle"], hint: "One round, and it goes as far as he can see", items: [
+  // ---- the station: the place itself moves, and the musket, far and one at a time
+  { name: "The musket", world: "B", h: 895, out: [240, 1], needs: ["musket"], hint: "One round, and it goes as far as he can see", items: [
     ["gun", 2, 230, 0], ["cell", 312, 330], ["ledge", "L", 215], ["long", 119.3, 440], ["long", 119.3, 504.6], ["cell", 50, 455, true], ["small", 290, 420]],
-    route: [["roll", 230], ["rifle"], ["sling", 100, 215], ["sling", 290, 420], ["rifle"], ["sling", 119, 504.6], ["sling", 240, 895]] },
-  // the rifle for what's far down a slit, the shotgun for a way up that's too high to jump
-  { name: "One for each", world: "B", h: 920, out: [120, -1], needs: ["rifle", "recoil"], hint: "Hold a finger on him: he changes guns", items: [["long", 119.3, 64.6], ["cell", 48, 15, true], ["long", 240.7, 530]],
-    route: [["rifle"], ["sling", 119, 64.6], ["sling kick", 240, 530], ["sling", 120, 920]] },
-  { name: "Shoot, then run", world: "B", h: 900, out: [180, 1], needs: ["rifle"], hint: "This one wakes up again", items: [["long", 240.7, 64.6], ["cell", 312, 15, true, 20], ["long", 119.3, 290], ["ledge", "R", 510]],
-    route: [["rifle"], ["sling", 240, 64.6], ["sling", 119, 290], ["sling", 270, 510], ["sling", 180, 900]] },
+    route: [["roll", 230], ["musket"], ["sling", 100, 215], ["sling", 290, 420], ["musket"], ["sling", 119, 504.6], ["sling", 240, 895]] },
+  // the musket for what's far down a slit, the shotgun for a way up that's too high to jump
+  { name: "One for each", world: "B", h: 920, out: [120, -1], needs: ["musket", "recoil"], hint: "Hold a finger on him: he changes guns", items: [["long", 119.3, 64.6], ["cell", 48, 15, true], ["long", 240.7, 530]],
+    route: [["musket"], ["sling", 119, 64.6], ["sling kick", 240, 530], ["sling", 120, 920]] },
+  { name: "Shoot, then run", world: "B", h: 900, out: [180, 1], needs: ["musket"], hint: "This one wakes up again", items: [["long", 240.7, 64.6], ["cell", 312, 15, true, 20], ["long", 119.3, 290], ["ledge", "R", 510]],
+    route: [["musket"], ["sling", 240, 64.6], ["sling", 119, 290], ["sling", 270, 510], ["sling", 180, 900]] },
   { name: "The chain", world: "B", h: 1010, out: [180, -1], needs: ["chain"], hint: "Fly into the chain: he takes hold, and swings", kick: "two shots in the air get him past it, and that's for him to find out", items: [["long", 240.7, 620], ["chain", 200, 586, 290]],
     route: [["sling", 200, 330], ["sling", 240.7, 620], ["sling", 180, 1010]] },
   { name: "Over the thorns", world: "B", h: 1115, out: [180, 1], needs: ["chain"], items: [["long", 119.3, 400], ["spikes3", "up", 62, 400], ["spikes3", "up", 120, 400], ["spikes3", "up", 178, 400], ["chain", 130, 366, 130], ["long", 240.7, 725], ["chain", 200, 691, 195]],
@@ -102,15 +102,15 @@ export const SECTIONS: Section[] = [
   { name: "The cushion", world: "B", h: 1015, out: [180, 1], needs: ["spring"], hint: "He leaves a cushion as he came in", kick: "two shots in the air get him over the thorns, and that's for him to find out", items: [["long", 240.7, 215], ["spring", "L", 260, 420], ["long", 240.7, 430], ["spring", "L", 490, 680], ["long", 240.7, 625], ["spikes3", "up", 183, 625]],
     route: [["sling", 240, 215], ["sling", 240, 430], ["sling", 285, 625], ["sling", 180, 1015]] },
   // two guns, three guards in order, and half of the floor under him bites
-  { name: "Quick on his feet", world: "B", h: 840, out: [180, -1], needs: ["shotgun+rifle"], items: [["long", 119.3, 215], ["zap", 75, 215, 0], ["door", 360, 2, 1, 3], ["long", 240.7, 445]],
-    route: [["rifle"], ["sling", 119, 215], ["shotgun"], ["sling", 240, 445], ["sling", 180, 840]] },
+  { name: "Quick on his feet", world: "B", h: 840, out: [180, -1], needs: ["shotgun+musket"], items: [["long", 119.3, 215], ["zap", 75, 215, 0], ["door", 360, 2, 1, 3], ["long", 240.7, 445]],
+    route: [["musket"], ["sling", 119, 215], ["shotgun"], ["sling", 240, 445], ["sling", 180, 840]] },
   // ---- the fortress: they were waiting for him
   { name: "Vacuums", world: "R", h: 1035, out: [180, 1], needs: [], hint: "It charges at what it finds on its floor", items: [["long", 245, 215], ["vac", 215, 300, 215], ["long", 115, 430], ["vac", 60, 145, 430], ["ledge", "R", 645]],
     route: [["sling", 245, 215], ["sling", 115, 430], ["sling", 280, 645], ["sling", 180, 1035]] },
   { name: "Pressure cookers", world: "R", h: 1035, out: [180, 1], needs: [], hint: "Its spikes peek out first", items: [["long", 115, 215], ["cook", 62, 145, 215], ["long", 245, 430], ["cook", 215, 298, 430], ["ledge", "L", 645]],
     route: [["sling", 115, 215], ["sling", 245, 430], ["sling", 80, 645], ["sling", 180, 1035]] },
   { name: "Crossfire", world: "R", h: 1035, out: [180, 1], needs: [], hint: "They feed the port", items: [["long", 115, 215], ["turret", "L", 330, true], ["long", 245, 430], ["turret", "R", 520, true], ["ledge", "L", 645]],
-    route: [["sling", 115, 215], ["rifle"], ["sling", 245, 430], ["rifle"], ["sling", 80, 645], ["sling", 180, 1035]] },
+    route: [["sling", 115, 215], ["musket"], ["sling", 245, 430], ["musket"], ["sling", 80, 645], ["sling", 180, 1035]] },
   // ---- the sniper: walls are no matter
   { name: "The sniper", world: "R", h: 875, out: [180, -1], needs: ["sniper"], hint: "Hold, tap for the scope, put it on what you want gone, tap again", items: [
     ["gun", 3, 70, 0], ["mid", 83, 150], ["col", 117, 227.7], ["long", 115, 258], ["cell", 62, 174], ["ledge", "R", 485]],

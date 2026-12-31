@@ -40,7 +40,7 @@ say(rooms ? "By room" : "By world", WORLD.map((w, i) => {
 const stay = new Map();
 for (const v of visits) { const at = v.r.filter((r) => r.k === "room"); at.forEach((r, k) => { const n = at[k + 1]; if (!n || n.i !== r.i + 1) return; const q = stay.get(r.i) ?? []; q.push([(n.clock - r.clock) || 0, n.falls - r.falls]); stay.set(r.i, q); }); }
 if (stay.size) say("How long a room holds them", [...stay].sort((a, b) => mid(b[1].map((q) => q[0])) - mid(a[1].map((q) => q[0]))).slice(0, 10).map(([i, q]) => `${WORLD[i]}: ${mid(q.map((x) => x[0]))} s, ${q.reduce((n, x) => n + x[1], 0)} falls in ${q.length} ${q.length === 1 ? "visit" : "visits"}`));
-const GUN = ["nothing", "shotgun", "rifle", "sniper"], by = (k, g) => all.filter((r) => r.k === k && (g === undefined || r.gun === g));
+const GUN = ["nothing", "shotgun", "musket", "sniper"], by = (k, g) => all.filter((r) => r.k === k && (g === undefined || r.gun === g));
 say("Guns", [1, 2].map((g) => { const q = by("shot", g); return q.length ? `${GUN[g]}: ${q.length} shots, ${pct(q.filter((r) => r.hits).length, q.length)} hit something` : ""; }), by("scope").length ? `sniper: scope opened ${by("scope").length} times, fired ${by("ray").length}, ${pct(by("ray").filter((r) => r.hits).length, by("ray").length)} hit something` : "",
   by("wheel").length ? `the wheel: opened ${by("wheel").length} times; ${by("arm").length} changes (${tally(by("arm"), (r) => GUN[r.kind]).map(([k, n]) => `${k} ${n}`).join(", ")}), ${by("arm").filter((r) => r.air).length} in the air` : by("arm").length ? `${by("arm").length} changes of gun` : "", by("nothing").length ? `a tap for a shot with nothing in his paws: ${by("nothing").length}` : "");
 const hurts = all.filter((r) => r.k === "hurt" || r.k === "dead");

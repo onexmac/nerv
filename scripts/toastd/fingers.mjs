@@ -3,7 +3,8 @@
 // wanted the shot: he stays; later, or once the sling is turned somewhere else, he flies. One that goes back near where it began
 // lets go of the sling, and may pull again; a short pull still flings. And the sword: a tap in the air, on his feet or on a wall
 // draws it; a finger that rests, one that went out and back, a tap on a chain, or the second finger of a sling don't.
-//   node scripts/toastd/fingers.mjs <toastd.html>
+// Then the card at the head of the screen, and the home page, by finger as well.
+//   node scripts/toastd/fingers.mjs <toastd.html> [1|2|3]   (one third of it: his sling and his sword; his guns and his rolls; the card)
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -13,7 +14,7 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto('file://' + path.resolve(process.argv[2]));
   await p.waitForFunction(() => window.toastd, null, { timeout: 20000 });
-  const r = await p.evaluate(async () => {
+  const r = await p.evaluate(async (part) => {
     const c = document.querySelector('.td-stage'), wait = (ms) => new Promise((r) => setTimeout(r, ms)), out = {}, at = (name) => toastd.sim.L.rooms.findIndex((r) => r.name === name);
     // a finger as a phone sends it: its pointer event, then its touch event
     // `clock`, when it's set, is the finger's own time: how quick a slide is mustn't hang on how fast this machine draws
@@ -37,6 +38,7 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
       await wait(1000); say('end', a, 150, 350); await wait(80); out[name].flew = !toastd.sim.dog.on;
       await wait(350);
     };
+    if (!part || part === 1) {
     await go('ids 1, 2', 1, 2); await go('ids 0, 1', 0, 1); await go('ids -7, -6', -7, -6); await go('ids 1870578493, -1870578493', 1870578493, -1870578493);
     await go('second thumb on the bench key', 1, 2, document.querySelector('.td-key')); await go('tap just before the pull', 1, 2, undefined, 1);
     // the sword: he's thrown up by hand, then the finger does its part
@@ -86,6 +88,7 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
     await after('fire, let go at once: he stays', false, 60); await after('fire, let go at 0.3 s: he stays', false, 300);
     await after('fire, let go at 0.7 s: he stays', false, 700); await after('fire, hold on, let go at 1 s: he flies', true, 1000); await after('fire, turn the sling, let go: he flies', true, 150, true);
     await after('fire twice, let go: he stays', false, 120, false, 2); await after('in the air, fire, let go: no sling waits', false, 100, false, 1, true);
+    }
     // his guns: a finger that rests on him brings them out; slide and let go, or let go and tap one; and none of it is a sling or a swing
     const T = toastd, him = () => { const un = c.getBoundingClientRect().width / 360, d = T.sim.dog; return [d.x * un, (T.view.cam + T.view.h - d.y - 14) * un, un]; };
     const wheel = async (name, want, act, room = at('The door at the top')) => {
@@ -95,6 +98,7 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
     };
     const spot = (k) => { const s = T.wheel.slots[k - 1], un = c.getBoundingClientRect().width / 360, [x, y] = T.wheel.place(T.wheel.base, k - 2, 1); return [x * un, (T.view.cam + T.view.h - y) * un, s]; };
     const slide = async (x, y, X, Y) => { for (let i = 1; i < 6; i++) { say('move', 1, x + ((X - x) * i) / 5, y + ((Y - y) * i) / 5); await wait(16); } };
+    if (!part || part === 2) {
     await wheel('hold on him: they come out', { gun: 3, open: true }, async (x, y) => { say('start', 1, x, y); await wait(420); });
     if (1) say('end', 1, 0, 0);
     for (const k of [1, 2, 3]) await wheel(`hold, slide to ${k}, let go`, { gun: k }, async (x, y) => { say('start', 1, x, y); await wait(420); const [X, Y] = spot(k); await slide(x, y, X, Y); say('end', 1, X, Y); });
@@ -126,8 +130,29 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
     const brink = async () => { const r = T.sim.L.rooms[at('In order')], c = T.sim.L.carpets.find((q) => q.on === 'floor' && q.y > r.from + 100 && q.y < r.to - 60 && q.x > 60); Object.assign(T.sim.dog, { x: c.x + 14, y: c.y + 16.01, on: 'floor', vx: 0, vy: 0 }); T.sim.dog.hold = T.sim.under(); await wait(60); };
     await flick('on an edge, a quick one is the roll', (d) => d.roll > 0 && d.soars, async () => { await brink(); await pull(4, -60, 80); });
     await flick('on an edge, a slow one is the sling down off it', (d) => !d.roll && !d.on && d.vy < 0, async () => { await brink(); await pull(12, -90, 420); });
+    }
+    if (part && part !== 3) return out;
+    // the card: a tap opens it and a tap folds it, it's pulled down and pushed up, a swipe to the right folds it, and no finger on it slings him
+    const C = T.card, key = document.querySelector('.td-key'), body = document.querySelector('.td-in'), box = () => document.querySelector('.td-card').getBoundingClientRect(), menu = async (name, want, act, open = false) => {
+      T.go(at('In order')); await wait(200); if (open) { T.bench(true); await wait(900); } const g = await act() ?? {}; await wait(700); out[name] = { up: C.up, tall: Math.round(box().height), aim: T.sim.aim.on, ...g, ok: C.up === want && !T.sim.aim.on && !!T.sim.dog.on && g.ok !== false }; T.bench(false); await wait(500);
+    };
+    const drag = async (el, x, y, X, Y, end = true) => { say('start', 1, x, y, el); for (let i = 1; i < 7; i++) { say('move', 1, x + ((X - x) * i) / 6, y + ((Y - y) * i) / 6); await wait(16); } if (end) say('end', 1, X, Y); };
+    await menu('a tap on the bar opens the menu', 'menu', async () => { say('start', 1, 200, 30, key); say('end', 1, 200, 30); key.click(); });
+    await menu('and a tap folds it', 'bar', async () => { say('start', 1, 200, 30, key); say('end', 1, 200, 30); key.click(); }, true);
+    await menu('the bar goes along with a finger, and opens', 'menu', async () => { const was = box().height; await drag(key, 200, 30, 200, 120, false); await wait(200); const tall = box().height; say('end', 1, 200, 120); return { was: Math.round(was), with: Math.round(tall), ok: tall > was + 40 }; });
+    await menu('pulled a hair, it stays a bar', 'bar', () => drag(key, 200, 30, 200, 48));
+    await menu('pushed up it folds', 'bar', () => drag(body, 200, 300, 200, 200), true);
+    await menu('swiped to the right it folds', 'bar', () => drag(body, 100, 300, 220, 304), true);
+    await menu('pushed a little, it comes back', 'menu', () => drag(body, 200, 300, 200, 270), true);
+    await menu('a finger on the tower folds it', 'bar', async () => { say('start', 1, 200, 640); say('end', 1, 200, 640); }, true);
+    await menu('its scale picks a room, and Go goes there', 'bar', async () => { const q = document.querySelectorAll('.td-scale i')[9].getBoundingClientRect(), s = document.querySelector('.td-scale'); s.setPointerCapture = () => {}; say('start', 1, q.left, q.top + 5, s); say('end', 1, q.left, q.top + 5); document.querySelector('.td-go').click(); await wait(300); return { room: T.sim.room, ok: T.sim.room === 9 }; }, true);
+    // the home page: a pull lifts it, letting go of the pull brings it back; a tap or a sling and the climb is on
+    const page = async (name, act) => { T.home(); await wait(1500); for (let i = 0; i < 40 && (C.coming || !T.sim.dog.on); i++) await wait(100); const was = [C.up, C.coming, T.sim.room, T.sim.dog.on]; const g = await act(); out[name] = { was, up: C.up, ...g }; say('end', 1, 200, 400); await wait(300); };
+    await page('home: a tap folds it up and says how', async () => { say('start', 1, 200, 400); await wait(50); say('end', 1, 200, 400); await wait(700); return { says: C.says, ok: C.up === 'bar' && !!C.says && !!T.sim.dog.on && T.sim.dog.sword < 0 }; });
+    await page('home: a pull lifts it, back again it comes down', async () => { say('start', 1, 200, 400); for (let i = 1; i < 7; i++) { say('move', 1, 200, 400 + i * 16); await wait(16); } await wait(300); const up = C.up; for (let i = 6; i >= 0; i--) { say('move', 1, 200, 400 + i * 16); await wait(16); } say('end', 1, 200, 400); await wait(900); return { then: C.up, during: up, ok: up === 'bar' && C.up === 'home' && !!T.sim.dog.on }; });
+    await page('home: the first sling is his first sling', async () => { say('start', 1, 200, 400); for (let i = 1; i < 7; i++) { say('move', 1, 200 - i * 4, 400 + i * 16); await wait(16); } await wait(250); say('end', 1, 176, 496); await wait(80); const flew = !T.sim.dog.on; await wait(900); return { flew, ok: flew && C.up === 'bar' && !C.coming }; });
     return out;
-  });
+  }, +process.argv[3] || 0);
   for (const k in r) { const ok = r[k].ok ?? (r[k].shells < 2 && r[k].aiming && r[k].flew); if (!ok) process.exitCode = 1; console.log(ok ? 'ok ' : 'NO ', k, JSON.stringify(r[k])); }
   await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

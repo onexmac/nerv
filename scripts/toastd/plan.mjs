@@ -18,7 +18,7 @@ const svg = L.rooms.map((q, i) => {
   L.turrets.forEach((c) => inside(c.y) && a.push(`<circle cx="${c.x}" cy="${y(c.y)}" r="22" fill="#a00"/>`));
   L.fires.forEach((f) => inside(f.y) && a.push(`<rect x="${f.x - 11}" y="${y(f.y + f.h + 11)}" width="${f.w + 22}" height="${f.h + 22}" rx="11" fill="none" stroke="#f50" stroke-width="3" stroke-dasharray="5 5"/>`));
   L.foes.forEach((f) => { if (inside(f.y) && f.from === undefined) { box(f.a, f.y, f.b - f.a, 3, "#f0f"); a.push(`<circle cx="${f.x}" cy="${y(f.y + (f.kind === "drone" ? 0 : 20))}" r="17" fill="#f0f"/>`); t(f.x - 12, f.y + 18, f.kind.slice(0, 4)); } });
-  L.guns.forEach((g) => inside(g.y) && (box(g.x - 22, g.y - 8, 44, 12, "#ff0"), t(g.x - 20, g.y + 8, ["", "shot", "rifle", "snipe"][g.kind])));
+  L.guns.forEach((g) => inside(g.y) && (box(g.x - 22, g.y - 8, 44, 12, "#ff0"), t(g.x - 20, g.y + 8, ["", "shot", "musket", "snipe"][g.kind])));
   L.hatches.forEach((h) => inside(h.foot) && box(h.x - 18, h.foot, 36, 60, "#f33a"));
   L.doors.forEach((o) => inside(o.y) && o.order.forEach((n, k) => t(T.GUARD(k) - 4, o.y - 4, n)));
   box(q.x - 16, q.from, 32, 32, "#0a0");

@@ -56,8 +56,8 @@ export class Sfx {
     else if (what === "guard") { this.hiss(1500, 400, 0.14, 0.5, 1); this.tone([392, 494, 587][k] ?? 392, [388, 490, 583][k] ?? 388, 0.3, 0.2, "triangle", 0.02); }
     else if (what === "laugh") [0, 0.13, 0.26, 0.39, 0.52].forEach((at, i) => this.tone(i % 2 ? 250 : 300, 190, 0.09, 0.14, "square", at));
     else if (what === "shot") { this.hiss(5200, 260, 0.34, 1, 0.5, "lowpass"); this.tone(170, 34, 0.3, 0.9); this.hiss(1400, 400, 0.6, 0.12, 0.7, "bandpass", 0.05); }
-    // the rifle spits; the sniper takes the air out of the room and gives it back; its glass slides open
-    else if (what === "rifle") { this.tone(2400, 260, 0.1, 0.36, "square"); this.hiss(7200, 1400, 0.09, 0.7, 0.8); this.tone(620, 90, 0.16, 0.34); this.hiss(900, 3200, 0.26, 0.1, 2, "bandpass", 0.05); }
+    // the musket spits; the sniper takes the air out of the room and gives it back; its glass slides open
+    else if (what === "musket") { this.tone(2400, 260, 0.1, 0.36, "square"); this.hiss(7200, 1400, 0.09, 0.7, 0.8); this.tone(620, 90, 0.16, 0.34); this.hiss(900, 3200, 0.26, 0.1, 2, "bandpass", 0.05); }
     else if (what === "ray") { this.hiss(300, 7000, 0.11, 0.8, 1.6); this.tone(60, 1300, 0.11, 0.4, "sawtooth"); this.tone(210, 22, 0.9, 1, "sine", 0.1); this.hiss(1900, 60, 0.9, 1, 0.4, "lowpass", 0.1); this.tone(88, 41, 0.8, 0.3, "square", 0.12); }
     else if (what === "scope") { this.hiss(1500, 3600, 0.07, 0.3, 3); this.tone(740, 1480, 0.1, 0.14, "triangle", 0.03); this.hiss(2600, 1900, 0.03, 0.3, 6, "bandpass", 0.12); }
     // the wheel springs out, three plucks going up; a tick on each; and the next gun comes out of his coat with its own click

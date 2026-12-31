@@ -31,7 +31,7 @@ function look(atlas, i, quick) {
   for (const n of own.needs) { const r = clean({ without: gone(n) }); if (r) bad.push(`needs no ${n}: ${r.way.join(" | ")}`); }
   // and how often it asks for it: the fewest times anybody gets away with
   const least = {};
-  for (const n of ["sling", ...own.needs.filter((n) => n !== "sling")]) if (["sling", "roll", "slash", "shotgun", "rifle", "sniper", "recoil", "spring"].includes(n)) {
+  for (const n of ["sling", ...own.needs.filter((n) => n !== "sling")]) if (["sling", "roll", "slash", "shotgun", "musket", "sniper", "recoil", "spring"].includes(n)) {
     let k = Math.min(...ok.map((r) => r.uses[n] ?? 0));
     while (k > 1 && clean({ without: plain, most: { [n]: k - 1 } })) k--;
     least[n] = k; says.push(`${n} ×${k},`);

@@ -13,7 +13,7 @@ const SPEED = { min: 430, max: 1020 };
 /** Straight flight (Dandara's way): this fast, this far, and then he falls. */
 const DART = { speed: 1080, reach: 330 };
 export const HEARTS = 3;
-/** What each gun holds (nothing, the shotgun, the rifle, the sniper), and how long after a shot it's full again, once he holds on to something. */
+/** What each gun holds (nothing, the shotgun, the musket, the sniper), and how long after a shot it's full again, once he holds on to something. */
 export const AMMO = [0, 2, 1, 1], RELOAD = [0, 0.42, 0.7, 1.1];
 /** A roll: a little way to the side, on the ground or in the air, and what it takes. And up: this far off the ground, leaning as
  *  fast as the slide leans; in the air this much higher than the flight would have gone by itself, whenever he does it, and as
@@ -45,7 +45,7 @@ const GUIDE = 92;
 export const SHOT = { reach: 235, spread: 0.3, kick: 640 };
 /** From how near it goes through the glass of a power cell. */
 const NEAR = 115;
-/** The rifle: far, thin, and hardly a kick. */
+/** The musket: far, thin, and hardly a kick. */
 export const LONG = { reach: 760, spread: 0.03, kick: 40 };
 /** The sniper goes through walls and hits what its scope is on: how near to the cross that has to be, and what it does to him in the air. */
 export const SCOPE = { near: 25, kick: 330 };
@@ -763,7 +763,7 @@ export class Sim {
     this.L.doors.forEach((o, i) => { if (!this.doors[i].open) for (let k = 0; k < 3; k++) if (!this.doors[i].hit[k]) see(GUARD(k), o.y, 26, (dx, dy) => this.guards(i, k, dx, dy)); });
     return best as { x: number; y: number; hit: (dx: number, dy: number, through: boolean) => boolean } | null;
   }
-  /** What a shot that way would meet: where it starts, everything it can hit, and for the rifle the first of it and how far it goes. */
+  /** What a shot that way would meet: where it starts, everything it can hit, and for the musket the first of it and how far it goes. */
   private sights(dx: number, dy: number) {
     const d = this.dog, far = d.gun === 2 ? LONG : SHOT, sill = this.sill(dx, dy), ox = sill ? sill.edge + sill.way * 4 : d.x, oy = d.y;
     const sees = (tx: number, ty: number, r: number, but = -1) => {
@@ -776,7 +776,7 @@ export class Sim {
     const near = d.gun === 2 ? hit.map((q) => ({ q, l: Math.hypot(q.x - ox, q.y - oy) })).sort((m, n) => m.l - n.l)[0] : undefined, first = near && near.l < wall ? near.q : null;
     return { far, ox, oy, sees, hit, guard, first, reach: Math.min(this.ray(ox, oy, dx, dy, far.reach), first ? near!.l : 1e9) };
   }
-  /** The end of the rifle's line, for the light on it, and whether something is there to be hit. */
+  /** The end of the musket's line, for the light on it, and whether something is there to be hit. */
   sight(): { x: number; y: number; on: boolean } {
     const { dx, dy } = this.aim, s = this.sights(dx, dy), at = s.first ?? (s.guard ? { x: GUARD(s.guard[1]), y: this.L.doors[s.guard[0]].y } : null);
     return at ? { x: at.x, y: at.y, on: true } : { x: s.ox + dx * s.reach, y: s.oy + dy * s.reach, on: false };
@@ -810,7 +810,7 @@ export class Sim {
     const { dx, dy } = a, { far, ox, oy, sees, hit, guard, first, reach } = this.sights(dx, dy);
     const shot = { t: "shot" as const, x: ox + dx * 20, y: oy + dy * 20, dx, dy, reach, air: !d.on, gun: d.gun, hits: 0 };
     this.ev.push(shot);
-    // one round of the rifle: the first thing in its way, and it stops there
+    // one round of the musket: the first thing in its way, and it stops there
     if (d.gun === 2 && first) shot.hits += +first.hit(dx, dy, false);
     else {
       if (d.gun !== 2) for (const q of hit) shot.hits += +q.hit(dx, dy, false);

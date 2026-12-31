@@ -43,7 +43,7 @@ export type Swap = { x: number; y: number; kind: 0 | 1; solid: number };
 export type Foe = { kind: "drone" | "toaster" | "vac" | "cook"; x: number; y: number; a: number; b: number; /** one of an ambush: the wall it comes out of */ from?: number };
 /** A checkpoint: a glass fire hydrant that comes up on a port once it has locked behind him. */
 export type Hatch = { x: number; foot: number; /** the last one */ end?: boolean };
-/** What he carries, one at a time: nothing, the shotgun, the rifle, the sniper. */
+/** What he carries, one at a time: nothing, the shotgun, the musket, the sniper. */
 export type Gun = 0 | 1 | 2 | 3;
 export type Pickup = { x: number; y: number; kind: Gun };
 /** Live current from one end to the other. Only a ball gets through it. With a phase it comes and goes; without one it never rests. */

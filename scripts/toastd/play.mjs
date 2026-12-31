@@ -40,7 +40,7 @@ export function solve(atlas, i, { drop = [], without = [], budget = 3000, seed =
   const { L, sim } = on ?? room(atlas, i, { drop, without }), d = sim.dog, out = () => (on ? sim.room > i || sim.at >= i : sim.at >= 0);
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296), pick = (a) => a[Math.floor(rnd() * a.length)];
   if (!on) for (let k = 0; k < 40; k++) sim.step(DT);
-  const gunOf = [null, "shotgun", "rifle", "sniper"], holds = (k) => k <= d.have && !without.has(gunOf[k]) && (k === d.gun ? d.shells : d.mag[k]) > 0 && left(gunOf[k]), ready = () => [1, 2, 3].filter(holds), shoots = () => ready().length > 0; let left = () => true;
+  const gunOf = [null, "shotgun", "musket", "sniper"], holds = (k) => k <= d.have && !without.has(gunOf[k]) && (k === d.gun ? d.shells : d.mag[k]) > 0 && left(gunOf[k]), ready = () => [1, 2, 3].filter(holds), shoots = () => ready().length > 0; let left = () => true;
   const root = { s: save(sim), y: d.y, n: 0, hurts: 0, time: 0, gain: 0, from: null, did: "", uses: {} }, open = [root], seen = new Map();
   let tries = 0, best = root;
   const gain = () => sim.cells.filter(Boolean).length * 170 + sim.doors.reduce((n, o) => n + (o.open ? 4 : o.next), 0) * 70 + (sim.guns.includes(false) ? 160 : 0) + sim.crates.filter((c) => !c).length * 30 + sim.foes.filter((f, k) => f.dead && L.foes[k].from === undefined).length * 40 + sim.turrets.filter((q) => q.hp <= 0).length * 120 + sim.traps.reduce((n, q) => n + (q.over ? 500 : 0), 0);

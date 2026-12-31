@@ -1,29 +1,18 @@
 // His guns, all of them, sprung out around him. Hold a finger on him: they shoot out of his coat one after the other, each on
 // its own spring and spinning as it comes, past its place and back. Slide to one and let go, or let go first and then tap one.
-// They go home the way they came, spinning back. Drawn in pixels, as all of the interface is (Marcos, 30 Dec: "Same for the gun selection").
+// They go home the way they came, spinning back. Around him a scale of fine lines swells to where the finger is pointing.
 import { W, type Gun } from "./level";
 import type { Sim } from "./sim";
 import type { Paint } from "./gl";
-import { TURNS } from "./pix";
-import { clear, INK, PIX, type RGB } from "./palette";
-
-/** Round things row by row: each pixel's colour from how far out it is, in pixels, and its row, the top one first. */
-function round(p: Paint, x: number, y: number, r: number, c: (d: number, up: number) => RGB | null) {
-  const u = p.px;
-  for (let j = -r; j <= r; j++) for (let i = 0; i <= r; ) {
-    const q = c(Math.hypot(i, j), j); let n = 1;
-    while (i + n <= r && c(Math.hypot(i + n, j), j) === q) n++;
-    if (q) { p.block(x + i * u, y + j * u, n, 1, { mix: q }); p.block(x - (i + n - 1) * u, y + j * u, n, 1, { mix: q }); }
-    i += n;
-  }
-}
+import { MARKS } from "./marks";
+import { mix3, rgb, UI } from "./palette";
 
 /** How long a finger rests on him first, in ms, and how near to his middle it has to be. */
 export const REST = 280, ON_HIM = 48;
 const OUT = 106, STEP = (50 * Math.PI) / 180, SIZE = 36, LATE = 0.05;
-/** A lamp, in pixels from its middle to its rim. */
-const LAMP = 15;
-const C = Object.fromEntries(Object.entries(PIX).map(([k, c]) => [k, clear(c)])) as Record<string, RGB>;
+/** A disc's own size, and the scale's: how many lines, and where they begin. */
+const DISC = 29, LINES = 72, RING = 66;
+const KEY = rgb(UI.ink), PAPER = rgb(UI.paper);
 const KINDS: Gun[] = [1, 2, 3];
 type Slot = { kind: Gun; k: number; v: number; big: number; bv: number };
 
@@ -34,6 +23,8 @@ export class Wheel {
   /** Has it stayed open with no finger on it? Then the next tap decides. */
   left = false;
   private t = 9; private base = Math.PI / 2;
+  /** How far the scale has swollen, and toward where. */
+  private swell = 0; private toward = Math.PI / 2;
   private at: [number, number] = [0, 0]; private from: [number, number] = [0, 0];
   private slots: Slot[] = KINDS.map((kind) => ({ kind, k: 0, v: 0, big: 0, bv: 0 }));
   /** Is anything of it still to be seen? */
@@ -69,6 +60,10 @@ export class Wheel {
     if (!this.seen) return;
     const d = sim.dog, ease = 1 - Math.exp(-20 * real);
     this.t += real; this.at[0] += (d.x - this.at[0]) * ease; this.at[1] += (d.y + 14 - this.at[1]) * ease;
+    // the scale swells to where he points, and runs round to the next one
+    const i = this.on && this.pick ? this.pick - 1 : -1, to = this.base - (i - 1) * STEP;
+    this.swell += (+(i >= 0) - this.swell) * (1 - Math.exp(-15 * real));
+    if (i >= 0) this.toward += Math.atan2(Math.sin(to - this.toward), Math.cos(to - this.toward)) * (this.swell < 0.12 ? 1 : 1 - Math.exp(-22 * real));
     for (let n = 0; n < 4; n++) this.slots.forEach((s, i) => {
       // one after the other; going home, the last one out is the first one in
       const go = this.t > (this.on ? i : 2 - i) * LATE, to = this.on ? 1 : 0, h = real / 4;
@@ -78,25 +73,23 @@ export class Wheel {
     });
   }
 
-  /** Each a lamp, in flat bands: lit when it's his, dark iron when it isn't yet. */
+  /** Each a dark disc with its silhouette in it, turned inside out when the finger is on it. One that isn't his yet is hardly there. */
   draw(p: Paint, sim: Sim) {
     if (!this.seen) return;
-    const d = sim.dog, u = p.px;
-    // the way each came stays, as a light
-    this.slots.forEach((s, i) => { const q = 0.5; if (s.k > q + 0.1) { const [x, y] = this.place(this.base, i - 1, q); p.pix("ball1", p.gx(x), p.gy(y)); } });
+    const d = sim.dog, [cx, cy] = this.at, open = this.dark;
+    for (let i = 0; i < LINES; i++) {
+      const a = (i / LINES) * Math.PI * 2, off = Math.abs(Math.atan2(Math.sin(a - this.toward), Math.cos(a - this.toward))), near = this.swell * Math.max(0, 1 - off / 0.42) ** 1.5, r = RING - 10 * (1 - open), c = Math.cos(a), n = Math.sin(a);
+      p.bar(cx + c * r, cy + n * r, cx + c * (r + 6 + 9 * near), cy + n * (r + 6 + 9 * near), 0.7 + 1.5 * near, { mix: PAPER, a: open * (0.42 + 0.58 * near) });
+    }
     // the one he means last, over its neighbours
     [...this.slots.entries()].sort(([, a], [, b]) => a.big - b.big).forEach(([i, s]) => {
       if (s.k < 0.03) return;
-      const has = s.kind <= d.have, mine = s.kind === d.gun, [x, y] = this.place(this.base, i - 1, s.k), X = p.gx(x), Y = p.gy(y), hot = s.big > 0.5, r = Math.round(LAMP * Math.min(1.06, 0.3 + s.k * 0.7) + Math.max(0, Math.min(1.2, s.big)) * 2);
-      const [rim, a, b, c] = !has ? [C.i, C.d, C.d, C.d] : hot ? [C.w, C.w, C.h, C.y] : [C.h, C.y, C.y, C.o];
-      round(p, X, Y - 2 * u, r + 1, (q) => (q <= r + 1.4 ? INK : null));
-      round(p, X, Y, r + 1, (q, up) => (q > r + 1.4 ? null : q > r + 0.4 ? INK : q > r - (hot ? 2.6 : 1.6) ? rim : up > r * 0.45 ? a : up > -r * 0.4 ? b : c));
+      const has = s.kind <= d.have, [x, y] = this.place(this.base, i - 1, s.k), big = Math.max(0, Math.min(1.15, s.big)), k = Math.min(1, big), r = DISC * Math.min(1.06, 0.3 + s.k * 0.7) * (1 + 0.16 * big), a = has ? 1 : 0.42;
+      // the one in his paws has a line round it
+      if (s.kind === d.gun) p.round(x, y, (r + 1.7 * Math.min(1, s.k)) / 0.921, { mix: PAPER, a });
+      p.round(x, y, r / 0.921, { mix: mix3(KEY, PAPER, k), a });
       // a turn and a half on the way out, on the same spring, so it swings past and back like the ring does
-      const turn = ((Math.round((1 - s.k) * 1.5 * TURNS) % TURNS) + TURNS) % TURNS, name = `gun${s.kind}${turn ? `.${turn}` : ""}`;
-      if (r > 8) p.pix(name, X, Y, has ? {} : { mix: INK });
-      // the one in his paws: its rounds, on the rim
-      const N = d.gun === 1 ? 2 : 1;
-      if (mine && s.k > 0.6) for (let n = 0; n < N; n++) p.pix(n < d.shells ? "ball2" : "ball2.cold", X + (n * 8 - (N - 1) * 4) * u, Y - r * u);
+      const name = `gun${s.kind}`; p.mark(name, x, y, (MARKS[name].w / 128) * r * 1.62, { mix: mix3(PAPER, KEY, k), a: has ? 1 : 0.36, rot: (1 - s.k) * 3 * Math.PI });
     });
   }
 }

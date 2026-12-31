@@ -4,7 +4,11 @@ import { mountToastd, type Art } from "../../../lib/toastd/game";
 import type { Leg } from "../../../lib/toastd/route";
 import type { Save } from "../../../lib/toastd/telemetry";
 type Db = { doc(path: string): { set(data: object): Promise<void> } };
-declare global { interface Window { TD_ART: { atlas: Art["atlas"]; img: Record<string, string> }; TD_BUILD: string; TD_ROUTE: Leg[][]; claude?: { use(name: string): Promise<unknown> }; toastd?: Awaited<ReturnType<typeof mountToastd>> } }
-const { atlas, img } = window.TD_ART;
+declare global { interface Window { TD_BUILD: string; TD_ROUTE: Leg[][]; claude?: { use(name: string): Promise<unknown> }; toastd?: Awaited<ReturnType<typeof mountToastd>> } }
+// the page stands before its art is there: that comes last in the file, as plain text, and is read once the page has been painted
+const art = new Promise<Art>((done) => {
+  const read = () => requestAnimationFrame(() => setTimeout(() => { const { atlas, img } = JSON.parse(document.getElementById("tdArt")!.textContent!) as { atlas: Art["atlas"]; img: Record<string, string> }; done({ atlas, url: (n) => img[n] }); }));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", read, { once: true }); else read();
+});
 const store = async (): Promise<Save | null> => { const db = (await window.claude?.use("db")) as Db | null | undefined; return db ? (name, log) => db.doc(`plays/${name}`).set(log) : null; };
-mountToastd(document.body, { atlas, url: (n) => img[n] }, { build: window.TD_BUILD, save: store(), route: window.TD_ROUTE }).then((g) => { window.toastd = g; document.getElementById("wait")?.remove(); });
+mountToastd(document.body, art, { build: window.TD_BUILD, save: store(), route: window.TD_ROUTE }).then((g) => { window.toastd = g; });

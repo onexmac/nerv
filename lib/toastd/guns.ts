@@ -1,4 +1,4 @@
-// His guns as they're drawn: how he holds each one, what he does without any, and where the rifle and the sniper hang on
+// His guns as they're drawn: how he holds each one, what he does without any, and where the musket and the sniper hang on
 // his back in every drawing that has none. The shotgun is part of its own drawings; the other two are laid behind him, whole.
 import type { Gun } from "./level";
 
@@ -28,10 +28,10 @@ export type Hold = "floor" | "wall" | "ceil" | "air";
 /** From the steepest down: the drawing for whatever is over that many degrees. */
 export const HELD: Record<2 | 3, Partial<Record<Hold, Held[]>>> = {
   2: {
-    floor: [[74, "rf90", 87], [44, "rf60", 60], [16, "rf30", 31], [-14, "rf0", 0], [-91, "rfdn", -26]],
-    wall: [[62, "rw90", 74], [21, "rw45", 46], [-20, "rw0", 6], [-91, "rwdn", -46]],
-    ceil: [[-20, "rc0", -2], [-62, "rc45", -36], [-91, "rc90", -84]],
-    air: [[22, "rair45", 40], [-91, "rair0", -2]],
+    floor: [[66, "rf90", 84], [37, "rf60", 48], [13, "rf30", 27], [-15, "rf0", 0], [-91, "rfdn", -30]],
+    wall: [[62, "rw90", 74], [24, "rw45", 49], [-21, "rw0", 0], [-91, "rwdn", -43]],
+    ceil: [[-18, "rc0", 0], [-61, "rc45", -35], [-91, "rc90", -88]],
+    air: [[20, "rair45", 40], [-91, "rair0", 0]],
   },
   3: {
     floor: [[52, "sf70", 47], [16, "sf35", 27], [-12, "sf0", 0], [-91, "sfdn", -20]],
@@ -45,7 +45,7 @@ export const LEANS: Record<Hold, number> = { floor: 9, wall: 6, ceil: 34, air: 1
 export const TOES: Record<string, { toes: [number, number]; flat: number }> = { rfdn: { toes: [14, 1], flat: -30 }, sfdn: { toes: [12, 1], flat: -22 } };
 /** Where a gun ends in the drawings that hold it, from the drawing's own point. */
 export const TIP: Record<string, [number, number]> = {
-  rf90: [23, 90], rf60: [42, 79], rf30: [48, 59], rf0: [56, 35], rfdn: [37, 0], rw90: [62, 59], rw45: [79, 55], rw0: [97, 18], rwdn: [83, -37], rc0: [82, -33], rc45: [79, -80], rc90: [42, -103], rair0: [59, -2], rair45: [53, 45],
+  rf90: [22, 91], rf60: [40, 81], rf30: [47, 61], rf0: [55, 36], rfdn: [36, 3], rw90: [60, 60], rw45: [80, 60], rw0: [95, 16], rwdn: [85, -41], rc0: [81, -32], rc45: [78, -80], rc90: [41, -103], rair0: [57, -1], rair45: [53, 45],
   sf70: [55, 98], sf35: [72, 86], sf0: [74, 47], sfdn: [83, -1], sc45: [66, -96], sair: [81, -2],
 };
 /** There's no drawing of the sniper on a wall: it goes under his arm, in front of him, held by its middle. */
@@ -56,14 +56,14 @@ export const UNDER = { f: "coilW", x: 30, y: 0, tip: 52 };
 export const TAKES: Record<Gun, [f: string, d: number][]> = {
   0: [],
   1: [["gasp", 0.34], ["hoist1", 0.62]],
-  2: [["fling1", 0.13], ["fling3", 0.17], ["gasp", 0.24], ["listen", 0.6]],
+  2: [["fling1", 0.13], ["fling3", 0.17], ["gasp", 0.24], ["rf30", 0.16], ["rf60", 0.44]],
   3: [["fling1", 0.13], ["fling3", 0.17], ["gasp", 0.24], ["heavy", 0.2], ["hoist3", 0.4]],
 };
 /** Another of his own, as quick as he can: the one he has over his shoulder and into his coat, and the next one out of it. */
 export const SWAPS: Record<Gun, [f: string, d: number][]> = {
   0: [],
   1: [["fling1", 0.1], ["fling3", 0.13], ["reload", 0.32]],
-  2: [["fling1", 0.1], ["fling3", 0.13], ["listen", 0.4]],
+  2: [["fling1", 0.1], ["fling3", 0.13], ["rf60", 0.4]],
   3: [["fling1", 0.1], ["fling3", 0.13], ["heavy", 0.2], ["yoke", 0.34]],
 };
 /** When it's in his paws. */

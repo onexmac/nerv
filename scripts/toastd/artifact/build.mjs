@@ -20,7 +20,9 @@ const js = await esbuild.build({
   bundle: true, minify: true, write: false, format: "iife", target: "es2020", resolveExtensions: [".ts", ".js"], nodePaths: [path.join(ROOT, "node_modules")],
 });
 const b64 = (f) => fs.readFileSync(f).toString("base64");
-const css = fs.readFileSync(path.join(ROOT, "lib/toastd/toastd.css"), "utf8");
+// its one face, in the page itself: Kumbh Sans (OFL), the Latin letters
+const face = `@font-face{font-family:"Kumbh Sans Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${b64(path.join(ROOT, "node_modules/@fontsource-variable/kumbh-sans/files/kumbh-sans-latin-wght-normal.woff2"))}) format("woff2")}`;
+const css = face + fs.readFileSync(path.join(ROOT, "lib/toastd/toastd.css"), "utf8");
 const atlas = JSON.parse(fs.readFileSync(path.join(ART, "atlas.json"), "utf8"));
 const img = Object.fromEntries(atlas.textures.map((t) => [t.name, `data:image/webp;base64,${b64(path.join(ART, t.name + ".webp"))}`]));
 // the routes, as they are with these rooms and these rules
@@ -41,12 +43,12 @@ const page = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>TOASTD</title>
-<meta name="claude:search" content="A vertical action platformer drawn like a hand-painted film: a border collie in a long tech-punk coat is slung from wall to wall up a ship, a station and a fortress. Pull back anywhere to aim, let go to fly, tap with another finger to fire, hold a finger on him to change guns. Thirty-six rooms, each one a small puzzle that teaches the next.">
+<meta name="claude:search" content="A vertical action platformer drawn like a hand-painted film: a border collie in a long tech-punk coat is slung from wall to wall up a ship, a station and a fortress. Pull back anywhere to aim, let go to fly, tap with another finger to fire, hold a finger on him to change guns. Twenty-nine rooms, each one a small puzzle that teaches the next.">
 <style>html,body{margin:0;background:#000}${css}</style>
 <body>
-<script>window.TD_BUILD=${JSON.stringify(build)};window.TD_ROUTE=${JSON.stringify(legs)};window.TD_ART=${JSON.stringify({ atlas, img }).replace(/</g, "\\u003c")};</script>
-<script type="text/plain" id="tdGame">${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
-<script>requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement("script");s.textContent=document.getElementById("tdGame").textContent;document.body.appendChild(s);},0);});});</script>
+<script>window.TD_BUILD=${JSON.stringify(build)};window.TD_ROUTE=${JSON.stringify(legs)};</script>
+<script>${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
+<script type="application/json" id="tdArt">${JSON.stringify({ atlas, img }).replace(/</g, "\\u003c")}</script>
 </body>
 </html>
 `;

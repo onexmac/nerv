@@ -1,12 +1,11 @@
 // What the player sees, back to front: the far painting, the mist before it, the walls, what stands on them,
 // the carpet, what hurts, the dog, the smoke, and a breath of mist in front of everything.
 import { PORT, W, WALL, type Carpet, type Level, type Spring, type Stage, type WorldKey } from "./level";
-import { COOK, GUARD, PASS, R, RELOAD, HEARTS, type Ev, type Sim } from "./sim";
+import { COOK, GUARD, PASS, R, HEARTS, type Ev, type Sim } from "./sim";
 import { ALONE, DRAWN, NEW } from "./guns";
 import type { Wheel } from "./wheel";
 import { Beckon } from "./beckon";
 import { Flare } from "./flare";
-import { Hud } from "./hud";
 import { LENS, beam, cell, gift, lamps, lens, port, ray, wire } from "./house";
 import { muzzle, type Actor, type Pose } from "./anim";
 import type { Paint, Look } from "./gl";
@@ -21,7 +20,12 @@ const smooth = (k: number) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); 
 const CLOUD = 96;
 /** The two lines he moves between without the picture moving, as parts of its height from its foot, and how long he has to stand still
  *  before it settles on him. */
-const BAND = { lo: 0.39, hi: 0.76, wait: 0.16 };
+const BAND = { lo: 0.36, hi: 0.7, wait: 0.16 };
+/** How much of the room under his feet shows at the foot of the picture. */
+export const UNDER = 40;
+/** On the white page there's nothing behind him to light his edges. They go dark, as an inked drawing's do, and his white fur
+ *  stays off the paper. */
+const PLAIN: RGB = [0.2, 0.18, 0.17];
 /** How long the sniper's shot hangs in the air. */
 const RAY = 0.42;
 /** A hydrant lighting up: until when each of its drawings shows, in seconds. It gutters like an old neon sign, catches with its
@@ -62,16 +66,16 @@ export class View {
   flash = 0;
   /** Dark over everything: a fall, a start again. */
   dark = 0;
-  hud = 0;
+  /** The bar at the head of the picture ends this far under it: nothing he has to see goes behind it. */
+  head = 54;
+  /** The home page while it's up, painted here so he can stand in front of it: ./card.ts says where, in units from the picture's head. */
+  page: { x: number; y: number; w: number; h: number; r: number; mix: RGB; k: number } | null = null;
   readonly flare = new Flare();
   readonly beckon = new Beckon();
-  readonly box = new Hud();
   private fx: Fx[] = [];
   /** What the sword goes through blows up right in front of him: all of it behind him, so his face is always there. */
   private close = false;
   private t = 0;
-  private hearts: number[] = Array(HEARTS).fill(1);
-  private shells: number[] = [1, 1];
   /** Each port: how far its wheel is round from open and how fast it goes there (in turns), its light, how much of him is in it, and
    *  how long ago it locked: that's when its hydrant comes up. */
   private ports: { at: number; to: number; v: number; k: number; busy: number; shut: number }[] = [];
@@ -235,7 +239,7 @@ export class View {
     } else if (e.t === "trap") {
       this.alarm = 1.6; this.shake = 7;
       // two of his three biscuits go to pieces
-      if (e.first) for (const i of [1, 2]) for (let j = 0; j < 7; j++) this.add(["dot"], 31 + i * 29, this.cam + 27, 0.6 + rnd(j) * 0.3, { vx: (rnd(i * 9 + j) - 0.5) * 220, vy: 90 + rnd(j * 3 + i) * 190, g: 700, s0: 3.4, s1: 1.4, look: { mix: j % 3 ? FIRE : PAPER }, fade: false });
+      if (e.first) for (const i of [1, 2]) for (let j = 0; j < 7; j++) this.add(["dot"], 32 + i * 28, this.cam + this.h - this.head + 14, 0.6 + rnd(j) * 0.3, { vx: (rnd(i * 9 + j) - 0.5) * 220, vy: 90 + rnd(j * 3 + i) * 190, g: 700, s0: 3.4, s1: 1.4, look: { mix: j % 3 ? FIRE : PAPER }, fade: false });
     } else if (e.t === "clear") this.alarm = 0;
     else if (e.t === "live") return;
     else if (e.t === "shot" && e.gun === 2) {
@@ -327,13 +331,10 @@ export class View {
       for (let i = 0; i < 12; i++) { const q = 0.3 + (i / 11) * 2.54, v = 150 + rnd(i + h.x) * 190; this.add(["dot"], h.x + Math.cos(q) * 13, y - 8 + rnd(i + 5) * 16, 0.4 + rnd(i + 3) * 0.3, { vx: Math.cos(q) * v, vy: Math.sin(q) * v, g: 520, drag: 1.5, s0: 2.6, s1: 0.6, look: { mix: i % 3 ? LAMP : PAPER }, fade: false, back: true }); }
     }
     if (!d.down) this.follow(dt, sim);
-    const ease = 1 - Math.exp(-16 * dt);
-    this.hearts = this.hearts.map((v, i) => v + ((i < d.hearts ? 1 : 0) - v) * ease);
-    this.shells = this.shells.map((v, i) => v + ((i < d.shells ? 1 : 0) - v) * ease);
   }
   /** The glass follows the finger, in real time: it opens past its size and back, and stays inside the picture. */
   look(real: number, on: boolean, fx: number, fy: number, at: { x: number; y: number }) {
-    const q = this.eye, r = LENS.r + 9, top = this.cam + this.h - r - 50, y = Math.min(fy + LENS.over, top), miss = Math.max(0, LENS.over - (y - fy)), side = fx < W / 2 ? 1 : -1;
+    const q = this.eye, r = LENS.r + 9, top = this.cam + this.h - r - this.head - 6, y = Math.min(fy + LENS.over, top), miss = Math.max(0, LENS.over - (y - fy)), side = fx < W / 2 ? 1 : -1;
     // under the top edge it moves aside instead, so the finger never covers it
     const x = clamp(fx + side * Math.sqrt(Math.max(0, LENS.over ** 2 - (LENS.over - miss) ** 2)), r + 6, W - r - 6), near = q.k < 0.05 ? 1 : 1 - Math.exp(-26 * real);
     if (on) { q.x += (x - q.x) * near; q.y += (y - q.y) * near; q.cx = at.x; q.cy = at.y; }
@@ -366,7 +367,7 @@ export class View {
   }
   /** Never under the room's floor, nor past its ceiling: up there he can't see what waits for him, and he doesn't have to. */
   private within(cam: number, i: number, through = false) {
-    const room = this.L.rooms[i], lo = room.from - 66, last = i === this.L.rooms.length - 1, hi = last || through ? 1e9 : room.to + 64 - this.h;
+    const room = this.L.rooms[i], lo = room.from - UNDER, last = i === this.L.rooms.length - 1, hi = last || through ? 1e9 : room.to + 44 + this.head - this.h;
     return hi < lo ? lo : clamp(cam, lo, hi);
   }
 
@@ -438,7 +439,7 @@ export class View {
 
   draw(sim: Sim, dog: Actor, drag: Drag, path: ReturnType<Sim["path"]>, showAim: number, live = 1, wheel?: Wheel) {
     const p = this.p, d = sim.dog, h = this.h, y0 = this.cam, air = this.airAt(y0 + h * 0.45), t = this.t;
-    const s = this.shake;
+    const s = this.page ? 0 : this.shake;
     p.begin(h, y0, Math.sin(t * 91) * s * 0.7, Math.cos(t * 77) * s);
     p.setLight(this.airAt(d.y).rim);
     this.win = [this.cam - 12, this.cam + h + 12];
@@ -457,16 +458,22 @@ export class View {
 
     if (glass.k > 0) this.glass(sim, dog, glass, look);
     if (wheel?.seen) { p.air(this.cam - 12, this.cam + h + 12, INK, 0.5 * wheel.dark, 0.5 * wheel.dark); this.him(sim, dog); wheel.draw(p, sim); }
-    // the foot of the screen: three biscuits, and what he has to fire
-    if (this.hud > 0.01) {
-      const load = d.shells ? 1 : clamp(d.sinceShot / RELOAD[d.gun], 0, 0.99);
-      this.box.draw(p, this.hud, this.hearts, d.gun, this.shells, load, t);
-    }
     if (drag && drag.near > 0.01) this.flare.home(p, drag.x, drag.y, drag.back, drag.near, drag.off);
     if (drag && showAim > 0) this.flare.sling(p, drag, drag.power, showAim, live);
     const dark = Math.max(this.dark, d.down ? smooth((d.down - 0.45) / 0.35) : 0);
     if (dark > 0) p.air(this.cam - 12, this.cam + h + 12, INK, dark, dark);
+    if (this.page) this.home(sim, dog, this.page);
     p.end();
+  }
+  /** The home page, and him in front of it, where he stands in the first room anyway. */
+  private home(sim: Sim, dog: Actor, q: NonNullable<View["page"]>) {
+    const p = this.p, d = sim.dog, top = this.cam + this.h - q.y, foot = top - q.h, x0 = q.x, x1 = q.x + q.w, r = q.r, L: Look = { mix: q.mix };
+    p.slab([x0 + r, top, x1 - r, top, x0 + r, foot, x1 - r, foot], L);
+    if (r > 0) for (const [x, s] of [[x0, 1], [x1, -1]]) { p.slab([Math.min(x, x + s * r), top - r, Math.max(x, x + s * r), top - r, Math.min(x, x + s * r), foot + r, Math.max(x, x + s * r), foot + r], L); for (const y of [top - r, foot + r]) p.round(x + s * r, y, r / 0.921, L); }
+    const floor = this.L.rooms[sim.room].from, up = clamp((d.y - R - floor) / 260, 0, 1);
+    if (foot > d.y + 70) return;
+    p.pool(d.x - 2, floor + 1, 46 - 22 * up, 7 - 3 * up, { mix: INK, a: 0.5 * (1 - up) * clamp((floor - foot + 6) / 24, 0, 1) });
+    p.setLight(mix3(this.airAt(d.y).rim, PLAIN, q.k)); this.him(sim, dog);
   }
 
   /** The tower and what's in it, as far as `win` shows it. `between` is drawn over all of it and under him. */
@@ -592,7 +599,7 @@ export class View {
     for (const w of this.swings) this.sweep(w);
     for (const g of dog.ghosts) p.put(g.p.f, g.x, g.y, { rot: g.p.rot, sx: g.p.sx, sy: g.p.sy, flip: g.p.flip, mid: g.p.mid, mix: air.mist, k: 0.9, a: 0.4 * (1 - g.t / 0.2) });
     if (!(d.safe > 0 && d.hearts < HEARTS && !d.down && d.stun <= 0 && Math.floor(t * 16) % 2)) { if (showAim > 0) p.lamp(); this.him(sim, dog); if (showAim > 0) this.flare.shine(p); }
-    // the rifle's own light: thin, and to the very end
+    // the musket's own light: thin, and to the very end
     if (this.tip && d.gun === 2 && d.shells && sim.aim.on && !d.down) {
       const s = sim.sight();
       p.lamp(); this.flare.sight(p, this.tip, s.x, s.y, s.on); this.flare.shine(p);

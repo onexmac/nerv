@@ -593,7 +593,7 @@ def alone(im, only=False):
     a[..., 3] = np.where(m, a[..., 3], 0); return Image.fromarray(a, "RGBA")
 # how many of a sheet's pixels make a unit, by the size of his head beside the old drawings'; and how each is held
 ARMED = dict(rf90=(7.4, "feet"), rf60=(7.4, "feet"), rf30=(7.4, "feet"), rf0=(7.4, "feet"), rfdn=(7.4, "feet"), rw90=(5.9, "wall"), rw45=(5.9, "wall"), rw0=(5.9, "wall"), rwdn=(5.9, "wall"),
-             rc0=(5.6, "roof"), rc45=(5.6, "roof"), rc90=(5.6, "roof"), rair0=(6.5, "core"), rair45=(6.5, "core"), listen=(7.3, "feet"),
+             rc0=(5.6, "roof"), rc45=(5.6, "roof"), rc90=(5.6, "roof"), rair0=(6.5, "core"), rair45=(6.5, "core"),
              sf70=(7.0, "feet"), sf35=(7.0, "feet"), sf0=(7.0, "feet"), sfdn=(7.0, "feet"), sc45=(5.9, "roof"), sair=(6.2, "core"), yoke=(7.2, "feet"), heavy=(7.2, "feet"), flat3=(7.4, "flat"),
              gasp=(7.3, "feet"), hoist1=(7.3, "feet"), hoist3=(6.9, "feet"), fling1=(7.3, "feet"), fling3=(7.3, "feet"), coilF=(8.2, "feet"), coilW=(6.0, "wall"), coilC=(5.9, "roof"),
              RIFLE=(13.6, "mass"), SNIPER=(8.05, "mass"), SHOTGUN=(11.2, "mass"))

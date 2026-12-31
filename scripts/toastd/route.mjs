@@ -8,7 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { T, atlasOf, room, save, load as back } from "./play.mjs";
-const GUNS = { shotgun: 1, rifle: 2, sniper: 3 }, DT = 1 / 120, DA = 2, TURN = 360 / DA, FROM = 5, BAND = 3, EASY = 10;
+const GUNS = { shotgun: 1, musket: 2, sniper: 3 }, DT = 1 / 120, DA = 2, TURN = 360 / DA, FROM = 5, BAND = 3, EASY = 10;
 // A second move in the air is a sling, a finger lifted and put down again, and a slide, a tap or another pull. In his own play (391
 // slings) a roll came 0.32 s after the sling, or 0.53 for the slowest tenth, a swing 0.42 or 0.93, a shot 0.99; and in the room he never got out of
 // he had less than 0.4 (Marcos: "see how a player plays, it needs time to do the double motions"). So for each kind the last

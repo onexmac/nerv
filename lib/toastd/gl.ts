@@ -3,7 +3,7 @@
 // (rim): that light is worked out from the drawing's own outline, so one dog is lit orange, blue or red.
 import type { Atlas, AtlasFrame } from "./level";
 import type { RGB } from "./palette";
-import type { Sheet } from "./pix";
+import type { Sheet } from "./marks";
 
 const VS = `#version 300 es
 in vec2 p; in vec2 uv; in vec4 col; in vec4 mx; in vec4 fx;
@@ -41,12 +41,6 @@ export class Paint {
   private at: [h: number, y: number, sx: number, sy: number] = [740, 0, 0, 0];
   private view: WebGLUniformLocation; private rim: WebGLUniformLocation; private spot: WebGLUniformLocation; private lit: WebGLUniformLocation;
   private art: number;
-  /** The interface's pixel, in the tower's units. */
-  px = 2;
-  /** The height of the frame's foot: the interface has one grid, the screen's, whatever it's drawn over. */
-  foot = 0;
-  gx(x: number) { return Math.round(x / this.px) * this.px; }
-  gy(y: number) { return this.foot + Math.round((y - this.foot) / this.px) * this.px; }
   private buf: WebGLBuffer;
   readonly white: number; readonly dot: number; readonly disc: number; readonly glow: number; private cut: number; private core: number; private haze: number;
   calls = 0;
@@ -72,7 +66,7 @@ export class Paint {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     images.forEach((im, i) => this.add(im, atlas.textures[i].size));
-    this.art = this.tex.length; this.add(sheet.canvas, [sheet.canvas.width, sheet.canvas.height], true);
+    this.art = this.tex.length; this.add(sheet.canvas, [sheet.canvas.width, sheet.canvas.height]);
     // three plain marks: a filled square, a round dot, a soft light
     const mark = (n: number, f: (r: number, x: number, y: number) => number) => {
       const c = document.createElement("canvas"); c.width = c.height = n;
@@ -91,14 +85,14 @@ export class Paint {
     this.core = mark(32, (_, _x, y) => Math.min(1, Math.max(0, (0.94 - y) * 3.2)));
     this.haze = mark(64, (_, _x, y) => (1 - y) ** 2.6);
   }
-  private add(im: TexImageSource, size: [number, number], hard = false) {
+  private add(im: TexImageSource, size: [number, number]) {
     const gl = this.gl, t = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
     gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, hard ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, hard ? gl.NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.now = -1;
@@ -110,7 +104,7 @@ export class Paint {
     const gl = this.gl;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.uniform4f(this.view, 2 / 360, 2 / h, -1 + (sx * 2) / 360, -1 - ((y - sy) * 2) / h);
-    this.at = [h, y, sx, sy]; this.foot = y;
+    this.at = [h, y, sx, sy];
     this.lamp();
     this.calls = 0;
   }
@@ -139,13 +133,12 @@ export class Paint {
   end() { this.flush(); }
   /** A light held over the tower at x, y: what's in it is lit, whatever it's made of, and the rest goes down to `rest`. No light, no change. */
   lamp(x = 0, y = 0, r = 1, c: RGB = [0, 0, 0], rest = 1) { this.flush(); this.gl.uniform3f(this.spot, x, y, 1 / r); this.gl.uniform4f(this.lit, c[0], c[1], c[2], rest); }
-  /** One of the interface's drawings, its middle at x, y (./pix.ts). */
-  pix(name: string, x: number, y: number, L: Look = {}) {
-    const q = this.sheet.cuts[name], u = this.px, [tw, th] = this.size[this.art], x0 = x - (q.w >> 1) * u, y1 = y + ((q.h >> 1) + 1) * u, x1 = x0 + q.w * u, y0 = y1 - q.h * u;
-    this.quad(this.art, [x0, y1, x1, y1, x0, y0, x1, y0], q.x / tw, q.y / th, (q.x + q.w) / tw, (q.y + q.h) / th, L);
+  /** One of the interface's silhouettes (./marks.ts), its core at x, y and `wide` units across, turned counterclockwise. */
+  mark(name: string, x: number, y: number, wide: number, L: Look = {}) {
+    const q = this.sheet.cuts[name], [tw, th] = this.size[this.art], k = wide / q.w, r = L.rot ?? 0, c = Math.cos(r) * k, s = Math.sin(r) * k;
+    const at = (i: number, j: number) => { const u = i - q.cx, v = q.cy - j; return [x + u * c - v * s, y + u * s + v * c]; };
+    this.quad(this.art, [...at(0, 0), ...at(q.w, 0), ...at(0, q.h), ...at(q.w, q.h)], q.x / tw, q.y / th, (q.x + q.w) / tw, (q.y + q.h) / th, L);
   }
-  /** A block of the interface's pixels: its foot's left corner, how many across and up. */
-  block(x: number, y: number, w: number, h: number, L: Look) { const u = this.px; this.slab([x, y + h * u, x + w * u, y + h * u, x, y, x + w * u, y], L); }
   setLight(c: RGB) { this.flush(); this.light = c; this.gl.uniform3f(this.rim, c[0], c[1], c[2]); }
   private flush() {
     if (!this.n) return;
@@ -197,6 +190,8 @@ export class Paint {
   round(x: number, y: number, r: number, L: Look, soft = false) {
     this.quad(soft ? this.glow : r > 12 ? this.disc : this.dot, [x - r, y + r, x + r, y + r, x - r, y - r, x + r, y - r], 0, 0, 1, 1, L);
   }
+  /** The same soft light lying flat, or its shadow. */
+  pool(x: number, y: number, rx: number, ry: number, L: Look) { this.quad(this.glow, [x - rx, y + ry, x + rx, y + ry, x - rx, y - ry, x + rx, y - ry], 0, 0, 1, 1, L); }
   /** A small cut diamond of light, `r` from its middle to a point. */
   gem(x: number, y: number, r: number, L: Look) { this.quad(this.cut, [x - r, y + r, x + r, y + r, x - r, y - r, x + r, y - r], 0, 0, 1, 1, L); }
   /** A thread of light, soft at its edges; `fade` in its look runs from its first end to its last. `soft`, only its haze. */

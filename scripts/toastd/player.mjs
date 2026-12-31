@@ -7,7 +7,7 @@ import os from "node:os";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { T, atlasOf, save } from "./play.mjs";
 import { stage } from "./route.mjs";
-const DT = 1 / 120, GUNS = { shotgun: 1, rifle: 2, sniper: 3 };
+const DT = 1 / 120, GUNS = { shotgun: 1, musket: 2, sniper: 3 };
 /** A number drawn between the points of a list: [share, value]. */
 const drawn = (list, u) => { for (let i = 1; i < list.length; i++) if (u <= list[i][0]) { const [a, x] = list[i - 1], [b, y] = list[i]; return x + ((y - x) * (u - a)) / (b - a); } return list[list.length - 1][1]; };
 const LATE = { roll: [[0, 0.18], [0.5, 0.317], [0.75, 0.433], [0.9, 0.531], [1, 0.75]], slash: [[0, 0.25], [0.5, 0.415], [0.75, 0.549], [0.9, 0.932], [1, 1.1]], kick: [[0, 0.5], [0.5, 0.8], [0.9, 1.05], [1, 1.2]] };

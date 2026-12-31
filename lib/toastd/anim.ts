@@ -6,7 +6,7 @@ import { ALONE, BACK, BARE, DRAWN, HELD, LEANS, NEW, ON_BACK, PADDLE, SWAPS, TAK
 import { AMMO, HAUL, OPEN, PASS, R, RELIEF, ROLL, SKID, TEETER, type Ev, type Fly, type Grip, type Sim } from "./sim";
 
 export type Pose = { f: string; /** turned from facing right */ rot: number; sx: number; sy: number; flip: boolean; mid: boolean; on: Grip | null; /** how far over his point: a ball turns about its middle, a swing on the ground about his */ up?: number; /** held here instead: a ledge's corner, the wall he bounces off */ at?: [number, number];
-  /** his rifle or his sniper, laid behind him or under his arm: its drawing, its middle from this drawing's own point, how it's turned, how big */ gun?: { key: string; x: number; y: number; rot: number; s: number; front: boolean };
+  /** his musket or his sniper, laid behind him or under his arm: its drawing, its middle from this drawing's own point, how it's turned, how big */ gun?: { key: string; x: number; y: number; rot: number; s: number; front: boolean };
   /** where the gun in his paws ends, from the same point */ tip?: [number, number] };
 type Beat = { f: string; d: number; /** turned from here to there while it's held, in degrees */ from?: number; to?: number; /** seen from the other side */ back?: boolean };
 const DEG = Math.PI / 180;
@@ -228,7 +228,7 @@ export class Actor {
         let was = turn, off = LEVEL;
         this.play(...RECOIL.map(([f, d, left, jump]) => { const to = turn * left, b: Beat = { f, d, from: (turn > 0 ? to : was) + off, to: to + jump }; was = to; off = jump; return b; }));
       } else if (on === "floor" && this.aimed < CROUCH.till) { this.play(); this.jolt = 26; this.s = -0.34; } else this.play(beat(on === "floor" ? "kick" : on === "ceil" ? "ceilkick" : "wallkick", 0.13));
-    } else if (e.t === "reload" && sim.dog.on === "floor" && !sim.aim.on && !sim.dog.teeter && !this.fences && this.has < 3 && !this.takes) this.play(beat(this.has === 2 ? "listen" : "reload", this.has === 2 ? 0.42 : 0.3));
+    } else if (e.t === "reload" && sim.dog.on === "floor" && !sim.aim.on && !sim.dog.teeter && !this.fences && this.has < 3 && !this.takes) this.play(beat(this.has === 2 ? "rf90" : "reload", this.has === 2 ? 0.42 : 0.3));
     else if (e.t === "foe" && sim.dog.on === "floor") this.bored = 0.9;
     else if (e.t === "hurt" || e.t === "dead") { this.s = 0.4; this.play(beat("hurt", 0.32)); }
     else if (e.t === "back") { this.play(beat("pancake", 0.05), beat("rebound", 0.08), beat("settle", 0.18)); this.s = -0.35; }
@@ -310,7 +310,7 @@ export class Actor {
       const q = sim.chains[d.chain], on = q.th * d.face;
       return { f: this.q.length && this.q[0].f === "swing0" ? "swing0" : on > 0.3 ? "swing2" : on < -0.36 ? "swing3" : "swing1", ang: null, turn: on };
     }
-    if (this.q.length && !(a.on && d.on && ["rebound", "settle", "gasp", "fling1", "fling3", "reload", "listen", "heavy", "yoke", "crush", "spring", "rise", "done"].includes(this.q[0].f))) {
+    if (this.q.length && !(a.on && d.on && ["rebound", "settle", "gasp", "fling1", "fling3", "reload", "rf90", "rf60", "rf30", "heavy", "yoke", "crush", "spring", "rise", "done"].includes(this.q[0].f))) {
       const { f, d: long, from, to, back } = this.q[0];
       if (from !== undefined && to !== undefined) return { f, ang: null, turn: (from + (to - from) * Math.min(1, this.t / long)) * DEG, back };
       return { f, ang: !d.on && f in LEAN ? Math.atan2(d.vy, Math.abs(d.vx)) : null };
@@ -358,7 +358,7 @@ export class Actor {
     return { f: d.vy > 200 ? "fly0" : d.vy > -200 ? "fly1" : "fly2", ang };
   }
 
-  /** With the rifle or the sniper in his paws, or with nothing: how he aims, and how he rests. Null for what he does the same whatever he has. */
+  /** With the musket or the sniper in his paws, or with nothing: how he aims, and how he rests. Null for what he does the same whatever he has. */
   private holds(sim: Sim, up: number): ReturnType<Actor["pick"]> | null {
     const d = sim.dog, a = sim.aim, g = this.has, on: Hold = !d.on ? "air" : d.on === "floor" || d.on === "ceil" ? d.on : "wall", fl = (n: number, s: number) => Math.floor(this.life / s) % n;
     const hot = g === 2 && !a.on && this.gun === "hot" && d.sinceShot < 0.42;
@@ -380,7 +380,7 @@ export class Actor {
       return { f, ang: null, turn: (Math.max(-LEANS[on], Math.min(LEANS[on], to - at)) + sway) * DEG, up: bob };
     }
     if (d.on === "floor" && d.ride < 0) {
-      if (this.bored < 0) return { f: ["look", "look", "listen", "yoke"][g], ang: null };
+      if (this.bored < 0) return { f: ["look", "look", "rf60", "yoke"][g], ang: null };
       return { f: ["slung0", "slung2", "slung1", "slung2"][fl(4, 0.42)], ang: null };
     }
     return null;
