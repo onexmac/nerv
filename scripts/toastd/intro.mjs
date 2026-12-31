@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { const f = path.join(dir, path.normaliz
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), W = 420, H = 790;
 let bad = 0; const ok = (name, yes, more = "") => { if (!yes) bad++; console.log(yes ? "ok " : "NO ", name, more); };
 const page = async () => { const p = await (await b.newContext({ ...devices["iPhone 14 Pro"], viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage(); p.on("pageerror", (e) => ok("no errors", false, e.message)); await p.goto(`http://localhost:${srv.address().port}/toastd.html`); await p.waitForFunction(() => window.toastd?.intro?.ready, null, { timeout: 60000 }); await p.waitForTimeout(300); return p; };
-const st = (p) => p.evaluate(() => { const { intro: i, card: c, sim: s } = window.toastd; return { on: i.on, covers: i.covers, at: +i.at.toFixed(2), away: c.away, lent: c.lent, up: c.up, says: c.says, room: s.room, x: +s.dog.x.toFixed(1), y: +s.dog.y.toFixed(1), stands: s.dog.on, sword: s.dog.sword, aim: s.aim.on }; });
+const st = (p) => p.evaluate(() => { const { intro: i, card: c, sim: s } = window.toastd; return { on: i.on, covers: i.covers, at: +i.at.toFixed(2), long: +(document.querySelector(".td-intro video").duration || 0).toFixed(2), away: c.away, lent: c.lent, up: c.up, says: c.says, room: s.room, x: +s.dog.x.toFixed(1), y: +s.dog.y.toFixed(1), stands: s.dog.on, sword: s.dog.sword, aim: s.aim.on }; });
 const touch = (p, type, x, y) => p.evaluate(([type, x, y]) => { const c = document.querySelector(".td-stage"), t = new Touch({ identifier: 7, target: c, clientX: x, clientY: y }); c.dispatchEvent(new TouchEvent(`touch${type}`, { bubbles: true, cancelable: true, touches: type === "end" ? [] : [t], targetTouches: type === "end" ? [] : [t], changedTouches: [t] })); }, [type, x, y]);
 await Promise.all([async () => {
   const p = await page(); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(350); const a = await st(p);
@@ -19,7 +19,7 @@ await Promise.all([async () => {
   await p.waitForFunction(() => window.toastd.intro.since > 0.5, null, { timeout: 20000 }); const c = await st(p);
   ok("the blow takes the page away", c.on && c.away && !c.lent && c.up === "bar", JSON.stringify(c));
   await p.waitForFunction(() => !window.toastd.intro.on, null, { timeout: 45000 }); const z = await st(p); await p.waitForTimeout(1500); const e = await st(p);
-  ok("it runs to its end by itself", z.at > 8, `${z.at} s`); ok("and there he stands, in the first room, with the words over him", e.stands === "floor" && !e.room && e.x === a.x && e.up === "bar" && !e.away && !!e.says, JSON.stringify(e));
+  ok("it runs to its end by itself", z.at > z.long - 0.6, `${z.at} s`); ok("and there he stands, in the first room, with the words over him", e.stands === "floor" && !e.room && e.x === a.x && e.up === "bar" && !e.away && !!e.says, JSON.stringify(e));
   ok("the game is its own size again", await p.evaluate(() => !document.querySelector(".td-stage").style.transform && document.querySelector(".td-intro").hidden));
 }, async () => {
   const p = await page(); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(1500); const a = await st(p); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(120); const e = await st(p); await p.waitForTimeout(900); const z = await st(p);

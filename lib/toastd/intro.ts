@@ -8,7 +8,7 @@ import { W } from "./level";
 
 /** What the film's last picture shows of the tower, in its units (scripts/toastd/last.mjs takes it, and mirrored walls fill it out to 9 by 16): how wide and how high, where its foot is, and
  *  how long after he came in it is. `hit`: when the machine lands, in the film's seconds. */
-export const SHOT = { w: 378, h: 672, foot: -51.19, after: 61 / 60, hit: 1.2 };
+export const SHOT = { w: 378, h: 672, foot: -51.19, after: 61 / 60, hit: 1.25 };
 /** How long the film's last picture takes to be the game. */
 const MELT = 0.24, STUCK = 0.9;
 /** The page, `t` seconds after the blow: how much bigger it is, and how much of it is left. The picture behind it grows with it till it's all there is. */
