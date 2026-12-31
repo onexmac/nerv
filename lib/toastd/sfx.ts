@@ -18,6 +18,19 @@ export class Sfx {
     } catch { this.on = false; }
   }
   sleep() { void this.c?.suspend(); }
+  private track: AudioBuffer | null = null; private runs: { s: AudioBufferSourceNode; g: GainNode } | null = null; private file: ArrayBuffer | null = null;
+  /** A film's own sound, read once there is something to read it with. */
+  keep(file: ArrayBuffer | null) { this.file = file; }
+  /** It plays along from `at` seconds into it, until it's hushed. */
+  async reel(at: () => number) {
+    const c = this.c;
+    if (!c || (!this.track && !this.file)) return;
+    try { if (this.file) { const f = this.file; this.file = null; this.track = await c.decodeAudioData(f); } } catch { return; }
+    const from = at();
+    if (!this.on || !this.track || from < 0) return;
+    this.hush(); const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.track; s.connect(g); g.connect(this.out!); s.start(0, from); this.runs = { s, g };
+  }
+  hush() { const r = this.runs; if (!r || !this.c) return; this.runs = null; const t = this.c.currentTime; r.g.gain.setValueAtTime(r.g.gain.value, t); r.g.gain.linearRampToValueAtTime(0, t + 0.25); r.s.stop(t + 0.3); }
   private tone(f0: number, f1: number, d: number, g: number, type: OscillatorType = "sine", at = 0) {
     if (!this.on || !this.c || !this.out) return;
     const c = this.c, t = c.currentTime + at, o = c.createOscillator(), a = c.createGain();

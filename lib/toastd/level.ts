@@ -97,7 +97,7 @@ export type Item =
 export type Step = [how: string, x?: number, y?: number];
 /** A lesson: what it's called, what it teaches (for the proof, scripts/toastd/lessons.mjs), how high it is, where its port is and which side he comes down on up there, and what's in it. */
 export type Section = { name: string; world: WorldKey; h: number; out: [x: number, side: 1 | -1]; hint?: string; /** what those words ask for: they stay till he has done it */ learn?: string; items: Item[]; /** the ideal way up, a step at a time: what he does, and the place it leaves him at (scripts/toastd/route.mjs plays it). A sling may
-   *  say what he does on the way: "sling roll", "sling slash", "sling again" (his second jump). A step that stays put has no place. */ route?: Step[]; /** taken away one at a time, nobody gets out without it */ needs: string[]; /** pieces that are there for another reason than the way up, and why */ spare?: Record<number, string>; };
+   *  say what he does on the way: "sling roll", "sling slash", "sling again" (his second jump). A step that stays put has no place. */ route?: Step[]; /** taken away one at a time, nobody gets out without it */ needs: string[]; /** pieces that are there for another reason than the way up, and why */ spare?: Record<number, string>; /** more than one second jump, each to the inch, gets past what it teaches: that's his to find */ skip?: true; };
 
 const CRATE = 0.77;
 /** How big the electrodes are drawn, and a swap block's side. */

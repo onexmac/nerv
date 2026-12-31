@@ -46,11 +46,13 @@ export function stage(n, atlas) {
     if (y >= T.SECTIONS[n].h) return () => out();
     const c = L.chains.findIndex((q) => Math.abs(q.x - x) < 4 && y < q.y - base && y > q.y - q.len - 60 - base);
     if (c >= 0) return () => d.on === "chain" && d.chain === c;
-    const on = L.carpets.find((q) => q.on === "floor" ? Math.abs(q.y - base - y) < 4 && x > q.x - 4 && x < q.x + q.len + 4 : q.on !== "ceil" && Math.abs(q.x - x) < 6 && y >= q.y - base - 4 && y <= q.y + q.len - base + 4);
+    const flat = (q) => q.on === "floor" || q.on === "ceil", on = L.carpets.find((q) => flat(q) ? Math.abs(q.y - base - y) < 4 && x > q.x - 4 && x < q.x + q.len + 4 : Math.abs(q.x - x) < 6 && y >= q.y - base - 4 && y <= q.y + q.len - base + 4);
     if (!on) throw new Error(`room ${n}: nothing to stand on at ${x},${y}`);
+    // blocks side by side are one floor
+    const row = on.swap === undefined ? [] : L.carpets.filter((q) => q.swap !== undefined && q.on === on.on && Math.abs(q.y - on.y) < 1).sort((a, b) => a.x - b.x).reduce((a, q) => (a.length && q.x - a.at(-1).x - a.at(-1).len > 12 ? (x > q.x - 4 ? [q] : a) : [...a, q]), []);
     // the same hold on the other side is as good
     const twin = !other && on.on === "floor" && Math.abs(x - 180) > 40 && L.carpets.some((q) => q.on === "floor" && Math.abs(q.y - on.y) < 1 && Math.abs(q.x + q.len - (360 - on.x)) < 3 && Math.abs(q.len - on.len) < 3) ? place(360 - x, y, true) : () => false;
-    return () => twin() || !out() && d.on === on.on && !(d.haul > 0) && (on.on === "floor" ? Math.abs(d.y - T.R - on.y) < 6 && d.x > on.x - 8 - (on.swap === undefined ? 0 : 44) && d.x < on.x + on.len + 8 + (on.swap === undefined ? 0 : 44) : Math.abs(d.x - on.x) < 24 && d.y > on.y - 14 && d.y < on.y + on.len + 14);
+    return () => twin() || !out() && d.on === on.on && !(d.haul > 0) && (flat(on) ? Math.abs(d.y - (on.on === "ceil" ? -T.R : T.R) - on.y) < 6 && (on.swap === undefined ? d.x > on.x - 8 && d.x < on.x + on.len + 8 : row.some((q) => d.x > q.x - 8 && d.x < q.x + q.len + 8)) : Math.abs(d.x - on.x) < 24 && d.y > on.y - 14 && d.y < on.y + on.len + 14);
   };
   const things = () => [...L.crates.flatMap((q, k) => (sim.crates[k] ? [q] : [])), ...L.cells.flatMap((q, k) => (sim.cells[k] ? [] : [q])), ...sim.foes.flatMap((f, k) => (f.dead ? [] : [{ x: f.x, y: sim.middle(k) }]))];
   const near = (by, ahead = 0) => things().some((q) => Math.hypot(q.x - d.x - d.vx * ahead, q.y - d.y - d.vy * ahead) < by), hurt = () => sim.ev.some((e) => e.t === "hurt" || e.t === "dead");

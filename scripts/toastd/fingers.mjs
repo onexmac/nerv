@@ -127,7 +127,7 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
     await flick('a slow pull up is no roll', (d) => !d.roll && d.on === 'floor', () => pull(0, -60, 900));
     await flick('a slide to the side is the old roll', (d) => d.roll > 0 && !d.soars && d.on === 'floor', () => pull(50, -8, 70));
     await flick('a quick pull down is a sling', (d) => !d.roll && !d.on, () => pull(0, 80, 90));
-    const brink = async () => { const r = T.sim.L.rooms[at('In order')], c = T.sim.L.carpets.find((q) => q.on === 'floor' && q.y > r.from + 100 && q.y < r.to - 60 && q.x > 60); Object.assign(T.sim.dog, { x: c.x + 14, y: c.y + 16.01, on: 'floor', vx: 0, vy: 0 }); T.sim.dog.hold = T.sim.under(); await wait(60); };
+    const brink = async () => { T.go(at('All of it')); await wait(300); const r = T.sim.L.rooms[at('All of it')], c = T.sim.L.carpets.find((q) => q.on === 'floor' && q.y > r.from + 100 && q.y < r.to - 60 && q.x > 60); Object.assign(T.sim.dog, { x: c.x + 14, y: c.y + 16.01, on: 'floor', vx: 0, vy: 0 }); T.sim.dog.hold = T.sim.under(); await wait(60); };
     await flick('on an edge, a quick one is the roll', (d) => d.roll > 0 && d.soars, async () => { await brink(); await pull(4, -60, 80); });
     await flick('on an edge, a slow one is the sling down off it', (d) => !d.roll && !d.on && d.vy < 0, async () => { await brink(); await pull(12, -90, 420); });
     }

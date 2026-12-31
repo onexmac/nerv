@@ -43,7 +43,13 @@ export class Card {
   foot = 0;
   /** Nothing of the game is to be seen. */
   covers = true;
-  private high = new Sprung(0, { stiffness: 190, damping: 25 }); private home = new Sprung(1, { stiffness: 190, damping: 25 });
+  /** Out over the head of the screen, for as long as the picture is all there is to see (./intro.ts). */
+  away = false;
+  /** It is back where it belongs. */
+  get here() { return !this.away && this.off.x < 0.01; }
+  /** Where the letters' picture is, in the page's pixels. */
+  box = { x: 0, y: 0, w: 0, h: 0 };
+  private high = new Sprung(0, { stiffness: 190, damping: 25 }); private home = new Sprung(1, { stiffness: 190, damping: 25 }); private off = new Sprung(0, { stiffness: 190, damping: 25 });
   private W = 0; private H = 0; private safe = 0; private more = 0; private full = 0; private t = 9; private drawn = "";
   private name = el("h1", "td-word"); private sheet!: SVGPathElement; private ink!: SVGPathElement; private stage = el("div", "td-title"); private pale: SVGPathElement[] = []; private film = el("div", "td-film"); private loop = document.createElement("video");
   private stands = ["Turing", "Orbital", "Ace", "Space", "Trooper", "Dog"].map((q) => el("span", "", q)); private words = el("p", "td-words"); private top = el("div", "td-top td-set"); private cue = el("p", "td-cue"); private hud = el("div", "td-hud"); private said = el("p", "td-say"); private grip = el("i", "td-grip");
@@ -193,6 +199,7 @@ export class Card {
     this.sheet.setAttribute("d", `M${-W} ${-H}H${W * 2}V${H * 2}H${-W}Z${d.join("")}`); this.pale.forEach((p, i) => p.setAttribute("d", d[i]));
     this.ink.setAttribute("d", letters({ x: W / 2, y: this.safe + EDGE + BAR / 2 - 3, w: NAME, h: (NAME * WORD.h) / WORD.w, turn: 0 }).join(""));
     Object.assign(this.stage.style, { width: `${W}px`, height: `${H}px` }); Object.assign(this.film.style, { left: `${mid.x - wide / 2}px`, top: `${top}px`, width: `${wide}px`, height: `${long}px` });
+    this.box = { x: mid.x - wide / 2, y: top, w: wide, h: long };
     this.top.style.top = `${this.safe + EDGE + 4}px`; Object.assign(this.cue.style, { top: `${H - UNDER}px`, left: `${left}px` });
     along(long).forEach((at, i) => { this.stands[i].style.transform = `translate(${(left + tall + 12).toFixed(1)}px, ${(top + long / 2 - at).toFixed(1)}px) rotate(-90deg)`; });
     this.full = BAR + this.inside.offsetHeight; if (this.more) this.more = this.said.offsetHeight;
@@ -203,13 +210,13 @@ export class Card {
   step(real: number) {
     if (!this.W) return;
     this.t += real;
-    this.home.to = this.up === "home" ? 1 : 0;
+    this.home.to = this.up === "home" ? 1 : 0; this.off.to = +this.away; this.off.step(real); this.off.rest(0.0012); this.film.toggleAttribute("data-gone", this.away);
     const give = this.up === "menu" ? this.pull * 0.8 : Math.min(this.pull, 150);
     this.high.to = this.tall() + give;
     this.high.step(real); this.home.step(real); this.high.rest(0.3); this.home.rest(0.0012);
     if (this.coming && this.home.x > 0.995) { this.coming = false; const f = this.then; this.then = undefined; f?.(); }
     // on the title there is no edge; it gets one as it leaves it
-    const { H, W } = this, lift = clamp((H - this.high.x) / 90), h = Math.max(BAR - 4, this.high.x), x = EDGE * lift, y = (this.safe + EDGE) * lift, w = this.home.x, m = clamp(w), r = Math.min(h / 2, ROUND) * lift;
+    const { H, W } = this, lift = clamp((H - this.high.x) / 90), h = Math.max(BAR - 4, this.high.x), x = EDGE * lift, y = (this.safe + EDGE) * lift - (this.foot + 24) * this.off.x, w = this.home.x, m = clamp(w), r = Math.min(h / 2, ROUND) * lift;
     if (this.up !== "menu" && !this.pull && (this.high.x < BAR + 2 + this.more || m > 0.99)) this.holds = false;
     const open = this.holds ? clamp((h - BAR - this.more) / Math.max(1, this.full - BAR - this.more)) * (1 - m) : 0, cut = w > 0.001;
     this.covers = w > 0.999 && H - this.high.x < 0.5;

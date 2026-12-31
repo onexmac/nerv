@@ -6,15 +6,15 @@
 //      the room teaches; a danger is one that somebody who plays as if it weren't there gets hurt by, and thorns are where he'd like to fly;
 //   4. and how it plays: moves, seconds, how often a careless player is hurt.
 // What it says "no" to is written down in the section's `spare`, with the reason, or changed.
-//   node scripts/toastd/lessons.mjs <atlas.json> [room] [quick]
+//   node scripts/toastd/lessons.mjs <atlas.json> [rooms, by commas] [quick]
 import path from "node:path";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { T, atlasOf, solve, room, load } from "./play.mjs";
 
 const HARM = new Set(["spikes", "spikes3", "beam", "saw", "mine", "coil", "turret", "drone", "toaster", "vac", "cook", "fire", "zap", "wave"]), NOT = new Set(["hatch", "trap", "bone", "hang", "wave"]);
-// what he can hold on to, and how far from its middle
+// what he can hold on to, and how far from its middle; from below too, where it has a carpet there
 const HOLD = { long: 100, mid: 50, small: 33, crate: 30, swap: 30 };
-const stop = (it, route) => route.some(([, x, y]) => (it[0] === "ledge" || it[0] === "short" ? y === it[2] && x < 180 === (it[1] === "L") : it[0] === "grip" ? y >= it[2] && y <= it[3] && x < 180 === (it[1] === "L") : HOLD[it[0]] && y === it[2] && Math.abs(x - it[1]) < HOLD[it[0]] + 12));
+const stop = (it, route) => route.some(([, x, y]) => (it[0] === "ledge" || it[0] === "short" ? y === it[2] && x < 180 === (it[1] === "L") : it[0] === "grip" ? y >= it[2] && y <= it[3] && x < 180 === (it[1] === "L") : HOLD[it[0]] && (y === it[2] || (it[2] - y >= 30 && it[2] - y <= 34)) && Math.abs(x - it[1]) < HOLD[it[0]] + 12));
 const word = (it) => `${it[0]} ${it.slice(1).join(",")}`;
 
 function look(atlas, i, quick) {
@@ -26,8 +26,8 @@ function look(atlas, i, quick) {
   const tries = (o) => (quick ? [5] : [5, 17, 31]).map((seed) => solve(atlas, i, { budget: quick ? 1500 : 4000, ...o, seed })).find((r) => r.ok);
   // blood is no way through: whoever gets out hurt hasn't done without it
   const clean = (o) => tries({ ...o, clean: true });
-  // his second jump is a sling as well
-  for (const n of own.needs) { const r = clean({ without: gone(n === "sling" ? "sling+second" : n) }); if (r) bad.push(`needs no ${n}: ${r.way.join(" | ")}`); }
+  // his second jump is a sling as well; and where a room says so (`skip`), one to the inch may get past what it teaches
+  for (const n of own.needs) { const r = clean({ without: gone(n === "sling" || (own.skip && n !== "second") ? `${n}+second` : n) }); if (r) bad.push(`needs no ${n}: ${r.way.join(" | ")}`); }
   // and how often it asks for it: the fewest times anybody gets away with
   const least = {};
   for (const n of ["sling", ...own.needs.filter((n) => n !== "sling")]) if (["sling", "roll", "slash", "shotgun", "musket", "sniper", "second", "spring"].includes(n)) {
@@ -106,13 +106,13 @@ function look(atlas, i, quick) {
 if (!isMainThread) { const atlas = atlasOf(workerData.file); parentPort.on("message", (i) => parentPort.postMessage(look(atlas, i, workerData.quick))); }
 else {
   const file = path.resolve(process.argv[2]), only = process.argv[3] && process.argv[3] !== "all" ? process.argv[3].split(",").map(Number) : T.SECTIONS.map((_, i) => i), quick = process.argv[4] === "quick";
-  const todo = [...only], out = [];
+  const todo = [...only], out = [], show = (r) => console.log(`${r.bad.length ? "NO" : "ok"}  ${String(r.i).padStart(2)} ${r.name.padEnd(20)} ${r.says.join(" ")}${r.bad.map((x) => `\n       ${x.slice(0, 330)}`).join("")}`);
   await Promise.all(Array.from({ length: 4 }, () => new Promise((done) => {
     const w = new Worker(new URL(import.meta.url), { workerData: { file, quick } }), next = () => { const i = todo.shift(); if (i === undefined) { w.terminate(); done(); } else w.postMessage(i); };
-    w.on("message", (r) => { out.push(r); next(); }); w.on("error", (e) => { console.error(e); process.exitCode = 1; done(); }); next();
+    w.on("message", (r) => { out.push(r); show(r); next(); }); w.on("error", (e) => { console.error(e); process.exitCode = 1; done(); }); next();
   })));
   let bad = 0;
-  for (const r of out.sort((a, b) => a.i - b.i)) { bad += r.bad.length; console.log(`${r.bad.length ? "NO" : "ok"}  ${String(r.i).padStart(2)} ${r.name.padEnd(20)} ${r.says.join(" ")}${r.bad.map((x) => `\n       ${x.slice(0, 330)}`).join("")}`); }
+  for (const r of out) bad += r.bad.length;
   console.log(bad ? `${bad} things to look at` : "every room is a lesson, and every piece is needed");
   process.exitCode = bad ? 1 : 0;
 }

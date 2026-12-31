@@ -9,6 +9,7 @@ import { Card, type Film } from "./card";
 import { sheet } from "./marks";
 import { buildLevel, W, type Atlas } from "./level";
 import { ON_HIM, REST, Wheel } from "./wheel";
+import { Intro, SHOT, type Reel } from "./intro";
 import { Route, type Leg } from "./route";
 import { Sfx } from "./sfx";
 import { PULL, RELOAD, Sim, type Ev } from "./sim";
@@ -17,7 +18,7 @@ import { View } from "./view";
 
 export type Art = { atlas: Atlas; url: (name: string) => string };
 /** The build, and where its play log is kept: that may take its time, or never come. */
-export type Play = { build: string; save: Promise<Save | null>; /** every room's ideal way up, for the bench to draw */ route?: Leg[][]; /** what plays on the title */ film?: Film };
+export type Play = { build: string; save: Promise<Save | null>; /** every room's ideal way up, for the bench to draw */ route?: Leg[][]; /** what plays on the title */ film?: Film; /** and from there into the tower */ intro?: Reel };
 const RADIUS = 28;
 /** How fast time goes while a finger is down in the middle of a flight, before it's a sling. */
 const TOUCHED = 0.5;
@@ -41,6 +42,16 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   const paint = new Paint(canvas, art.atlas, images, sheet()), view = new View(paint, L);
 
   if (route) canvas.after(route.el);
+  /** What there is to say waits till the bar is down again. */
+  let untold = false;
+  // from the title into the tower: while it runs, the game stands behind it as its last picture has it
+  const intro = new Intro(canvas, play?.intro, () => { card.away = false; started = untold = true; clock = falls = 0; }, () => sfx.hush());
+  card.el.before(intro.el); void play?.intro?.sound.then((b) => sfx.keep(b));
+  const watch = () => {
+    if (!intro.ready) { begin(); say(HOW, 5); return; }
+    sim.enter(0); view.settle(sim); card.where(0); hush(); sfx.wake(); log.note("intro");
+    card.away = true; card.fold(); intro.play(card.box); void sfx.reel(() => (intro.on ? intro.at : -1));
+  };
 
   // ---- the size of things
   let unit = 1, sharp = Math.min(3, window.devicePixelRatio || 1);
@@ -51,8 +62,8 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     unit = w / W; view.h = h / unit; card.size(); view.head = card.foot / unit;
   };
   let started = false;
-  const watch = new ResizeObserver(size);
-  watch.observe(canvas); size(); view.settle(sim);
+  const sized = new ResizeObserver(size);
+  sized.observe(canvas); size(); view.settle(sim);
 
   // ---- the words
   let hintFor = 0;
@@ -80,6 +91,8 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   // ---- fingers: the first one is the sling, any other is the trigger, wherever it lands. A phone's fingers come as
   // touches, a mouse as a pointer. An iPhone numbers its fingers below zero (Marcos: "The tap other finger to fire
   // doesn't work"), so nobody holding is null, never a number.
+  /** This finger ended the film. */
+  let over = false;
   let push = false, finger: number | null = null, from = { x: 0, y: 0 }, at = { x: 0, y: 0 }, showAim = 0, early = -1e9, most = 0, since = 0, fired = false, spent = false;
   const touches = "ontouchstart" in window;
   const place = (e: { clientX: number; clientY: number }) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -158,6 +171,8 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   const press = (id: number, e: { clientX: number; clientY: number }, now: number) => {
     if (card.up === "menu") { card.turn(false); return false; }
     if (sim.won || card.coming) return false;
+    // enough of the film: this finger is his already, and its tap no swing of the sword
+    over = intro.on; if (over) { log.note("skip", { at: +intro.at.toFixed(1) }); intro.end(); }
     finger = id; from = at = place(e); early = shot = -1e9; since = now; fired = spent = false; far = 0; home = false;
     // the wheel was left open: this finger says which, and nothing else
     if (wheel.on) { choose(true); close(true); spent = true; return true; }
@@ -175,8 +190,8 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     if (way && sim.roll(...way)) { haptic.select(); return; }
     if (way) { log.note("noroll", { way: way[0] }); since = -1e9; aim(); }
     // on the home page a tap is as good as a pull: the page goes up, and says how it's done
-    else if (!started && !sim.aim.on && far < PULL.min) { begin(); say(HOW, 5); return; }
-    else if (!sim.aim.on && !fired && far < PULL.min && now - since < 280) { view.beckon.tap(); cut(); }
+    else if (!started && !sim.aim.on && far < PULL.min) { watch(); return; }
+    else if (!sim.aim.on && !fired && !over && far < PULL.min && now - since < 280) { view.beckon.tap(); cut(); }
     if (sim.aim.on && alive(now) < 1) { log.note("stay", { ms: Math.round(now - shot) }); sim.drop(); return; }
     if (sim.aim.on && !sim.dog.on && sim.dog.second) log.note("spent");
     if (sim.aim.on && sim.dog.on && !sim.leave(sim.aim.dx, sim.aim.dy)) log.note("noway", { a: Math.round(Math.atan2(sim.aim.dy, sim.aim.dx) * 180 / Math.PI), on: sim.dog.on });
@@ -226,8 +241,8 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
 
   // ---- the menu
   const set = () => log.note("set", { set: tuned() });
-  const go = (room: number) => { close(false); lesson = -1; log.note("jump", { i: room }); sim.enter(room); clock = falls = 0; begin(); view.settle(sim); card.where(room); teach(room); };
-  const leave = () => { lose(); hush(); card.rise(() => { sim.enter(0); started = false; clock = falls = 0; view.settle(sim); card.where(0); }); };
+  const go = (room: number) => { intro.end(); close(false); lesson = -1; log.note("jump", { i: room }); sim.enter(room); clock = falls = 0; begin(); view.settle(sim); card.where(room); teach(room); };
+  const leave = () => { intro.end(); lose(); hush(); card.rise(() => { sim.enter(0); started = false; clock = falls = 0; view.settle(sim); card.where(0); }); };
   card.fill({
     rooms: L.rooms.map((q) => ({ name: q.name, world: L.stages.find((z) => z.world === q.world)!.name })), go, home: leave, again: () => go(0), haptic: () => haptic.select(),
     knobs: [
@@ -311,10 +326,12 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     step(real);
     log.step(real, took);
     // behind the title there's nothing to see, and the film has the phone to itself
-    if (!card.covers) render();
+    if (!card.covers && !intro.covers) render();
   };
   const step = (real: number) => {
-    if (card.up !== "menu" && !card.coming) {
+    intro.step(real, canvas.clientWidth, canvas.clientHeight, view.cam, unit);
+    if (untold && card.here) { untold = false; say(HOW, 5); }
+    if (card.up !== "menu" && !card.coming && !(intro.on && intro.t > SHOT.after)) {
       // time thickens while he aims: a lot in the air, but only for so long
       const d = sim.dog;
       air = d.on || d.port >= 0 ? 0 : sim.aim.on ? air + real : air;
@@ -352,7 +369,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     }
     if (hintFor > 0 && (hintFor -= real) <= 0) { hush(); if (next) { const i = sim.room; next = ""; teach(i); } else if (lesson === sim.room) teach(lesson); }
     // the page goes up as soon as he pulls, and comes back down if he lets go of it
-    if (!started && !card.coming) { if (sim.dog.roll > 0) begin(); else if (sim.aim.on) card.fold(); else if (card.up !== "home") card.rise(); }
+    if (!started && !card.coming && !intro.on) { if (sim.dog.roll > 0) begin(); else if (sim.aim.on) card.fold(); else if (card.up !== "home") card.rise(); }
     card.step(real);
   };
   let promise: ReturnType<Sim["path"]> = null;
@@ -368,11 +385,11 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   raf = requestAnimationFrame(tick);
 
   return {
-    sim, view, dog, wheel, paint, card, go, home: leave, bench: (on: boolean) => card.turn(on), log, PULL,
+    sim, view, dog, wheel, paint, card, intro, go, home: leave, bench: (on: boolean) => card.turn(on), log, PULL,
     /** For the tests: the clock by hand. */
     hold(on: boolean) { paused = on; last = 0; }, step, render,
     stop() {
-      cancelAnimationFrame(raf); watch.disconnect(); sfx.sleep(); paint.stop();
+      cancelAnimationFrame(raf); sized.disconnect(); intro.stop(); sfx.sleep(); paint.stop();
       log.flush(); document.removeEventListener("visibilitychange", seen); window.removeEventListener("pagehide", leaving); window.removeEventListener("keydown", key);
       card.stop();
       unmount();
