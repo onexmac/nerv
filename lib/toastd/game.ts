@@ -32,6 +32,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   canvas.className = "td-stage";
   frame.append(canvas);
   const card = new Card(frame, play?.film);
+  card.ver.textContent = (play?.build ?? "").split("-")[0];
   card.size();
   const art = await coming;
 

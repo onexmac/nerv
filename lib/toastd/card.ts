@@ -63,7 +63,7 @@ export class Card {
   /** The menu is in it. Between the page and the bar it isn't, however tall the card is on the way. */
   private holds = false;
   private title = el("h2"); private world = el("p"); private time = el("b"); private falls = el("b"); private num = el("span", "td-num"); private go = el("button", "td-pill td-go") as HTMLButtonElement; private ticks: HTMLElement[] = []; private shows: (() => void)[] = [];
-  readonly ver = el("span", "", "eva01"); readonly kept = el("span", "", "log off");
+  readonly ver = el("span"); readonly kept = el("span", "", "log off");
   private won = false;
 
   constructor(private frame: HTMLElement, film?: Film) {

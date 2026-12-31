@@ -1,7 +1,7 @@
-// TOASTD's eva01 as one artifact, built from the repo's own code.
+// TOASTD's eva01, or another of its labs, as one artifact, built from the repo's own code.
 //
 //   npm i --no-save esbuild@0.24.2
-//   node scripts/toastd/artifact/build.mjs <outDir> <artDir>     → <outDir>/toastd.html
+//   node scripts/toastd/artifact/build.mjs <outDir> <artDir> [eva01|eva08]     → <outDir>/toastd.html
 //
 // A room's ideal way up is played by scripts/toastd/route.mjs for the bench's Route, again whenever the rooms or the rules have
 // changed (half a minute), and a room without one stops the build.
@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import * as esbuild from "esbuild";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
-const OUT = path.resolve(process.argv[2] ?? "toastd-labs"), ART = path.resolve(process.argv[3] ?? "toastd-art");
+const OUT = path.resolve(process.argv[2] ?? "toastd-labs"), ART = path.resolve(process.argv[3] ?? "toastd-art"), LAB = process.argv[4] ?? "eva01";
 fs.mkdirSync(OUT, { recursive: true });
 const js = await esbuild.build({
   entryPoints: [path.join(ROOT, "scripts/toastd/artifact/entry.ts")],
@@ -37,7 +37,7 @@ if (!fs.existsSync(kept) || JSON.parse(fs.readFileSync(kept, "utf8")).key !== ke
 }
 const { legs } = JSON.parse(fs.readFileSync(kept, "utf8"));
 // which build a play log came from: the day it was made and what is in it
-const build = `eva01-${new Date(Date.now() - 6 * 36e5).toISOString().slice(5, 16).replace(/[-:]/g, "").replace("T", "-")}-${createHash("sha1").update(js.outputFiles[0].text + css + JSON.stringify([atlas, legs])).digest("hex").slice(0, 6)}`;
+const build = `${LAB}-${new Date(Date.now() - 6 * 36e5).toISOString().slice(5, 16).replace(/[-:]/g, "").replace("T", "-")}-${createHash("sha1").update(js.outputFiles[0].text + css + JSON.stringify([atlas, legs])).digest("hex").slice(0, 6)}`;
 const page = `<!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
