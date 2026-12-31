@@ -95,6 +95,17 @@ export const muzzle = (up: number, edge: boolean): [number, number] => spun([CRO
 const drawn = (up: number) => (up > 74 ? "aim90" : up > 45 ? "aim60" : up > 15 ? "aim30" : "aim0");
 /** Standing, the sword's drawings have their paws this far under his middle, in units, and as he hops he tucks them by this much of it. */
 const SOLE = R + 27, TUCK = 0.6;
+/** The bottom of the shaft, just robbed: he looks for it up, left, right and behind him, faster and faster, till he scares himself.
+ *  A held drawing, a snap, a held drawing: `fear5`, his head going both ways at once, is only ever there for the snap. How high he
+ *  is off the ground is the third number. */
+const SNAP: [f: string, d: number] = ["fear5", 0.05];
+const FEAR: [f: string, d: number, up?: number][] = [
+  ["fear0", 0.5], ["fear1", 0.26], SNAP, ["fear2", 0.26], ["fear0", 0.3], ["fear4", 0.34], SNAP, ["fear2", 0.16], SNAP, ["fear1", 0.13], SNAP, ["fear2", 0.12], SNAP, ["fear1", 0.12],
+  ["fear0", 0.34], ["fear3", 0.62], ["fear1", 0.2], SNAP, ["fear2", 0.2], ["fear6", 0.55], ["fear7", 0.24, 13], ["fear3", 0.5],
+];
+const FRENZY = FEAR.reduce((n, [, d]) => n + d, 0);
+/** How long he stands there before it dawns on him: the first time, when the film has just ended on him; and after every jump. */
+const DAWNS = [1.5, 0.4];
 /** Half a ball's height, in units. */
 const BALL = 30;
 
@@ -125,6 +136,8 @@ export class Actor {
   took = 9;
   /** The same for one he already had. */
   armed = 9;
+  /** How long he has been scared where he stands, below 0 until it starts; and which drawing of it that was. */
+  private fear = -DAWNS[0]; private look = -1;
   /** The wheel of guns is open around him: he looks up at it. */
   asks = false;
   /** Is a shot in the air still throwing him about? */
@@ -278,6 +291,12 @@ export class Actor {
     this.v += ((to - this.s) * 520 - this.v * 21) * dt;
     this.s += this.v * dt;
     if (d.on) { this.rest += dt; this.bored -= dt; if (a.on) this.bored = 4; if (this.bored < -1.15) this.bored = 4 + (this.life % 1) * 3; } else this.rest = 0;
+    if (this.alone(sim)) {
+      this.fear += dt;
+      const n = this.fear < 0 ? -1 : this.scared()[0];
+      // every new look has its weight: he shoots up at the ceiling, sinks when he ducks, and is stretched by a whip of his head
+      if (n !== this.look) { this.look = n; if (n >= 0) { const f = FEAR[n][0]; this.s = f === "fear3" ? -0.2 : f === "fear7" ? 0.26 : f === "fear5" ? 0 : f === "fear6" ? -0.1 : 0.1; this.v = 0; } }
+    } else if (this.fear > -DAWNS[1] || this.rest === 0) { this.fear = -DAWNS[1]; this.look = -1; }
     if (!d.on) this.spin += dt * 15;
     // his paws never go into the ground, and a pose without legs under it comes all the way down to it
     const low = this.fences && d.on === "floor" ? this.deep(this.q[0].f) : 0, free = TUCK * d.lift;
@@ -286,6 +305,15 @@ export class Actor {
     this.ghosts.forEach((g) => (g.t += dt));
     this.ghosts = this.ghosts.filter((g) => g.t < 0.2);
     if ((this.ghost -= dt) > 0 && (!this.ghosts.length || this.ghosts[this.ghosts.length - 1].t > 0.035)) this.ghosts.push({ p: this.pose(sim), x: d.x, y: d.y, t: 0 });
+  }
+
+  /** In the first room, with nothing in his paws and nothing to do. */
+  private alone(sim: Sim) { const d = sim.dog; return sim.room === 0 && this.has === 0 && d.on === "floor" && d.ride < 0 && !sim.aim.on && !this.q.length && !this.asks && !d.down && !(d.roll > 0) && !(d.haul > 0) && !(d.teeter > 0) && d.port < 0 && !sim.won; }
+  /** Which look he's at, and how far through it, 0 to 1. */
+  private scared(): [number, number] {
+    let t = this.fear % FRENZY;
+    for (let i = 0; i < FEAR.length; i++) { if (t < FEAR[i][1]) return [i, t / FEAR[i][1]]; t -= FEAR[i][1]; }
+    return [0, 0];
   }
 
   private pick(sim: Sim): { f: string; ang: number | null; mid?: boolean; turn?: number; up?: number; back?: boolean; /** turned on his toes, not on its own point */ toes?: boolean } {
@@ -321,6 +349,10 @@ export class Actor {
     }
     if (sim.won && d.on === "floor") return { f: "win", ang: null };
     if (this.asks && d.on === "floor" && d.ride < 0) return { f: "look", ang: null };
+    if (this.fear >= 0 && this.alone(sim)) {
+      const [i, p] = this.scared(), [f, , hop] = FEAR[i];
+      return { f, ang: null, turn: f === "fear5" || hop ? 0 : Math.sin(this.life * 52) * (f === "fear3" || f === "fear6" ? 0.9 : 0.35) * DEG, up: hop ? Math.sin(p * Math.PI) * hop : undefined };
+    }
     const up = Math.atan2(a.dy, Math.abs(a.dx)) / DEG;
     if (this.has !== 1) { const q = this.holds(sim, up); if (q) return q; }
     // what he stands on has begun to swell

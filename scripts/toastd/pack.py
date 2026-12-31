@@ -624,8 +624,10 @@ for key, q in GUNS.items():
         im, blade = unblade(im)
         im, x0, y0 = trim((im, 0, 0)); e = PX / q["unit"]
         ax, ay = q["at"][0] - x0, q["at"][1] - y0
-        bare.add("n." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
-        lit(bare, "n." + key, blade, q["at"][0], q["at"][1], e)
+        # him scared goes with the guns: this page is as tall as a phone is sure to take (4096)
+        to = arms if key.startswith("fear") else bare
+        to.add("n." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
+        lit(to, "n." + key, blade, q["at"][0], q["at"][1], e)
 textures.append(dict(name="arms", size=arms.pack(frames, len(textures), 90)))
 textures.append(dict(name="bare", size=bare.pack(frames, len(textures), 90)))
 
