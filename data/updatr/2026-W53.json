@@ -3,9 +3,44 @@
   "year": 2026,
   "week": 53,
   "date": "2026-12-31",
-  "updatedAt": "2026-12-31T06:07:49.678Z",
+  "updatedAt": "2026-12-31T18:01:48.318Z",
   "isSample": false,
   "items": [
+    {
+      "id": "tf-update-12-10-0",
+      "franchise": "finals",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Update 12.10.0",
+      "dek": "Uncontrolled amounts of ÖRF’s shenanigans and OSPUZE is what’s scheduled for this week in the Arena.",
+      "body": [
+        "Uncontrolled amounts of ÖRF’s shenanigans and OSPUZE is what’s scheduled for this week in the Arena. We’d also like to wish everyone a happy New Year!",
+        "Embarking on a special, dangerous mission? Then you need the best gear there is on the market, and who else to turn to other than your ÖRF Pals? Get geared-up from head to toes with the ÖRF-Bit Breaker Set and blast your way through the competition! We’ll talk about the consequences later.,"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "update"
+      ],
+      "genre": "Arena shooter",
+      "source": "Steam",
+      "url": "https://store.steampowered.com/news/app/2073850/view/1852363463781416",
+      "image": "https://clan.akamai.steamstatic.com/images/42849803/a130fcff227f497df1e25c40c3dc5bda775d068d.png",
+      "added": "2026-12-31",
+      "photos": [
+        "https://clan.akamai.steamstatic.com/images/42849803/a130fcff227f497df1e25c40c3dc5bda775d068d.png",
+        "https://clan.akamai.steamstatic.com/images/42849803/96a660d04fc2681b29e4d476649c11280a111277.png"
+      ],
+      "focus": {
+        "x": 0.548,
+        "y": 0.247
+      },
+      "nodes": [
+        "the-finals",
+        "arena-shooter",
+        "games"
+      ]
+    },
     {
       "id": "tfd-2026-year-end-greetings",
       "franchise": "descendant",
@@ -33,6 +68,7 @@
         "thumb": "https://i.ytimg.com/vi/df9Wj1RxaTo/maxresdefault.jpg"
       },
       "added": "2026-12-31",
+      "away": "2026-12-31T18:01:37.773Z",
       "nodes": [
         "the-first-descendant",
         "looter-shooter",
@@ -3919,9 +3955,7 @@
         "https://cdn.mos.cms.futurecdn.net/3dNYqVmW22HeEVi5KFpVfm-1600-80.jpg",
         "https://cdn.mos.cms.futurecdn.net/Mr55z9Xwd52ydMizVMWXsW-1600-80.jpg",
         "https://cdn.mos.cms.futurecdn.net/avTgr29wurHBzZjbVRy6UX-1600-80.jpg",
-        "https://cdn.mos.cms.futurecdn.net/YRyv6fPaGz4uSvfcVGPS9Y-1600-80.jpg",
         "https://cdn.mos.cms.futurecdn.net/cCHFucQizvJTxvEbEmyTmc-1600-80.jpg",
-        "https://cdn.mos.cms.futurecdn.net/zNyHkMFZyoGKNFf4NEdCye-1600-80.jpg",
         "https://cdn.mos.cms.futurecdn.net/owT8kzS6imAdC8M2x9swYi-1600-80.jpg",
         "https://cdn.mos.cms.futurecdn.net/xv6xCpy66sUJd2AHERyC74-1600-80.jpg",
         "https://cdn.mos.cms.futurecdn.net/utHZHKm7ZmY6r9nXASpckn-1600-80.jpg",
@@ -4559,11 +4593,23 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "morning",
+  "run": "refresh",
   "led": [
-    "rdr-the-end-of-history-launches-january-11-2"
+    "rdr-the-end-of-history-launches-january-11-2",
+    "tf-update-12-10-0"
   ],
   "shown": [
-    257433354
-  ]
+    257433354,
+    257470601
+  ],
+  "cover": {
+    "item": "tf-update-12-10-0",
+    "clip": "/kit/updatr/covers/2026-W53-12-31.mp4",
+    "still": "/kit/updatr/covers/2026-W53-12-31.jpg",
+    "day": "2026-12-31",
+    "name": "THE FINALS - Gameplay Trailer",
+    "source": "Steam",
+    "url": "https://store.steampowered.com/app/2073850/",
+    "trailer": 257470601
+  }
 }
