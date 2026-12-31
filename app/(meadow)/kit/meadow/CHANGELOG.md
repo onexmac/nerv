@@ -37,7 +37,7 @@ From the lab, before the first push:
 
 Open: none.
 
-## 0.1.0 · 2026-12-30 20:28
+## 0.1.0 · 2026-12-30 20:34
 
 **Claude:** One swamp, seven machines, ten kinds of weather. Tap a machine and push where you want it to go. The truck has a real turning circle, so plan ahead; it certainly won't.
 
@@ -53,4 +53,4 @@ Asked by Marcos, 30 Dec: "Left stick moves the machine in the direction we push 
 - Rain: each drop lands somewhere, splashes and dips the blades it hits; machines get wet. In Night rain the thunder comes after its lightning by the time sound takes to travel.
 - The phone sideways, or a double tap on the ground, is the TV view: no frame, no version, the slider at half strength.
 - The version sits at the bottom right and opens this list.
-- First push. (PRLINK)
+- First push. ([#669](https://github.com/onexmac/nerv/pull/669))
