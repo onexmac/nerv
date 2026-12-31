@@ -25,17 +25,28 @@
 
 .td-card { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: var(--td-page); touch-action: none; }
 .td-card[data-up="home"] { pointer-events: none; }
-/* the name: as wide as the page, or as small as the bar */
-.td-word { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); color: var(--td-word); pointer-events: none; }
-.td .td-word { position: absolute; }
-.td-word svg { width: 100%; height: auto; }
-/* it fills in as the art does */
-.td-word path { opacity: 0.09; transition: opacity 0.22s; }
-.td-word path[data-on] { opacity: 1; }
-.td-line { position: absolute; left: 0; right: 0; top: calc(100% + 13px); display: flex; justify-content: space-between; font-size: 10px; line-height: 1; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; opacity: var(--home, 1); }
-.td .td-line { font-size: 10px; line-height: 1; font-weight: 600; }
-.td-cue { position: absolute; right: 20px; translate: 0 -100%; white-space: pre-line; text-align: right; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-.td .td-cue { font-size: 13px; line-height: 18px; font-weight: 400; }
+/* the title: a white sheet with the letters cut out of it, and the film behind */
+.td-film { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; background: center / cover no-repeat var(--td-ink); pointer-events: none; }
+.td-film video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.td-film video[data-on] { opacity: 1; }
+.td-film video::-webkit-media-controls { display: none !important; }
+.td .td-word { position: absolute; inset: 0; pointer-events: none; }
+.td-word svg { width: 100%; height: 100%; }
+.td-ink { fill: var(--td-word); }
+/* a letter opens as the art does */
+.td-pale { fill: var(--td-pale); transition: opacity 0.4s; }
+.td-pale[data-on] { opacity: 0; }
+.td-words { position: absolute; left: 0; top: 0; opacity: var(--home, 1); pointer-events: none; }
+.td-words span { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; }
+.td .td-words { font-size: 13px; line-height: 14px; font-weight: 600; }
+.td .td-top { position: absolute; left: 20px; right: 20px; margin: 0; padding: 0; text-align: center; opacity: var(--home, 1); pointer-events: auto; }
+.td .td-top[inert] { pointer-events: none; }
+/* on the white page the pills are pale, and what's on is the page itself */
+.td-top .td-both { background: var(--td-pale); color: var(--td-ink); }
+.td-top .td-both::before { background: var(--td-page); }
+.td-top .td-both span { opacity: 0.62; }
+.td-cue { position: absolute; left: 20px; height: 46px; display: flex; align-items: center; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.td .td-cue { font-size: 15px; line-height: 20px; font-weight: 600; }
 .td-cue[data-on] { opacity: var(--home, 0); }
 
 /* the bar: what he has left, and what he has in his paws */
@@ -56,7 +67,7 @@
 .td .td-key:focus-visible { outline-offset: -4px; }
 .td-say { position: absolute; left: 24px; right: 24px; top: 43px; padding-bottom: 7px; text-align: center; text-wrap: balance; opacity: 0; transition: opacity 0.16s; pointer-events: none; }
 .td .td-say { font-size: 15px; line-height: 20px; }
-.td-say[data-on] { opacity: 1; }
+.td-say[data-on] { opacity: var(--said, 1); }
 
 /* and the menu under it */
 .td-in { position: absolute; left: 0; top: var(--bar); width: var(--wide); box-sizing: border-box; padding-top: 14px; text-align: center; opacity: var(--k, 0); }

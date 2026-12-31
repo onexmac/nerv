@@ -164,6 +164,10 @@ export class Actor {
       if (down || (e.hang && Math.abs(this.was[0] - e.x) > 8)) this.slip = [this.was[0] - sim.dog.x, this.was[1] - sim.dog.y];
       this.play(beat(down ? "leapC" : e.from === "floor" ? "burst" : e.from === "ceil" ? "leapC" : "leapW", 0.07), beat("smear", 0.06));
       this.s = 0.34; this.v = 2; this.spin = 0; this.ghost = 0.16;
+    } else if (e.t === "leap") {
+      // his second jump: he gathers himself on nothing at all, kicks it away, and is off again
+      this.play(beat("ball1", 0.045), beat(e.dy < -0.35 ? "leapC" : "burst", 0.075), beat("smear", 0.06));
+      this.s = -0.34; this.v = 11; this.spin = 0; this.ghost = 0.2; this.bored = 4;
     } else if (e.t === "roll") { this.play(); this.s = 0.2; this.v = 1; this.bored = 4; this.ghost = 0.2; this.low = !e.air && e.dir !== 0; if (e.dir === 0) { this.s = 0.3; this.ghost = 0.3; } }
     else if (e.t === "slash") { 
       const way = FENCE[e.style];
@@ -374,9 +378,9 @@ export class Actor {
       }
       const set = HELD[g as 2 | 3][on];
       if (!set) return { f: UNDER.f, ang: null };
-      const [, f, at] = set.find((q) => to > q[0]) ?? set[set.length - 1], low = TOES[f];
+      const edge = d.brink !== null && d.tilt === d.face, n = set.findIndex((q) => to > q[0]), last = n < 0 ? set.length - 1 : n, [, f, at] = set[!edge && TOES[set[last][1]]?.flat === null ? last - 1 : last], low = TOES[f];
       // down past an edge he turns on his toes as far as it takes; elsewhere the ground is in the barrel's way
-      if (low) return { f, ang: null, turn: (Math.max(to, d.brink !== null && d.tilt === d.face ? -90 : low.flat) - at) * DEG, toes: true };
+      if (low) return { f, ang: null, turn: (Math.max(to, edge || low.flat === null ? -90 : low.flat) - at) * DEG, toes: true };
       return { f, ang: null, turn: (Math.max(-LEANS[on], Math.min(LEANS[on], to - at)) + sway) * DEG, up: bob };
     }
     if (d.on === "floor" && d.ride < 0) {

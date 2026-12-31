@@ -596,7 +596,7 @@ ARMED = dict(rf90=(7.4, "feet"), rf60=(7.4, "feet"), rf30=(7.4, "feet"), rf0=(7.
              rc0=(5.6, "roof"), rc45=(5.6, "roof"), rc90=(5.6, "roof"), rair0=(6.5, "core"), rair45=(6.5, "core"),
              sf70=(7.0, "feet"), sf35=(7.0, "feet"), sf0=(7.0, "feet"), sfdn=(7.0, "feet"), sc45=(5.9, "roof"), sair=(6.2, "core"), yoke=(7.2, "feet"), heavy=(7.2, "feet"), flat3=(7.4, "flat"),
              gasp=(7.3, "feet"), hoist1=(7.3, "feet"), hoist3=(6.9, "feet"), fling1=(7.3, "feet"), fling3=(7.3, "feet"), coilF=(8.2, "feet"), coilW=(6.0, "wall"), coilC=(5.9, "roof"),
-             RIFLE=(13.6, "mass"), SNIPER=(8.05, "mass"), SHOTGUN=(11.2, "mass"))
+             RIFLE=(13.6, "mass"), SNIPER=(8.55, "mass"), SHOTGUN=(11.2, "mass"))
 arms, bare, sheets = Atlas("arms", 2048), Atlas("bare", 2048), {}
 for key, q in GUNS.items():
     if key == "flung": continue

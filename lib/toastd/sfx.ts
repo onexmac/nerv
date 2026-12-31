@@ -34,6 +34,8 @@ export class Sfx {
   }
   play(what: string, k = 1) {
     if (what === "sling") { this.tone(170 + 90 * k, 520 + 260 * k, 0.1, 0.22, "triangle"); this.hiss(500, 2600, 0.2, 0.25 * (0.4 + 0.6 * k)); }
+    // the second one: shorter, higher, off nothing
+    else if (what === "leap") { this.tone(330 + 90 * k, 760 + 260 * k, 0.09, 0.2, "triangle"); this.tone(180, 90, 0.05, 0.16); this.hiss(900, 3400, 0.13, 0.22 * (0.5 + 0.5 * k)); }
     else if (what === "land") { this.tone(150, 48, 0.13, 0.3 + 0.35 * k); this.hiss(900, 200, 0.12, 0.12 + 0.2 * k, 0.6, "lowpass"); }
     else if (what === "roll") { this.hiss(420, 1500, 0.24, 0.26, 0.7); this.tone(130, 70, 0.08, 0.2); this.tone(105, 58, 0.09, 0.16, "sine", 0.13); }
     // the same tumble, going up; and the current that only tickled him

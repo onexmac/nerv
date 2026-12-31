@@ -10,6 +10,11 @@ const G = 1650, FALL = -920;
 const HANG = { v: 175, k: 0.5 };
 export const PULL = { min: 12, full: 104 };
 const SPEED = { min: 430, max: 1020 };
+/** His second jump (Marcos, 31 Dec: "Let's allow a small double jump instead of asking the player for a recoil shoot"): the same
+ *  pull, in the air, once a flight. Smaller than a sling: this fast, so all of it is worth some 130 of height at the top of a flight.
+ *  Let go `soon` before he takes hold of something, it waits, and is a whole sling from there. A kick of the shotgun still throws
+ *  him, on top of it all, and nothing ever asks for one ("that'll be a secret 4th jump"). */
+export const AGAIN = { min: 400, max: 650, soon: 0.075 };
 /** Straight flight (Dandara's way): this fast, this far, and then he falls. */
 const DART = { speed: 1080, reach: 330 };
 export const HEARTS = 3;
@@ -77,7 +82,7 @@ const HOP = { up: 346, mid: 27, tuck: 0.4 };
 /** On a chain: how heavy he swings, how far under the grip's eye his paws are and under them his middle, how wide he keeps
  *  it going and the least he starts with (radians), how near he has to fly, how much of the swing goes with him, and how
  *  long before that chain can have him back. */
-export const SWING = { g: 1100, paws: 21, body: 34, wide: 0.82, least: 0.5, reach: 36, gives: 0.85, off: 0.4 };
+export const SWING = { g: 1100, paws: 21, body: 34, wide: 0.82, least: 0.5, reach: 40, gives: 0.85, off: 0.4, /** and how far up it he may fly into it: he slides down to the grip (in his own play he went through it and wondered) */ up: 110 };
 /** Half of a rolling fireball. */
 export const BLAZE = 13;
 /** Electrodes: how long a round takes, and its shares: biting, quiet, and crackling before it bites again. */
@@ -100,6 +105,7 @@ export type Hurt = "spikes" | "saw" | "coil" | "mine" | "turret" | "plasma" | "t
 type Hit = { on: Grip; i: number; soft: boolean; lip: Lip | null; past?: boolean; /** the port that takes him */ port?: number; /** the spring wall it was */ spring?: number; /** the guard he came down on */ ride?: number };
 export type Ev =
   | { t: "sling"; from: Grip; power: number; /** from where and which way, and whether he was still climbing */ x: number; y: number; dx: number; dy: number; hang: boolean } | { t: "land"; on: Grip; speed: number } | { t: "shot"; x: number; y: number; dx: number; dy: number; reach: number; air: boolean; gun: Gun; /** what it hit */ hits: number }
+  | { t: "leap"; power: number; /** from where and which way */ x: number; y: number; dx: number; dy: number }
   | { t: "catch"; lip: Lip; quick: boolean; how: How } | { t: "up" } | { t: "teeter" }
   | { t: "roll"; /** 0 is up */ dir: number; air: boolean } | { t: "skid" } | { t: "through"; i: number; x: number; y: number } | { t: "caught"; i: number } | { t: "bump"; on: Grip; speed: number } | { t: "spring"; i: number; n: number; x: number; y: number; speed: number } | { t: "dry" } | { t: "reload" } | { t: "crate"; i: number; dx: number; dy: number } | { t: "boom"; x: number; y: number } | { t: "hurt" | "dead"; by: Hurt }
   | { t: "back" } | { t: "hatch"; i: number } | { t: "bolt"; i: number } | { t: "fizz"; x: number; y: number } | { t: "turret"; i: number; dead: boolean }
@@ -123,7 +129,7 @@ export class Sim {
   t = 0;
   dog = { x: 180, y: R, vx: 0, vy: 0, dart: 0, on: "floor" as Grip | null, hold: 0, face: 1, hearts: HEARTS, /** the gun in his paws, the newest he owns (he keeps them all), what is left in this one and in each of the others, and what is left of taking a new one */ gun: 0 as Gun, have: 0 as Gun, shells: 0, mag: [...AMMO], taking: 0, safe: 0, stun: 0, down: 0, air: 0, banks: 0, sinceShot: 9,
     /** What's left of a roll, which way, the flight under it, and whether this flight has had its one. */
-    roll: 0, way: 1, under: 0, rolled: false,
+    roll: 0, way: 1, under: 0, rolled: false, /** and its second jump */ second: false,
     /** Is it one up? The highest this flight has been, and the beam he has just gone through. */
     soars: false, peak: 0, past: -1, /** what's left of the moment a beam holds him before it burns; -1 is none */ caught: -1,
     /** How long the sword has been out (-1 is away), the cut it's on, and how often he drew it on this flight. */
@@ -257,6 +263,7 @@ export class Sim {
     // once he's out of it, it's shut
     if (was < PASS.up && t >= PASS.up) {
       this.at = i;
+      this.phase = 0; this.inside = [];
       if (this.room < this.L.rooms.length - 1) { this.room = i + 1; this.ev.push({ t: "room", i: this.room }); }
     }
     if (t < PASS.down) return;
@@ -335,8 +342,8 @@ export class Sim {
   private chain(f: Fly) {
     for (let i = 0; i < this.L.chains.length; i++) {
       const c = this.L.chains[i];
-      if (Math.abs(c.y - c.len - f.y) > 140 || (f.off === i && f.air < SWING.off)) continue;
-      const q = this.chains[i], ux = Math.sin(q.th), uy = -Math.cos(q.th), a = c.len - 4, b = c.len + SWING.paws + SWING.body, along = clamp((f.x - c.x) * ux + (f.y - c.y) * uy, a, b);
+      if (Math.abs(c.y - c.len - f.y) > 160 || (f.off === i && f.air < SWING.off)) continue;
+      const q = this.chains[i], ux = Math.sin(q.th), uy = -Math.cos(q.th), a = Math.max(30, c.len - SWING.up), b = c.len + SWING.paws + SWING.body, along = clamp((f.x - c.x) * ux + (f.y - c.y) * uy, a, b);
       if (Math.hypot(c.x + ux * along - f.x, c.y + uy * along - f.y) < SWING.reach) return i;
     }
     return -1;
@@ -444,6 +451,8 @@ export class Sim {
     return [(tx / l) * k + nx * 0.09, (ty / l) * k + ny * 0.09];
   }
   start(dx: number, dy: number, power: number): Fly {
+    // in the air it's his second jump
+    if (!this.dog.on && this.stance(dx, dy) === this.dog) { const v = AGAIN.min + (AGAIN.max - AGAIN.min) * power, d = this.dog; return { x: d.x, y: d.y, vx: dx * v, vy: dy * v, air: 0, banks: 0, off: d.off, dart: 0 }; }
     // off a chain he takes the swing along
     const dart = this.flight === "dart", at = this.stance(dx, dy), c = at.on === "chain" ? SWING.gives : 0, d = this.dog;
     const v = dart ? DART.speed : SPEED.min + (SPEED.max - SPEED.min) * power;
@@ -466,9 +475,17 @@ export class Sim {
     this.phase = this.phase ? 0 : 1;
     this.inside = this.L.swaps.filter((q) => q.kind === this.phase && Math.abs(q.y - this.dog.y) < 60 && over(this.L.solids[q.solid], this.dog.x, this.dog.y)).map((q) => q.solid);
   }
+  /** On plain ground the blocks go back to how the room had them. So they stand the same way for every try from there, and a jump that
+   *  went wrong never leaves them the wrong way round. */
+  private settle() {
+    const d = this.dog;
+    if (!this.phase || (d.hold >= 0 && this.L.solids[d.hold].swap !== undefined)) return;
+    this.turn();
+    if (this.L.swaps.some((q) => Math.abs(q.y - d.y) < 700)) this.ev.push({ t: "swap" });
+  }
   private trace(dx: number, dy: number, power: number): { pts: [number, number][]; on: Grip | null; hurts: boolean; soft: boolean; lip?: Lip | null; bank?: [number, number]; then?: Hold; /** the port that takes him at the end of it */ port?: number } | null {
     const d = this.leave(dx, dy);
-    if (!d) return null;
+    if (!d || (!this.dog.on && this.dog.second)) return null;
     const f = this.start(d[0], d[1], power), pts: [number, number][] = [];
     let run = 0, bank: [number, number] | undefined, more = 0;
     for (let k = 0; k < 420; k++) {
@@ -561,6 +578,7 @@ export class Sim {
     if (this.scope.on) return this.drop();
     if (a.on && !d.down) {
       if (d.on) this.sling(a.dx, a.dy, a.power);
+      else if (d.port < 0 && this.leaps(a.dx, a.dy, a.power)) { /* off again, in the air */ }
       // let go on his way through a port, it waits till he's out and on his feet
       else this.queued = { dx: a.dx, dy: a.dy, power: a.power, for: d.port < 0 ? 0.14 : 2 };
     }
@@ -633,7 +651,10 @@ export class Sim {
     const p = 1 - d.haul / HAUL, hang = hangs(d.fy, l.y), side = l.x - l.way * (R + 0.01), up = ease(0.51, 0.88, p);
     d.x = d.fx + (side - d.fx) * ease(0, 0.12, p) + (l.x + l.way * STEP - side) * ease(OVER, 0.96, p);
     d.y = (d.fy + (hang - d.fy) * ease(0, 0.2, p)) * (1 - up) + (l.y + R + 0.01) * up;
-    if (!d.haul) this.top();
+    if (d.haul) return;
+    this.top();
+    const q = this.queued;
+    if (q) { this.queued = null; this.sling(q.dx, q.dy, q.power); }
   }
   /** Up there, on his feet. */
   private top() {
@@ -660,7 +681,9 @@ export class Sim {
   private swing(dt: number) {
     const d = this.dog, c = this.L.chains[d.chain], q = this.chains[d.chain], l = c.len + SWING.paws + SWING.body, k = SWING.g / l;
     const high = Math.acos(clamp(Math.cos(q.th) - (q.om * q.om) / (2 * k), -1, 1));
-    q.om += (-k * Math.sin(q.th) + q.om * clamp((SWING.wide - high) * 2.2, -2, 1.2)) * dt;
+    // as wide as the shaft lets him, so a long one doesn't knock him from wall to wall
+    const wide = Math.min(SWING.wide, Math.max(0.24, Math.asin(clamp((Math.min(c.x - WALL, W - WALL - c.x) - R - 6) / l, 0, 1))));
+    q.om += (-k * Math.sin(q.th) + q.om * clamp((wide - high) * 2.2, -2, 1.2)) * dt;
     const was = q.th;
     q.th += q.om * dt;
     let [x, y] = this.hook(d.chain, SWING.paws + SWING.body);
@@ -700,8 +723,24 @@ export class Sim {
     this.ev.push({ t: "sling", from: d.on, power, x: f.x, y: f.y, dx, dy, hang: d.haul > 0 });
     this.calm = false;
     if (this.L.swaps.length) this.ev.push({ t: "swap" });
-    Object.assign(d, f, { on: null, hold: -1, chain: -1, ride: -1, air: 0, roll: 0, caught: -1, past: -1, rolled: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, easy: 0, teeter: 0, brink: null, taking: 0 });
+    Object.assign(d, f, { on: null, hold: -1, chain: -1, ride: -1, air: 0, roll: 0, caught: -1, past: -1, rolled: false, second: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, easy: 0, teeter: 0, brink: null, taking: 0 });
     if (Math.abs(d.vx) > 20) d.face = d.vx > 0 ? 1 : -1;
+  }
+
+  /** Again, in the air. False if this flight has had it, or if he's about to have hold of something: from there it's a whole sling. */
+  private leaps(dx: number, dy: number, power: number): boolean {
+    const d = this.dog;
+    if (d.second || d.stun > 0 || d.caught >= 0) return false;
+    const n: Fly = { x: d.x, y: d.y, vx: d.vx, vy: d.vy, dart: d.dart, air: d.air, banks: d.banks, off: d.off };
+    for (let t = 0; t < AGAIN.soon; t += 1 / 120) { const hit = this.fly(n, 1 / 120); if (this.still(n.x, n.y)) break; if (hit) { if (hit.soft) return false; break; } }
+    this.turn();
+    const f = this.start(dx, dy, power);
+    this.ev.push({ t: "leap", power, x: d.x, y: d.y, dx, dy });
+    if (this.L.swaps.length) this.ev.push({ t: "swap" });
+    this.calm = false; this.queued = null;
+    Object.assign(d, f, { roll: 0, soars: false, second: true, sword: -1, drawn: 0, taking: 0, peak: d.y });
+    if (Math.abs(d.vx) > 20) d.face = d.vx > 0 ? 1 : -1;
+    return true;
   }
 
   private ray(x: number, y: number, dx: number, dy: number, reach: number, but = -1): number {
@@ -801,7 +840,7 @@ export class Sim {
     if (d.gun === 3 && !this.scope.on) { this.scope.on = true; this.look(x0, y0); this.ev.push({ t: "scope", on: true }); return; }
     if (d.haul > 0) this.top();
     // it takes both his paws: he lets go of the chain
-    if (d.on === "chain") Object.assign(d, { on: null, off: d.chain, chain: -1, hold: -1, air: 0, rolled: false });
+    if (d.on === "chain") Object.assign(d, { on: null, off: d.chain, chain: -1, hold: -1, air: 0, rolled: false, second: false });
     d.shells--;
     d.sinceShot = d.taking = 0;
     d.sword = -1;
@@ -967,7 +1006,7 @@ export class Sim {
     const L = this.L;
     // he comes back with the gun he had in his paws, if he owned it by then
     const held = Math.min(this.dog.gun, gun) || gun;
-    Object.assign(this.dog, { x, y: y + R + 0.01, vx: 0, vy: 0, dart: 0, on: "floor", hearts: HEARTS, gun: held, have: gun, shells: AMMO[held], mag: [...AMMO], taking: 0, safe: 0.8, stun: 0, down: 0, air: 0, chain: -1, off: -1, ride: -1, roll: 0, caught: -1, past: -1, rolled: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, port: -1, pass: 0, easy: 0, teeter: 0, brink: null });
+    Object.assign(this.dog, { x, y: y + R + 0.01, vx: 0, vy: 0, dart: 0, on: "floor", hearts: HEARTS, gun: held, have: gun, shells: AMMO[held], mag: [...AMMO], taking: 0, safe: 0.8, stun: 0, down: 0, air: 0, chain: -1, off: -1, ride: -1, roll: 0, caught: -1, past: -1, rolled: false, second: false, sword: -1, drawn: 0, hop: false, lift: 0, rise: 0, haul: 0, port: -1, pass: 0, easy: 0, teeter: 0, brink: null });
     this.nearY = 1e9; this.wants = false; this.aim.on = this.scope.on = false;
     this.room = room; this.at = room - 1; this.lit = 0; this.quiet.fill(0);
     L.crates.forEach((c, i) => { if (c.y > y) this.crates[i] = true; });
@@ -1021,7 +1060,7 @@ export class Sim {
     if (d.brink !== null && d.on === "floor") this.steady(dt);
     d.peak = d.on ? d.y : Math.max(d.peak, d.y);
     if (d.on) {
-      d.air = 0; d.rolled = false; d.drawn = 0;
+      d.air = 0; d.rolled = d.second = false; d.drawn = 0;
       if (!d.hop) d.sword = -1;
       if (d.on === "chain") this.swing(dt);
       else if (d.ride >= 0) this.rides(dt);
@@ -1050,7 +1089,7 @@ export class Sim {
           // his flight goes into the swing: at least a little, never over the top
           q.om = (Math.sign(om) || face) * clamp(Math.abs(om) * 0.8, SWING.least * k, 1.05 * k);
           Object.assign(d, { on: "chain", chain: hit.i, hold: -1, dart: 0, roll: 0, face, sx: d.x - x, sy: d.y - y });
-          this.ev.push({ t: "grab", i: hit.i });
+          this.ev.push({ t: "grab", i: hit.i }); this.settle();
           if (this.queued) { const u = this.queued; this.queued = null; this.sling(u.dx, u.dy, u.power); }
         }
       } else if (hit && !(d.stun > 0.12)) {
@@ -1058,6 +1097,7 @@ export class Sim {
         // from under a corner or past it, it's the side he hangs from
         d.on = hit.lip ? (hit.lip.way > 0 ? "right" : "left") : hit.on; d.hold = hit.i; d.vx = d.vy = d.dart = 0;
         d.ride = hit.ride ?? -1;
+        this.settle();
         if (d.ride >= 0) this.ev.push({ t: "step", i: d.ride });
         if (hit.on === "left") d.face = 1; else if (hit.on === "right") d.face = -1;
         if (hit.lip) {
@@ -1069,7 +1109,10 @@ export class Sim {
           this.ev.push({ t: "land", on: hit.on, speed });
           if (hit.on === "floor" && d.ride < 0 && !d.roll) this.balance(way);
         }
-        if (this.queued) { const q = this.queued; this.queued = null; this.sling(q.dx, q.dy, q.power); }
+        // one he let go of just before: over the edge it waits till he has climbed it, or he'd be up there from one moment to the next
+        const q = this.queued;
+        if (q && d.haul > 0 && d.lip && q.dx * d.lip.way > 0.1) q.for = d.haul + 0.1;
+        else if (q) { this.queued = null; this.sling(q.dx, q.dy, q.power); }
       } else if (hit) { if (hit.on === "left" || hit.on === "right") d.vx = 0; else d.vy = 0; }
     }
 
@@ -1079,7 +1122,10 @@ export class Sim {
 
     // what hurts
     const r = R - 5;
-    for (const s of L.spikes) if (d.x + r > s.x && d.x - r < s.x + s.w && d.y + r > s.y && d.y - r < s.y + s.h) { this.hurt("spikes", 0, 0, s.nx, s.ny); break; }
+    for (const s of L.spikes) if (d.x + r > s.x && d.x - r < s.x + s.w && d.y + r > s.y && d.y - r < s.y + s.h) {
+      // thorns under his feet throw him off them, to the open side: straight up he'd come down on them again
+      this.hurt("spikes", 0, 0, s.ny > 0 ? (s.x + s.w / 2 > W / 2 ? -0.7 : 0.7) : s.nx, s.ny); break;
+    }
     for (let i = 0; i < L.saws.length; i++) { if (Math.abs(L.saws[i].y - d.y) > 300) continue; const [x, y] = this.sawAt(i); if (Math.hypot(x - d.x, y - d.y) < L.saws[i].r + r) this.hurt("saw", x, y); }
     for (let i = 0; i < L.coils.length; i++) { const c = L.coils[i]; if (this.coilAt(i) === 1 && Math.abs(c.x - d.x) < c.w / 2 + r && Math.abs(c.y - d.y) < c.h / 2 + r) this.hurt("coil", c.x, d.y); }
     for (let i = 0; i < L.fires.length; i++) { if (Math.abs(L.fires[i].y - d.y) > 200) continue; const [x, y] = this.fireAt(i); if (Math.hypot(x - d.x, y - d.y) < BLAZE - 3 + r) this.hurt("fire", x, y); }

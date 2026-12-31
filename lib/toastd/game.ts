@@ -5,7 +5,7 @@ import { mountVvv } from "../../components/vvv/plain";
 import { haptic } from "../histok/haptic";
 import { Actor } from "./anim";
 import { Paint } from "./gl";
-import { Card } from "./card";
+import { Card, type Film } from "./card";
 import { sheet } from "./marks";
 import { buildLevel, W, type Atlas } from "./level";
 import { ON_HIM, REST, Wheel } from "./wheel";
@@ -13,19 +13,16 @@ import { Route, type Leg } from "./route";
 import { Sfx } from "./sfx";
 import { PULL, RELOAD, Sim, type Ev } from "./sim";
 import { Telemetry, type Save } from "./telemetry";
-import { View, UNDER } from "./view";
+import { View } from "./view";
 
 export type Art = { atlas: Atlas; url: (name: string) => string };
 /** The build, and where its play log is kept: that may take its time, or never come. */
-export type Play = { build: string; save: Promise<Save | null>; /** every room's ideal way up, for the bench to draw */ route?: Leg[][] };
+export type Play = { build: string; save: Promise<Save | null>; /** every room's ideal way up, for the bench to draw */ route?: Leg[][]; /** what plays on the title */ film?: Film };
 const RADIUS = 28;
 /** How fast time goes while a finger is down in the middle of a flight, before it's a sling. */
 const TOUCHED = 0.5;
 /** A room's hint, for hands on a mouse: its other button, or the space bar, is the second finger. */
-const MOUSE: [RegExp, string][] = [[/tap with another finger/, "press space"], [/^Tap:/, "Click:"], [/tap for the scope/, "space for the scope"], [/tap again/, "space again"], [/^A quick slide/, "A quick drag"]];
-
-/** He comes onto the home page from behind his own name: how high over the floor that hangs, in the tower's units. */
-const NAME = 336;
+const MOUSE: [RegExp, string][] = [[/tap with another finger/, "press space"], [/^Tap:/, "Click:"], [/tap again/, "press space again"], [/^A quick slide/, "A quick drag"]];
 
 /** `coming`: the art, which may still be on its way. The page is there before it. */
 export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>, play?: Play) {
@@ -33,14 +30,12 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   const canvas = document.createElement("canvas");
   canvas.className = "td-stage";
   frame.append(canvas);
-  const card = new Card(frame);
-  // the first room's floor is this far over the frame's foot, whatever the phone: the name can hang where it will stay
-  const hang = () => { const k = canvas.clientWidth / W, y = (up: number) => canvas.clientHeight - (UNDER + up) * k; card.spots = { name: y(NAME), floor: y(0) }; };
-  hang(); card.size();
+  const card = new Card(frame, play?.film);
+  card.size();
   const art = await coming;
 
   const L = buildLevel(art.atlas), route = play?.route && new Route(play.route, L.rooms.map((r) => r.from)), sim = new Sim(L), dog = new Actor(art.atlas.frames), sfx = new Sfx();
-  // the name fills in letter by letter, as the paintings come
+  // the title's letters open one by one, as the paintings come
   let come = 0;
   const images = await Promise.all(art.atlas.textures.map(async (t) => { const i = new Image(); i.src = art.url(t.name); await i.decode(); card.load(++come / art.atlas.textures.length); return i; }));
   const paint = new Paint(canvas, art.atlas, images, sheet()), view = new View(paint, L);
@@ -53,7 +48,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     canvas.width = Math.round(w * sharp); canvas.height = Math.round(h * sharp);
-    unit = w / W; view.h = h / unit; hang(); card.size(); view.head = card.foot / unit;
+    unit = w / W; view.h = h / unit; card.size(); view.head = card.foot / unit;
   };
   let started = false;
   const watch = new ResizeObserver(size);
@@ -62,13 +57,20 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   // ---- the words
   let hintFor = 0;
   const say = (text: string, d = 4) => { card.say(text); hintFor = d; };
+  /** The room whose words are still to be done: they stay up until they are, or come back after whatever else was said. In his own
+   *  play they were gone after seven seconds, and he tried everything else for half a minute (30 Dec, "Slash"). */
+  let lesson = -1;
+  const DONE: Record<string, (e: Ev) => boolean> = {
+    sling: (e) => e.t === "land", roll: (e) => e.t === "roll" && e.dir !== 0, "roll up": (e) => e.t === "roll" && e.dir === 0, "roll in the air": (e) => e.t === "roll" && e.air, second: (e) => e.t === "leap", slash: (e) => e.t === "strike",
+    cells: (e) => e.t === "cell" && !e.on, shotgun: (e) => e.t === "door" && e.what === "open", musket: (e) => e.t === "cell" && !e.on, arm: (e) => e.t === "arm", sniper: (e) => e.t === "ray" && e.hits > 0, chain: (e) => e.t === "grab", swap: (e) => e.t === "land" && e.on === "floor" && sim.dog.hold >= 0 && L.solids[sim.dog.hold].swap !== undefined, spring: (e) => e.t === "spring",
+  };
   const hush = () => { card.say(""); hintFor = 0; };
   const touch = window.matchMedia("(pointer: coarse)").matches;
   const told = new Set<string>();
   const once = (k: string, text: string, d?: number) => { if (told.has(k)) return; told.add(k); say(text, d); };
   let clock = 0, falls = 0, freeze = 0, air = 0, next = "";
   /** What the room he's in has to say, as he gets there and each time it has got the better of him. */
-  const teach = (i: number, d = 7) => { const q = L.rooms[i].hint; if (q) say(touch ? q : MOUSE.reduce((s, [a, b]) => s.replace(a, b), q), d); };
+  const teach = (i: number, d = 7) => { const { hint: q, learn } = L.rooms[i]; lesson = q && learn ? i : -1; if (q) say(touch ? q : MOUSE.reduce((s, [a, b]) => s.replace(a, b), q), learn ? Infinity : d); };
 
   // ---- the play log
   const tuned = () => [+push, +(sim.flight === "dart"), +sim.bare, +!!route?.on];
@@ -176,6 +178,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     else if (!started && !sim.aim.on && far < PULL.min) { begin(); say(HOW, 5); return; }
     else if (!sim.aim.on && !fired && far < PULL.min && now - since < 280) { view.beckon.tap(); cut(); }
     if (sim.aim.on && alive(now) < 1) { log.note("stay", { ms: Math.round(now - shot) }); sim.drop(); return; }
+    if (sim.aim.on && !sim.dog.on && sim.dog.second) log.note("spent");
     if (sim.aim.on && sim.dog.on && !sim.leave(sim.aim.dx, sim.aim.dy)) log.note("noway", { a: Math.round(Math.atan2(sim.aim.dy, sim.aim.dx) * 180 / Math.PI), on: sim.dog.on });
     if (sim.aim.on) { log.pull = { far: Math.round(far), shot: shot > 0 ? Math.round(now - shot) : -1 }; haptic.drag(); if (!started) begin(); }
     sim.release();
@@ -223,30 +226,31 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
 
   // ---- the menu
   const set = () => log.note("set", { set: tuned() });
-  const go = (room: number) => { close(false); log.note("jump", { i: room }); sim.enter(room); clock = falls = 0; begin(); view.settle(sim); card.where(room); teach(room); };
-  /** He drops out of his own name onto the floor of the first room. */
-  const drop = () => Object.assign(sim.dog, { on: null, y: L.rooms[0].from + NAME, vx: 0, vy: 0 });
-  const leave = () => { lose(); hush(); card.rise(() => { sim.enter(0); started = false; clock = falls = 0; view.settle(sim); card.where(0); drop(); }); };
+  const go = (room: number) => { close(false); lesson = -1; log.note("jump", { i: room }); sim.enter(room); clock = falls = 0; begin(); view.settle(sim); card.where(room); teach(room); };
+  const leave = () => { lose(); hush(); card.rise(() => { sim.enter(0); started = false; clock = falls = 0; view.settle(sim); card.where(0); }); };
   card.fill({
     rooms: L.rooms.map((q) => ({ name: q.name, world: L.stages.find((z) => z.world === q.world)!.name })), go, home: leave, again: () => go(0), haptic: () => haptic.select(),
     knobs: [
-      { label: "Pull", names: ["Back", "Forward"], on: () => +push, pick: (i) => { push = !!i; set(); } },
-      { label: "Flight", names: ["Arc", "Straight"], on: () => +(sim.flight === "dart"), pick: (i) => { sim.flight = i ? "dart" : "arc"; set(); } },
+      { front: true, label: "Pull", names: ["Back", "Forward"], on: () => +push, pick: (i) => { push = !!i; set(); } },
+      { front: true, label: "Flight", names: ["Arc", "Straight"], on: () => +(sim.flight === "dart"), pick: (i) => { sim.flight = i ? "dart" : "arc"; set(); } },
       { label: "Grip", names: ["Moss", "All"], on: () => +sim.bare, pick: (i) => { sim.bare = !!i; set(); } },
       ...(route ? [{ label: "Route", names: ["Off", "On"] as [string, string], on: () => +route.on, pick: (i: number) => { route.on = !!i; set(); } }] : []),
-      { label: "Sound", names: ["Off", "On"], on: () => +sfx.on, pick: (i) => { sfx.on = !!i; if (i) sfx.wake(); } },
+      { front: true, label: "Sound", names: ["Off", "On"], on: () => +sfx.on, pick: (i) => { sfx.on = !!i; if (i) sfx.wake(); } },
     ],
   });
   card.deaf = () => finger !== null;
-  card.onTurn = (open) => { sfx.wake(); haptic.select(); if (open) { lose(); hush(); card.sums(clock, falls); if (!sim.won) card.where(sim.room); } };
+  card.onTurn = (open) => { sfx.wake(); haptic.select(); if (open) { lose(); hush(); card.sums(clock, falls); if (!sim.won) card.where(sim.room); } else if (started && lesson === sim.room) teach(lesson); };
 
   // ---- what happens
   const hear = (e: Ev) => {
     dog.hear(e, sim); view.hear(e, sim); log.hear(e);
     const t = e.t;
     // the light he threw waits for him, till he has hold of something or something has hold of him
-    if (t === "sling") view.flare.throw(); else if (t === "land" || t === "alight" || t === "catch" || t === "grab" || t === "port" || t === "hurt" || t === "dead" || t === "room") view.flare.out();
+    if (lesson >= 0 && lesson === sim.room && DONE[L.rooms[lesson].learn!]?.(e)) { lesson = -1; hintFor = Math.min(hintFor, 1.1); }
+    if (t === "sling" || t === "leap") view.flare.throw(); else if (t === "land" || t === "alight" || t === "catch" || t === "grab" || t === "port" || t === "hurt" || t === "dead" || t === "room") view.flare.out();
     if (t === "sling") { sfx.play("sling", e.power); if (sim.L.swaps.some((q) => Math.abs(q.y - sim.dog.y) < 700)) sfx.play("swap", sim.phase); }
+    // another flight, and time to think again
+    else if (t === "leap") { air = 0; sfx.play("leap", e.power); if (sim.L.swaps.some((q) => Math.abs(q.y - sim.dog.y) < 700)) sfx.play("swap", sim.phase); }
     else if (t === "roll") sfx.play(e.dir === 0 ? "soar" : "roll");
     else if (t === "caught") sfx.play("zap");
     else if (t === "through") { sfx.play("through"); haptic.select(); }
@@ -257,7 +261,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
       // a new world says its name first
       if (last && last.world !== q.world) { say(L.stages.find((s) => s.world === q.world)!.name, 1.7); next = q.hint ?? ""; } else if (q.hint) teach(e.i); else hush();
     } else if (t === "back") { if (started) teach(sim.room, 5); }
-    else if (t === "port") { sfx.play("suck"); haptic.select(); hush(); }
+    else if (t === "port") { sfx.play("suck"); haptic.select(); hush(); lesson = -1; }
     // behind him the wheel spins, and bites with its own clank (view.ts); before him it only turns
     else if (t === "shut" && e.i <= sim.at) sfx.play("spins");
     else if (t === "shut" || t === "open") sfx.play(t);
@@ -265,9 +269,9 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     else if (t === "gun") { sfx.play("take", e.kind); haptic.complete(); }
     else if (t === "arm") { sfx.play("arm", e.kind); }
     else if (t === "nothing") sfx.play("dry");
-    // nothing lies over the glass; and if he puts it away without a shot, the room says it again
-    else if (t === "scope") { sfx.play(e.on ? "scope" : "home"); haptic.select(); if (e.on) hush(); else if (!told.has("ray")) teach(sim.room); }
-    else if (t === "ray") { told.add("ray"); hush(); sfx.play("ray"); freeze = 0.07; }
+    // the second half of the lesson comes once the glass is up; put it away, or miss, and the first half is back
+    else if (t === "scope") { sfx.play(e.on ? "scope" : "home"); haptic.select(); if (lesson !== sim.room) { if (e.on) hush(); } else if (e.on) say(`Slide it onto the cell, then ${touch ? "tap again" : "press space again"}`, Infinity); else teach(sim.room); }
+    else if (t === "ray") { sfx.play("ray"); freeze = 0.07; }
     else if (t === "trap") { sfx.play("alarm"); haptic.error(); hush(); }
     else if (t === "clear") sfx.play("bone");
     else if (t === "live") { if (Math.abs(L.beams[e.i].y - sim.dog.y) < 420) sfx.play("zap"); }
@@ -306,7 +310,8 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     if (++frames === 90) { if (slow > 45 && sharp > 1.3) { sharp *= 0.8; size(); } frames = slow = 0; }
     step(real);
     log.step(real, took);
-    render();
+    // behind the title there's nothing to see, and the film has the phone to itself
+    if (!card.covers) render();
   };
   const step = (real: number) => {
     if (card.up !== "menu" && !card.coming) {
@@ -345,12 +350,10 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
       card.show(d.hearts, d.gun, d.shells, d.shells ? 1 : Math.max(0, Math.min(0.99, d.sinceShot / RELOAD[d.gun])));
       const w = world(at); view.look(real, sim.scope.on, w.x, w.y, sim.scope);
     }
-    if (hintFor > 0 && (hintFor -= real) <= 0) { hush(); if (next) { const i = sim.room; next = ""; teach(i); } }
+    if (hintFor > 0 && (hintFor -= real) <= 0) { hush(); if (next) { const i = sim.room; next = ""; teach(i); } else if (lesson === sim.room) teach(lesson); }
     // the page goes up as soon as he pulls, and comes back down if he lets go of it
     if (!started && !card.coming) { if (sim.dog.roll > 0) begin(); else if (sim.aim.on) card.fold(); else if (card.up !== "home") card.rise(); }
     card.step(real);
-    const q = card.sheet;
-    view.page = q && { x: q.x / unit, y: q.y / unit, w: q.w / unit, h: q.h / unit, r: q.r / unit, mix: q.mix, k: q.k };
   };
   let promise: ReturnType<Sim["path"]> = null;
   const render = () => {
@@ -361,7 +364,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   const seen = () => { paused = document.hidden; last = 0; if (paused) { log.flush(); sfx.sleep(); } else if (started) sfx.wake(); };
   const leaving = () => log.flush();
   document.addEventListener("visibilitychange", seen); window.addEventListener("pagehide", leaving);
-  card.ready = true; card.invite(HOW.replace(", ", ",\n")); drop();
+  card.invite("Tap to start"); render();
   raf = requestAnimationFrame(tick);
 
   return {

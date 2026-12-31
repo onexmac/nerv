@@ -1,12 +1,13 @@
 // All there is over the picture is one card. Folded, it's a bar at the head of the screen: his biscuits, the name, his gun and what
 // is in it. When a room has something to say it grows a line for it. Pulled down, or tapped, it's the menu, and the end of the tower
-// too. And with the whole frame for itself it's the home page. Marcos (31 Dec), over a coffee app's cream card: "let's change the ui,
-// more clean, icons are silhouettes very clean, hud in menu above like this, very clean", and "let's do a Home Screen, very white".
-// It never changes into another element: the name on the page is the name in the bar.
+// too. And with the whole frame for itself it's the title. Marcos (31 Dec), over a coffee app's cream card: "let's change the ui,
+// more clean, icons are silhouettes very clean, hud in menu above like this, very clean", and then "the title very white, the text is
+// a mask that shows [him] on an epic scene ... let's put toasted vertically. Clean settings ui at the top": a white sheet, the
+// letters cut out of it, and a film behind. It never changes into another element: the letters in the sheet are the name in the bar.
 import { harmonics } from "../harmonics";
 import { mark, MARKS } from "./marks";
-import { mix3, rgb, UI, type RGB } from "./palette";
-import { word } from "./word";
+import { mix3, rgb, UI } from "./palette";
+import { along, between, letters, word, WORD, type Lay } from "./word";
 
 /** One number on a spring, stepped by the game's own clock. */
 export class Sprung {
@@ -23,25 +24,28 @@ const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const EDGE = 6, BAR = 52, ROUND = 36, NAME = 62;
 /** A pill along the menu's foot fills the card's corner: its own is that one drawn inward (harmonics). */
 const FOOT = 8, PILL = harmonics(ROUND, FOOT, 28) * 2;
-/** A setting: what it's called, what it can be, and what it is. */
-export type Knob = { label: string; names: [string, string]; on: () => number; pick: (i: number) => void };
+/** The title: how far things keep from its edge; the room for the line beside the word, for the settings over it and the words under it. */
+const SIDE = 20, BESIDE = 26, TOP = 58, UNDER = 46;
+/** What plays behind the letters: a loop, and the picture it starts from and ends on, which is there at once. */
+export type Film = { still: string; loop: Promise<string | null> };
+/** A setting: what it's called, what it can be, and what it is. `front`: it's on the title as well. */
+export type Knob = { front?: boolean; label: string; names: [string, string]; on: () => number; pick: (i: number) => void };
 export type Menu = { rooms: { name: string; world: string }[]; knobs: Knob[]; go: (room: number) => void; home: () => void; again: () => void; haptic: () => void };
 
 export class Card {
   readonly el = el("div", "td-card");
   /** What it is, or is on its way to. */
   up: "home" | "bar" | "menu" = "home";
-  /** The home page is on its way down over a game: he isn't on it yet. */
+  /** The title is on its way down over a game. */
   coming = false;
   /** The bar's foot, in the page's pixels from the frame's head. */
   foot = 0;
-  /** The page itself, for the game to paint under him while he stands on it: where it is, its corners and its colour. */
-  sheet: { x: number; y: number; w: number; h: number; r: number; mix: RGB; k: number } | null = null;
-  /** Can the game paint it yet? */
-  ready = false;
+  /** Nothing of the game is to be seen. */
+  covers = true;
   private high = new Sprung(0, { stiffness: 190, damping: 25 }); private home = new Sprung(1, { stiffness: 190, damping: 25 });
   private W = 0; private H = 0; private safe = 0; private more = 0; private full = 0; private t = 9; private drawn = "";
-  private name = el("h1", "td-word"); private line = el("p", "td-line"); private cue = el("p", "td-cue"); private hud = el("div", "td-hud"); private said = el("p", "td-say"); private grip = el("i", "td-grip");
+  private name = el("h1", "td-word"); private sheet!: SVGPathElement; private ink: SVGPathElement[] = []; private pale: SVGPathElement[] = []; private film = el("div", "td-film"); private loop = document.createElement("video");
+  private stands = ["Turing", "Orbital", "Ace", "Space", "Trooper", "Dog"].map((q) => el("span", "", q)); private words = el("p", "td-words"); private top = el("div", "td-top td-set"); private big: Lay = { x: 0, y: 0, w: 1, h: 1, turn: 0 }; private small: Lay = { x: 0, y: 0, w: 1, h: 1, turn: 0 }; private cue = el("p", "td-cue"); private hud = el("div", "td-hud"); private said = el("p", "td-say"); private grip = el("i", "td-grip");
   readonly key = el("button", "td-key") as HTMLButtonElement;
   private inside = el("div", "td-in"); private probe = el("i", "td-safe");
   private bones: HTMLElement[]; private gun = el("div", "td-gun"); private rounds = el("div", "td-rounds"); private has = -1; private was = "";
@@ -53,24 +57,34 @@ export class Card {
   readonly ver = el("span", "", "eva01"); readonly kept = el("span", "", "log off");
   private won = false;
 
-  constructor(private frame: HTMLElement) {
+  constructor(private frame: HTMLElement, film?: Film) {
     for (const [k, c] of Object.entries(UI)) frame.style.setProperty(`--td-${k}`, c);
     for (const [k, v] of [["bar", BAR], ["pill", PILL], ["foot", FOOT]] as const) frame.style.setProperty(`--${k}`, `${v}px`);
-    this.name.innerHTML = word();
-    for (const q of ["Turing", "Orbital", "Ace", "Space", "Trooper", "Dog"]) this.line.append(el("span", "", q));
-    this.name.append(this.line);
+    const path = (cls: string) => `<path class="${cls}" fill-rule="evenodd"/>`;
+    this.name.setAttribute("aria-label", "TOASTD"); this.name.innerHTML = `<svg aria-hidden="true">${path("td-sheet")}${path("td-pale").repeat(6)}${path("td-ink").repeat(6)}</svg>`;
+    this.sheet = this.name.querySelector(".td-sheet")!; this.pale = [...this.name.querySelectorAll<SVGPathElement>(".td-pale")]; this.ink = [...this.name.querySelectorAll<SVGPathElement>(".td-ink")];
+    this.words.append(...this.stands); this.words.setAttribute("aria-label", this.stands.map((q) => q.textContent).join(" "));
+    if (film) this.roll(film);
     const left = el("div", "td-bones"), right = el("div", "td-arm");
     this.bones = [0, 1, 2].map(() => { const b = el("span"); b.innerHTML = mark("bone", 24); left.append(b); return b; });
     right.append(this.gun, this.rounds); this.hud.append(left, right);
     this.key.type = "button"; this.key.setAttribute("aria-label", "Menu"); this.key.setAttribute("aria-expanded", "false");
     this.said.setAttribute("role", "status"); this.inside.inert = true;
-    this.el.append(this.hud, this.said, this.inside, this.name, this.cue, this.grip, this.key); frame.append(this.probe, this.el);
+    this.el.append(this.film, this.name, this.words, this.top, this.hud, this.said, this.inside, this.cue, this.grip, this.key); frame.append(this.probe, this.el);
     // a tap turns it over; pulled down it opens, pushed up or to the right it folds, and it goes along with the finger
     this.key.onclick = () => { if (this.moved) return; this.turn(this.up !== "menu"); };
     this.el.addEventListener("pointerdown", (e) => { if (this.deaf()) return; e.stopPropagation(); if (this.up !== "home") this.grab = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 }; });
     window.addEventListener("pointermove", this.drag); window.addEventListener("pointerup", this.drop); window.addEventListener("pointercancel", this.drop);
   }
   stop() { window.removeEventListener("pointermove", this.drag); window.removeEventListener("pointerup", this.drop); window.removeEventListener("pointercancel", this.drop); }
+  /** The film, once it's here: till then, and where a phone won't play one (to save its battery), the picture it starts from. */
+  private roll(film: Film) {
+    const v = this.loop; this.film.style.backgroundImage = `url(${film.still})`; this.film.append(v);
+    v.muted = v.loop = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disablePictureInPicture = true; v.tabIndex = -1; v.setAttribute("aria-hidden", "true");
+    v.addEventListener("playing", () => { v.dataset.on = "1"; });
+    void film.loop.then((url) => { if (url) { v.src = url; this.play(); } });
+  }
+  private play() { const v = this.loop; if (!v.src) return; if (this.home.x > 0.02) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }
   /** A second finger while he aims is his trigger, wherever it lands. */
   deaf: () => boolean = () => false;
   private moved = false;
@@ -107,11 +121,13 @@ export class Card {
     step.append(to(-1, "left", "The room before"), this.num, to(1, "right", "The next room"));
     this.go.type = "button"; this.tap(this.go, () => (this.won ? menu.again() : menu.go(this.look)));
     const set = add("td-set");
-    for (const k of menu.knobs) {
+    const knob = (k: Knob) => {
       const b = el("button") as HTMLButtonElement, both = el("span", "td-both"), names = k.names.map((q) => el("span", "", q)); b.type = "button"; both.append(...names); b.append(el("em", "", k.label), both);
       const show = () => { b.dataset.on = String(k.on()); b.setAttribute("aria-label", `${k.label}: ${k.names[k.on()]}`); };
-      this.tap(b, () => { k.pick(1 - k.on()); show(); }); show(); this.shows.push(show); set.append(b);
-    }
+      b.onclick = () => { if (this.moved || this.t < 0.2) return; k.pick(1 - k.on()); this.shows.forEach((f) => f()); menu.haptic(); }; show(); this.shows.push(show); return b;
+    };
+    set.append(...menu.knobs.map(knob)); this.top.append(...menu.knobs.filter((k) => k.front).map(knob));
+    this.top.addEventListener("pointerdown", (e) => e.stopPropagation());
     const back = el("button") as HTMLButtonElement, pill = el("span", "td-both td-back"); back.type = "button"; pill.innerHTML = word(); back.append(el("em", "", "Home"), pill); back.setAttribute("aria-label", "Home page"); this.tap(back, menu.home); set.append(back);
     add("td-ver", this.ver, this.kept);
     add("td-foot", step, this.go);
@@ -138,7 +154,7 @@ export class Card {
   }
   /** The top of the tower: the menu, with what it took him. */
   end() { this.won = true; this.title.textContent = "Top of the tower"; this.world.textContent = `All ${this.menu!.rooms.length} rooms`; this.go.textContent = "Climb again"; this.turn(true); }
-  /** Down over everything: the home page. `then`, once nothing else is to be seen. */
+  /** Down over everything: the title. `then`, once nothing else is to be seen. */
   rise(then?: () => void) { this.won = false; this.up = "home"; this.inside.inert = true; this.key.setAttribute("aria-expanded", "false"); this.said.textContent = ""; this.more = 0; this.coming = !!then; this.then = then; }
   private then?: () => void;
   /** Up into the bar. */
@@ -148,8 +164,8 @@ export class Card {
     if (text) { this.said.textContent = text; this.more = this.said.offsetHeight; this.said.dataset.on = "1"; } else { this.more = 0; delete this.said.dataset.on; }
   }
   get says() { return this.said.dataset.on ? this.said.textContent : ""; }
-  /** Letters of the name that are in, as the art comes: all of them, and he does. */
-  load(k: number) { const all = this.name.querySelectorAll("svg path"); all.forEach((p, i) => { if (k * all.length >= i + 1) (p as SVGElement).dataset.on = "1"; }); }
+  /** Letters the film shows through, as the art comes: all of them, and the game can start. */
+  load(k: number) { this.pale.forEach((p, i, all) => { if (k * all.length >= i + 1) p.dataset.on = "1"; }); }
   invite(text: string) { this.cue.textContent = text; this.cue.dataset.on = "1"; }
 
   /** His biscuits, his gun, and what's in it: `load`, how much of the one round is back. */
@@ -166,12 +182,15 @@ export class Card {
   }
 
   // ---- where it is
-  /** Where the name's middle is on the home page, and the floor he stands on: both in the page's pixels from the frame's head. */
-  spots = { name: 300, floor: 700 };
   size() {
     this.W = this.frame.clientWidth; this.H = this.frame.clientHeight; this.safe = this.probe.offsetHeight;
     this.foot = this.safe + EDGE + BAR;
-    this.el.style.setProperty("--wide", `${this.W - EDGE * 2}px`); this.name.style.width = `${this.W - 40}px`;
+    this.el.style.setProperty("--wide", `${this.W - EDGE * 2}px`);
+    // the word on its side, as long as the page is high, and never so tall that the scene behind it is cut short
+    const { W, H } = this, top = this.safe + EDGE + TOP + SIDE, long = Math.max(120, H - UNDER - top), tall = Math.min(W - SIDE * 2 - BESIDE, (long * 9) / 16), left = (W - tall - BESIDE) / 2;
+    this.big = { x: left + tall / 2, y: top + long / 2, w: long, h: tall, turn: -Math.PI / 2 }; this.small = { x: W / 2, y: this.safe + EDGE + BAR / 2 - 3, w: NAME, h: (NAME * WORD.h) / WORD.w, turn: 0 };
+    Object.assign(this.film.style, { width: `${(long * 9) / 16}px`, height: `${long}px` }); this.top.style.top = `${this.safe + EDGE + 4}px`; Object.assign(this.cue.style, { top: `${H - UNDER}px`, left: `${left}px` });
+    along(long).forEach((at, i) => { this.stands[i].style.transform = `translate(${(left + tall + 12).toFixed(1)}px, ${(top + long / 2 - at).toFixed(1)}px) rotate(-90deg)`; });
     this.full = BAR + this.inside.offsetHeight; if (this.more) this.more = this.said.offsetHeight;
     this.high.x = this.high.to = this.tall(); this.high.v = 0; this.drawn = ""; this.step(0);
   }
@@ -185,20 +204,32 @@ export class Card {
     this.high.to = this.tall() + give;
     this.high.step(real); this.home.step(real); this.high.rest(0.3); this.home.rest(0.0012);
     if (this.coming && this.home.x > 0.995) { this.coming = false; const f = this.then; this.then = undefined; f?.(); }
-    // on the home page there is no edge; it gets one as it leaves it
+    // on the title there is no edge; it gets one as it leaves it
     const { H, W } = this, lift = clamp((H - this.high.x) / 90), h = Math.max(BAR - 4, this.high.x), x = EDGE * lift, y = (this.safe + EDGE) * lift, w = this.home.x, m = clamp(w), r = Math.min(h / 2, ROUND) * lift;
     if (this.up !== "menu" && !this.pull && (this.high.x < BAR + 2 + this.more || m > 0.99)) this.holds = false;
-    const open = this.holds ? clamp((h - BAR - this.more) / Math.max(1, this.full - BAR - this.more)) * (1 - m) : 0, sheer = this.ready && !this.coming && w > 0;
-    const mix = mix3(rgb(UI.paper), rgb(UI.page), m);
-    this.sheet = sheer ? { x, y, w: W - 2 * x, h, r, mix, k: m } : null;
-    const now = [h.toFixed(2), x.toFixed(2), y.toFixed(1), w.toFixed(4), sheer, this.holds, this.spots.name].join();
+    const open = this.holds ? clamp((h - BAR - this.more) / Math.max(1, this.full - BAR - this.more)) * (1 - m) : 0, cut = w > 0.001;
+    this.covers = w > 0.999 && H - this.high.x < 0.5;
+    const now = [h.toFixed(2), x.toFixed(2), y.toFixed(1), w.toFixed(4), this.holds, W].join();
     if (now === this.drawn) return;
     this.drawn = now;
-    const s = this.el.style, k = NAME / (W - 40), wide = k + (1 - k) * w, mid = BAR / 2 - 3;
-    s.left = s.right = `${x}px`; s.top = `${y}px`; s.height = `${h}px`; s.borderRadius = `${r}px`; s.background = sheer ? "none" : `rgb(${mix.map((v) => Math.round(v * 255)).join()})`;
-    this.name.style.transform = `translate(-50%, -50%) translateY(${(mid + (this.spots.name - y - mid) * w).toFixed(2)}px) scale(${wide.toFixed(4)})`;
-    s.setProperty("--home", String(clamp(w * 4 - 3))); s.setProperty("--bar", `${BAR}px`); s.setProperty("--hud", String(clamp(1 - w * 1.8))); s.setProperty("--k", String(clamp(open * 1.7 - 0.5)));
-    this.cue.style.top = `${this.spots.floor}px`;
+    const s = this.el.style, mix = `rgb(${mix3(rgb(UI.paper), rgb(UI.page), m).map((v) => Math.round(v * 255)).join()})`;
+    // the word on its way: how wide and how high it lies as it turns, and never out over the page's edge
+    const lay = between(this.small, this.big, w), c = Math.abs(Math.cos(lay.turn)), n = Math.abs(Math.sin(lay.turn)), fit = Math.min(1, (W - SIDE * 2) / (lay.w * c + lay.h * n));
+    lay.x -= x; lay.y -= y; lay.w *= fit; lay.h *= fit;
+    const d = letters(lay);
+    s.left = s.right = `${x}px`; s.top = `${y}px`; s.height = `${h}px`; s.borderRadius = `${r}px`; s.background = cut ? "none" : mix;
+    // the letters: holes in the sheet, with the film behind them; and on their way to the bar they fill with ink
+    const ink = clamp((0.72 - w) / 0.42);
+    this.ink.forEach((p, i) => { p.setAttribute("d", d[i]); p.style.opacity = String(ink); }); this.sheet.style.display = this.film.style.display = cut ? "" : "none";
+    if (cut) {
+      this.sheet.setAttribute("d", `M-1 -1H${W + 1}V${(h + 1).toFixed(2)}H-1Z${d.join("")}`); this.sheet.style.fill = mix; this.pale.forEach((p, i) => p.setAttribute("d", d[i]));
+      // the film stays upright while the word turns over it, and as big as it takes to fill the letters
+      const long = this.big.w, fw = (long * 9) / 16, k = Math.max((lay.w * c + lay.h * n) / fw, (lay.w * n + lay.h * c) / long);
+      this.film.style.transform = `translate(${(lay.x - (fw * k) / 2).toFixed(2)}px, ${(lay.y - (long * k) / 2).toFixed(2)}px) scale(${k.toFixed(4)})`;
+    }
+    this.play();
+    s.setProperty("--home", String(clamp(w * 4 - 3))); s.setProperty("--bar", `${BAR}px`); s.setProperty("--hud", String(clamp(1 - w * 1.8))); s.setProperty("--said", String(clamp(1 - w * 14))); s.setProperty("--k", String(clamp(open * 1.7 - 0.5)));
+    this.top.inert = this.up !== "home" || this.coming;
     this.frame.style.setProperty("--dim", String(open)); this.el.dataset.up = this.up;
   }
 }

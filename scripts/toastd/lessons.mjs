@@ -19,19 +19,18 @@ const word = (it) => `${it[0]} ${it.slice(1).join(",")}`;
 
 function look(atlas, i, quick) {
   const own = T.SECTIONS[i], says = [], bad = [];
-  // he has every gun he has found, and a kick of the shotgun gets him nearly anywhere: a room is laid out for somebody who doesn't
-  // think of it, and what it teaches holds for somebody who does
-  const plain = own.needs.some((n) => n.startsWith("recoil")) ? [] : ["recoil"];
-  const gone = (n) => [...n.split("+"), ...(own.kick ? ["recoil"] : [])];
+  // a kick of the shotgun gets him nearly anywhere, and it's a secret: no room asks for it, and none is judged by it
+  const plain = ["recoil"], gone = (n) => [...n.split("+"), ...plain];
   const runs = [7, 11, 23, 42].map((seed) => solve(atlas, i, { without: plain, seed, budget: 14000, trace: true })), ok = runs.filter((r) => r.ok);
   if (ok.length < 4) bad.push(`only ${ok.length} of 4 seeds get out${ok.length ? "" : ` (${runs[0].y} of ${runs[0].of})`}`);
   const tries = (o) => (quick ? [5] : [5, 17, 31]).map((seed) => solve(atlas, i, { budget: quick ? 1500 : 4000, ...o, seed })).find((r) => r.ok);
   // blood is no way through: whoever gets out hurt hasn't done without it
   const clean = (o) => tries({ ...o, clean: true });
-  for (const n of own.needs) { const r = clean({ without: gone(n) }); if (r) bad.push(`needs no ${n}: ${r.way.join(" | ")}`); }
+  // his second jump is a sling as well
+  for (const n of own.needs) { const r = clean({ without: gone(n === "sling" ? "sling+second" : n) }); if (r) bad.push(`needs no ${n}: ${r.way.join(" | ")}`); }
   // and how often it asks for it: the fewest times anybody gets away with
   const least = {};
-  for (const n of ["sling", ...own.needs.filter((n) => n !== "sling")]) if (["sling", "roll", "slash", "shotgun", "musket", "sniper", "recoil", "spring"].includes(n)) {
+  for (const n of ["sling", ...own.needs.filter((n) => n !== "sling")]) if (["sling", "roll", "slash", "shotgun", "musket", "sniper", "second", "spring"].includes(n)) {
     let k = Math.min(...ok.map((r) => r.uses[n] ?? 0));
     while (k > 1 && clean({ without: plain, most: { [n]: k - 1 } })) k--;
     least[n] = k; says.push(`${n} ×${k},`);
@@ -93,7 +92,9 @@ function look(atlas, i, quick) {
     if (kind === "cell" || kind === "door") return;
     if (stop(it, own.route ?? [])) return;
     // side by side they are one piece
-    const drop = own.items.flatMap((o, j) => (o[0] === kind && (kind === "swap" || kind === "crate") && o[2] === it[2] && Math.abs(o[1] - it[1]) < 55 ? [j] : j === k ? [j] : []));
+    const drop = [k];
+    if (kind === "swap" || kind === "crate") for (let q = 0; q < drop.length; q++) own.items.forEach((o, j) => { if (!drop.includes(j) && o[0] === kind && Math.hypot(o[1] - own.items[drop[q]][1], o[2] - own.items[drop[q]][2]) < 55) drop.push(j); });
+    if (Math.min(...drop) < k) return;
     const r = clean({ drop, without: plain });
     if (r && !easier(drop)) bad.push(`${word(it)} isn't needed: ${r.way.join(" | ")}`);
   });

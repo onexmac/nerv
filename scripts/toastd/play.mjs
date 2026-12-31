@@ -52,6 +52,13 @@ export function solve(atlas, i, { drop = [], without = [], budget = 3000, seed =
   const near = (q, by) => Math.hypot(q.x - d.x, q.y - d.y) < by;
   const reach = [0, 240, 700, 620];
   const aims = () => [...things(), ...guards()].flatMap((q) => ready().filter((k) => near(q, reach[k])).map((k) => [q, k]));
+  /** His second jump: mostly up, where the preview says it's good, or anywhere if nothing is. */
+  const again = () => {
+    let an = 0, p = 0;
+    for (let k = 0; k < 12; k++) { an = Math.PI / 2 + (rnd() - 0.5) * 2.6; p = 0.5 + 0.5 * rnd(); const see = sim.path(Math.cos(an), Math.sin(an), p); if (see && see.soft && !see.hurts) break; }
+    an += (rnd() - 0.5) * 0.09; sim.setAim(Math.cos(an), Math.sin(an), 12 + 92 * p); sim.release();
+    return d.second ? `again ${Math.round((an * 180) / Math.PI)}/${p.toFixed(2)}` : "";
+  };
   const fire = ([q, k]) => { if (k !== d.gun) sim.arm(k); const l = Math.hypot(q.x - d.x, q.y - d.y) || 1; sim.setAim((q.x - d.x) / l, (q.y - d.y) / l, 60); sim.shoot(q.x, q.y); if (sim.scope.on) { sim.look(q.x + (rnd() - 0.5) * 14, q.y + (rnd() - 0.5) * 14); sim.shoot(); } sim.drop(); };
   while (tries < budget && open.length) {
     open.sort((a, b) => worth(b) - worth(a));
@@ -79,8 +86,8 @@ export function solve(atlas, i, { drop = [], without = [], budget = 3000, seed =
         const up = rnd() < 0.4, lean = (rnd() - 0.5) * 1.2;
         if (up ? sim.roll(0, lean) : sim.roll(rnd() < 0.5 ? -1 : 1)) { did.push(up ? `roll up ${lean.toFixed(2)}` : "roll"); spend("roll"); }
         if (up) {
-          let kicks = holds(1) && !without.has("recoil") && rnd() < 0.5 ? 1 : 0;
-          for (let k = 0; k < 300 && !d.on && !d.down && !out(); k++) { step(); if (kicks && d.vy < 80 && k > 20) { kicks--; sim.arm(1); const a = -Math.PI / 2 + (rnd() - 0.5) * 0.9; sim.setAim(Math.cos(a), Math.sin(a), 60); sim.shoot(d.x, d.y - 60); sim.drop(); did.push("kick"); spend("shotgun"); spend("recoil"); } }
+          let kicks = holds(1) && !without.has("recoil") && rnd() < 0.5 ? 1 : 0, more = !without.has("second") && may("second") && rnd() < 0.4 ? rnd() * 240 - 60 : null;
+          for (let k = 0; k < 300 && !d.on && !d.down && !out(); k++) { step(); if (more !== null && !d.second && !d.on && k > 20 && d.vy < more) { const s = again(); if (s) { did.push(s); spend("second"); } } if (kicks && d.vy < 80 && k > 20) { kicks--; sim.arm(1); const a = -Math.PI / 2 + (rnd() - 0.5) * 0.9; sim.setAim(Math.cos(a), Math.sin(a), 60); sim.shoot(d.x, d.y - 60); sim.drop(); did.push("kick"); spend("shotgun"); spend("recoil"); } }
           for (let k = 0; k < 130 && d.haul > 0 && !out(); k++) step();
         } else go(0.5);
       }
@@ -102,6 +109,7 @@ export function solve(atlas, i, { drop = [], without = [], budget = 3000, seed =
           let shots = kick ? (without.has("recoil2") ? 1 : 1 + Math.floor(rnd() * 2)) : shoots() && !without.has("recoil") && rnd() < 0.3 ? 1 : 0;
           const push = kick ? rnd() * 160 - 40 : 0, down = -Math.PI / 2 + (rnd() - 0.5) * 0.9;
           let air = 0, banks = 0;
+          const more = !without.has("second") && may("second") && rnd() < 0.4 ? rnd() * 420 - 160 : null;
           for (let k = 0; k < 480 && !d.on && !d.down && !out(); k++) {
             if (cuts && may("slash") && d.sword < 0 && things().some((q) => near(q, 62)) && sim.slash()) { did.push("slash"); spend("slash"); }
             if (rolls && may("roll") && !d.rolled && !d.roll) {
@@ -115,6 +123,7 @@ export function solve(atlas, i, { drop = [], without = [], budget = 3000, seed =
                 shots--;
               }
             }
+            if (more !== null && !d.second && !d.roll && air > 0.12 && d.vy < more) { const s = again(); if (s) { did.push(s); spend("second"); } }
             step(); air += DT; banks = Math.max(banks, d.banks);
           }
           for (; banks > 0; banks--) spend("spring");

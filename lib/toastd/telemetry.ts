@@ -10,7 +10,7 @@ import type { Ev, Sim } from "./sim";
 /** One thing that happened. `k` what, `t` when (ms into the visit), `x` `y` where in the tower. A flight (`fly`) is one record from its sling to what ended it:
  *  `g` what he held, `hang` 1 if he left in the middle of a climb, `w` how long he waited there, `a` the angle and `p` the power (0 to 1), `ms` how long
  *  he flew, `to` how it ended (a grip, "ledge", "port", "hurt"), `x2` `y2` where, `how` he caught a ledge and its `way`, `bump` where bare metal first
- *  threw him off, `far` the longest pull of that press (units) and `gun` how long after a shot he let go (ms), `bumps` how often he was thrown off, `banks` how many spring walls and `at` how high on them, `shots`, `rolls` and `cuts` (the sword) on the way. */
+ *  threw him off, `far` the longest pull of that press (units) and `gun` how long after a shot he let go (ms), `bumps` how often he was thrown off, `banks` how many spring walls and `at` how high on them, `shots`, `rolls`, `leaps` (his second jump) and `cuts` (the sword) on the way. */
 export type Rec = { k: string; t: number; x: number; y: number } & Record<string, number | string | number[]>;
 export type Log = {
   v: 1; build: string; id: string; sid: string; n: number; at: string;
@@ -100,6 +100,7 @@ export class Telemetry {
     else if (e.t === "slash") { if (f) f.cuts = Number(f.cuts ?? 0) + 1; this.note("slash", { hits: 0, ...(e.on === "floor" ? { floor: 1 } : e.on ? { held: e.on } : {}) }); this.sword = this.on ? this.r[this.r.length - 1] : null; }
     else if (e.t === "strike") { if (this.sword && !e.dull) { this.sword.hits = Number(this.sword.hits) + 1; this.dirty = true; } }
     else if (e.t === "roll") { if (f) f.rolls = Number(f.rolls ?? 0) + 1; this.note("roll", { air: +e.air, way: e.dir }); }
+    else if (e.t === "leap") { if (f) f.leaps = Number(f.leaps ?? 0) + 1; this.note("leap", { a: R0((Math.atan2(e.dy, e.dx) * 180) / Math.PI), p: R0(e.power * 100) / 100, far: this.pull.far, ms: f ? R0(this.t * 1000) - f.t : 0 }); }
     else if (e.t === "through") this.note("through", { i: e.i });
     else if (e.t === "hurt" || e.t === "dead") { this.land("hurt"); this.note(e.t, { by: e.by }); if (e.t === "dead") this.soon(); }
     else if (e.t === "hatch") { this.note("hatch", { i: e.i, clock: R0(this.now().clock) }); this.soon(); }

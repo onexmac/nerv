@@ -5,7 +5,8 @@
 //
 // A room's ideal way up is played by scripts/toastd/route.mjs for the bench's Route, again whenever the rooms or the rules have
 // changed (half a minute), and a room without one stops the build.
-// <artDir> is what scripts/toastd/pack.py packed (atlas.json and its .webp files). The art isn't in this repo.
+// <artDir> is what scripts/toastd/pack.py packed (atlas.json and its .webp files), and the title's film with the picture it starts from
+// (title.mp4, which goes beside the page, and title.jpg). The art isn't in this repo.
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -46,7 +47,7 @@ const page = `<!DOCTYPE html>
 <meta name="claude:search" content="A vertical action platformer drawn like a hand-painted film: a border collie in a long tech-punk coat is slung from wall to wall up a ship, a station and a fortress. Pull back anywhere to aim, let go to fly, tap with another finger to fire, hold a finger on him to change guns. Twenty-nine rooms, each one a small puzzle that teaches the next.">
 <style>html,body{margin:0;background:#000}${css}</style>
 <body>
-<script>window.TD_BUILD=${JSON.stringify(build)};window.TD_ROUTE=${JSON.stringify(legs)};</script>
+<script>window.TD_BUILD=${JSON.stringify(build)};window.TD_ROUTE=${JSON.stringify(legs)};window.TD_STILL="data:image/jpeg;base64,${b64(path.join(ART, "title.jpg"))}";</script>
 <script>${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
 <script type="application/json" id="tdArt">${JSON.stringify({ atlas, img }).replace(/</g, "\\u003c")}</script>
 </body>
@@ -54,4 +55,5 @@ const page = `<!DOCTYPE html>
 `;
 const file = path.join(OUT, "toastd.html");
 fs.writeFileSync(file, page);
+if (fs.existsSync(path.join(ART, "title.mp4"))) fs.copyFileSync(path.join(ART, "title.mp4"), path.join(OUT, "title.mp4"));
 console.log(file, build, Math.round(page.length / 1024) + " KB");

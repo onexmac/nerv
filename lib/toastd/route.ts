@@ -6,7 +6,7 @@ import { UI } from "./palette";
 
 type Spot = [x: number, y: number];
 export type Leg = { how: string; from: Spot; to: Spot; /** how far off it may be, and its middle, in degrees */ deg?: number; a?: number; pts?: Spot[]; marks?: [what: string, x: number, y: number][]; shots?: Spot[] };
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const cap = (s: string) => (s === "again" ? "Second jump" : s[0].toUpperCase() + s.slice(1));
 
 export class Route {
   readonly el = document.createElement("canvas");

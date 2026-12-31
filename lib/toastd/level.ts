@@ -60,7 +60,7 @@ export type Gate = { x: number; /** the floor it's in, which is the next room's 
 export type Trap = { y: number; first: number[]; again: number[]; wait: Map<number, number> };
 export type Stage = { world: WorldKey; from: number; to: number; name: string };
 /** A room, from its floor to the next. */
-export type Room = { from: number; to: number; name: string; world: WorldKey; /** where he stands as it begins */ x: number; /** what he carries as he comes in */ gun: Gun; /** what it says as he gets there */ hint?: string; /** in the first ones, the moss on its way up, in order (./beckon.ts) */ stops: Carpet[] };
+export type Room = { from: number; to: number; name: string; world: WorldKey; /** where he stands as it begins */ x: number; /** what he carries as he comes in */ gun: Gun; /** what it says as he gets there */ hint?: string; /** and what he has to do before those words go (./game.ts, `DONE`); without it they go by themselves */ learn?: string; /** in the first ones, the moss on its way up, in order (./beckon.ts) */ stops: Carpet[] };
 export type Level = {
   stages: Stage[]; springs: Spring[]; rooms: Room[]; solids: Solid[]; carpets: Carpet[]; pieces: Piece[]; crates: Crate[]; spikes: Spikes[]; saws: Saw[]; mines: Mine[];
   coils: Coil[]; turrets: Turret[]; hatches: Hatch[]; foes: Foe[]; bones: { x: number; y: number }[]; fires: Fire[]; chains: Chain[]; zaps: Zap[]; doors: Door[]; swaps: Swap[]; top: number;
@@ -96,8 +96,8 @@ export type Item =
 /** One step of a room's ideal way up. */
 export type Step = [how: string, x?: number, y?: number];
 /** A lesson: what it's called, what it teaches (for the proof, scripts/toastd/lessons.mjs), how high it is, where its port is and which side he comes down on up there, and what's in it. */
-export type Section = { name: string; world: WorldKey; h: number; out: [x: number, side: 1 | -1]; hint?: string; items: Item[]; /** the ideal way up, a step at a time: what he does, and the place it leaves him at (scripts/toastd/route.mjs plays it). A sling may
-   *  say what he does on the way: "sling roll", "sling slash", "sling kick". A step that stays put has no place. */ route?: Step[]; /** taken away one at a time, nobody gets out without it */ needs: string[]; /** pieces that are there for another reason than the way up, and why */ spare?: Record<number, string>; /** the shotgun's kick gets round it, and why that's fine */ kick?: string };
+export type Section = { name: string; world: WorldKey; h: number; out: [x: number, side: 1 | -1]; hint?: string; /** what those words ask for: they stay till he has done it */ learn?: string; items: Item[]; /** the ideal way up, a step at a time: what he does, and the place it leaves him at (scripts/toastd/route.mjs plays it). A sling may
+   *  say what he does on the way: "sling roll", "sling slash", "sling again" (his second jump). A step that stays put has no place. */ route?: Step[]; /** taken away one at a time, nobody gets out without it */ needs: string[]; /** pieces that are there for another reason than the way up, and why */ spare?: Record<number, string>; };
 
 const CRATE = 0.77;
 /** How big the electrodes are drawn, and a swap block's side. */
@@ -224,7 +224,7 @@ export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: 
     // the port is bare metal in the middle of it
     for (const [a, b] of [[WALL, px - PORT.wide / 2], [px + PORT.wide / 2, W - WALL]]) if (b - a > 14) L.carpets.push({ world: w, on: "floor", x: a, y: head, len: b - a, solids: [frame - 1], crate: -1 });
     L.traps.push(null);
-    L.rooms.push({ from: at, to: head, name: r.name, world: r.world, x, gun, hint: r.hint, stops: [] });
+    L.rooms.push({ from: at, to: head, name: r.name, world: r.world, x, gun, hint: r.hint, learn: r.learn, stops: [] });
     put(r.world, at, r.items, i);
     // until a tap means the sword, his way up is shown to him: the holds of the room's own route
     if (i < sword) for (const q of r.route ?? []) if (q.length > 2) {

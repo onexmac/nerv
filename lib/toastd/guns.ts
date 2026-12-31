@@ -20,7 +20,7 @@ export const BACK: Record<string, Worn> = {
   cling0: [18, 4, 115], cling1: [16, 4, 110], cling2: [18, 6, 112], cling3: [14, 10, 140], cling4: [30, 10, 60], cling5: [22, 12, 120], cling6: [18, 14, 120], cling7: [16, 4, 110], fan0: [-6, -46, 110], fan1: [-8, -46, 110], fan2: [-6, -48, 110],
 };
 /** The gun by itself, and how big it is on his back: the sniper would be all anyone saw of him. */
-export const ALONE = ["", "SHOTGUN", "RIFLE", "SNIPER"], ON_BACK = [0, 0, 1, 0.85];
+export const ALONE = ["", "SHOTGUN", "RIFLE", "SNIPER"], ON_BACK = [0, 0, 1, 0.68];
 
 /** One way of holding a gun: its drawing, the angle it points at there, and how far he may lean to help it along. */
 type Held = [over: number, f: string, at: number];
@@ -34,22 +34,23 @@ export const HELD: Record<2 | 3, Partial<Record<Hold, Held[]>>> = {
     air: [[20, "rair45", 40], [-91, "rair0", 0]],
   },
   3: {
-    floor: [[52, "sf70", 47], [16, "sf35", 27], [-12, "sf0", 0], [-91, "sfdn", -20]],
+    floor: [[36, "sf70", 43], [15, "sf35", 29], [-12, "sf0", 0], [-91, "sfdn", -24]],
     ceil: [[-91, "sc45", -46]],
     air: [[-91, "sair", -1]],
   },
 };
 /** How far he leans to it, in degrees: on his feet hardly, by one paw a lot, in the air all the way. */
 export const LEANS: Record<Hold, number> = { floor: 9, wall: 6, ceil: 34, air: 180 };
-/** Aiming down past an edge he turns on his toes: where they are in the drawing, and how low the barrel goes without one. */
-export const TOES: Record<string, { toes: [number, number]; flat: number }> = { rfdn: { toes: [14, 1], flat: -30 }, sfdn: { toes: [12, 1], flat: -22 } };
+/** Aiming down past an edge he turns on his toes: where they are in the drawing, and how low the barrel goes without one. The
+ *  sniper's is so long that it would go through the floor: there he keeps the drawing before it. */
+export const TOES: Record<string, { toes: [number, number]; flat: number | null }> = { rfdn: { toes: [14, 1], flat: -30 }, sfdn: { toes: [12, 1], flat: null } };
 /** Where a gun ends in the drawings that hold it, from the drawing's own point. */
 export const TIP: Record<string, [number, number]> = {
   rf90: [22, 91], rf60: [40, 81], rf30: [47, 61], rf0: [55, 36], rfdn: [36, 3], rw90: [60, 60], rw45: [80, 60], rw0: [95, 16], rwdn: [85, -41], rc0: [81, -32], rc45: [78, -80], rc90: [41, -103], rair0: [57, -1], rair45: [53, 45],
-  sf70: [55, 98], sf35: [72, 86], sf0: [74, 47], sfdn: [83, -1], sc45: [66, -96], sair: [81, -2],
+  sf70: [80, 121], sf35: [102, 105], sf0: [107, 49], sfdn: [111, -12], sc45: [98, -126], sair: [109, 0],
 };
 /** There's no drawing of the sniper on a wall: it goes under his arm, in front of him, held by its middle. */
-export const UNDER = { f: "coilW", x: 30, y: 0, tip: 52 };
+export const UNDER = { f: "coilW", x: 30, y: 0, tip: 76 };
 
 /** He takes a new gun: the old one goes over his shoulder, he can't believe his eyes, and then it's his. By the gun, what
  *  he does and for how long; `NEW` is when it's in his paws, and where it is then, from his feet. */

@@ -34,7 +34,7 @@ export const mix3 = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * 
 export const UI = {
   ink: "#242424", key: "#313030", knob: "#5e5c59", // the silhouettes; a pill, and what's lit in it
   paper: "#e9e5dc", page: "#ffffff", // the card; and the page it unfolds into
-  word: "#121212", // the name
+  word: "#121212", pale: "#eeedea", // the name; and a letter of it that isn't open yet
 };
 /** One of those, as the pictures' colours are. */
 export const rgb = (c: string): RGB => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as RGB;

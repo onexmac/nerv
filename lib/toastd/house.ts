@@ -48,18 +48,27 @@ export function cell(p: Paint, c: Cell, dead: number, t: number, i: number) {
     p.ring(c.x, c.y, 23, 28.5, { mix: INK, a: 0.6 }); p.ring(c.x, c.y, 24.2, 27.3, { mix: soon ? PAPER : ARC }, Math.PI / 2 - full * Math.PI * 2, Math.PI / 2);
   }
 }
-/** The way its power takes: to the wall beside it, up the wall, and across to the port's frame. */
-export function wire(p: Paint, c: { x: number; y: number }, g: Gate, lit: boolean, t: number) {
+/** How fast the port's question runs down the wire, and how long what holds it shut then flares. */
+const ASKS = { pace: 760, tail: 74, flare: 0.75 };
+/** The way its power takes: to the wall beside it, up the wall, and across to the port's frame. `ask` is how long ago the shut port
+ *  asked for it: a spark runs back down the wire, and whatever feeds it lights up. */
+export function wire(p: Paint, c: { x: number; y: number }, g: Gate, lit: boolean, t: number, ask = 99) {
   const left = c.x < W / 2, side = left ? WALL - 11 : W - WALL + 11, up = g.top - PORT.tall / 2, at: [number, number][] = [[c.x, c.y], [side, c.y], [side, up], [g.x + (left ? -1 : 1) * (PORT.wide / 2 + 6), up]];
-  let run = 0;
+  let run = 0, spark = [0, 0];
+  const all = at.slice(1).reduce((s, [x, y], k) => s + Math.hypot(x - at[k][0], y - at[k][1]), 0), head = lit ? all - ask * ASKS.pace : -1e9, end = ask - all / ASKS.pace;
   for (let k = 0; k < 3; k++) {
     const [x0, y0] = at[k], [x1, y1] = at[k + 1], l = Math.hypot(x1 - x0, y1 - y0);
     for (let s = k ? 0 : 22; s < l; s += 11) {
       const x = x0 + ((x1 - x0) * s) / l, y = y0 + ((y1 - y0) * s) / l, wave = lit ? Math.max(0, 1 - Math.abs(((((run + s) / 90 - t * 1.6) % 1) + 1.5) % 1 - 0.5) * 5) : 0;
       p.round(x, y, 3.1, { mix: INK, a: 0.75 }); p.round(x, y, 1.6 + wave * 1.1, { mix: lit ? ARC : PAPER, a: lit ? 0.55 + 0.45 * wave : 0.22 });
+      const u = (run + s - head) / ASKS.tail;
+      if (u >= 0 && u < 1) p.round(x, y, 1.8 + 3.6 * (1 - u), { mix: PAPER, a: 1 - u });
     }
+    if (head >= run && head < run + l) spark = [x0 + ((x1 - x0) * (head - run)) / l, y0 + ((y1 - y0) * (head - run)) / l];
     run += l;
   }
+  if (head > 0 && head < all) { p.round(spark[0], spark[1], 30, { tint: ARC, add: 1, a: 0.95 }, true); p.round(spark[0], spark[1], 13, { tint: PAPER, add: 1, a: 0.9 }, true); }
+  if (lit && end > 0 && end < ASKS.flare) for (const late of [0, 0.2]) { const u = (end - late) / (ASKS.flare - 0.2); if (u > 0 && u < 1) { const r = 20 + 46 * (1 - (1 - u) ** 3); p.round(c.x, c.y, r * 1.5, { tint: ARC, add: 1, a: 0.8 * (1 - u) }, true); p.ring(c.x, c.y, r - 1.6, r + 1.6, { mix: PAPER, a: 1 - u }); } }
 }
 /** The port: a wheel with a passage through it, in a frame let into the floor. `turn` is how far the wheel is round from open (a quarter
  *  is shut), `k` how open it is for its light, `busy` how much is going on in it. Open, light falls out of its mouth and draws dust up. */
