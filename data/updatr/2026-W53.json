@@ -2,10 +2,43 @@
   "schemaVersion": 1,
   "year": 2026,
   "week": 53,
-  "date": "2026-12-30",
-  "updatedAt": "2026-12-31T00:02:41.479Z",
+  "date": "2026-12-31",
+  "updatedAt": "2026-12-31T06:07:49.678Z",
   "isSample": false,
   "items": [
+    {
+      "id": "tfd-2026-year-end-greetings",
+      "franchise": "descendant",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "2026 Year-End Greetings",
+      "dek": "As 2026 draws to a close, we would like to send our warmest greetings to all of you.",
+      "body": [
+        "Along with our year-end greetings, we have also prepared a small gift to welcome the new year.",
+        "Please check the video and details below for more information.",
+        "- Rewards will arrive in your Mailbox within 10 minutes of logging in to the game during the distribution period below.",
+        "- The Mail Expiration Date is 01.20.2027 (Wed) 22:59 PST. Please make sure to claim your rewards before expiration."
+      ],
+      "date": "2026-12-30",
+      "genre": "Looter shooter",
+      "source": "Steam",
+      "url": "https://store.steampowered.com/news/app/2074920/view/1852363463780316",
+      "image": "https://i.ytimg.com/vi/df9Wj1RxaTo/maxresdefault.jpg",
+      "video": {
+        "id": "df9Wj1RxaTo",
+        "kind": "video",
+        "title": "2026 Year-End Message | The First Descendant",
+        "by": "The First Descendant",
+        "thumb": "https://i.ytimg.com/vi/df9Wj1RxaTo/maxresdefault.jpg"
+      },
+      "added": "2026-12-31",
+      "nodes": [
+        "the-first-descendant",
+        "looter-shooter",
+        "games"
+      ]
+    },
     {
       "id": "zzz-zenless-zone-zero-version-3-5-update-in",
       "franchise": "zzz",
@@ -1161,6 +1194,35 @@
       }
     },
     {
+      "id": "trl-what-happens-in-vegas-top-10-community-highl",
+      "franchise": "finals",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "WHAT HAPPENS IN VEGAS... – Top 10 Community Highlights – THE FINALS",
+      "dek": "Trailer from The Finals' channel.",
+      "body": [
+        "You know what they say, what happens in Vegas…. is made to be broadcast! 📺",
+        "THE FINALS Highlights: the Top 10 plays from THE FINALS Community!",
+        "That is The Finals' own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer"
+      ],
+      "source": "The Finals",
+      "url": "https://www.youtube.com/watch?v=yJ5zhaDP6g0",
+      "image": "https://i.ytimg.com/vi/yJ5zhaDP6g0/maxresdefault.jpg",
+      "video": {
+        "id": "yJ5zhaDP6g0",
+        "kind": "video",
+        "title": "WHAT HAPPENS IN VEGAS... | Top 10 Community Highlights | THE FINALS",
+        "by": "THE FINALS",
+        "thumb": "https://i.ytimg.com/vi/yJ5zhaDP6g0/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-5-force-fighters-release-date",
       "franchise": "radar",
       "kind": "game",
@@ -1247,39 +1309,6 @@
         "thumb": "https://i.ytimg.com/vi/L3fIy2_Fdhs/maxresdefault.jpg"
       },
       "reel": true
-    },
-    {
-      "id": "trl-headkeeper-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "HeadKeeper – Announcement Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
-      "body": [
-        "Watch the Announcement Trailer for HeadKeeper, a pixel-based strategy deckbuilding roguelike developed by Klukva Games and Synthetic Domain. Players will seek to bring their deceased God back from oblivion by collecting dominoes, securing upgrades, and assembling the perfect set. HeadKeeper is coming soon to PC (Steam).",
-        "That is GameTrailers' own description of the video."
-      ],
-      "date": "2026-12-29",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=IXG1na8tJqI",
-      "image": "https://i.ytimg.com/vi/IXG1na8tJqI/maxresdefault.jpg",
-      "video": {
-        "id": "IXG1na8tJqI",
-        "kind": "video",
-        "title": "HeadKeeper - Official Announcement Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/IXG1na8tJqI/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.842,
-        "y": 0.43
-      }
     },
     {
       "id": "trl-jiaohun-demo-launch",
@@ -1372,36 +1401,6 @@
       }
     },
     {
-      "id": "trl-barrowholt-teaser",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Barrowholt – Teaser Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "The more we take from the forest, the more it takes back.",
-        "Barrowholt is a first-person dark fantasy survival game set in Anglo-Saxon Northumbria. The winter is long, the forest is dark, and no one lasts alone. Work together to survive. Think Lethal Company in a cursed Anglo-Saxon village.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-28",
-      "tags": [
-        "trailer",
-        "teaser"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=kCynj8d6kY0",
-      "image": "https://i.ytimg.com/vi/kCynj8d6kY0/maxresdefault.jpg",
-      "video": {
-        "id": "kCynj8d6kY0",
-        "kind": "video",
-        "title": "Barrowholt - Official Teaser Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/kCynj8d6kY0/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-company-of-heroes-definitive-edition-release",
       "franchise": "radar",
       "kind": "game",
@@ -1435,35 +1434,6 @@
       }
     },
     {
-      "id": "trl-crawl-to-raydan-gameplay",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Crawl to Raydan – Gameplay Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
-      "body": [
-        "Here's a look at the Gameplay Trailer for Crawl to Raydan, a dungeon-crawling RPG developed by Samharia Studios. Players will fight to reach Raydan by rolling the dice from dungeon to dungeon. Traverse the six lands and seek revenge in Crawl to Raydan, coming soon to PC (Steam).",
-        "That is GameTrailers' own description of the video."
-      ],
-      "date": "2026-12-28",
-      "tags": [
-        "trailer",
-        "gameplay"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=1CSLcKlvZ1w",
-      "image": "https://i.ytimg.com/vi/1CSLcKlvZ1w/maxresdefault.jpg",
-      "video": {
-        "id": "1CSLcKlvZ1w",
-        "kind": "video",
-        "title": "Crawl to Raydan - Official Gameplay Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/1CSLcKlvZ1w/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
       "id": "trl-draw-lie-release-date",
       "franchise": "radar",
       "kind": "game",
@@ -1495,186 +1465,6 @@
       "focus": {
         "x": 0.752,
         "y": 0.345
-      }
-    },
-    {
-      "id": "trl-gigi-murins-world-of-whimsy-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Gigi Murin's World of Whimsy – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Gigi Murin's World of Whimsy is a sandbox simulation game featuring a variety of unique characters living their lives in a world controlled by the whimsical Gigi Murin. Help them survive and pursue their dreams while dealing with Gigi’s chaotic demands and punishments.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-28",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=7NoMQkvV0xs",
-      "image": "https://i.ytimg.com/vi/7NoMQkvV0xs/maxresdefault.jpg",
-      "video": {
-        "id": "7NoMQkvV0xs",
-        "kind": "video",
-        "title": "Gigi Murin's World of Whimsy - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/7NoMQkvV0xs/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-line-below",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "The Line Below – Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "The Line Below is a top-down survival game set in Dustwell, a dead town after the bombs, with a flooding metro underneath it. There are no missions and no ending. You are one survivor, and the world only gets worse.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-28",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=OqjdzhMxOWw",
-      "image": "https://i.ytimg.com/vi/OqjdzhMxOWw/maxresdefault.jpg",
-      "video": {
-        "id": "OqjdzhMxOWw",
-        "kind": "video",
-        "title": "The Line Below - Official Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/OqjdzhMxOWw/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-oswald-ravi-cabot-conyers-mykal-michelle-har",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Oswald – Trailer (2027) Ravi Cabot-Conyers, Mykal-Michelle Harris, Ryder Allen",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "Don't miss the Official Trailer for Oswald, a live-action animated hybrid series distributed by Disney. The original Disney character returns in an all-new limited series to explore the modern day in Oswald, streaming on February 17 as a three-episode event exclusively on Disney+.",
-        "When an earthquake releases Walt Disney's creation, Oswald, who has been hidden away since the 1920s, a middle school boy and his friends try to help the cartoon rabbit navigate his way through the modern world.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-28",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=VL90v2EOvYY",
-      "image": "https://i.ytimg.com/vi/VL90v2EOvYY/maxresdefault.jpg",
-      "video": {
-        "id": "VL90v2EOvYY",
-        "kind": "video",
-        "title": "Oswald - Official Trailer (2027) Ravi Cabot-Conyers, Mykal-Michelle Harris, Ryder Allen",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/VL90v2EOvYY/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-tartessos-reveal",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "TARTESSOS – Reveal Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "TARTESSOS is a pixel art detective game I'm making on my own in Unreal Engine 5.",
-        "It's one rainy night. Your mentor is missing, and at dawn the whole street gets torn down. You have until sunrise to find him.Knock on doors and ask, or pick the lock. Show people the evidence, or hack the camera. How you get there changes how it ends.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-28",
-      "tags": [
-        "trailer",
-        "reveal"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=hguh16oSTYE",
-      "image": "https://i.ytimg.com/vi/hguh16oSTYE/maxresdefault.jpg",
-      "video": {
-        "id": "hguh16oSTYE",
-        "kind": "video",
-        "title": "TARTESSOS - Official Reveal Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/hguh16oSTYE/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-vividoor",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "VIVIDOOR – Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "VIVIDOOR is a story-driven VTuber raising sim × roguelike deckbuilder about a girl who feels something is missing. As her manager, you build the deck she streams with and shape who she becomes.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-28",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=CdssSEuglOA",
-      "image": "https://i.ytimg.com/vi/CdssSEuglOA/maxresdefault.jpg",
-      "video": {
-        "id": "CdssSEuglOA",
-        "kind": "video",
-        "title": "VIVIDOOR - Official Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/CdssSEuglOA/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.709,
-        "y": 0.219
-      }
-    },
-    {
-      "id": "trl-whispers-in-fog-cinematic",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Whispers in the Fog – Cinematic Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Whispers in the Fog is a first-person, narrative-driven psychological horror game. Search for your missing brother in a forgotten town consumed by fog. Explore abandoned locations, solve environmental puzzles as a familiar voice draws you deeper.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-28",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=1IDQZp_hrCA",
-      "image": "https://i.ytimg.com/vi/1IDQZp_hrCA/maxresdefault.jpg",
-      "video": {
-        "id": "1IDQZp_hrCA",
-        "kind": "video",
-        "title": "Whispers in the Fog - Official Cinematic Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/1IDQZp_hrCA/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.709,
-        "y": 0.433
       }
     },
     {
@@ -1799,6 +1589,727 @@
         "x": 0.5,
         "y": 0
       }
+    },
+    {
+      "id": "mag-wired-qst4laik2nc",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Hans Zimmer Answers Film Music Questions",
+      "dek": "From WIRED's channel.",
+      "body": [
+        "Hans Zimmer joins WIRED to answer the internet’s burning questions about film scoring. How did Hans Zimmer make the _Dune_ score sound so sandy? How is the _Interstellar_ score so good? What film score brings Hans Zimmer to tears? Answers to these questions and many more await on Film Scoring Support.",
+        "00:00 - Hans Zimmer Support: 00:11 - Score-core 00:44 - Score movies that don't exist yet 03:04 - Fear is the mind-killer, but this bass is sandy 04:09 - Crescendo so loud I forgot the plot 05:13 - How Hans Zimmer writes music 06:17 - Treble maker 07:48 - [Upbeat pop music swells ominously] 09:05 - Jack of all trades 11:07 - Hans Zimmer’s favorite film score 12:32 - Bringing Hans Zimmer to tears 13:41 - Who…",
+        "That is WIRED's own description of the video."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "tech",
+        "video"
+      ],
+      "source": "WIRED",
+      "url": "https://www.youtube.com/watch?v=qSt4laiK2nc",
+      "image": "https://i.ytimg.com/vi/qSt4laiK2nc/maxresdefault.jpg",
+      "video": {
+        "id": "qSt4laiK2nc",
+        "kind": "video",
+        "title": "Hans Zimmer Answers Film Music Questions",
+        "by": "WIRED",
+        "thumb": "https://i.ytimg.com/vi/qSt4laiK2nc/maxresdefault.jpg"
+      },
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.731,
+        "y": 0.213
+      },
+      "nodes": [
+        "tech",
+        "wired"
+      ]
+    },
+    {
+      "id": "mag-verge-trump-signs-ban-on-prediction-market-gambling-in",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Trump signs ban on prediction market gambling involving war and death",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Federally regulated prediction markets can’t offer contracts that are ‘reasonably expected’ to hinge on someone’s death.",
+        "Federally regulated prediction markets can’t offer contracts that are ‘reasonably expected’ to hinge on someone’s death.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "On Tuesday night, the White House announced that the president has signed new legislation widening the bans on what contracts Commodity Futures Trading Commission (CFTC)-registered prediction markets like Kalshi and Polymarket can offer. The CFTC had the power to block wagers on activities determined to be against the public interest, but backers have said the Death Bets Act (S.4035) codifies these specific restrictions and adds new language that widens the restriction to cover any contract that “at the time of listing, is reasonably expected to resolve principally based on a death of an individual.”",
+        "The move comes just weeks after a soldier was convicted on wire fraud charges but acquitted on charges of unlawful use of confidential government information over his Polymarket bets on the capture of Nicolás Maduro. Even more recently, this week the analytics firm BETINT flagged 61 brand new Polymarket accounts with incredibly well-timed wagers tied to the US strike on Cuba.",
+        "While Polymarket has argued elsewhere that it’s a “publisher,” and that the speech and trading around its contracts are protected by the First Amendment , Kalshi’s website says “violent” markets related to war, death, and kidnapping are banned and not allowed by the CFTC. Politico reports that Kalshi already referenced the new law in a filing to the Supreme Court yesterday ( PDF ), arguing that it undermines arguments by states like Nevada that they should be allowed to regulate wagers on sports instead of the CFTC.",
+        "The Death Bets Act’s Senate cosponsors Adam Schiff (D-CA) and John Curtis (R-UT) have also introduced the Prediction Markets Are Gambling Act ( S.4160 ) to ban sports betting and casino-style gambling contracts that make up the vast majority of activity on prediction markets. A recent report from the CFTC said that through September, sports wagers and parlays accounted for about 86 percent of prediction market trading volume this year."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/news/1063637/death-bets-prediction-market-law",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/02/STKS527_PREDICTION_MARKETS_CVIRGINIA3_A.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-31",
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-verge-snapchat-will-add-a-90-minute-time-limit-for-tee",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Snapchat will add a 90-minute time limit for teens as part of child safety settlement",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Snapchat’s up-to-$500 million settlement also adds nighttime restrictions, algorithmic feed controls, and age verification for teens.",
+        "Snapchat’s up-to-$500 million settlement also adds nighttime restrictions, algorithmic feed controls, and age verification for teens.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Snapchat has agreed to implement a 90-minute daily time limit for teens, nighttime restrictions, and new controls over its algorithmic feed as part of the child safety settlement it reached with states across the US. In an announcement on Wednesday , Snapchat says it will pay $350 million to the 39 states and territories that are participating in the nationwide lawsuit, but notes that it could reach $500 million if more states join the agreement.",
+        "The lawsuit accuses Snapchat and other social media platforms, including Meta’s Facebook and Instagram, Google’s YouTube, and TikTok, of making their platforms “addictive” to kids by design. Meta agreed to settle the claims in August and committed to implementing new safeguards for teens , such as adding a cumulative, two-hour daily time limit across Instagram and Facebook, a non-personalized feed option, and age assurance.",
+        "Though Meta agreed to pay a total of $17.1 billion to participating states, it says $5.3 billion of this amount will be paid out only if TikTok and YouTube pay the same amount and implement daily time limits and other safeguards, which hasn’t happened yet. In a statement on X , Meta says it’s “encouraged to see Snap join us in setting an industry standard for teens and parents,” adding that it hopes TikTok and YouTube “do the same.”",
+        "Snapchat is making similar changes to Meta and says its 90-minute time limit will apply across its platform, except for long-form videos lasting more than 22 minutes, messaging, viewing or sharing locations on Snap Map, and accessing settings. It’s also going to give teens an option to set a non-personalized feed as their default, make it harder for strangers to find and interact with teens, add a “quiet mode” that mutes notifications during school hours, roll out autoplay controls, and implement take-a-break reminders."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/tech/1063552/snapchat-child-safety-lawsuit-settlement",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2025/03/acastro_STK466_01.jpg.webp?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-31",
+      "nodes": [
+        "tech"
+      ]
+    },
+    {
+      "id": "mag-cosmo-octogenarian-author-joyce-carol-oates-is-beefing",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Octogenarian Author Joyce Carol Oates Is Beefing With Seth Rogen’s Mom After Calling Him “Thoroughly Unattractive”",
+      "dek": "Listen, there have been a lot of wild celebrity feuds in 2026 , but one I never expected to cover was a beef between National Book Award…",
+      "body": [
+        "Listen, there have been a lot of wild celebrity feuds in 2026 , but one I never expected to cover was a beef between National Book Award winner Joyce Carol Oates and Seth Rogen’s social worker mom Sandy. Of course, this isn’t the first time that the 88-year-old writer has courted controversy (remember when she implied that food in China is made from cats ?), but this might be the first time she’s called someone “thoroughly unattractive”…and then inadvertently insulted his mom for defending him.",
+        "So…what’s in the weird-week-between-Christmas-and-New-Year is going on here? It all started when Joyce took to X on Monday, December 28, to share her thoughts about The Invite , praising Olivia Wilde’s performance but questioning her romantic pairing with Seth, who plays her husband. Joyce wrote , in part, “Seth Rogen, how thoroughly unattractive and yet (!) a beautiful young woman is willing to have sex with him, for what reason, exactly?”",
+        "After her comment went viral, Seth’s mom Sandy entered the chat on December 29, firing back with , “Well, Seth is married to a very beautiful woman who seems to like him ! You are not a nice person !” (As a reminder: Seth has been married to Lauren Miller , who is indeed a beautiful woman, since October 2011, and they’ve been together since meeting at a birthday party in May 2004.)",
+        "Joyce’s response to that? In a since-deleted post, she wrote, “frankly, you sound like a very silly person literal & naive as Fielding’s Partridge at the play.” (For those who aren’t literary scholars, Joyce was alluding to a chapter in Henry Fielding’s 1749 novel The History of Tom Jones, a Foundling , in which the title character takes his friend, Benjamin Partridge, to see William Shakespeare’s Hamlet and Benjamin struggles to separate the performance from reality.)",
+        "But then!! Once Joyce realized that she was addressing Seth’s mom and not a rando, she walked back her comments.",
+        "“Oh dear, that is — the actor’s mother?” she wrote . “So sorry, I’d thought it was a random tweet from someone who didn’t understand that criticizing films as art or craft is not like criticizing one’s neighbors or relatives. If indeed that is the actor’s mother, of course one can understand. hoping the grandmother(s) too will not be offended.”",
+        "Then, in response to someone who compared a photo of Lauren to an older photo of Joyce (writing, “His wife is more attractive than you’ve ever been btw”), she said , “I think that Seth Rogen, in private life, IS very attractive; but in The Invite, surely purposefully, for the verisimilitude of the film, the role which he plays is not at all attractive. (it’s called ‘acting’ — it’s called ‘make-believe.’)”"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://cosmopolitan.com/entertainment/celebs/a74817606/joyce-carol-oates-seth-rogen-feud",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/592aa14c-9978-4f02-8ad2-5954270016db.png",
+      "added": "2026-12-31",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/592aa14c-9978-4f02-8ad2-5954270016db.png",
+        "https://hips.hearstapps.com/hmg-prod/images/6cb84298-6b8d-4e56-b60d-41479375b390.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/cf5e0906-d427-4114-8b03-cc5abac5996b.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3e55cbdb-1e94-4f46-8f0d-52a84a786b42.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.447,
+        "y": 0.153
+      },
+      "nodes": [
+        "style",
+        "china",
+        "cats"
+      ]
+    },
+    {
+      "id": "mag-cultured-tod-s-reimagines-a-leather-bowling-bag-for-a-new",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Tod’s Reimagines a Leather Bowling Bag for a New Generation",
+      "dek": "To view content on CULTURED , please enable JavaScript in your browser settings.",
+      "body": [
+        "To view content on CULTURED , please enable JavaScript in your browser settings.",
+        "Over the course of its existence, Tod’s Di Bag has swung from the arms of royalty both literal and fashionable—from Princess Diana, who carried one in soft tan leather, to Bella Hadid, who customized a highlighter-yellow version to read “BELLA” in unmissable bold type.",
+        "Now, Tod’s is giving its ’90s staple yet another update destined for icon status: a bowling bag silhouette crafted in rich brown, vintage-effect leather.",
+        "Signature central stitching and a double-slider zip nod to the Italian label’s meticulous craftsmanship, rooted in traditional saddlery techniques. An icon with nothing left to prove has plenty of life left to live.",
+        "Pedro Pascal’s ‘Behemoth!’ Cello Teacher on How the Actor Became a Virtuoso in Three Months",
+        "How Our Editors Build the Annual ‘CULTURED’ Young Artists List",
+        "Marina Abramović and Esther Perel on How to Reclaim Desire in a Digital Age",
+        "You’re approaching your limit of complimentary articles. For expanded access, become a digital subscriber for starting at as little as $3/week.",
+        "For less than the price of a cocktail, you can help independent journalism thrive.",
+        "For less than the price of a cocktail, you can help independent journalism thrive.",
+        "You’re approaching your limit of complimentary articles. For expanded access, become a digital subscriber for starting at as little as $3/week.",
+        "For less than the price of a cocktail, you can help independent journalism thrive."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "art",
+        "magazine"
+      ],
+      "source": "Cultured",
+      "url": "https://culturedmag.com/article/2026/12/30/fashion-tods-di-bag-accessory",
+      "image": "https://i0.wp.com/media.culturedmag.com/uploads/2026/12/TODS-WOMENS-FW26-27_PRESS-IMAGE-11-scaled.jpg?fit=2560%2C1707&ssl=1",
+      "added": "2026-12-31",
+      "nodes": [
+        "art",
+        "princess-diana"
+      ]
+    },
+    {
+      "id": "mag-cosmo-barnes-noble-s-pre-order-sale-is-here-and-your-2",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Barnes & Noble’s Pre-Order Sale Is Here and Your 2027 TBR Will Want These Cosmo Reads Books",
+      "dek": "We may earn commission from links on this page, but we only recommend products we love.",
+      "body": [
+        "We may earn commission from links on this page, but we only recommend products we love. Promise.",
+        "2026 was a big year for us at Cosmopolitan , especially as we celebrated our favorite reads ! Not only did we get to announce so many fun books, reveal dozens of excerpts, and get to interview so many of our faves, but we’ve also continued to bring you so many amazing reads through our book imprint: Cosmo Reads . And we’re just getting started thanks to so many brand-new titles that have been taking over our shelves, including Once in a Timeline by Iman Hariri-Kia , The Last Time We Drowned by Saratoga Schaefer , Reign by Bethan Croome , and It Seemed Like a Good Idea by Lauren Blakely .",
+        "But our TBR is asking for more fantastic books, and now we’re expanding as we get deep into dark fantasy, a heart-pounding thriller, some stunning debuts, and so many incredible reads. Basically, there’s something here for every kind of reader!",
+        "Thankfully, Barnes & Noble just launched their pre-order sale, so you can get ready for future Cosmo Reads titles as we continue our big inaugural year into the next calendar one. And yes, your TBR and your upcoming reading goals will thank you for it!",
+        "Check out the Cosmo Reads books available to pre-order right now at Barnes & Noble’s pre-order sale! Just make sure to use the coupon code: PREORDER25 to get the best deal. Oh, and did we forget to mention that it only lasts until December 31? So definitely don’t wait to pick up these Cosmo Reads titles!",
+        "A laugh-out-loud debut rom-com full of humor, sex positivity, and a second chance at love.",
+        "Xochitl Ruth Bader Bernstein Buenaventura works in the public health department to ensure that all the citizens of Los Angeles County can have all the safe, shame-free sex their hearts desire. But her own sex life is nonexistent now that she’s living at home with her Ashkenazi Jewish family after a miserable breakup. She has always felt like an outlier ever since her Mexican mother died. But at least she has her work—until the patient in her latest case turns out to be her former high school crush.",
+        "Cristian Martinez has been kicked out of the art residency program that was supposed to lead to his dream career. Then he really hits rock bottom when a public health caseworker informs him that he has been exposed to an STI. An extremely flustered, strangely familiar caseworker, who, for some reason, he can’t stop thinking about.",
+        "When his ex-girlfriend denies everything, Cris and Xochitl team up to uncover the truth, leading to a shocking discovery that busts Xochitl’s caseload wide open. As secrets come to light, their growing attraction threatens to ruin everything Xochitl has worked for. Because the most important rule of being a good sex detective is to never fall for your client."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Cosmopolitan",
+      "url": "https://cosmopolitan.com/entertainment/books/a74811092/barnes-and-noble-pre-order-sale-cosmo-reads-december-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/d06ad51a-fbd7-4440-a758-130cbec90484.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/d06ad51a-fbd7-4440-a758-130cbec90484.jpg",
+        "https://hips.hearstapps.com/hmg-prod/images/b8be1c72-02f2-47d8-b9f1-af5ce94d3559.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/3e55cbdb-1e94-4f46-8f0d-52a84a786b42.jpg?resize=1600:*"
+      ],
+      "buy": {
+        "https://hips.hearstapps.com/hmg-prod/images/b8be1c72-02f2-47d8-b9f1-af5ce94d3559.jpg?resize=1600:*": "https://www.amazon.com/s?k=%E2%80%98The+Sex+Detective%E2%80%99+Anna+Natasha&i=stripbooks",
+        "https://hips.hearstapps.com/hmg-prod/images/3e55cbdb-1e94-4f46-8f0d-52a84a786b42.jpg?resize=1600:*": "https://www.amazon.com/s?k=%E2%80%98When+You+Kiss+Me+Like+This%E2%80%99+%28Deluxe+Edition%29+Lauren+Blakely&i=stripbooks"
+      },
+      "shelf": {
+        "https://hips.hearstapps.com/hmg-prod/images/b8be1c72-02f2-47d8-b9f1-af5ce94d3559.jpg?resize=1600:*": {
+          "title": "‘The Sex Detective’",
+          "author": "Anna Natasha"
+        },
+        "https://hips.hearstapps.com/hmg-prod/images/3e55cbdb-1e94-4f46-8f0d-52a84a786b42.jpg?resize=1600:*": {
+          "title": "‘When You Kiss Me Like This’ (Deluxe Edition)",
+          "author": "Lauren Blakely"
+        }
+      },
+      "focus": {
+        "x": 0.285,
+        "y": 0.252
+      },
+      "nodes": [
+        "style",
+        "interview",
+        "brand"
+      ]
+    },
+    {
+      "id": "mag-id-the-year-in-clubbing",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Year in Clubbing",
+      "dek": "The founders and patrons of the world’s most interesting club nights recount their favorite memories of 2026.",
+      "body": [
+        "The founders and patrons of the world’s most interesting club nights recount their favorite memories of 2026.",
+        "Sweat in Edinburgh Party: Hot Mess Club: Undisclosed Location: Edinburgh, Scotland “Hot Mess is a sweaty, sexy celebration of Scotland’s queer nightlife. A fixture of the scene for over 15 years, it brings together Glasgow and Edinburgh’s queer communities for a night of disco, house, and hedonism. This time, taking over a warehouse by the sea at The Pitt near Edinburgh.” – Jock Thomson",
+        "Resilience at Hackney Bridge Party: Club are Club: Hackney Bridge Location: London, UK “Seeing everyone dancing in the rain, as though it wasn’t there, is a core memory. It felt like a celebration in its purest form.” – Mika Kailes",
+        "Bass at Sala Meteoro Party: MUSA Club: Sala Meteoro Location: Barcelona, Spain “Make your actions matter, check on your friend, forgive, hug someone in or out el backstage del mundo , like the Jovendelaperla poem: ‘He told me I love you, but I understood: Let’s meet up by the nasty bass of some random pub.’” – Fillo Deportaberta",
+        "Backrooms at ROSA Party: Meetmarket Club: ROSA Location: Berlin, Germany “Highlight: The stitching together of the multi-channel view point shots taken when I stripped down to my thong on the light platform in the Meetmarket untucked room. As a double Leo, yes, sometimes everything does revolve around me.” – Jack Scollard",
+        "Attitude at The Cause Party: 2CPERREA Club: The Cause Location: London, UK “We dress up for 2CPERREA! The outfits, the hair, the attitude. And on the dancefloor, it’s bodies, music, and each other.” – Josefa Andrea",
+        "Jampacked at Eastern Bloc Party: Hybrid Club: Eastern Bloc Location: Manchester, UK “At Eastern Bloc, the ceilings are low and the vibes are high. Its packed and sweaty atmosphere is accompanied by a mixture of new techno and old school tech house. A home to see old and new faces.” – Anisha Bedesha",
+        "Mornings at The White Hotel Party: 01366 Club: The White Hotel Location: Manchester, UK “The definition of northern grit, The White Hotel has become a beacon for the creative and alternative of the Northwest. [This photograph] was captured during an unannounced Sunday edition of 01366. Techno, shutters up, daylight spilling in and revealing the moody silhouettes. A familiar scene to those from this corner of the world.” – Anna Lehockzi",
+        "Light Hypnosis at LARK Party: Figments Club: LARK Location: Berlin, Germany “It took place right on the Spree; the sun came out, and everyone was dancing in the beautiful light.” – Arbër Sacipi"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "i-D",
+      "url": "https://i-d.co/article/best-clubs-2026",
+      "image": "https://media.i-d.co/cdn-cgi/image/format=auto,quality=85/wp-content/uploads/2026/12/CLUBRECAP-16.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://media.i-d.co/cdn-cgi/image/format=auto,quality=85/wp-content/uploads/2026/12/CLUBRECAP-16.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-10.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-14.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-17.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-19.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-18.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-2.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-8.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-23-rotated.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-7.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-5-rotated.jpg",
+        "https://media.i-d.co/wp-content/uploads/2026/12/CLUBRECAP-4-rotated.jpg"
+      ],
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "style",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-nprbooks-in-the-battle-for-top-library-checkouts-it-s-the",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "In the battle for top library checkouts, it's 'The Correspondent' vs. everyone else",
+      "dek": "The Correspondent by debut novelist Virginia Evans was the top checked out book at the New York Public Library in 2026.",
+      "body": [
+        "The Correspondent by debut novelist Virginia Evans was the top checked out book at the New York Public Library in 2026. Dominick Reuter/AFP hide caption",
+        "What does it say that in 2026, the book library patrons all over the country flocked to the most was about an aging woman writing letters?",
+        "The Correspondent , the slow-burning sleeper hit of 2025 , continued its hold over readers this year. In New York City, Los Angeles, Houston and more, it was either the most or the second-most checked-out adult title in the library system.",
+        "The book is an epistolary novel by debut author Virginia Evans. It follows a woman in her 70s named Sybil. She's a divorced mother of two, and she spends her days writing letters to friends, strangers, famous authors, and possible love interests.",
+        "\"People are looking for emotional, driven, and human-centered stories,\" said Samantha Mears, communications administrator at the Maricopa County Library District, where The Correspondent was only bested by John Grisham's The Widow in their top adult fiction physical checkouts. Another word-of-mouth hit, Allan Levi's Theo of Golden, took the third spot.",
+        "In New York City, the only book that could beat The Correspondent was the gay hockey romance novel Heated Rivalry by Rachel Reid , which was propelled by the hit television adaptation airing on HBOMax. New York's city-wide list also captured other books in the cultural zeitgeist this year – Caro Claire Burke's Yesteryear , Belle Burden's memoir Strangers , and Emily Brontë's Wuthering Heights , which got a film adaptation earlier this year.",
+        "Brian Bannon, the chief librarian at the New York Public Library (which serves Manhattan, Queens, and the Bronx), said that digital checkouts (e-books and audiobooks) make up more than half of NYPL's circulation. Which makes it easier for the library to meet a surge of demand when there's a pop culture moment for a certain book. And so, when the Heated Rivalry phenomenon was happening earlier this year, NYPL made the book, and others in Reid's Game Changer series, available with no wait times. \"You can essentially turn that spout on pretty much immediately,\" said Bannon. \"Not the case with print.\"",
+        "Yesteryear made the top of Los Angeles Public Library's digital circulating titles, followed by The Correspondent , then Matt Dinniman's litRPG sensation Dungeon Crawler Carl . However, books for young readers dominated their physical list. The top 11 physical titles checked out of LAPL were from Dav Pilkey's Dog Man series, followed by three Diary of a Wimpy Kid books, followed by more Dog Man titles.",
+        "NPR does not offer or accept money for coverage or interviews. Anyone who makes such an offer or request is not an NPR employee and does not represent NPR."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "NPR Books",
+      "url": "https://npr.org/2026/12/30/nx-s1-6073206/in-the-battle-for-top-library-checkouts-its-the-correspondent-vs-everyone-else",
+      "image": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/5620x3747+0+0/resize/5620x3747!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fd6%2Fad%2F23c673cb46bebe270cd952a040f9%2Fgettyimages-612889822.jpg",
+      "added": "2026-12-31",
+      "nodes": [
+        "books"
+      ]
+    },
+    {
+      "id": "mag-bookriot-the-best-ya-thrillers-to-get-your-heart-racing",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Best YA Thrillers To Get Your Heart Racing",
+      "dek": "Some secrets are worth killing for. Meet four new Midnight Reads packed with deadly rivalries, twisted friendships, buried truths, and killers hiding in plain sight.",
+      "body": [
+        "Some secrets are worth killing for. Meet four new Midnight Reads packed with deadly rivalries, twisted friendships, buried truths, and killers hiding in plain sight. From anonymous threats and a prom queen competition turned deadly to a stormy getaway fueled by revenge and a murder club with a very real body count, these addictive YA thrillers deliver shocking betrayals, complicated characters, and jaw-dropping twists. Trust no one, question everything, and prepare to stay up way too late. These are books you are dying to read.",
+        "I love YA thrillers, from murder mysteries to slashers, dark academia to teen detectives uncovering old crimes casting their shadows into the present day. Luckily, we’re currently going through something of a golden age for YA thrillers — series such as One of Us is Lying and A Good Girl’s Guide to Murder captured the imaginations of millions of readers, and were adapted into successful TV shows. Readers’ love of YA thrillers shows no sign of slowing down, with more and more brilliant, high-stakes stories being published each year. In the past couple of years, there have been many excellent YA thrillers, some by already-famous authors and some by newer writers – in this post, I’ve gathered together some of the best.",
+        "One of the best things about YA thrillers is that they can bring in aspects of many different genres, from contemporary school stories to high-concept fantasy tales, with a little dystopia thrown in too. Some of the stories on this list are light-hearted romps, with young detectives solving murders – others take a darker tone, dealing with psychological pressure or the horror behind social hierarchies. Some dabble in metafiction, bringing in knowing references to the thriller genre as a whole for eagle-eyed readers to spot. All of them are great additions to your TBR pile – so pick one up, and see if you can crack the case!",
+        "In Ravena Guron’s latest YA thriller, budding journalist Myra finds herself on the scene of a crime when popular girl Scarlett dies in the walk-in freezer at Myra’s family’s restaurant. While Scarlett’s death is dismissed as an accident, Myra soon begins to suspect it was murder — and that Scarlett’s friends, whom Myra has gone away with for the weekend, may know more than they’re telling."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "Book Riot",
+      "url": "https://bookriot.com/best-ya-thrillers-2026",
+      "image": "https://bookriot.com/wp-content/uploads/2026/09/partial-cover-of-47.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://bookriot.com/wp-content/uploads/2026/09/partial-cover-of-47.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/08/the-scammer-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/08/kill-me-now-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/08/the-heirs-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/08/how-to-survive-a-slasher-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/08/a-mind-full-of-murder-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/08/the-blonde-dies-first-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/08/the-getaway-cover.jpg"
+      ],
+      "buy": {
+        "https://bookriot.com/wp-content/uploads/2026/09/partial-cover-of-47.jpg": "https://www.amazon.com/s?k=The+Getaway+Lamar+Giles+side+by+side&i=stripbooks",
+        "https://bookriot.com/cdn-cgi/image/format=auto,quality=60,fit=scale-down,metadata=none,width=320/wp-content/uploads/2026/08/your-murder-next-cover-300x0.jpg": "https://www.amazon.com/dp/1805075713",
+        "https://bookriot.com/wp-content/uploads/2026/08/camp-murder-cover.jpg": "https://www.amazon.com/dp/B0FVYKKV14",
+        "https://bookriot.com/wp-content/uploads/2026/08/the-scammer-cover.jpg": "https://www.amazon.com/dp/0063271273",
+        "https://bookriot.com/wp-content/uploads/2026/08/kill-me-now-cover.jpg": "https://www.amazon.com/dp/1917171145",
+        "https://bookriot.com/wp-content/uploads/2026/08/the-heirs-cover.jpg": "https://www.amazon.com/dp/1835401007",
+        "https://bookriot.com/wp-content/uploads/2026/08/how-to-survive-a-slasher-cover.jpg": "https://www.amazon.com/dp/1547621125",
+        "https://bookriot.com/wp-content/uploads/2026/08/a-mind-full-of-murder-cover.jpg": "https://www.amazon.com/dp/0008601275",
+        "https://bookriot.com/wp-content/uploads/2026/08/the-blonde-dies-first-cover.jpg": "https://www.amazon.com/dp/1665922451",
+        "https://bookriot.com/wp-content/uploads/2026/08/the-getaway-cover.jpg": "https://www.amazon.com/dp/1338752022"
+      },
+      "shelf": {
+        "https://bookriot.com/wp-content/uploads/2026/09/partial-cover-of-47.jpg": {
+          "title": "The Getaway",
+          "author": "Lamar Giles side by side"
+        },
+        "https://bookriot.com/cdn-cgi/image/format=auto,quality=60,fit=scale-down,metadata=none,width=320/wp-content/uploads/2026/08/your-murder-next-cover-300x0.jpg": {
+          "title": "Your Murder Next",
+          "author": "Ravena Guron"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/08/camp-murder-cover.jpg": {
+          "title": "Murder Academy: Camp Murder",
+          "author": "Sophie McKenzie"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/08/the-scammer-cover.jpg": {
+          "title": "The Scammer",
+          "author": "Tiffany D. Jackson"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/08/kill-me-now-cover.jpg": {
+          "title": "Kill Me Now",
+          "author": "Helen Price"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/08/the-heirs-cover.jpg": {
+          "title": "The Heirs",
+          "author": "Faridah Àbíké-Íyímídé"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/08/how-to-survive-a-slasher-cover.jpg": {
+          "title": "How to Survive a Slasher",
+          "author": "Justine Pucella Winans"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/08/a-mind-full-of-murder-cover.jpg": {
+          "title": "A Mind Full of Murder",
+          "author": "Derek Landy"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/08/the-blonde-dies-first-cover.jpg": {
+          "title": "The Blonde Dies First",
+          "author": "Joelle Wellington"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/08/the-getaway-cover.jpg": {
+          "title": "The Getaway",
+          "author": "Lamar Giles"
+        }
+      },
+      "nodes": [
+        "books",
+        "people",
+        "racing",
+        "dark"
+      ]
+    },
+    {
+      "id": "mag-psychologies-would-you-trade-a-family-member-for-a-lottery-wi",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Would you trade a family member for a lottery win? Research suggests… maybe!",
+      "dek": "The Christmas period typically means families getting together, good times, and precious moments shared with relatives and loved ones.",
+      "body": [
+        "The Christmas period typically means families getting together, good times, and precious moments shared with relatives and loved ones. As enjoyable as all this may be, though, it doesn’t come cheap. The average family can now expect to rack up a four-figure bill to cover the cost of the festive period .",
+        "It’s often emphasised, though, that getting to spend time with your nearest and dearest is the true meaning of Christmas, and so is more valuable than any financial burden this comes with.",
+        "But apparently, not everyone agrees with this position. A recent survey by Gamble Mind into gambling habits in the UK discovered (among other things) that, given the choice between keeping a family member in their lives and a huge cash prize, far more people than you’d expect would go for the latter.",
+        "According to the survey, over 20 million British people, i.e. nearly 1 in 3 people, would trade their relationship with a family member for a substantial jackpot.",
+        "However, before anyone concludes that this proves that everybody is inherently selfish and greedy, to the degree that they would (quite literally) sell their own mother for personal gain, there are a lot of factors to consider.",
+        "For one, the survey itself, while extensive and detailed, did not actually survey tens of millions of people. Its findings are based on a much more modest 2,001 participants , all of whom are…"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "mind",
+        "magazine"
+      ],
+      "source": "Psychologies",
+      "url": "https://psychologies.co.uk/would-you-trade-a-family-member-for-a-lottery-win-research-suggests-maybe",
+      "image": "https://www.psychologies.co.uk/wp-content/uploads/sites/3/2026/12/GettyImages-2205196883.jpg",
+      "added": "2026-12-31",
+      "nodes": [
+        "mind"
+      ]
+    },
+    {
+      "id": "mag-bazaar-the-best-perfume-trends-to-keep-on-your-radar-in",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Best Perfume Trends to Keep on Your Radar in 2027",
+      "dek": "As we count down to the final days of this year, Harper’s Bazaar editors couldn’t be more excited to usher in a new batch of memories.",
+      "body": [
+        "As we count down to the final days of this year, Harper’s Bazaar editors couldn’t be more excited to usher in a new batch of memories. In addition to planning our manicure styles for New Year’s Eve and reminiscing on the top reader-approved scents over the last 12 months, we’re also looking ahead to prophesize the best 2027 perfume trends.“In 2027, I think we’ll see fragrance continue to push the boundaries of familiar scent families,” says Marc Gallagher, Henry Rose president and CEO. The fragrance categories below, including gourmands with an edge, earthy, verdant must-haves, and more, are worthy of your fragrance collection right now, and in the year ahead. Regardless of how you decide to dab, spritz, or actually wear your next eau de parfum or toilette, our list of the best 2027 perfume trends helps take the guesswork out of what to choose next.Keep reading for a beauty forecast from professionals in the know, along with a few of our favorite scent picks from each category to bookmark for later. Consider this your cheat sheet and headstart for endless compliments on how great you smell in the new year.Gourmands with an EdgeIt’s no surprise that gourmand fragrances featuring popular notes like vanilla, pistachio, coffee, and more have dominated the perfume landscape for the past few years, and experts say that reign will continue into 2027. If you’re not one for a syrupy sweet dry down, fear not. Professionals say the most popular gourmand blends on the rise feature much more of a bite. “Gourmands are absolutely here to stay. I don't think virality is something you can predict, but I do think spicy gourmands will be a standout,” says Nordstrom beauty director Autumne West. “They won't be traditionally sweet the way we know gourmands today, and I'm excited to see that side of the category grow.”Down to EarthProfessionals say perfumes featuring earthier, more grounded notes and accords, like sage, petrichor, sandalwood, and patchouli, will be buzzier than ever in 2027. “I think patchouli has largely shed its reputation of being stuck in the ‘70s,” explains Gallagher. “For a long time, people associated it with a very distinct, earthy scent, but there’s so much more nuance to the ingredient than it often gets credit for. When paired with resins and woods, for example, patchouli can take on a softer, almost powdery floral quality that brings both depth and freshness to a fragrance. I think these more contemporary interpretations are introducing an entirely new generation of fragrance lovers to the note.” Recent fragrance launches, like Dior’s Bohème and Bottega Veneta’s Slow Rise eaux de parfum, expertly anchor woody, verdant notes with fruity and floral ones to balance their intensity.Scent as an AccessoryThese days, a few spritzes of fragrance are more than just the cherry on top of a stylish outfit; it’s an integral part of it. “I think we’re seeing a real shift in how everyday products, especially in the beauty category, are being designed and experienced,” Heaven Mayhem founder and creative director Pia Mance previously told Harper’s Bazaar. “Fragrance is a really interesting extension of that, because it’s traditionally something that lives on your vanity or in your bag. Turning it into a piece of jewelry makes it feel much more personal and unexpected, while still serving a practical purpose.”West agrees, adding that she expects the category to continue growing next year and beyond. “Brands are having so much fun with accessories, and it adds an element of playfulness that makes fragrance feel even more personal.” Whether you wear a scent around your neck or on your fingers, their dabber application makes it easy to avoid going overboard on your fragrance of choice.A Fresh Take on FlowersWhat’s around the corner for floral fragrance is a far cry from the traditional rose, iris, and jasmine scents of the past. “I anticipate we’ll also see a renaissance of sorts for florals, with more unexpected pairings that challenge…"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://harpersbazaar.com/beauty/health/a74812947/2027-perfume-trends",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/43843fe0-0d6a-4ba3-aba2-ba2b46facb59.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/43843fe0-0d6a-4ba3-aba2-ba2b46facb59.jpg",
+        "https://hips.hearstapps.com/hmg-prod/images/af843d70-ea59-49f5-99ff-cfa7da0fd41c.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.443,
+        "y": 0.247
+      },
+      "nodes": [
+        "style",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-vanityfair-macaulay-culkin-opens-up-about-his-renewed-conne",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Macaulay Culkin Opens Up About His Renewed Connection with Catherine O’Hara",
+      "dek": "For millions of viewers, Kevin and his mother Kate—the central figures of Home Alone —are as important to them as family.",
+      "body": [
+        "For millions of viewers, Kevin and his mother Kate—the central figures of Home Alone —are as important to them as family. In real life, however, Macaulay Culkin and Catherine O’Hara went their separate ways after working together, and didn't reconnect until years later, the actor revealed on a recent episode of podcast Funny You Ask with Ike Barinholtz.",
+        "“We actually kind of lost track of each other\" Culkin said on the podcast, which was released last week . Catherine O’Hara, who passed away in January 2026 , played Kate McCallister, the mom who accidentally left her young son, Kevin (Culkin) home alone during the Christmas holidays in the 1990 classic. Two years later, the two starred together again in Home Alone 2: Lost in New York. But after that, they lost touch.",
+        "What brought them back together was a special occasion: A ceremony on December 1, 2023, during which Culkin received his star on the Hollywood Walk of Fame. The actor said he hadn’t seen his fictional mom in eight or ten years until his partner, Brenda Song, suggested he invite her to attend the celebration.",
+        "The actor, as he recounted with a touch of humor, had initially underestimated the work required to prepare for the ceremony. “I’m less than a month out, I’m saving my homework ‘til the last minute kind of thing,” Culkin said. “So she was like, ‘You should ask Catherine to do it.’ So I did, and she didn’t even blink.”",
+        "She accepted and, in front of the audience, delivered a particularly heartfelt speech, in which she revealed the depth of the bond that had united them on screen and the affection she continued to feel for her young co-star, who had now grown into an adult. He's “older than I was when I played his mother,\" O'Hara said at the Hollywood event.",
+        "\" Home Alone was, is and always will be a beloved global sensation…The reason families all over the world can’t let a year go by without watching and loving Home Alone together is because of Macaulay Culkin.”",
+        "The reunion wasn’t a one-time event. In 2024, the two actors had the chance to work together again on the set of a commercial inspired by Home Alone. Joining them were Kevin Hart and Kevin Garnett: three Kevins for a contemporary reimagining of the cinematic universe that had made Macaulay Culkin’s fortune. “That was the last time I saw her, on the set of that,” Culkin said.",
+        "It was an experience Culkin said they hoped to recreate once more. “We were talking about doing some stuff together… even [if] we just did one thing as adults, I thought that would have been a lot of fun,” he said."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "culture",
+        "magazine"
+      ],
+      "source": "Vanity Fair",
+      "url": "https://vanityfair.com/story/macaulay-culkin-catherine-ohara-work-together-again",
+      "image": "https://media.vanityfair.com/photos/6b354ec54fe8896946c7b097/master/pass/1825220478",
+      "added": "2026-12-31",
+      "photos": [
+        "https://media.vanityfair.com/photos/6b354ec54fe8896946c7b097/master/pass/1825220478",
+        "https://media.vanityfair.com/photos/67ffa3a0025dc82dfb397351/master/w_1600,c_limit/monica%20coviello%20bio.jpg",
+        "https://media.vanityfair.com/photos/6b35515353ca97e8577299e8/master/w_1600,c_limit/1815427069"
+      ],
+      "focus": {
+        "x": 0.48,
+        "y": 0.181
+      },
+      "nodes": [
+        "culture"
+      ]
+    },
+    {
+      "id": "mag-bigthink-what-250-years-of-profanity-reveals-about-the-am",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "What 250 years of profanity reveals about the American character",
+      "dek": "George Washington famously abstained from swearing.",
+      "body": [
+        "George Washington famously abstained from swearing. Befitting the legendary stoicism of America’s tall, marbled, and adored founding father, he kept a civil tongue and urged others to do the same, including — futilely — the officers and soldiers of his Continental Army during the Revolutionary War.",
+        "As historian Steven H. Jaffe recounts in his new book, Four-Letter Nation: The Long, Dirty History of American Profanity : “In General Orders that officers read out to the troops, Washington confessed that his ‘feelings are continually wounded by the Oaths and Imprecations of the soldiers, whenever he is in hearing of them,’ and he called profanity a vice that undermined ‘decency and order.’” Did Washington worry that every uttered “bugger,” “cur,” or “loggerhead” would derail the war of independence little by little? Maybe, but though profanity can be restrained, it can never be completely tamed. Like a reservoir of magma roiling beneath Earth’s surface, it occasionally erupts. History records that Washington let loose one such volcanic outburst during the Battle of Monmouth in June 1778.",
+        "At a crucial point during the nine-hour engagement, waged on a sweltering day, one of Washington’s generals, Charles Lee, blunderingly ordered a confused retreat after a British counterattack. The command perplexed and angered Washington, who rode forward to confront Lee, with whom he already…"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/books/profanity-american-character",
+      "image": "https://bigthink.com/wp-content/uploads/2026/12/cursed-nation.jpg?quality=85&w=640",
+      "added": "2026-12-31",
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-newyorker-four-books-to-put-you-in-a-party-mood",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Four Books to Put You in a Party Mood",
+      "dek": "Happy New Year’s Eve eve! It’s the holiday that brings the hardest decision of the year: Go out (and fight the sloshed crowds) or stay in (and fight the FOMO)?",
+      "body": [
+        "Happy New Year’s Eve eve! It’s the holiday that brings the hardest decision of the year: Go out (and fight the sloshed crowds) or stay in (and fight the FOMO)? When faced with such a conundrum, it’s often best to turn to the classics. Imagine if Jo March hadn’t gone to the party where she bonded with Laurie. And would Gatsby ever have got Daisy’s attention without hosting lavish shindigs at his West Egg mansion? Whether you need motivation to take on the night or you want to live vicariously, we’ve got a reading recommendation for you. Here are some of our staffers on their favorite literary party scenes.",
+        "“Mrs. Dalloway’s Party,” by Virginia Woolf",
+        "From the uncanny first sentence of Woolf’s little-known collection—“Mrs. Dalloway said she would buy the gloves herself”—you can expect the same kind of gut-backflip as when Spotify notifies you that your top artist, J. S. Bach, has just “released a new album.” For those of us anticipating anything less than consummate joy at this season’s holiday gatherings, solace awaits in these posthumously collected stories by the master chronicler of what Woolf called “the party consciousness,” wherein “everyone [is] unreal in one way; much more real in another.” Each story follows a single character confronting the high-wire potential of a soirée: the chance to spring into existence, to discover “the true man; upon which the false self was built”—or, more frequently, to feel misunderstood, and grasp for familiar critiques, fantasies, and defenses. But stay tuned, too, for brushes with that other thing: “the old ecstasy of life; its invincible assault.”—Ellie Simon, books editor"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/books/what-were-reading/four-books-to-put-you-in-a-party-mood",
+      "image": "https://media.newyorker.com/photos/6b22868a36cc7a8123acb9f9/master/pass/wwr_party%20scene_final%203.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://media.newyorker.com/photos/6b22868a36cc7a8123acb9f9/master/pass/wwr_party%20scene_final%203.jpg",
+        "https://media.newyorker.com/photos/6a2c70d86b6f04edf8f0802e/master/w_1600,c_limit/hannah_jocelyn.png"
+      ],
+      "buy": {
+        "https://media.newyorker.com/photos/6b22868a36cc7a8123acb9f9/master/pass/wwr_party%20scene_final%203.jpg": "https://www.amazon.com/s?k=Mrs.+Dalloway%E2%80%99s+Party+%2C+Virginia+Woolf&i=stripbooks"
+      },
+      "shelf": {
+        "https://media.newyorker.com/photos/6b22868a36cc7a8123acb9f9/master/pass/wwr_party%20scene_final%203.jpg": {
+          "title": "Mrs. Dalloway’s Party ,",
+          "author": "Virginia Woolf"
+        }
+      },
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-atlantic-van-eyck-s-democracy-of-detail",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Van Eyck’s Democracy of Detail",
+      "dek": "For most of human history, art’s job was to invoke the extraordinary and eternal, the doings of gods, mighty rulers, and mythic heroes.",
+      "body": [
+        "For most of human history, art’s job was to invoke the extraordinary and eternal, the doings of gods, mighty rulers, and mythic heroes. And just as meter and rhyme distinguish epic poetry from everyday speech, improbable beauty and impossible appendages (wings, animal heads, etc.) separated the figures in art from those in real life. Exceptions, such as the mummy portraits of Roman Egypt, are famous because they are so rare. Recognizable pictures of regular, living people just weren’t a thing, until the lifetime of Jan van Eyck.",
+        "To say that Van Eyck invented portrait painting is an exaggeration, but not much of one. He didn’t invent oil painting either, as has been claimed, although he deployed it with game-changing verisimilitude. And while earlier artists had occasionally tagged their works with their name, Van Eyck’s declarations of authorship front and (sometimes) center in his paintings were something new. These three things—the desire to record living faces, a technique that facilitated illusion, and the signed work of art—set in motion new ways of making and using pictures. We’ve been living with the consequences ever since.",
+        "Van Eyck’s birth date is uncertain, but by 1425, he was a court artist and a valet de chambre to Philip the Good, the powerful duke of Burgundy, who dispatched him on diplomatic missions from his native Lowlands to “certain distant lands.” How…"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/magazine/2027/02/van-eyck-portraits-national-gallery-london/689828",
+      "image": "https://cdn.theatlantic.com/thumbor/aIHK73DgTGJUcUm77Ll8FRwPyNQ=/0x0:1997x1123/media/img/2026/12/VanEYK/original.png",
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.286,
+        "y": 0.252
+      },
+      "nodes": [
+        "ideas",
+        "epic"
+      ]
+    },
+    {
+      "id": "mag-vox-26-weird-and-incredible-things-we-learned-in-202",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "26 weird and incredible things we learned in 2026",
+      "dek": "This story appeared in Today, Explained, a daily newsletter that helps you understand the most compelling news and stories of the day.",
+      "body": [
+        "This story appeared in Today, Explained, a daily newsletter that helps you understand the most compelling news and stories of the day. Subscribe here.",
+        "Well, friends: We made it. The end of 2026. I wasn’t always confident we’d get to this point, what with the new wars and the escalating pandemics and the threatened AI apocalypse.",
+        "But now that we are here, I want to thank you — sincerely, effusively — for reading and emailing me over the past 12 months. And to celebrate our continued existence, existential threats notwithstanding, I’d like to close out 2026 with a list of fun facts that I learned during the year that was.",
+        "Aren’t those…kind of trivial?! (Literally: Yes.) For those of you who want a bit more gravitas in your year-end retrospectives, my colleagues have also published a reflection on their predictions for 2026 and a video recap of the year’s biggest moments.",
+        "But to me, the lowly fun fact so perfectly encapsulates what’s special about Today, Explained. My favorite editions from the past year were the ones that not only caught us up on the news, but also ended up in weird, unexpected, fascinating places.",
+        "Like the 19th-century California society scandal that laid the legal groundwork for ICE immunity. Or the secret, government-run chicken farms that still help manufacture flu vaccines.",
+        "These were the ~fun facts~ that compelled me to stop and text my friends even as I wrote about them. And they’re the kind of fun fact I’m really psyched to keep sharing with you in 2027.",
+        "Sending wishes for a very happy, very uneventful holiday weekend. I’ll be back in your inbox on Monday!",
+        "- Iran is the only country in the world with a legal market for selling kidneys. Some economists argue that creating similar markets elsewhere could help reduce the shortage of transplantable organs…but the idea is morally repugnant in many cultures. (September 2)",
+        "- Nearly half of US murder cases go unsolved. (Law & Order really had me fooled!) That rate badly lags other rich countries, and comes down to factors like distrust of police and lack of resources. (March 27)",
+        "- Since the Academy Awards started in 1929, more than 80% of the winners have been men. A new award for casting directors — a field dominated by women — was expected to help. At least a little bit. (March 13)",
+        "- Four states regulate the buying and selling of purportedly haunted houses. The laws either require homeowners to disclose the rumored presence of ghosts, or protect sellers who keep their home’s spooky reputation to themselves. (October 15)"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/today-explained-newsletter/515981/26-things-we-learned-in-2026",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/gettyimages-2254215330.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-31",
+      "nodes": [
+        "ideas"
+      ]
+    },
+    {
+      "id": "mag-newyorker-the-trump-countdown-clock-is-that-much-closer-to",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Trump Countdown Clock Is That Much Closer to Midnight",
+      "dek": "What a year this month has been. Donald Trump, no doubt determined to make us forget the historic thumping administered to him and his…",
+      "body": [
+        "What a year this month has been. Donald Trump, no doubt determined to make us forget the historic thumping administered to him and his Republican Party at the polls in November, has closed out December with a dizzying blitz of Mar-a-Lago mayhem, culminating in an unprovoked Christmas-week bombing of Cuba . Who even remembers that just a few days ago we were all upset about his effort to block—again!—more Epstein files from being released, or his bizarre intervention on behalf of Jensen Huang, the Nvidia C.E.O. whose serial cheating , on both his wife and his country, would be a monumental scandal in any other Presidency?",
+        "One thing we learned for sure in 2026 was that American politics, in the age of Trump, still has the capacity to surprise. Try telling your twelve-months-ago self that Democrats would win Senate seats in Kansas , South Carolina, and even Mississippi ; that Ted Cruz would be the only remaining Republican to hold statewide office in Texas ; that a left-wing Muslim American named Abdul El-Sayed would win the swing state of Michigan by seven points just two years after it helped restore Trump to the White House. This was hard to believe even when it happened, unlike some of the other shocking-but-not-really events that have become an everyday staple here in Washington. Don, Jr.,’s wedding parties being paid for by a Kremlin-connected oligarch? Check. Stephen Miller ascending to White House chief of staff? Check. Trump being meaner to Canada than to China? Crazy, but—yup.",
+        "The biggest stunners of all this year, however, came from a collective violation of what should be rule No. 1 of Trumpology: never assume that what the President says is true, either literally or figuratively. This ironclad principle ought to have stopped us from believing Trump when he said, over and over again on the campaign trail, in 2024, that he would be the President of “no new wars.” In hindsight, this was never more credible than his assertion that he would end the conflict between Russia and Ukraine in twenty-four hours, or that he would bring down prices and end inflation on his first day back in office."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/culture/2026-in-review/the-trump-countdown-clock-is-that-much-closer-to-midnight",
+      "image": "https://media.newyorker.com/photos/6b29a3875d0a475ac3aa3341/master/pass/Trump_3000x4500_3.gif",
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "ideas",
+        "donald-trump",
+        "nvidia"
+      ]
+    },
+    {
+      "id": "mag-vox-2026-in-7-minutes",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "2026, in 7 minutes",
+      "dek": "2026 was marked by AI showstopper moments.",
+      "body": [
+        "2026 was marked by AI showstopper moments. From AI bots having lively conversations on Moltbook to OpenAI agents hacking Hugging Face to the congressional hearings for Nvidia CEO Jensen Huang, artificial intelligence has found ways to both surprise us and scare us.",
+        "This year also marked America’s 250th birthday, which was defined by multiple wars and strikes led by a president who had campaigned on a “no more war” pledge in 2024. The US had captured Venezuelan President Nicolás Maduro, bombed Iran and killed the Ayatollah Khomeini, and initiated strikes on Cuba. And the rest of the world faced the consequences of war as global fuel prices skyrocketed to historic heights.",
+        "Along the way, NASA sent humans back to the moon on Artemis II, Lionel Messi and Lamine Yamal went head-to-head in the World Cup finals, and a tsunami of Democrat candidates were voted into office in the US midterm elections.",
+        "The world lost many important icons this year, from Dolly Parton to Clint Eastwood to Sir Patrick Stewart. Let’s take a look back at the big events, funny moments, and endearing memories of 2026.",
+        "For more, watch some of our favorite Vox videos from 2026:",
+        "One state fixed gerrymandering. Here’s how.",
+        "Elite universities are losing Black students",
+        "How a Super El Niño affects the global climate"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/videos/516014/2026-in-7-minutes",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/TN_2026lookback_01.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.437,
+        "y": 0.423
+      },
+      "nodes": [
+        "ideas",
+        "nvidia"
+      ]
     },
     {
       "id": "mag-id-a6iocpvsjew",
@@ -3203,6 +3714,336 @@
       ]
     },
     {
+      "id": "ps-marieclaire-how-princess-kate-is-showing-her-softer-side-wit",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "How Princess Kate Is Showing Her “Softer” Side With “A Subtle Nod to Her Earlier Years” as She Heads Into 2027",
+      "dek": "Princess Kate has always been a hair style icon, ever since she stepped into the Buckingham Palace picture gallery with her signature Chelsea blow dry .",
+      "body": [
+        "Princess Kate has always been a hair style icon, ever since she stepped into the Buckingham Palace picture gallery with her signature Chelsea blow dry . The bouncy, shiny blowout became synonymous with her style, until she slowly started to shake things up with more waves, curls, updos, side bangs, and at one dramatic point: a long bob. In recent years, Princess Kate has opted for long lengths and even longer waves for every occasion.",
+        "On Christmas Day , when Princess Kate usually does her own hair—giving her longtime hairstyle, Amanda Cook Tucker, a much deserved day-off—the Princess of Wales attended the traditional church service with soft, romantic waves, a departure from her usual Utah-esque curls. Daley James, a celebrity hair stylist, explained to Hello that Princess Kate’s Christmas Day hairstyle was “a softer, more glamorous departure from the fuller, bouncy blow-dries we’ve become accustomed to seeing her wear in recent years.\"",
+        "\"Catherine's Christmas Day hairstyle feels like a subtle nod to her earlier years as a royal,” Daley shared. “The deep side parting, hair pinned back on one side and beautifully defined curls cascading over the opposite shoulder are reminiscent of the romantic styles she wore when she first joined the Royal Family .” Her look was notably similar to the hairstyles she wore on the North American Tour in 2011 and the Southeast Asia Tour of 2012,…"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/princess-kate-softer-side-earlier-years-hairstyle-bouncy",
+      "image": "https://cdn.mos.cms.futurecdn.net/LgsFdF7f7vhC8ZH38pDUVe-1600-80.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/LgsFdF7f7vhC8ZH38pDUVe-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/twsbNhQFFJjAooB4Txo4mW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/dyj5FdLD7P2kqw5rnxhd28-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/MajwjMSzjidVuwSb25bCQ8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/XywgeYJQQzK4C7YyFwcVG8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/ZDJKkZkYg8jivXQpEHvaQ8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/5M4WtGKQCEGC4WSfspbGWT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3nouBwuHgR2G4nctU99FNN-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/nP5Dm2CUbAuZNGGFrUxteG-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/vh4K4gGf4f9xoGm2qQ4KNm-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.465,
+        "y": 0.143
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "princess-kate"
+      ]
+    },
+    {
+      "id": "ps-maxim-meet-2026-s-top-10-maxim-models-competition-cont",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Meet 2026’s Top 10 Maxim Models Competition Contestants",
+      "dek": "Maxim Models had an incredible 2026. We hosted our first New York Fashion Week Model Lounge, sponsored multiple runway shows, and…",
+      "body": [
+        "Maxim Models had an incredible 2026. We hosted our first New York Fashion Week Model Lounge, sponsored multiple runway shows, and launched our debut YouTube miniseries with one of our brand partners, Whipped Cream Swimwear—watch the brand-new third episode here.",
+        "Our community members raised the bar this year, becoming new competition hosts, strutting runways in NYC and Miami, and, of course, landing Maxim magazine features. Thanks to all who participated. See the top 10 Maxim Models Competition contestants below.",
+        "4. Anastasia Chrysler ( @anastasiachrysler )"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "Men's",
+        "photoshoot"
+      ],
+      "source": "Maxim",
+      "url": "https://maxim.com/news/meet-2026s-top-10-maxim-models-competition-contestants",
+      "image": "https://www.maxim.com/wp-content/uploads/2026/12/Top-10-Maxim-Models-Competition-2026-Promo.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://www.maxim.com/wp-content/uploads/2026/12/Top-10-Maxim-Models-Competition-2026-Promo.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/10-Spectrum-Innovations.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/9-Michelle-Ye-1.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/8-Josh-Ryan.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/7-Erick-Robinson.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/6-Kendrick-Vasquez.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/5-Josh-Ryan.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/4-Kendrick-Vasquez-1.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/3-Michelle-Ye-1.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/2-Spectrum-Innovations.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/1-Kendrick-Vasquez.png"
+      ],
+      "focus": {
+        "x": 0.523,
+        "y": 0.158
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "brand"
+      ]
+    },
+    {
+      "id": "ps-ellemx-7-tendencias-en-bolsas-para-el-invierno",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "7 tendencias en bolsas para el invierno",
+      "dek": "El arte del layering en invierno no consiste únicamente en vestirnos para combatir el frío, sino también en saber cómo construir un look.",
+      "body": [
+        "El arte del layering en invierno no consiste únicamente en vestirnos para combatir el frío, sino también en saber cómo construir un look. Más allá de las prendas básicas, entran en juego los abrigos, las bufandas, los gorros y los guantes. Pero si hay un accesorio capaz de unir todos estos elementos, es la bolsa perfecta. Las bolsas que vimos en las pasarelas de otoño-invierno 2026 juegan con nuestras expectativas. Por un lado, encontramos clásicos como las bolsas con solapa y las siluetas East-West. Por otro, propuestas más atrevidas, como clutches XL, totes de pelo y detalles de nudos exagerados. Si estás buscando el accesorio que le dará el toque final a tus looks, estas son las siete tendencias en bolsas que debes tener en el radar este invierno.",
+        "Estas siluetas alargadas se han convertido en unas de las favoritas dentro y fuera de las pasarelas durante las últimas temporadas. Su diseño horizontal y estilizado las convierte en la it bag ideal para llevar del día a la noche. También conocidas como doctor bags, estas bolsas de silueta redondeada han recuperado protagonismo gracias a las reinterpretaciones de Miu Miu , Hermès y Michael Kors. Su diseño de inspiración retro apuesta por una estructura que permite aprovechar mejor el espacio, independientemente de su tamaño. Esta temporada, los clutches son más…"
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE México",
+      "url": "https://elle.mx/moda/2026/12/30/7-tendencias-en-bolsas-para-el-invierno",
+      "image": "https://cdn-3.expansion.mx/dims4/default/1cf123d/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fa3%2F0d%2F6588db1f4338abd6a0ac84218868%2Ftime-clp-f26-022.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://cdn-3.expansion.mx/dims4/default/1cf123d/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fa3%2F0d%2F6588db1f4338abd6a0ac84218868%2Ftime-clp-f26-022.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/4464933/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fff%2F7d%2F08a56b8745668ca425d1a8dfd310%2Fmiu-miu-clp-f26-083.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/620c949/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fad%2F23%2F83a4d28545eab1c518b528e0faa9%2Flitkovska-clp-f26-051.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/b4afb4b/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F48%2F7d%2Fade87b10447ebc4c57ea7396458a%2Fbalenciaga-clp-f26-147.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/c416af8/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fad%2F78%2F666dca6d48a8ba1594a053acebbf%2Fvuitton-clp-f26-080.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/476d10b/2147483647/strip/true/crop/2907x4360+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F84%2F90%2F3eb6bf9e49cdb562d740fbc53ab1%2Fgettyimages-2265659695.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/ea87a68/2147483647/strip/true/crop/2574x3861+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fd1%2Fc1%2F58b9e98a4cf59c579ae230868550%2Fcoach-clp-po-f26-102.jpg"
+      ],
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-elle-how-to-layer-necklines-this-winter-according-to",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "How to Layer Necklines This Winter, According to the Runways",
+      "dek": "From scarf tops to textured layers, these runway ideas refresh cold-weather dressing.",
+      "body": [
+        "From scarf tops to textured layers, these runway ideas refresh cold-weather dressing.",
+        "If you’ve been keeping up with ELLE’s winter styling stories , you already know layering is key to staying warm and stylish during the colder months. Whether you start with a thermal base or a wool-blend long-sleeve, layering up is the way to survive frigid temperatures.",
+        "And now, if you took notes on the fall/winter 2026 runways , you might have noticed that layering has reached the next level with new ways to incorporate embellishments, faux fur, textures, or unconventional styling tricks."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/fashion/trend-reports/a74804719/how-to-style-layered-necklines-outfits",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/a6c36e40-a715-437f-bebc-95822c6cbdb5.jpg?resize=1600:*",
+      "added": "2026-12-31",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/a6c36e40-a715-437f-bebc-95822c6cbdb5.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/fa873f8f-f2a3-49ed-a091-388dbfcf19a3.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/4fe23e6c-a7d5-4b70-a461-8fa05b076f59.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/bf359b6a-4878-4293-87d7-22aac682d1ab.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/2dba07fb-58ce-4844-b958-cad3aebb5dd7.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6f741dec-0387-4a38-a12a-0ef635a59b2b.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/fef7c375-9833-40a6-96cd-d174bb717b9b.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/24489704-056a-4799-bc70-bd6f4a3c26fe.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/ff330df3-e8c3-476f-aeb8-a89851c74b4a.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/82a7f4fb-a17c-47e6-89e2-82224652cbb5.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/13c28d9f-f26e-4726-8788-f8cbcb9b8fcc.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/63071220-ded8-48ec-9107-b6e5254938d0.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/14b15ebe-ea67-4b02-a308-a69075a89b61.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c622ea55-b545-47fb-b39f-cce78d5ef576.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/75fe0d50-64d5-406a-9e94-abf593de6596.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/2621ac56-2b15-4004-8635-d0fc55924567.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/704c9a17-4496-4a0a-a9dd-948857241986.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.491,
+        "y": 0.161
+      },
+      "nodes": [
+        "photoshoot",
+        "people"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-princess-charlotte-ensures-louis-stays-out-of-tr",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Princess Charlotte Ensures Louis \"Stays Out of Trouble\"",
+      "dek": "The Royal Family is likely taking some time out over the holiday season , after attending their annual Christmas Day church service on December 25.",
+      "body": [
+        "The Royal Family is likely taking some time out over the holiday season , after attending their annual Christmas Day church service on December 25. While Princess Charlotte borrowed a Princess Kate-approved accessory for the festivities, Prince George spent some time \" studying his father .\" And according to several new reports, Princess Kate and Prince William's kids have been supporting one another in the best way.",
+        "According to Hello! magazine, royal fans highlighted Princess Charlotte's sisterly behavior on Christmas Day. In particular, onlookers apparently noticed her \"keeping a watchful eye on Louis, who is often known for his cheeky antics in public.\" Per the outlet, Charlotte's \"firm gaze\" was proactive in \"ensuring that he stayed out of trouble.\"",
+        "While some royal fans might be disappointed that Prince Louis perhaps couldn't be as mischievous as usual, it seems as though his older sister has his best interests at heart."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/prince-george-protective-side-princess-charlotte-kept-louis-out-of-trouble",
+      "image": "https://cdn.mos.cms.futurecdn.net/W3wNa24VYTzgZKkmyWLogm-1600-80.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/W3wNa24VYTzgZKkmyWLogm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/afdFvmRA9s3CTV2SBG6Ffm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3dNYqVmW22HeEVi5KFpVfm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Mr55z9Xwd52ydMizVMWXsW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/avTgr29wurHBzZjbVRy6UX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/YRyv6fPaGz4uSvfcVGPS9Y-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/cCHFucQizvJTxvEbEmyTmc-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/zNyHkMFZyoGKNFf4NEdCye-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/owT8kzS6imAdC8M2x9swYi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/xv6xCpy66sUJd2AHERyC74-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/utHZHKm7ZmY6r9nXASpckn-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/HwaVoYUWXzcTcAgGFLELL7-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/MADgDZKwePRK9puBmngXZ3-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.394,
+        "y": 0.305
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "princess-kate",
+        "royal-family",
+        "season"
+      ]
+    },
+    {
+      "id": "ps-elle-see-the-cast-of-hbo-s-harry-potter-and-the-philo",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "See the Cast of HBO’s Harry Potter and the Philosopher’s Stone vs. Their Movie Counterparts",
+      "dek": "HBO’s Harry Potter and the Philosopher’s Stone is finally giving fans of the franchise what they want: several book-accurate depictions of their favorite characters, come to life.",
+      "body": [
+        "HBO’s Harry Potter and the Philosopher’s Stone is finally giving fans of the franchise what they want: several book-accurate depictions of their favorite characters, come to life. In the new series, young star Dominic McLaughlin takes center stage as the titular wizard. His resemblance to Daniel Radcliffe is striking, but he’s not the only cast member who’s getting rave reviews for embodying his movie counterpart.",
+        "Twenty-five years after the original film, here’s how each member of the Harry Potter and the Philosopher’s Stone cast stacks up against the cast of Harry Potter and the Sorcerer’s Stone .",
+        "Dominic McLaughlin stars as Harry Potter, also known as The Boy Who Lived, in the new HBO series. While he bears a striking resemblance to Daniel Radcliffe, who initially starred as the titular character in the movie series, McLaughlin had extra work to do to perfect Potter’s accent in the series."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/movies-tv/a74793078/harry-potter-hbo-cast-vs-original-movie-cast-photos",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/9d8e26b2-ff6d-4974-96c9-a916c7913f47.png?resize=1600:*",
+      "added": "2026-12-31",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/9d8e26b2-ff6d-4974-96c9-a916c7913f47.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/harry-potter-1-1590601842.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/dc638282-8c9a-494c-9976-271db986bf92.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/e0f5b4ea-f6de-45c0-a432-b5fecff1e56d.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b04b1093-fe2c-4094-9011-cac97394d8d0.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/01edcbde-5d7d-4175-9639-08e976232d1a.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/2c59b891-af18-4f06-acef-6c79c066cd20.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/96c8d9c9-cfb7-4b26-9e7c-76a01bdc06db.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/fea1dacd-fe9c-436a-a1b0-4219b788c7e5.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/311a7876-48e2-4570-8885-1f1b045055bd.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/e902614c-1149-4eb9-813a-a03f3e919d9a.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/717b1232-60c6-43d7-9aa8-afba0dfac6ed.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/616ad7ec-9b46-473d-8a31-7d6cf8b0dc9b.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/04434868-11e1-4f20-b111-cbd6976b4e8a.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/d4d8f3e7-73da-4251-a81f-d781f088ec0e.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/ef77ac3a-65fc-4782-a067-cc64396afded.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/1404ea5a-93db-482b-b0bc-7d397fc7409c.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/674b8a94-9d8c-4b8b-b3ed-cdab998d2701.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9182d458-d2cb-42c6-beb9-ab3de353d5cb.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/07cff866-8777-401e-b248-e61d7c34c202.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/cdfaba7a-2180-4f17-9a88-4fd7a2fac29e.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/0f55d11f-16b1-4a87-af2b-b9742e8d657c.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/33930d9c-dd26-4529-bda6-cdbdaed01357.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9d99a9fe-8de0-4ab2-976d-445159cf01df.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.506,
+        "y": 0.181
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "review"
+      ]
+    },
+    {
+      "id": "ps-maxim-meet-2026-s-top-30-maxim-models-competition-cont",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Meet 2026’s Top 30 Maxim Models Competition Contestants: Part 1",
+      "dek": "Maxim Models had an incredible 2026. We hosted our first New York Fashion Week Model Lounge, sponsored multiple runway shows, and…",
+      "body": [
+        "Maxim Models had an incredible 2026. We hosted our first New York Fashion Week Model Lounge, sponsored multiple runway shows, and launched our debut YouTube miniseries with one of our brand partners, Whipped Cream Swimwear.",
+        "Our community members raised the bar this year, becoming new competition hosts, strutting runways in NYC and Miami, and, of course, landing Maxim magazine features. Thanks to all who participated. See spots 30–21 on our list of the top 30 Maxim Models competition contestants below:",
+        "30. Shannon Scheffling ( @shannon_scheffling )"
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "Men's",
+        "photoshoot"
+      ],
+      "source": "Maxim",
+      "url": "https://maxim.com/news/meet-2026s-top-30-maxim-models-competition-contestants-part-1",
+      "image": "https://www.maxim.com/wp-content/uploads/2026/12/Top-Maxim-Models-2026-Promo.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://www.maxim.com/wp-content/uploads/2026/12/Top-Maxim-Models-2026-Promo.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/30-Shannon-Scheffling.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/29-Krisdee-Clark.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/28-Shuenling-Pei.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/27-Moriah-Magdalena.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/26-Courtney-Devine.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/25-Kristia-Bonita.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/24-Jaz-Ritch.png",
+        "https://www.maxim.com/wp-content/uploads/2026/12/23-Kendrick-Vasquezjpeg-final-2.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/22-Spectrum-Innovations.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/21-Spectrum-Innovations.jpg"
+      ],
+      "focus": {
+        "x": 0.669,
+        "y": 0.118
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "brand"
+      ]
+    },
+    {
       "id": "ps-mcmx-9-peli-culas-para-empezar-el-an-o-nuevo-entre-hi",
       "franchise": "shoots",
       "kind": "shoot",
@@ -3718,17 +4559,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "cover": {
-    "item": "rdr-the-end-of-history-launches-january-11-2",
-    "clip": "/kit/updatr/covers/2026-W53-12-30.mp4",
-    "still": "/kit/updatr/covers/2026-W53-12-30.jpg",
-    "day": "2026-12-30",
-    "name": "Gameplay Trailer (Console announcements)",
-    "source": "Steam",
-    "url": "https://store.steampowered.com/app/2953520/",
-    "trailer": 257433354
-  },
-  "run": "full",
+  "run": "morning",
   "led": [
     "rdr-the-end-of-history-launches-january-11-2"
   ],
