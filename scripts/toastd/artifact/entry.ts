@@ -13,5 +13,5 @@ const art = new Promise<Art>((done) => {
 const store = async (): Promise<Save | null> => { const db = (await window.claude?.use("db")) as Db | null | undefined; return db ? (name, log) => db.doc(`plays/${name}`).set(log) : null; };
 // what plays on the title is a file of its own beside the page. Read whole, because a phone won't play one it can't ask for in parts
 const whole = <T,>(name: string, as: (r: Response) => Promise<T>) => fetch(name).then((r) => (r.ok ? as(r) : null)).catch(() => null), film = (name: string) => whole(name, async (r) => URL.createObjectURL(await r.blob()));
-const loop = film("title.mp4"), intro = { film: film("intro.mp4"), sound: whole("intro.m4a", (r) => r.arrayBuffer()) };
+const loop = film("title.mp4"), intro = { film: film("intro.mp4"), sound: whole("intro.mp3", (r) => r.arrayBuffer()) };
 mountToastd(document.body, art, { film: { still: window.TD_STILL, loop }, intro, build: window.TD_BUILD, save: store(), route: window.TD_ROUTE }).then((g) => { window.toastd = g; });

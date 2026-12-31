@@ -6,7 +6,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-const { chromium, devices } = createRequire(import.meta.url)("playwright"), dir = path.resolve(process.argv[2]), kind = { html: "text/html", mp4: "video/mp4", m4a: "audio/mp4" };
+const { chromium, devices } = createRequire(import.meta.url)("playwright"), dir = path.resolve(process.argv[2]), kind = { html: "text/html", mp4: "video/mp4", mp3: "audio/mpeg" };
 const srv = http.createServer((q, r) => { const f = path.join(dir, path.normalize(q.url.split("?")[0])); if (!f.startsWith(dir) || !fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { "content-type": kind[f.split(".").pop()] ?? "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(0);
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), W = 420, H = 790;
 let bad = 0; const ok = (name, yes, more = "") => { if (!yes) bad++; console.log(yes ? "ok " : "NO ", name, more); };

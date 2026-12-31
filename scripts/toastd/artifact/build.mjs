@@ -6,7 +6,7 @@
 // A room's ideal way up is played by scripts/toastd/route.mjs for the bench's Route, again whenever the rooms or the rules have
 // changed (half a minute), and a room without one stops the build.
 // <artDir> is what scripts/toastd/pack.py packed (atlas.json and its .webp files), and the title's film with the picture it starts from
-// (title.mp4 and title.jpg), and the one that leads into the game, with its sound (intro.mp4, intro.m4a). The films go beside the page. The art isn't in this repo.
+// (title.mp4 and title.jpg), and the one that leads into the game, with its sound (intro.mp4, intro.mp3). The films go beside the page. The art isn't in this repo.
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -55,5 +55,5 @@ const page = `<!DOCTYPE html>
 `;
 const file = path.join(OUT, "toastd.html");
 fs.writeFileSync(file, page);
-for (const f of ["title.mp4", "intro.mp4", "intro.m4a"]) if (fs.existsSync(path.join(ART, f))) fs.copyFileSync(path.join(ART, f), path.join(OUT, f));
+for (const f of ["title.mp4", "intro.mp4", "intro.mp3"]) if (fs.existsSync(path.join(ART, f))) fs.copyFileSync(path.join(ART, f), path.join(OUT, f));
 console.log(file, build, Math.round(page.length / 1024) + " KB");
