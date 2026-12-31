@@ -58,6 +58,14 @@ export class Sfx {
     else if (what === "up") { this.hiss(700, 1700, 0.1, 0.16, 0.8); this.tone(120, 66, 0.07, 0.18); }
     // his arms: a slide whistle that can't make up its mind
     else if (what === "teeter") [[330, 560], [560, 300], [320, 520], [500, 340]].forEach(([a, b], i) => this.tone(a, b, 0.2, 0.09, "triangle", 0.05 + i * 0.24));
+    // ice: his claws let go with a squeak and scratch all the way down; off its end, a slide whistle and a few bits of it
+    else if (what === "slip") { this.tone(1900, 1250, 0.11, 0.09, "triangle"); this.hiss(5200, 3000, 0.1, 0.24, 3); }
+    else if (what === "scratch") { this.hiss(4300 + 900 * k, 3300, 0.045, 0.12 + 0.12 * k, 5); this.tone(2300 + 500 * k, 2000, 0.03, 0.03, "triangle"); }
+    else if (what === "off") { this.tone(880, 210, 0.42, 0.13, "triangle", 0.1); [2700, 3500, 2300].forEach((f, i) => this.tone(f, f * 0.92, 0.07, 0.08, "triangle", i * 0.03)); }
+    // lava: the ground growls before it comes; it mutters, louder the nearer it is; and it spits him out with a yelp
+    else if (what === "rumble") { this.hiss(160, 60, 1.5, 0.9, 0.5, "lowpass"); this.tone(46, 31, 1.4, 0.7); this.tone(69, 40, 1.1, 0.24, "sawtooth", 0.05); this.hiss(700, 240, 0.5, 0.24, 0.8, "bandpass", 0.25); }
+    else if (what === "simmer") { const f = 90 + Math.random() * 70; this.tone(f, f * 2.4, 0.09, 0.05 + 0.2 * k, "sine"); this.hiss(260, 130, 0.5, 0.05 + 0.28 * k, 0.6, "lowpass"); }
+    else if (what === "burn") { this.hiss(3800, 900, 0.5, 0.6, 0.7); this.tone(120, 44, 0.3, 0.6); this.tone(520, 1500, 0.2, 0.22, "sawtooth", 0.04); this.tone(1500, 900, 0.3, 0.18, "sawtooth", 0.24); }
     else if (what === "bump") { this.tone(320, 120, 0.09, 0.22, "square"); this.hiss(2400, 900, 0.06, 0.2, 3); }
     // a taut band, and each cushion of a run a step higher than the last
     else if (what === "spring") { const f = 196 * [1, 1.25, 1.5, 2][Math.min(3, k)]; this.tone(f * 1.9, f, 0.09, 0.4, "triangle"); [0.09, 0.17, 0.25].forEach((at, i) => this.tone(f * 1.25, f, 0.08, 0.2 / (i + 1), "triangle", at)); this.hiss(1200, 400, 0.05, 0.3, 1); }

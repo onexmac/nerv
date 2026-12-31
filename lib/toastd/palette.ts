@@ -16,8 +16,12 @@ export const LIGHT: RGB = [1, 0.995, 0.98];
 export const MOSS: RGB = [0.78, 1, 0.45];
 export const FIRE: RGB = [1, 0.72, 0.3];
 export const HOT: RGB = [1, 0.42, 0.14];
+/** What his claws leave on ice, and what comes off it. */
+export const FROST: RGB = [0.9, 1, 0.98];
 /** The smoke behind a rolling fireball. */
 export const SOOT: RGB = [0.3, 0.12, 0.1];
+/** The lava under its painted skin: what its drips are, the glow just below it, and what it all sinks into. */
+export const LAVA: Record<"body" | "warm" | "deep", RGB> = { body: [0.34, 0.03, 0.045], warm: [0.93, 0.24, 0.05], deep: [0.42, 0.03, 0.04] };
 export const ARC: RGB = [0.7, 0.93, 1];
 /** A spring wall's cushion: a colour nothing else here has, so it never reads as moss, a hazard or a mark. */
 export const SPRING: RGB = [1, 0.34, 0.6];

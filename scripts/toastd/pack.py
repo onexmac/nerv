@@ -624,8 +624,8 @@ for key, q in GUNS.items():
         im, blade = unblade(im)
         im, x0, y0 = trim((im, 0, 0)); e = PX / q["unit"]
         ax, ay = q["at"][0] - x0, q["at"][1] - y0
-        # him scared goes with the guns: this page is as tall as a phone is sure to take (4096)
-        to = arms if key.startswith("fear") else bare
+        # him scared, slipping and burnt go with the guns: this page is as tall as a phone is sure to take (4096)
+        to = arms if key.startswith(("fear", "slip", "burn")) else bare
         to.add("n." + key, shrink(im, e), dict(ax=round(ax * e, 1), ay=round(ay * e, 1), s=PX))
         lit(to, "n." + key, blade, q["at"][0], q["at"][1], e)
 textures.append(dict(name="arms", size=arms.pack(frames, len(textures), 90)))
@@ -704,6 +704,37 @@ for w, (y0, y1) in dict(O=(160, 600), B=(890, 1340), R=(1540, 1980)).items():
     t, b = float(np.median([c[0] for c in cols])), float(np.percentile([c[-1] for c in cols], 25))
     q = PX / 13.2
     bits.add("c." + w, shrink(im, q), dict(ax=0, ay=round((t + (b - t) * 0.42) * q, 1), foot=round(b * q, 1), s=PX))
+# ice: a sheet with both its round ends, so it's laid as a carpet is. Each is the same end of two of the page's slabs, one of them
+# turned over, since the other end of a slab hangs as icicles, away from where the wall's foot is. The icicle by itself does that
+cold = load("ice")
+slab = [light(cold.crop((80, y, 2060, y + 330)), 30) for y in (130, 605, 1075)]
+for n, (a, b) in enumerate(((0, 1), (2, 0))):
+    im = Image.new("RGBA", (slab[0].width * 2, slab[0].height)); im.paste(slab[a], (0, 0)); im.paste(ImageOps.mirror(slab[b]), (slab[0].width, 0))
+    im, _, _ = trim((im, 0, 0))
+    q = PX / 13.2
+    bits.add(f"c.I{n}", shrink(im, q), dict(ax=0, ay=round(im.height * 0.4 * q, 1), foot=round(im.height * 0.8 * q, 1), s=PX))
+def pieces(im, box, names, u):
+    # what lies apart in a corner of the page, biggest first, each held by its weight
+    im = light(im.crop(box), 30); lab, n = label(np.asarray(im.getchannel("A")) > 70); size = np.bincount(lab.ravel()); size[0] = 0
+    for key, k in zip(names.split(), np.argsort(-size)):
+        one = np.asarray(im).copy(); one[..., 3] = np.where(np.asarray(Image.fromarray(((lab == k) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0, one[..., 3], 0)
+        q = PX / u; p, _, _ = trim((Image.fromarray(one), 0, 0)); ax, ay = hold(p, "mass")
+        bits.add("x." + key, shrink(p, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
+def whole(im, box, key, u, how):
+    p, _, _ = trim((light(im.crop(box), 30), 0, 0)); q = PX / u; ax, ay = hold(p, how) if how != "top" else (p.width / 2, 8)
+    bits.add("x." + key, shrink(p, q), dict(ax=round(ax * q, 1), ay=round(ay * q, 1), s=PX))
+pieces(cold, (1240, 1500, 1820, 1990), "chip0 chip1 chip2 chip3", 17)
+pieces(cold, (2110, 1520, 2810, 2010), "shave0 shave1 shave2", 17)
+whole(cold, (3160, 1540, 3420, 2010), "icicle", 14, "top")
+# lava: two lengths of its skin, a little wider than the shaft, so each can heave to and fro behind the other. Held by the line
+# most of its top lies on
+hot = load("lava")
+for n, (y0, y1) in enumerate(((60, 560), (730, 1230))):
+    im, _, _ = trim((light(hot.crop((0, y0, 3840, y1)), 30), 0, 0))
+    a = np.asarray(im.getchannel("A")) > 128; top = float(np.median([np.where(a[:, c])[0][0] for c in range(200, im.width - 200, 6)])); q = PX / 11
+    bits.add(f"l.{n}", shrink(im, q), dict(ax=round(im.width / 2 * q, 1), ay=round((top + 14) * q, 1), s=PX))
+for key, box, u in (("bub0", (30, 1500, 640, 1890), 14), ("bub1", (670, 1480, 1340, 1910), 14), ("lick", (1380, 1330, 1830, 1930), 12), ("crown", (1890, 1500, 2660, 1930), 11), ("crust", (3190, 1530, 3810, 1880), 13)): whole(hot, box, key, u, "flat" if key != "crust" else "mass")
+pieces(hot, (2720, 1500, 3140, 1930), "drop0 drop1 drop2 drop3", 15)
 im, _, _ = trim((light(fx.crop((0, 1500, 3840, 1960))), 0, 0))
 im = shrink(im, 0.42)
 bits.add("x.mist", im, dict(ax=im.width / 2, ay=im.height / 2, s=PX))

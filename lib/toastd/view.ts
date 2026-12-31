@@ -7,10 +7,11 @@ import type { Wheel } from "./wheel";
 import { Beckon } from "./beckon";
 import { Flare } from "./flare";
 import { LENS, beam, cell, gift, lamps, lens, port, ray, wire } from "./house";
+import { glow, over, under } from "./lava";
 import { muzzle, type Actor, type Pose } from "./anim";
 import type { Paint, Look } from "./gl";
 import { PROUD, beckon, chain, cushion, door, fire, paws, rnd, swap, zap } from "./props";
-import { AIR, ARC, BLADE, FIRE, HOT, INK, LAMP, PAPER, SPRING, WARN, mix3, type RGB } from "./palette";
+import { AIR, ARC, BLADE, FIRE, FROST, HOT, INK, LAMP, PAPER, SOOT, SPRING, WARN, mix3, type RGB } from "./palette";
 
 type Fx = { x: number; y: number; vx: number; vy: number; rot: number; vr: number; g: number; t: number; life: number; s0: number; s1: number; keys: string[]; look: Look; fade: boolean; drag: number; /** behind him */ back?: boolean };
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -103,6 +104,9 @@ export class View {
   private swings: { w: Sweep; t: number; x: number; y: number; face: number }[] = [];
   /** The hydrant that is lighting up, and for how long. */
   private lamp = { i: -1, t: 9 };
+  /** What his claws leave on the ice, from where they bit to where he is; and how long he still smokes. */
+  private marks: { x: number; top: number; foot: number; n: number; t: number; on: boolean }[] = [];
+  private singed = 0; private grit = 0;
   private ring = new Map<number, { y: number; k: number; t: number }>();
 
   constructor(readonly p: Paint, readonly L: Level) { this.struck = L.doors.map(() => [9, 9, 9]); }
@@ -210,6 +214,19 @@ export class View {
     } else if (e.t === "bump") {
       this.add(["x.puff0", "x.puff1"], d.x + (e.on === "right" ? R : e.on === "left" ? -R : 0), d.y + (e.on === "ceil" ? R : 0), 0.24, { s0: 0.3, s1: 0.6, look: { tint: dust, a: 0.75 } });
       this.shake = Math.max(this.shake, 2);
+    } else if (e.t === "slip" || e.t === "off") {
+      // the ice gives: slivers off his claws; and where it ends, a few pieces of it go with him
+      const on = e.t === "off" ? e.on : d.on, x = e.t === "off" ? e.x : d.x, y = e.t === "off" ? e.y : d.y, out = on === "right" ? -1 : 1, big = e.t === "off";
+      for (let i = 0; i < (big ? 7 : 3); i++) this.add([big && i % 3 ? `x.chip${Math.floor(rnd(x + i * 5) * 4)}` : `x.shave${i % 3}`], x - out * (R - 3), y + (big ? 14 : 30) - rnd(i + y) * 26, 0.6 + rnd(i) * 0.3, { vx: out * (30 + rnd(y + i) * 130), vy: 40 + rnd(i * 3 + x) * 130, g: 820, vr: (rnd(i + x) - 0.5) * 18, s0: 0.55 + rnd(i * 7) * 0.5, s1: 0.4, look: { flip: out < 0 }, back: true });
+      this.shake = Math.max(this.shake, big ? 1.6 : 0.8);
+    } else if (e.t === "rumble") this.shake = Math.max(this.shake, 6);
+    else if (e.t === "burn") {
+      // it swallows his behind and spits him out: a crown where he went in, and gobs of it after him
+      this.add(["x.crown"], d.x, e.y - 4, 0.42, { s0: 0.5, s1: 1.15, look: { rim: 0.4 } });
+      this.add(["glow"], d.x, e.y + 10, 0.3, { s0: 90, s1: 150, look: { tint: HOT, add: 1, a: 0.9 } });
+      for (let i = 0; i < 9; i++) this.add([`x.drop${i % 4}`], d.x + (rnd(i + d.x) - 0.5) * 40, e.y + 6, 0.8, { vx: (rnd(i * 3 + d.x) - 0.5) * 420, vy: 260 + rnd(i * 5) * 330, g: 1150, vr: (rnd(i) - 0.5) * 9, s0: 0.7 + rnd(i + 2) * 0.7, s1: 0.4, fade: false });
+      this.singed = e.hurt ? 1.5 : 0.7;
+      this.shake = Math.max(this.shake, 8);
     } else if (e.t === "gun") {
       const g = this.L.guns[e.i];
       this.taken = { kind: e.kind, x: g.x, y: g.y };
@@ -329,6 +346,18 @@ export class View {
       s.k += (+!shut - s.k) * (1 - Math.exp(-(shut ? 7 : 9) * dt));
       s.busy += (+(d.port === i && d.pass < PASS.up + 0.12) - s.busy) * (1 - Math.exp(-(d.port === i ? 26 : 8) * dt));
     });
+    // on ice his claws draw lines as long as he slides, and they take a while to fog over
+    const cold = d.ice >= 0 && d.slide > 0 && (d.on === "left" || d.on === "right"), last = this.marks[this.marks.length - 1];
+    if (cold) {
+      if (last?.on) last.foot = d.y; else this.marks.push({ x: d.on === "left" ? d.x - R : d.x + R, top: d.y, foot: d.y, n: rnd(d.y) * 9, t: 0, on: true });
+      if ((this.grit -= dt * d.slide) < 0) { const out = d.on === "left" ? 1 : -1; this.grit = 9; this.add([`x.shave${Math.floor(rnd(this.t) * 3)}`], d.x - out * (R - 4), d.y + 24 - rnd(this.t * 3) * 44, 0.42, { vx: out * (24 + rnd(this.t * 7) * 90), vy: 60 + rnd(this.t * 5) * 80, g: 760, vr: (rnd(this.t * 9) - 0.5) * 16, s0: 0.42, s1: 0.3, look: { flip: out < 0 } }); }
+    } else if (last?.on) last.on = false;
+    for (const m of this.marks) if (!m.on) m.t += dt;
+    this.marks = this.marks.filter((m) => m.t < 1.6);
+    if (this.singed > 0 && !d.down) {
+      const was = Math.floor(this.singed / 0.032); this.singed -= dt;
+      if (Math.floor(this.singed / 0.032) !== was) this.add(["x.puff0", "x.puff1"], d.x - d.face * (10 + rnd(this.singed * 9) * 7), d.y - 14 - rnd(this.singed * 5) * 9, 0.45, { s0: 0.1 + rnd(this.singed * 3) * 0.08, s1: 0.42, vx: -d.vx * 0.05, vy: 46, drag: 2, look: { tint: SOOT, a: 0.6 }, rot: rnd(this.singed) * 6, back: true });
+    }
     this.ring.forEach((q, i) => { if ((q.t += dt) > 0.7) this.ring.delete(i); });
     // the port before him is shut: it says what holds it, as he gets here, when he runs into it, and now and then
     this.ask += dt; this.again -= dt;
@@ -352,7 +381,7 @@ export class View {
     if (!on && q.k < 0.02) q.k = q.v = 0;
   }
   /** Straight to where he is: a start, a jump to another stage. */
-  settle(sim: Sim) { this.ports = []; this.eye.k = this.eye.v = 0; this.cam = this.within(sim.dog.y - this.h * BAND.lo, sim.room); this.from = null; this.glide = this.rests = 0; this.fx = []; this.ring.clear(); }
+  settle(sim: Sim) { this.ports = []; this.eye.k = this.eye.v = 0; this.cam = this.within(sim.dog.y - this.h * BAND.lo, sim.room); this.from = null; this.glide = this.rests = 0; this.fx = []; this.marks = []; this.singed = 0; this.ring.clear(); }
   /** Between two lines of the picture he moves and it doesn't: a jump never shakes it. Past one it goes with him, just enough to keep
    *  him on it. Once he has stood somewhere for a moment it glides until he's on the lower line, so whatever comes next is in
    *  sight over him. (Marcos, 30 Dec, with the two lines drawn on a screenshot: "camera follows him within this threshold so he doesn't make the camera shake when he jumps".) */
@@ -391,7 +420,7 @@ export class View {
     this.p.put(w + ".far", W / 2, y, { sx: s, sy: s, part: [0, v(hi), 1, v(lo)], down });
   }
   private rug(c: Carpet, look: Look = {}, seed = c.x) {
-    const p = this.p, key = "c." + c.world, f = p.atlas.frames[key] as { w: number; h: number; s: number; ay: number; foot?: number }, long = f.w / f.s;
+    const p = this.p, key = c.ice ? `c.I${+(rnd(seed + c.y) > 0.5)}` : "c." + c.world, f = p.atlas.frames[key] as { w: number; h: number; s: number; ay: number; foot?: number }, long = f.w / f.s;
     const over = 7, len = Math.min(c.len + over, long - 8), n = seed * 0.37 + c.y * 0.11, flip = rnd(n) > 0.5;
     // both its real ends, joined somewhere in the middle where one lies over the other
     const cut = len * (0.36 + rnd(n + 2) * 0.28), soft = 7, u = (v: number) => v / long;
@@ -403,6 +432,8 @@ export class View {
       const x = (flip ? 1 : -1) * (len / 2 + a - at), y = lift;
       p.put(key, ax + x * cs - y * sn, ay + x * sn + y * cs, { rot, flip, part: [u(a), 0, u(b), 1], fade, ...look });
     };
+    // off the end of an iced wall it hangs in points: that's where he'll drop off
+    if (c.ice && !look.add && (c.on === "left" || c.on === "right")) for (const [out, down, s] of [[0, 5, 0.62], [-5, 10, 0.44], [6, 8, 0.34]]) p.put("x.icicle", c.x + (c.on === "left" ? out : -out), c.y + down, { sx: s, sy: s * 1.1, flip: rnd(c.y + s) > 0.5, ...look });
     // one is whole until the other is, then its fringe goes
     const back = long - len;
     piece(0, cut, 0);
@@ -526,6 +557,11 @@ export class View {
     for (const c of L.carpets) if ((c.crate < 0 || sim.crates[c.crate]) && (c.swap === undefined || c.swap === sim.phase) && seen(c.on === "left" || c.on === "right" ? c.y + c.len / 2 : c.y, 30 + (c.on === "left" || c.on === "right" ? c.len / 2 : 0))) this.rug(c);
     p.lamp(); this.beckon.draw(p, (c) => this.flare.over(c), (c, look) => this.rug(c, look)); if (showAim > 0) this.flare.shine(p);
 
+    for (const m of this.marks) for (const k of [-1, 0, 1]) {
+      const w = 0.8 * (1 - m.t / 1.6), long = m.top - m.foot - Math.abs(k) * 7 - 4;
+      if (long > 3) for (const at of [30, -26]) p.bar(m.x + k * 3.4, m.top + at - Math.abs(k) * 5, m.x + k * 3.4 + Math.sin(m.n + k) * 1.2, m.foot + at, 1.5, { mix: FROST, a: w });
+    }
+
     L.springs.forEach((q, i) => { if (seen(q.y + q.len / 2, q.len / 2 + 20)) this.band(q, i); });
 
     // the way on: a wheel in the ceiling
@@ -590,6 +626,9 @@ export class View {
       else p.put(`f.toaster${beat % 2}`, f.x, f.y + 1 + (beat % 2) * 1.2, base);
     });
 
+    // the lava of this room; and of the one he has just left, as long as it's in the picture
+    const hot = [sim.room - 1, sim.room].flatMap((i) => { const q = sim.tides[i], foot = L.rooms[i]?.from; return q && q.t >= 0 && q.y > foot - 24 ? [{ y: q.y, foot, here: i === sim.room }] : []; });
+    for (const q of hot) if (q.y + 40 > this.win[0]) under(p, q.y, q.foot, t);
     between();
     if (this.swap) this.trade(d, this.swap.kind ? dog.armed : dog.took, false);
     // the dog, and behind him what his sword left in the air
@@ -615,6 +654,7 @@ export class View {
       p.put(b.kind === "toast" ? "f.toast" : "f.plasma", b.x, b.y, { rot: b.kind === "toast" ? t * 7 : t * 11, sx: b.kind === "toast" ? 1 : 0.85, sy: b.kind === "toast" ? 1 : 0.85 });
     }
 
+    for (const q of hot) { if (q.here || q.y > this.win[0]) glow(p, q.y, q.foot, t, this.cam); if (q.y + 60 > this.win[0]) over(p, q.y, q.foot, t, this.win[0]); }
     this.puffs(false);
 
     // a breath of mist in front, and sparks in the light
@@ -626,7 +666,7 @@ export class View {
   /** Him, with whatever gun is on his back or under his arm, and his sword. */
   private him(sim: Sim, dog: Actor) {
     const p = this.p, d = sim.dog;
-    const q = dog.pose(sim), own = q.f.startsWith("n.") ? "." + q.f : q.f.slice(1), blade = p.atlas.frames["b" + own] ? own : "", dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R + (q.up ?? 0) : q.on === "ceil" ? R : q.on ? 0 : q.up ?? 0;
+    const q = dog.pose(sim), own = q.f.startsWith("n.") ? "." + q.f : q.f.slice(1), blade = p.atlas.frames["b" + own] ? own : "", dx = q.on === "left" ? -R : q.on === "right" ? R : 0, dy = q.on === "floor" ? -R + (q.up ?? 0) : q.on === "ceil" ? R + Math.min(0, q.up ?? 0) : q.on ? 0 : q.up ?? 0;
     const x = q.at ? q.at[0] : d.x + dx, y = q.at ? q.at[1] : d.y + dy, g = q.gun, put = (front: boolean) => { if (!g || g.front !== front) return; const [gx, gy] = spot(q, x, y, g.x, g.y); p.put(g.key, gx, gy, { rot: q.rot + g.rot * (q.flip ? -1 : 1), sx: g.s, sy: g.s, flip: q.flip, rim: 0.7 }); };
     put(false);
     p.put(q.f, x, y, { rot: q.rot, sx: q.sx, sy: q.sy, flip: q.flip, mid: q.mid, rim: 0.9 });

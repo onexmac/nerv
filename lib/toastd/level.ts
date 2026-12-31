@@ -18,7 +18,7 @@ export type Solid = { x: number; y: number; w: number; h: number; crate: number;
 /** The pale carpet: moss in the ship, snow on the station, ash in the fortress. Where it grows he can land, and nowhere
  *  else (Marcos: "so player can identify where it can land"). `on` says how he'd hold it: a floor, a ceiling, or a wall
  *  at his left or right. It starts at x, y and runs `len` to the right, or up. */
-export type Carpet = { world: WorldKey; on: "floor" | "ceil" | "left" | "right"; x: number; y: number; len: number; solids: number[]; crate: number; swap?: 0 | 1 };
+export type Carpet = { world: WorldKey; on: "floor" | "ceil" | "left" | "right"; x: number; y: number; len: number; solids: number[]; crate: number; swap?: 0 | 1; /** ice: it holds him for a moment, and then he slides off its foot */ ice?: true };
 /** A painted piece, by its middle. rot in quarter turns, clockwise. */
 /** A spring band stretched along a wall: he comes off it as fast as he went in, at the same angle. */
 export type Spring = { on: "left" | "right"; x: number; y: number; len: number; solid: number };
@@ -60,7 +60,7 @@ export type Gate = { x: number; /** the floor it's in, which is the next room's 
 export type Trap = { y: number; first: number[]; again: number[]; wait: Map<number, number> };
 export type Stage = { world: WorldKey; from: number; to: number; name: string };
 /** A room, from its floor to the next. */
-export type Room = { from: number; to: number; name: string; world: WorldKey; /** where he stands as it begins */ x: number; /** what he carries as he comes in */ gun: Gun; /** what it says as he gets there */ hint?: string; /** and what he has to do before those words go (./game.ts, `DONE`); without it they go by themselves */ learn?: string; /** in the first ones, the moss on its way up, in order (./beckon.ts) */ stops: Carpet[] };
+export type Room = { from: number; to: number; name: string; world: WorldKey; /** lava comes up through it once he slings: after so many seconds, that fast */ lava?: { wait: number; speed: number }; /** where he stands as it begins */ x: number; /** what he carries as he comes in */ gun: Gun; /** what it says as he gets there */ hint?: string; /** and what he has to do before those words go (./game.ts, `DONE`); without it they go by themselves */ learn?: string; /** in the first ones, the moss on its way up, in order (./beckon.ts) */ stops: Carpet[] };
 export type Level = {
   stages: Stage[]; springs: Spring[]; rooms: Room[]; solids: Solid[]; carpets: Carpet[]; pieces: Piece[]; crates: Crate[]; spikes: Spikes[]; saws: Saw[]; mines: Mine[];
   coils: Coil[]; turrets: Turret[]; hatches: Hatch[]; foes: Foe[]; bones: { x: number; y: number }[]; fires: Fire[]; chains: Chain[]; zaps: Zap[]; doors: Door[]; swaps: Swap[]; top: number;
@@ -73,6 +73,7 @@ export type Item =
   | [kind: "spikes" | "spikes3", on: "up" | "down", x: number, y: number]
   | [kind: "spikes" | "spikes3", on: "L" | "R", y: number]
   | [kind: "grip", side: "L" | "R", from: number, to: number]
+  | [kind: "ice", side: "L" | "R", from: number, to: number]
   | [kind: "spring", side: "L" | "R", from: number, to: number]
   | [kind: "hang", x: number, near: number]
   | [kind: "saw", x: number, y: number, tx: number, ty: number, period: number, phase?: number]
@@ -96,7 +97,7 @@ export type Item =
 /** One step of a room's ideal way up. */
 export type Step = [how: string, x?: number, y?: number];
 /** A lesson: what it's called, what it teaches (for the proof, scripts/toastd/lessons.mjs), how high it is, where its port is and which side he comes down on up there, and what's in it. */
-export type Section = { name: string; world: WorldKey; h: number; out: [x: number, side: 1 | -1]; hint?: string; /** what those words ask for: they stay till he has done it */ learn?: string; items: Item[]; /** the ideal way up, a step at a time: what he does, and the place it leaves him at (scripts/toastd/route.mjs plays it). A sling may
+export type Section = { name: string; world: WorldKey; h: number; /** lava: how long after his first sling it comes, and how fast */ lava?: [wait: number, speed: number]; out: [x: number, side: 1 | -1]; hint?: string; /** what those words ask for: they stay till he has done it */ learn?: string; items: Item[]; /** the ideal way up, a step at a time: what he does, and the place it leaves him at (scripts/toastd/route.mjs plays it). A sling may
    *  say what he does on the way: "sling roll", "sling slash", "sling again" (his second jump). A step that stays put has no place. */ route?: Step[]; /** taken away one at a time, nobody gets out without it */ needs: string[]; /** pieces that are there for another reason than the way up, and why */ spare?: Record<number, string>; /** more than one second jump, each to the inch, gets past what it teaches: that's his to find */ skip?: true; };
 
 const CRATE = 0.77;
@@ -157,9 +158,9 @@ export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: 
           L.pieces.push({ key, x: left ? WALL + s.h / 2 - 6 : W - WALL - s.h / 2 + 6, y, flip: false, rot: left ? 1 : 3, scale: 1 });
           L.spikes.push({ x: left ? WALL - 4 : W - WALL + 4 - (s.h - 11), y: y - s.w / 2 + 5, w: s.h - 11, h: s.w - 10, nx: left ? 1 : -1, ny: 0 });
         }
-      } else if (k === "grip") {
+      } else if (k === "grip" || k === "ice") {
         const left = it[1] === "L";
-        L.carpets.push({ world: w, on: left ? "left" : "right", x: left ? WALL : W - WALL, y: base + it[2], len: it[3] - it[2], solids: [left ? 0 : 1], crate: -1 });
+        L.carpets.push({ world: w, on: left ? "left" : "right", x: left ? WALL : W - WALL, y: base + it[2], len: it[3] - it[2], solids: [left ? 0 : 1], crate: -1, ...(k === "ice" ? { ice: true } : {}) });
       } else if (k === "spring") {
         const left = it[1] === "L";
         L.springs.push({ on: left ? "left" : "right", x: left ? WALL : W - WALL, y: base + it[2], len: it[3] - it[2], solid: left ? 0 : 1 });
@@ -224,7 +225,7 @@ export function buildLevel(atlas: Atlas, sections: Section[] = SECTIONS, start: 
     // the port is bare metal in the middle of it
     for (const [a, b] of [[WALL, px - PORT.wide / 2], [px + PORT.wide / 2, W - WALL]]) if (b - a > 14) L.carpets.push({ world: w, on: "floor", x: a, y: head, len: b - a, solids: [frame - 1], crate: -1 });
     L.traps.push(null);
-    L.rooms.push({ from: at, to: head, name: r.name, world: r.world, x, gun, hint: r.hint, learn: r.learn, stops: [] });
+    L.rooms.push({ from: at, to: head, name: r.name, world: r.world, x, gun, hint: r.hint, learn: r.learn, stops: [], ...(r.lava ? { lava: { wait: r.lava[0], speed: r.lava[1] } } : {}) });
     put(r.world, at, r.items, i);
     // until a tap means the sword, his way up is shown to him: the holds of the room's own route
     if (i < sword) for (const q of r.route ?? []) if (q.length > 2) {

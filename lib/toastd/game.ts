@@ -12,7 +12,7 @@ import { ON_HIM, REST, Wheel } from "./wheel";
 import { burst, Intro, SHOT, type Reel } from "./intro";
 import { Route, type Leg } from "./route";
 import { Sfx } from "./sfx";
-import { PULL, RELOAD, Sim, type Ev } from "./sim";
+import { ICE, PULL, RELOAD, Sim, type Ev } from "./sim";
 import { Telemetry, type Save } from "./telemetry";
 import { View } from "./view";
 
@@ -75,12 +75,13 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   const DONE: Record<string, (e: Ev) => boolean> = {
     sling: (e) => e.t === "land", roll: (e) => e.t === "roll" && e.dir !== 0, "roll up": (e) => e.t === "roll" && e.dir === 0, "roll in the air": (e) => e.t === "roll" && e.air, second: (e) => e.t === "leap", slash: (e) => e.t === "strike",
     cells: (e) => e.t === "cell" && !e.on, shotgun: (e) => e.t === "door" && e.what === "open", musket: (e) => e.t === "cell" && !e.on, arm: (e) => e.t === "arm", sniper: (e) => e.t === "ray" && e.hits > 0, chain: (e) => e.t === "grab", swap: (e) => e.t === "land" && e.on === "floor" && sim.dog.hold >= 0 && L.solids[sim.dog.hold].swap !== undefined, spring: (e) => e.t === "spring",
+    ice: (e) => e.t === "sling" && (e.from === "left" || e.from === "right"),
   };
   const hush = () => { card.say(""); hintFor = 0; };
   const touch = window.matchMedia("(pointer: coarse)").matches;
   const told = new Set<string>();
   const once = (k: string, text: string, d?: number) => { if (told.has(k)) return; told.add(k); say(text, d); };
-  let clock = 0, falls = 0, freeze = 0, air = 0, next = "";
+  let clock = 0, falls = 0, freeze = 0, air = 0, grate = 0, mutter = 0, next = "";
   /** What the room he's in has to say, as he gets there and each time it has got the better of him. */
   const teach = (i: number, d = 7) => { const { hint: q, learn } = L.rooms[i]; lesson = q && learn ? i : -1; if (q) say(touch ? q : MOUSE.reduce((s, [a, b]) => s.replace(a, b), q), learn ? Infinity : d); };
 
@@ -297,6 +298,10 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     else if (t === "land") sfx.play("land", Math.min(1, e.speed / 950));
     else if (t === "catch") { sfx.play("catch"); haptic.select(); }
     else if (t === "up" || t === "teeter") sfx.play(t);
+    else if (t === "slip") sfx.play("slip");
+    else if (t === "off") { sfx.play("off"); haptic.select(); }
+    else if (t === "rumble") { sfx.play("rumble"); haptic.error(); }
+    else if (t === "burn") { sfx.play("burn"); freeze = 0.09; haptic.error(); if (e.hurt && sim.dog.on === null && !sim.dog.down) once("burn", "It gives you one more jump. Use it", 2.6); }
     else if (t === "bump") { sfx.play("bump"); once("bump", L.rooms[sim.room].world === "O" ? "Bare metal is slippery. Moss isn't" : "He only holds on to the pale carpet", 3.2); }
     else if (t === "spring") { sfx.play("spring", e.n - 1); freeze = 0.045; haptic.select(); }
     else if (t === "shot") { sfx.play(e.gun === 2 ? "musket" : "shot"); freeze = e.gun === 2 ? 0.02 : 0.035; }
@@ -353,6 +358,10 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
       dog.hung = air;
       dog.step(freeze > 0 ? dt : Math.max(dt, real * (dog.reels ? 1 : 0.5)), sim);
       if (dog.cue) { sfx.play(dog.cue); dog.cue = ""; }
+      // his claws on the ice as long as he slides; and the lava, louder the nearer it is
+      if (d.ice >= 0 && d.slide > 0) { if ((grate -= dt) <= 0) { sfx.play("scratch", Math.min(1, d.slide / ICE.most)); grate = 0.065; } } else grate = 0;
+      const tide = sim.tides[sim.room];
+      if (tide && tide.t >= 0 && !d.down && (mutter -= dt) <= 0) { const k = 1 - (d.y - tide.y) / 560; if (k > 0) sfx.play("simmer", Math.min(1, k)); mutter = 0.16 + Math.random() * 0.3; }
       if (started && !sim.won) clock += real;
       if (d.down > 0.95) { sim.revive(); view.settle(sim); }
       if (onHim && finger !== null) { if (far > PULL.min || sim.aim.on || fired || sim.dog.down) onHim = false; else if (performance.now() - since > REST) offer(); }
