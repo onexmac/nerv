@@ -26,6 +26,14 @@
 //     back; thorns sit under a hold or over it, for whoever is in a hurry, never where a good pull ends.
 //   - a ceiling is a hold, not a trick: he hangs under it and drops his next sling from there.
 //   - harder is one more thing to read before he lets go, never less room to do it in.
+// Late in the tower, two rooms of ice and two of lava (Marcos, 31 Dec: "Later sections could have a raising lava, so player has to be fast.
+// Other could be iced so he starts to slip and gotta move before he falls of vertical platform, also land above it, because at the bottom
+// starts to slip soon after he lands"). First by itself, with nothing else to mind; then with thorns, and with his second jump:
+//   - an iced wall is as long as 180: that's half a second of hold near its head and next to none at its foot, and then it lets him down
+//     to the end and off it. A miss costs him the climb, never a heart, till there are thorns under it.
+//   - the lava waits for his first move, gives him a second, and then comes up at about a quarter of the pace he climbs at. It hangs back
+//     when it's on his heels and hurries when he's far ahead: it's always near enough to be felt. It takes a heart and throws him
+//     245 up, so being caught is a way on as well. Every hold in it is one he can plan his next sling from in the time he has.
 //
 // He can sling, roll, and jump a second time in the air (Marcos: "let's allow a small double jump instead of asking the player for a recoil
 // shoot"). The shotgun's kick is his secret fourth: no room asks for it, none says it.
@@ -128,9 +136,16 @@ export const SECTIONS: Section[] = [
   { name: "The cushion", world: "B", h: 1010, out: [180, 1], needs: ["spring"], hint: "Cushions throw him back as hard as he came", learn: "spring", items: [["spring", "R", 90, 640], ["spring", "L", 90, 540], ["grip", "L", 570, 690]],
     spare: { 0: "with his second jump one side will do", 1: "with his second jump one side will do" },
     route: [["sling", 34, 620], ["sling", 180, 1010]] },
+  // the walls are iced from here on: his claws hold a moment, longer the higher he lands, and then he goes down. Here all he falls
+  // on is a floor
+  { name: "Ice", world: "B", h: 1180, out: [180, 1], needs: [], hint: "Ice: he slips. Land high, and go", learn: "ice", items: [["ice", "R", 140, 320], ["ice", "L", 350, 530], ["long", 226, 640], ["ice", "R", 760, 940]],
+    route: [["sling", 326, 250], ["sling", 34, 460], ["sling", 200, 640], ["sling", 326, 860], ["sling", 180, 1180]] },
   // he hangs beside them, and the second of the three is too far for the shotgun
   { name: "Quick on his feet", world: "B", h: 1040, out: [180, -1], needs: ["shotgun+musket"], items: [["grip", "R", 170, 290], ["door", 375, 2, 1, 3], ["grip", "L", 420, 540], ["spikes", "R", 575], ["grip", "R", 620, 740]],
     route: [["sling", 326, 230], ["shotgun"], ["musket"], ["sling", 34, 480], ["sling", 326, 680], ["sling", 180, 1040]] },
+  // and here it's thorns
+  { name: "Thin ice", world: "B", h: 1420, out: [180, -1], needs: [], items: [["grip", "R", 130, 240], ["spikes", "L", 290], ["ice", "L", 335, 515], ["spikes", "R", 505], ["ice", "R", 550, 730], ["mid", 110, 850], ["spikes", "R", 940], ["ice", "R", 985, 1165]],
+    route: [["sling", 326, 190], ["sling", 34, 430], ["sling", 326, 640], ["sling", 110, 850], ["sling", 326, 1080], ["sling", 180, 1420]] },
   // ---- the fortress: they were waiting for him, on every floor there is. So he keeps off them
   { name: "Vacuums", world: "R", h: 1130, out: [180, 1], needs: [], hint: "It charges at what it finds on its floor", items: [["grip", "L", 160, 280], ["long", 245, 420], ["vac", 215, 300, 420], ["grip", "L", 550, 670], ["spikes", "R", 685], ["grip", "R", 730, 850]],
     route: [["sling", 34, 220], ["sling", 245, 420], ["sling", 34, 610], ["sling", 326, 790], ["sling", 180, 1130]] },
@@ -141,6 +156,9 @@ export const SECTIONS: Section[] = [
   { name: "Crossfire", world: "R", h: 950, out: [80, 1], needs: [], hint: "Their power keeps the way out shut", items: [["grip", "R", 160, 280], ["turret", "L", 330, true], ["grip", "L", 390, 510], ["mid", 276, 560], ["turret", "R", 640, true], ["mid", 135, 215]],
     spare: { 5: "the first one can't see him from there till he goes" },
     route: [["sling", 326, 220], ["musket"], ["sling", 34, 450], ["musket"], ["sling", 276, 560], ["sling", 80, 950]] },
+  // the floor is no place to rest any more: it comes up once he goes, and it hurries when he does
+  { name: "It rises", world: "R", h: 1450, out: [180, -1], lava: [1.2, 46], needs: [], hint: "Lava. Up, and don't stop", items: [["grip", "R", 150, 270], ["grip", "L", 360, 480], ["mid", 250, 640], ["grip", "L", 790, 910], ["grip", "R", 980, 1100]],
+    route: [["sling", 326, 210], ["sling", 34, 420], ["sling", 250, 640], ["sling", 34, 850], ["sling", 326, 1050], ["sling", 180, 1450]] },
   // ---- the sniper: walls are no matter
   // the light is beside him, behind a wall with no way in
   { name: "The sniper", world: "R", h: 980, out: [180, -1], needs: ["sniper"], hint: "Hold the sling and tap with another finger: the scope opens", learn: "sniper", items: [
@@ -150,6 +168,9 @@ export const SECTIONS: Section[] = [
   { name: "Both at once", world: "R", h: 1010, out: [180, 1], needs: ["sniper"], hint: "Neither stays down for long", items: [
     ["mid", 277, 150], ["col", 243, 227.7], ["long", 245, 258], ["cell", 298, 174, false, 12], ["spikes", "L", 305], ["grip", "L", 350, 460], ["mid", 277, 560], ["col", 243, 637.7], ["long", 245, 668], ["cell", 298, 584, false, 12]],
     route: [["sling", 245, 258], ["sling", 34, 400], ["sniper"], ["sling", 245, 668], ["sling", 180, 1010]] },
+  // and now with thorns on the way, and one stretch that asks for his second jump
+  { name: "Neck and neck", world: "R", h: 1520, out: [180, 1], lava: [1.4, 48], needs: ["second"], items: [["ledge", "R", 190], ["spikes", "L", 320], ["grip", "L", 375, 495], ["long", 226, 640], ["grip", "L", 985, 1125], ["spikes", "R", 1060], ["grip", "R", 1105, 1225]],
+    route: [["sling", 280, 190], ["sling", 34, 430], ["sling", 250, 640], ["sling again", 34, 1035], ["sling", 326, 1160], ["sling", 180, 1520]] },
   // all he has, a thing at a time. And it won't wait
   { name: "The door at the top", world: "R", h: 1385, out: [180, -1], needs: ["roll", "second", "sniper"], items: [["beam", "h", 352, 34, 326], ["long", 115, 420], ["spikes", "R", 515], ["grip", "R", 560, 680], ["mid", 83, 745], ["col", 117, 822.7], ["long", 115, 853], ["cell", 62, 769, false, 14]],
     route: [["sling roll", 115, 420], ["sling", 326, 620], ["sniper"], ["sling", 115, 853], ["sling again", 180, 1385]] },

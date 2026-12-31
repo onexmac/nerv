@@ -104,8 +104,17 @@ const FEAR: [f: string, d: number, up?: number][] = [
   ["fear0", 0.34], ["fear3", 0.62], ["fear1", 0.2], SNAP, ["fear2", 0.2], ["fear6", 0.55], ["fear7", 0.24, 13], ["fear3", 0.5],
 ];
 const FRENZY = FEAR.reduce((n, [, d]) => n + d, 0);
+/** Slipping on ice: slapped onto it, a look at what he's on, and then his paws go, faster the faster he slides. Off its end he hangs in
+ *  the air for as long as it takes to look at you. */
+const SLIDES = ["slip3", "slip2", "slip4", "slip2"], OFF: [f: string, d: number][] = [["slip6", 0.2], ["slip7", 0.7]];
+/** Out of the lava: straight up, screaming, running on nothing with his tail alight, slapping at it; and once he's down, rubbing it. */
+const BURNT: [f: string, d: number][] = [["burn4", 0.3], ["burn5", 0.1], ["burn6", 0.12], ["burn5", 0.1], ["burn6", 0.3], ["burn4", 0.3]], SORE: [f: string, d: number][] = [["burn7", 0.62], ["burn3", 0.5]];
+/** How near it has to be, in units, for him to pull his feet up. */
+const WARM = 120;
 /** How long he stands there before it dawns on him: the first time, when the film has just ended on him; and after every jump. */
 const DAWNS = [1.5, 0.4];
+/** Hanging by a paw with his feet up: how far over his middle that paw holds on. */
+const PAW = 42;
 /** Half a ball's height, in units. */
 const BALL = 30;
 
@@ -138,6 +147,10 @@ export class Actor {
   armed = 9;
   /** How long he has been scared where he stands, below 0 until it starts; and which drawing of it that was. */
   private fear = -DAWNS[0]; private look = -1;
+  /** How long he has been aiming from where he holds on. */
+  private aims = 0;
+  /** Has he been in the lava since he last stood on something? */
+  private burnt = false;
   /** The wheel of guns is open around him: he looks up at it. */
   asks = false;
   /** Is a shot in the air still throwing him about? */
@@ -165,7 +178,7 @@ export class Actor {
   private deep(f: string) { const q = this.frames[this.key(f)]; return q ? (q.h - q.ay) / q.s - SOLE : 0; }
   /** The drawing for that, with what he has on him: without the shotgun, one that doesn't show it. */
   private bare(f: string) { return this.has === 1 ? f : BARE[f] ?? f; }
-  private key(f: string) { return this.has !== 1 && this.frames["n." + f] ? "n." + f : "d." + f; }
+  private key(f: string) { const n = "n." + f; return this.frames[n] && (this.has !== 1 || !this.frames["d." + f]) ? n : "d." + f; }
   /** Is he busy with a new gun? */
   private get takes() { return this.took < 9 && this.q.length > 0 && TAKES[this.has].some(([f]) => f === this.q[0].f); }
   private play(...b: Beat[]) { this.q = b; this.t = 0; }
@@ -196,11 +209,13 @@ export class Actor {
     else if (e.t === "land" && sim.dog.roll > 0) { this.s = -0.2; this.low = true; }
     else if (e.t === "land") {
       if (this.gun === "home") this.gun = "out";
+      const sore = this.burnt; this.burnt = false;
       const hard = Math.min(1, e.speed / 950);
       this.s = -0.12 - 0.3 * hard; this.v = 0; this.bored = 3.4;
       if (e.on === "floor") this.play(...(hard > 0.6 ? [beat("pancake", 0.045), beat("splat", 0.08), beat("pancake", 0.035), beat("rebound", 0.08), beat("settle", 0.16)] : [beat("pancake", 0.05), beat("rebound", 0.06), beat("settle", 0.12)]));
       else if (e.on === "ceil") this.play(beat("slamC", 0.09), beat("windC", 0.05));
-      else this.play(beat("slamW", 0.12));
+      else this.play(beat(sim.dog.ice >= 0 ? "slip0" : "slamW", 0.12));
+      if (sore && e.on === "floor") { this.play(beat("pancake", 0.05), beat("rebound", 0.06), ...SORE.map(([f, d]) => beat(f, d))); this.gun = "home"; this.bored = 5; }
     } else if (e.t === "catch") {
       this.gun = "home";
       // the drawing's middle stands off the corner; he keeps the place he flew in at, and slides into it
@@ -247,6 +262,9 @@ export class Actor {
       } else if (on === "floor" && this.aimed < CROUCH.till) { this.play(); this.jolt = 26; this.s = -0.34; } else this.play(beat(on === "floor" ? "kick" : on === "ceil" ? "ceilkick" : "wallkick", 0.13));
     } else if (e.t === "reload" && sim.dog.on === "floor" && !sim.aim.on && !sim.dog.teeter && !this.fences && this.has < 3 && !this.takes) this.play(beat(this.has === 2 ? "rf90" : "reload", this.has === 2 ? 0.42 : 0.3));
     else if (e.t === "foe" && sim.dog.on === "floor") this.bored = 0.9;
+    else if (e.t === "slip") { this.s = 0.16; this.v = 0; }
+    else if (e.t === "off") { this.play(...OFF.map(([f, d]) => beat(f, d))); this.s = 0.22; this.v = 0; this.spin = 0; this.ghost = 0; }
+    else if (e.t === "burn") { this.burnt = true; this.gun = "home"; this.play(...BURNT.map(([f, d]) => beat(f, d))); this.s = 0.42; this.v = 3; this.spin = 0; this.ghost = 0.3; this.bored = 5; }
     else if (e.t === "hurt" || e.t === "dead") { this.s = 0.4; this.play(beat("hurt", 0.32)); }
     else if (e.t === "back") { this.play(beat("pancake", 0.05), beat("rebound", 0.08), beat("settle", 0.18)); this.s = -0.35; }
     else if (e.t === "hatch") this.bored = 0.5;
@@ -278,12 +296,17 @@ export class Actor {
     if (this.fences && (a.on || d.roll > 0)) this.play();
     // the wall itself is gone
     if (this.clings && (!d.on || d.on === "floor")) this.play();
+    // whatever fright he was still in, a new aim ends it
+    if (a.on && this.q.length && /^(slip[67]|burn\d)$/.test(this.q[0].f)) this.play();
     // he stops in the middle of the air
+    this.aims = a.on && d.on ? this.aims + dt : 0;
     if (d.on || !a.on) this.hover = 0; else { if (!this.hover && !this.q.length) { this.s = 0.2; this.v = 0; } this.hover += dt; }
     // the twirl can wait: whatever else he's asked for comes first, and he starts it over when he's done
     if (this.twirls && (a.on || d.on !== "floor" || d.roll > 0 || d.down)) this.play();
     while (this.q.length && this.t > this.q[0].d) { this.t -= this.q[0].d; this.q.shift(); this.beat(); }
     if (a.on && this.gun === "home") this.gun = "out";
+    // aiming out of a slide he leans out first, one eye shut, to see where he's going
+    if (a.on && d.ice >= 0 && (d.on === "left" || d.on === "right") && (this.has === 0 || this.aims < 0.24)) return { f: "slip5", ang: null, turn: Math.sin(this.life * 50) * 0.8 * DEG };
     if (this.has !== 1 && this.gun === "hot" && d.sinceShot > 0.5) this.gun = "out";
     if (this.has === 1 && this.gun === "hot" && !this.q.length && d.on === "floor" && !a.on && !(d.roll > 0) && !(d.haul > 0) && !(d.teeter > 0) && !d.down && !sim.won && d.shells === AMMO[1]) { this.play(...TWIRL.map(([f, d]) => ({ f, d }))); this.bored = 4; this.beat(); }
     // aiming he coils: the harder the pull, the lower he sits
@@ -323,6 +346,7 @@ export class Actor {
       const spin = -d.pass * 26, open = d.pass - PASS.up;
       return open > 0.2 ? { f: "open", ang: null } : { f: ["ball0", "ball1", "ball2", "ball3"][((Math.floor(-spin / 1.57) % 4) + 4) % 4], ang: null };
     }
+    if (d.down && this.burnt) return { f: d.down < 0.3 ? "burn4" : fl(2, 0.09) ? "burn5" : "burn6", ang: null };
     if (d.down) return { f: d.down < 0.3 ? "hurt" : fl(2, 0.1) ? "panic0" : "panic1", ang: null };
     if (d.roll > 0) {
       const p = 1 - d.roll / ROLL.time, set = ROLLS[this.low ? "ground" : "air"][+(this.has === 1)], i = Math.max(0, set.findIndex((z) => p < z[0])), [to, f, a0, a1] = set[i], from = i ? set[i - 1][0] : 0;
@@ -353,7 +377,16 @@ export class Actor {
       const [i, p] = this.scared(), [f, , hop] = FEAR[i];
       return { f, ang: null, turn: f === "fear5" || hop ? 0 : Math.sin(this.life * 52) * (f === "fear3" || f === "fear6" ? 0.9 : 0.35) * DEG, up: hop ? Math.sin(p * Math.PI) * hop : undefined };
     }
-    const up = Math.atan2(a.dy, Math.abs(a.dx)) / DEG;
+    const up = Math.atan2(a.dy, Math.abs(a.dx)) / DEG, tide = sim.tides[sim.room], hot = !!tide && tide.t >= 0 && d.y - tide.y < WARM;
+    if (!a.on && d.on && !sim.won) {
+      const wall = d.on === "left" || d.on === "right", shiver = (k: number) => Math.sin(this.life * 50) * k * DEG;
+      if (wall && d.ice >= 0) {
+        // for a moment his claws hold; then they scratch, and nothing he does helps
+        if (d.claws > 0) return { f: d.claws < 0.12 ? "slip2" : "slip1", ang: null, turn: shiver(0.6) };
+        return { f: SLIDES[Math.floor(this.life / (d.slide > 120 ? 0.05 : 0.075)) % SLIDES.length], ang: null, turn: shiver(1) };
+      }
+      if (hot) return { f: d.on === "ceil" ? "burn0" : wall ? "slip1" : d.brink === null && fl(8, 0.42) === 5 ? "burn3" : "burn2", ang: null, turn: shiver(0.7), up: d.on === "ceil" ? -PAW : undefined };
+    }
     if (this.has !== 1) { const q = this.holds(sim, up); if (q) return q; }
     // what he stands on has begun to swell
     if (d.on === "floor" && d.ride >= 0 && sim.foes[d.ride].mood === "ready" && !a.on) return { f: "frozen", ang: null, turn: Math.sin(this.life * 46) * 0.8 * DEG };

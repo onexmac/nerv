@@ -35,7 +35,7 @@ export function stage(n, atlas) {
   // the dog stays the same object, whatever moment he goes back to
   const load = (_, o) => { back(sim, o); sim.dog = Object.assign(d, sim.dog); };
   sim.under = sim.under.bind(sim);
-  const timed = L.foes.length + L.fires.length + L.zaps.length + L.turrets.length + L.chains.length + L.beams.filter((b) => b.phase !== null).length > 0;
+  const timed = L.foes.length + L.fires.length + L.zaps.length + L.turrets.length + L.chains.length + L.beams.filter((b) => b.phase !== null).length + L.carpets.filter((c) => c.ice).length + +!!L.rooms[0].lava > 0;
   for (let k = 0; k < 40; k++) sim.step(DT);
   sim.calm = false;
   // an ambush: the second time he comes, when he can win

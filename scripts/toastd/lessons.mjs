@@ -14,7 +14,7 @@ import { T, atlasOf, solve, room, load } from "./play.mjs";
 const HARM = new Set(["spikes", "spikes3", "beam", "saw", "mine", "coil", "turret", "drone", "toaster", "vac", "cook", "fire", "zap", "wave"]), NOT = new Set(["hatch", "trap", "bone", "hang", "wave"]);
 // what he can hold on to, and how far from its middle; from below too, where it has a carpet there
 const HOLD = { long: 100, mid: 50, small: 33, crate: 30, swap: 30 };
-const stop = (it, route) => route.some(([, x, y]) => (it[0] === "ledge" || it[0] === "short" ? y === it[2] && x < 180 === (it[1] === "L") : it[0] === "grip" ? y >= it[2] && y <= it[3] && x < 180 === (it[1] === "L") : HOLD[it[0]] && (y === it[2] || (it[2] - y >= 30 && it[2] - y <= 34)) && Math.abs(x - it[1]) < HOLD[it[0]] + 12));
+const stop = (it, route) => route.some(([, x, y]) => (it[0] === "ledge" || it[0] === "short" ? y === it[2] && x < 180 === (it[1] === "L") : it[0] === "grip" || it[0] === "ice" ? y >= it[2] && y <= it[3] && x < 180 === (it[1] === "L") : HOLD[it[0]] && (y === it[2] || (it[2] - y >= 30 && it[2] - y <= 34)) && Math.abs(x - it[1]) < HOLD[it[0]] + 12));
 const word = (it) => `${it[0]} ${it.slice(1).join(",")}`;
 
 function look(atlas, i, quick) {

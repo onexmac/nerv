@@ -13,7 +13,7 @@ const DT = 1 / 120;
 /** A room for the proofs, with one of everything the tower may not have at the moment: moss under slabs and on walls, boxes, mines. */
 export const rig = (atlas) => T.buildLevel(atlas, [{ name: "Rig", world: "O", h: 640, out: [180, 1], needs: [], items: [["grip", "L", 60, 260], ["grip", "R", 60, 260], ["long", 180, 360], ["hang", 180, 330], ["crate", 120, 49], ["crate", 169, 49], ["mine", 250, 150], ["mine", 110, 470]] }]);
 /** All that changes in a game: a state is these, copied. */
-export const STATE = ["t", "dog", "aim", "scope", "crates", "mines", "turrets", "bolts", "foes", "bones", "at", "won", "calm", "chains", "doors", "phase", "inside", "room", "guns", "cells", "gates", "traps", "deck", "wants", "quiet", "lit"];
+export const STATE = ["t", "dog", "aim", "scope", "crates", "mines", "turrets", "bolts", "foes", "bones", "at", "won", "calm", "chains", "doors", "phase", "inside", "room", "guns", "cells", "gates", "traps", "deck", "wants", "quiet", "lit", "tides"];
 export const save = (s) => structuredClone(Object.fromEntries(STATE.map((k) => [k, s[k]])));
 export const load = (s, o) => { Object.assign(s, structuredClone(o)); s.ev = []; s.queued = null; s.nearY = 1e9; };
 

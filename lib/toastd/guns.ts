@@ -14,6 +14,9 @@ export const BACK: Record<string, Worn> = {
   // on a wall, under a ceiling, on a chain, up a ledge
   wall0: [18, 4, 112], wall1: [18, 4, 112], slamW: [26, 2, 100], bounce1: [26, 4, 108], bounce0: [46, 0, 60], coilW: [18, 0, 112], coilC: [0, -48, 68], hang0: [0, -46, 68], hang1: [0, -46, 68], hang2: [2, -46, 68], slamC: [0, -12, 6], windC: [2, -30, 50], ceilkick: [2, -46, 62],
   swing0: [-38, -26, 120], swing1: [-32, -44, 104], swing2: [-34, -30, 110], swing3: [-28, -28, 108], catch: [-26, 2, 55], hang: [-30, -30, 105], kickA: [-28, -26, 105], kickB: [-28, -24, 105], pull: [-22, -8, 105], belly: [-8, 24, 10], knee: [-4, 30, 35],
+  // slipping down ice, off its end, and burnt
+  slip0: [34, 8, 80], slip1: [34, 8, 80], slip2: [34, 6, 72], slip3: [34, 6, 70], slip4: [32, 8, 76], slip5: [34, 6, 72], slip6: [2, 10, 74], slip7: [0, 6, 72],
+  burn0: [6, 4, 66], burn2: [-12, 42, 112], burn3: [-12, 40, 112], burn4: [-4, 8, 100], burn5: [-8, 10, 62], burn6: [-6, 10, 70], burn7: [-14, 42, 124],
   // with the sword out
   sword0: [-12, 10, 115], sword2: [-6, 6, 100], sword3: [-6, 4, -25], sword6: [-8, 8, 110], sword7: [-10, 8, 115], slash0: [-8, 6, 112], slash2: [2, 4, 95], slash3: [-4, 6, -20], slash6: [-6, 8, 70],
   show0: [-6, 8, 110], show1: [-6, 6, 105], show2: [-6, 8, 105], show3: [-6, 8, 110], show4: [-6, 8, 110], show6: [-6, 6, 110], show7: [-6, 8, 110],
