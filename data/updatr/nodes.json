@@ -102,7 +102,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 32
+   "n": 33
   },
   "activision": {
    "name": "Activision",
@@ -929,7 +929,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-verge-8mm8qv7la94",
-   "n": 32
+   "n": 33
   },
   "bre-tiesi": {
    "name": "Bre Tiesi",
@@ -1005,7 +1005,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 64
+   "n": 65
   },
   "business-news": {
    "name": "business news",
@@ -1553,7 +1553,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 133
+   "n": 136
   },
   "cyberpunk-2077": {
    "name": "Cyberpunk 2077",
@@ -1920,7 +1920,7 @@
    "born": "2026-12-13",
    "by": "model",
    "from": "mag-vox-the-meat-industry-is-finally-getting-an-alternat",
-   "n": 9
+   "n": 10
   },
   "drake": {
    "name": "Drake",
@@ -2650,7 +2650,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 497
+   "n": 501
   },
   "george-clooney": {
    "name": "George Clooney",
@@ -3254,7 +3254,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 88
+   "n": 89
   },
   "invincible": {
    "name": "Invincible",
@@ -4648,7 +4648,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-variety-hasan-minhaj-and-ronny-chieng-set-netflix-comedy",
-   "n": 17
+   "n": 18
   },
   "netherrealm": {
    "name": "NetherRealm",
@@ -5245,7 +5245,7 @@
    "born": "2026-12-11",
    "by": "model",
    "from": "mag-wip-the-tragedy-of-emmanuel-macron",
-   "n": 45
+   "n": 46
   },
   "post-apocalyptic": {
    "name": "post-apocalyptic",
@@ -6133,7 +6133,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-bigthink-ask-ethan-why-did-you-join-the-us-s-scientific-b",
-   "n": 28
+   "n": 29
   },
   "season": {
    "name": "season",
@@ -6150,7 +6150,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 118
+   "n": 120
   },
   "sebastian-stan": {
    "name": "Sebastian Stan",
@@ -6233,7 +6233,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-pagesix-bnoqkokwwts",
-   "n": 184
+   "n": 194
   },
   "shrek-5": {
    "name": "Shrek 5",
@@ -6661,7 +6661,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 85
+   "n": 88
   },
   "subnautica-2": {
    "name": "Subnautica 2",
@@ -6780,7 +6780,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-gunny-ascend-launches-february-11-2027-f",
-   "n": 67
+   "n": 68
   },
   "switch-2": {
    "name": "Switch 2",
@@ -6797,7 +6797,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-mr-records-launches-march-25-2027",
-   "n": 46
+   "n": 47
   },
   "sword-and-fairy-4": {
    "name": "Sword & Fairy 4",
@@ -6980,7 +6980,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 138
+   "n": 141
   },
   "tense": {
    "name": "tense",
@@ -7036,7 +7036,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-pagesix-pwxqcl_helq",
-   "n": 4
+   "n": 5
   },
   "the-debut": {
    "name": "The Debut",
@@ -7739,7 +7739,7 @@
    "born": "2026-12-12",
    "by": "model",
    "from": "mag-wired-jw0s_fzpzn8",
-   "n": 15
+   "n": 16
   },
   "witchfire": {
    "name": "Witchfire",
@@ -7855,7 +7855,7 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-talaka-launches-january-21-2027",
-   "n": 75
+   "n": 76
   },
   "xplorite": {
    "name": "Xplorite",
@@ -7908,7 +7908,7 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 3
+   "n": 4
   },
   "zero-hope": {
    "name": "Zero Hope",

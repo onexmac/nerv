@@ -3,9 +3,52 @@
   "year": 2026,
   "week": 53,
   "date": "2026-12-30",
-  "updatedAt": "2026-12-30T18:02:02.688Z",
+  "updatedAt": "2026-12-31T00:02:41.479Z",
   "isSample": false,
   "items": [
+    {
+      "id": "zzz-zenless-zone-zero-version-3-5-update-in",
+      "franchise": "zzz",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Zenless Zone Zero version 3.5 update ‘In Our Times’ launches January 13, 2027",
+      "dek": "The version 3.5 update for Zenless Zone Zero [38 articles]\" href=\"https://www.gematsu.com/games/zenless-zone-zero\">Zenless Zone Zero ,…",
+      "body": [
+        "With Roscaelifer’s anniversary arriving alongside Gilded Carrot Day, the Celestial Nexus will open its arms to New Eridu even more now that the crisis has passed, and the long-retired diva Cersea—Cecilia—will join the roster as an S-Rank Agent. The new version also brings Ridu Times reporter Hugie Hermond on board, a series of Gilded Carrot Day events, and a brand-new free outfit voting event. The prize pool for the Polychromes splitting event will grow to 6.6 billion Polychromes for Proxies to compete for and…"
+      ],
+      "date": "2026-12-30",
+      "when": "2027-01-13",
+      "tags": [
+        "release",
+        "update"
+      ],
+      "genre": "Action RPG",
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/zenless-zone-zero-version-3-5-update-in-our-times-launches-january-13-2027",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_021.jpg",
+      "added": "2026-12-30",
+      "photos": [
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_021.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_001.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_002.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_003.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_004.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_005.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_006.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_007.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_008.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_009.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_010.jpg",
+        "https://www.gematsu.com/wp-content/uploads/2026/12/Zenless-Zone-Zero_2026_12-30-26_011.jpg"
+      ],
+      "nodes": [
+        "zenless-zone-zero",
+        "action-rpg",
+        "games",
+        "brand"
+      ]
+    },
     {
       "id": "tfd-the-first-descendant-hotfix-1-4-12d",
       "franchise": "descendant",
@@ -37,6 +80,34 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-dexter-resurrection-season-2-finale-leak",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Dexter: Resurrection Season 2 Finale Leaks Online, Producer Responds",
+      "dek": "The season finale of Dexter: Resurrection has leaked online, prompting a response from one of the show's producers.",
+      "body": [
+        "It's currently not clear how exactly the episode leaked, but it has been available online for a little less than a week now. If you're looking to avoid spoilers for the last episode of Dexter: Resurrection Season 2, we recommend either steering clear of the internet until it premieres on Friday or taking extreme caution and muting key terms. I've already seen big spoilers blasted in the titles and thumbnails of various YouTube videos, as well as social media posts that blatantly lay it all out there."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "update"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/dexter-resurrection-season-2-finale-leaks-online-producer-responds",
+      "image": "https://assets-prd.ignimgs.com/2026/12/30/dexter-resurrection-ep9-1798654680804.jpg",
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.533,
+        "y": 0.267
+      },
+      "nodes": [
+        "games",
+        "season"
+      ]
+    },
     {
       "id": "rdr-playstation-plus-january-2027-free-games",
       "franchise": "radar",
@@ -660,6 +731,61 @@
       ]
     },
     {
+      "id": "rdr-arcade-archives-kung-fu-taikun-launches",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Arcade Archives Kung-Fu Taikun launches December 31",
+      "dek": "Arcade [381 articles]\" href=\"https://www.gematsu.com/platforms/arcade\">Arcade Archives 2 Kung-Fu Taikun will launch for PS5 [13,776…",
+      "body": [
+        "Arcade [381 articles]\" href=\"https://www.gematsu.com/platforms/arcade\">Arcade Archives 2 Kung-Fu Taikun will launch for PS5 [13,776 articles]\" href=\"https://www.gematsu.com/platforms/playstation/ps5\">PlayStation 5 , Xbox Series [10,489 articles]\" href=\"https://www.gematsu.com/platforms/xbox/xbox-series\">Xbox Series , and Switch 2 [2,365 articles]\" href=\"https://www.gematsu.com/platforms/nintendo/switch-2\">Switch 2 , and Arcade Archives Kung-Fu Taikun for PS4 [29,224 articles]\"…"
+      ],
+      "date": "2026-12-30",
+      "when": "2026-12-31",
+      "tags": [
+        "release"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/arcade-archives-kung-fu-taikun-launches-december-31",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Arcade-Archives-Kung-Fu-Taikun_12-30-26.jpg",
+      "random": true,
+      "added": "2026-12-30",
+      "nodes": [
+        "games",
+        "xbox-series",
+        "switch-2",
+        "switch"
+      ]
+    },
+    {
+      "id": "rdr-japanese-game-creators-discuss-2027-ambi",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 1,
+      "title": "Japanese game creators discuss 2027 ambitions [Update]",
+      "dek": "Famitsu has published the 2027 edition of its annual end-of-year interviews with Japanese game creators.",
+      "body": [
+        "Famitsu has published the 2027 edition of its annual end-of-year interviews with Japanese game creators. The website interviewed 182 creators this year, several of which tease new titles and announcements to come in 2027.",
+        "■ Idea Factory [1,556 articles]\" href=\"https://www.gematsu.com/companies/idea-factory\">Idea Factory",
+        "(Known as producer / director for the Neptunia [54 articles]\" href=\"https://www.gematsu.com/series/neptunia\">Neptunia series, MADO MONOGATARI: Fia and the Wondrous Academy [12 articles]\"…"
+      ],
+      "date": "2026-12-25",
+      "tags": [
+        "update"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/japanese-game-creators-discuss-2027-ambitions",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Famitsu-Creator-Interviews-2027_12-25-26.jpg",
+      "random": true,
+      "added": "2026-12-30",
+      "nodes": [
+        "games",
+        "interview"
+      ]
+    },
+    {
       "id": "rdr-the-end-of-history-launches-january-11-2",
       "franchise": "radar",
       "kind": "game",
@@ -721,7 +847,6 @@
         "x": 0.635,
         "y": 0.393
       },
-      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "bethesda",
@@ -758,7 +883,6 @@
         "x": 0.578,
         "y": 0.257
       },
-      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "adventure"
@@ -793,7 +917,6 @@
         "x": 0.517,
         "y": 0.242
       },
-      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "fantasy",
@@ -838,7 +961,6 @@
         "x": 0.608,
         "y": 0.242
       },
-      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "studios"
@@ -864,7 +986,6 @@
       "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Fate-Extra-Record-PV_12-28-26.jpg",
       "random": true,
       "added": "2026-12-30",
-      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "fate-extra-record",
@@ -904,7 +1025,6 @@
         "x": 0.486,
         "y": 0.212
       },
-      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "early-access",
@@ -938,13 +1058,228 @@
         "x": 0.491,
         "y": 0.26
       },
-      "away": "2026-12-30T18:01:54.058Z",
       "nodes": [
         "games",
         "season",
         "interview",
         "mystery"
       ]
+    },
+    {
+      "id": "trl-lore-teaser-old-capital-reconstruction-plan",
+      "franchise": "zzz",
+      "kind": "game",
+      "status": "out",
+      "importance": 3,
+      "title": "Lore Teaser – \"Old Capital Reconstruction Plan\" – Zenless Zone Zero",
+      "dek": "Trailer from Zenless Zone Zero's channel.",
+      "body": [
+        "\"Old Capital Reconstruction Plan_v8194\": Written by: Ghost No more changes, I swear. ...Except for incidents caused by force majeure, including Youkai.",
+        "—— Special Appearances ——: Ashley Dragnard Merrow Lamentia Rosvita Perrault Hyde Gardener Lyosia Alfheim Leona Noctua Lilith Antyhope",
+        "That is Zenless Zone Zero's own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer",
+        "teaser"
+      ],
+      "source": "Zenless Zone Zero",
+      "url": "https://www.youtube.com/watch?v=xshQmHAMGWI",
+      "image": "https://i.ytimg.com/vi/xshQmHAMGWI/maxresdefault.jpg",
+      "video": {
+        "id": "xshQmHAMGWI",
+        "kind": "video",
+        "title": "Lore Teaser - \"Old Capital Reconstruction Plan\" | Zenless Zone Zero",
+        "by": "Zenless Zone Zero",
+        "thumb": "https://i.ytimg.com/vi/xshQmHAMGWI/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-vindictus-defying-fate-noctia-character-stor",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Vindictus: Defying Fate – Noctia Character Story Trailer",
+      "dek": "Trailer from IGN's channel; the same one is on GameTrailers.",
+      "body": [
+        "Take a look at the Noctia Character Story Trailer for Vindictus: Defying Fate, a dark fantasy online action RPG developed by Nexon. Players will hear the backstory of Noctia, who fights to go beyond the screams in her head and carry the silence into battle. Fight as Noctia in Vindictus: Defying Fate, coming soon to PlayStation 5 (PS5) and PC (Steam).",
+        "That is IGN's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=S-oVn2pPKI8",
+      "image": "https://i.ytimg.com/vi/S-oVn2pPKI8/maxresdefault.jpg",
+      "video": {
+        "id": "S-oVn2pPKI8",
+        "kind": "video",
+        "title": "Vindictus: Defying Fate - Official Noctia Character Story Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/S-oVn2pPKI8/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.744,
+        "y": 0.207
+      }
+    },
+    {
+      "id": "trl-welcome-to-lightford-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Welcome to Lightford – Gameplay Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Don't miss the Gameplay Trailer for Welcome to Lightford, a first-person investigative mystery horror game developed by NightInk Interactive. Players will traverse the present and future of a town with a deeper secret than meets the eye. Investigate anomalies, engage with supernatural conspiracies, and think unorthodoxly to survive the town.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=zzXroRlJLkw",
+      "image": "https://i.ytimg.com/vi/zzXroRlJLkw/maxresdefault.jpg",
+      "video": {
+        "id": "zzXroRlJLkw",
+        "kind": "video",
+        "title": "Welcome to Lightford - Official Gameplay Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/zzXroRlJLkw/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.136,
+        "y": 0.408
+      }
+    },
+    {
+      "id": "trl-5-force-fighters-release-date",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "5 Force Fighters – Release Date Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "5 Force Fighters will be released on 9 March 2027 for PC.",
+        "5 Force Fighters is a hand-drawn 2D fighter that’s easy to pick up and deep to master. Charge your heavies, cancel with Force attacks, and use the Focus Breaker to break your rival’s Focus. Five teens with elemental powers take on the Bloodless. Online rollback, local versus, Training and Tutorial.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "trailer",
+        "release date"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=p9xE4NtqaCM",
+      "image": "https://i.ytimg.com/vi/p9xE4NtqaCM/maxresdefault.jpg",
+      "video": {
+        "id": "p9xE4NtqaCM",
+        "kind": "video",
+        "title": "5 Force Fighters - Official Release Date Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/p9xE4NtqaCM/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-carx-rally-early-access-release-date",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "CarX Rally – Early Access Release Date Trailer",
+      "dek": "Trailer from IGN's channel.",
+      "body": [
+        "Check out the Early Access Release Date Trailer for CarX Rally, an upcoming rally racing simulation game developed by CarX Technologies. Players will get behind the wheel of an array of vehicles across multiple tracks, intense weather conditions, and more. CarX Rally is launching into Early Access on February 15, 2027, on PC (Steam).",
+        "That is IGN's own description of the video."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "trailer",
+        "release date"
+      ],
+      "source": "IGN",
+      "url": "https://www.youtube.com/watch?v=Q7tBCC9tW74",
+      "image": "https://i.ytimg.com/vi/Q7tBCC9tW74/maxresdefault.jpg",
+      "video": {
+        "id": "Q7tBCC9tW74",
+        "kind": "video",
+        "title": "CarX Rally - Official Early Access Release Date Trailer",
+        "by": "IGN",
+        "thumb": "https://i.ytimg.com/vi/Q7tBCC9tW74/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-crimveil-demo",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Crimveil – Demo Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "CRIMVEIL is a 2D dark fantasy action RPG with sword combat, elemental spell combinations, and a ruined world to explore.",
+        "For centuries, the Ancient Ring has kept monsters out of the last human lands. Now the Black-Armored Knights march against it, with those same creatures at their side. You have been called to defend the Ring. To stop the knights, you'll have to venture beyond its protection.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=L3fIy2_Fdhs",
+      "image": "https://i.ytimg.com/vi/L3fIy2_Fdhs/maxresdefault.jpg",
+      "video": {
+        "id": "L3fIy2_Fdhs",
+        "kind": "video",
+        "title": "Crimveil - Official Demo Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/L3fIy2_Fdhs/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-headkeeper-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "HeadKeeper – Announcement Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Watch the Announcement Trailer for HeadKeeper, a pixel-based strategy deckbuilding roguelike developed by Klukva Games and Synthetic Domain. Players will seek to bring their deceased God back from oblivion by collecting dominoes, securing upgrades, and assembling the perfect set. HeadKeeper is coming soon to PC (Steam).",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=IXG1na8tJqI",
+      "image": "https://i.ytimg.com/vi/IXG1na8tJqI/maxresdefault.jpg",
+      "video": {
+        "id": "IXG1na8tJqI",
+        "kind": "video",
+        "title": "HeadKeeper - Official Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/IXG1na8tJqI/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.842,
+        "y": 0.43
+      }
     },
     {
       "id": "trl-jiaohun-demo-launch",
@@ -1037,6 +1372,36 @@
       }
     },
     {
+      "id": "trl-barrowholt-teaser",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Barrowholt – Teaser Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "The more we take from the forest, the more it takes back.",
+        "Barrowholt is a first-person dark fantasy survival game set in Anglo-Saxon Northumbria. The winter is long, the forest is dark, and no one lasts alone. Work together to survive. Think Lethal Company in a cursed Anglo-Saxon village.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "trailer",
+        "teaser"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=kCynj8d6kY0",
+      "image": "https://i.ytimg.com/vi/kCynj8d6kY0/maxresdefault.jpg",
+      "video": {
+        "id": "kCynj8d6kY0",
+        "kind": "video",
+        "title": "Barrowholt - Official Teaser Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/kCynj8d6kY0/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-company-of-heroes-definitive-edition-release",
       "franchise": "radar",
       "kind": "game",
@@ -1068,6 +1433,35 @@
         "x": 0.746,
         "y": 0.273
       }
+    },
+    {
+      "id": "trl-crawl-to-raydan-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Crawl to Raydan – Gameplay Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Here's a look at the Gameplay Trailer for Crawl to Raydan, a dungeon-crawling RPG developed by Samharia Studios. Players will fight to reach Raydan by rolling the dice from dungeon to dungeon. Traverse the six lands and seek revenge in Crawl to Raydan, coming soon to PC (Steam).",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=1CSLcKlvZ1w",
+      "image": "https://i.ytimg.com/vi/1CSLcKlvZ1w/maxresdefault.jpg",
+      "video": {
+        "id": "1CSLcKlvZ1w",
+        "kind": "video",
+        "title": "Crawl to Raydan - Official Gameplay Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/1CSLcKlvZ1w/maxresdefault.jpg"
+      },
+      "reel": true
     },
     {
       "id": "trl-draw-lie-release-date",
@@ -1104,6 +1498,63 @@
       }
     },
     {
+      "id": "trl-gigi-murins-world-of-whimsy-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Gigi Murin's World of Whimsy – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Gigi Murin's World of Whimsy is a sandbox simulation game featuring a variety of unique characters living their lives in a world controlled by the whimsical Gigi Murin. Help them survive and pursue their dreams while dealing with Gigi’s chaotic demands and punishments.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=7NoMQkvV0xs",
+      "image": "https://i.ytimg.com/vi/7NoMQkvV0xs/maxresdefault.jpg",
+      "video": {
+        "id": "7NoMQkvV0xs",
+        "kind": "video",
+        "title": "Gigi Murin's World of Whimsy - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/7NoMQkvV0xs/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-line-below",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "The Line Below – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "The Line Below is a top-down survival game set in Dustwell, a dead town after the bombs, with a flooding metro underneath it. There are no missions and no ending. You are one survivor, and the world only gets worse.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=OqjdzhMxOWw",
+      "image": "https://i.ytimg.com/vi/OqjdzhMxOWw/maxresdefault.jpg",
+      "video": {
+        "id": "OqjdzhMxOWw",
+        "kind": "video",
+        "title": "The Line Below - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/OqjdzhMxOWw/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-oswald-ravi-cabot-conyers-mykal-michelle-har",
       "franchise": "radar",
       "kind": "game",
@@ -1133,6 +1584,100 @@
       "reel": true
     },
     {
+      "id": "trl-tartessos-reveal",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "TARTESSOS – Reveal Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "TARTESSOS is a pixel art detective game I'm making on my own in Unreal Engine 5.",
+        "It's one rainy night. Your mentor is missing, and at dawn the whole street gets torn down. You have until sunrise to find him.Knock on doors and ask, or pick the lock. Show people the evidence, or hack the camera. How you get there changes how it ends.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "trailer",
+        "reveal"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=hguh16oSTYE",
+      "image": "https://i.ytimg.com/vi/hguh16oSTYE/maxresdefault.jpg",
+      "video": {
+        "id": "hguh16oSTYE",
+        "kind": "video",
+        "title": "TARTESSOS - Official Reveal Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/hguh16oSTYE/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-vividoor",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "VIVIDOOR – Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "VIVIDOOR is a story-driven VTuber raising sim × roguelike deckbuilder about a girl who feels something is missing. As her manager, you build the deck she streams with and shape who she becomes.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=CdssSEuglOA",
+      "image": "https://i.ytimg.com/vi/CdssSEuglOA/maxresdefault.jpg",
+      "video": {
+        "id": "CdssSEuglOA",
+        "kind": "video",
+        "title": "VIVIDOOR - Official Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/CdssSEuglOA/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.709,
+        "y": 0.219
+      }
+    },
+    {
+      "id": "trl-whispers-in-fog-cinematic",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Whispers in the Fog – Cinematic Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Whispers in the Fog is a first-person, narrative-driven psychological horror game. Search for your missing brother in a forgotten town consumed by fog. Explore abandoned locations, solve environmental puzzles as a familiar voice draws you deeper.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=1IDQZp_hrCA",
+      "image": "https://i.ytimg.com/vi/1IDQZp_hrCA/maxresdefault.jpg",
+      "video": {
+        "id": "1IDQZp_hrCA",
+        "kind": "video",
+        "title": "Whispers in the Fog - Official Cinematic Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/1IDQZp_hrCA/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.709,
+        "y": 0.433
+      }
+    },
+    {
       "id": "trl-zero-hour-console-launch",
       "franchise": "radar",
       "kind": "game",
@@ -1160,72 +1705,6 @@
         "thumb": "https://i.ytimg.com/vi/i5247luilN8/maxresdefault.jpg"
       },
       "reel": true
-    },
-    {
-      "id": "trl-tsarevna-age-of-tales-game-world",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Tsarevna: Age of Tales – Game World Trailer",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "Three realms. Ancient laws. A world thrown out of balance. Join Bayun the Cat for a tour of the environments of Tsarevna: Age of Tales in this new trailer for the upcoming action game where classical ballet becomes a deadly weapon. Explore the realms of Buyan, the world of mortals; Iriy, the heavenly realm; and Stronghold, a corridor for the souls of the dead descending to the underworld.",
-        "The world of Tsarevna: Age of Tales draws on reimagined elements of Slavic folklore and mythology. Familiar places and figures from traditional tales become part of a vast fantasy universe with its own history, rules, and mythology.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-27",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=8yiC7e23_JQ",
-      "image": "https://i.ytimg.com/vi/8yiC7e23_JQ/maxresdefault.jpg",
-      "video": {
-        "id": "8yiC7e23_JQ",
-        "kind": "video",
-        "title": "Tsarevna: Age of Tales - Official Game World Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/8yiC7e23_JQ/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.293,
-        "y": 0.209
-      }
-    },
-    {
-      "id": "trl-wanted-man-hugh-laurie",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "The Wanted Man – Trailer (2027) Hugh Laurie",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "Check out the trailer for The Wanted Man, an upcoming series starring Hugh Laurie. The Wanted Man follows crime boss Felix Carmichael as he plots his prison break to seek vengeance and restore his criminal empire.",
-        "If he doesn’t escape, he’ll lose everything.",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-27",
-      "tags": [
-        "trailer"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=Rl8Oqs2i9LI",
-      "image": "https://i.ytimg.com/vi/Rl8Oqs2i9LI/maxresdefault.jpg",
-      "video": {
-        "id": "Rl8Oqs2i9LI",
-        "kind": "video",
-        "title": "The Wanted Man - Official Trailer (2027) Hugh Laurie",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/Rl8Oqs2i9LI/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.778,
-        "y": 0.226
-      }
     },
     {
       "id": "trl-zenless-zone-zero-kafka-character-demo",
@@ -1320,6 +1799,388 @@
         "x": 0.5,
         "y": 0
       }
+    },
+    {
+      "id": "mag-id-a6iocpvsjew",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "The cast of 'The Body' reveal their hidden lore",
+      "dek": "Short from i-D's channel.",
+      "body": [
+        "From i-D's channel."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "i-D",
+      "url": "https://www.youtube.com/shorts/a6iOCPvsjew",
+      "image": "https://i.ytimg.com/vi/a6iOCPvsjew/oar2.jpg",
+      "video": {
+        "id": "a6iOCPvsjew",
+        "kind": "short",
+        "title": "The cast of 'The Body' reveal their hidden lore",
+        "by": "i-D",
+        "thumb": "https://i.ytimg.com/vi/a6iOCPvsjew/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.529,
+        "y": 0.142
+      },
+      "nodes": [
+        "style",
+        "the-body",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-ft-npv27gmufnq",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Trump claims Cuba has ‘unbelievably sophisticated’ weapons – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Speaking from his resort in Mar-a-Lago, Florida, Donald Trump hailed the attack on a navy base in Havana as a 'complete success'.⁠ ⁠ The US president said the strike destroyed facilities at the centre of Cuba's drone and missile programme, which US officials have claimed posed a threat to the US.⁠",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/npv27gmufNQ",
+      "image": "https://i.ytimg.com/vi/npv27gmufNQ/oar2.jpg",
+      "video": {
+        "id": "npv27gmufNQ",
+        "kind": "short",
+        "title": "Trump claims Cuba has ‘unbelievably sophisticated’ weapons | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/npv27gmufNQ/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.474,
+        "y": 0.119
+      },
+      "nodes": [
+        "business",
+        "donald-trump",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-elle-s16gfxt4pa8",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Ashley Park’s Mamma Mia! story is NOT what you think",
+      "dek": "Short from ELLE's channel.",
+      "body": [
+        "Emily in Paris star Ashley Park claims she had to call out mid-show during her Broadway debut in Mamma Mia! after a coconut oil mix-up 🥥🎭, got a tongue ulcer from Flamin’ Hot Cheetos and Sour Haribo 🌶️, and was a finalist in Michigan’s state classical piano championship 🎹 Lucas Bravo and Lucien Laviscount are sure she’d never walk off a stage. Are they right? Watch to the end 👀",
+        "From ELLE’s Where Is the Lie? with the cast of Emily in Paris. Watch the full episode on the ELLE channel. Emily in Paris season 6 premieres December 24 on Netflix.",
+        "From ELLE's channel."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "ELLE",
+      "url": "https://www.youtube.com/shorts/s16Gfxt4Pa8",
+      "image": "https://i.ytimg.com/vi/s16Gfxt4Pa8/oar2.jpg",
+      "video": {
+        "id": "s16Gfxt4Pa8",
+        "kind": "short",
+        "title": "Ashley Park’s Mamma Mia! story is NOT what you think 😳",
+        "by": "ELLE",
+        "thumb": "https://i.ytimg.com/vi/s16Gfxt4Pa8/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.489,
+        "y": 0.191
+      },
+      "nodes": [
+        "style",
+        "netflix",
+        "season",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-fqqk5svom2a",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Louisa Jacobson Always Does the Right Thing—Especially When it Comes to Fashion",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "is committed to doing the right thing—even when it means passing up an Our Legacy leather jacket mistakenly marked half price. What would you do in this situation?",
+        "Watch the full episode of at the link below.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/fqqK5Svom2A",
+      "image": "https://i.ytimg.com/vi/fqqK5Svom2A/oar2.jpg",
+      "video": {
+        "id": "fqqK5Svom2A",
+        "kind": "short",
+        "title": "Louisa Jacobson Always Does the Right Thing—Especially When it Comes to Fashion",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/fqqK5Svom2A/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.468,
+        "y": 0.265
+      },
+      "nodes": [
+        "style",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-pagesix-14l46hov0_u",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Furious Collin Gosselin accuses mom Kate of lying about Christmas reunion with siblings",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Collin Gosselin claimed his mom, Kate Gosselin, lied about having reunited with seven of her eight children for the holidays.",
+        "“I’ve seen this video going around where my mom is claiming that she is so happy to be surrounded by 7 of her children for the holidays,” Collin began in a social media video on Tuesday, sharing a screengrab from Kate’s Friday upload.",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/14L46hOV0_U",
+      "image": "https://i.ytimg.com/vi/14L46hOV0_U/oar2.jpg",
+      "video": {
+        "id": "14L46hOV0_U",
+        "kind": "short",
+        "title": "Furious Collin Gosselin accuses mom Kate of lying about Christmas reunion with siblings",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/14L46hOV0_U/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.455,
+        "y": 0.504
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-verge-5s2t-kqkp-o",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Melting a giant Mark Zuckerberg",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "We once melted a giant ice sculpture of Meta’s logo and Mark Zuckerberg for a feature on our site. Here’s a behind-the-scenes look at how we pulled it off.",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/5s2t-kqkp-o",
+      "image": "https://i.ytimg.com/vi/5s2t-kqkp-o/oar2.jpg",
+      "video": {
+        "id": "5s2t-kqkp-o",
+        "kind": "short",
+        "title": "Melting a giant Mark Zuckerberg",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/5s2t-kqkp-o/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "tech",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-a16z-fsuognbzxpk",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Kevin Systrom on starting a company",
+      "dek": "Short from a16z's channel.",
+      "body": [
+        "Kevin Systrom, co-founder of Instagram, on why a founder only needs to know enough to be dangerous.",
+        "He applied to Stanford planning to study computer science, found the classes too theoretical, and switched to management science and engineering. He and Mike Krieger launched Instagram on October 6, 2010.",
+        "From a16z's channel."
+      ],
+      "date": "2026-12-28",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "a16z",
+      "url": "https://www.youtube.com/shorts/FsuogNBZxPk",
+      "image": "https://i.ytimg.com/vi/FsuogNBZxPk/oar2.jpg",
+      "video": {
+        "id": "FsuogNBZxPk",
+        "kind": "short",
+        "title": "Kevin Systrom on starting a company",
+        "by": "a16z",
+        "thumb": "https://i.ytimg.com/vi/FsuogNBZxPk/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.528,
+        "y": 0.204
+      },
+      "nodes": [
+        "tech",
+        "science",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-insideedition-wtd4ncqsyck",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "What Mysterious Creature Is Trying To Get Into This Tent?",
+      "dek": "Short from Inside Edition's channel.",
+      "body": [
+        "Campers in Western Australia had an uninvited guest one evening. But what was it? The whole encounter was caught on camera.",
+        "From Inside Edition's channel."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/shorts/WTd4NcqsyCk",
+      "image": "https://i.ytimg.com/vi/WTd4NcqsyCk/oar2.jpg",
+      "video": {
+        "id": "WTd4NcqsyCk",
+        "kind": "short",
+        "title": "What Mysterious Creature Is Trying To Get Into This Tent? #shorts",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/WTd4NcqsyCk/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "culture",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-wired-ymeaovtaa4i",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "The Theme Tune of Arrakis",
+      "dek": "Short from WIRED's channel.",
+      "body": [
+        "Hans Zimmer joins WIRED to answer the internet’s burning questions about film scoring. How did Hans Zimmer make the _Dune_ score sound so sandy? How is the _Interstellar_ score so good? What film score brings Hans Zimmer to tears? Answers to these questions and many more await on Film Scoring Support.",
+        "From WIRED's channel."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "WIRED",
+      "url": "https://www.youtube.com/shorts/ymeAoVtAA4I",
+      "image": "https://i.ytimg.com/vi/ymeAoVtAA4I/oar2.jpg",
+      "video": {
+        "id": "ymeAoVtAA4I",
+        "kind": "short",
+        "title": "The Theme Tune of Arrakis",
+        "by": "WIRED",
+        "thumb": "https://i.ytimg.com/vi/ymeAoVtAA4I/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.526,
+        "y": 0.178
+      },
+      "nodes": [
+        "tech",
+        "short",
+        "wired"
+      ]
+    },
+    {
+      "id": "mag-vanityfair-kjdn4r6kcna",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "\"We cheered for Paul... And then at the end of Part Two, he slightly started to change.\"",
+      "dek": "Short from Vanity Fair's channel.",
+      "body": [
+        "Denis Villeneuve explores how Paul's choices became ambiguous, ultimately making him a feared, unpredictable figure who lost his soul.",
+        "ABOUT VANITY FAIR: Arts and entertainment, business and media, politics, and world affairs—Vanity Fair’s features and exclusive videos capture the people, places, and ideas that define modern culture.",
+        "From Vanity Fair's channel."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Vanity Fair",
+      "url": "https://www.youtube.com/shorts/kJDn4r6kcNA",
+      "image": "https://i.ytimg.com/vi/kJDn4r6kcNA/oar2.jpg",
+      "video": {
+        "id": "kJDn4r6kcNA",
+        "kind": "short",
+        "title": "\"We cheered for Paul... And then at the end of Part Two, he slightly started to change.\"",
+        "by": "Vanity Fair",
+        "thumb": "https://i.ytimg.com/vi/kJDn4r6kcNA/oar2.jpg"
+      },
+      "added": "2026-12-30",
+      "focus": {
+        "x": 0.476,
+        "y": 0.16
+      },
+      "nodes": [
+        "culture",
+        "politics",
+        "short"
+      ]
     },
     {
       "id": "mag-pagesix-hydcj2bvtpi",
@@ -2730,13 +3591,21 @@
       "franchise": "zzz",
       "label": "Version 3.5",
       "state": "dated",
-      "at": "2026-12-30",
+      "at": "2027-01-13",
       "now": "3.4 is live",
-      "source": "Steam",
-      "url": "https://store.steampowered.com/news/app/4162040/view/1852363463761515",
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/zenless-zone-zero-version-3-5-update-in-our-times-launches-january-13-2027",
       "image": "https://gamespace.com/wp-content/uploads/2026/11/Zenless-Zone-Zero-Announced-Two-New-Characters-Cecilia-Hugie.jpg",
-      "asked": "zzz-zenless-zone-zero-version-3-5-in-our-tim",
+      "asked": "zzz-zenless-zone-zero-version-3-5-update-in",
+      "video": {
+        "id": "R5mv0z0Gao4",
+        "kind": "video",
+        "title": "Zenless Zone Zero - Official 'In Our Times' Version 3.5 Teaser Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/R5mv0z0Gao4/maxresdefault.jpg"
+      },
       "also": [
+        "https://www.youtube.com/watch?v=R5mv0z0Gao4",
         "https://patchcountdown.org/zenless-zone-zero/",
         "https://updatecountdown.info/zenless-zone-zero",
         "https://store.steampowered.com/news/app/4162040/view/1850460853003049"
@@ -2859,7 +3728,7 @@
     "url": "https://store.steampowered.com/app/2953520/",
     "trailer": 257433354
   },
-  "run": "refresh",
+  "run": "full",
   "led": [
     "rdr-the-end-of-history-launches-january-11-2"
   ],
