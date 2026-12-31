@@ -1,4 +1,4 @@
-// TOASTD: Turing Orbital Ace Space Trooper Dog. The game itself: fingers in, the sim's steps, the view, the sounds, and
+// TOASTD: Turbo Orbital Ace Space Trooper Dog. The game itself: fingers in, the sim's steps, the view, the sounds, and
 // the one card there is over them (./card.ts: the home page, his biscuits, a hint, the menu). Plain DOM and WebGL, so the lab's artifact and the
 // app's page run the same code.
 import { mountVvv } from "../../components/vvv/plain";
@@ -10,6 +10,7 @@ import { sheet } from "./marks";
 import { buildLevel, W, type Atlas } from "./level";
 import { ON_HIM, REST, Wheel } from "./wheel";
 import { burst, Intro, SHOT, type Reel } from "./intro";
+import { Pips } from "./pips";
 import { Route, type Leg } from "./route";
 import { Sfx } from "./sfx";
 import { ICE, PULL, RELOAD, Sim, type Ev } from "./sim";
@@ -36,7 +37,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   card.size();
   const art = await coming;
 
-  const L = buildLevel(art.atlas), route = play?.route && new Route(play.route, L.rooms.map((r) => r.from)), sim = new Sim(L), dog = new Actor(art.atlas.frames), sfx = new Sfx();
+  const L = buildLevel(art.atlas), route = play?.route && new Route(play.route, L.rooms.map((r) => r.from)), sim = new Sim(L), dog = new Actor(art.atlas.frames), sfx = new Sfx(), pips = new Pips(() => sfx.desk);
   // the title's letters open one by one, as the paintings come
   let come = 0;
   const images = await Promise.all(art.atlas.textures.map(async (t) => { const i = new Image(); i.src = art.url(t.name); await i.decode(); card.load(++come / art.atlas.textures.length); return i; }));
@@ -49,8 +50,9 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   const intro = new Intro(canvas, play?.intro, () => { card.back(); started = untold = true; clock = falls = 0; }, () => sfx.hush());
   card.el.before(intro.el); void play?.intro?.sound.then((b) => sfx.keep(b));
   const watch = () => {
+    sfx.wake(); pips.go();
     if (!intro.ready) { begin(); say(HOW, 5); return; }
-    sim.enter(0); view.settle(sim); card.where(0); hush(); sfx.wake(); log.note("intro");
+    sim.enter(0); view.settle(sim); card.where(0); hush(); log.note("intro");
     card.lend(); intro.play(card.box); void sfx.reel(() => (intro.on ? intro.at : -1));
   };
 
@@ -173,6 +175,8 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   const press = (id: number, e: { clientX: number; clientY: number }, now: number) => {
     if (card.up === "menu") { card.turn(false); return false; }
     if (sim.won || card.coming) return false;
+    // the title's queue is open: this tap only puts it away
+    if (card.queue.on) { card.queue.set(false); return false; }
     // enough of the film: this finger is his already, and its tap no swing of the sword
     over = intro.on; if (over) { log.note("skip", { at: +intro.at.toFixed(1) }); intro.end(); }
     finger = id; from = at = place(e); early = shot = -1e9; since = now; fired = spent = false; far = 0; home = false;
@@ -233,7 +237,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   const lost = (e: PointerEvent) => { if (!other(e) && e.pointerId === finger) lose(); };
   // a mouse has one pointer, so its other button (or the space bar) is the second finger
   const second = (e: MouseEvent) => { if (e.button > 0 && finger !== null) fire(e.timeStamp); };
-  const key = (e: KeyboardEvent) => { if (e.key === "Escape") { card.turn(false); close(false); } if ("123".includes(e.key) && e.key && sim.arm(+e.key as 1 | 2 | 3)) { close(false); say(NAMES[+e.key], 1.2); } if ((e.key === " " || e.key === "f") && !e.repeat) { e.preventDefault(); if (finger !== null) fire(e.timeStamp); else if (card.up === "home" && !card.coming) begin(); else if (card.up === "bar") cut(); } };
+  const key = (e: KeyboardEvent) => { if (e.key === "Escape") { card.queue.set(false); card.turn(false); close(false); } if ("123".includes(e.key) && e.key && sim.arm(+e.key as 1 | 2 | 3)) { close(false); say(NAMES[+e.key], 1.2); } if ((e.key === " " || e.key === "f") && !e.repeat) { e.preventDefault(); if (finger !== null) fire(e.timeStamp); else if (card.up === "home" && !card.coming) begin(); else if (card.up === "bar") cut(); } };
   const no = (e: Event) => e.preventDefault();
   frame.addEventListener("touchstart", touchDown, { passive: false }); frame.addEventListener("touchmove", touchMove, { passive: true }); frame.addEventListener("touchend", touchUp); frame.addEventListener("touchcancel", touchLost);
   frame.addEventListener("pointerdown", down); frame.addEventListener("pointermove", move); frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", lost);
@@ -244,9 +248,9 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   // ---- the menu
   const set = () => log.note("set", { set: tuned() });
   const go = (room: number) => { intro.end(); close(false); lesson = -1; log.note("jump", { i: room }); sim.enter(room); clock = falls = 0; begin(); view.settle(sim); card.where(room); teach(room); };
-  const leave = () => { intro.end(); lose(); hush(); card.rise(() => { sim.enter(0); started = false; clock = falls = 0; view.settle(sim); card.where(0); }); };
+  const leave = () => { intro.end(); lose(); hush(); pips.arrive(); card.rise(() => { sim.enter(0); started = false; clock = falls = 0; view.settle(sim); card.where(0); }); };
   card.fill({
-    rooms: L.rooms.map((q) => ({ name: q.name, world: L.stages.find((z) => z.world === q.world)!.name })), go, home: leave, again: () => go(0), haptic: () => haptic.select(),
+    rooms: L.rooms.map((q) => ({ name: q.name, world: L.stages.find((z) => z.world === q.world)!.name })), go, home: leave, again: () => go(0), haptic: () => haptic.select(), sound: pips,
     knobs: [
       { front: true, label: "Pull", names: ["Back", "Forward"], on: () => +push, pick: (i) => { push = !!i; set(); } },
       { front: true, label: "Flight", names: ["Arc", "Straight"], on: () => +(sim.flight === "dart"), pick: (i) => { sim.flight = i ? "dart" : "arc"; set(); } },
@@ -392,7 +396,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   const seen = () => { paused = document.hidden; last = 0; if (paused) { log.flush(); sfx.sleep(); } else if (started) sfx.wake(); };
   const leaving = () => log.flush();
   document.addEventListener("visibilitychange", seen); window.addEventListener("pagehide", leaving);
-  card.invite("Tap to start"); render();
+  render();
   raf = requestAnimationFrame(tick);
 
   return {

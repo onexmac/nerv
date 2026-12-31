@@ -3,6 +3,10 @@ export default async function (page, check) {
   await page.waitForFunction(() => window.toastd, null, { timeout: 30000 });
   await page.waitForTimeout(600);
   await check("title");
+  await page.evaluate(() => document.querySelector(".td-dots").click());
+  await page.waitForTimeout(900);
+  await check("title, the queue open");
+  await page.evaluate(() => document.querySelector(".td-dots").click());
   await page.evaluate(() => { toastd.hold(true); toastd.bench(true); for (let i = 0; i < 90; i++) toastd.step(1 / 60); toastd.render(); });
   await page.waitForTimeout(200);
   await check("bench open");

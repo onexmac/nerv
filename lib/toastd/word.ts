@@ -33,7 +33,7 @@ export const WORD = { w: WIDTHS.reduce((s, w) => s + w + GAP, -GAP), h: 1000 };
 /** Where the word is: its middle, how long and how tall it is, and how far it's turned (a quarter turn back and it reads upwards). */
 export type Lay = { x: number; y: number; w: number; h: number; turn: number };
 /** How far along the word each letter starts, from the word's middle. */
-export const along = (w: number) => { const k = w / WORD.w; let x = -w / 2; return WIDTHS.map((v) => { const at = x; x += (v + GAP) * k; return at; }); };
+const along = (w: number) => { const k = w / WORD.w; let x = -w / 2; return WIDTHS.map((v) => { const at = x; x += (v + GAP) * k; return at; }); };
 /** The letters, one path each. */
 export function letters({ x, y, w, h, turn }: Lay): string[] {
   const k = w / WORD.w, c = Math.cos(turn), s = Math.sin(turn), at = along(w);

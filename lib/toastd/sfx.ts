@@ -17,6 +17,8 @@ export class Sfx {
       if (this.c.state === "suspended") void this.c.resume();
     } catch { this.on = false; }
   }
+  /** Where the interface plays its own (./pips.ts), as long as there is sound. */
+  get desk() { return this.on && this.c && this.out && this.noise ? { c: this.c, out: this.out, noise: this.noise } : null; }
   sleep() { void this.c?.suspend(); }
   private track: AudioBuffer | null = null; private runs: { s: AudioBufferSourceNode; g: GainNode } | null = null; private file: ArrayBuffer | null = null;
   /** A film's own sound, read once there is something to read it with. */

@@ -43,20 +43,30 @@
 /* a letter opens as the art does */
 .td-pale { fill: var(--td-pale); transition: opacity 0.4s; }
 .td-pale[data-on] { opacity: 0; }
-.td-words { position: absolute; left: 0; top: 0; pointer-events: none; }
-.td-words span { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; }
-.td .td-words { font-size: 13px; line-height: 14px; font-weight: 600; }
-.td .td-top { position: absolute; left: 20px; right: 20px; margin: 0; padding: 0; text-align: center; opacity: var(--home, 1); pointer-events: auto; }
-.td .td-top[inert] { pointer-events: none; }
-/* on the white page the pills are pale, and what's on is the page itself */
-.td-top .td-both { background: var(--td-pale); color: var(--td-ink); }
-.td-top .td-both::before { background: var(--td-page); }
-.td-top .td-both span { opacity: 0.62; }
-.td-cue { position: absolute; left: 20px; height: 46px; display: flex; align-items: center; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-.td .td-cue { font-size: 15px; line-height: 20px; font-weight: 600; }
-.td-cue[data-on] { opacity: var(--home, 0); }
-.td-words, .td .td-top { transition: opacity 0.18s; }
-.td .td-card[data-lent] :is(.td-words, .td-top, .td-cue) { opacity: 0; }
+/* his name under it, in the word's own type with a thin stem (./thin.ts) */
+.td-words { position: absolute; left: 0; top: 0; color: var(--td-word); pointer-events: none; }
+.td-stem { fill: none; stroke: currentColor; }
+/* and at the end of its line four dots, that slide out into a queue of settings (./queue.ts) */
+.td-queue { position: absolute; height: var(--key); border-radius: calc(var(--key) / 2); overflow: hidden; opacity: var(--home, 1); pointer-events: auto; touch-action: none; }
+.td-queue::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--td-pale); opacity: var(--ground, 0); }
+.td-queue[inert] { pointer-events: none; }
+.td-dots { position: absolute; right: 0; top: 0; width: var(--key); height: var(--key); }
+.td-dots span { display: grid; place-items: center; height: 100%; }
+.td .td-dots:focus-visible, .td .td-list button:focus-visible { outline-offset: -3px; }
+.td-list { position: absolute; right: var(--key); top: var(--pad); bottom: var(--pad); display: flex; gap: var(--pad); }
+.td .td-list button { position: relative; flex: 1 1 auto; display: grid; justify-items: center; min-width: 0; padding: 0 9px; border-radius: var(--in); font-size: 12.5px; line-height: 16px; white-space: nowrap; }
+.td-face { position: absolute; overflow: hidden; border-radius: var(--in); background: var(--td-page); }
+.td-row, .td-ghost { display: flex; gap: 5px; }
+.td-row { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.td-ghost { grid-area: 1 / 1; visibility: hidden; }
+.td-list em { opacity: 0.62; }
+.td-list b { font-weight: 600; }
+.td .fl { position: relative; display: inline-block; overflow-x: clip; }
+.td .fl > span { visibility: hidden; }
+.td .fl > i { position: absolute; inset: 0; text-align: center; font-style: normal; }
+.td-list button:active { opacity: 0.7; }
+.td-words, .td-queue { transition: opacity 0.18s; }
+.td .td-card[data-lent] :is(.td-words, .td-queue) { opacity: 0; }
 
 /* the bar: what he has left, and what he has in his paws */
 .td-hud { position: absolute; left: 0; right: 0; top: 0; height: 46px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; opacity: var(--hud, 0); pointer-events: none; }
