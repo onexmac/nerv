@@ -9,7 +9,7 @@ import { Card, type Film } from "./card";
 import { sheet } from "./marks";
 import { buildLevel, W, type Atlas } from "./level";
 import { ON_HIM, REST, Wheel } from "./wheel";
-import { Intro, SHOT, type Reel } from "./intro";
+import { burst, Intro, SHOT, type Reel } from "./intro";
 import { Route, type Leg } from "./route";
 import { Sfx } from "./sfx";
 import { PULL, RELOAD, Sim, type Ev } from "./sim";
@@ -45,12 +45,12 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   /** What there is to say waits till the bar is down again. */
   let untold = false;
   // from the title into the tower: while it runs, the game stands behind it as its last picture has it
-  const intro = new Intro(canvas, play?.intro, () => { card.away = false; started = untold = true; clock = falls = 0; }, () => sfx.hush());
+  const intro = new Intro(canvas, play?.intro, () => { card.back(); started = untold = true; clock = falls = 0; }, () => sfx.hush());
   card.el.before(intro.el); void play?.intro?.sound.then((b) => sfx.keep(b));
   const watch = () => {
     if (!intro.ready) { begin(); say(HOW, 5); return; }
     sim.enter(0); view.settle(sim); card.where(0); hush(); sfx.wake(); log.note("intro");
-    card.away = true; card.fold(); intro.play(card.box); void sfx.reel(() => (intro.on ? intro.at : -1));
+    card.lend(); intro.play(card.box); void sfx.reel(() => (intro.on ? intro.at : -1));
   };
 
   // ---- the size of things
@@ -330,6 +330,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   };
   const step = (real: number) => {
     intro.step(real, canvas.clientWidth, canvas.clientHeight, view.cam, unit);
+    if (card.lent) { const { big, left } = burst(intro.since); if (intro.since > 0) card.blow(big, left, intro.about); }
     if (untold && card.here) { untold = false; say(HOW, 5); }
     if (card.up !== "menu" && !card.coming && !(intro.on && intro.t > SHOT.after)) {
       // time thickens while he aims: a lot in the air, but only for so long

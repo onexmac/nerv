@@ -11,17 +11,22 @@ const srv = http.createServer((q, r) => { const f = path.join(dir, path.normaliz
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), W = 420, H = 790;
 let bad = 0; const ok = (name, yes, more = "") => { if (!yes) bad++; console.log(yes ? "ok " : "NO ", name, more); };
 const page = async () => { const p = await (await b.newContext({ ...devices["iPhone 14 Pro"], viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage(); p.on("pageerror", (e) => ok("no errors", false, e.message)); await p.goto(`http://localhost:${srv.address().port}/toastd.html`); await p.waitForFunction(() => window.toastd?.intro?.ready, null, { timeout: 60000 }); await p.waitForTimeout(300); return p; };
-const st = (p) => p.evaluate(() => { const { intro: i, card: c, sim: s } = window.toastd; return { on: i.on, covers: i.covers, at: +i.at.toFixed(2), away: c.away, up: c.up, says: c.says, room: s.room, x: +s.dog.x.toFixed(1), y: +s.dog.y.toFixed(1), stands: s.dog.on, sword: s.dog.sword, aim: s.aim.on }; });
+const st = (p) => p.evaluate(() => { const { intro: i, card: c, sim: s } = window.toastd; return { on: i.on, covers: i.covers, at: +i.at.toFixed(2), away: c.away, lent: c.lent, up: c.up, says: c.says, room: s.room, x: +s.dog.x.toFixed(1), y: +s.dog.y.toFixed(1), stands: s.dog.on, sword: s.dog.sword, aim: s.aim.on }; });
 const touch = (p, type, x, y) => p.evaluate(([type, x, y]) => { const c = document.querySelector(".td-stage"), t = new Touch({ identifier: 7, target: c, clientX: x, clientY: y }); c.dispatchEvent(new TouchEvent(`touch${type}`, { bubbles: true, cancelable: true, touches: type === "end" ? [] : [t], targetTouches: type === "end" ? [] : [t], changedTouches: [t] })); }, [type, x, y]);
 await Promise.all([async () => {
-  const p = await page(); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(700); const a = await st(p);
-  ok("a tap on the title starts the film, and the page goes", a.on && a.covers && a.away && a.at > 0, JSON.stringify(a));
+  const p = await page(); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(350); const a = await st(p);
+  ok("a tap on the title starts the film, behind the letters", a.on && a.covers && !a.away && a.lent && a.up === "home", JSON.stringify(a));
+  await p.waitForFunction(() => window.toastd.intro.since > 0.5, null, { timeout: 20000 }); const c = await st(p);
+  ok("the blow takes the page away", c.on && c.away && !c.lent && c.up === "bar", JSON.stringify(c));
   await p.waitForFunction(() => !window.toastd.intro.on, null, { timeout: 45000 }); const z = await st(p); await p.waitForTimeout(1500); const e = await st(p);
   ok("it runs to its end by itself", z.at > 8, `${z.at} s`); ok("and there he stands, in the first room, with the words over him", e.stands === "floor" && !e.room && e.x === a.x && e.up === "bar" && !e.away && !!e.says, JSON.stringify(e));
   ok("the game is its own size again", await p.evaluate(() => !document.querySelector(".td-stage").style.transform && document.querySelector(".td-intro").hidden));
 }, async () => {
   const p = await page(); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(1500); const a = await st(p); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(120); const e = await st(p); await p.waitForTimeout(900); const z = await st(p);
   ok("a tap in the middle ends it", a.on && !e.on && !e.covers, `at ${e.at} s`); ok("and is no swing of the sword", e.sword < 0 && z.sword < 0 && z.stands === "floor");
+}, async () => {
+  const p = await page(); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(400); const a = await st(p); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(1600); const e = await st(p);
+  ok("a tap while the letters still stand ends it too, and the page goes up", a.lent && !e.on && !e.lent && !e.away && e.up === "bar" && e.stands === "floor" && !!e.says, JSON.stringify(e));
 }, async () => {
   const p = await page(); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(1500); await touch(p, "start", 200, 400); for (let i = 1; i < 8; i++) { await touch(p, "move", 200 - i * 5, 400 + i * 14); await p.waitForTimeout(16); } await p.waitForTimeout(150); const e = await st(p); await touch(p, "end", 165, 498); await p.waitForTimeout(150); const z = await st(p);
   ok("a pull in the middle is his first sling", !e.on && e.aim && z.y > 30 && !z.stands, JSON.stringify(z));

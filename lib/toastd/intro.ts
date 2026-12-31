@@ -1,16 +1,18 @@
-// The way from the title into the tower, one shot: a tap, the white page goes up, and the scene behind its letters is the whole picture and
-// goes on. A machine falls on his chest of guns, shuts its ribs on it and is gone up the shaft with it, and as the picture flies back it becomes the
-// first room, with him in it, getting up. Marcos (31 Dec): "let's make it seamless ... start with the title intro video and zoom
-// out into the starting gameplay". The film's last picture is the game's own first one, so all that happens at its end is that the
-// one gives way to the other. A finger ends it at any moment, and is already his.
+// The way from the title into the tower, one shot: a tap, and the scene behind the letters goes on, still behind them. A machine falls on his
+// chest of guns, and that blow is what takes the page away: it comes at us, letters and all, and we are through it. Marcos (31 Dec): "The new
+// video comes from within the toasted mask". It swallows the chest, he goes for it, ducks one arm and gets the other, and it is gone up
+// the shaft with his guns; the picture he falls into is the first room, with him in it, getting up. The film's last picture is the
+// game's own first one, so all that happens at its end is that the one gives way to the other. A finger ends it at any moment, and is already his.
 import { el, Sprung } from "./card";
 import { W } from "./level";
 
 /** What the film's last picture shows of the tower, in its units (scripts/toastd/last.mjs takes it, and mirrored walls fill it out to 9 by 16): how wide and how high, where its foot is, and
- *  how long after he came in it is. */
-export const SHOT = { w: 378, h: 672, foot: -51.19, after: 61 / 60 };
-/** How long the letters' picture takes to be all of it, and how long the film's last one takes to be the game. */
-const OPEN = 0.09, MELT = 0.24, STUCK = 0.9;
+ *  how long after he came in it is. `hit`: when the machine lands, in the film's seconds. */
+export const SHOT = { w: 378, h: 672, foot: -51.19, after: 61 / 60, hit: 1.2 };
+/** How long the film's last picture takes to be the game. */
+const MELT = 0.24, STUCK = 0.9;
+/** The page, `t` seconds after the blow: how much bigger it is, and how much of it is left. The picture behind it grows with it till it's all there is. */
+export const burst = (t: number) => ({ big: Math.exp(Math.max(0, t) * 7.5), left: Math.max(0, Math.min(1, (0.34 - t) / 0.16)) });
 export type Reel = { film: Promise<string | null>; sound: Promise<ArrayBuffer | null> };
 type Box = { x: number; y: number; w: number; h: number };
 const mix = (a: Box, b: Box, k: number): Box => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, w: a.w + (b.w - a.w) * k, h: a.h + (b.h - a.h) * k });
@@ -34,9 +36,14 @@ export class Intro {
   /** How far it is, in seconds. */
   get at() { return this.v.currentTime; }
   get ready() { return !!this.v.src && this.v.readyState >= 2; }
+  /** How long ago the blow was; less than nothing, it's still to come and the letters hold still. By the film's own clock, and by ours between two of its pictures. */
+  get since() { return this.on ? this.clock - SHOT.hit : 9; }
+  private clock = 0;
+  /** The one point of the page that stays where it is as it comes at us. */
+  about = { x: 0, y: 0 };
   /** From the letters' picture, `box`, in the page's pixels. */
   play(box: Box) {
-    this.on = this.covers = true; this.t = this.still = 0; this.gone = 9; this.was = -1; this.from = box; this.el.hidden = false; this.el.style.opacity = "1";
+    this.on = this.covers = true; this.t = this.still = this.clock = 0; this.gone = 9; this.was = -1; this.from = box; this.el.hidden = false; this.el.style.opacity = "1";
     this.v.currentTime = 0; this.v.play().catch(() => this.end());
   }
   /** Over, wherever it is: what's on the screen gives way to the game. */
@@ -51,8 +58,10 @@ export class Intro {
       this.t += real;
       const at = this.v.currentTime, long = this.v.duration || 9;
       if (at === this.was) { if ((this.still += real) > STUCK) return this.end(); if (this.v.paused && !this.v.ended && !document.hidden) this.v.play().catch(() => this.end()); } else this.still = 0;
-      this.was = at;
-      const k = 1 - (1 - Math.min(1, this.t / OPEN)) ** 3, b = k < 1 ? mix(this.from, all, k) : mix(all, last, Math.max(0, Math.min(1, at / long)));
+      this.clock = at === this.was ? Math.min(this.clock + real, at + 0.06) : Math.max(this.clock, at); this.was = at;
+      // as much bigger as the page is, about the same point of it, till it fills the screen
+      const full = all.w / this.from.w, big = burst(this.since).big, k = full > 1.001 ? Math.min(1, (big - 1) / (full - 1)) : 1, f = Math.max(0.05, full - 1); this.about = { x: this.from.x - (all.x - this.from.x) / f, y: this.from.y - (all.y - this.from.y) / f };
+      const b = k < 1 ? mix(this.from, all, k) : mix(all, last, Math.max(0, Math.min(1, (at - SHOT.hit) / Math.max(0.1, long - SHOT.hit))));
       Object.assign(this.el.style, { width: `${b.w}px`, height: `${b.h}px`, transform: `translate(${b.x}px, ${b.y}px)` });
       this.near.x = this.size = s; this.near.v = 0;
       if (this.v.ended || at > long - MELT) this.end();

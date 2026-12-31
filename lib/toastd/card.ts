@@ -45,6 +45,8 @@ export class Card {
   covers = true;
   /** Out over the head of the screen, for as long as the picture is all there is to see (./intro.ts). */
   away = false;
+  /** Another film runs behind its letters, and it has nothing to say till that one takes it away. */
+  lent = false; private bare = false;
   /** It is back where it belongs. */
   get here() { return !this.away && this.off.x < 0.01; }
   /** Where the letters' picture is, in the page's pixels. */
@@ -91,7 +93,7 @@ export class Card {
     v.addEventListener("playing", () => { v.dataset.on = "1"; });
     void film.loop.then((url) => { if (url) { v.src = url; this.play(); } });
   }
-  private play() { const v = this.loop; if (!v.src) return; if (this.home.x > 0.02) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }
+  private play() { const v = this.loop; if (!v.src) return; if (this.home.x > 0.02 && !this.bare) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }
   /** A second finger while he aims is his trigger, wherever it lands. */
   deaf: () => boolean = () => false;
   private moved = false;
@@ -162,8 +164,19 @@ export class Card {
   /** The top of the tower: the menu, with what it took him. */
   end() { this.won = true; this.title.textContent = "Top of the tower"; this.world.textContent = `All ${this.menu!.rooms.length} rooms`; this.go.textContent = "Climb again"; this.turn(true); }
   /** Down over everything: the title. `then`, once nothing else is to be seen. */
-  rise(then?: () => void) { this.won = false; this.up = "home"; this.inside.inert = true; this.key.setAttribute("aria-expanded", "false"); this.said.textContent = ""; this.more = 0; this.coming = !!then; this.then = then; }
+  rise(then?: () => void) { this.won = this.bare = false; delete this.el.dataset.lent; this.up = "home"; this.inside.inert = true; this.key.setAttribute("aria-expanded", "false"); this.said.textContent = ""; this.more = 0; this.coming = !!then; this.then = then; }
   private then?: () => void;
+  /** Its letters are another film's now, and what else is on it goes. */
+  lend() { this.lent = this.bare = true; this.top.inert = true; this.film.dataset.gone = ""; this.el.dataset.lent = ""; this.name.style.willChange = "transform, opacity"; }
+  /** The blow: it comes at us, `big` times its size about a point of it, and when nothing of it is `left`, it's the bar, out of sight. */
+  blow(big: number, left: number, about: { x: number; y: number }) {
+    const s = this.name.style;
+    if (left > 0) { s.transformOrigin = `${about.x}px ${about.y}px`; s.transform = `scale(${big})`; s.opacity = String(left); return; }
+    this.lent = false; this.away = true; this.up = "bar"; this.inside.inert = true; this.home.x = this.home.to = this.home.v = this.off.v = this.high.v = 0; this.off.x = this.off.to = 1; this.high.x = this.high.to = this.tall(); this.step(0); this.whole();
+  }
+  private whole() { Object.assign(this.name.style, { transform: "", opacity: "", willChange: "" }); }
+  /** The other film is over: down it comes, or, if its letters were still there, up. */
+  back() { if (this.lent) { this.lent = false; this.whole(); this.fold(); } this.away = false; }
   /** Up into the bar. */
   fold() { this.won = false; if (this.up === "bar") return; this.up = "bar"; this.inside.inert = true; this.key.setAttribute("aria-expanded", "false"); }
   /** What the room has to say, under the bar. Nothing, and the line goes. */
@@ -210,7 +223,7 @@ export class Card {
   step(real: number) {
     if (!this.W) return;
     this.t += real;
-    this.home.to = this.up === "home" ? 1 : 0; this.off.to = +this.away; this.off.step(real); this.off.rest(0.0012); this.film.toggleAttribute("data-gone", this.away);
+    this.home.to = this.up === "home" ? 1 : 0; this.off.to = +this.away; this.off.step(real); this.off.rest(0.0012); this.film.toggleAttribute("data-gone", this.bare);
     const give = this.up === "menu" ? this.pull * 0.8 : Math.min(this.pull, 150);
     this.high.to = this.tall() + give;
     this.high.step(real); this.home.step(real); this.high.rest(0.3); this.home.rest(0.0012);
@@ -220,7 +233,7 @@ export class Card {
     if (this.up !== "menu" && !this.pull && (this.high.x < BAR + 2 + this.more || m > 0.99)) this.holds = false;
     const open = this.holds ? clamp((h - BAR - this.more) / Math.max(1, this.full - BAR - this.more)) * (1 - m) : 0, cut = w > 0.001;
     this.covers = w > 0.999 && H - this.high.x < 0.5;
-    const now = [h.toFixed(2), x.toFixed(2), y.toFixed(1), w.toFixed(4), this.holds, W].join();
+    const now = [h.toFixed(2), x.toFixed(2), y.toFixed(1), w.toFixed(4), this.holds, this.lent, W].join();
     if (now === this.drawn) return;
     this.drawn = now;
     const s = this.el.style, mix = `rgb(${mix3(rgb(UI.paper), rgb(UI.page), m).map((v) => Math.round(v * 255)).join()})`;
@@ -230,7 +243,7 @@ export class Card {
     for (const q of [this.film, this.sheet, this.words, ...this.pale]) q.style.display = cut ? "" : "none";
     this.play();
     s.setProperty("--home", String(clamp(w * 4 - 3))); s.setProperty("--bar", `${BAR}px`); s.setProperty("--hud", String(clamp(1 - w * 1.8))); s.setProperty("--said", String(clamp(1 - w * 14))); s.setProperty("--k", String(clamp(open * 1.7 - 0.5)));
-    this.top.inert = this.up !== "home" || this.coming;
+    this.top.inert = this.up !== "home" || this.coming || this.lent;
     this.frame.style.setProperty("--dim", String(open)); this.el.dataset.up = this.up;
   }
 }

@@ -30,7 +30,7 @@
 .td-film { position: absolute; overflow: hidden; background: center / cover no-repeat var(--td-ink); pointer-events: none; }
 .td-film video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .td-film video[data-on] { opacity: 1; }
-/* a tap, and the picture behind the letters is the whole one, behind the page (./intro.ts) */
+/* a tap, and another film runs behind the letters, till it takes the page away (./intro.ts) */
 .td-film { transition: opacity 0.12s; }
 .td-film[data-gone] { opacity: 0; }
 .td-intro { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform, opacity; }
@@ -55,6 +55,8 @@
 .td-cue { position: absolute; left: 20px; height: 46px; display: flex; align-items: center; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 .td .td-cue { font-size: 15px; line-height: 20px; font-weight: 600; }
 .td-cue[data-on] { opacity: var(--home, 0); }
+.td-words, .td .td-top { transition: opacity 0.18s; }
+.td .td-card[data-lent] :is(.td-words, .td-top, .td-cue) { opacity: 0; }
 
 /* the bar: what he has left, and what he has in his paws */
 .td-hud { position: absolute; left: 0; right: 0; top: 0; height: 46px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; opacity: var(--hud, 0); pointer-events: none; }
