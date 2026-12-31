@@ -26,7 +26,8 @@
 .td-card { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: var(--td-page); touch-action: none; }
 .td-card[data-up="home"] { pointer-events: none; }
 /* the title: a white sheet with the letters cut out of it, and the film behind */
-.td-film { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; background: center / cover no-repeat var(--td-ink); pointer-events: none; }
+.td-title { position: absolute; left: 0; top: 0; pointer-events: none; }
+.td-film { position: absolute; overflow: hidden; background: center / cover no-repeat var(--td-ink); pointer-events: none; }
 .td-film video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .td-film video[data-on] { opacity: 1; }
 .td-film video::-webkit-media-controls { display: none !important; }
@@ -36,7 +37,7 @@
 /* a letter opens as the art does */
 .td-pale { fill: var(--td-pale); transition: opacity 0.4s; }
 .td-pale[data-on] { opacity: 0; }
-.td-words { position: absolute; left: 0; top: 0; opacity: var(--home, 1); pointer-events: none; }
+.td-words { position: absolute; left: 0; top: 0; pointer-events: none; }
 .td-words span { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; }
 .td .td-words { font-size: 13px; line-height: 14px; font-weight: 600; }
 .td .td-top { position: absolute; left: 20px; right: 20px; margin: 0; padding: 0; text-align: center; opacity: var(--home, 1); pointer-events: auto; }

@@ -3,11 +3,12 @@
 // too. And with the whole frame for itself it's the title. Marcos (31 Dec), over a coffee app's cream card: "let's change the ui,
 // more clean, icons are silhouettes very clean, hud in menu above like this, very clean", and then "the title very white, the text is
 // a mask that shows [him] on an epic scene ... let's put toasted vertically. Clean settings ui at the top": a white sheet, the
-// letters cut out of it, and a film behind. It never changes into another element: the letters in the sheet are the name in the bar.
+// letters cut out of it, and a film behind. Nothing in it moves but the sheet itself: "I don't like that letter
+// motion", of the word swinging up into the bar. Its foot comes up over the letters, and what's left is the bar.
 import { harmonics } from "../harmonics";
 import { mark, MARKS } from "./marks";
 import { mix3, rgb, UI } from "./palette";
-import { along, between, letters, word, WORD, type Lay } from "./word";
+import { along, letters, word, WORD } from "./word";
 
 /** One number on a spring, stepped by the game's own clock. */
 export class Sprung {
@@ -44,8 +45,8 @@ export class Card {
   covers = true;
   private high = new Sprung(0, { stiffness: 190, damping: 25 }); private home = new Sprung(1, { stiffness: 190, damping: 25 });
   private W = 0; private H = 0; private safe = 0; private more = 0; private full = 0; private t = 9; private drawn = "";
-  private name = el("h1", "td-word"); private sheet!: SVGPathElement; private ink: SVGPathElement[] = []; private pale: SVGPathElement[] = []; private film = el("div", "td-film"); private loop = document.createElement("video");
-  private stands = ["Turing", "Orbital", "Ace", "Space", "Trooper", "Dog"].map((q) => el("span", "", q)); private words = el("p", "td-words"); private top = el("div", "td-top td-set"); private big: Lay = { x: 0, y: 0, w: 1, h: 1, turn: 0 }; private small: Lay = { x: 0, y: 0, w: 1, h: 1, turn: 0 }; private cue = el("p", "td-cue"); private hud = el("div", "td-hud"); private said = el("p", "td-say"); private grip = el("i", "td-grip");
+  private name = el("h1", "td-word"); private sheet!: SVGPathElement; private ink!: SVGPathElement; private stage = el("div", "td-title"); private pale: SVGPathElement[] = []; private film = el("div", "td-film"); private loop = document.createElement("video");
+  private stands = ["Turing", "Orbital", "Ace", "Space", "Trooper", "Dog"].map((q) => el("span", "", q)); private words = el("p", "td-words"); private top = el("div", "td-top td-set"); private cue = el("p", "td-cue"); private hud = el("div", "td-hud"); private said = el("p", "td-say"); private grip = el("i", "td-grip");
   readonly key = el("button", "td-key") as HTMLButtonElement;
   private inside = el("div", "td-in"); private probe = el("i", "td-safe");
   private bones: HTMLElement[]; private gun = el("div", "td-gun"); private rounds = el("div", "td-rounds"); private has = -1; private was = "";
@@ -61,8 +62,8 @@ export class Card {
     for (const [k, c] of Object.entries(UI)) frame.style.setProperty(`--td-${k}`, c);
     for (const [k, v] of [["bar", BAR], ["pill", PILL], ["foot", FOOT]] as const) frame.style.setProperty(`--${k}`, `${v}px`);
     const path = (cls: string) => `<path class="${cls}" fill-rule="evenodd"/>`;
-    this.name.setAttribute("aria-label", "TOASTD"); this.name.innerHTML = `<svg aria-hidden="true">${path("td-sheet")}${path("td-pale").repeat(6)}${path("td-ink").repeat(6)}</svg>`;
-    this.sheet = this.name.querySelector(".td-sheet")!; this.pale = [...this.name.querySelectorAll<SVGPathElement>(".td-pale")]; this.ink = [...this.name.querySelectorAll<SVGPathElement>(".td-ink")];
+    this.name.setAttribute("aria-label", "TOASTD"); this.name.innerHTML = `<svg aria-hidden="true">${path("td-sheet")}${path("td-pale").repeat(6)}${path("td-ink")}</svg>`;
+    this.sheet = this.name.querySelector(".td-sheet")!; this.pale = [...this.name.querySelectorAll<SVGPathElement>(".td-pale")]; this.ink = this.name.querySelector(".td-ink")!;
     this.words.append(...this.stands); this.words.setAttribute("aria-label", this.stands.map((q) => q.textContent).join(" "));
     if (film) this.roll(film);
     const left = el("div", "td-bones"), right = el("div", "td-arm");
@@ -70,7 +71,7 @@ export class Card {
     right.append(this.gun, this.rounds); this.hud.append(left, right);
     this.key.type = "button"; this.key.setAttribute("aria-label", "Menu"); this.key.setAttribute("aria-expanded", "false");
     this.said.setAttribute("role", "status"); this.inside.inert = true;
-    this.el.append(this.film, this.name, this.words, this.top, this.hud, this.said, this.inside, this.cue, this.grip, this.key); frame.append(this.probe, this.el);
+    this.stage.append(this.film, this.name, this.words, this.top, this.cue); this.el.append(this.stage, this.hud, this.said, this.inside, this.grip, this.key); frame.append(this.probe, this.el);
     // a tap turns it over; pulled down it opens, pushed up or to the right it folds, and it goes along with the finger
     this.key.onclick = () => { if (this.moved) return; this.turn(this.up !== "menu"); };
     this.el.addEventListener("pointerdown", (e) => { if (this.deaf()) return; e.stopPropagation(); if (this.up !== "home") this.grab = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 }; });
@@ -188,8 +189,11 @@ export class Card {
     this.el.style.setProperty("--wide", `${this.W - EDGE * 2}px`);
     // the word on its side, as long as the page is high, and never so tall that the scene behind it is cut short
     const { W, H } = this, top = this.safe + EDGE + TOP + SIDE, long = Math.max(120, H - UNDER - top), tall = Math.min(W - SIDE * 2 - BESIDE, (long * 9) / 16), left = (W - tall - BESIDE) / 2;
-    this.big = { x: left + tall / 2, y: top + long / 2, w: long, h: tall, turn: -Math.PI / 2 }; this.small = { x: W / 2, y: this.safe + EDGE + BAR / 2 - 3, w: NAME, h: (NAME * WORD.h) / WORD.w, turn: 0 };
-    Object.assign(this.film.style, { width: `${(long * 9) / 16}px`, height: `${long}px` }); this.top.style.top = `${this.safe + EDGE + 4}px`; Object.assign(this.cue.style, { top: `${H - UNDER}px`, left: `${left}px` });
+    const mid = { x: left + tall / 2, y: top + long / 2 }, wide = (long * 9) / 16, d = letters({ ...mid, w: long, h: tall, turn: -Math.PI / 2 });
+    this.sheet.setAttribute("d", `M${-W} ${-H}H${W * 2}V${H * 2}H${-W}Z${d.join("")}`); this.pale.forEach((p, i) => p.setAttribute("d", d[i]));
+    this.ink.setAttribute("d", letters({ x: W / 2, y: this.safe + EDGE + BAR / 2 - 3, w: NAME, h: (NAME * WORD.h) / WORD.w, turn: 0 }).join(""));
+    Object.assign(this.stage.style, { width: `${W}px`, height: `${H}px` }); Object.assign(this.film.style, { left: `${mid.x - wide / 2}px`, top: `${top}px`, width: `${wide}px`, height: `${long}px` });
+    this.top.style.top = `${this.safe + EDGE + 4}px`; Object.assign(this.cue.style, { top: `${H - UNDER}px`, left: `${left}px` });
     along(long).forEach((at, i) => { this.stands[i].style.transform = `translate(${(left + tall + 12).toFixed(1)}px, ${(top + long / 2 - at).toFixed(1)}px) rotate(-90deg)`; });
     this.full = BAR + this.inside.offsetHeight; if (this.more) this.more = this.said.offsetHeight;
     this.high.x = this.high.to = this.tall(); this.high.v = 0; this.drawn = ""; this.step(0);
@@ -213,20 +217,10 @@ export class Card {
     if (now === this.drawn) return;
     this.drawn = now;
     const s = this.el.style, mix = `rgb(${mix3(rgb(UI.paper), rgb(UI.page), m).map((v) => Math.round(v * 255)).join()})`;
-    // the word on its way: how wide and how high it lies as it turns, and never out over the page's edge
-    const lay = between(this.small, this.big, w), c = Math.abs(Math.cos(lay.turn)), n = Math.abs(Math.sin(lay.turn)), fit = Math.min(1, (W - SIDE * 2) / (lay.w * c + lay.h * n));
-    lay.x -= x; lay.y -= y; lay.w *= fit; lay.h *= fit;
-    const d = letters(lay);
     s.left = s.right = `${x}px`; s.top = `${y}px`; s.height = `${h}px`; s.borderRadius = `${r}px`; s.background = cut ? "none" : mix;
-    // the letters: holes in the sheet, with the film behind them; and on their way to the bar they fill with ink
-    const ink = clamp((0.72 - w) / 0.42);
-    this.ink.forEach((p, i) => { p.setAttribute("d", d[i]); p.style.opacity = String(ink); }); this.sheet.style.display = this.film.style.display = cut ? "" : "none";
-    if (cut) {
-      this.sheet.setAttribute("d", `M-1 -1H${W + 1}V${(h + 1).toFixed(2)}H-1Z${d.join("")}`); this.sheet.style.fill = mix; this.pale.forEach((p, i) => p.setAttribute("d", d[i]));
-      // the film stays upright while the word turns over it, and as big as it takes to fill the letters
-      const long = this.big.w, fw = (long * 9) / 16, k = Math.max((lay.w * c + lay.h * n) / fw, (lay.w * n + lay.h * c) / long);
-      this.film.style.transform = `translate(${(lay.x - (fw * k) / 2).toFixed(2)}px, ${(lay.y - (long * k) / 2).toFixed(2)}px) scale(${k.toFixed(4)})`;
-    }
+    // what's on the page stays where it is on the screen, and the page's foot comes up over it
+    this.stage.style.transform = `translate(${-x}px, ${-y}px)`; this.sheet.style.fill = mix; this.ink.style.opacity = String(clamp(1 - w * 1.8));
+    for (const q of [this.film, this.sheet, this.words, ...this.pale]) q.style.display = cut ? "" : "none";
     this.play();
     s.setProperty("--home", String(clamp(w * 4 - 3))); s.setProperty("--bar", `${BAR}px`); s.setProperty("--hud", String(clamp(1 - w * 1.8))); s.setProperty("--said", String(clamp(1 - w * 14))); s.setProperty("--k", String(clamp(open * 1.7 - 0.5)));
     this.top.inert = this.up !== "home" || this.coming;

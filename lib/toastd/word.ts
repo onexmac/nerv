@@ -32,7 +32,6 @@ const WIDTHS = [516, 540, 540, 540, 516, 540], GAP = 20;
 export const WORD = { w: WIDTHS.reduce((s, w) => s + w + GAP, -GAP), h: 1000 };
 /** Where the word is: its middle, how long and how tall it is, and how far it's turned (a quarter turn back and it reads upwards). */
 export type Lay = { x: number; y: number; w: number; h: number; turn: number };
-export const between = (a: Lay, b: Lay, k: number): Lay => { const m = (p: number, q: number) => p + (q - p) * k; return { x: m(a.x, b.x), y: m(a.y, b.y), w: m(a.w, b.w), h: m(a.h, b.h), turn: m(a.turn, b.turn) }; };
 /** How far along the word each letter starts, from the word's middle. */
 export const along = (w: number) => { const k = w / WORD.w; let x = -w / 2; return WIDTHS.map((v) => { const at = x; x += (v + GAP) * k; return at; }); };
 /** The letters, one path each. */
