@@ -26,6 +26,8 @@ const face = `@font-face{font-family:"Kumbh Sans Variable";font-weight:100 900;f
 const css = face + fs.readFileSync(path.join(ROOT, "lib/toastd/toastd.css"), "utf8");
 const atlas = JSON.parse(fs.readFileSync(path.join(ART, "atlas.json"), "utf8"));
 const img = Object.fromEntries(atlas.textures.map((t) => [t.name, `data:image/webp;base64,${b64(path.join(ART, t.name + ".webp"))}`]));
+// the film's last cloud in banks, for the game to clear (dust.webp, and where each is on it: dust.json)
+const dust = fs.existsSync(path.join(ART, "dust.webp")) ? { url: `data:image/webp;base64,${b64(path.join(ART, "dust.webp"))}`, at: JSON.parse(fs.readFileSync(path.join(ART, "dust.json"), "utf8")) } : undefined;
 // the routes, as they are with these rooms and these rules
 const sha = (...f) => f.reduce((h, q) => h.update(fs.readFileSync(q)), createHash("sha1")).digest("hex"), inRepo = (f) => path.join(ROOT, f);
 const kept = path.join(OUT, "routes.json"), key = sha(...["lib/toastd/sections.ts", "lib/toastd/level.ts", "lib/toastd/sim.ts", "scripts/toastd/play.mjs", "scripts/toastd/route.mjs"].map(inRepo), path.join(ART, "atlas.json"));
@@ -47,7 +49,7 @@ const page = `<!DOCTYPE html>
 <meta name="claude:search" content="A vertical action platformer drawn like a hand-painted film: a border collie in a long tech-punk coat is slung from wall to wall up a ship, a station and a fortress. Pull back anywhere to aim, let go to fly, tap with another finger to fire, hold a finger on him to change guns. Twenty-nine rooms, each one a small puzzle that teaches the next.">
 <style>html,body{margin:0;background:#000}${css}</style>
 <body>
-<script>window.TD_BUILD=${JSON.stringify(build)};window.TD_ROUTE=${JSON.stringify(legs)};window.TD_STILL="data:image/jpeg;base64,${b64(path.join(ART, "title.jpg"))}";</script>
+<script>window.TD_BUILD=${JSON.stringify(build)};window.TD_ROUTE=${JSON.stringify(legs)};window.TD_DUST=${JSON.stringify(dust) ?? "undefined"};window.TD_STILL="data:image/jpeg;base64,${b64(path.join(ART, "title.jpg"))}";</script>
 <script>${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script>
 <script type="application/json" id="tdArt">${JSON.stringify({ atlas, img }).replace(/</g, "\\u003c")}</script>
 </body>

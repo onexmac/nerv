@@ -48,7 +48,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   let untold = false;
   // from the title into the tower: while it runs, the game stands behind it as its last picture has it
   const intro = new Intro(canvas, play?.intro, () => { card.back(); started = untold = true; clock = falls = 0; }, () => sfx.hush());
-  card.el.before(intro.el); void play?.intro?.sound.then((b) => sfx.keep(b));
+  card.el.before(intro.el, intro.dust.el); void play?.intro?.sound.then((b) => sfx.keep(b));
   /** He tapped and the film isn't all here: how long ago. The letters fill as the rest of it comes, and it starts by itself; a second tap goes on without it. */
   let asked = -1;
   const LATE = 20;
@@ -251,8 +251,8 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
 
   // ---- the menu
   const set = () => log.note("set", { set: tuned() });
-  const go = (room: number) => { intro.end(); close(false); lesson = -1; log.note("jump", { i: room }); sim.enter(room); clock = falls = 0; begin(); view.settle(sim); card.where(room); teach(room); };
-  const leave = () => { intro.end(); lose(); hush(); pips.arrive(); card.rise(() => { sim.enter(0); started = false; clock = falls = 0; view.settle(sim); card.where(0); }); };
+  const go = (room: number) => { intro.end(); intro.calm(); close(false); lesson = -1; log.note("jump", { i: room }); sim.enter(room); clock = falls = 0; begin(); view.settle(sim); card.where(room); teach(room); };
+  const leave = () => { intro.end(); intro.calm(); lose(); hush(); pips.arrive(); card.rise(() => { sim.enter(0); started = false; clock = falls = 0; view.settle(sim); card.where(0); }); };
   card.fill({
     rooms: L.rooms.map((q) => ({ name: q.name, world: L.stages.find((z) => z.world === q.world)!.name })), go, home: leave, again: () => go(0), haptic: () => haptic.select(), sound: pips,
     knobs: [

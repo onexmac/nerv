@@ -1,10 +1,11 @@
 // TOASTD's eva01, the workshop: the game with its bench, its art riding in the page. Its play log goes to the artifact's
 // own database, a document for every couple of hundred records; opened anywhere else, there is none and nothing is kept.
 import { mountToastd, type Art } from "../../../lib/toastd/game";
+import type { Banks } from "../../../lib/toastd/dust";
 import type { Leg } from "../../../lib/toastd/route";
 import type { Save } from "../../../lib/toastd/telemetry";
 type Db = { doc(path: string): { set(data: object): Promise<void> } };
-declare global { interface Window { TD_BUILD: string; TD_STILL: string; TD_ROUTE: Leg[][]; claude?: { use(name: string): Promise<unknown> }; toastd?: Awaited<ReturnType<typeof mountToastd>> } }
+declare global { interface Window { TD_BUILD: string; TD_STILL: string; TD_ROUTE: Leg[][]; TD_DUST?: Banks; claude?: { use(name: string): Promise<unknown> }; toastd?: Awaited<ReturnType<typeof mountToastd>> } }
 // the page stands before its art is there: that comes last in the file, as plain text, and is read once the page has been painted
 const art = new Promise<Art>((done) => {
   const read = () => requestAnimationFrame(() => setTimeout(() => { const { atlas, img } = JSON.parse(document.getElementById("tdArt")!.textContent!) as { atlas: Art["atlas"]; img: Record<string, string> }; done({ atlas, url: (n) => img[n] }); }));
@@ -21,5 +22,5 @@ const counted = (name: string) => whole(name, async (r) => {
   for (;;) { const { done, value } = await from.read(); if (done) break; parts.push(value as BlobPart); n += value.length; came = Math.min(0.99, n / all); }
   came = 1; return URL.createObjectURL(new Blob(parts, { type: "video/mp4" }));
 });
-const intro = { film: counted("intro.mp4"), sound: whole("intro.mp3", (r) => r.arrayBuffer()), share: () => came }, loop = film("title.mp4");
+const intro = { film: counted("intro.mp4"), sound: whole("intro.mp3", (r) => r.arrayBuffer()), share: () => came, dust: window.TD_DUST }, loop = film("title.mp4");
 mountToastd(document.body, art, { film: { still: window.TD_STILL, loop }, intro, build: window.TD_BUILD, save: store(), route: window.TD_ROUTE }).then((g) => { window.toastd = g; });

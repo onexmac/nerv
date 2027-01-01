@@ -34,6 +34,8 @@
 .td-film { transition: opacity 0.12s; }
 .td-film[data-gone] { opacity: 0; }
 .td-intro { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform, opacity; }
+.td-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.td-dust[hidden] { display: none; }
 .td-intro video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .td-intro video::-webkit-media-controls { display: none !important; }
 .td-film video::-webkit-media-controls { display: none !important; }

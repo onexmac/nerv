@@ -42,3 +42,8 @@ export const UI = {
 };
 /** One of those, as the pictures' colours are. */
 export const rgb = (c: string): RGB => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as RGB;
+
+/** What hangs between the banks of the last blow's dust (./dust.ts), head to foot, as they were painted. */
+export const DUST: [RGB, RGB, RGB] = [[0.992, 0.698, 0.345], [0.98, 0.643, 0.314], [0.941, 0.588, 0.298]];
+/** A colour for a plain canvas. */
+export const ink = (c: RGB, a = 1) => `rgba(${c.map((v) => Math.round(v * 255)).join(",")},${a})`;
