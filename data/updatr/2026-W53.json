@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "year": 2026,
   "week": 53,
-  "date": "2026-12-31",
-  "updatedAt": "2027-01-01T00:02:57.580Z",
+  "date": "2027-01-01",
+  "updatedAt": "2027-01-01T06:42:34.676Z",
   "isSample": false,
   "items": [
     {
@@ -1322,69 +1322,8 @@
         "by": "Indie Games Hub",
         "thumb": "https://i.ytimg.com/vi/Ag1pn7jZ254/maxresdefault.jpg"
       },
-      "reel": true
-    },
-    {
-      "id": "trl-malvexis-apocalypse-architect-gameplay",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Malvexis: Apocalypse Architect – Gameplay Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "You are Malvexis, a pint-sized summoner holed up in a tower with a grimoire, exactly one minion, and absolutely zero moral compass. Divine your fate with a tarot reading, build up a varied cast of diabolical minions, and fend off the increasingly angry \"heroes\" trying to storm your front door. Perform diabolical rituals. Trigger the apocalypse. Try not to get evicted first.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-31",
-      "tags": [
-        "trailer",
-        "gameplay"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=_2aZiJPX-Wk",
-      "image": "https://i.ytimg.com/vi/_2aZiJPX-Wk/maxresdefault.jpg",
-      "video": {
-        "id": "_2aZiJPX-Wk",
-        "kind": "video",
-        "title": "Malvexis: Apocalypse Architect - Official Gameplay Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/_2aZiJPX-Wk/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-13z-zodiac-trails-release-date",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "13Z: The Zodiac Trails – Release Date Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
-      "body": [
-        "Don't miss the Release Date Trailer for 13Z: The Zodiac Trails, an upcoming hack-and-slash action roguelike developed by Mixed Realms. Players will take on larger-than-life bosses with stylish combat, customizable builds, and trials to overcome along the way.",
-        "That is GameTrailers' own description of the video."
-      ],
-      "date": "2026-12-30",
-      "tags": [
-        "trailer",
-        "release date"
-      ],
-      "source": "GameTrailers",
-      "url": "https://www.youtube.com/watch?v=SXK0IWfA6uc",
-      "image": "https://i.ytimg.com/vi/SXK0IWfA6uc/maxresdefault.jpg",
-      "video": {
-        "id": "SXK0IWfA6uc",
-        "kind": "video",
-        "title": "13Z: The Zodiac Trails - Official Release Date Trailer",
-        "by": "GameTrailers",
-        "thumb": "https://i.ytimg.com/vi/SXK0IWfA6uc/maxresdefault.jpg"
-      },
       "reel": true,
-      "focus": {
-        "x": 0.513,
-        "y": 0.224
-      }
+      "about": "A game about two characters, Axel and Hazel, racing through the world of Lumna to uncover its secrets in a fast 2D action platformer that merges combat with high-speed movement. This trailer sets the console release date: PS5 and Nintendo Switch on 4 February 2027."
     },
     {
       "id": "trl-dokimon-quest-ii-kickstarter-announcement",
@@ -1415,41 +1354,10 @@
         "thumb": "https://i.ytimg.com/vi/P5BvfNUjhFk/maxresdefault.jpg"
       },
       "reel": true,
+      "about": "A game about catching, raising and battling monsters in Edo-period Japan, where you return to finish the quest to save Maiko. It is a monster-taming RPG with a new monster cast. This trailer announces a Kickstarter campaign starting on 12 January 2027.",
       "focus": {
         "x": 0.804,
         "y": 0.296
-      }
-    },
-    {
-      "id": "trl-kingdom-to-conquer-demo",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "A Kingdom To Conquer – Demo Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "A Kingdom To Conquer is a 2D tactical action RPG set in a challenging procedurally generated world. Begin your adventure as a weak monster, clawing your way up the food chain. Scrape by to survive, fighting the few creatures weaker than you, taking quests that pay a pittance or gambling your luck in the pit. Hire companions and explore the magical - and often deadly - mysteries this world has to offer.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-30",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=pCDPZ2S0oQY",
-      "image": "https://i.ytimg.com/vi/pCDPZ2S0oQY/maxresdefault.jpg",
-      "video": {
-        "id": "pCDPZ2S0oQY",
-        "kind": "video",
-        "title": "A Kingdom To Conquer - Official Demo Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/pCDPZ2S0oQY/maxresdefault.jpg"
-      },
-      "reel": true,
-      "focus": {
-        "x": 0.859,
-        "y": 0.696
       }
     },
     {
@@ -1480,37 +1388,8 @@
         "by": "Zenless Zone Zero",
         "thumb": "https://i.ytimg.com/vi/xshQmHAMGWI/maxresdefault.jpg"
       },
-      "reel": true
-    },
-    {
-      "id": "trl-skyscraper-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "SKYSCRAPER – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Discover, clean, in a peaceful atmosphere in your new workplace. The skyscraper. Discover new, never-before-seen apartments with every cleaning, enter a satisfying game with multiple cleaning mechanics and methods. Use several tools.",
-        "With every cleaning you get coins. With these coins, furnish your own apartment in the building, make your own home that defines you and suits you.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-30",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=6qqkZKsJ7uY",
-      "image": "https://i.ytimg.com/vi/6qqkZKsJ7uY/maxresdefault.jpg",
-      "video": {
-        "id": "6qqkZKsJ7uY",
-        "kind": "video",
-        "title": "SKYSCRAPER - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/6qqkZKsJ7uY/maxresdefault.jpg"
-      },
-      "reel": true
+      "reel": true,
+      "about": "A lore teaser for Zenless Zone Zero, framed as a reconstruction plan for the Old Capital, written by Ghost, with a warning that Youkai may disrupt it. It features cameos from characters including Ashley, Dragnard, Lyosia and Lilith. It adds lore, not gameplay."
     },
     {
       "id": "trl-vindictus-defying-fate-noctia-character-stor",
@@ -1539,6 +1418,7 @@
         "thumb": "https://i.ytimg.com/vi/S-oVn2pPKI8/maxresdefault.jpg"
       },
       "reel": true,
+      "about": "A game about fighting through a dark fantasy world, Vindictus: Defying Fate is an online action RPG from Nexon. This trailer tells the backstory of Noctia, who battles to move past the screams in her head and carry silence into combat. The game is coming soon to PS5 and PC.",
       "focus": {
         "x": 0.744,
         "y": 0.207
@@ -1572,6 +1452,7 @@
         "thumb": "https://i.ytimg.com/vi/zzXroRlJLkw/maxresdefault.jpg"
       },
       "reel": true,
+      "about": "A game about investigating a town with a deeper secret, across its present and its future. This first-person mystery horror game from NightInk Interactive has you look into anomalies and supernatural conspiracies. The trailer shows gameplay for the first time.",
       "focus": {
         "x": 0.136,
         "y": 0.408
@@ -1604,95 +1485,8 @@
         "by": "THE FINALS",
         "thumb": "https://i.ytimg.com/vi/yJ5zhaDP6g0/maxresdefault.jpg"
       },
-      "reel": true
-    },
-    {
-      "id": "trl-5-force-fighters-release-date",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "5 Force Fighters – Release Date Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "5 Force Fighters will be released on 9 March 2027 for PC.",
-        "5 Force Fighters is a hand-drawn 2D fighter that’s easy to pick up and deep to master. Charge your heavies, cancel with Force attacks, and use the Focus Breaker to break your rival’s Focus. Five teens with elemental powers take on the Bloodless. Online rollback, local versus, Training and Tutorial.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-29",
-      "tags": [
-        "trailer",
-        "release date"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=p9xE4NtqaCM",
-      "image": "https://i.ytimg.com/vi/p9xE4NtqaCM/maxresdefault.jpg",
-      "video": {
-        "id": "p9xE4NtqaCM",
-        "kind": "video",
-        "title": "5 Force Fighters - Official Release Date Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/p9xE4NtqaCM/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-carx-rally-early-access-release-date",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "CarX Rally – Early Access Release Date Trailer",
-      "dek": "Trailer from IGN's channel.",
-      "body": [
-        "Check out the Early Access Release Date Trailer for CarX Rally, an upcoming rally racing simulation game developed by CarX Technologies. Players will get behind the wheel of an array of vehicles across multiple tracks, intense weather conditions, and more. CarX Rally is launching into Early Access on February 15, 2027, on PC (Steam).",
-        "That is IGN's own description of the video."
-      ],
-      "date": "2026-12-29",
-      "tags": [
-        "trailer",
-        "release date"
-      ],
-      "source": "IGN",
-      "url": "https://www.youtube.com/watch?v=Q7tBCC9tW74",
-      "image": "https://i.ytimg.com/vi/Q7tBCC9tW74/maxresdefault.jpg",
-      "video": {
-        "id": "Q7tBCC9tW74",
-        "kind": "video",
-        "title": "CarX Rally - Official Early Access Release Date Trailer",
-        "by": "IGN",
-        "thumb": "https://i.ytimg.com/vi/Q7tBCC9tW74/maxresdefault.jpg"
-      },
-      "reel": true
-    },
-    {
-      "id": "trl-crimveil-demo",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Crimveil – Demo Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "CRIMVEIL is a 2D dark fantasy action RPG with sword combat, elemental spell combinations, and a ruined world to explore.",
-        "For centuries, the Ancient Ring has kept monsters out of the last human lands. Now the Black-Armored Knights march against it, with those same creatures at their side. You have been called to defend the Ring. To stop the knights, you'll have to venture beyond its protection.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-29",
-      "tags": [
-        "trailer"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=L3fIy2_Fdhs",
-      "image": "https://i.ytimg.com/vi/L3fIy2_Fdhs/maxresdefault.jpg",
-      "video": {
-        "id": "L3fIy2_Fdhs",
-        "kind": "video",
-        "title": "Crimveil - Official Demo Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/L3fIy2_Fdhs/maxresdefault.jpg"
-      },
-      "reel": true
+      "reel": true,
+      "about": "A game about competing in a team-based, broadcast-style arena, THE FINALS is shown here through its community. This video is not a new look at the game. It collects the top 10 plays submitted by players, themed around Vegas."
     },
     {
       "id": "trl-jiaohun-demo-launch",
@@ -1721,7 +1515,8 @@
         "by": "IGN",
         "thumb": "https://i.ytimg.com/vi/um0l9MJTJ0Y/maxresdefault.jpg"
       },
-      "reel": true
+      "reel": true,
+      "about": "A game about psychological horror in a small Chinese town at the turn of the millennium, played in first person. This trailer marks the release of a playable demo, so players can try the upcoming game themselves."
     },
     {
       "id": "trl-mobile-suit-gundam-battle-operation-2-turn",
@@ -1749,36 +1544,8 @@
         "by": "IGN",
         "thumb": "https://i.ytimg.com/vi/x56Y6Q2GnFI/maxresdefault.jpg"
       },
-      "reel": true
-    },
-    {
-      "id": "trl-mycelium-dreams-announcement",
-      "franchise": "radar",
-      "kind": "game",
-      "status": "out",
-      "importance": 1,
-      "title": "Mycelium Dreams – Announcement Trailer",
-      "dek": "Trailer from Indie Games Hub's channel.",
-      "body": [
-        "Survive through a decaying world - and your dreams - for a chance to see your family one more time. Fight through hordes of the rotten, scavenge and craft supplies, and treat other survivors with caution.",
-        "That is Indie Games Hub's own description of the video."
-      ],
-      "date": "2026-12-29",
-      "tags": [
-        "trailer",
-        "announcement"
-      ],
-      "source": "Indie Games Hub",
-      "url": "https://www.youtube.com/watch?v=w0DUdu7hOk0",
-      "image": "https://i.ytimg.com/vi/w0DUdu7hOk0/maxresdefault.jpg",
-      "video": {
-        "id": "w0DUdu7hOk0",
-        "kind": "video",
-        "title": "Mycelium Dreams - Official Announcement Trailer",
-        "by": "Indie Games Hub",
-        "thumb": "https://i.ytimg.com/vi/w0DUdu7hOk0/maxresdefault.jpg"
-      },
-      "reel": true
+      "reel": true,
+      "about": "An update to Mobile Suit Gundam: Battle Operation 2, a Gundam game on PlayStation and PC, adding the mobile suit Turn A. The trailer shows it in action and details its weapons. The description also says Turn X arrives on December 31, 2026."
     },
     {
       "id": "trl-strategos-1-0-release-date",
@@ -1808,6 +1575,7 @@
         "thumb": "https://i.ytimg.com/vi/Q9GKbzgcBRQ/maxresdefault.jpg"
       },
       "reel": true,
+      "about": "A game about large-scale real-time strategy battles, Strategos has over 120 factions and offers both historically accurate and custom battles. It is made by Strategos Games. This trailer sets the 1.0 launch for PC on Steam on January 19, 2027.",
       "focus": {
         "x": 0.545,
         "y": 0.24
@@ -1841,6 +1609,7 @@
         "thumb": "https://i.ytimg.com/vi/gimYFnENWAU/maxresdefault.jpg"
       },
       "reel": true,
+      "about": "An enhanced version of the original Company of Heroes, the real-time strategy game. The Definitive Edition bundles the base game with the Opposing Fronts and Tales of Valor expansions. This trailer showcases its features and gives a release date.",
       "focus": {
         "x": 0.746,
         "y": 0.273
@@ -1875,6 +1644,7 @@
         "thumb": "https://i.ytimg.com/vi/IpYDIPNWr6M/maxresdefault.jpg"
       },
       "reel": true,
+      "about": "A game about painters made of clay who bluff each other, Draw a Lie is a party game for two to six players that blends painting with deception. It has two very different modes. This trailer sets the PC release for 14 January 2027.",
       "focus": {
         "x": 0.752,
         "y": 0.345
@@ -1907,7 +1677,8 @@
         "by": "IGN",
         "thumb": "https://i.ytimg.com/vi/i5247luilN8/maxresdefault.jpg"
       },
-      "reel": true
+      "reel": true,
+      "about": "A tactical FPS, Zero Hour is now out on PS5 and Xbox Series X/S, having already been available on PC. This trailer marks the console launch. The description doesn't say what the game is about."
     },
     {
       "id": "trl-zenless-zone-zero-kafka-character-demo",
@@ -2035,6 +1806,964 @@
         "x": 0.5,
         "y": 0
       }
+    },
+    {
+      "id": "mag-verge-2026-a-year-in-art-on-the-verge",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "2026: a year in art on The Verge",
+      "dek": "2026 has been the year of the great data center backlash, the 50th anniversary of Apple, pervert glasses, Mayor Mamdani, and seemingly new AI shake-ups and nonsense every day.",
+      "body": [
+        "2026 has been the year of the great data center backlash, the 50th anniversary of Apple, pervert glasses, Mayor Mamdani, and seemingly new AI shake-ups and nonsense every day. We collaborated across The Verge to create a 3D-printed Gadsden snake for a story about 3D-printed guns, and we ate and enjoyed a delicious Trump phone photo cake. We sent photographer Jack Califano deep into Minneapolis to cover the ICE siege of the Twin Cities, dove deep into the data around the environmental fallout of widespread GPU usage, and solicited your help to rank the original iPhone as the best Apple product of all time. Here are our art team’s favorite visual stories from this year.",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/07/258075_GPU_IMAGE_LEDE.jpg?quality=90&strip=all]",
+        "Illustration by Richard Parry for The Verge",
+        "GPUs are everywhere, but the damage they can inflict on the environment is often invisible to us. To make the environmental footprint of GPUs more tangible, Cath Virginia found creative ways to visualize data from a growing body of research on the hardware that underpins generative AI. Richard Parry created a scrolling intro to compare how different uses for GPUs — whether they’re inside gaming consoles or massive data centers — affect the chips’ environmental impact, and get at how we feel about that. —Justine Calma, senior science reporter",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/03/04_glitch.png?quality=90&strip=all]",
+        "Illustration by Samar Haddad for The Verge",
+        "For this story about the lawyers, scientists, and white-collar workers who find themselves training AI — and, as a result, rendering themselves ever more irrelevant — we worked with illustrator Samar Haddad to create narrative illustrations that “glitch” on scroll. We especially love the dark and light mode versions, a regular request on our special features from loyal readers. —Kristen Radtke, creative director",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/10/Frame-2.jpg?quality=90&strip=all]",
+        "Image by Cath Virginia / The Verge, photos by Stephen Voss for The Verge",
+        "Data centers might not seem like the most visually interesting thing in the world — until you see them through the eyes of Stephen Voss, the photographer who captured the massive structures for our package The Center Will Not Hold. Voss’ stunning photos and drone videos have a tremendous sense for both scale and humanity, as these hulking buildings and their potential future development sites contrast with people and landscapes learning to live with them. —Meredith Haggerty, senior reports editor",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/04/0a7c919631c31592197db9147402e4f86ca69430.jpg?quality=90&strip=all]"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/tech/1063368/art-2026-best",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/ART.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "summary": "The Verge's art team picks its favorite visual stories of 2026. Highlights include illustrations that visualize the environmental cost of GPUs, narrative art that glitches on scroll for a piece on people training AI, and Stephen Voss's photographs of data centers.",
+      "added": "2027-01-01",
+      "photos": [
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/ART.jpg?quality=90&strip=all&crop=0,0,100,100",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/07/258075_GPU_IMAGE_LEDE.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/03/04_glitch.png",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/10/Frame-2.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/04/0a7c919631c31592197db9147402e4f86ca69430.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/06/268560_3D_print_gun_AKrales_LEDE.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/11/268792_private_torrent_trackers_CVirginia_STILL0.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/06/268514_trans_pediatrics_VSHARMA3.png",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/11/HR_lede.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/03/Rank-Apple-Products-Lead-Art.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/02/268297_app_store_data_A_KRALES.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/09/268747_AI_safety_RJIANG3.png"
+      ],
+      "nodes": [
+        "tech",
+        "people",
+        "ai",
+        "politics",
+        "donald-trump",
+        "zohran-mamdani",
+        "opinion",
+        "fallout"
+      ]
+    },
+    {
+      "id": "mag-verge-2026-s-biggest-power-play",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "2026’s biggest power play",
+      "dek": "Posts from this topic will be added to your daily email digest and your homepage feed.",
+      "body": [
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Posts from this topic will be added to your daily email digest and your homepage feed.",
+        "Tech companies wield enormous power over the nation’s energy systems.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "Posts from this author will be added to your daily email digest and your homepage feed.",
+        "At the start of the year, Meta’s new AI data center in rural Louisiana was expected to consume triple the amount of electricity annually that the City of New Orleans uses. Local utility Entergy intended to build three new gas plants to meet the energy demands of the $27 billion project. These plans were more than enough to trigger fears about how additional demand might raise electricity bills, on top of construction interrupting the quiet lives of families who had lived and farmed there for generations.",
+        "“We’re very nervous,” one nearby resident told The Verge in February . “We can’t imagine the changes that are coming.”",
+        "They spoke too soon. Since then, the project has ballooned, with Entergy now planning to build 10 new gas plants as the data center proposal has grown in scale to a $50 billion project requiring quadruple the peak electricity demand of New Orleans.",
+        "It’s emblematic of the changes taking place this year as generative AI drives the construction of massive data centers across the US. Tech companies have become power brokers, inciting the build-out of new energy infrastructure that might even outlast the data centers they’re supposed to serve. After struggling to reconcile their own climate commitments with their AI ambitions, these tech giants are throwing money at whatever sources of power they can secure, becoming a driving force behind renewable projects and the resurgence of nuclear energy while simultaneously deepening America’s reliance on fossil fuels. Some data center developers are resorting to generating on-site power, creating a kind of shadow grid built purely to serve AI data centers.",
+        "Tech companies are essentially energy companies now, says Chris Seiple, vice chairman of energy transition and power & renewables at Wood Mackenzie. “They’re not just buyers of power anymore.”",
+        "Tech companies have wielded influence on the energy landscape for a long time because they use so much of it. Since fighting climate change became more fashionable around the start of the decade, Meta, Google, Amazon, Microsoft, and other companies made pledges to reach net zero or net negative carbon emissions. To do so, they became some of the biggest corporate purchasers of renewable energy ."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "tech",
+        "magazine",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/report/1057753/ai-tech-data-center-influence-energy-electricity-grids",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/POWER-DATA.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "summary": "Tech companies have become power brokers, reshaping America's energy systems as AI data centers multiply. Meta's Louisiana project has swelled from a $27 billion site needing three new gas plants to a $50 billion one needing ten, with quadruple New Orleans' peak demand.",
+      "added": "2027-01-01",
+      "nodes": [
+        "tech",
+        "business-news",
+        "ai",
+        "politics",
+        "meta"
+      ]
+    },
+    {
+      "id": "mag-bazaar-travolta-s-beret-haaland-s-raccoon-and-the-new-y",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Travolta’s Beret, Haaland’s Raccoon and the New York Knicks—These Are the Year’s Best Cultural Moments",
+      "dek": "We’ve finally reached the end of 2026, a year that made us laugh, and made us cry (sometimes both at once).",
+      "body": [
+        "We’ve finally reached the end of 2026, a year that made us laugh, and made us cry (sometimes both at once). It was a year of great books, television, music, and especially movies; sure, but culture is so much more than that. There are so many moments throughout the year that light up our group chats and slacks (the closest thing we have to water cooler chats these days, probably)—this year we had the FIFA World Cup, special musical performances, intricate paintings, and even John Travolta in a beret to remind us that there is still so much beauty in the world! Below we share some of the year’s most special moments with you.Erling Haaland, King of Soccer and HeartsIt was a joyous time this summer with the FIFA World Cup taking place across North America. It doesn’t matter whether or not you are a habitual watcher/enjoyer of soccer (or football for the rest of the world), or if you’re a long time fan of the European or African leagues; this is a time to lock in and root for your country or whatever country you have arbitrarily chosen to root for if yours is not participating. Many rooted for Norway because they were charmed by Erling Haaland, a striker who also plays for Manchester City, who it turns out is not only good at soccer (one of the best in the world, actually), but is also very funny. You couldn’t scroll on Instagram for two minutes without seeing a compilation of his best moments on social media, on the field, or even his heartwarming friendship with England’s Jude Bellingham (the two were previously teammates). Haaland remained captivating until the very end; he arrived at the Oslo airport after his team was eliminated carrying a taxidermied raccoon. Of course!John Travolta’s BeretJohn Travolta arrived at the Cannes Film Festival in May to promote his directorial debut Propeller One-Way Night Coach and to receive a surprise honorary Palm D’Or, but really, he was there to walk the multiple red carpets wearing an enviable wardrobe of berets. As he told CNN, “The old-school directors wore berets and glasses, and I thought, ‘That’s what I’m doing.’ ” We may be suffering from red carpet method dressing exhaustion, but when it came to Travolta’s berets, the sky’s the limit!The Surprise Painting Inside the Cameron Winter Live at Carnegie Hall AlbumOn December 11, 2025, the singer-songwriter Cameron Winter, played a show at Carnegie Hall. It had been one year since the under-the-radar release of his critically acclaimed album Heavy Metal, and in the interim, his band Geese, had become one of the most important rock bands of his generation. It was an obviously momentous education—and if that didn’t register by itself then seeing Paul Thomas Anderson manning a giant camera from the crowd surely drove the message home (his film Cameron Winter Live at Carnegie Hall was released in November of this year). The concert was also released as a proper vinyl album, and inside, on the gatefold, was the most marvelous painting of Winter and Andrew Carnegie kissing painted by Tasneem Sarkeez. It was the perfect pairing to offset the amount of crying that can naturally occur when listening to Winter’s music.The Knicks Win the ChampionshipThe mood in New York City during the early summer was absolutely electric as the Knicks slowly but surely made their way to the finals to eventually take on the San Antonio Spurs for the 2026 championship. Fans were hopeful but not too hopeful, they’d been burn before, and tuning in to the games every night was a mix of nerves and elation. But even through the memes, the courtside Chalamet, the Spike Lee outfits, and the Mayor Mamdani speech after the Ticker Parade there was one moment that shone above all others—OG Anunoby’s tip-in during the final seconds of Game 4. A blink and you miss it second of brilliance that made everyone believe in love (and basketball) again.PSHAW and WORDS MADE USING U.S. POSTAL ABBREVIATIONSAnyone who starts their day doing the New York Times puzzles risks having their day…"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://harpersbazaar.com/culture/a74817799/2026-best-cultural-moments",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/5a4b41fe-3e7f-417a-8246-232fa4729685.jpg",
+      "summary": "Harper's BAZAAR rounds up 2026's best cultural moments, from the World Cup to Cannes. Erling Haaland charmed fans all tournament, then landed at Oslo airport carrying a taxidermied raccoon after Norway's exit, while John Travolta wore a parade of berets to promote his directorial debut.",
+      "added": "2027-01-01",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/5a4b41fe-3e7f-417a-8246-232fa4729685.jpg",
+        "https://hips.hearstapps.com/hmg-prod/images/72d0f8e1-bec5-405f-9089-13e2d4d20f53.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/0b633235-d7b9-4990-b291-49770d1ac3c2.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/ce2c6d42-be82-4334-b524-2e46b76ec0ba.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f764a1e0-f10c-47b8-b814-4d7747105057.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/21b5ee12-1e30-4cbb-a46c-f1b1cb438f17.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/cdd4bda3-5935-48bf-9536-420b9be72b79.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c9b5dab0-8b62-49ce-9975-ce90bd81b89c.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/0f244af3-e72c-4833-8e70-5df2b792521a.png?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/79902f85-f811-4096-a0f0-f4289b58a093.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/10804910-3556-453d-b8f4-26ddad98c694.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b73057bd-cea0-4544-bdd0-df1a637bc6ee.jpg?resize=1600:*"
+      ],
+      "buy": {
+        "https://hips.hearstapps.com/hmg-prod/images/cdd4bda3-5935-48bf-9536-420b9be72b79.jpeg?resize=1600:*": "https://www.amazon.com/s?k=Life+of+M+Rachel+Cusk+featuring+abstract+eye+illustrations+and+geometric+designs&i=stripbooks"
+      },
+      "shelf": {
+        "https://hips.hearstapps.com/hmg-prod/images/cdd4bda3-5935-48bf-9536-420b9be72b79.jpeg?resize=1600:*": {
+          "title": "Life of M",
+          "author": "Rachel Cusk featuring abstract eye illustrations and geometric designs"
+        }
+      },
+      "focus": {
+        "x": 0.655,
+        "y": 0.137
+      },
+      "nodes": [
+        "style",
+        "people",
+        "fashion",
+        "glamorous",
+        "trend",
+        "celebrity-gossip",
+        "john-travolta"
+      ]
+    },
+    {
+      "id": "mag-elle-inside-the-gatekept-world-of-book-styling",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Inside the Gatekept World of Book Styling",
+      "dek": "From luxury hotels to celebrity homes, curated book collections reflect how we want to be seen.",
+      "body": [
+        "From luxury hotels to celebrity homes, curated book collections reflect how we want to be seen.",
+        "In season 1 of The White Lotus , Sydney Sweeney and Brittany O’Grady’s characters are mocked for reading Freud, Nietzsche, and Frantz Fanon poolside. They bounce back with a dry explanation: The books are just props. O’Grady’s character elaborates, “We have a stylist choose our outfits, and we have a book stylist pick out our books.”",
+        "For many viewers, it sounded like satire—but book styling is very real. Long operating discreetly behind the scenes and often hidden in plain sight, the practice involves curating books to project a specific identity, mood, or intellectual aesthetic. Sometimes, it’s as subtle as a carefully positioned coffee-table book in an Architectural Digest house tour or self-help books overflowing on a bookshelf at a yoga retreat.",
+        "It involves evaluating a setting or subject and curating a literary wonderland based on it. It’s masterminded by a professional book stylist (yes, that’s an actual profession) and seen across an array of locations, like film and TV sets, in hotel lobbies and Airbnbs, on luxury cruises, and at wellness retreats. But outside these areas, it’s also an exclusive service available for personal library collections—one reserved for those with the disposable income to afford it, like Gwyneth Paltrow .",
+        "“I see plenty of libraries out in the world—in celebrity homes, films, photo shoots, or your neighbourhood coffee shop—that are quite obviously a set piece, bought by the foot, meant to convey culture, intelligence, and wealth,” says Wyoming-based Christy Smirl, founder and principal librarian at Foxtail Books & Library Services , who offers curation services to professional athletes, tech founders, bestselling authors, heads of state, and royals. If you have the eye to recognize it, the practice is everywhere.",
+        "Book stylists can orchestrate entire narrative ecosystems—here, books are packaged as extensions of branding and identity positioning. Think of Addison Rae being seen reading How to Murder Your Life by Cat Marnell and clutching the Britney Spears memoir in pap photos; both feel very on-brand for her “pop star gone wild” persona.",
+        "While traditionally an NDA-binding, confidential space, book styling is not a new practice. But what’s new is its mainstream speculation and discussion. In an era of hyper-curated branding, books have become a shorthand for taste and intellect. A well-placed spine or pap pic reading on the beach can denote anything from political awareness to cultural literacy. The act of reading, or should I say being seen reading, has taken on a depth of social currency (I mean, there’s a reason @coolgirlsreadingbooks is so popular on Instagram)."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/books/a74774245/book-styling-interview-2026",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/163b11ae-eb87-455b-92b1-e50d1b19ecc1.jpg",
+      "summary": "Book styling is a real, often confidential profession: curating books on sets, in hotels and in private homes to project a certain identity. Christy Smirl of Foxtail Books says many libraries are obvious set pieces, bought by the foot to signal culture, intelligence and wealth.",
+      "added": "2027-01-01",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/163b11ae-eb87-455b-92b1-e50d1b19ecc1.jpg",
+        "https://hips.hearstapps.com/hmg-prod/images/4ac9f0b2-7b74-41bb-bd01-54110f703d12.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/a55ac32c-34e5-470c-9566-79f7d8a82d11.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/041977a3-0c41-430f-ac25-4baf700b51e9.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/f45edd40-fd11-42fd-a499-f3d0c1959417.jpg?resize=1600:*"
+      ],
+      "buy": {
+        "https://hips.hearstapps.com/hmg-prod/images/f45edd40-fd11-42fd-a499-f3d0c1959417.jpg?resize=1600:*": "https://www.amazon.com/s?k=Wooden+bookshelves+filled+with+a+variety+of+books+and+decorative+objects%2C+next+to+a+home+office+workspace+a+window&i=stripbooks"
+      },
+      "shelf": {
+        "https://hips.hearstapps.com/hmg-prod/images/f45edd40-fd11-42fd-a499-f3d0c1959417.jpg?resize=1600:*": {
+          "title": "Wooden bookshelves filled with a variety of books and decorative objects, next to a home office workspace",
+          "author": "a window"
+        }
+      },
+      "nodes": [
+        "style",
+        "satire",
+        "comedic",
+        "trend",
+        "fashion",
+        "glamorous",
+        "sydney-sweeney",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-bookpage-what-kind-of-mother",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "What Kind of Mother",
+      "dek": "“Aren’t you the little mother?” Bernadette Murphy’s father says, praising her.",
+      "body": [
+        "“Aren’t you the little mother?” Bernadette Murphy’s father says, praising her. She has to be. She is the second of five children, and her mother suffers from severe bipolar disorder and mostly stays in her bedroom, often drinking. Once, during a manic episode, she nearly throws Murphy off a hotel balcony. In her riveting memoir What Kind of Mother , Murphy recounts her difficult childhood, her pregnancy at age 16 and her decision to put the child up for adoption. By writing her story, she confronts the shame, guilt and longing that haunted her for decades.",
+        "Raised Catholic and taught that abortion is a sin, young Bernadette prays to a version of the Virgin Mary she calls “Mary Bear,” who is a foil to her own mother. When she gets pregnant and her boyfriend ditches her, Murphy all but stops going to school. With no support system, she tries to hide her pregnancy, and when she confides in her guidance counselor, she is expelled from high school. Her father, a religious man who has done his best in impossible circumstances, expects her to choose adoption. She eventually agrees that it is her only path forward.",
+        "A ghostwriter for celebrity memoirs, Murphy creates absorbing scenes describing various stages of her life, weaving past and present together seamlessly. Throughout, she includes her unsent letters to the son she relinquished, telling him about her childhood and attempting to explain her decision. Throughout, she wonders where he is, and even if he is still alive. “The story of losing you is always with me,” she writes, adding that her letters are “kind of like the sacrament of confession I grew up with, a framework that allows me to take responsibility for my actions.” Her desire to know his fate becomes even stronger after she reads a New York Times story about a dying young man who was reunited with his birth father, and she eventually begins searching for her son.",
+        "What Kind of Mother is particularly engrossing and reflective. Murphy interviews a number of adopted children, learning about the wide variety of experiences people have. Birth parents, adoptive parents and adopted children alike will find the book enlightening, while general readers will find Murphy’s story equally illuminating. What Kind of Mother stands out for its honesty, superb writing and comprehensive exploration of a complex topic.",
+        "For nearly four decades, BookPage has been a trusted source for readers, reaching more than 400,000 people each month through 3,500+ subscribing public libraries and bookstores. Our monthly magazine recommends the best new books across all genres. From reviews to author interviews to book club suggestions, every title we cover has our stamp of approval, making it even easier to find your next great read."
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "BookPage",
+      "url": "https://bookpage.com/reviews/kind-mother-bernadette-murphy-review",
+      "image": "https://t1.bookpage.com/wp-content/uploads/2026/11/19081709/whatkindofmother.jpg",
+      "summary": "Bernadette Murphy's memoir recounts a childhood with a bipolar mother, a pregnancy at 16 and the decision to give her son up for adoption. Unsent letters to him run through the book, and she eventually begins searching for him. The reviewer praises its honesty and writing.",
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "books",
+        "memoir",
+        "grim",
+        "dark",
+        "parenting"
+      ]
+    },
+    {
+      "id": "mag-nprbooks-12-picture-books-to-keep-your-kids-busy-during-w",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "12 picture books to keep your kids busy during winter break",
+      "dek": "Congratulations, exhausted parents — you've survived a week (at least!) of winter break.",
+      "body": [
+        "Congratulations, exhausted parents — you've survived a week (at least!) of winter break. If you've got some antsy kids on your hands, let's get them an enrichment activity … stat.",
+        "Books We Love , our annual year-end reading guide, offers hand-picked titles for readers of every age . Below are just a few of the kids' books we recommended this year (we've got middle grade , and YA suggestions, too). Hope these will hold their interest until school starts back up again. Good luck!",
+        "Imagine The Giving Tree in reverse, only much funnier and without all the heartbreak. Billy discovers a talking hole beneath a tree, and the hole quickly figures out that a little flattery will get it just about anything it wants. Billy, delighted to have found a new friend, sets about fulfilling its increasingly outrageous demands, never quite noticing that the hole has no intention of returning the favor. The requests become more ridiculous with every turn of the page, but beneath the absurdity is a rather clever look at how easily we confuse being needed with being appreciated. It's wonderfully strange and just a little wicked. (For ages 4 to 8) — Juanita Giles , director, Virginia Children's Book Festival",
+        "Yawn. For Rita, life is so miserably, tragically boring that she can't even sit up without flopping over. When she tries to imagine Earth's other bored people boarding a bus to a non-boring place, their yawns turn them into balloons. The group floats to Bored Island, where Rita's imagination takes over and adventures ensue — at least until dinnertime. Felicita Sala's words and watercolors take flight in this glorious, totally non-boring book, where boredom has never looked so fun and funny. (For ages 4 to 8 — Lisa Yee , author of \"The Misfits\" series",
+        "As a boy and his father prepare for a move, they have to leave their pet koi fish behind in a nearby pond. The boy worries about how the fish will adjust to their new home, which becomes a subtle way to reveal parallel anxieties about his own move. Told through evocative watercolors that dance across the page, Jack Wong artfully shows the complex range of emotions that can bubble up to the surface when you're standing on the precipice of a new life. (For ages 4 to 8) — Minh Lê , author of Miles Ahead"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "NPR Books",
+      "url": "https://npr.org/2026/12/31/nx-s1-6044802/kids-books-2026",
+      "image": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/1546x1125!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+      "summary": "NPR offers picture book picks from its Books We Love guide for restless winter-break kids. Titles include a funny, wicked tale of a talking hole that flatters a boy into serving it, a watercolor story of boredom turned adventure, and a gentle book about a boy leaving his pet koi behind.",
+      "added": "2027-01-01",
+      "photos": [
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/1546x1125!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/600/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/800/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/900/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/1200/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/1600/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/1800/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/2400/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1500x1494+0+0/resize/600/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff1%2F69%2Fe2de54054865915b2599116f8678%2Fgood-bear-bad-bear-by-hyewon-yum.jpg",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1500x1494+0+0/resize/800/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff1%2F69%2Fe2de54054865915b2599116f8678%2Fgood-bear-bad-bear-by-hyewon-yum.jpg",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1500x1494+0+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff1%2F69%2Fe2de54054865915b2599116f8678%2Fgood-bear-bad-bear-by-hyewon-yum.jpg"
+      ],
+      "buy": {
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png": "https://www.amazon.com/dp/0593695232",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1500x1494+0+0/resize/600/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff1%2F69%2Fe2de54054865915b2599116f8678%2Fgood-bear-bad-bear-by-hyewon-yum.jpg": "https://www.amazon.com/dp/0823461149",
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1500x1494+0+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff1%2F69%2Fe2de54054865915b2599116f8678%2Fgood-bear-bad-bear-by-hyewon-yum.jpg": "https://www.amazon.com/dp/0823460541"
+      },
+      "shelf": {
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1546x1125+212+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F65%2F7f%2F991e3b1d40a18206b59ae21ec16b%2Fnpr-books-we-love-2026-kids-lit.png": {
+          "title": "Billy and the Hole",
+          "author": "Jessica Goecke"
+        },
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1500x1494+0+0/resize/600/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff1%2F69%2Fe2de54054865915b2599116f8678%2Fgood-bear-bad-bear-by-hyewon-yum.jpg": {
+          "title": "Bored",
+          "author": "Felicita Sala"
+        },
+        "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/1500x1494+0+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff1%2F69%2Fe2de54054865915b2599116f8678%2Fgood-bear-bad-bear-by-hyewon-yum.jpg": {
+          "title": "Good Bear, Bad Bear",
+          "author": "Hyewon Yum"
+        }
+      },
+      "focus": {
+        "x": 0.57,
+        "y": 0.607
+      },
+      "nodes": [
+        "books",
+        "people",
+        "book-roundup",
+        "family-friendly",
+        "wholesome",
+        "comedic"
+      ]
+    },
+    {
+      "id": "mag-maxim-michael-schumacher-s-bugatti-eb-110-supercar-cou",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Michael Schumacher’s Bugatti EB 110 Supercar Could Sell For $8.5 Million",
+      "dek": "The seven-time F1 champ ordered the quad-turbo V12 supercar after testing it against a Ferrari F40 and Lamborghini Diablo.",
+      "body": [
+        "The seven-time F1 champ ordered the quad-turbo V12 supercar after testing it against a Ferrari F40 and Lamborghini Diablo.",
+        "The Bugatti Veyron, which kicked off the French marque’s 21st-century supercar eminence, is among the many classic collector-grade rides that saw wild surges in valuation over the past 12 months. But the EB 110’s value has held steady over the past five years for reasons unknown. Though it was produced before Volkswagen took over in the late 1990s, it created the mid-mounted, quad-turbocharged, record-chasing ethos that built the Bugatti we know today.",
+        "Maxim reported back in 2021 that the very best examples of the one-of-32 EB 110 Super Sport, the most desirable variant, could bring as much as $3 million—the same price as today, according to Hagerty. But we also wrote, “The two incredibly rare official racing versions [the EB 110 LM and SC] would go for far more than that, in the unlikely event that one will ever be offered for sale. Equally desirable, should it ever come to market, would be the yellow EB 110 SS owned and raced by legendary F1 driver Michael Schumacher.”",
+        "That car has come to market, and it’s got a pre-auction estimate of $7,500,000–$8,500,000 at RM Sotheby’s. Schumacher is, of course, one of the sport’s greatest, if not the GOAT, having taken a record seven F1 championships—the feat has only been matched by Ferrari’s Lewis Hamilton. The market will ultimately dictate whether it’s a fair ask, but one of Schumi’s F1 cars sold for nearly double that a few years ago , and it can’t even be driven on the road.",
+        "The backstory is also extraordinary. After testing the standard EB 110 GT alongside a Ferrari F40, Jaguar XJ220, Lamborghini Diablo, and Porsche 911 Turbo for Germany’s Auto Bild magazine, Schumacher was reportedly so impressed with the Bugatti that he ordered one. He specified Giallo Bugatti yellow over a beautifully appointed Blu Scuro interior, requesting the greater comfort and refinement of the EB 110 GT’s cabin while retaining the Super Sport steering wheel. His reasoning for eschewing the Super Sport’s carbon-backed bucket seats: “I sit in them all day at work.”",
+        "At the heart of the Super Sport sat the same 3.5-liter, 60-valve, quad-turbocharged V12 found in the EB 110 GT, but with a considerably more potent tune. It developed 602 horsepower, roughly 50 more than the GT’s 553 hp, enabling a claimed acceleration time from 0 to 62 mph of just 3.26 seconds and a top speed of 218 mph, compared to the GT’s 212 mph.",
+        "Schumacher knew back in 1994 that the EB 110 was special. Given 2026’s classic supercar appreciation craze, don’t be surprised if the sale of his SS kicks off a long-delayed delayed bull run for the model when it goes under the hammer at RM Sotheby’s Paris auction this February ."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Maxim",
+      "url": "https://maxim.com/rides/michael-schumachers-bugatti-eb-110-supercar-could-sell-for-8-5-million",
+      "image": "https://www.maxim.com/wp-content/uploads/2026/12/Schumacher-Bugatti-EB110-Promo.jpg",
+      "summary": "Michael Schumacher's yellow Bugatti EB 110 Super Sport is heading to RM Sotheby's with an estimate of $7.5 to $8.5 million, far above the roughly $3 million typical for the model. He ordered it after testing the EB 110 GT against rivals for Auto Bild.",
+      "added": "2027-01-01",
+      "photos": [
+        "https://www.maxim.com/wp-content/uploads/2026/12/Schumacher-Bugatti-EB110-Promo.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/1994-Bugatti-EB110-Super-Sport_1584109.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/1994-Bugatti-EB110-Super-Sport_1584106.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/1994-Bugatti-EB110-Super-Sport_1584102.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/1994-Bugatti-EB110-Super-Sport_1584107.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/1994-Bugatti-EB110-Super-Sport_1584103.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/1994-Bugatti-EB110-Super-Sport_1584111.jpg"
+      ],
+      "nodes": [
+        "style",
+        "people",
+        "michael-schumacher",
+        "sports",
+        "bugatti",
+        "business-news",
+        "glamorous"
+      ]
+    },
+    {
+      "id": "mag-psychologies-how-to-protect-your-mental-health-over-the-chris",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "How to protect your mental health over the Christmas and New Year holidays",
+      "dek": "Christmas is often described as the most wonderful time of the year, but for many people, the reality can be rather different.",
+      "body": [
+        "Christmas is often described as the most wonderful time of the year, but for many people, the reality can be rather different. And while Christmas Day may now be behind us, the period between Christmas and New Year can bring its own challenges.",
+        "From navigating complicated family relationships and financial pressures to feeling lonely, overwhelmed or anxious about the year ahead, the festive season can take its toll on our mental wellbeing.",
+        "According to Mental Health UK, 84 per cent of people find Christmas tests their mental wellbeing, with 77 per cent of these people reporting that their mental health is worse at Christmas than at other times of the year.",
+        "For anyone already struggling with their mental health, the pressures don’t necessarily disappear once the presents have been opened and the Christmas dinner cleared away. Spending prolonged periods with family, feeling disconnected from friends, worrying about money or simply struggling with the disruption to your usual routine can all contribute to feeling emotionally drained.",
+        "And with New Year’s Eve approaching, there can be additional pressure to feel positive, sociable and excited about the year ahead. But you don’t have to end the year on a high or have everything figured out by January 1. Here’s how to look after your mental health during the Christmas and New Year holidays."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "mind",
+        "magazine"
+      ],
+      "source": "Psychologies",
+      "url": "https://psychologies.co.uk/mental-health-christmas",
+      "image": "https://www.psychologies.co.uk/wp-content/uploads/sites/3/2026/12/GettyImages-BA8547-001-1.jpg",
+      "summary": "The days between Christmas and New Year can strain mental health through family tension, money worries, loneliness and pressure to feel upbeat. Citing Mental Health UK, the piece notes 84 per cent of people find Christmas tests their wellbeing, and offers advice for looking after yourself.",
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.225,
+        "y": 0.652
+      },
+      "nodes": [
+        "mind",
+        "tense",
+        "wholesome",
+        "cozy",
+        "parenting",
+        "season"
+      ]
+    },
+    {
+      "id": "mag-bookriot-the-rest-of-the-best-of-the-century-ya-edition",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "The Rest of the Best of the Century: YA Edition",
+      "dek": "All year long, we’ve been nominating, debating, and voting on books that we believe deserve to be highlighted among the best books of the…",
+      "body": [
+        "All year long, we’ve been nominating, debating, and voting on books that we believe deserve to be highlighted among the best books of the century so far across a wide array of genres. Back in June, before the release of the Best of the Century So Far: Young Adult list, I compiled all the YA titles that had landed on the various lists so far that were not YA specific. I also put together a roundup of the titles that almost made our list of Best of the Century So Far.",
+        "In the six months since that initial roundup and our picks for the YA specific list, we’ve had even more YA books land on various best of the century so far lists. To round out what has been a big year for talking about YA books–and a big month for highlighting both the best YA books of 2026 and the most underrated YA books of 2026 –let’s take a look at the YA books that landed on the rest of this year’s best of the century so far lists.",
+        "Best Books of the Century So Far : Science Fiction, YA Edition",
+        "Malinda Lo has made a name for herself writing queer historical fiction and queer fairy tales. But among her catalog is Adaptation , the first in a duology about government conspiracies and aliens. Across North America, birds are hurling themselves into airplanes, causing a nationwide ground stop. Reese and her debate partner are among those stranded, and when they decide to drive back home, they become victims of a bird strike that turns their world upside down. Lo makes bold decisions in this series that still stands out in the world of YA more than a decade post-publication.",
+        "This YA novel is set in a near future where most Americans have feeds: brain implants allowing them to access internet databases telepathically. But feeds also allow corporations to spy and bombard users with nonstop advertisements. When hackers break the feeds of a group of teenagers, they must adjust to life without the technology. Titus falls in love with Violet, a girl trying to subvert the feed. But as their feeds start working, their relationship and lives in general begin to deteriorate. Published in 2002, this story remains prescient about the dangers of smart phones and social media.",
+        "Collins likely didn’t know she would set off a global phenomenon with the first entry into The Hunger Games series, but over a decade after the book’s publication, the series continues to not only satisfy long-time fans but also invites new readers into a dystopian world that eerily feels more realistic than fictional. The YA series has sold hundreds of millions of copies, spawning not only a popular film series but also a slate of illustrated editions. References to the series abound and have translated from the page into real-world grassroots activism against authoritarianism worldwide."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "books",
+        "magazine"
+      ],
+      "source": "Book Riot",
+      "url": "https://bookriot.com/the-rest-of-the-best-of-the-century-ya-edition",
+      "image": "https://bookriot.com/wp-content/uploads/2026/12/rest-of-the-best-ya-of-the-century-so-far.jpg",
+      "summary": "Book Riot rounds out its year of best-of-the-century lists by collecting the YA titles that appeared on its other genre lists. Entries include Malinda Lo's alien-conspiracy novel Adaptation and a 2002 novel about brain-implant feeds that the piece calls prescient about smartphones and social media.",
+      "added": "2027-01-01",
+      "photos": [
+        "https://bookriot.com/wp-content/uploads/2026/12/rest-of-the-best-ya-of-the-century-so-far.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/feed.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/the-hunger-games.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/07/Fullmetal-Alchemist-Brotherhood-e1783265350307.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/07/Heartstopper-Season-1-poster.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/06/nimona-movie-poster.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/06/the-hate-u-give-movie-poster.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/all-boys-arent-blue.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/hey-kiddo-book-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/march.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/anna-dressed-in-blood.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/10/Death-Note-Vol.-1-Boredom-cover.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/dread-nation.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/the-spirit-bears-its-teeth.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/the-weight-of-blood.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/12/through-the-woods.jpg",
+        "https://bookriot.com/wp-content/uploads/2023/04/heartstopper-book-cover.jpeg",
+        "https://bookriot.com/wp-content/uploads/2026/06/last-night-at-the-telegraph-club-1.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/07/legendary-frybread-drive-in-1.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/06/Legendborn-The-Legendborn-Cycle-cover-1.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/11/the-hate-u-give.jpg",
+        "https://bookriot.com/wp-content/uploads/2026/07/this-one-summer.jpg"
+      ],
+      "buy": {
+        "https://bookriot.com/cdn-cgi/image/format=auto,quality=60,fit=scale-down,metadata=none,width=320/wp-content/uploads/2026/12/adaptation-300x0.jpg": "https://www.amazon.com/dp/B0924XX6JF",
+        "https://bookriot.com/wp-content/uploads/2026/12/feed.jpg": "https://www.amazon.com/dp/1406347167",
+        "https://bookriot.com/wp-content/uploads/2026/12/the-hunger-games.jpg": "https://www.amazon.com/dp/0439023521",
+        "https://bookriot.com/wp-content/uploads/2026/12/the-marrow-thieves-book-cover.jpg": "https://www.amazon.com/dp/1770864865",
+        "https://bookriot.com/wp-content/uploads/2026/07/Fullmetal-Alchemist-Brotherhood-e1783265350307.jpg": "https://www.amazon.com/dp/1591169208",
+        "https://bookriot.com/wp-content/uploads/2026/07/Heartstopper-Season-1-poster.jpg": "https://www.amazon.com/dp/1338617435",
+        "https://bookriot.com/wp-content/uploads/2026/06/nimona-movie-poster.jpg": "https://www.amazon.com/s?k=Nimona+ND+Stevenson&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2026/06/the-hate-u-give-movie-poster.jpg": "https://www.amazon.com/dp/0062853333",
+        "https://bookriot.com/wp-content/uploads/2026/06/the-hunger-games-movie-poster.jpg": "https://www.amazon.com/dp/0439023521",
+        "https://bookriot.com/wp-content/uploads/2026/06/to-all-the-boys-ive-loved-before-poster.jpg": "https://www.amazon.com/dp/1442426713",
+        "https://bookriot.com/wp-content/uploads/2026/12/all-boys-arent-blue.jpg": "https://www.amazon.com/s?k=All+Boys+Aren%E2%80%99t+Blue%3A+A+Memoir-Manifesto+George+M.+Johnson&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2026/12/hey-kiddo-book-cover.jpg": "https://www.amazon.com/s?k=Hey%2C+Kiddo%3A+How+I+Lost+My+Mother%2C+Found+My+Father%2C+and+Dealt+with+Family+Addiction+Jarrett+J.+Krosoczka&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2026/12/march.jpg": "https://www.amazon.com/s?k=March+John+Lewis%2C+Andrew+Aydin%2C+Nate+Powell&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2026/12/anna-dressed-in-blood.jpg": "https://www.amazon.com/s?k=Anna+Dressed+In+Blood+Kendare+Blake&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2026/10/Death-Note-Vol.-1-Boredom-cover.jpg": "https://www.amazon.com/s?k=Death+Note+Tsugumi+Ohba+and+Takeshi+Obata&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2026/12/dread-nation.jpg": "https://www.amazon.com/s?k=Dread+Nation+Justina+Ireland&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2026/12/the-spirit-bears-its-teeth.jpg": "https://www.amazon.com/s?k=The+Spirit+Bares+Its+Teeth+Andrew+Joseph+White&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2026/12/the-weight-of-blood.jpg": "https://www.amazon.com/s?k=The+Weight+of+Blood+Tiffany+D.+Jackson&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2026/12/through-the-woods.jpg": "https://www.amazon.com/s?k=Through+The+Woods+E.M.+Carroll&i=stripbooks",
+        "https://bookriot.com/wp-content/uploads/2023/04/heartstopper-book-cover.jpeg": "https://www.amazon.com/dp/1338617435",
+        "https://bookriot.com/wp-content/uploads/2026/06/last-night-at-the-telegraph-club-1.jpg": "https://www.amazon.com/dp/3423764198",
+        "https://bookriot.com/wp-content/uploads/2026/07/legendary-frybread-drive-in-1.jpg": "https://www.amazon.com/dp/0063314274",
+        "https://bookriot.com/wp-content/uploads/2026/06/Legendborn-The-Legendborn-Cycle-cover-1.jpg": "https://www.amazon.com/dp/1534441611",
+        "https://bookriot.com/wp-content/uploads/2026/11/the-hate-u-give.jpg": "https://www.amazon.com/dp/0062853333",
+        "https://bookriot.com/wp-content/uploads/2026/07/this-one-summer.jpg": "https://www.amazon.com/dp/159643774X"
+      },
+      "shelf": {
+        "https://bookriot.com/cdn-cgi/image/format=auto,quality=60,fit=scale-down,metadata=none,width=320/wp-content/uploads/2026/12/adaptation-300x0.jpg": {
+          "title": "Adaptation",
+          "author": "Malinda Lo"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/feed.jpg": {
+          "title": "Feed",
+          "author": "M.T. Anderson"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/the-hunger-games.jpg": {
+          "title": "The Hunger Games",
+          "author": "Suzanne Collins"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/the-marrow-thieves-book-cover.jpg": {
+          "title": "The Marrow Thieves",
+          "author": "Cherie Dimaline"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/07/Fullmetal-Alchemist-Brotherhood-e1783265350307.jpg": {
+          "title": "Fullmetal Alchemist",
+          "author": "Hiromu Arakawa"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/07/Heartstopper-Season-1-poster.jpg": {
+          "title": "Heartstopper",
+          "author": "Alice Oseman"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/06/nimona-movie-poster.jpg": {
+          "title": "Nimona",
+          "author": "ND Stevenson"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/06/the-hate-u-give-movie-poster.jpg": {
+          "title": "The Hate U Give",
+          "author": "Angie Thomas"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/06/the-hunger-games-movie-poster.jpg": {
+          "title": "The Hunger Games",
+          "author": "Suzanne Collins"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/06/to-all-the-boys-ive-loved-before-poster.jpg": {
+          "title": "To All The Boys I’ve Loved Before",
+          "author": "Jenny Han"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/all-boys-arent-blue.jpg": {
+          "title": "All Boys Aren’t Blue: A Memoir-Manifesto",
+          "author": "George M. Johnson"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/hey-kiddo-book-cover.jpg": {
+          "title": "Hey, Kiddo: How I Lost My Mother, Found My Father, and Dealt with Family Addiction",
+          "author": "Jarrett J. Krosoczka"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/march.jpg": {
+          "title": "March",
+          "author": "John Lewis, Andrew Aydin, Nate Powell"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/anna-dressed-in-blood.jpg": {
+          "title": "Anna Dressed In Blood",
+          "author": "Kendare Blake"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/10/Death-Note-Vol.-1-Boredom-cover.jpg": {
+          "title": "Death Note",
+          "author": "Tsugumi Ohba and Takeshi Obata"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/dread-nation.jpg": {
+          "title": "Dread Nation",
+          "author": "Justina Ireland"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/the-spirit-bears-its-teeth.jpg": {
+          "title": "The Spirit Bares Its Teeth",
+          "author": "Andrew Joseph White"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/the-weight-of-blood.jpg": {
+          "title": "The Weight of Blood",
+          "author": "Tiffany D. Jackson"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/12/through-the-woods.jpg": {
+          "title": "Through The Woods",
+          "author": "E.M. Carroll"
+        },
+        "https://bookriot.com/wp-content/uploads/2023/04/heartstopper-book-cover.jpeg": {
+          "title": "Heartstopper",
+          "author": "Alice Oseman"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/06/last-night-at-the-telegraph-club-1.jpg": {
+          "title": "Last Night at the Telegraph Club",
+          "author": "Malinda Lo"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/07/legendary-frybread-drive-in-1.jpg": {
+          "title": "Legendary Frybread Drive In edited",
+          "author": "Cynthia Leitich Smith"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/06/Legendborn-The-Legendborn-Cycle-cover-1.jpg": {
+          "title": "Legendborn",
+          "author": "Tracy Deonn"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/11/the-hate-u-give.jpg": {
+          "title": "The Hate U Give",
+          "author": "Angie Thomas"
+        },
+        "https://bookriot.com/wp-content/uploads/2026/07/this-one-summer.jpg": {
+          "title": "This One Summer",
+          "author": "Mariko and Jillian Tamaki"
+        }
+      },
+      "focus": {
+        "x": 0.486,
+        "y": 0.173
+      },
+      "nodes": [
+        "books",
+        "people",
+        "book-roundup",
+        "young-adult-fiction",
+        "wholesome"
+      ]
+    },
+    {
+      "id": "mag-vogue-balenciaga-fall-1999-ready-to-wear",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Balenciaga Fall 1999 Ready-to-Wear",
+      "dek": "Editor’s note: As part of Vogue Runway’s ongoing efforts to document the history of fashion shows, we are closing out 2026 by adding 10 newly digitized pre-2000 shows to the site.",
+      "body": [
+        "Editor’s note: As part of Vogue Runway’s ongoing efforts to document the history of fashion shows, we are closing out 2026 by adding 10 newly digitized pre-2000 shows to the site. Where Martine Rose, the newly appointed creative director of Balenciaga, will take the brand is a matter of much anticipation. In advance of her debut, we look back at where it has been with Nicolas Ghesquière’s fall 1999 collection for Balenciaga which was presented on March 15, 1999 in Paris.",
+        "Aside from a nostalgic look back at 20th-century fashion, there was no consensus among designers as to how to approach the dawn of the 21st century. One of the most intriguing proposals came from Nicolas Ghesquière, a then relatively unknown designer, who had segued from designing funeral-wear to ready-to-wear at Balenciaga. “It’s about collective fashion memory, the idea of each piece evoking something,” the designer told Suzy Menkes when speaking about an offering that included sharp-cut pants with kicky hems, romantic blouses with lace insets, and flowy tiered skirts that spoke to a kind of ’70s bohemianism.",
+        "What pushed things forward intriguingly were Ghesquière’s sci-fi references. These took the form of tops with an inverted triangular shape, tunics with pleated details, or a tabard accessory. His use of zippers, white (fashion shorthand for the futuristic), and safety orange contributed a sense of purposefulness. Nothing shouted here, but the clothes had a steady confidence that was in tune with a moment of calm in fashion. As Plum Sykes defined it in the March 1999 of Vogue, “Zen fashion just requires wearing the kind of spare simplicity that Zen represents spiritually.”"
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "style",
+        "magazine"
+      ],
+      "source": "Vogue",
+      "url": "https://vogue.com/fashion-shows/fall-1999-ready-to-wear/balenciaga",
+      "image": "https://assets.vogue.com/photos/6b29030501590cc99007d668/master/pass/00012-balenciaga-fall-1999-ready-to-wear-CN10078409-anne-catherine-lacroix.jpg",
+      "summary": "With Martine Rose about to debut at Balenciaga, Vogue Runway revisits Nicolas Ghesquière's fall 1999 collection, newly digitized. Its 1970s-bohemian romance was pushed forward by sci-fi touches: zippers, white, safety orange and inverted-triangle tops, all with a calm, steady confidence.",
+      "added": "2027-01-01",
+      "photos": [
+        "https://assets.vogue.com/photos/6b29030501590cc99007d668/master/pass/00012-balenciaga-fall-1999-ready-to-wear-CN10078409-anne-catherine-lacroix.jpg"
+      ],
+      "focus": {
+        "x": 0.497,
+        "y": 0.095
+      },
+      "nodes": [
+        "style",
+        "fashion",
+        "glamorous",
+        "retro",
+        "nicolas-ghesquiere",
+        "martine-rose",
+        "balenciaga",
+        "brand"
+      ]
+    },
+    {
+      "id": "mag-wired-columbia-promo-codes-15-off-january-2027",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Columbia Promo Codes: 15% Off | January 2027",
+      "dek": "WIRED reviewer Chris Haslam loves the Columbia Konos Trillium ATR as a value-packed all-around trail-running shoe for faster hikes, day trips, and mixed-terrain excursions.",
+      "body": [
+        "WIRED reviewer Chris Haslam loves the Columbia Konos Trillium ATR as a value-packed all-around trail-running shoe for faster hikes, day trips, and mixed-terrain excursions. The plush cushioning and 8-millimeter drop are ideal on packed dirt, gravel, and woodland paths. For hiking boots, he recommends the Tellurix Titanium OutDry, which are waterproof, provide serious traction on wet rock and mud, and are surprisingly lightweight at 1.6 pounds per pair.",
+        "With summer approaching, now’s the time to prepare for outings. If you’re eyeing snow gear, the off-season is when prices hit their lowest. I’ve gathered the latest Columbia promo codes to sweeten the deal.",
+        "Join Columbia’s Greater Rewards program—it’s free to sign up, and you won’t need a Columbia promo code—to get 15% off your first online order. Note that this coupon can’t be combined with any other Columbia discount code or deal and expires if not redeemed within 30 days of the date of issuance. Plus, as a member, you’ll earn points on purchases, get free standard shipping, and receive a 20 percent discount on your birthday.",
+        "Unlock Columbia Discount Codes and Get $20 off",
+        "Once you sign up for Columbia’s Greater Rewards program and opt in to email notifications, you’ll receive a unique Columbia coupon code for $10 off your online purchase when you spend $100 or more. If you subscribe to both email and text notifications, the single-use Columbia coupon will increase to $20 off your purchase of $100 or more.",
+        "Columbia offers a 10% discount for students and teachers. You must log in to ID.me and verify your status to receive the Columbia promo code.",
+        "Active and retired military members, as well as first responders, are also eligible for a 10% discount. You must log in directly to ID.me and verify your status to receive the Columbia promo code.",
+        "As a Greater Rewards member, you receive free standard shipping on all online orders with no minimum purchase required. As long as you’re signed in to your account, the Columbia free shipping code will automatically be applied at checkout.",
+        "Not sure what to get the adventurer in your life? If your loved one is a nature enthusiast, you need a great grad gift idea for someone taking a gap year, or if the giftee is finally taking that backpacking trip, a Columbia gift card can be a thoughtful gift for many occasions. A Columbia gift card is a practical way to keep friends and family warm, dry, cool, and protected outdoors—and they can pick out what they want themselves, so you’re not left guessing. It’s also super easy: you pick the design online and send it instantly by email."
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "tech",
+        "magazine"
+      ],
+      "source": "WIRED",
+      "url": "https://wired.com/story/columbia-promo-code",
+      "image": "https://media.wired.com/photos/67b63b9c2c751893c256c1e8/master/pass/WIRED-Coupons-R2_13.png",
+      "summary": "WIRED's guide to Columbia discounts: joining the free Greater Rewards program gets 15% off a first online order, plus free standard shipping. Email and text sign-up brings $20 off $100, and students, teachers, military and first responders get 10% off via ID.me.",
+      "added": "2027-01-01",
+      "photos": [
+        "https://media.wired.com/photos/67b63b9c2c751893c256c1e8/master/pass/WIRED-Coupons-R2_13.png",
+        "https://media.wired.com/photos/699fdc7ef7c58bd9675c3567/master/w_1600,c_limit/Columbia%20Coreshot%20chris%20haslam.png",
+        "https://media.wired.com/photos/699fdc8016cd8c38f8dd883c/master/w_1600,c_limit/Columbia%20Coreshot%20chris%20haslam%20lifestyle.png"
+      ],
+      "nodes": [
+        "tech",
+        "review",
+        "sports",
+        "trend",
+        "columbia",
+        "season",
+        "wired"
+      ]
+    },
+    {
+      "id": "mag-variety-dave-chappelle-makes-homophobic-joke-about-andy",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Dave Chappelle Makes Homophobic Joke About Andy Cohen’s Engagement During ‘New Year’s Eve Live’: ‘I Thought You Was a Wife!’",
+      "dek": "Andy Cohen and Anderson Cooper were interviewing comedian Dave Chappelle during the Dec.",
+      "body": [
+        "Andy Cohen and Anderson Cooper were interviewing comedian Dave Chappelle during the Dec. 31 “New Year’s Eve Live” on CNN when the comedian hit a sour note while asking Cohen about his recent engagement.",
+        "“Andy, I heard some fella took the knee and is about to marry you. Is that true, Andy?” Chappelle asked.",
+        "“It’s true, it’s true,” Cohen responded. Related Stories David McKenna Joins A24 Horror Movie 'No One Is Coming' (EXCLUSIVE) 'Harry Potter' Conjures Up Best-Ever Series Debut Ratings for Canada's Crave Streamer",
+        "After a bit of banter, Cohen said “I proposed,” which surprised Chappelle.",
+        "“I thought, I don’t know. I thought you was a wife,” he said in response.",
+        "Cohen, usually stone-faced, looked taken aback and responded, “Well, we’re both the men. We’re both the men. What can I say?”",
+        "Earlier in the day, Cohen announced his engagement to Kevin Sobieski, whom he had been dating since July 2025.",
+        "Elsewhere in the conversation, Cohen and Chappelle kept things light and celebratory, with Chappelle bringing up their mutual friend, guitarist John Mayer.",
+        "“I know John Mayer is crestfallen right now, Andy, because you fell for some other dude,” Chappelle said. “But when we all see each other, let’s grab a drink, man. I love you all. Stay safe and be well, man. Let’s go get ’em in ’27.”",
+        "Chappelle has run afoul of the LGBTQ+ community several times in recent years, mostly for material he’s performed during stand-up sets about trans people. Chappelle has, in turn, blamed media coverage for creating dissent.",
+        "“People would think it’s me vs. the gay community. I never looked at it like that,” Chappelle said during a May 2026 podcast interview. “I always thought it was corporate interest and culture negotiating itself. So, you know, most of those people who were critical of what I was doing didn’t seem like they were of it. It’s like they had their faces pressed against the glass, commenting on what we were doing in there, but they weren’t in there doing it.”"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "culture",
+        "magazine"
+      ],
+      "source": "Variety",
+      "url": "https://variety.com/2026/tv/news/dave-chappelle-homophobic-joke-andy-cohen-engagement-1236987354",
+      "image": "https://variety.com/wp-content/uploads/2026/12/CNN-New-Years-Eve-Live-with-Anderson-Cooper-and-Andy-Cohen-11_46_30-pm-2026-12-31.jpg",
+      "summary": "On CNN's New Year's Eve Live, Dave Chappelle asked Andy Cohen about his engagement, then said he'd thought Cohen was \"a wife.\" Cohen, looking taken aback, replied that they were both men. Cohen had announced his engagement to Kevin Sobieski earlier that day.",
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.477,
+        "y": 0.23
+      },
+      "nodes": [
+        "culture",
+        "comedic",
+        "celebrity-gossip",
+        "dave-chappelle",
+        "andy-cohen",
+        "horror"
+      ]
+    },
+    {
+      "id": "mag-bigthink-how-wikipedia-became-a-source-of-truth",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "How Wikipedia became a source of truth",
+      "dek": "Can anyone be truly neutral, and can AI be trusted to tell us what's true?",
+      "body": [
+        "Can anyone be truly neutral, and can AI be trusted to tell us what's true? Wikipedia founder Jimmy Wales joins Jonny Thomson to make the case for neutrality, trust, and the people who do things for love rather than money.",
+        "Jonny Thomson: Hello and welcome to today's Mini Philosophy conversation today with Jimmy Wales, the founder of Wikipedia, the free encyclopedia that anybody can edit, which now draws around 11 billion page views a month in English alone. Born in Huntsville, Alabama, and now based in London, he is the author of The Seven Rules of Trust on how Wikipedia earned it. I get attacked from both sides. People accuse me of being either a Christian apologist or an atheist. They accuse me of being left-wing, right-wing. Is that a good sign to be accused of being both?",
+        "Jimmy Wales: I think you have to dig in. That's always my view. Whenever we get any kind of criticism, one of the things I advise people in the community is, Like, let's not get defensive. Because the minute you get defensive, you're not listening anymore. And you can listen and you can say, okay, how can we improve? What have we got? Have we actually got anything? And then sometimes you go, you know what? Actually, we're fine. But sometimes you're like, you know what? Actually, there is a kernel of something here that we could do better. Particularly around neutrality, because it's quite easy. It's quite easy. You know, like there's an old expression, like if you ask a fish about water, the fish will say, what water? Because it's just around them. And there's a lot of our ideas and assumptions about the world that we just float in. We've never necessarily examined them because it's sort of obvious. And then when somebody comes in to challenge that, well, sometimes it's because they're crazy. They have actually no rationale whatsoever. And then, okay, you can safely get through that. But in other cases, it's like, oh, I never thought of it that way."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/series/conversations/jimmy-wales-on-truth",
+      "image": "https://bigthink.com/wp-content/uploads/2026/11/MPP6_Jimmy_Wales1-for_website.png?quality=80&w=640",
+      "summary": "Wikipedia founder Jimmy Wales talks with Jonny Thomson about neutrality, trust and whether AI can be trusted to say what's true. His advice on criticism: don't get defensive, listen, and check whether there's something to fix, especially on neutrality, where we all float in unexamined assumptions.",
+      "added": "2027-01-01",
+      "photos": [
+        "https://bigthink.com/wp-content/uploads/2026/11/MPP6_Jimmy_Wales1-for_website.png?quality=80&w=640",
+        "https://bigthink.com/wp-content/uploads/2026/12/MPP6_Jimmy_Wales1-1x1-1.png",
+        "https://bigthink.com/wp-content/uploads/2021/05/124-136058.jpg"
+      ],
+      "focus": {
+        "x": 0.487,
+        "y": 0.191
+      },
+      "nodes": [
+        "ideas",
+        "ai",
+        "interview",
+        "misinformation",
+        "jimmy-wales",
+        "wikipedia"
+      ]
+    },
+    {
+      "id": "mag-vox-can-ai-solve-the-hiv-problems-humans-haven-t-bee",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Can AI solve the HIV problems humans haven’t been able to?",
+      "dek": "Chatbots are helping with HIV care. Here’s why one researcher is optimistic.",
+      "body": [
+        "Chatbots are helping with HIV care. Here’s why one researcher is optimistic.",
+        "Artificial intelligence promises to help untangle some of the most challenging biomedical questions we face, including how to finally cure HIV .",
+        "The virus has proved incredibly slippery — changing its appearance to avoid detection by the immune system and lingering in the body’s cells , only to reemerge if a person stops treatment. AI’s vast computing power makes it an ideal tool to find a way to dismantle the virus once and for all.",
+        "But AI is also being deployed to help solve perhaps an equally tricky element in this virus’s global epidemic: human behavior.",
+        "Humans — out in the world and in the clinic — do not always act rationally, introducing messy variables and layers of confounding factors. In order to stop HIV, we need to know how to help people find and stick to prevention and treatment. When people with HIV stay on consistent treatment, for example, not only do they help keep themselves healthy (and reduce the odds of advancing to often-fatal AIDS), they can also lower their viral load enough to prevent passing it to others.",
+        "But all sorts of barriers stand in the way: Challenges finding or keeping appointments, understanding costs, fear of encountering stigma from healthcare providers, or even juggling the other many difficulties in life, such as mental health setbacks.",
+        "These fuzzily personal issues seem like they could be a much harder target for AI and machine learning than finding patterns in the molecular machinations of the virus itself. But Sean Young disagrees.",
+        "Young is a professor in the School of Medicine at UC Irvine, as well as on the faculty of Informatics, Information and Computer Sciences there. Earlier this year, he published a comprehensive piece in The Lancet covering the wide range of applications AI is now being tested for to tackle long-vexing clinical and behavioral challenges in HIV treatment and prevention . I wanted to talk with him about the promises — and potential perils — of using AI at such a human level of the ongoing epidemic.",
+        "“The [HIV] medications work!” he told me. “But the problem now is: How do we keep people on the medications and stay engaged in care?” And this is exactly where he sees a huge opportunity for AI."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Vox",
+      "url": "https://vox.com/future-perfect/516145/ai-hiv-care-chatbot-treatment-sean-young",
+      "image": "https://platform.vox.com/wp-content/uploads/sites/2/2026/12/AI_GettyImages-1483051749.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "summary": "AI is being tested against HIV's human side, not just the virus. UC Irvine's Sean Young argues that since the medications work, the challenge is keeping people engaged in care, and he sees AI as a chance to help with barriers like missed appointments, costs and stigma.",
+      "added": "2027-01-01",
+      "nodes": [
+        "ideas",
+        "ai",
+        "science",
+        "hiv",
+        "tense",
+        "the-body"
+      ]
+    },
+    {
+      "id": "mag-newyorker-how-i-became-native-american",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "How I Became Native American",
+      "dek": "Seven years ago, I drove from Toronto to a border crossing near Niagara Falls, lugging everything I owned.",
+      "body": [
+        "Seven years ago, I drove from Toronto to a border crossing near Niagara Falls, lugging everything I owned. A border agent looked at me and my boxes. “Where are you going?” he asked, sounding suspicious. “I’m moving to New York City,” I told him, trying to project confidence, as posts in online forums had advised me to do. “I’m asserting my Jay Treaty rights to permanently reside in the United States.”",
+        "“O.K.,” he said, a little confused, a little impressed. “Do you have your tribal papers?”",
+        "I gave him a letter written by the registry clerk on my rez. It confirmed that I was a registered Indian in the eyes of the Canadian government. It stressed that my people didn’t believe in blood quantum, the colonial idea that a person’s Indian identity depends on how much “Indian blood” they have. But, because the U.S. government only confers Jay Treaty rights to Canadian-born people who are at least one-half Indian, it reluctantly confirmed that I had “fifty percent or greater Indian Blood Quantum.”",
+        "The agent told me to park my car and go into a customs building, where I waited for an hour. I wondered if they’d say that I wasn’t Indian enough. Maybe they were checking a handbook that, I knew, instructed agents on how to handle border-crossing Indians.",
+        "Finally, a female agent called me to the desk. She looked over my Canadian passport, my driver’s license, and my Indian-status card. The card was made of cheap plastic and, for some reason, featured a collage of wild animals and a totem pole. Still, it felt like the most official thing I had. After a few minutes, the agent let me go, and I drove on. There was no stamp in my passport, no “Welcome to America.” I felt as though I’d let myself into somebody else’s house.",
+        "The Jay Treaty was signed in 1794 by the United States and Great Britain, which controlled territories that would eventually become part of Canada. It was meant to resolve disagreements that had lingered since American independence, and to prevent new conflicts. The treaty was unpopular and arguably unsuccessful—the two countries fought another war in 1812—but it established that Indians had a preëxisting right to travel freely across the “Boundary Line,” and to carry on with trade and commerce, guaranteeing both the passage of goods and people. I don’t pretend to understand why two feuding powers considered us Indians at all. But, in those days, our nations were well armed, more numerous, and could quite possibly tip the outcome of a war."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/culture/personal-history/how-i-became-native-american",
+      "image": "https://media.newyorker.com/photos/6b32cb3fa2d583f4906ace32/master/pass/New%20Yorker%20-%20Dec%20-%20Final.jpg",
+      "summary": "A writer recalls driving from Toronto to the U.S. border seven years ago to claim Jay Treaty rights, carrying a letter certifying \"fifty percent or greater\" Indian blood quantum, a standard his own people reject. The essay starts from that crossing and the 1794 treaty behind it.",
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.883,
+        "y": 0.135
+      },
+      "nodes": [
+        "ideas",
+        "opinion",
+        "politics",
+        "jay-treaty",
+        "tense"
+      ]
+    },
+    {
+      "id": "mag-atlantic-zelensky-has-news-for-trump-s-negotiators",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Zelensky Has News for Trump’s Negotiators",
+      "dek": "My meeting with President Volodymyr Zelensky at his office in Kyiv took place on December 29, right between two of the three cease-fires agreed for this year.",
+      "body": [
+        "My meeting with President Volodymyr Zelensky at his office in Kyiv took place on December 29, right between two of the three cease-fires agreed for this year. The Russian Defense Ministry had promised that for 48 hours during the Christmas, New Year’s, and Orthodox Christmas holidays, the usual barrage of artillery fire, air strikes, and drone attacks would stop. Writing on X several days earlier, Jared Kushner, one of President Trump’s negotiators in Ukraine, had declared these cease-fires to be “another important demonstration of what can be achieved through diplomacy.”",
+        "I asked Zelensky whether the cease-fires represented a new stage of negotiations, as Kushner had implied, or even a step toward the end of the war. “It’s something ,” he told me in English. But, he also said, “is it enough? No, of course.”",
+        "He was hardly alone. No one I met in Ukraine this week thought that the cease-fires were a harbinger of peace, or proof of what diplomacy can achieve. That’s because Russian President Vladimir Putin has done his absolute best to undermine Kushner’s solemn declaration, even to make it seem like a cynical joke. Just before the first 48-hour cease-fire was to begin, Russia launched 36 ballistic missiles and more than 200 drones at Kyiv, killing civilians, destroying homes, and taking out power, water, and heat for tens of thousands of people, right in time for Christmas Eve."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The Atlantic",
+      "url": "https://theatlantic.com/ideas/2026/12/how-zelensky-knows-that-putin-doesnt-want-peace/689995",
+      "image": "https://cdn.theatlantic.com/thumbor/WTJxcRERzfiQoaykpEYKpB6khfE=/media/img/mt/2026/12/2026_12_31_Zelensky_Offers_a_Dose_of_New_Year_Reality_011/original.jpg",
+      "summary": "After meeting Zelensky in Kyiv on December 29, the writer finds no one in Ukraine sees the holiday cease-fires as a step toward peace, despite Jared Kushner's praise. Just before the first began, Russia fired 36 ballistic missiles and over 200 drones at Kyiv.",
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.485,
+        "y": 0.295
+      },
+      "nodes": [
+        "ideas",
+        "ukraine-war",
+        "politics",
+        "donald-trump",
+        "jared-kushner",
+        "grim",
+        "opinion"
+      ]
+    },
+    {
+      "id": "mag-bigthink-humanity-must-learn-to-be-smarter-than-yeast-cel",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Humanity must learn to be smarter than yeast cells to survive",
+      "dek": "Credit : Yeast Colony Group, Charles University, Czech Republic",
+      "body": [
+        "Credit : Yeast Colony Group, Charles University, Czech Republic",
+        "For any living organism, the recipe for success is simple: gather the resources that allow you to survive and thrive, avoid predators and toxic environments, and then reproduce in a fashion so that your offspring have a chance to survive and reproduce as well. From single-celled bacteria to complex and differentiated plants and animals, even though their metabolisms and living conditions are wildly different, that recipe is practically universal.",
+        "However, simply following that recipe, generation upon generation, can often lead to an unintended consequence: the depletion of necessary resources and the build-up of waste products that result from completed metabolic processes. Over long enough timescales or with large enough populations, this can transform a once-plentiful environment that possessed favorable conditions for that organism to survive and thrive into a resource-depleted, pollution-rich environment. This transformation renders that ecosystem, all of a sudden, uninhabitable to the organisms that have survived there for so long.",
+        "With more than 8 billion humans now inhabiting planet Earth, we’re at risk of doing precisely this to the one environment that unites us all: the biosphere of our world itself. Our long-term survival now hinges on our ability to act collectively for the good of our distant descendants. Otherwise, we’ll prove ourselves, in the end, no smarter than a simple colony of yeast cells, which routinely poison themselves to extinction if left to their own devices.",
+        "A yeast cell is a relatively advanced — at least, evolution-wise — microorganism that’s officially classified as a fungus. They are eukaryotic, meaning that unlike bacteria, they possess a cell nucleus and well-defined organelles: capable of carrying out various functions essential to their life processes. Yeast power their life processes through the gathering of a specific resource we’re all familiar with: carbohydrates, such as sugars, starches, and oligosaccharides. They metabolize those carbohydrates to obtain energy through the process of fermentation, which produces carbon dioxide and alcohols as a waste product."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "Big Think",
+      "url": "https://bigthink.com/starts-with-a-bang/humanity-yeast-cells",
+      "image": "https://bigthink.com/wp-content/uploads/2023/03/DSC00091upr-1920x650-1.jpg?quality=85&w=640",
+      "added": "2027-01-01",
+      "photos": [
+        "https://bigthink.com/wp-content/uploads/2023/03/DSC00091upr-1920x650-1.jpg?quality=85&w=640",
+        "https://bigthink.com/wp-content/uploads/2023/03/molecules-26-03123-g001.png",
+        "https://bigthink.com/wp-content/uploads/2023/03/Saccharomyces_cerevisiae_SEM.jpg",
+        "https://bigthink.com/wp-content/uploads/2023/03/Fig.-1-ExG_0.png",
+        "https://bigthink.com/wp-content/uploads/2023/03/poison-yeast.jpg",
+        "https://bigthink.com/wp-content/uploads/2023/03/Prochlorococcus_marinus.jpg",
+        "https://bigthink.com/wp-content/uploads/2023/03/Snowball-Earth.jpg",
+        "https://bigthink.com/wp-content/uploads/2022/11/projected_emissions_temperature_CSSP_lrg_1.png",
+        "https://bigthink.com/wp-content/uploads/2023/03/wild-places.jpg",
+        "https://bigthink.com/wp-content/uploads/2024/02/gallery_302361_20884_5489676-e1709163915883.jpg"
+      ],
+      "nodes": [
+        "ideas",
+        "people",
+        "science",
+        "yeast",
+        "opinion",
+        "animals"
+      ]
+    },
+    {
+      "id": "mag-newyorker-hou-hsiao-hsien-s-goodbye-south-goodbye-makes-an",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Hou Hsiao-hsien’s “Goodbye South, Goodbye” Makes an Essential Return",
+      "dek": "The first words you hear in the Taiwanese director Hou Hsiao-hsien’s film “Goodbye South, Goodbye,” from 1996, are “Hello?",
+      "body": [
+        "The first words you hear in the Taiwanese director Hou Hsiao-hsien’s film “Goodbye South, Goodbye,” from 1996, are “Hello? Hello? Hello?” I doubt this was an intentional joke; for one thing, it doesn’t work as well with the film’s original-language title, the precise translation of which is “South Country Goodbye, South Country.” But although Hou is a titan of world cinema, someone whom critics speak of with hushed reverence (there, I did it just now myself), he also has more of a sense of humor than he is often given credit for. “Goodbye South, Goodbye,” which is receiving a long-overdue U.S. theatrical release—courtesy of Janus Films, in a gorgeous 4K restoration overseen by Shochiku—is one of Hou’s most coolly pessimistic works, but also one of his most dryly funny. The opening lines are spoken by Gao (Jack Kao), a small-time gangster from Taipei, who’s on a train when he gets a phone call. His mobile signal is weak, and he can barely make out the voice on the other end—a minor hiccup, but the first of many. Gao is mild-mannered and unobtrusively good-looking; wearing dark shades, a light-green gingham shirt, and a flashy jade pendant, he projects an amiable charisma, even when his mask of suavity keeps slipping.",
+        "In the course of the film, Gao deals with a lot: get-rich-quick schemes that fall through, unanticipated debts that rack up, episodes of knucklehead violence that require his attention. (He’s mainly called on to de-escalate; we never see him throw a punch, let alone fire a gun.) Nothing seems to go right for him, and they go even less right for his younger, dumber business partner, Flatty (Lim Giong), and Flatty’s girlfriend, Pretzel (Annie Shizuka Inoh). The latter two are childish hotheads, but Gao is too loyal to cut them loose, and, in their own shambling, feckless way, they return his loyalty. Flatty and Pretzel are with him on that train, which takes them to Pingxi, a rural mountain village, where Gao helps a friend open an underground gambling den. The three stick around town for an unspecified spell, squeezing uncomfortably into a single hotel room, where their frustrations ebb and flow, time wears on, and life dribbles away."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "ideas",
+        "magazine"
+      ],
+      "source": "The New Yorker",
+      "url": "https://newyorker.com/culture/the-current-cinema/hou-hsiao-hsiens-goodbye-south-goodbye-makes-an-essential-return",
+      "image": "https://media.newyorker.com/photos/6b2c4ca2df8273f46c6fdeed/master/pass/Chang%20-%20Goodbye%20South%20Goodbye.jpg",
+      "added": "2027-01-01",
+      "photos": [
+        "https://media.newyorker.com/photos/6b2c4ca2df8273f46c6fdeed/master/pass/Chang%20-%20Goodbye%20South%20Goodbye.jpg",
+        "https://media.newyorker.com/photos/65a6d356c84a90f018b40c2f/master/w_1600,c_limit/justin_chang.png"
+      ],
+      "focus": {
+        "x": 0.33,
+        "y": 0.358
+      },
+      "nodes": [
+        "ideas",
+        "review",
+        "comedic",
+        "hou-hsiao-hsien",
+        "goodbye-south-goodbye"
+      ]
     },
     {
       "id": "mag-wired-razer-basilisk-v4-pro-review-excellent-for-work",
@@ -4521,6 +5250,461 @@
       ]
     },
     {
+      "id": "ps-ellemx-las-mejor-vestidas-de-2026-nuestros-10-looks-fav",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Las mejor vestidas de 2026: nuestros 10 looks favoritos",
+      "dek": "Entre el method dressing , las nuevas direcciones creativas de las grandes casas de moda y el regreso de la teatralidad, 2026 fue un año…",
+      "body": [
+        "Entre el method dressing , las nuevas direcciones creativas de las grandes casas de moda y el regreso de la teatralidad, 2026 fue un año especialmente interesante para las alfombras rojas. Desde las referencias pictóricas de Hunter Schafer hasta la interpretación del balletcore de Rosalía, en ELLE seleccionamos los diez looks que no hemos dejado de pensar desde que los vimos .",
+        "Para los CFDA Fashion Awards, la actriz apostó por un conjunto dorado de la colección primavera-verano 2027 de Anthony Vaccarello . Su textura metalizada y espalda descubierta fueron el equilibrio perfecto entre sensualidad y sofisticación. El glamour del viejo Hollywood regresó a los Golden Globes con un vestido de terciopelo negro, aplicaciones florales y plumas blancas. Una creación a medida de Matthieu Blazy que requirió 323 horas de trabajo. La cantante recibió su primer Grammy como Mejor Artista Nueva en un vestido Chanel de lentejuelas negras, plumas y una voluminosa falda blanca. Una interpretación contemporánea de la elegancia clásica de la maison. Para la Met Gala, el diseñador italiano confeccionó una pieza a partir de al menos 30 vestidos vintage, intervenidos con pintura y bordados metálicos. El resultado fue una auténtica obra de arte textil. La actriz llevó a…"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE México",
+      "url": "https://elle.mx/moda/2026/12/31/las-mejor-vestidas-de-2026-nuestros-10-looks-favoritos",
+      "image": "https://cdn-3.expansion.mx/dims4/default/10ef41f/2147483647/strip/true/crop/4214x5839+0+0/resize/1200x1662!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F8e%2Fed%2F18f9485440158b0b882f65b6c079%2Fcfda-awards-saint-laurent.jpg",
+      "added": "2027-01-01",
+      "photos": [
+        "https://cdn-3.expansion.mx/dims4/default/10ef41f/2147483647/strip/true/crop/4214x5839+0+0/resize/1200x1662!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F8e%2Fed%2F18f9485440158b0b882f65b6c079%2Fcfda-awards-saint-laurent.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/53a305a/2147483647/strip/true/crop/3333x5000+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F85%2F11%2Fa7df32c84f43bfc8b5085a3bb258%2Fgolden-globes-chanel.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/aba2ed7/2147483647/strip/true/crop/2202x3302+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F91%2F4b%2Ff9c0a909462c9f868b6a1875ac6e%2Fgrammys-chanel.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/3566f05/2147483647/strip/true/crop/3333x5000+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F33%2Faa%2F4ad965d9431faf2a16056f84af29%2Fmet-gala-francesco-risso.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/aba29fe/2147483647/strip/true/crop/3504x4921+0+0/resize/1200x1686!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fd6%2F0c%2Ffe4d86104def833c605a50c37503%2Fmet-gala-prada.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/7e28468/2147483647/strip/true/crop/3431x5147+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Ffa%2F3e%2F87dbde6e4e27b291225b98ffc6b6%2Foscars-chanel.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/9f33847/2147483647/strip/true/crop/4000x6000+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fc9%2F4f%2F6069602248bc85af8efb3fc01dac%2Fpremiere-la-odisea-maties-fecales.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/adbc7ed/2147483647/strip/true/crop/3608x5412+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F86%2F4b%2Fbb2aabbe4f4097973d8bcca7c5e0%2Fvanity-fair-oscars-party-dior.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/effd32f/2147483647/strip/true/crop/2000x3000+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F96%2F1c%2F82334ccf45c19c2c79e9c76bf6f2%2Fyasmina-atta.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/51c6a96/2147483647/strip/true/crop/3037x4557+0+0/resize/1200x1800!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fed%2F31%2F69f39ac2400ea09e26a75c03fc87%2Fpremiere-wuthering-heights-ashi-studio.jpg"
+      ],
+      "focus": {
+        "x": 0.485,
+        "y": 0.111
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "glamorous",
+        "fashion",
+        "hunter-schafer",
+        "rosalia",
+        "hollywood"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-angel-reese-swaps-her-birkin-for-a-pink-dior-sad",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Angel Reese Swaps Her Birkin for a Pink Dior Saddle Bag",
+      "dek": "Angel Reese appears to be having an incredibly busy holiday season.",
+      "body": [
+        "Angel Reese appears to be having an incredibly busy holiday season. After channeling Audrey Hepburn in long opera gloves and commissioning a custom basketball bag covered in vintage Swarovski crystals , the WNBA star decided to switch up her style completely.",
+        "For her latest look, which was shared on social media , Reese paired a new Dior Saddle Bag with a vintage Christian Dior by John Galliano top.",
+        "Reese's archival Dior top features cherry blossom florals , and was released as part of Dior's Resort 2005 collection, when Galliano was at the helm of the fashion house."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/celebrity-style/angel-reese-limited-edition-dior-saddle-bag-vintage-spring-florals-barbie-fur-coat",
+      "image": "https://cdn.mos.cms.futurecdn.net/iXioQSAujU7AgScoeu9oyT-1600-80.jpg",
+      "added": "2027-01-01",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/iXioQSAujU7AgScoeu9oyT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/s7HEudrbCESp8hnDxWv4UT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qNiSbTGHyfAaWdV3bqwXRT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/EfdxPDXDEKtdQLawq3KG9f-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TPJQDmjyw9YNQXGooUwkgT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/KXQoYiNNg5MGrqFHxAcbYR-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/epxs93KagyyKF9cXARFATe-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/imbgPgkh4C39QoRyafmVp8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/gC35iVHh2y7z3XAiiqwjfm-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/d5dXDA5UD2Lnz5b9cXPBPg-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/hauxUdK2ZAuCyfzkT6kHqb-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/EnXP2XRMrnNvdMhv4mifMi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/jNtxwCwBGYbxwcfJzws258-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/aGgNGbYkg7VNYGjtPwNGTK-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/fV3jSbmHCLcakz9rUPG8LP-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/p799fcgZ67SkXZMn4RRwVd-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/rt9rjiaNydrxgrPRXsD9ka-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/Me27aNywnARNJt8dFzib4D-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/RjgLuPQP4w6HogGZ5L9CrC-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/fRTG2kBp8geRRd8sFN99cF-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/wuaLPxrbN6YLQWjhdAY7sP-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/sHEyAeQmrZwrNmvE6yvdp3-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/nYo8UjAhvv9ZD8PVwN34Bm-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/SsrMZydV2uiJExpPcqnAm8-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.252,
+        "y": 0.271
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "fashion",
+        "glamorous",
+        "angel-reese",
+        "dior",
+        "hermes",
+        "season",
+        "switch"
+      ]
+    },
+    {
+      "id": "ps-elle-the-boots-with-places-to-go",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "The Boots With Places to Go",
+      "dek": "Every item on this page was chosen by an ELLE editor.",
+      "body": [
+        "Every item on this page was chosen by an ELLE editor. We may earn commission on some of the items you choose to buy.",
+        "The Sorel x Aspen Collection knows that a good outfit starts from the ground up.",
+        "Aspen takes its winter style seriously. The sweaters are substantial, the outerwear has a point of view, and even a quick coffee run can feel like an occasion. So when Sorel x Aspen Collection got together for the second season of their collaboration, they celebrated accordingly: with three ice sculptures installed around Aspen and Snowmass. The setting, in other words, was very much part of the occasion."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/promotions-all-access/a74762916/the-boots-with-places-to-go",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/c8f81dbb-b561-42f9-9fbb-7c4b418b5ed5.jpg?resize=1600:*",
+      "added": "2027-01-01",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/c8f81dbb-b561-42f9-9fbb-7c4b418b5ed5.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/3e97dd8f-3b11-4973-be7f-d90cd99c665e/0af44517-0a38-4744-b5f0-2208d77e301f.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/8ef96734-bda1-4c71-96d2-a5ad63dbab84/0416d9f8-c907-4663-a7ff-a9bd611b4f6f.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/a1ec0e92-1778-43eb-bfbe-73530b9373a6/59549cc7-93a3-4a0c-807d-6364be4a2ee5.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/vader-prod.s3.amazonaws.com/product-images/715fa31d-6cea-49bf-9fc0-3e0c85548012/42eff5ea-0e27-4740-97e7-5aa526e28623.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/bc665265-8769-4296-b0d5-5f6861f1d2c3.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6f2ec9fc-2f66-4699-86fd-816ffbd53ded.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/676845ad-b043-483e-b8ad-62a6b3228828.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/13c28d9f-f26e-4726-8788-f8cbcb9b8fcc.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/24489704-056a-4799-bc70-bd6f4a3c26fe.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/28adfb4d-8f06-4e21-ba21-873c945c3dd8.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/13db6791-0735-4c69-825b-523b01e9fcf5.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/59f7b685-8989-4b7a-a92e-cf23cab2a8c7.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/b9a97db4-3e34-4ef6-9abd-b5988846debf.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/17584a4e-bb0a-454c-ba8b-fa3df0d78380.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c3e9aa2b-5491-40e3-953f-295b3354106b.jpg?resize=1600:*",
+        "https://vader-prod.s3.amazonaws.com/product-images/3e97dd8f-3b11-4973-be7f-d90cd99c665e/0af44517-0a38-4744-b5f0-2208d77e301f.jpeg",
+        "https://vader-prod.s3.amazonaws.com/product-images/8ef96734-bda1-4c71-96d2-a5ad63dbab84/0416d9f8-c907-4663-a7ff-a9bd611b4f6f.jpeg",
+        "https://vader-prod.s3.amazonaws.com/product-images/a1ec0e92-1778-43eb-bfbe-73530b9373a6/59549cc7-93a3-4a0c-807d-6364be4a2ee5.jpeg",
+        "https://vader-prod.s3.amazonaws.com/product-images/715fa31d-6cea-49bf-9fc0-3e0c85548012/42eff5ea-0e27-4740-97e7-5aa526e28623.jpeg"
+      ],
+      "focus": {
+        "x": 0.464,
+        "y": 0.199
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "fashion",
+        "trend",
+        "cozy",
+        "sorel",
+        "season"
+      ]
+    },
+    {
+      "id": "ps-mcmx-marie-claire-me-xico-2026-una-recapitulacio-n-de",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Marie Claire México 2026: Una recapitulación de portadas y muchas historias",
+      "dek": "Como en un abrir y cerrar de ojos, terminó un año más… un año en el que fuimos testigos de muchas historias y cuyas portadas vivirán siempre en nuestro corazón y memoria.",
+      "body": [
+        "Como en un abrir y cerrar de ojos, terminó un año más… un año en el que fuimos testigos de muchas historias y cuyas portadas vivirán siempre en nuestro corazón y memoria. Gracias por eso, 2026 .",
+        "Este año, cada edición fue especial… nuevos y conocidos rostros iluminaron nuestras páginas (incluyendo nuestro sitio web), entre letras, anécdotas, fotos y mucha nostagia, estamos felices de que esta historia se siga contando.",
+        "Mirando a todo lo que paso este año… hacemos una recapitulación de portadas de este 2026 . ¿Recuerdas cuál fue tu favorita?"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire México",
+      "url": "https://marieclaire.com.mx/portadas-2026",
+      "image": "https://marieclaire.com.mx/wp-content/uploads/2026/12/portadas_2026-1.jpg",
+      "added": "2027-01-01",
+      "photos": [
+        "https://marieclaire.com.mx/wp-content/uploads/2026/12/portadas_2026-1.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2025/11/ilse-salas-marie-claire.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2025/11/Karla-Souza-7.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2025/12/Philippine-Leroy-Beaulieu-portada-marie-claire-4.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2025/12/mariana-macias-portada-marie-claire.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/01/mon_laferte_portada_marie_claire_mexico.jpeg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/01/nathy_peluso_portada_marie_claire.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/01/laura_pausini_portada_marie_claire_mexico.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/02/reik_portada_marie_claire_mexico_1.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/02/diego_klein_marie_claire_marzo_2026.jpeg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/03/michelle_rodriguez_portada_1.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/02/maria-castaneda-portada-marie-claire.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/03/osvaldo_benavides_esmeralda_pimentel_mc_mexico_2026.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/03/lupita_villalobos_mc_portada.jpeg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/12/ale_capetillo.jpeg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/05/ANDREA-CHAPARRO_MC-MX_Covers-Mayo-2026.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/05/barbara-mar-de-regil-marie-claire.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/02/daniella_duran_mc_1.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/05/ludwika-paleta-portada-marie-claire.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/05/ludwika-paleta-oscar-casas-el-deseo-marie-claire.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/05/MARIAN-KRAWSTOR_MC-MX_Covers-Mayo-2026-v1.jpg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/12/victoria_volkova.jpeg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/12/zuria_vega.jpeg",
+        "https://marieclaire.com.mx/wp-content/uploads/2026/06/portada_azul_guaita_cos_mc_2026.jpg"
+      ],
+      "focus": {
+        "x": 0.41,
+        "y": 0.436
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "fashion",
+        "glamorous",
+        "mexico"
+      ]
+    },
+    {
+      "id": "ps-maxim-5-luxury-sneakers-for-every-occasion",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "5 Luxury Sneakers For Every Occasion",
+      "dek": "Members of our editorial staff were not involved in the creation of this content.",
+      "body": [
+        "Members of our editorial staff were not involved in the creation of this content.",
+        "Luxury leather sneakers appeal to men looking for comfortable, versatile footwear. Made from premium materials and handcrafted in Italy, these sneakers are one step above ordinary footwear. Different silhouettes and colors allow the sneakers to fit into different lifestyles and fill the gap between casual and sophisticated looks. Luxury footwear brands Koio and Ace Marks offer five styles that can complement different tastes, outfits, and occasions.",
+        "The Capri Triple White is a classic minimalist sneaker handmade in Tuscany, Italy. The all-white leather sneaker has a clean aesthetic. The monochromatic design eliminates contrasting colors, making it easier to coordinate with different outfits. The versatile sneaker suits relaxed weekend outfits and pairs well with jeans, chinos, and smart-casual attire. Made from Italian calf leather, inside and out, the sneaker features hand-painted edges that give it a refined, finished appearance. The craftsmanship of the sneaker is evident in its double stitching, which reinforces the construction of the shoe. The sneaker also has a cushioned OrthoLite insole for added comfort."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "Men's",
+        "photoshoot"
+      ],
+      "source": "Maxim",
+      "url": "https://maxim.com/partner/5-luxury-sneakers-for-every-occasion",
+      "image": "https://www.maxim.com/wp-content/uploads/2026/12/Sneakers-Promo.jpg",
+      "added": "2027-01-01",
+      "photos": [
+        "https://www.maxim.com/wp-content/uploads/2026/12/Sneakers-Promo.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Koio_Capri_TW_1.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Capri-V2-mocha-1.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Monza-V2-bone-hov-2.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/Ace-Marks_Wayne_Cuoio-Buffalo.jpg",
+        "https://www.maxim.com/wp-content/uploads/2026/12/DressSneakersInBlackWithWhiteOutsole.top_.jpg"
+      ],
+      "nodes": [
+        "photoshoot",
+        "people",
+        "fashion",
+        "mens",
+        "glamorous",
+        "koio",
+        "ace-marks",
+        "brand"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-hailey-bieber-and-kylie-jenner-embrace-the-fur-t",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Hailey Bieber and Kylie Jenner Embrace the Fur-Trimmed Trend",
+      "dek": "Following Christmas, a plethora of celebrities and It girls headed to Aspen ahead of New Year's Eve , including Kylie Jenner and Hailey Bieber.",
+      "body": [
+        "Following Christmas, a plethora of celebrities and It girls headed to Aspen ahead of New Year's Eve , including Kylie Jenner and Hailey Bieber. The close friends partook in some skiing and later gathered at the St. Regis and Yuki in Aspen, Colorado with their partners, Justin Bieber and Timothée Chalamet , along with Jeff Bezos and Lauren Sánchez Bezos .",
+        "After wrapping up warm in skiing attire earlier in the day, Jenner and Hailey both opted for vintage outfits with a fur-trimmed twist for their night out. While Hailey looked relatively snug in her hooded jacket and jeans, Jenner might have felt the chill in a strapless mini dress, in spite of its fur trim.",
+        "The Rhode founder—who is styled by Dani Michelle —was photographed in a vintage jacket from Celine's Fall/Winter 2000 collection, when Michael Kors was at the helm. Sourced for Hailey by Raffe Vintage , the intricate hooded jacket features a metallic brocade torso, trimmed right the way around with luscious brown fur."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/fashion/celebrity-style/kylie-jenner-hailey-bieber-fur-trimmed-trend-versace-celine-vintage-leather-dress-aspen",
+      "image": "https://cdn.mos.cms.futurecdn.net/wKke5H4VxPuzhnuzXwNKqe-1600-80.jpg",
+      "added": "2027-01-01",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/wKke5H4VxPuzhnuzXwNKqe-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/U7xy6xtHmDtaRZCNBTb2je-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qgT8WmRr5kzJTV5ytwRd36-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QfSfBuQy4sMaAk8RJhadEi-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/2EoqcU2bjvwwjfHmqEftzC-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/Bm3ThbEw9VJZyeG2moDKD6-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/qemTVm8CjV2RB9oejkehie-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/D85UEuqxbYgGD4GRiXHXc7-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/yXGxZifSCyk35GNTW8mXne-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/2CSTjMptu74TFRhQGuWsZP-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/nwravn97kz2ew43eprmfoL-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/v2psd2KHunke9Pz23UZ7MP-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/RwPQk963zm3g7cgJVi9qNc-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/TA7YhmCwBy3cGUAimU2YJd-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/xuJ4GZqqioRAEUPmyFz4wf-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/pLAr8WuVtnUBhBtXUxrivB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/JJBkTWytUmN2bqtJ7QBbMB-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/umDcuRjGmxL4K4sqJfU7v5-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/95FKbmBcya3YV6iKGZmoBY-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/uEQZj55vdmmujjQQFqCwzX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/CZmTttXGheZRfCTkEg4w3d-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/22ZeYWYjoZQJ4NW9kyz2T3-1600-80.webp",
+        "https://cdn.mos.cms.futurecdn.net/YYSxHqfq6QZqoF69GNHL7V-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/BrjhMSehRvw9QTPWDFgf37-1600-80.png"
+      ],
+      "focus": {
+        "x": 0.507,
+        "y": 0.273
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "fashion",
+        "trend",
+        "glamorous",
+        "hailey-bieber",
+        "kylie-jenner",
+        "timothee-chalamet",
+        "celebrity-gossip"
+      ]
+    },
+    {
+      "id": "ps-ellemx-los-22-conciertos-que-nos-hicieron-cantar-bailar",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Los 22 conciertos que nos hicieron cantar, bailar y llorar en 2026",
+      "dek": "Entre regresos históricos, despedidas emotivas y giras que superaron nuestras expectativas , 2026 fue un gran año para la música en vivo en México.",
+      "body": [
+        "Entre regresos históricos, despedidas emotivas y giras que superaron nuestras expectativas , 2026 fue un gran año para la música en vivo en México. Desde el regreso de BTS y la residencia de Harry Styles hasta el multitudinario concierto de Shakira en el Zócalo . Con el año a punto de terminar, en ELLE recordamos los 22 conciertos que nos hicieron bailar, cantar a todo pulmón y, en más de una ocasión, perder la voz .",
+        "Con su Cuarto Azul World Tour, la española conquistó el Auditorio Nacional durante tres noches en noviembre. Entre coreografías, estilismos y una narrativa visual en tonos azules, Aitana confirmó que estamos viviendo uno de los mejores momentos del pop español. El Palacio de los Deportes se convirtió en una pista de baile con el Más Cara World Tour. Una noche de reguetón, dancehall, estética Y2K y una inesperada aparición de Wendy Guevara, Paola Suárez y Karina Torres. Cinco conciertos en diciembre fueron suficientes para reafirmar que Bruno Mars es uno de los grandes entertainers de nuestra generación. Su The Romantic Tour reunió funk, soul, romanticismo y una buena dosis de nostalgia. Después de años de espera, los siete integrantes de BTS regresaron a los escenarios con su ARIRANG World Tour. Sus tres presentaciones en el Estadio GNP Seguros convirtieron a la…"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE México",
+      "url": "https://elle.mx/celebridades/2026/12/31/los-22-conciertos-que-nos-hicieron-cantar-bailar-y-llorar-en-2026",
+      "image": "https://cdn-3.expansion.mx/dims4/default/823d259/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F39%2F78%2F48be937f46efb919c40535aa5564%2F02.jpg",
+      "added": "2027-01-01",
+      "photos": [
+        "https://cdn-3.expansion.mx/dims4/default/823d259/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F39%2F78%2F48be937f46efb919c40535aa5564%2F02.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/92962ee/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F0f%2Feb%2F06b63b5b4fd8ab03bb1e09ab1a56%2F03.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/2fbb6a5/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Ff6%2Fd8%2F12fc9bc740f29df94607e6fd76e9%2F04.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/1b947b5/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F5e%2Feb%2F77c522424631a6f0d1eee2bd9b06%2F05.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/bcab9a6/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F8a%2F3e%2F8f16b6dd4e32b8fa8893823cce8a%2F06.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/4303afb/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F52%2F9c%2F77883a954352a464cb026f806633%2F07.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/39c2049/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F0e%2F11%2Fcb954674431f9af0bd20f9b7fef4%2F08.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/5fb345e/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fa8%2Fa8%2Fdbcfd4bc4ea3abbda9309e8a0ffa%2F09.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/3fc5941/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F8f%2F0d%2F6dbf46c44538975348618a7e89d3%2F10.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/f5a6648/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F47%2Fa3%2F523a71c948058f180291a36eb727%2F12.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/dccd536/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fd5%2Fda%2F1502fc2049b88f9be9761ee47288%2F13.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/c69b05f/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fda%2F01%2F7b06e9eb4476be93e2fb30938b41%2F14.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/cc03e60/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F74%2Ffc%2F744841074713924546fbf277616b%2F15.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/13ff7dc/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F04%2F4d%2F547e7dfa467c888afbd94aba42c3%2F16.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/82ef22b/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F48%2F08%2F927684ea48ca9668254134afc4f7%2F19.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/e180ce6/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fbe%2F57%2Fa1f4c5554eb28e23886e892ebeee%2F20.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/b0f92d7/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F8e%2F88%2F87fb00714a8db74694332b649ea1%2F21.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/a337bf2/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F24%2F25%2F38efeee940f1a9fb831915e5be0d%2F23.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/67b88cb/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Ff7%2F60%2Fc01c8bc94b71a5b6bf5c007d4028%2F24.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/59cd9a8/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F07%2Fa9%2F68141cf74ce5bd229427d2d8bc2f%2F25.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/c7f8600/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F9c%2Fa4%2Fc8879668421b9e4a2d6fa939e037%2F26.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/08a0c65/2147483647/strip/true/crop/1080x1350+0+0/resize/1200x1500!/format/webp/quality/60/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F0c%2F53%2F04e9a0fb49daba6e10fd3062e1de%2F27.jpg"
+      ],
+      "focus": {
+        "x": 0.46,
+        "y": 0.136
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "glamorous",
+        "shakira",
+        "harry-styles",
+        "bts",
+        "mexico"
+      ]
+    },
+    {
+      "id": "ps-elle-kylie-jenner-and-timothe-e-chalamet-s-complete-r",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Kylie Jenner and Timothée Chalamet’s Complete Relationship Timeline",
+      "dek": "Beauty mogul Kylie Jenner and actor Timothée Chalamet sparked a romance in 2023, shortly after Jenner split with the father of her two children, Travis Scott.",
+      "body": [
+        "Beauty mogul Kylie Jenner and actor Timothée Chalamet sparked a romance in 2023, shortly after Jenner split with the father of her two children, Travis Scott. She and Scott had an on-again-off-again relationship for a few years and now co-parent their daughter, Stormi, and son Aire.",
+        "While Chalamet and Jenner are an unexpected couple to fans, they’ve been together for years. Chalamet even gave Jenner a public declaration of love at the 2026 Critics Choice Awards, saying in his acceptance speech, “I’ll just say thank you to my partner of three years. Thank you for our foundation. I love you. I couldn’t do this without you. Thank you from the bottom of my heart.”",
+        "On January 25, Jenner and Chalamet were seen enjoying one another’s company at Paris Fashion Week during the Jean Paul Gaultier show. This was allegedly their first meeting, and a video of them laughing together surfaced on social media once rumors started circulating that they were more than friends."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE",
+      "url": "https://elle.com/culture/celebrities/a43746386/kylie-jenner-timothee-chalamet-relationship-timeline",
+      "image": "https://hips.hearstapps.com/hmg-prod/images/b246b992-9e0d-4088-bb85-578024719495.jpeg?resize=1600:*",
+      "added": "2027-01-01",
+      "photos": [
+        "https://hips.hearstapps.com/hmg-prod/images/b246b992-9e0d-4088-bb85-578024719495.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/48ed6cd9-32e8-4254-9e71-8fd1592dd401.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/kylie-jenner-and-timoth-c3-a9e-chalamet-are-seen-at-the-final-news-photo-1695244705.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/kylie-jenner-and-timoth-c3-a9e-chalamet-attend-the-wsj-magazine-news-photo-1698932357.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/kylie-jenner-is-seen-in-midtown-on-november-12-2023-in-new-news-photo-1699808844.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/kylie-timothee-gettyimages-1908405356-659bef3a56040.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/kylie-jenner-timothee-chalamet-gettyimages-2192590814-677bd43d30c95.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/kylie-timothee-gettyimages-2202919905-67c50083dcf04.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/kylie-timothee-gettyimages-2202392287-67c5007a7fd03.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/gettyimages-2202979260-67c5a9263f889.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/gettyimages-2202977561-67c5a925b5d2c.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/gettyimages-2204249873-67cef6deca88b.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/kylie-tim-6820b759f3997.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/83330a02-23b6-4193-940b-165dd37f4e9b.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/13033b18-e99a-455d-9f83-d3b45cd547ea.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/54b38b09-7440-4c12-9435-e8d749af6363.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/9b5649b7-baac-4887-91fb-8905f175582b.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/fceea9bd-8f7c-4c9a-a209-f223992d0781.jpeg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/6f2ee9e9-6fc3-4b98-b1b2-38efcfb41718.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/travis-scott-and-kylie-jenner-attend-the-heavenly-bodies-news-photo-1674504670.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/c8248bdd-474d-4bab-ae10-b8d31b67ab6b.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/bc382d3c-9ce7-4e06-9177-738c7439766d.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/57fcfc0d-8d61-45d6-be2c-5c6be0c3111e.jpg?resize=1600:*",
+        "https://hips.hearstapps.com/hmg-prod/images/gemini-final-65c53f0a53394.jpg?resize=1600:*"
+      ],
+      "focus": {
+        "x": 0.509,
+        "y": 0.127
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "celebrity-gossip",
+        "romance",
+        "timothee-chalamet",
+        "kylie-jenner",
+        "travis-scott"
+      ]
+    },
+    {
       "id": "ps-ellemx-los-hombres-mejor-vestidos-de-2026-nuestros-10-l",
       "franchise": "shoots",
       "kind": "shoot",
@@ -5374,10 +6558,10 @@
       "franchise": "descendant",
       "label": "Season 5",
       "state": "tba",
-      "now": "Season 4 is live",
-      "source": "tfd.nexon.com",
+      "source": "Steam",
+      "url": "https://store.steampowered.com/news/app/2074920/view/1852363463776590",
       "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2074920/0d3a1011d4b069e509d8a5b0d712940c8e986576/capsule_616x353.jpg?t=1794892609",
-      "asked": "stm-448736216621f3ef",
+      "asked": "tfd-the-first-descendant-hotfix-1-4-12d",
       "also": [
         "https://store.steampowered.com/news/app/2074920/view/1851729137132168"
       ]
@@ -5386,10 +6570,11 @@
       "franchise": "finals",
       "label": "Season 13",
       "state": "tba",
-      "now": "Season 12 is live",
+      "now": "Season 12 (12.10.0)",
       "source": "Steam",
+      "url": "https://store.steampowered.com/news/app/2073850/view/1852363463781416",
       "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2073850/0048d02ed92d8c2aa38af578ddec7510ece8d034/capsule_616x353.jpg?t=1796292146",
-      "asked": "stm-8e65defc5d264275",
+      "asked": "tf-update-12-10-0",
       "also": [
         "https://store.steampowered.com/news/app/2073850/view/1852363463728594",
         "https://store.steampowered.com/news/app/2073850/view/1852363463723721",
@@ -5461,17 +6646,7 @@
       "checked": "2026-12-13"
     }
   ],
-  "cover": {
-    "item": "tf-update-12-10-0",
-    "clip": "/kit/updatr/covers/2026-W53-12-31.mp4",
-    "still": "/kit/updatr/covers/2026-W53-12-31.jpg",
-    "day": "2026-12-31",
-    "name": "THE FINALS - Gameplay Trailer",
-    "source": "Steam",
-    "url": "https://store.steampowered.com/app/2073850/",
-    "trailer": 257470601
-  },
-  "run": "full",
+  "run": "morning",
   "led": [
     "rdr-the-end-of-history-launches-january-11-2",
     "tf-update-12-10-0"
