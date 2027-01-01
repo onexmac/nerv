@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 53,
   "date": "2026-12-31",
-  "updatedAt": "2026-12-31T18:01:48.318Z",
+  "updatedAt": "2027-01-01T00:02:57.580Z",
   "isSample": false,
   "items": [
     {
@@ -26,6 +26,13 @@
       "source": "Steam",
       "url": "https://store.steampowered.com/news/app/2073850/view/1852363463781416",
       "image": "https://clan.akamai.steamstatic.com/images/42849803/a130fcff227f497df1e25c40c3dc5bda775d068d.png",
+      "video": {
+        "id": "FwAmGX27eVk",
+        "kind": "video",
+        "title": "ÖRF-BIT BREAKER SET | THE FINALS",
+        "by": "THE FINALS",
+        "thumb": "https://i.ytimg.com/vi/FwAmGX27eVk/maxresdefault.jpg"
+      },
       "added": "2026-12-31",
       "photos": [
         "https://clan.akamai.steamstatic.com/images/42849803/a130fcff227f497df1e25c40c3dc5bda775d068d.png",
@@ -68,7 +75,6 @@
         "thumb": "https://i.ytimg.com/vi/df9Wj1RxaTo/maxresdefault.jpg"
       },
       "added": "2026-12-31",
-      "away": "2026-12-31T18:01:37.773Z",
       "nodes": [
         "the-first-descendant",
         "looter-shooter",
@@ -149,6 +155,93 @@
     }
   ],
   "suggestions": [
+    {
+      "id": "rdr-pragmata-director-says-it-s-up-to-the-pl",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Pragmata Director Says It's Up to the Player to Decide Whether to Accept Diana as a Real Person, Reveals His Stance",
+      "dek": "Pragmata follows astronaut Hugh Williams and Diana, an android in the shape of a little girl, as they attempt to escape a lunar research…",
+      "body": [
+        "Pragmata follows astronaut Hugh Williams and Diana, an android in the shape of a little girl, as they attempt to escape a lunar research facility overrun by a rogue AI called IDUS. IDUS works as an industrial-scale 3D printer, spitting out copies of the things it was designed to create as if someone’s cat had a nap on its keyboard’s print key.",
+        "IDUS isn’t hostile in a traditional sense. It isn’t insane like System Shock’s SHODAN. It just wants to remove variables from the moon — its canvas — so it can continue to…"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "reveal"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/pragmata-director-says-its-up-to-the-player-to-decide-whether-to-accept-diana-as-a-real-person-reveals-his-stance",
+      "image": "https://assets-prd.ignimgs.com/2026/05/07/ss-9699288b90d0aad320e998f107b59edd27e9ea61-1920x1080-1778147420246.jpg",
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.596,
+        "y": 0.273
+      },
+      "nodes": [
+        "games"
+      ]
+    },
+    {
+      "id": "rdr-gta-6-update-quietly-hides-a-highly-requ",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "GTA 6 Update Quietly Hides a Highly-Requested Feature, but There’s a Catch",
+      "dek": "Grand Theft Auto 6 was absolutely worth the wait of more than a decade .",
+      "body": [
+        "Grand Theft Auto 6 was absolutely worth the wait of more than a decade . Rockstar's latest open-world extravaganza has been nothing short of amazing to experience since it was released in November. In addition to incredible commercial success, the game has also cleaned up at the end-of-year awards, even topping Polygon's list of the best games of 2026 . Leonida has so much to offer players, and the story of Jason and Lucia gives it all a strong heart. That isn't to say GTA 6 is perfect. Like any game, GTA 6 has…"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "update"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/grand-theft-auto-6-update-reduce-vignette-feature-revealed-datamine",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/jason_and_lucia_13.jpg",
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.459,
+        "y": 0.111
+      },
+      "nodes": [
+        "games",
+        "gta-6",
+        "short"
+      ]
+    },
+    {
+      "id": "rdr-stalker-2-officially-teases-major-new-up",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "Stalker 2 Officially Teases Major New Update for 2027",
+      "dek": "The road to Stalker 2: Heart of Chornobyl was a long one, but after more than a decade of waiting , fans finally got their hands on the…",
+      "body": [
+        "The road to Stalker 2: Heart of Chornobyl was a long one, but after more than a decade of waiting , fans finally got their hands on the survival horror FPS sequel in 2024. At launch, the game had some problems , but it was still clearly special. In the year since its initial release , developer GSC Game World has only improved the solid foundation of the game. This year culminated in the release of Cost of Hope , the game's first major DLC. Now, just before the New Year, GSC Game World is teasing even more for…"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "update"
+      ],
+      "source": "Polygon",
+      "url": "https://polygon.com/stalker-2-second-expansion-dlc-trailer-teased-make-a-wish",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/19569305/stalker2_art_uhd_cropped.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/19569305/stalker2_art_uhd_cropped.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/sharedimages/2024/11/stalker-2-heart-of-chornobyl-2.jpg"
+      ],
+      "nodes": [
+        "games",
+        "survival-horror",
+        "survival",
+        "horror"
+      ]
+    },
     {
       "id": "rdr-dexter-resurrection-season-2-finale-leak",
       "franchise": "radar",
@@ -800,6 +893,73 @@
       ]
     },
     {
+      "id": "rdr-final-fantasy-7-lead-really-worried-it-w",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Final Fantasy 7 lead \"really worried\" it wouldn't sell, then it sold 2 million copies at launch",
+      "dek": "Hindsight is always 20/20, and sometimes even when you're about to put out something that'll reverberate through an entire industry, you…",
+      "body": [
+        "Hindsight is always 20/20, and sometimes even when you're about to put out something that'll reverberate through an entire industry, you can have doubts. So it is that one of the central developers on Final Fantasy 7 humored the notion the JRPG mightn't land how Square Enix - then Squaresoft - would like.",
+        "In an interview with Game Informer , Motumo Toriyama, event planner on the original Final Fantasy 7 and co-director of Final Fantasy 7 Remake, remembers the jump to PS1 looked to be a watershed moment for the…"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "release"
+      ],
+      "source": "GamesRadar+",
+      "url": "https://gamesradar.com/games/final-fantasy/final-fantasy-7-lead-really-worried-the-iconic-jrpg-wouldnt-sell-before-it-launched-and-immediately-sold-2-million-copies",
+      "image": "https://cdn.mos.cms.futurecdn.net/wsPpD8ny9Esk7MfbVhXoYe-1920-80.jpg",
+      "random": true,
+      "added": "2026-12-31",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/wsPpD8ny9Esk7MfbVhXoYe-1920-80.jpg",
+        "https://img.youtube.com/vi/6CORYpK6_W8/maxresdefault.jpg"
+      ],
+      "focus": {
+        "x": 0.475,
+        "y": 0.244
+      },
+      "nodes": [
+        "games",
+        "fantasy",
+        "interview",
+        "remake"
+      ]
+    },
+    {
+      "id": "rdr-melty-blood-twi-lumina-satsuki-yumizuka",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 2,
+      "title": "Melty Blood: Twi-Lumina ‘Satsuki Yumizuka’ battle trailer, opening animation",
+      "dek": "Publisher Aniplex and developer French-Bread released a new trailer and the opening animation for fighting …",
+      "body": [
+        "Publisher Aniplex and developer French-Bread released a new trailer and the opening animation for fighting …"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "reveal"
+      ],
+      "source": "Gematsu",
+      "url": "https://gematsu.com/2026/12/melty-blood-twi-lumina-satsuki-yumizuka-battle-trailer-opening-animation",
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4113000/40bf6d47ce252afe835a375c96d63f6f74ff2c31/ss_40bf6d47ce252afe835a375c96d63f6f74ff2c31.1920x1080.jpg?t=1796869507",
+      "random": true,
+      "added": "2026-12-31",
+      "standin": {
+        "from": "Steam",
+        "topic": "MELTY BLOOD: TWI-LUMINA"
+      },
+      "nodes": [
+        "games",
+        "animation",
+        "trailer",
+        "aniplex"
+      ]
+    },
+    {
       "id": "rdr-arcade-archives-kung-fu-taikun-launches",
       "franchise": "radar",
       "kind": "game",
@@ -1135,6 +1295,164 @@
       ]
     },
     {
+      "id": "trl-code-bunny-console-release-date",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "CODE Bunny – Console Release Date Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Code Bunny will come to PS5 and Nintendo Switch on 4 February 2027.",
+        "CODE Bunny is a Fast-paced 2D Action Platformer where combat mechanics and high-speed movement merge together! Master the play styles of two characters - Axel and Hazel - to deliver flashy and exciting attacks that rip through enemies! Can you run fast enough to uncover the secrets of Lumna?",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "trailer",
+        "release date"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=Ag1pn7jZ254",
+      "image": "https://i.ytimg.com/vi/Ag1pn7jZ254/maxresdefault.jpg",
+      "video": {
+        "id": "Ag1pn7jZ254",
+        "kind": "video",
+        "title": "CODE Bunny - Official Console Release Date Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/Ag1pn7jZ254/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-malvexis-apocalypse-architect-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Malvexis: Apocalypse Architect – Gameplay Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "You are Malvexis, a pint-sized summoner holed up in a tower with a grimoire, exactly one minion, and absolutely zero moral compass. Divine your fate with a tarot reading, build up a varied cast of diabolical minions, and fend off the increasingly angry \"heroes\" trying to storm your front door. Perform diabolical rituals. Trigger the apocalypse. Try not to get evicted first.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=_2aZiJPX-Wk",
+      "image": "https://i.ytimg.com/vi/_2aZiJPX-Wk/maxresdefault.jpg",
+      "video": {
+        "id": "_2aZiJPX-Wk",
+        "kind": "video",
+        "title": "Malvexis: Apocalypse Architect - Official Gameplay Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/_2aZiJPX-Wk/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-13z-zodiac-trails-release-date",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "13Z: The Zodiac Trails – Release Date Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Don't miss the Release Date Trailer for 13Z: The Zodiac Trails, an upcoming hack-and-slash action roguelike developed by Mixed Realms. Players will take on larger-than-life bosses with stylish combat, customizable builds, and trials to overcome along the way.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer",
+        "release date"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=SXK0IWfA6uc",
+      "image": "https://i.ytimg.com/vi/SXK0IWfA6uc/maxresdefault.jpg",
+      "video": {
+        "id": "SXK0IWfA6uc",
+        "kind": "video",
+        "title": "13Z: The Zodiac Trails - Official Release Date Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/SXK0IWfA6uc/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.513,
+        "y": 0.224
+      }
+    },
+    {
+      "id": "trl-dokimon-quest-ii-kickstarter-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Dokimon Quest II – Kickstarter Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Dokimon Quest II will launch a kickstarter campagin on 12 January 2027.",
+        "Set in Edo period Japan, Dokimon Quest II takes you back in time to finish what you started: \"Save Maiko!\" Catch, raise and battle a new monster cast in this monster-taming RPG.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=P5BvfNUjhFk",
+      "image": "https://i.ytimg.com/vi/P5BvfNUjhFk/maxresdefault.jpg",
+      "video": {
+        "id": "P5BvfNUjhFk",
+        "kind": "video",
+        "title": "Dokimon Quest II - Official Kickstarter Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/P5BvfNUjhFk/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.804,
+        "y": 0.296
+      }
+    },
+    {
+      "id": "trl-kingdom-to-conquer-demo",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "A Kingdom To Conquer – Demo Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "A Kingdom To Conquer is a 2D tactical action RPG set in a challenging procedurally generated world. Begin your adventure as a weak monster, clawing your way up the food chain. Scrape by to survive, fighting the few creatures weaker than you, taking quests that pay a pittance or gambling your luck in the pit. Hire companions and explore the magical - and often deadly - mysteries this world has to offer.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=pCDPZ2S0oQY",
+      "image": "https://i.ytimg.com/vi/pCDPZ2S0oQY/maxresdefault.jpg",
+      "video": {
+        "id": "pCDPZ2S0oQY",
+        "kind": "video",
+        "title": "A Kingdom To Conquer - Official Demo Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/pCDPZ2S0oQY/maxresdefault.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.859,
+        "y": 0.696
+      }
+    },
+    {
       "id": "trl-lore-teaser-old-capital-reconstruction-plan",
       "franchise": "zzz",
       "kind": "game",
@@ -1161,6 +1479,36 @@
         "title": "Lore Teaser - \"Old Capital Reconstruction Plan\" | Zenless Zone Zero",
         "by": "Zenless Zone Zero",
         "thumb": "https://i.ytimg.com/vi/xshQmHAMGWI/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
+      "id": "trl-skyscraper-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "SKYSCRAPER – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Discover, clean, in a peaceful atmosphere in your new workplace. The skyscraper. Discover new, never-before-seen apartments with every cleaning, enter a satisfying game with multiple cleaning mechanics and methods. Use several tools.",
+        "With every cleaning you get coins. With these coins, furnish your own apartment in the building, make your own home that defines you and suits you.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=6qqkZKsJ7uY",
+      "image": "https://i.ytimg.com/vi/6qqkZKsJ7uY/maxresdefault.jpg",
+      "video": {
+        "id": "6qqkZKsJ7uY",
+        "kind": "video",
+        "title": "SKYSCRAPER - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/6qqkZKsJ7uY/maxresdefault.jpg"
       },
       "reel": true
     },
@@ -1201,12 +1549,12 @@
       "franchise": "radar",
       "kind": "game",
       "status": "out",
-      "importance": 1,
+      "importance": 2,
       "title": "Welcome to Lightford – Gameplay Trailer",
-      "dek": "Trailer from GameTrailers' channel.",
+      "dek": "Trailer from GameTrailers' channel; the same one is on IGN.",
       "body": [
         "Don't miss the Gameplay Trailer for Welcome to Lightford, a first-person investigative mystery horror game developed by NightInk Interactive. Players will traverse the present and future of a town with a deeper secret than meets the eye. Investigate anomalies, engage with supernatural conspiracies, and think unorthodoxly to survive the town.",
-        "That is GameTrailers' own description of the video."
+        "That is GameTrailers' own description of the video. The same trailer is on IGN too; one upload is shown, and the channels take turns."
       ],
       "date": "2026-12-30",
       "tags": [
@@ -1404,6 +1752,35 @@
       "reel": true
     },
     {
+      "id": "trl-mycelium-dreams-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Mycelium Dreams – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Survive through a decaying world - and your dreams - for a chance to see your family one more time. Fight through hordes of the rotten, scavenge and craft supplies, and treat other survivors with caution.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=w0DUdu7hOk0",
+      "image": "https://i.ytimg.com/vi/w0DUdu7hOk0/maxresdefault.jpg",
+      "video": {
+        "id": "w0DUdu7hOk0",
+        "kind": "video",
+        "title": "Mycelium Dreams - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/w0DUdu7hOk0/maxresdefault.jpg"
+      },
+      "reel": true
+    },
+    {
       "id": "trl-strategos-1-0-release-date",
       "franchise": "radar",
       "kind": "game",
@@ -1563,6 +1940,39 @@
       "reel": true
     },
     {
+      "id": "sht-ridu-studio-behind-the-scenes",
+      "franchise": "zzz",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Ridu Studio Behind-the-Scenes",
+      "dek": "Short from Zenless Zone Zero's channel.",
+      "body": [
+        "\"Shooting with a big star is such a rush, and kinda surreal too. I swear it's even made me hungrier.\" \"You've worked hard, Belle. Want another bowl of rice?\"",
+        "The Zenless Zone Zero × Honkai: Star Rail crossover is live! Log in to claim S-Rank Agent Robin! Starting January 1, the S-Rank Agent Kafka joins the limited-time Signal Search, with a boosted reception rate!",
+        "From Zenless Zone Zero's channel."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "short"
+      ],
+      "source": "Zenless Zone Zero",
+      "url": "https://www.youtube.com/shorts/6f3S2Lsw3xc",
+      "image": "https://i.ytimg.com/vi/6f3S2Lsw3xc/oar2.jpg",
+      "video": {
+        "id": "6f3S2Lsw3xc",
+        "kind": "short",
+        "title": "Ridu Studio Behind-the-Scenes",
+        "by": "Zenless Zone Zero",
+        "thumb": "https://i.ytimg.com/vi/6f3S2Lsw3xc/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    {
       "id": "sht-fulcrum-bishop-rook-marathon",
       "franchise": "radar",
       "kind": "game",
@@ -1625,6 +2035,367 @@
         "x": 0.5,
         "y": 0
       }
+    },
+    {
+      "id": "mag-wired-razer-basilisk-v4-pro-review-excellent-for-work",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Razer Basilisk V4 Pro Review: Excellent for Work and Play",
+      "dek": "When most gaming mice are focused on lightness, that's not what all gamers even want.",
+      "body": [
+        "When most gaming mice are focused on lightness, that's not what all gamers even want. Every model these days is pared down to the bare minimum of functionality in exchange for a weight below 70 grams. While this is great for the modern-day, high-speed first person shooter, it can also feel like the classic jack-of-all-trades gaming mouse is being forgotten about.",
+        "This is the biggest benefit of the Basilisk V4 Pro: Instead of following the trends of lightness-at-all-costs, it sits comfortably at 98.7 grams but doesn't jettison popular features such as seven additional programmable buttons, a comfortable thumb rest, and a high-tech scroll wheel that packs in smooth scrolling and tilt-based horizontal scrolls.",
+        "The Basilisk V4 is significantly more focused on comfort than the typical gaming mouse. It has a dedicated right-handed shape with extensive side buttons and a thumb rest on the left side of the mouse. Compared to the previous V3 model, the V4 also adds a small button in the corner of the left click button.",
+        "One of my favorite features of the Basilisk V3 Pro was the “clutch” button added in front of the thumb, which could be pressed to momentarily adjust the DPI of the mouse—a feature I found equally useful for precision video editing and long-distance sniper shots. This was bolstered by the more lever-like actuation of the button, and its easy-to-reach placement. The V4 has a similar button, but it doesn’t quite live up to the original. While it can be programmed to have the same “clutch” functionality, the placement and feel are a step backwards compared to the original.",
+        "As someone with a larger hand, the button directly in front of the thumb isn’t quite ideal. When using a standard palm grip, the tip of my thumb sat directly on top of it. I found myself adopting a more fingertip-like grip to avoid the button, with my hand moved back and my palm removed from the mouse. As a result of this, I wasn’t easily able to access the smaller button added to the corner of the M1 button. Similarly, this button wasn’t ideal for more fast-paced games where a more aggressive grip is necessary. In these cases, I found myself needing to adopt a more aggressive, claw-like thumb position to avoid pressing the front side button. While this isn’t a huge issue, it does betray the ergonomically-minded shape of the mouse overall."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "tech",
+        "magazine",
+        "games"
+      ],
+      "source": "WIRED",
+      "url": "https://wired.com/review/razer-basilisk-v4-pro",
+      "image": "https://media.wired.com/photos/6b2b36ee05bc92cfa15a6c02/master/pass/DSCF6535.JPG",
+      "added": "2026-12-31",
+      "photos": [
+        "https://media.wired.com/photos/6b2b36ee05bc92cfa15a6c02/master/pass/DSCF6535.JPG",
+        "https://media.wired.com/photos/6b2b560b4f64325bd7cc9e31/master/w_1600,c_limit/Razer-Basilisk-V4-Pro-6.jpg",
+        "https://media.wired.com/photos/6b2b561a0a80caab28708263/master/w_1600,c_limit/Razer-Basilisk-V4-Pro-5.jpg",
+        "https://media.wired.com/photos/6b2b561a2ea48371962eb976/master/w_1600,c_limit/Razer-Basilisk-V4-Pro-4.jpg"
+      ],
+      "nodes": [
+        "tech",
+        "review",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-verge-mercedes-amg-gt-55-sounds-like-a-v8-shifts-like",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Mercedes-AMG GT 55 sounds like a V8, shifts like a supercar, and burns zero gas",
+      "dek": "At Formula 1’s Circuit of the Americas track in Austin, Texas, the 2027 Mercedes-AMG GT 55 4-Door Coupe throbs with the unmistakable menace of AMG’s famous 4.0-liter V8.",
+      "body": [
+        "At Formula 1’s Circuit of the Americas track in Austin, Texas, the 2027 Mercedes-AMG GT 55 4-Door Coupe throbs with the unmistakable menace of AMG’s famous 4.0-liter V8.",
+        "Dialed into its rear-wheel-drive Drift Mode, the Mercedes launches from a start line, laying down stripes of spent rubber like it’s auditioning for a role in Grand Theft Auto VI. Tossed rudely into a corner, a throttle squeeze sends the Benz into a sideways slide, smoke pouring from its rear tires, the animal howl of a V8 resounding across the track.",
+        "Moving from a handling course to the sprawling F1 circuit, I paddle through gearshifts, watching a digital tachometer ascend to a 7,200-rpm redline. Downshifts generate natural engine braking to slow the Mercedes into COTA’s 20 corners. Each shift bangs me against the leather-clad performance seat, its seatback already vibrating in tune with the chesty baritone V8. Pulling both shift paddles at once unleashes a wave of boosted power, and launch control starts lift output to 805 horsepower and an insane 1,372 pound-feet of torque.",
+        "Did I mention there’s actually no gasoline engine in this Mercedes? No multispeed transmission, either. And no turbochargers, pollution-spewing exhaust pipes, or limited-slip differential to allow its various dramatic slides and spins.",
+        "It’s all a simulation of internal-combustion’s sensory engagement, and the most convincing yet from any EV. But it’s no video game. The latest Mercedes-AMG, designed by the automaker’s in-house performance division in Affalterbach, is a real, fully electric car.",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-9.jpg?quality=90&strip=all]",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-11.jpg?quality=90&strip=all]",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-13.jpg?quality=90&strip=all]",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-16.jpg?quality=90&strip=all]",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-21.jpg?quality=90&strip=all]",
+        "[Image: https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-25.jpg?quality=90&strip=all]"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "tech",
+        "magazine",
+        "games",
+        "favourite"
+      ],
+      "source": "The Verge",
+      "url": "https://theverge.com/transportation/1062000/mercedes-amg-gt-55-sounds-like-a-v8-shifts-like-a-supercar-and-burns-zero-gas",
+      "image": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-63-4-door-coupe-manufaktur-sunny-lime-magno-european-model-shown-22.jpg?quality=90&strip=all&crop=0,0,100,100",
+      "added": "2026-12-31",
+      "photos": [
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-63-4-door-coupe-manufaktur-sunny-lime-magno-european-model-shown-22.jpg?quality=90&strip=all&crop=0,0,100,100",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-9.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-11.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-13.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-16.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-21.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-25.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-30.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-29.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-26.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-manufaktur-moonlight-white-magno-european-model-shown-24.jpg",
+        "https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/mercedes-amg-gt-55-4-door-coupe-european-model-shown-2.jpg"
+      ],
+      "nodes": [
+        "tech",
+        "people"
+      ]
+    },
+    {
+      "id": "mag-ft-cpssbftzkzo",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "China and Russia condemn US strikes on Cuba at UN Security Council meeting – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Russia and China's UN ambassadors have condemned Donald Trump’s strikes against Cuba and urged the US to cease military operations in Havana.⁠ ⁠ At Tuesday's UN Security Council meeting, Russia's Vasily Nebenzya called the attack a 'premeditated, entirely unprovoked and unlawful use of force' while China's Fu Cong said the move 'constitutes a serious contravention of international law'.⁠ ⁠",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-29",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/cpSsBftzKZo",
+      "image": "https://i.ytimg.com/vi/cpSsBftzKZo/oar2.jpg",
+      "video": {
+        "id": "cpSsBftzKZo",
+        "kind": "short",
+        "title": "China and Russia condemn US strikes on Cuba at UN Security Council meeting | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/cpSsBftzKZo/oar2.jpg"
+      },
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.65,
+        "y": 0.25
+      },
+      "nodes": [
+        "business",
+        "china",
+        "donald-trump",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-pagesix-ixen238c7ze",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Margaret Josephs has a hot take on Taylor Swift's wedding – Page Six Radio",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "Catch the latest news and gossip here: Follow us on:",
+        "From Page Six's channel."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/IxEn238c7ZE",
+      "image": "https://i.ytimg.com/vi/IxEn238c7ZE/oar2.jpg",
+      "video": {
+        "id": "IxEn238c7ZE",
+        "kind": "short",
+        "title": "Margaret Josephs has a hot take on Taylor Swift's wedding | Page Six Radio #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/IxEn238c7ZE/oar2.jpg"
+      },
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.607,
+        "y": 0.341
+      },
+      "nodes": [
+        "culture",
+        "taylor-swift",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-dywek4des9s",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "2026 Was The Year of the Press Run",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "From @zendaya and seemingly never-ending appearances to the masterfully styled looks from and , this year saw a staple of Hollywood’s promotional cycle take on a life of its own. Ahead of 2027, we asked Bazaar staffers to pick their favorite series of celebrity looks. Which was yours?",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/DYwEK4deS9s",
+      "image": "https://i.ytimg.com/vi/DYwEK4deS9s/oar2.jpg",
+      "video": {
+        "id": "DYwEK4deS9s",
+        "kind": "short",
+        "title": "2026 Was The Year of the Press Run",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/DYwEK4deS9s/oar2.jpg"
+      },
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.403,
+        "y": 0.212
+      },
+      "nodes": [
+        "style",
+        "hollywood",
+        "zendaya",
+        "short",
+        "trend"
+      ]
+    },
+    {
+      "id": "mag-verge-27q9pedxh_a",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "This machine eats plastic and spits out bricks",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "Remember how cute robot WALL-E turned trash into bricks? The Clear Drop Soft Plastic Compactor does the same for unrecyclable plastic wrappers and bags, keeping them out of the landfill. It’s $1,400 over two years (!) but that includes shipping your plastic across the country to be processed, and free warranty replacements for the machine. But like in WALL-E, the bricks might not be as smart as they initially seem!",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/27Q9pEdXH_A",
+      "image": "https://i.ytimg.com/vi/27Q9pEdXH_A/oar2.jpg",
+      "video": {
+        "id": "27Q9pEdXH_A",
+        "kind": "short",
+        "title": "This machine eats plastic and spits out bricks",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/27Q9pEdXH_A/oar2.jpg"
+      },
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "tech",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-elle-l3bncxvitye",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Regina Hall hung up on Taraji P. Henson’s prank call… then called back",
+      "dek": "Short from ELLE's channel.",
+      "body": [
+        "Taraji P. Henson calls Regina Hall from a “retreat” in Thailand with a confession: she thinks she accidentally signed up for a cult 😳 Regina immediately goes into rescue mode, and does something no one on Phoning It In has ever done 📞 Watch to the end for the reveal, and the sweetest ride-or-die moment 💛 Tag the friend who would come get you 👇",
+        "From ELLE’s Phoning It In with Taraji P. Henson. Watch the full episode on the ELLE channel. Stream ‘Give Me Some Sugah,’ now on Netflix.",
+        "From ELLE's channel."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "ELLE",
+      "url": "https://www.youtube.com/shorts/l3bncXviTyE",
+      "image": "https://i.ytimg.com/vi/l3bncXviTyE/oar2.jpg",
+      "video": {
+        "id": "l3bncXviTyE",
+        "kind": "short",
+        "title": "Regina Hall hung up on Taraji P. Henson’s prank call… then called back 📞",
+        "by": "ELLE",
+        "thumb": "https://i.ytimg.com/vi/l3bncXviTyE/oar2.jpg"
+      },
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.392,
+        "y": 0.191
+      },
+      "nodes": [
+        "style",
+        "netflix",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-insideedition-x6bn3yubgtm",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Brazen New Year's Jewel Heist Went Down Just Blocks From Times Square",
+      "dek": "Short from Inside Edition's channel.",
+      "body": [
+        "The jewel thieves chose an opportune time and place to pull off their heist, as Inside Edition's Sal Bono explains in the latest installment of \"New York Gritty.\"",
+        "From Inside Edition's channel."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Inside Edition",
+      "url": "https://www.youtube.com/shorts/X6bn3YubgTM",
+      "image": "https://i.ytimg.com/vi/X6bn3YubgTM/oar2.jpg",
+      "video": {
+        "id": "X6bn3YubgTM",
+        "kind": "short",
+        "title": "Brazen New Year's Jewel Heist Went Down Just Blocks From Times Square #shorts",
+        "by": "Inside Edition",
+        "thumb": "https://i.ytimg.com/vi/X6bn3YubgTM/oar2.jpg"
+      },
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.51,
+        "y": 0.052
+      },
+      "nodes": [
+        "culture",
+        "heist",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-hbr-3qv_wc8_nuq",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Fixing Company Culture Isn't Just the CEO's Job",
+      "dek": "Short from Harvard Business Review's channel.",
+      "body": [
+        "Fixing a dysfunctional organizational hierarchy is often seen as the responsibility of HR or senior leadership. But employees at every level have a role to play in shaping how people treat one another at work.",
+        "Stanford Professor Nir Halevy explains how recognizing colleagues who contribute to the collective good can reinforce the behaviors that make an organizational hierarchy healthier.",
+        "From Harvard Business Review's channel."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Harvard Business Review",
+      "url": "https://www.youtube.com/shorts/3QV_wc8_NUQ",
+      "image": "https://i.ytimg.com/vi/3QV_wc8_NUQ/oar2.jpg",
+      "video": {
+        "id": "3QV_wc8_NUQ",
+        "kind": "short",
+        "title": "Fixing Company Culture Isn't Just the CEO's Job",
+        "by": "Harvard Business Review",
+        "thumb": "https://i.ytimg.com/vi/3QV_wc8_NUQ/oar2.jpg"
+      },
+      "added": "2026-12-31",
+      "focus": {
+        "x": 0.476,
+        "y": 0.339
+      },
+      "nodes": [
+        "business",
+        "review",
+        "short"
+      ]
     },
     {
       "id": "mag-wired-qst4laik2nc",
@@ -3750,6 +4521,103 @@
       ]
     },
     {
+      "id": "ps-ellemx-los-hombres-mejor-vestidos-de-2026-nuestros-10-l",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Los hombres mejor vestidos de 2026: nuestros 10 looks favoritos",
+      "dek": "Si algo nos demostró la moda masculina en 2026 , es que vestirse bien no tiene por qué ser sinónimo de discreción.",
+      "body": [
+        "Si algo nos demostró la moda masculina en 2026 , es que vestirse bien no tiene por qué ser sinónimo de discreción. Las transparencias, las siluetas andróginas y el regreso del glam rock hicieron mucho más interesantes las alfombras rojas. Desde la interpretación de Chanel de Jacob Elordi hasta las propuestas más atrevidas de Connor Storrie y Hudson Williams , en ELLE seleccionamos nuestros diez looks masculinos favoritos del año .",
+        "Connor Storrie y Hudson Williams en Saint Laurent y Balenciaga",
+        "Durante la promoción de Wuthering Heights en Los Ángeles, el actor llevó una chaqueta corta de la colección primavera-verano 2026 de Chanel. Combinada con pantalones blancos y una camiseta negra, reinterpretó los códigos clásicos de la maison desde el guardarropa masculino. Para su presentación en los Grammy Awards, el cantante se convirtió literalmente en una bola disco. Su conjunto de Valentino, cubierto de lentejuelas efecto espejo y cristales, recuperó la extravagancia del glam rock de los setenta. El cantante regresó a los Grammys con una americana metalizada de Dior por Jonathan Anderson, jeans y bailarinas verdes. Una combinación inesperada que desdibujó la frontera entre la formalidad y el estilo casual. Para la fiesta de Vanity Fair posterior a los Oscars, el australiano apostó por una chaqueta…"
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "ELLE México",
+      "url": "https://elle.mx/moda/2026/12/31/los-hombres-mejor-vestidos-de-2026-nuestros-10-looks-favoritos",
+      "image": "https://cdn-3.expansion.mx/dims4/default/be3bbc7/2147483647/strip/true/crop/3001x4500+0+0/resize/1200x1799!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F42%2Fba%2Fcdd211644e4abdbcccf779579a4d%2Fwuthering-heights-chanel.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://cdn-3.expansion.mx/dims4/default/be3bbc7/2147483647/strip/true/crop/3001x4500+0+0/resize/1200x1799!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F42%2Fba%2Fcdd211644e4abdbcccf779579a4d%2Fwuthering-heights-chanel.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/3970eca/2147483647/strip/true/crop/3334x5000+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Fdb%2Ff6%2F35bc530749c78a15889364bde4de%2Fgrammys-valentino.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/6019050/2147483647/strip/true/crop/2321x3481+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F0b%2F31%2F0f11ccd94162b13ebb7ac7979689%2Fgrammys-dior.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/d0acfa1/2147483647/strip/true/crop/3601x5401+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F0f%2Fa9%2F023a58e14105812d96c5432c5d1e%2Fvanity-fair-oscars-party-tom-ford.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/922855f/2147483647/strip/true/crop/4000x6000+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F71%2F60%2F2b5a4411435ea4ad7e11892b9161%2Fvanity-fair-oscars-party-connor-saint-laurent-hudson-balenciaga.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/382b0b4/2147483647/strip/true/crop/2000x3000+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2Ff5%2F2d%2Fae0706134a35820a2857ddea4678%2Ft-shirt-vintage-y-bolsa-de-loewe.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/3febffa/2147483647/strip/true/crop/3280x5177+0+0/resize/1200x1894!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F03%2F3f%2F22ae06b74a67ab16b62dd0ed64ab%2Fcannes-valentino.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/9dc3bf7/2147483647/strip/true/crop/4746x7023+0+0/resize/1200x1776!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F18%2F1e%2F42d29fdc4515bd9e911046e5216f%2Fpremiere-wicker-saint-laurent.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/de93d26/2147483647/strip/true/crop/3296x4943+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F17%2Fa4%2F18ca449749d9be8f58b741c0dda7%2Fdesfile-alta-costura-schiaparelli-schiaparelli.jpg",
+        "https://cdn-3.expansion.mx/dims4/default/b95cfd8/2147483647/strip/true/crop/2373x3559+0+0/resize/1200x1800!/format/webp/quality/80/?url=https%3A%2F%2Fcdn-3.expansion.mx%2F95%2F2b%2Fef64d15340109036f5808265f86a%2Fpremiere-dune-tom-ford.jpg"
+      ],
+      "focus": {
+        "x": 0.48,
+        "y": 0.116
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "jacob-elordi",
+        "balenciaga"
+      ]
+    },
+    {
+      "id": "ps-marieclaire-prince-george-shows-off-a-hilarious-dad-mode-ski",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Prince George Shows Off a Hilarious \"Dad-Mode\" Skill",
+      "dek": "Prince George joined his siblings, Princess Charlotte and Prince Louis , at Sandringham on Christmas Day, along with their parents, Princess Kate and Prince William.",
+      "body": [
+        "Prince George joined his siblings, Princess Charlotte and Prince Louis , at Sandringham on Christmas Day, along with their parents, Princess Kate and Prince William. As well as showing his \" protective \" nature after the Royal Family's annual Christmas Day church service, Prince George revealed the hilarious \" dad-mode \" skill he seems to have inherited from his father.",
+        "Discussing one particular moment that took place when the Royal Family met royal fans on Christmas Day, the Daily Mail shared, \"It turns out art isn't Prince George's only secret talent.\"",
+        "According to the outlet, the young royal showed of an unexpected skill when he started \"busting out into spontaneous dancing,\" which was captured on video by a fan."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/royals/prince-george-shows-off-inherited-dad-mode-skills-from-william",
+      "image": "https://cdn.mos.cms.futurecdn.net/WjLJxYPkV877fRqbfqJHuW-1600-80.jpg",
+      "added": "2026-12-31",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/WjLJxYPkV877fRqbfqJHuW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/3dvxCNrnqDd2qSZLbQcAuW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/paxxqJgSuyWKfeospVaoeS-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/UhokqkPpekaRo4V4qWMxrW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/vhT3GRKmpjbfUEhjrsTMEW-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/thKXKsok7Jd7aZEaRbyDgR-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/XGywrmGgPHTtxv9H7oAFZS-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/wnfVigrYxif5CbzijUvXET-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/pYSDG8JbPePux3HiPzK5mT-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/36CUjz63yeXGJk2MjeyCgU-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/YGqbKH8Z8SR2TU2M3Ku3NX-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/fELej6acw3A8GUbxQKcRDY-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/UtgGf2pXby8KufrR7X8vva-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/mb6csMK2GyCpCRD5HXuMub-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QJzgSWUGTxeWTXtRMH2eoZ-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/nbbBfPwMHEjmPaVAzxUbWh-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/8DHYuqwdisU8eb5ppxSPpT-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.773,
+        "y": 0.376
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "princess-kate",
+        "royal-family"
+      ]
+    },
+    {
       "id": "ps-marieclaire-how-princess-kate-is-showing-her-softer-side-wit",
       "franchise": "shoots",
       "kind": "shoot",
@@ -4593,15 +5461,6 @@
       "checked": "2026-12-13"
     }
   ],
-  "run": "refresh",
-  "led": [
-    "rdr-the-end-of-history-launches-january-11-2",
-    "tf-update-12-10-0"
-  ],
-  "shown": [
-    257433354,
-    257470601
-  ],
   "cover": {
     "item": "tf-update-12-10-0",
     "clip": "/kit/updatr/covers/2026-W53-12-31.mp4",
@@ -4611,5 +5470,14 @@
     "source": "Steam",
     "url": "https://store.steampowered.com/app/2073850/",
     "trailer": 257470601
-  }
+  },
+  "run": "full",
+  "led": [
+    "rdr-the-end-of-history-launches-january-11-2",
+    "tf-update-12-10-0"
+  ],
+  "shown": [
+    257433354,
+    257470601
+  ]
 }
