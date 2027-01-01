@@ -44,12 +44,13 @@
     "hidden-object"
    ],
    "match": [
-    "a wasteland full of cats"
+    "a wasteland full of cats",
+    "fallout: a wasteland full of cats"
    ],
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-surprise-fallout-s-cat-themed-hidden-obj",
-   "n": 4
+   "n": 6
   },
   "ace-attorney-next-chapter": {
    "name": "Ace Attorney: Next Chapter",
@@ -731,6 +732,23 @@
    "by": "model",
    "from": "rdr-rockbeasts-launches-january-27-2027-for",
    "n": 1
+  },
+  "batman": {
+   "name": "Batman",
+   "kind": "work",
+   "subjects": [
+    "culture"
+   ],
+   "parents": [
+    "dc"
+   ],
+   "match": [
+    "batman"
+   ],
+   "born": "2027-01-01",
+   "by": "audit",
+   "from": "mag-vanityfair-wevnxhxbtxa",
+   "n": 0
   },
   "beat-em-up": {
    "name": "beat 'em up",
@@ -2043,7 +2061,10 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 0
+   "n": 0,
+   "related": [
+    "the-finals"
+   ]
   },
   "emmanuel-macron": {
    "name": "Emmanuel Macron",
@@ -2174,23 +2195,6 @@
    "by": "model",
    "from": "rdr-surprise-fallout-s-cat-themed-hidden-obj",
    "n": 1
-  },
-  "fallout-a-wasteland-full-of-cats": {
-   "name": "Fallout: A Wasteland Full of Cats",
-   "kind": "work",
-   "subjects": [
-    "games"
-   ],
-   "parents": [
-    "fallout"
-   ],
-   "match": [
-    "fallout: a wasteland full of cats"
-   ],
-   "born": "2026-12-09",
-   "by": "model",
-   "from": "rdr-fallout-a-wasteland-full-of-cats-officia",
-   "n": 2
   },
   "fallout-shelter-the-experiment": {
    "name": "Fallout Shelter: The Experiment",
@@ -2642,6 +2646,21 @@
    "from": "rdr-injustice-3-art-and-screenshots-appear-t",
    "n": 40
   },
+  "game-pass": {
+   "name": "Game Pass",
+   "kind": "theme",
+   "subjects": [
+    "games"
+   ],
+   "parents": [],
+   "match": [
+    "game pass"
+   ],
+   "born": "2027-01-01",
+   "by": "audit",
+   "from": "rdr-six-bethesda-dlc-packs-arrive-for-xbox-g",
+   "n": 0
+  },
   "games": {
    "name": "games",
    "kind": "subject",
@@ -2955,6 +2974,23 @@
    "from": "mag-newyorker-who-owns-harry-potter",
    "n": 1
   },
+  "harry-styles": {
+   "name": "Harry Styles",
+   "kind": "person",
+   "subjects": [
+    "people"
+   ],
+   "parents": [
+    "people"
+   ],
+   "match": [
+    "harry styles"
+   ],
+   "born": "2027-01-01",
+   "by": "audit",
+   "from": "ps-ellemx-los-22-conciertos-que-nos-hicieron-cantar-bailar",
+   "n": 0
+  },
   "hasan-minhaj": {
    "name": "Hasan Minhaj",
    "kind": "person",
@@ -3103,7 +3139,8 @@
     "metroidvania"
    ],
    "match": [
-    "hollow knight: silksong"
+    "hollow knight: silksong",
+    "silksong"
    ],
    "born": "2026-12-12",
    "by": "model",
@@ -3134,7 +3171,8 @@
     "games"
    ],
    "parents": [
-    "hoyoverse"
+    "hoyoverse",
+    "rpg"
    ],
    "match": [
     "honkai: star rail"
@@ -3142,7 +3180,10 @@
    "born": "2026-12-14",
    "by": "model",
    "from": "rdr-honkai-star-rail-x-final-fantasy-vii-rem",
-   "n": 2
+   "n": 2,
+   "related": [
+    "zenless-zone-zero"
+   ]
   },
   "horror": {
    "name": "horror",
@@ -3720,7 +3761,10 @@
    "born": "2026-12-13",
    "by": "model",
    "from": "rdr-leaked-kotor-remake-trailer-has-me-hooti",
-   "n": 5
+   "n": 5,
+   "related": [
+    "star-wars"
+   ]
   },
   "koei-tecmo": {
    "name": "Koei Tecmo",
@@ -6244,6 +6288,23 @@
    "from": "rdr-the-games-featured-in-secret-level-seaso",
    "n": 2
   },
+  "shakira": {
+   "name": "Shakira",
+   "kind": "person",
+   "subjects": [
+    "people"
+   ],
+   "parents": [
+    "people"
+   ],
+   "match": [
+    "shakira"
+   ],
+   "born": "2027-01-01",
+   "by": "audit",
+   "from": "ps-ellemx-los-22-conciertos-que-nos-hicieron-cantar-bailar",
+   "n": 0
+  },
   "shift-up": {
    "name": "Shift Up",
    "kind": "group",
@@ -6609,7 +6670,10 @@
    "born": "2026-12-09",
    "by": "model",
    "from": "rdr-outliving-bioware-star-wars-the-old-repu",
-   "n": 12
+   "n": 12,
+   "related": [
+    "knights-of-the-old-republic"
+   ]
   },
   "star-wars-galactic-racer": {
    "name": "Star Wars Galactic Racer",
@@ -6644,6 +6708,21 @@
    "by": "model",
    "from": "rdr-stardew-valley-players-are-theorizing-ne",
    "n": 1
+  },
+  "starfield": {
+   "name": "Starfield",
+   "kind": "theme",
+   "subjects": [
+    "games"
+   ],
+   "parents": [],
+   "match": [
+    "starfield"
+   ],
+   "born": "2027-01-01",
+   "by": "audit",
+   "from": "rdr-six-bethesda-dlc-packs-arrive-for-xbox-g",
+   "n": 0
   },
   "stellar-blade": {
    "name": "Stellar Blade",
@@ -7167,7 +7246,10 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 8
+   "n": 8,
+   "related": [
+    "embark-studios"
+   ]
   },
   "the-first-descendant": {
    "name": "The First Descendant",
@@ -7789,22 +7871,6 @@
    "from": "rdr-dead-cells-developer-s-co-op-action-rogu",
    "n": 1
   },
-  "wired": {
-   "name": "WIRED",
-   "kind": "theme",
-   "subjects": [
-    "people",
-    "tech"
-   ],
-   "parents": [],
-   "match": [
-    "wired"
-   ],
-   "born": "2026-12-12",
-   "by": "model",
-   "from": "mag-wired-jw0s_fzpzn8",
-   "n": 18
-  },
   "witchfire": {
    "name": "Witchfire",
    "kind": "work",
@@ -7972,7 +8038,10 @@
    ],
    "born": "2026-12-09",
    "by": "seed",
-   "n": 4
+   "n": 4,
+   "related": [
+    "honkai-star-rail"
+   ]
   },
   "zero-hope": {
    "name": "Zero Hope",
@@ -8586,14 +8655,6 @@
    "subject": "games",
    "first": "2026-12-15",
    "from": "rdr-star-wars-knights-of-the-old-republic-je"
-  },
-  "batman": {
-   "name": "Batman",
-   "kind": "work",
-   "parent": "DC",
-   "subject": "culture",
-   "first": "2026-12-17",
-   "from": "mag-vanityfair-wevnxhxbtxa"
   },
   "battle": {
    "name": "battle",
@@ -9971,14 +10032,6 @@
    "first": "2026-12-15",
    "from": "mag-bigthink-3-cosmic-records-to-watch-from-new-supermassive"
   },
-  "game-pass": {
-   "name": "Game Pass",
-   "kind": "theme",
-   "parent": null,
-   "subject": "games",
-   "first": "2026-12-17",
-   "from": "rdr-six-bethesda-dlc-packs-arrive-for-xbox-g"
-  },
   "gameduchy": {
    "name": "Gameduchy",
    "kind": "group",
@@ -10218,14 +10271,6 @@
    "subject": "tv",
    "first": "2026-12-09",
    "from": "trl-harry-potter-philosopher-stone"
-  },
-  "harry-styles": {
-   "name": "Harry Styles",
-   "kind": "person",
-   "parent": "people",
-   "subject": "people",
-   "first": "2027-01-01",
-   "from": "ps-ellemx-los-22-conciertos-que-nos-hicieron-cantar-bailar"
   },
   "harvard-business-review": {
    "name": "Harvard Business Review",
@@ -12611,14 +12656,6 @@
    "first": "2026-12-09",
    "from": "rdr-path-of-exile-2-s-1-0-patch-notes-are-36"
   },
-  "shakira": {
-   "name": "Shakira",
-   "kind": "person",
-   "parent": "people",
-   "subject": "people",
-   "first": "2027-01-01",
-   "from": "ps-ellemx-los-22-conciertos-que-nos-hicieron-cantar-bailar"
-  },
   "shmup": {
    "name": "shmup",
    "kind": "genre",
@@ -12866,14 +12903,6 @@
    "subject": "games",
    "first": "2026-12-09",
    "from": "rdr-outliving-bioware-star-wars-the-old-repu"
-  },
-  "starfield": {
-   "name": "Starfield",
-   "kind": "theme",
-   "parent": null,
-   "subject": "games",
-   "first": "2026-12-17",
-   "from": "rdr-six-bethesda-dlc-packs-arrive-for-xbox-g"
   },
   "startups": {
    "name": "startups",
@@ -14091,5 +14120,21 @@
    "first": "2026-12-12",
    "from": "rdr-kingdom-hearts-4-launches-late-2027-conf"
   }
+ },
+ "merged": {
+  "fallout-a-wasteland-full-of-cats": "a-wasteland-full-of-cats",
+  "wired": null
+ },
+ "audited": {
+  "date": "2027-01-01",
+  "merge": 1,
+  "drop": 1,
+  "parents": 1,
+  "aliases": 1,
+  "promote": 5,
+  "links": 3,
+  "tuned": [
+   "perLift 10 → 16"
+  ]
  }
 }
