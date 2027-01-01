@@ -49,9 +49,13 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
   // from the title into the tower: while it runs, the game stands behind it as its last picture has it
   const intro = new Intro(canvas, play?.intro, () => { card.back(); started = untold = true; clock = falls = 0; }, () => sfx.hush());
   card.el.before(intro.el); void play?.intro?.sound.then((b) => sfx.keep(b));
+  /** He tapped and the film isn't all here: how long ago. The letters fill as the rest of it comes, and it starts by itself; a second tap goes on without it. */
+  let asked = -1;
+  const LATE = 20;
   const watch = () => {
     sfx.wake(); pips.go();
-    if (!intro.ready) { begin(); say(HOW, 5); return; }
+    if (!intro.ready) { if (intro.coming && asked < 0) { asked = 0; return; } begin(); say(HOW, 5); return; }
+    asked = -1; card.load(1);
     sim.enter(0); view.settle(sim); card.where(0); hush(); log.note("intro");
     card.lend(); intro.play(card.box); void sfx.reel(() => (intro.on ? intro.at : -1));
   };
@@ -205,7 +209,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     sim.release();
   };
   const HOW = touch ? "Pull back anywhere, let go to fly" : "Drag back anywhere, let go to fly";
-  const begin = () => { started = true; card.fold(); hush(); };
+  const begin = () => { started = true; if (asked >= 0) { asked = -1; card.load(1); } card.fold(); hush(); };
   const lose = () => { finger = null; spent = onHim = false; close(false); sim.drop(); };
 
   const touchDown = (e: TouchEvent) => {
@@ -385,6 +389,7 @@ export async function mountToastd(host: HTMLElement, coming: Art | Promise<Art>,
     if (hintFor > 0 && (hintFor -= real) <= 0) { hush(); if (next) { const i = sim.room; next = ""; teach(i); } else if (lesson === sim.room) teach(lesson); }
     // the page goes up as soon as he pulls, and comes back down if he lets go of it
     if (!started && !card.coming && !intro.on) { if (sim.dog.roll > 0) begin(); else if (sim.aim.on) card.fold(); else if (card.up !== "home") card.rise(); }
+    if (asked >= 0) { asked += real; card.load(intro.share); if (intro.ready || !intro.coming || asked > LATE) watch(); }
     card.step(real);
   };
   let promise: ReturnType<Sim["path"]> = null;

@@ -191,7 +191,7 @@ export class Card {
   }
   get says() { return this.said.dataset.on ? this.said.textContent : ""; }
   /** Letters the film shows through, as the art comes: all of them, and the game can start. */
-  load(k: number) { this.pale.forEach((p, i, all) => { if (k * all.length >= i + 1) p.dataset.on = "1"; }); }
+  load(k: number) { this.pale.forEach((p, i, all) => { if (k * all.length >= i + 1) p.dataset.on = "1"; else delete p.dataset.on; }); }
 
   /** His biscuits, his gun, and what's in it: `load`, how much of the one round is back. */
   show(hearts: number, gun: 0 | 1 | 2 | 3, shells: number, load: number) {

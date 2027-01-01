@@ -1,7 +1,7 @@
 // The way from the title into the tower (lib/toastd/intro.ts), by finger, in a phone's browser: a tap starts the film, it runs to its end
 // and gives way to a game that stands as its last picture shows it; a tap in the middle of it ends it and is no swing of the sword; and a
 // pull in the middle of it is already his first sling.
-//   node scripts/toastd/intro.mjs <the lab's folder: toastd.html with its films beside it>
+//   node scripts/toastd/intro.mjs <the lab's folder: toastd.html with its films beside it> [late | film], half of it at a time
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -30,5 +30,11 @@ await Promise.all([async () => {
 }, async () => {
   const p = await page(); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(1500); await touch(p, "start", 200, 400); for (let i = 1; i < 8; i++) { await touch(p, "move", 200 - i * 5, 400 + i * 14); await p.waitForTimeout(16); } await p.waitForTimeout(150); const e = await st(p); await touch(p, "end", 165, 498); await p.waitForTimeout(150); const z = await st(p);
   ok("a pull in the middle is his first sling", !e.on && e.aim && z.y > 30 && !z.stands, JSON.stringify(z));
-}].map((f) => f()));
+}, async () => {
+  // the film comes late: a tap waits for it with the letters filling, and a second one goes on without it
+  const late = async (ms) => { const p = await (await b.newContext({ ...devices["iPhone 14 Pro"], viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage(); await p.route("**/intro.mp4", async (r) => { await new Promise((f) => setTimeout(f, ms)); await r.continue().catch(() => {}); }); await p.goto(`http://localhost:${srv.address().port}/toastd.html`); await p.waitForFunction(() => !!window.toastd?.intro, null, { timeout: 30000 }); await p.waitForTimeout(300); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(400); return p; };
+  const pale = (p) => p.evaluate(() => [...document.querySelectorAll(".td-pale")].filter((q) => !q.dataset.on).length);
+  await Promise.all([async () => { const p = await late(9000), n = await pale(p), a = await st(p); await p.waitForFunction(() => window.toastd.intro.on, null, { timeout: 40000 }); ok("a tap before the film is here waits for it, its letters pale, and it starts by itself", !a.on && a.up === "home" && n === 6 && !(await pale(p)), `${n} pale`); },
+    async () => { const p = await late(30000); await p.touchscreen.tap(W / 2, H / 2); await p.waitForTimeout(500); const e = await st(p); ok("a second tap goes on without it", !e.on && e.up === "bar" && !(await pale(p)) && !!e.says, JSON.stringify(e)); }].map((f) => f()));
+}].filter((_, i) => !process.argv[3] || (process.argv[3] === "late") === (i === 4)).map((f) => f()));
 await b.close(); srv.close(); process.exitCode = bad ? 1 : 0;

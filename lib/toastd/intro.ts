@@ -1,25 +1,28 @@
 // The way from the title into the tower, one shot: a tap, and the scene behind the letters goes on, still behind them. A machine falls on his
 // chest of guns, and that blow is what takes the page away: it comes at us, letters and all, and we are through it. Marcos (31 Dec): "The new
-// video comes from within the toasted mask". It swallows the chest, he goes for it, ducks one arm and gets the other, and it is gone up
-// the shaft with his guns; the picture he falls into is the first room, with him in it, getting up. The film's last picture is the
+// video comes from within the toasted mask". It unlocks, opens up and hoards the chest; he gets up and goes for it, over it and under it, and it
+// is gone up the shaft with his guns; the picture he falls into is the first room, with him in it, getting up. The film's last picture is the
 // game's own first one, so all that happens at its end is that the one gives way to the other. A finger ends it at any moment, and is already his.
 import { el, Sprung } from "./card";
 import { W } from "./level";
 
 /** What the film's last picture shows of the tower, in its units (scripts/toastd/last.mjs takes it, and mirrored walls fill it out to 9 by 16): how wide and how high, where its foot is, and
  *  how long after he came in it is. `hit`: when the machine lands, in the film's seconds. */
-export const SHOT = { w: 378, h: 672, foot: -51.19, after: 61 / 60, hit: 1.25 };
+export const SHOT = { w: 378, h: 672, foot: -51.19, after: 61 / 60, hit: 32 / 24 };
 /** How long the film's last picture takes to be the game. */
 const MELT = 0.24, STUCK = 0.9;
 /** The page, `t` seconds after the blow: how much bigger it is, and how much of it is left. The picture behind it grows with it till it's all there is. */
 export const burst = (t: number) => ({ big: Math.exp(Math.max(0, t) * 7.5), left: Math.max(0, Math.min(1, (0.34 - t) / 0.16)) });
-export type Reel = { film: Promise<string | null>; sound: Promise<ArrayBuffer | null> };
+/** `share`: how much of the film has come, nought to one. */
+export type Reel = { film: Promise<string | null>; sound: Promise<ArrayBuffer | null>; share?: () => number };
 type Box = { x: number; y: number; w: number; h: number };
 const mix = (a: Box, b: Box, k: number): Box => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, w: a.w + (b.w - a.w) * k, h: a.h + (b.h - a.h) * k });
 
 export class Intro {
   readonly el = el("div", "td-intro");
   private v = document.createElement("video");
+  /** It's still on its way, and how much of it is here. */
+  coming: boolean; get share() { return this.reel?.share?.() ?? 1; }
   /** It's running: the game stands still behind it. */
   on = false;
   /** Nothing of the game is to be seen. */
@@ -28,10 +31,10 @@ export class Intro {
   t = 0; private gone = 9; private still = 0; private was = -1;
   /** The game comes in as near as the film left it, and goes back to its own size. */
   private near = new Sprung(1, { stiffness: 60, damping: 15.5 }); private size = 1; private from: Box = { x: 0, y: 0, w: 0, h: 0 };
-  constructor(private stage: HTMLElement, reel: Reel | undefined, private then: () => void, private hush: () => void) {
-    const v = this.v; this.el.append(v); this.el.hidden = true;
+  constructor(private stage: HTMLElement, private reel: Reel | undefined, private then: () => void, private hush: () => void) {
+    const v = this.v; this.el.append(v); this.el.hidden = true; this.coming = !!reel;
     v.muted = v.playsInline = true; v.preload = "auto"; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disablePictureInPicture = true; v.tabIndex = -1; v.setAttribute("aria-hidden", "true");
-    void reel?.film.then((url) => { if (url) { v.src = url; v.load(); } });
+    void reel?.film.then((url) => { if (url) { v.src = url; v.load(); } else this.coming = false; });
   }
   /** How far it is, in seconds. */
   get at() { return this.v.currentTime; }
