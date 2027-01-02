@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Shooter art</title>
+<meta name="claude:search" content="A climber in a red helmet standing ready in hard sun beside a stone wall, in real 3D with a painted look. Tap and she leans her back on the wall; tap again and she returns.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--black:#000;--mist:#aebfe0;--sun:#ffdc9c}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--black);overscroll-behavior:none}
+main{position:fixed;inset:0;overflow:hidden;border-radius:0 0 28px 28px;background:var(--mist)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--sun)}
+</style></head><body><main><canvas id="stage" role="button" tabindex="0" aria-pressed="false" aria-label="She stands ready. Tap to lean on the wall, tap again to step back out."></canvas></main><script src="stand.js"></script></body></html>

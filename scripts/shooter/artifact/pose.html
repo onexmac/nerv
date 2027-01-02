@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Shooter pose editor</title>
+<meta name="claude:search" content="A pose editor for a 3D climber in a red helmet, on a stone stage. Drag the dots on her joints to move them, use the rings to turn them, and place a separate camera and look through it. A posing mannequin with a camera.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--black:#000;--shade:#33406f;--ink:#fff3e0;--sun:#ffdc9c;--sky:#8fb4f2;--red:#ff7a63;--veil:rgba(51,64,111,.62);--track:rgba(255,243,224,.42);--gut:14px;--low:max(14px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--black);color:var(--ink);font:500 15px/1.2 "Avenir Next",Avenir,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+main{position:fixed;inset:0;overflow:hidden;background:var(--sky);border-radius:0 0 28px 28px}
+#stage{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#over .dot{fill:var(--ink);stroke:var(--shade);stroke-width:2}
+#over .dot.on{fill:var(--sun)}
+#over .ring{fill:none;stroke-width:3;stroke-linecap:square}
+#over .back{opacity:.35;stroke-width:2}
+#over .x{stroke:var(--red)}#over .y{stroke:var(--sun)}#over .z{stroke:var(--sky)}
+#over .lens{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:miter}
+#over .aim{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 5}
+#over .cam rect{fill:var(--shade);stroke:var(--ink);stroke-width:1.5}#over .cam path{fill:var(--ink);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:miter}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+svg.i{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+#eye{position:absolute;right:var(--gut);bottom:calc(var(--low) + 126px);border-radius:14px;overflow:hidden;background:var(--shade);outline:2px solid var(--ink);outline-offset:0}
+#eye canvas{display:block;width:100%;height:100%}
+#eye b{position:absolute;left:0;right:0;bottom:0;padding:5px 0 6px;font-weight:500;font-size:13px;text-align:center;background:var(--veil)}
+#row{position:absolute;left:0;right:0;bottom:calc(var(--low) + 70px);height:44px}
+#row>*{position:absolute;inset:0;visibility:hidden}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:0 var(--gut);scrollbar-width:none;touch-action:pan-x}
+.strip::-webkit-scrollbar{display:none}
+.strip :first-child{margin-left:auto}.strip :last-child{margin-right:auto}
+.strip button{flex:none;height:44px;padding:0 18px;border-radius:22px;background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.panel{left:50%!important;right:auto!important;width:min(calc(100% - 28px),520px);margin-left:calc(min(100% - 28px,520px)/-2);display:flex;align-items:center;gap:12px;padding:0 18px;border-radius:22px;background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.panel output{flex:none}.panel .hint{flex:1;text-align:right;font-size:14px;opacity:.85}
+.panel label{flex:1;display:flex;align-items:center;gap:10px;font-size:14px}
+.tag{flex:none;height:32px;padding:0 12px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--track);position:relative}
+.tag::after{content:"";position:absolute;inset:-6px 0}
+#pin[aria-pressed=true]{background:var(--sun);color:var(--shade);box-shadow:none}
+.strip .sun{background:var(--sun);color:var(--shade)}#faces [aria-pressed=true]{background:var(--ink);color:var(--shade)}
+[hidden]{display:none!important}
+input[type=range]{flex:1;width:60px;appearance:none;-webkit-appearance:none;height:44px;margin:0;background:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--track)}
+input::-moz-range-track{height:4px;border-radius:2px;background:var(--track)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:10px;background:var(--ink)}
+input::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:10px;background:var(--ink)}
+.bar{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--low);width:min(calc(100% - 28px),520px);height:60px;display:flex;align-items:center;gap:4px;padding:0 8px;border-radius:30px;background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bar .k{width:44px;height:44px;border-radius:22px;display:grid;place-items:center}
+.bar .k:disabled{opacity:.35;cursor:default}
+#copy{margin-left:auto;height:44px;padding:0 18px;border-radius:22px;background:var(--sun);color:var(--shade)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}#stage:focus-visible{outline:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .35s}
+#wait i{display:block;width:min(46vw,220px);height:4px;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--got,0%) 100% no-repeat,var(--track)}
+body[data-ready] #wait{opacity:0}
+body:not([data-ready]) :is(#eye,#row,.bar){visibility:hidden}
+</style></head><body><main>
+<canvas id="stage" aria-label="Her model with a dot on each joint. Drag a dot to move it, a ring to turn it, anywhere else to look around."></canvas>
+<svg id="over" aria-hidden="true"></svg>
+<div id="wait" aria-hidden="true"><i></i></div>
+<button id="eye"><canvas></canvas><b>Camera</b></button>
+<div id="row">
+<div id="poses" class="strip" role="group" aria-label="Start from a pose"></div>
+<div id="part" class="panel"><output id="who"></output><button id="pin" class="tag" aria-pressed="false">Pin</button><span class="hint" id="hint"></span><button id="close" class="tag"></button></div>
+<div id="fingers" class="panel"><label>Open<input id="curl" type="range" min="0" max="130" aria-label="How closed the hand is">Fist</label><button id="done2" class="tag">Done</button></div>
+<div id="faces" class="strip" role="group" aria-label="Her face"><button id="done" class="sun">Done</button></div>
+<div id="glass" class="panel"><label>Wide<input id="lens" type="range" min="0" max="100" aria-label="Lens">Long</label></div>
+</div>
+<div class="bar">
+<button class="k" id="undo" aria-label="Undo" disabled><svg class="i" viewBox="0 0 22 22"><path d="M7.5 4.5 3.5 8.5l4 4M4 8.500h9a5 5 0 0 1 0 10H8"/></svg></button>
+<button class="k" id="redo" aria-label="Redo" disabled><svg class="i" viewBox="0 0 22 22"><path d="m14.500 4.500 4 4-4 4M18 8.500H9a5 5 0 0 0 0 10h5"/></svg></button>
+<button class="k" id="flip" aria-label="Mirror the pose"><svg class="i" viewBox="0 0 22 22"><path d="M11 2.500v17M8 6v10H2.500zM14 6v10h5.500z"/></svg></button>
+<button id="copy">Copy pose</button>
+</div>
+</main><script src="pose.js"></script></body></html>
