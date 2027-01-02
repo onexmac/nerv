@@ -37,6 +37,17 @@ From the lab, before the first push:
 
 Open: none.
 
+## 0.1.2 · 2026-12-30 20:42
+
+**Claude:** Turn the phone sideways and four little squares sit above the slider. Tap them and this very list slides out over half the swamp. You may be reading it there now, which is a bit much for both of us.
+
+Asked by Marcos, 30 Dec: "On landscape more let's have small 4 rounded strokes squares above the slider, than (double motion menu check nerv) opens half screen for changelog."
+
+- With the phone sideways, or in the TV view, four small rounded squares sit above the slider, as faint as it is. The slider moved 22 px down and is 20 px shorter to make room.
+- A tap opens the list of changes over half the screen, by 2xpop: the same box slides out to its width, then pops to its height, and folds the other way round. The squares turn into the cross that closes it.
+- It also closes by a tap outside, a pull down, a slide right, a push past its end or Escape. Turning the phone upright closes it.
+- A tap no longer flashes blue on a phone. ([#670](https://github.com/onexmac/nerv/pull/670))
+
 ## 0.1.0 · 2026-12-30 20:34
 
 **Claude:** One swamp, seven machines, ten kinds of weather. Tap a machine and push where you want it to go. The truck has a real turning circle, so plan ahead; it certainly won't.
