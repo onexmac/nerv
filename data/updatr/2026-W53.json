@@ -3,7 +3,7 @@
   "year": 2026,
   "week": 53,
   "date": "2027-01-01",
-  "updatedAt": "2027-01-01T06:42:34.676Z",
+  "updatedAt": "2027-01-02T00:02:51.537Z",
   "isSample": false,
   "items": [
     {
@@ -25,6 +25,9 @@
       "genre": "Arena shooter",
       "source": "Steam",
       "url": "https://store.steampowered.com/news/app/2073850/view/1852363463781416",
+      "also": [
+        "https://www.youtube.com/shorts/1kmg4gvsyOg"
+      ],
       "image": "https://clan.akamai.steamstatic.com/images/42849803/a130fcff227f497df1e25c40c3dc5bda775d068d.png",
       "video": {
         "id": "FwAmGX27eVk",
@@ -156,6 +159,93 @@
   ],
   "suggestions": [
     {
+      "id": "rdr-mattel-reveals-an-epic-lineup-of-dc-comi",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 1,
+      "title": "Mattel Unveils First DC Figure Lineup",
+      "dek": "DC figure rights move from McFarlane to Mattel, with a new 6.5-inch line revealed ahead of today's livestream.",
+      "body": [
+        "DC figure rights have passed from McFarlane Toys to Mattel, so the long-running DC Multiverse line is finished. Its replacement is a new range of highly articulated 6.5-inch-scale figures, split between standard Legacy Collection releases and larger Ultimate Editions.",
+        "The lineup reaches beyond comics. There are DCU figures based on the Superman and Supergirl movies and the Peacemaker series, including a set with John Cena's character on his Peacecycle. Two Walmart-exclusive waves draw on Justice League Unlimited, with accessories such as Superman's Black Mercy and Batman's microphone.",
+        "Mattel shows everything in its Mattel x DC Livestream Product Reveal today at 10am PT."
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "dc",
+        "mattel",
+        "figures"
+      ],
+      "source": "IGN",
+      "url": "https://ign.com/articles/mattel-reveals-an-epic-lineup-of-dc-comics-figures-for-2027",
+      "image": "https://assets-prd.ignimgs.com/2027/01/01/dc-figures-mattel-blogroll-1798811386150.jpg",
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.49,
+        "y": 0.271
+      },
+      "nodes": [
+        "games",
+        "dc",
+        "brand",
+        "mattel",
+        "mcfarlane-toys",
+        "dc-multiverse",
+        "peacemaker",
+        "justice-league-unlimited",
+        "collab",
+        "new-character",
+        "toys",
+        "superman",
+        "batman"
+      ]
+    },
+    {
+      "id": "rdr-bg3-s-romances-finally-get-a-fan-demande",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "live",
+      "importance": 2,
+      "title": "New Mod Extends Baldur's Gate 3 Romances",
+      "dek": "A fan mod adds more romance content to Baldur's Gate 3 after the scripted scenes run out.",
+      "body": [
+        "Larian's 2023 D&D RPG was treated by many players as a dating sim, with people spending camp nights chasing more conversations with companions like Astarion, Shadowheart and Karlach.",
+        "Once the scripted romance scenes ran out, many wanted more. A new mod may deliver exactly that."
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "baldur's gate 3",
+        "mod",
+        "romance"
+      ],
+      "genre": "RPG",
+      "source": "Polygon",
+      "url": "https://polygon.com/baldurs-gate-3-romance-mod-romantic-pursuits",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/08/bg3-love.jpg",
+      "added": "2027-01-01",
+      "photos": [
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/08/bg3-love.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/11/baldur-s-gate-3-romance-shadowheart.jpg",
+        "https://static0.polygonimages.com/wordpress/wp-content/uploads/2024/12/bg3-stresstest-crop.jpg"
+      ],
+      "focus": {
+        "x": 0.466,
+        "y": 0.358
+      },
+      "nodes": [
+        "games",
+        "baldurs-gate-3",
+        "rpg",
+        "fan-mod",
+        "romance",
+        "larian",
+        "single-player",
+        "fantasy",
+        "wholesome"
+      ]
+    },
+    {
       "id": "rdr-pragmata-director-says-it-s-up-to-the-pl",
       "franchise": "radar",
       "kind": "game",
@@ -230,6 +320,13 @@
       "source": "Polygon",
       "url": "https://polygon.com/stalker-2-second-expansion-dlc-trailer-teased-make-a-wish",
       "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/19569305/stalker2_art_uhd_cropped.jpg",
+      "video": {
+        "id": "TP4fxo9A4gU",
+        "kind": "video",
+        "title": "Long After the Stars - Official Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/TP4fxo9A4gU/maxresdefault.jpg"
+      },
       "added": "2026-12-31",
       "photos": [
         "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/19569305/stalker2_art_uhd_cropped.jpg",
@@ -893,6 +990,47 @@
       ]
     },
     {
+      "id": "rdr-it-s-happening-skyblivion-finally-has-a",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "upcoming",
+      "importance": 3,
+      "title": "Skyblivion Release Date Set for March 20",
+      "dek": "The Oblivion remake mod in the Skyrim engine launches March 20, 2027, with a final dev diary out now.",
+      "body": [
+        "The mod remaking The Elder Scrolls 4: Oblivion in the Skyrim engine has a date: March 20, 2027, matching Oblivion's own launch date in 2006.",
+        "The team says nothing is procedurally generated, with every flower, stone and mudcrab hand-placed. Cities, forts and dungeons have been expanded and rebuilt, every item recreated from scratch, and all original quests are present with new enhancements."
+      ],
+      "date": "2027-01-01",
+      "when": "2027-03-20",
+      "tags": [
+        "skyblivion",
+        "mod",
+        "oblivion"
+      ],
+      "genre": "RPG",
+      "source": "PC Gamer",
+      "url": "https://pcgamer.com/games/the-elder-scrolls/its-happening-skyblivion-finally-has-a-release-date",
+      "image": "https://cdn.mos.cms.futurecdn.net/faqUvjRi9B8N4ZNshXGQ7o-1920-80.jpg",
+      "random": true,
+      "added": "2027-01-01",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/faqUvjRi9B8N4ZNshXGQ7o-1920-80.jpg",
+        "https://img.youtube.com/vi/axN2y-pwBOY/maxresdefault.jpg"
+      ],
+      "nodes": [
+        "games",
+        "skyblivion",
+        "release-date",
+        "remake",
+        "the-elder-scrolls",
+        "open-world",
+        "fantasy",
+        "pc",
+        "oblivion-remake"
+      ]
+    },
+    {
       "id": "rdr-final-fantasy-7-lead-really-worried-it-w",
       "franchise": "radar",
       "kind": "game",
@@ -1295,6 +1433,40 @@
       ]
     },
     {
+      "id": "trl-squat-fever-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Squat Squat Fever! – Announcement Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Squat away with Rain in this hot roguelite incremental game! Tap or hold to set the pace with your magic gloves. One failed rep ends the session. Post her best moments, then watch her go live and win over the crowd. Earn mystery boxes, unlock spicy outfits and, most importantly, enjoy the view!",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=oM1GwNBUTug",
+      "image": "https://i.ytimg.com/vi/oM1GwNBUTug/maxresdefault.jpg",
+      "video": {
+        "id": "oM1GwNBUTug",
+        "kind": "video",
+        "title": "Squat Squat Fever! - Official Announcement Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/oM1GwNBUTug/maxresdefault.jpg"
+      },
+      "reel": true,
+      "about": "A game about a woman named Rain doing squats for an online audience. It is a roguelite incremental game. You tap or hold to set her pace with magic gloves, and one failed rep ends the session. The announcement shows the streaming loop and the mystery boxes and outfits you earn.",
+      "focus": {
+        "x": 0.703,
+        "y": 0.19
+      }
+    },
+    {
       "id": "trl-code-bunny-console-release-date",
       "franchise": "radar",
       "kind": "game",
@@ -1324,6 +1496,191 @@
       },
       "reel": true,
       "about": "A game about two characters, Axel and Hazel, racing through the world of Lumna to uncover its secrets in a fast 2D action platformer that merges combat with high-speed movement. This trailer sets the console release date: PS5 and Nintendo Switch on 4 February 2027."
+    },
+    {
+      "id": "trl-halve-gameplay-demo-launch",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Halve – Gameplay Demo Launch Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Check out the Gameplay Demo Launch Trailer for Halve, a 2.5D side-scrolling puzzle platformer developed by Moonleaf Studio. Players will control two spirits across broken worlds on a journey centered on memory, separation, and hope at its core. Halve is coming soon to PC (Steam), with a demo available now on Steam.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "trailer",
+        "launch"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=G3pi-xHmIUo",
+      "image": "https://i.ytimg.com/vi/G3pi-xHmIUo/maxresdefault.jpg",
+      "video": {
+        "id": "G3pi-xHmIUo",
+        "kind": "video",
+        "title": "Halve - Official Gameplay Demo Launch Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/G3pi-xHmIUo/maxresdefault.jpg"
+      },
+      "reel": true,
+      "about": "A game about two spirits crossing broken worlds, in a story of memory, separation and hope. Moonleaf Studio's 2.5D side-scrolling puzzle platformer is still coming to Steam. This trailer marks the launch of a playable demo, which is available now."
+    },
+    {
+      "id": "trl-spy-drops-gaiden-color-update",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 2,
+      "title": "Spy Drops Gaiden – Color Update Trailer",
+      "dek": "Trailer from Indie Games Hub's channel; the same one is on GameTrailers.",
+      "body": [
+        "Color finally comes to Spy Drops Gaiden.",
+        "Set on an island off the coast of Japan, infiltrate fortified bases, carrying out a series of classified missions to neutralize a global threat.",
+        "That is Indie Games Hub's own description of the video. The same trailer is on GameTrailers too; one upload is shown, and the channels take turns."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "trailer",
+        "update"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=Rh6-gQDHZ28",
+      "image": "https://i.ytimg.com/vi/Rh6-gQDHZ28/maxresdefault.jpg",
+      "video": {
+        "id": "Rh6-gQDHZ28",
+        "kind": "video",
+        "title": "Spy Drops Gaiden - Official Color Update Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/Rh6-gQDHZ28/maxresdefault.jpg"
+      },
+      "reel": true,
+      "about": "An update to Spy Drops Gaiden, a game about infiltrating fortified bases on an island off Japan's coast. You carry out classified missions to neutralize a global threat. The update's change is in the title: the game now has color.",
+      "focus": {
+        "x": 0.732,
+        "y": 0.129
+      }
+    },
+    {
+      "id": "trl-this-is-where-i-die-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "THIS IS WHERE I DIE – Gameplay Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "This Is Where I Die is a stylized first person Zombie survival horror single player game set in a toxic flooded rural village. Scavenge, craft, and upgrade your house. Barricade windows to keep the dead out. Escape the oncoming hordes of Zombies or die trying.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=queszT5GKkg",
+      "image": "https://i.ytimg.com/vi/queszT5GKkg/maxresdefault.jpg",
+      "video": {
+        "id": "queszT5GKkg",
+        "kind": "video",
+        "title": "THIS IS WHERE I DIE - Official Gameplay Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/queszT5GKkg/maxresdefault.jpg"
+      },
+      "reel": true,
+      "about": "A game about surviving a zombie horde in a toxic, flooded rural village. This stylized first-person horror game is single-player. The gameplay trailer shows how you scavenge, craft, upgrade your house and barricade its windows against the dead."
+    },
+    {
+      "id": "trl-wizordum-first-expansion-teaser",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Wizordum – First Expansion Teaser Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Get a look at the First Expansion Teaser Trailer for Wizordum, a retro action first-person boomer shooter developed by Emberheart Games. Players can get a small look at the upcoming expansion that sets out to take players to ancient sands, where a whole new adventure awaits. The First Expansion for Wizordum is launching in 2027.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "trailer",
+        "expansion"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=Hf4011vyiOk",
+      "image": "https://i.ytimg.com/vi/Hf4011vyiOk/maxresdefault.jpg",
+      "video": {
+        "id": "Hf4011vyiOk",
+        "kind": "video",
+        "title": "Wizordum - Official First Expansion Teaser Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/Hf4011vyiOk/maxresdefault.jpg"
+      },
+      "reel": true,
+      "about": "An expansion for Wizordum, Emberheart Games' retro first-person boomer shooter. The teaser gives a short look at the first add-on, which sends players to ancient sands for a new adventure. It is due in 2027."
+    },
+    {
+      "id": "trl-aurel-tactics-gameplay",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Aurel Tactics – Gameplay Trailer",
+      "dek": "Trailer from Indie Games Hub's channel.",
+      "body": [
+        "Aurel Tactics is a turn-based tactical RPG where you choose how the enemy gets stronger. Sign pacts that give both sides permanent buffs and boons, counter enemy plans with hidden reactions and carry different passive talents between classes for customization, or even meet a travelling merchant with unique items.",
+        "That is Indie Games Hub's own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "Indie Games Hub",
+      "url": "https://www.youtube.com/watch?v=VfbEteGFJs0",
+      "image": "https://i.ytimg.com/vi/VfbEteGFJs0/maxresdefault.jpg",
+      "video": {
+        "id": "VfbEteGFJs0",
+        "kind": "video",
+        "title": "Aurel Tactics - Official Gameplay Trailer",
+        "by": "Indie Games Hub",
+        "thumb": "https://i.ytimg.com/vi/VfbEteGFJs0/maxresdefault.jpg"
+      },
+      "reel": true,
+      "about": "A game about turn-based tactical battles in which you choose how the enemy grows stronger. You sign pacts that give both sides permanent buffs. You can also counter enemy plans with hidden reactions and carry passive talents between classes. The trailer also shows a travelling merchant with unique items."
+    },
+    {
+      "id": "trl-babel-gameplay-teaser",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Babel – Gameplay Teaser Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Take a look at the Gameplay Teaser Trailer for Babel, a 2D action-adventure Metroidvania platformer developed by Cosmos Estudios. Players will navigate the iconic Tower of Babel to take on enemies, dish out powerful abilities, and seek the truth about the disappearance of Gods and demons alike. Babel is coming soon to PC (Steam).",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer",
+        "gameplay"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=MEWF9AALuRg",
+      "image": "https://i.ytimg.com/vi/MEWF9AALuRg/maxresdefault.jpg",
+      "video": {
+        "id": "MEWF9AALuRg",
+        "kind": "video",
+        "title": "Babel - Official Gameplay Teaser Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/MEWF9AALuRg/maxresdefault.jpg"
+      },
+      "reel": true,
+      "about": "A game about climbing the Tower of Babel to learn why the gods and demons vanished. Cosmos Estudios is making this 2D action-adventure Metroidvania for PC. The teaser is a first look at its gameplay, showing combat against enemies and the player's powerful abilities."
     },
     {
       "id": "trl-dokimon-quest-ii-kickstarter-announcement",
@@ -1390,6 +1747,70 @@
       },
       "reel": true,
       "about": "A lore teaser for Zenless Zone Zero, framed as a reconstruction plan for the Old Capital, written by Ghost, with a warning that Youkai may disrupt it. It features cameos from characters including Ashley, Dragnard, Lyosia and Lilith. It adds lore, not gameplay."
+    },
+    {
+      "id": "trl-midgardr-release-date",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Midgardr – Release Date Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Check out the Release Date Trailer for Midgardr, a decision-based strategy card game developed by Holy Radish. Players will deal cards, manage resources, and make key choices to influence the settlement for better or worse. Seek the truth behind the board game in Midgardr, launching on February 15, 2027 for PC (Steam).",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer",
+        "release date"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=DfkCC05CzEM",
+      "image": "https://i.ytimg.com/vi/DfkCC05CzEM/maxresdefault.jpg",
+      "video": {
+        "id": "DfkCC05CzEM",
+        "kind": "video",
+        "title": "Midgardr - Official Release Date Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/DfkCC05CzEM/maxresdefault.jpg"
+      },
+      "reel": true,
+      "about": "A game about shaping a settlement through cards, resources and key choices, for better or worse. Holy Radish's decision-based strategy card game has you seek the truth behind a board game. This trailer sets a release date of February 15, 2027, on Steam."
+    },
+    {
+      "id": "trl-ridgeway-night-shift-announcement",
+      "franchise": "radar",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Ridgeway Night Shift – Announcement Trailer",
+      "dek": "Trailer from GameTrailers' channel.",
+      "body": [
+        "Take a look at the Announcement Trailer for Ridgeway Night Shift, a first-person stealth survival horror game developed by Alex Lavoie. Players will ensure a local mall is closed properly, with plenty of frights and unsettling mannequins about. Ridgeway Night Shift is coming soon to PC (Steam), with a demo available now on Steam.",
+        "That is GameTrailers' own description of the video."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "trailer",
+        "announcement"
+      ],
+      "source": "GameTrailers",
+      "url": "https://www.youtube.com/watch?v=NwA6BPdmYYc",
+      "image": "https://i.ytimg.com/vi/NwA6BPdmYYc/maxresdefault.jpg",
+      "video": {
+        "id": "NwA6BPdmYYc",
+        "kind": "video",
+        "title": "Ridgeway Night Shift - Official Announcement Trailer",
+        "by": "GameTrailers",
+        "thumb": "https://i.ytimg.com/vi/NwA6BPdmYYc/maxresdefault.jpg"
+      },
+      "reel": true,
+      "about": "A game about closing a local mall properly at night, among frights and unsettling mannequins. Alex Lavoie develops this first-person stealth survival horror game. The announcement trailer reveals it, and a demo is already available on Steam.",
+      "focus": {
+        "x": 0.542,
+        "y": 0.391
+      }
     },
     {
       "id": "trl-vindictus-defying-fate-noctia-character-stor",
@@ -1708,7 +2129,74 @@
         "by": "Zenless Zone Zero",
         "thumb": "https://i.ytimg.com/vi/ZcnzP7AUke4/maxresdefault.jpg"
       },
-      "reel": true
+      "reel": true,
+      "about": "A game update trailer for Zenless Zone Zero, showing Kafka in a character demo called \"Spy the Spider.\" The trailer keeps its story back. It teases an unusual opening and a plot twist, and asks where the protagonist went."
+    },
+    {
+      "id": "sht-exfil-complete-heres-to-the-next-one-happy-n",
+      "franchise": "cod",
+      "kind": "skin",
+      "status": "out",
+      "importance": 1,
+      "title": "Exfil complete. Here’s to the next one. Happy New Year operators.",
+      "dek": "Short from Call of Duty's channel.",
+      "body": [
+        "Exfil complete. Here’s to the next one. Happy New Year operators.",
+        "From Call of Duty's channel."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "short",
+        "skin"
+      ],
+      "source": "Call of Duty",
+      "url": "https://www.youtube.com/shorts/FgTK-KtSR_k",
+      "image": "https://i.ytimg.com/vi/FgTK-KtSR_k/oar2.jpg",
+      "video": {
+        "id": "FgTK-KtSR_k",
+        "kind": "short",
+        "title": "Exfil complete. Here’s to the next one. Happy New Year operators.",
+        "by": "Call of Duty",
+        "thumb": "https://i.ytimg.com/vi/FgTK-KtSR_k/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      }
+    },
+    {
+      "id": "sht-your-new-year-gifts-are-here-the-first-desce",
+      "franchise": "descendant",
+      "kind": "game",
+      "status": "out",
+      "importance": 1,
+      "title": "Your New Year Gifts Are Here – The First Descendant",
+      "dek": "Short from The First Descendant's channel.",
+      "body": [
+        "20,270,000 Gold and more, just for logging in. Happy New Year, Descendants!",
+        "Log in: December 30, 18:00 – January 6, 22:59 PST Claim from your Mailbox by January 20, 22:59 PST Use your Dice by January 6, 22:59 PST",
+        "From The First Descendant's channel."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "short"
+      ],
+      "source": "The First Descendant",
+      "url": "https://www.youtube.com/shorts/VujXJdmt9Hk",
+      "image": "https://i.ytimg.com/vi/VujXJdmt9Hk/oar2.jpg",
+      "video": {
+        "id": "VujXJdmt9Hk",
+        "kind": "short",
+        "title": "Your New Year Gifts Are Here 🎁 | The First Descendant",
+        "by": "The First Descendant",
+        "thumb": "https://i.ytimg.com/vi/VujXJdmt9Hk/oar2.jpg"
+      },
+      "reel": true,
+      "focus": {
+        "x": 0.582,
+        "y": 0.115
+      }
     },
     {
       "id": "sht-ridu-studio-behind-the-scenes",
@@ -1806,6 +2294,223 @@
         "x": 0.5,
         "y": 0
       }
+    },
+    {
+      "id": "mag-bigthink-ajzbydfsq5a",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 2,
+      "title": "Dating apps are making us worse people – Christine Emba: Full Interview",
+      "dek": "Washington Post columnist Christine Emba, author of Rethinking Sex, looks at why men are leaving jobs and classrooms and turning to figures like Jordan Peterson and Andrew Tate.",
+      "body": [
+        "From Big Think's channel."
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "ideas",
+        "video",
+        "explainer"
+      ],
+      "source": "Big Think",
+      "url": "https://www.youtube.com/watch?v=aJzbYdFsq5A",
+      "image": "https://i.ytimg.com/vi/aJzbYdFsq5A/maxresdefault.jpg",
+      "video": {
+        "id": "aJzbYdFsq5A",
+        "kind": "video",
+        "title": "Dating apps are making us worse people | Christine Emba: Full Interview",
+        "by": "Big Think",
+        "thumb": "https://i.ytimg.com/vi/aJzbYdFsq5A/maxresdefault.jpg"
+      },
+      "about": "Washington Post columnist Christine Emba, author of Rethinking Sex, looks at why men are leaving jobs and classrooms and turning to figures like Jordan Peterson and Andrew Tate. She then examines how dating apps replaced community with an endless deck of strangers. She draws on Angus Deaton's \"deaths of despair,\" Chesterton's fence and Hannah Arendt's idea of natality. Her argument is that the sexes flourish or falter together. A better future, she says, starts with being able to imagine one.",
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.336,
+        "y": 0.309
+      },
+      "nodes": [
+        "ideas",
+        "interview",
+        "opinion",
+        "politics",
+        "christine-emba",
+        "andrew-tate",
+        "jordan-peterson",
+        "dark"
+      ]
+    },
+    {
+      "id": "mag-pagesix-on5xt0o-yt4",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Taylor Swift breaks cover in surprise New Year’s Eve 2027 appearance",
+      "dek": "Short from Page Six's channel.",
+      "body": [
+        "Page Six is your source for celebrity news, gossip, entertainment, pop culture, photos, video and more.",
+        "Catch the latest news and gossip here: Follow us on:",
+        "From Page Six's channel."
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "culture",
+        "short"
+      ],
+      "source": "Page Six",
+      "url": "https://www.youtube.com/shorts/ON5xt0o-Yt4",
+      "image": "https://i.ytimg.com/vi/ON5xt0o-Yt4/oar2.jpg",
+      "video": {
+        "id": "ON5xt0o-Yt4",
+        "kind": "short",
+        "title": "Taylor Swift breaks cover in surprise New Year’s Eve 2027 appearance #shorts",
+        "by": "Page Six",
+        "thumb": "https://i.ytimg.com/vi/ON5xt0o-Yt4/oar2.jpg"
+      },
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.486,
+        "y": 0.229
+      },
+      "nodes": [
+        "culture",
+        "taylor-swift",
+        "celebrity-gossip",
+        "glamorous",
+        "trailer",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-ft-bm3uzay2r2w",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "China’s robot challenge – FT",
+      "dek": "Short from Financial Times's channel.",
+      "body": [
+        "Beijing has hailed humanoid robots as potentially as disruptive as computers, smartphones and electric cars — but there are already worries about an overheated market bubble.⁠",
+        "► Enjoying FT content? Get a daily slice of the very best FT journalism with FT Edit. Free for 30 days then just £4.99 a month",
+        "From Financial Times's channel."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "business",
+        "short"
+      ],
+      "source": "Financial Times",
+      "url": "https://www.youtube.com/shorts/Bm3uzaY2R2w",
+      "image": "https://i.ytimg.com/vi/Bm3uzaY2R2w/oar2.jpg",
+      "video": {
+        "id": "Bm3uzaY2R2w",
+        "kind": "short",
+        "title": "China’s robot challenge | FT #shorts",
+        "by": "Financial Times",
+        "thumb": "https://i.ytimg.com/vi/Bm3uzaY2R2w/oar2.jpg"
+      },
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.5,
+        "y": 0
+      },
+      "nodes": [
+        "business",
+        "business-news",
+        "china",
+        "science",
+        "humanoid-robots",
+        "trend",
+        "market-bubble",
+        "ai",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-bazaar-nvkwp7gyadk",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Harper's Bazaar Staffers on Their Favorite Runway Shows of 2026",
+      "dek": "Short from Harper's BAZAAR's channel.",
+      "body": [
+        "Harper’s Bazaar editors see countless runway collections each year—but which ones truly stood out from the crowd? We asked them to reflect on their favorite shows of the year, and everyone from to made the list. Which was your favorite?",
+        "// ABOUT BAZAAR //: Sophisticated, elegant and provocative, Harper's BAZAAR is your source for everything beauty and skincare, and the latest fashion trends straight from the runway. We've showcased the visions of legendary editors, photographers and stylists proudly since 1867.",
+        "From Harper's BAZAAR's channel."
+      ],
+      "date": "2026-12-31",
+      "tags": [
+        "style",
+        "short"
+      ],
+      "source": "Harper's BAZAAR",
+      "url": "https://www.youtube.com/shorts/nVKwP7GYAdk",
+      "image": "https://i.ytimg.com/vi/nVKwP7GYAdk/oar2.jpg",
+      "video": {
+        "id": "nVKwP7GYAdk",
+        "kind": "short",
+        "title": "Harper's Bazaar Staffers on Their Favorite Runway Shows of 2026",
+        "by": "Harper's BAZAAR",
+        "thumb": "https://i.ytimg.com/vi/nVKwP7GYAdk/oar2.jpg"
+      },
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.487,
+        "y": 0.246
+      },
+      "nodes": [
+        "style",
+        "fashion",
+        "trend",
+        "glamorous",
+        "opinion",
+        "runway-shows-2026",
+        "short"
+      ]
+    },
+    {
+      "id": "mag-verge-mktt0wttonc",
+      "franchise": "magz",
+      "kind": "article",
+      "status": "out",
+      "importance": 1,
+      "title": "Would you watch a vertical movie in a theater?",
+      "dek": "Short from The Verge's channel.",
+      "body": [
+        "Would you watch a vertical movie in a theater? We explored the current state of microdramas and how foldables could shape the future of video. Watch the full video on YouTube.",
+        "From The Verge's channel."
+      ],
+      "date": "2026-12-30",
+      "tags": [
+        "tech",
+        "short"
+      ],
+      "source": "The Verge",
+      "url": "https://www.youtube.com/shorts/MKTT0WTtoNc",
+      "image": "https://i.ytimg.com/vi/MKTT0WTtoNc/oar2.jpg",
+      "video": {
+        "id": "MKTT0WTtoNc",
+        "kind": "short",
+        "title": "Would you watch a vertical movie in a theater?",
+        "by": "The Verge",
+        "thumb": "https://i.ytimg.com/vi/MKTT0WTtoNc/oar2.jpg"
+      },
+      "added": "2027-01-01",
+      "focus": {
+        "x": 0.482,
+        "y": 0.353
+      },
+      "nodes": [
+        "tech",
+        "trend",
+        "microdramas",
+        "vertical-video",
+        "foldable-phones",
+        "opinion",
+        "science",
+        "short"
+      ]
     },
     {
       "id": "mag-verge-2026-a-year-in-art-on-the-verge",
@@ -2706,6 +3411,7 @@
       "source": "Big Think",
       "url": "https://bigthink.com/starts-with-a-bang/humanity-yeast-cells",
       "image": "https://bigthink.com/wp-content/uploads/2023/03/DSC00091upr-1920x650-1.jpg?quality=85&w=640",
+      "summary": "Any organism that follows the basic recipe of survival and reproduction can eventually exhaust its resources and foul its own home. With more than 8 billion people, humanity risks doing this to the biosphere. The piece uses yeast, which ferment sugars and poison themselves with their own waste, as the cautionary example.",
       "added": "2027-01-01",
       "photos": [
         "https://bigthink.com/wp-content/uploads/2023/03/DSC00091upr-1920x650-1.jpg?quality=85&w=640",
@@ -2748,6 +3454,7 @@
       "source": "The New Yorker",
       "url": "https://newyorker.com/culture/the-current-cinema/hou-hsiao-hsiens-goodbye-south-goodbye-makes-an-essential-return",
       "image": "https://media.newyorker.com/photos/6b2c4ca2df8273f46c6fdeed/master/pass/Chang%20-%20Goodbye%20South%20Goodbye.jpg",
+      "summary": "Hou Hsiao-hsien's 1996 film gets a long-overdue U.S. theatrical release from Janus Films, in a 4K restoration overseen by Shochiku. The review finds it among his most coolly pessimistic works and also among his funniest, following a mild-mannered small-time gangster, Gao, whose schemes keep failing.",
       "added": "2027-01-01",
       "photos": [
         "https://media.newyorker.com/photos/6b2c4ca2df8273f46c6fdeed/master/pass/Chang%20-%20Goodbye%20South%20Goodbye.jpg",
@@ -5250,6 +5957,54 @@
       ]
     },
     {
+      "id": "ps-marieclaire-elle-fanning-s-2026-recap-is-all-about-her-and-d",
+      "franchise": "shoots",
+      "kind": "shoot",
+      "status": "out",
+      "importance": 2,
+      "title": "Elle Fanning's 2026 Recap Is All About Her and Dakota's Sisterly Bond",
+      "dek": "In an Instagram slideshow of her personal and professional 2026 highlights, the Hunger Games: Sunrise on the Reaping actress showcased…",
+      "body": [
+        "In an Instagram slideshow of her personal and professional 2026 highlights, the Hunger Games: Sunrise on the Reaping actress showcased everything from set photos to her stellar engagement ring. One constant amid all the photos? Her older sister and fellow actress Dakota Fanning.",
+        "\"2027 has a lot to live up to,\" Elle captioned the Instagram carousel. The snapshots feature, among other shots, the siblings dancing in hotel bathrobes and showing off Elle's engagement ring on what appears to be a FaceTime call.",
+        "Elle announced her engagement to media mogul Gus Wenner in early December, after the couple hard-launched their relationship in 2024. The actress' end-of-2026 slideshow features plenty of photos of the couple together, too."
+      ],
+      "date": "2027-01-01",
+      "tags": [
+        "Fashion",
+        "photoshoot"
+      ],
+      "source": "Marie Claire",
+      "url": "https://marieclaire.com/celebrity/elle-fanning-dakota-2026-recap",
+      "image": "https://cdn.mos.cms.futurecdn.net/m8iiNmDKAy34XtTj6SNCiY-1600-80.jpg",
+      "added": "2027-01-01",
+      "photos": [
+        "https://cdn.mos.cms.futurecdn.net/m8iiNmDKAy34XtTj6SNCiY-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/87WLJdDABdSaReSxBXqEsD-1600-80.png",
+        "https://cdn.mos.cms.futurecdn.net/J7s6JQgDwRUcDrqjufBx8E-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/b4kuUbnPPUMntCdbx6YWyF-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/dDYTNFowRiZWkFihtzoJD8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/QHWyhrwjZP2Wbfgksttkrc-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/XQUhceXPKDcFPSEfVbqmq8-1600-80.jpg",
+        "https://cdn.mos.cms.futurecdn.net/MKCLJbK84tyELsEZSSgxNB-1600-80.jpg"
+      ],
+      "focus": {
+        "x": 0.622,
+        "y": 0.186
+      },
+      "nodes": [
+        "photoshoot",
+        "people",
+        "elle-fanning",
+        "dakota-fanning",
+        "celebrity-gossip",
+        "romance",
+        "wholesome",
+        "hunger-games-sunrise-on-the-reaping",
+        "action"
+      ]
+    },
+    {
       "id": "ps-ellemx-las-mejor-vestidas-de-2026-nuestros-10-looks-fav",
       "franchise": "shoots",
       "kind": "shoot",
@@ -6569,12 +7324,14 @@
     {
       "franchise": "finals",
       "label": "Season 13",
-      "state": "tba",
-      "now": "Season 12 (12.10.0)",
-      "source": "Steam",
-      "url": "https://store.steampowered.com/news/app/2073850/view/1852363463781416",
+      "name": "12-player Cashout tournaments test",
+      "state": "expected",
+      "window": "February 2027",
+      "now": "12.10.0 is live",
+      "source": "talkesport.com",
+      "url": "https://www.talkesport.com/news/the-finals-year-4-cashout-12-player-tournaments-season-13/",
       "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2073850/0048d02ed92d8c2aa38af578ddec7510ece8d034/capsule_616x353.jpg?t=1796292146",
-      "asked": "tf-update-12-10-0",
+      "asked": "stm-2e1343bf7dba2368",
       "also": [
         "https://store.steampowered.com/news/app/2073850/view/1852363463728594",
         "https://store.steampowered.com/news/app/2073850/view/1852363463723721",
@@ -6616,6 +7373,14 @@
       "checked": "2026-12-13"
     },
     {
+      "franchise": "shoots",
+      "label": "The Perfect Couple Season 2:",
+      "state": "tba",
+      "source": "ELLE",
+      "item": "ps-elle-the-perfect-couple-season-2-everything-we-know",
+      "checked": "2026-12-13"
+    },
+    {
       "franchise": "radar",
       "label": "Tomb Raider: Legacy of Atlantis",
       "state": "dated",
@@ -6636,17 +7401,9 @@
       "also": [],
       "item": "zzz-version-3-4-the-finality-of-the-day-upda",
       "checked": "2026-12-12"
-    },
-    {
-      "franchise": "shoots",
-      "label": "The Perfect Couple Season 2:",
-      "state": "tba",
-      "source": "ELLE",
-      "item": "ps-elle-the-perfect-couple-season-2-everything-we-know",
-      "checked": "2026-12-13"
     }
   ],
-  "run": "morning",
+  "run": "full",
   "led": [
     "rdr-the-end-of-history-launches-january-11-2",
     "tf-update-12-10-0"
